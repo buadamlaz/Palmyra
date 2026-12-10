@@ -535,7 +535,7 @@ impl AppSettings {
                 thumbnail_source_limit: ThumbnailSourceLimit::MiB64,
             },
             branding: BrandingSettings {
-                primary_color: "#1668dc".to_owned(),
+                primary_color: "#22812a".to_owned(),
                 logo_mode: AssetMode::Default,
                 favicon_mode: AssetMode::Default,
                 login_background_mode: AssetMode::Default,

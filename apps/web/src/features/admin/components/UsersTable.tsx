@@ -1,6 +1,6 @@
 import { Button, Dropdown, Empty, Flex, Table, Tag, theme, Typography } from "antd";
 import type { ColumnsType } from "antd/es/table";
-import Ellipsis from "@gravity-ui/icons/Ellipsis";
+import { IconDots } from "@tabler/icons-react";
 import { type CSSProperties, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, useNavigate } from "react-router";
@@ -127,7 +127,7 @@ function RowActions({ user, onFailure, onNotice }: RowActionsProps) {
       >
         <Button
           type="text"
-          icon={<Ellipsis aria-hidden="true" focusable="false" width="1em" height="1em" />}
+          icon={<IconDots aria-hidden="true" focusable="false" width="1em" height="1em" />}
           aria-label={t("users.actions.label", { name })}
           loading={activate.isPending || unlock.isPending}
         />

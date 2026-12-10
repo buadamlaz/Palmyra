@@ -1,6 +1,5 @@
 import { Button, ConfigProvider, Drawer, Flex, Grid, Layout, theme, Tooltip } from "antd";
-import Bars from "@gravity-ui/icons/Bars";
-import LayoutSideContentLeft from "@gravity-ui/icons/LayoutSideContentLeft";
+import { IconLayoutSidebar, IconMenu2 } from "@tabler/icons-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Outlet, useLocation } from "react-router";
@@ -111,7 +110,7 @@ export function AppShell({ entries = NAV_ENTRIES }: AppShellProps) {
                 <Button
                   type="text"
                   icon={
-                    <LayoutSideContentLeft
+                    <IconLayoutSidebar
                       aria-hidden="true"
                       focusable="false"
                       width="1em"
@@ -177,7 +176,7 @@ export function AppShell({ entries = NAV_ENTRIES }: AppShellProps) {
                 type="text"
                 aria-label={t("nav.open")}
                 aria-expanded={navigationOpen}
-                icon={<Bars aria-hidden="true" focusable="false" width="1em" height="1em" />}
+                icon={<IconMenu2 aria-hidden="true" focusable="false" width="1em" height="1em" />}
                 onClick={() => {
                   setNavigationOpen(true);
                 }}

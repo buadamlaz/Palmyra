@@ -67,7 +67,7 @@ fn fresh_install_manifest() -> Value {
     json!({
         "name": "Palmyra",
         "short_name": "Palmyra",
-        "theme_color": "#1668dc",
+        "theme_color": "#22812a",
         "background_color": "#ffffff",
         "icons": [
             { "src": "api/v1/public/branding/favicon", "sizes": "512x512", "type": "image/png" }
@@ -89,7 +89,7 @@ fn settings(app_name: &str) -> ManifestSettings<'_> {
 #[test]
 fn unit_manifest_fresh_install_defaults() {
     assert_eq!(FRESH_INSTALL_APP_NAME, "Palmyra");
-    assert_eq!(FRESH_INSTALL_PRIMARY_COLOR, "#1668dc");
+    assert_eq!(FRESH_INSTALL_PRIMARY_COLOR, "#22812a");
     assert_eq!(MANIFEST_BACKGROUND_COLOR, "#ffffff");
     assert_eq!(
         ManifestSettings::FRESH_INSTALL.favicon,

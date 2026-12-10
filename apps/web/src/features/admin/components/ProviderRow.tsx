@@ -1,6 +1,4 @@
-import ArrowChevronDown from "@gravity-ui/icons/ArrowChevronDown";
-import ArrowChevronUp from "@gravity-ui/icons/ArrowChevronUp";
-import Grip from "@gravity-ui/icons/Grip";
+import { IconChevronDown, IconChevronUp, IconGripVertical } from "@tabler/icons-react";
 import { Button, Flex, Switch, Tag, theme, Typography } from "antd";
 import type { DragEventHandler } from "react";
 import { useTranslation } from "react-i18next";
@@ -117,7 +115,7 @@ export function ProviderRow({
             size="small"
             aria-label={t("providers.row.moveUp", { name: provider.displayName })}
             disabled={busy || position === 1}
-            icon={<ArrowChevronUp aria-hidden="true" focusable="false" width="1em" height="1em" />}
+            icon={<IconChevronUp aria-hidden="true" focusable="false" width="1em" height="1em" />}
             onClick={() => {
               onMove(provider, -1);
             }}
@@ -131,16 +129,14 @@ export function ProviderRow({
             onDragEnd={drag.onDragEnd}
             style={{ cursor: "grab", fontSize: 18, color: token.colorTextTertiary, lineHeight: 1 }}
           >
-            <Grip aria-hidden="true" focusable="false" width="1em" height="1em" />
+            <IconGripVertical aria-hidden="true" focusable="false" width="1em" height="1em" />
           </span>
           <Button
             type="text"
             size="small"
             aria-label={t("providers.row.moveDown", { name: provider.displayName })}
             disabled={busy || position === total}
-            icon={
-              <ArrowChevronDown aria-hidden="true" focusable="false" width="1em" height="1em" />
-            }
+            icon={<IconChevronDown aria-hidden="true" focusable="false" width="1em" height="1em" />}
             onClick={() => {
               onMove(provider, 1);
             }}

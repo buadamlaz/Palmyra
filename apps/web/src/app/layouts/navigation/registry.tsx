@@ -1,6 +1,4 @@
-import LayoutCells from "@gravity-ui/icons/LayoutCells";
-import ShieldCheck from "@gravity-ui/icons/ShieldCheck";
-import Sliders from "@gravity-ui/icons/Sliders";
+import { IconLayoutDashboard, IconSettings, IconShieldCheck } from "@tabler/icons-react";
 import type { ReactNode } from "react";
 import { PATHS } from "../../router/paths";
 
@@ -24,7 +22,7 @@ export const NAV_ENTRIES: readonly NavigationEntry[] = [
     key: "overview",
     path: PATHS.overview,
     labelKey: "nav.overview",
-    icon: <LayoutCells aria-hidden="true" focusable="false" width="1em" height="1em" />,
+    icon: <IconLayoutDashboard aria-hidden="true" focusable="false" width="1em" height="1em" />,
     order: 10,
     bottomBar: true,
   },
@@ -32,7 +30,7 @@ export const NAV_ENTRIES: readonly NavigationEntry[] = [
     key: "admin",
     path: PATHS.admin,
     labelKey: "nav.admin",
-    icon: <ShieldCheck aria-hidden="true" focusable="false" width="1em" height="1em" />,
+    icon: <IconShieldCheck aria-hidden="true" focusable="false" width="1em" height="1em" />,
     order: 60,
     requiredRole: "admin",
   },
@@ -40,7 +38,7 @@ export const NAV_ENTRIES: readonly NavigationEntry[] = [
     key: "settings",
     path: PATHS.settings,
     labelKey: "nav.settings",
-    icon: <Sliders aria-hidden="true" focusable="false" width="1em" height="1em" />,
+    icon: <IconSettings aria-hidden="true" focusable="false" width="1em" height="1em" />,
     order: 70,
   },
 ];

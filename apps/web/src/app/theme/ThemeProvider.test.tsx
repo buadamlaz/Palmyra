@@ -7,7 +7,9 @@ import {
   type AccentKey,
   type Appearance,
   composeTheme,
+  PALMYRA_GREEN,
   PALMYRA_PRIMARY_COLOR,
+  PALMYRA_TOKENS,
   safePrimaryColor,
   THEME_PREFERENCES,
   type ThemePreference,
@@ -66,7 +68,7 @@ function themed(appearance: Partial<Appearance>) {
       appearance={{
         preference: "system",
         accent: "default",
-        primaryColor: "#1668dc",
+        primaryColor: "#22812a",
         ...appearance,
       }}
       direction="ltr"
@@ -83,8 +85,8 @@ function documentTheme() {
   return { theme: root.dataset.theme, colorScheme: root.style.colorScheme };
 }
 
-const LIGHT_BACKGROUND = "#fff";
-const DARK_BACKGROUND = "#000";
+const LIGHT_BACKGROUND = "#fcfcfc";
+const DARK_BACKGROUND = "#0b0b0b";
 
 afterEach(() => {
   vi.unstubAllGlobals();
@@ -158,24 +160,52 @@ describe("brand primary colour", () => {
     undefined,
   ])("%j falls back to the Palmyra default", (value) => {
     expect(safePrimaryColor(value)).toBe(PALMYRA_PRIMARY_COLOR);
-    expect(composeTheme("light", { accent: "default", primaryColor: value }).token).toEqual({
-      colorPrimary: PALMYRA_PRIMARY_COLOR,
-    });
+    expect(
+      composeTheme("light", { accent: "default", primaryColor: value }).token?.colorPrimary,
+    ).toBe(PALMYRA_PRIMARY_COLOR);
+  });
+});
+
+describe("palmyra palette", () => {
+  test("both modes carry the design tokens and the Outfit font stack", () => {
+    for (const mode of ["light", "dark"] as const) {
+      const config = composeTheme(mode, { accent: "default", primaryColor: PALMYRA_PRIMARY_COLOR });
+      expect(config.token).toMatchObject(PALMYRA_TOKENS[mode]);
+      expect(config.token?.fontFamily).toMatch(/^Outfit,/);
+    }
+  });
+
+  test("the Palmyra green switches to its dark variant with dark button text", () => {
+    const light = composeTheme("light", { accent: "default", primaryColor: "#22812A" });
+    expect(light.token?.colorPrimary).toBe(PALMYRA_GREEN.light.primary);
+    expect(light.components).toBeUndefined();
+
+    const dark = composeTheme("dark", { accent: "default", primaryColor: PALMYRA_PRIMARY_COLOR });
+    expect(dark.token?.colorPrimary).toBe(PALMYRA_GREEN.dark.primary);
+    expect(dark.token?.colorLink).toBe(PALMYRA_GREEN.dark.link);
+    expect(dark.components?.Button?.primaryColor).toBe(PALMYRA_GREEN.dark.onPrimary);
+  });
+
+  test("a custom instance colour is used as is, without the green link colour", () => {
+    const dark = composeTheme("dark", { accent: "default", primaryColor: "#aa0000" });
+    expect(dark.token?.colorPrimary).toBe("#aa0000");
+    expect(dark.token?.colorLink).toBeUndefined();
+    expect(dark.components).toBeUndefined();
   });
 });
 
 describe("accent presets", () => {
   test("default inherits the instance brand colour", () => {
-    expect(composeTheme("light", { accent: "default", primaryColor: "#aa0000" }).token).toEqual({
-      colorPrimary: "#aa0000",
-    });
+    expect(
+      composeTheme("light", { accent: "default", primaryColor: "#aa0000" }).token?.colorPrimary,
+    ).toBe("#aa0000");
   });
 
   test("a curated accent overrides the instance brand colour in both modes", () => {
     for (const mode of ["light", "dark"] as const) {
-      expect(composeTheme(mode, { accent: "rose", primaryColor: "#aa0000" }).token).toEqual({
-        colorPrimary: ACCENT_PRESETS.rose,
-      });
+      expect(
+        composeTheme(mode, { accent: "rose", primaryColor: "#aa0000" }).token?.colorPrimary,
+      ).toBe(ACCENT_PRESETS.rose);
     }
     expect(composeTheme("dark", { accent: "rose", primaryColor: null }).algorithm).toBe(
       theme.darkAlgorithm,

@@ -156,7 +156,7 @@ async fn it_bootstrap_shape_matches_contract() {
             "appDescription": "Self-hosted file transfer",
             "logoUrl": "/api/v1/public/branding/logo",
             "faviconUrl": "/api/v1/public/branding/favicon",
-            "primaryColor": "#1668dc",
+            "primaryColor": "#22812a",
             "defaultLocale": "en-US",
             "supportedLocales": SUPPORTED_LOCALES,
             "passwordLoginEnabled": true,

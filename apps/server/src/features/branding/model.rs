@@ -3,7 +3,7 @@ use crate::features::settings::model::{AppSettings, AssetMode};
 use crate::infra::http::shell::FRESH_INSTALL_APP_NAME;
 
 #[cfg(test)]
-pub const FRESH_INSTALL_PRIMARY_COLOR: &str = "#1668dc";
+pub const FRESH_INSTALL_PRIMARY_COLOR: &str = "#22812a";
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum BrandingAsset {

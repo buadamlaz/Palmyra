@@ -1,6 +1,5 @@
 import { Avatar, Button, Dropdown, Flex, theme, Typography, type MenuProps } from "antd";
-import ArrowLeftFromLine from "@gravity-ui/icons/ArrowLeftFromLine";
-import ChevronDown from "@gravity-ui/icons/ChevronDown";
+import { IconChevronDown, IconLogout } from "@tabler/icons-react";
 import { useTranslation } from "react-i18next";
 import { resolveApiUrl } from "../../shared/api/basePath";
 import type { Me } from "../bootstrap/queries";
@@ -58,7 +57,7 @@ export function UserMenu({ user, onSignOut, signingOut, compact = false }: UserM
       label: t("user.menu.signOut"),
       icon: (
         <span className="anticon">
-          <ArrowLeftFromLine aria-hidden="true" focusable="false" width="1em" height="1em" />
+          <IconLogout aria-hidden="true" focusable="false" width="1em" height="1em" />
         </span>
       ),
       danger: true,
@@ -136,7 +135,7 @@ export function UserMenu({ user, onSignOut, signingOut, compact = false }: UserM
           )}
           {compact ? null : (
             <span style={{ display: "inline-flex", color: token.colorTextTertiary, fontSize: 16 }}>
-              <ChevronDown aria-hidden="true" focusable="false" width="1em" height="1em" />
+              <IconChevronDown aria-hidden="true" focusable="false" width="1em" height="1em" />
             </span>
           )}
         </Flex>

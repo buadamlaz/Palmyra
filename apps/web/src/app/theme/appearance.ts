@@ -1,5 +1,7 @@
 import { theme, type ThemeConfig } from "antd";
 
+type ThemeToken = NonNullable<ThemeConfig["token"]>;
+
 export const THEME_PREFERENCES = ["light", "dark", "system"] as const;
 
 export type ThemePreference = (typeof THEME_PREFERENCES)[number];
@@ -18,7 +20,7 @@ export const ACCENT_PRESETS = {
 
 export type AccentKey = keyof typeof ACCENT_PRESETS;
 
-export const PALMYRA_PRIMARY_COLOR = "#1668dc";
+export const PALMYRA_PRIMARY_COLOR = "#22812a";
 
 const HEX_COLOR = /^#[0-9a-fA-F]{6}$/;
 
@@ -60,12 +62,85 @@ export function accentSwatches(primaryColor: string | null | undefined): AccentS
   }));
 }
 
+/**
+ * Palmyra design tokens, light and dark (design package `antd-theme.json`).
+ * Brand colours are not here: `colorPrimary` comes from the accent or the
+ * instance colour, and the Palmyra green has a lighter dark-mode variant.
+ */
+const SHARED_TOKENS = {
+  fontFamily:
+    "Outfit, 'Segoe UI', system-ui, -apple-system, Roboto, 'Noto Sans', 'Noto Sans Arabic', sans-serif",
+  fontSize: 14,
+  borderRadius: 8,
+  borderRadiusSM: 6,
+  borderRadiusLG: 12,
+  controlHeight: 36,
+  controlHeightSM: 28,
+  controlHeightLG: 44,
+} as const satisfies ThemeToken;
+
+export const PALMYRA_TOKENS = {
+  light: {
+    ...SHARED_TOKENS,
+    colorSuccess: "#15803d",
+    colorWarning: "#b45309",
+    colorError: "#c81e1e",
+    colorInfo: "#1d4ed8",
+    colorBgBase: "#fcfcfc",
+    colorTextBase: "#09090b",
+    colorBgContainer: "#ffffff",
+    colorBgElevated: "#ffffff",
+    colorBgLayout: "#f7f7f8",
+    colorBorder: "#d4d4d8",
+    colorBorderSecondary: "#e4e4e7",
+    colorTextSecondary: "#6a6a73",
+    colorFillSecondary: "#f4f4f5",
+  },
+  dark: {
+    ...SHARED_TOKENS,
+    colorSuccess: "#4ade80",
+    colorWarning: "#fbbf24",
+    colorError: "#f87171",
+    colorInfo: "#60a5fa",
+    colorBgBase: "#0b0b0b",
+    colorTextBase: "#fafafa",
+    colorBgContainer: "#171717",
+    colorBgElevated: "#1d1d20",
+    colorBgLayout: "#0b0b0b",
+    colorBorder: "#3f3f46",
+    colorBorderSecondary: "#2e2e32",
+    colorTextSecondary: "#a1a1aa",
+    colorFillSecondary: "#27272a",
+  },
+} as const satisfies Record<ResolvedThemeMode, ThemeToken>;
+
+/**
+ * The Palmyra green per mode. Light: white text on #22812a is 4.95:1. Dark:
+ * #3fae3a carries dark green text (#052e16, 5.2:1); white on it would fail AA.
+ */
+export const PALMYRA_GREEN = {
+  light: { primary: PALMYRA_PRIMARY_COLOR, link: "#1b6e22", onPrimary: null },
+  dark: { primary: "#3fae3a", link: "#5cc755", onPrimary: "#052e16" },
+} as const satisfies Record<
+  ResolvedThemeMode,
+  { primary: string; link: string; onPrimary: string | null }
+>;
+
 export function composeTheme(
   mode: ResolvedThemeMode,
   { accent, primaryColor }: Pick<Appearance, "accent" | "primaryColor">,
 ): ThemeConfig {
+  const brand = ACCENT_PRESETS[accent] ?? safePrimaryColor(primaryColor);
+  const algorithm = mode === "dark" ? theme.darkAlgorithm : theme.defaultAlgorithm;
+  if (brand.toLowerCase() !== PALMYRA_PRIMARY_COLOR) {
+    return { algorithm, token: { ...PALMYRA_TOKENS[mode], colorPrimary: brand } };
+  }
+  const green = PALMYRA_GREEN[mode];
   return {
-    algorithm: mode === "dark" ? theme.darkAlgorithm : theme.defaultAlgorithm,
-    token: { colorPrimary: ACCENT_PRESETS[accent] ?? safePrimaryColor(primaryColor) },
+    algorithm,
+    token: { ...PALMYRA_TOKENS[mode], colorPrimary: green.primary, colorLink: green.link },
+    ...(green.onPrimary === null
+      ? {}
+      : { components: { Button: { primaryColor: green.onPrimary } } }),
   };
 }

@@ -1,5 +1,5 @@
 import { Button, Drawer, Flex, theme, Typography } from "antd";
-import Ellipsis from "@gravity-ui/icons/Ellipsis";
+import { IconDots } from "@tabler/icons-react";
 import { type ReactNode, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { NavLink } from "react-router";
@@ -112,7 +112,7 @@ export function BottomTabs({ entries, selectedKey }: BottomTabsProps) {
             }}
           >
             <TabFace
-              icon={<Ellipsis aria-hidden="true" focusable="false" width="1em" height="1em" />}
+              icon={<IconDots aria-hidden="true" focusable="false" width="1em" height="1em" />}
               label={t("nav.more")}
               selected={false}
             />

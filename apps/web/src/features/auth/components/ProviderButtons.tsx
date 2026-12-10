@@ -1,6 +1,4 @@
-import Key from "@gravity-ui/icons/Key";
-import LogoGithub from "@gravity-ui/icons/LogoGithub";
-import ShieldKeyhole from "@gravity-ui/icons/ShieldKeyhole";
+import { IconBrandGithub, IconKey, IconShieldLock } from "@tabler/icons-react";
 import { Button, Flex, theme } from "antd";
 import { useTranslation } from "react-i18next";
 import type { components } from "../../../shared/api/schema";
@@ -11,11 +9,11 @@ export function ProviderIcon({ iconKey }: { iconKey: string }) {
   const common = { "aria-hidden": true, focusable: false, width: "1em", height: "1em" } as const;
   switch (iconKey) {
     case "github":
-      return <LogoGithub {...common} />;
+      return <IconBrandGithub {...common} />;
     case "generic":
-      return <ShieldKeyhole {...common} />;
+      return <IconShieldLock {...common} />;
     default:
-      return <Key {...common} />;
+      return <IconKey {...common} />;
   }
 }
 

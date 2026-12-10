@@ -1,5 +1,5 @@
 import { Alert, Button, Flex, Popconfirm, Skeleton, Tag, theme, Typography } from "antd";
-import Display from "@gravity-ui/icons/Display";
+import { IconDeviceDesktop } from "@tabler/icons-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ApiError, ErrorAlert } from "../../../shared/errors";
@@ -70,7 +70,7 @@ function SessionRow({ session, revoking, onRevoke }: SessionRowProps) {
             background: token.colorFillTertiary,
           }}
         >
-          <Display aria-hidden="true" focusable="false" width="1em" height="1em" />
+          <IconDeviceDesktop aria-hidden="true" focusable="false" width="1em" height="1em" />
         </span>
         <Flex vertical gap={token.marginXXS} style={{ flex: "1 1 240px", minWidth: 0 }}>
           <Flex align="center" gap={token.marginXS} wrap>
