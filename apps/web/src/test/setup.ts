@@ -1,4 +1,4 @@
-import { cleanup } from "@testing-library/react";
+import { cleanup, configure } from "@testing-library/react";
 import { afterAll, afterEach, beforeAll } from "vitest";
 import { server } from "./server";
 
@@ -42,6 +42,10 @@ if (typeof window !== "undefined") {
     });
   }
 }
+
+// Ant Design renders slowly under jsdom; the 1 s default for findBy*/waitFor
+// fails interaction-heavy tests on loaded machines without a real defect.
+configure({ asyncUtilTimeout: 5_000 });
 
 beforeAll(() => {
   server.listen({ onUnhandledRequest: "error" });

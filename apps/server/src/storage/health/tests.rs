@@ -780,12 +780,15 @@ fn spread_key(rng: &mut StdRng) -> ObjectKey {
 
 async fn seed_catalog(pools: &DbPools, active: usize, tombstoned: usize) {
     let clock = TestClock::new(NOW);
+    // A private id context: the process-wide one is shared with concurrently
+    // running tests, whose clocks would skew the id spread the sampler sees.
+    let context = std::sync::Mutex::new(uuid::ContextV7::new());
     let mut rng = StdRng::seed_from_u64(0x5eed);
     pools
         .write_tx(&clock, "test.seed_storage_objects", async |tx| {
             for index in 0..active + tombstoned {
                 clock.advance(Duration::from_secs(3_600));
-                let id = crate::domain::id::Id::<()>::generate(&clock).to_string();
+                let id = crate::domain::id::Id::<()>::generate_in(&context, &clock).to_string();
                 let key = if index % 2 == 0 {
                     spread_key(&mut rng)
                 } else {
