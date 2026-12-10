@@ -172,7 +172,7 @@ impl std::fmt::Debug for ProviderHttpClient {
 }
 
 fn build_inner() -> Option<Inner> {
-    let provider = Arc::new(rustls::crypto::ring::default_provider());
+    let provider = Arc::new(crate::infra::tls::crypto_provider());
     let mut roots = RootCertStore::empty();
     roots.extend(webpki_roots::TLS_SERVER_ROOTS.iter().cloned());
     let root_count = roots.len();

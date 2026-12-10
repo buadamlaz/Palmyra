@@ -1,3 +1,8 @@
+#![allow(
+    clippy::useless_conversion,
+    reason = "RawMode is u16 on macOS and u32 on Linux"
+)]
+
 use std::collections::BTreeMap;
 use std::fs::{self, File};
 use std::io::{self, Cursor, Read};

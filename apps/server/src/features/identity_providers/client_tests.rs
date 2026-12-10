@@ -304,7 +304,7 @@ async fn it_provider_fetch_classifies_http_errors_and_rejects_unsafe_urls() {
 async fn it_provider_fetch_verifies_tls_against_its_own_root_store() {
     let listener = TcpListener::bind("127.0.0.1:0").unwrap();
     let port = listener.local_addr().unwrap().port();
-    let provider = Arc::new(rustls::crypto::ring::default_provider());
+    let provider = Arc::new(crate::infra::tls::crypto_provider());
     let config = Arc::new(
         rustls::ServerConfig::builder_with_provider(provider)
             .with_safe_default_protocol_versions()

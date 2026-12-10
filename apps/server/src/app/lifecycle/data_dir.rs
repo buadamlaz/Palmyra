@@ -245,6 +245,10 @@ impl DataDir {
     }
 }
 
+#[allow(
+    clippy::useless_conversion,
+    reason = "RawMode is u16 on macOS and u32 on Linux"
+)]
 pub fn apply_process_umask() -> u32 {
     u32::from(rustix::process::umask(Mode::from_raw_mode(PROCESS_UMASK)).as_raw_mode())
 }
