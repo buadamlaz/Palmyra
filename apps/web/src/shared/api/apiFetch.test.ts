@@ -213,9 +213,9 @@ test("unit_apiFetch_parses_error_envelope", async () => {
 });
 
 test("unit_apiFetch_sends_csrf_on_mutation", async () => {
-  setCookie("palmr_csrf2=wrong");
+  setCookie("palmyra_csrf2=wrong");
   setCookie(`${CSRF_COOKIE}=csrf-token-value`);
-  setCookie("xpalmr_csrf=also-wrong");
+  setCookie("xpalmyra_csrf=also-wrong");
   const spy = stubFetch(() => new Response(null, { status: 204 }));
 
   for (const method of ALL_METHODS) {
@@ -250,7 +250,7 @@ describe("request construction", () => {
     const spy = stubFetch(() => new Response(null, { status: 204 }));
 
     await fixtureFetch("delete", "/items", { headers: { [CSRF_HEADER]: "stale" } });
-    await fixtureFetch("get", "/items", { headers: { "x-palmr-csrf": "stale" } });
+    await fixtureFetch("get", "/items", { headers: { "x-palmyra-csrf": "stale" } });
 
     expect(sentRequest(spy, 0).headers.get(CSRF_HEADER)).toBe("canonical");
     expect(sentRequest(spy, 1).headers.has(CSRF_HEADER)).toBe(false);
@@ -300,14 +300,14 @@ describe("request construction", () => {
   });
 
   test("the URL is relative to the base path and never repeats the API prefix", async () => {
-    useBase("/palmr/");
+    useBase("/palmyra/");
     const spy = stubFetch(() => json({ id: "a/b", name: "x" }));
 
     await fixtureFetch("get", "/items/{itemId}", { path: { itemId: "a/b?c#d" } });
     await fixtureFetch("get", "/items", { query: { cursor: "n&x", tag: ["a", "b"] } });
 
-    expect(sentRequest(spy, 0).url).toBe("/palmr/api/v1/items/a%2Fb%3Fc%23d");
-    expect(sentRequest(spy, 1).url).toBe("/palmr/api/v1/items?cursor=n%26x&tag=a&tag=b");
+    expect(sentRequest(spy, 0).url).toBe("/palmyra/api/v1/items/a%2Fb%3Fc%23d");
+    expect(sentRequest(spy, 1).url).toBe("/palmyra/api/v1/items?cursor=n%26x&tag=a&tag=b");
   });
 
   test("the URL at the root base path", async () => {
@@ -462,7 +462,7 @@ describe("error classification", () => {
   });
 
   test.each([413, 429, 502, 503, 504])(
-    "a Palmr envelope on %i keeps its server code",
+    "a Palmyra envelope on %i keeps its server code",
     async (status) => {
       stubFetch(() =>
         json(
@@ -600,7 +600,7 @@ describe("error classification", () => {
 });
 
 describe("Retry-After", () => {
-  test("delta seconds on a Palmr envelope are kept", async () => {
+  test("delta seconds on a Palmyra envelope are kept", async () => {
     stubFetch(() =>
       json(
         { error: { code: "RATE_LIMITED", message: "m", requestId: "r", details: {} } },

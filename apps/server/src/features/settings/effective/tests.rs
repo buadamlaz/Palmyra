@@ -82,7 +82,7 @@ impl Harness {
         let clock = TestClock::new(datetime!(2026-09-25 12:00 UTC));
         let settings = SettingsHandle::new(settings);
         let config = OperatorConfig::load(&EnvironmentSource::from_vars([(
-            "PALMR_BASE_URL",
+            "PALMYRA_BASE_URL",
             "https://files.example.test",
         )]))
         .unwrap()
@@ -181,7 +181,7 @@ impl Harness {
             request.headers_mut().insert(
                 COOKIE,
                 HeaderValue::from_str(&format!(
-                    "palmr_session={}; palmr_csrf={}",
+                    "palmyra_session={}; palmyra_csrf={}",
                     session.session_token.expose_secret(),
                     session.csrf_token.expose_secret()
                 ))
@@ -222,7 +222,7 @@ fn configured_smtp() -> AppSettings {
     settings.smtp.host = Some("smtp.secret-host.example".to_owned());
     settings.smtp.username = Some("smtp-user-sentinel".to_owned());
     settings.smtp.password = Some(Secret::new("smtp-password-sentinel".to_owned()));
-    settings.smtp.from_email = Some("palmr@example.test".to_owned());
+    settings.smtp.from_email = Some("palmyra@example.test".to_owned());
     settings
 }
 
@@ -291,7 +291,7 @@ async fn it_settings_effective_shape_and_no_secrets() {
     for leaked in [
         "sentinel",
         "secret-host",
-        "palmr@example.test",
+        "palmyra@example.test",
         "shape@example.test",
         "user-shape",
         "password\":",

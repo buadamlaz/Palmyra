@@ -10,7 +10,7 @@ import { server } from "../../test/server";
 import type { BootState } from "../bootstrap/bootState";
 import { authenticatedRoutes } from "../guards/chain";
 import { AppShell, type AppShellProps } from "./AppShell";
-import { PALMR_REPOSITORY_URL, POWERED_BY_TEXT } from "./ShellFooter";
+import { PALMYRA_REPOSITORY_URL, POWERED_BY_TEXT } from "./ShellFooter";
 
 const LOGOUT_URL = "*/api/v1/auth/logout";
 
@@ -168,7 +168,7 @@ test("component_footer_version_and_powered_by_toggles", async () => {
   expect(screen.getByTestId("app-version").textContent).toBe("4.0.0");
   const poweredBy = screen.getByTestId("powered-by");
   expect(poweredBy.textContent).toBe(POWERED_BY_TEXT);
-  expect(poweredBy.getAttribute("href")).toBe(PALMR_REPOSITORY_URL);
+  expect(poweredBy.getAttribute("href")).toBe(PALMYRA_REPOSITORY_URL);
   shown.view.unmount();
 
   const withoutVersion = await renderRouter(shellRoutes(), {
@@ -213,7 +213,7 @@ test("component_powered_by_credit_text_and_link_are_fixed", async () => {
 
   const poweredBy = await screen.findByTestId("powered-by");
   expect(poweredBy.textContent).toBe(POWERED_BY_TEXT);
-  expect(poweredBy.getAttribute("href")).toBe(PALMR_REPOSITORY_URL);
+  expect(poweredBy.getAttribute("href")).toBe(PALMYRA_REPOSITORY_URL);
   expect(screen.getByTestId("app-version").textContent).toBe("9.9.9");
 });
 

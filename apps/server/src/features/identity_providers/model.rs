@@ -387,7 +387,7 @@ pub struct ProviderItem {
     pub validation_error: Option<String>,
     /// Number of users with an identity link to this provider.
     pub linked_user_count: u64,
-    /// Derived from `PALMR_BASE_URL`; register exactly this value at the identity provider.
+    /// Derived from `PALMYRA_BASE_URL`; register exactly this value at the identity provider.
     #[schema(read_only)]
     pub redirect_uri: String,
     pub created_at: String,
@@ -529,15 +529,15 @@ mod tests {
 
     #[test]
     fn unit_provider_redirect_uri_is_derived_from_the_base_url() {
-        let base = Url::parse("https://palmr.example.com").unwrap();
+        let base = Url::parse("https://palmyra.example.com").unwrap();
         assert_eq!(
             redirect_uri(&base, "google"),
-            "https://palmr.example.com/api/v1/auth/providers/google/callback"
+            "https://palmyra.example.com/api/v1/auth/providers/google/callback"
         );
-        let sub = Url::parse("https://example.com/palmr/").unwrap();
+        let sub = Url::parse("https://example.com/palmyra/").unwrap();
         assert_eq!(
             redirect_uri(&sub, "a-b"),
-            "https://example.com/palmr/api/v1/auth/providers/a-b/callback"
+            "https://example.com/palmyra/api/v1/auth/providers/a-b/callback"
         );
     }
 }

@@ -25,8 +25,8 @@ pub const OWNED_DIRECTORIES: [&str; 7] = [
 const UPLOADS: &str = "uploads";
 const OBJECTS: &str = "storage/objects";
 
-const PROBE_PREFIX: &str = ".palmr-write-test-";
-const PROBE_PAYLOAD: &[u8] = b"palmr write probe";
+const PROBE_PREFIX: &str = ".palmyra-write-test-";
+const PROBE_PAYLOAD: &[u8] = b"palmyra write probe";
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum DataDirOperation {
@@ -114,7 +114,7 @@ impl DataDirError {
     fn hint(&self) -> String {
         let ProcessIdentity { uid, gid } = self.identity;
         let ownership = format!(
-            "fix ownership on the host once, for example `chown -R {uid}:{gid} <host directory mounted at PALMR_DATA_DIR>`, or run the container as the owning user with Docker `user:`; Palmr never changes ownership itself"
+            "fix ownership on the host once, for example `chown -R {uid}:{gid} <host directory mounted at PALMYRA_DATA_DIR>`, or run the container as the owning user with Docker `user:`; Palmyra never changes ownership itself"
         );
         match &self.cause {
             DataDirCause::NotADirectory => format!("{} must be a directory", self.path.display()),
@@ -123,7 +123,7 @@ impl DataDirError {
             }
             DataDirCause::Io(error) => match error.kind() {
                 io::ErrorKind::NotFound if self.data_root => {
-                    "PALMR_DATA_DIR does not exist; the persistent volume is probably not mounted. Palmr never creates the data directory itself".to_owned()
+                    "PALMYRA_DATA_DIR does not exist; the persistent volume is probably not mounted. Palmyra never creates the data directory itself".to_owned()
                 }
                 io::ErrorKind::ReadOnlyFilesystem => {
                     "the volume is mounted read-only; remove `:ro` from the mount".to_owned()
@@ -145,7 +145,7 @@ impl fmt::Display for DataDirError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         write!(
             f,
-            "{STARTUP_DATA_DIR_NOT_WRITABLE}: Palmr cannot use {} (operation: {}; reason: ",
+            "{STARTUP_DATA_DIR_NOT_WRITABLE}: Palmyra cannot use {} (operation: {}; reason: ",
             self.path.display(),
             self.operation.as_str()
         )?;
@@ -353,7 +353,7 @@ fn exercise(mut file: File) -> Result<(), (DataDirOperation, DataDirCause)> {
     Ok(())
 }
 
-// The process id alone is not unique across restarts: in a container Palmr is
+// The process id alone is not unique across restarts: in a container Palmyra is
 // always PID 1, so a probe left behind by a crash would collide on every later
 // start and the exclusive create would fail forever.
 fn probe_id() -> io::Result<String> {
@@ -431,8 +431,8 @@ mod tests {
         let root = TempDir::new().unwrap();
         fs::create_dir_all(root.path().join("uploads/0192")).unwrap();
         fs::write(root.path().join("uploads/0192/blob"), b"staged").unwrap();
-        fs::write(root.path().join("palmr.db"), b"db").unwrap();
-        fs::write(root.path().join(".palmr-write-test-1"), b"stale").unwrap();
+        fs::write(root.path().join("palmyra.db"), b"db").unwrap();
+        fs::write(root.path().join(".palmyra-write-test-1"), b"stale").unwrap();
         fs::create_dir(root.path().join("minio-data")).unwrap();
 
         DataDir::prepare(root.path()).unwrap();
@@ -441,9 +441,9 @@ mod tests {
         let mut expected = owned_tree();
         expected.extend(
             [
-                ".palmr-write-test-1",
+                ".palmyra-write-test-1",
                 "minio-data",
-                "palmr.db",
+                "palmyra.db",
                 "uploads/0192",
                 "uploads/0192/blob",
             ]

@@ -269,7 +269,7 @@ fn unit_s3_control_plane_has_no_forbidden_construction() {
         for token in [
             "aws_sdk_s3",
             "aws_smithy",
-            "PALMR_STORAGE_PROVIDER",
+            "PALMYRA_STORAGE_PROVIDER",
             "ProviderKind",
             "to_bytes",
             "read_to_end",

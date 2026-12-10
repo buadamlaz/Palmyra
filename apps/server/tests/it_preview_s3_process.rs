@@ -54,22 +54,22 @@ async fn rig(presigned_get: bool) -> Result<Rig> {
     let data_dir = root.path().join("data");
     std::fs::create_dir(&data_dir)?;
     let mut env: Vec<(String, OsString)> = [
-        ("PALMR_STORAGE_PROVIDER", "s3"),
-        ("PALMR_S3_PROFILE", "minio"),
-        ("PALMR_S3_ENDPOINT", tapped.as_str()),
-        ("PALMR_S3_PUBLIC_ENDPOINT", minio.endpoint()),
-        ("PALMR_S3_REGION", "us-east-1"),
-        ("PALMR_S3_BUCKET", bucket.as_str()),
-        ("PALMR_S3_ACCESS_KEY", minio.access_key()),
-        ("PALMR_S3_SECRET_KEY", minio.secret_key()),
-        ("PALMR_S3_FORCE_PATH_STYLE", "true"),
+        ("PALMYRA_STORAGE_PROVIDER", "s3"),
+        ("PALMYRA_S3_PROFILE", "minio"),
+        ("PALMYRA_S3_ENDPOINT", tapped.as_str()),
+        ("PALMYRA_S3_PUBLIC_ENDPOINT", minio.endpoint()),
+        ("PALMYRA_S3_REGION", "us-east-1"),
+        ("PALMYRA_S3_BUCKET", bucket.as_str()),
+        ("PALMYRA_S3_ACCESS_KEY", minio.access_key()),
+        ("PALMYRA_S3_SECRET_KEY", minio.secret_key()),
+        ("PALMYRA_S3_FORCE_PATH_STYLE", "true"),
     ]
     .into_iter()
     .map(|(name, value)| (name.to_owned(), OsString::from(value)))
     .collect();
     if !presigned_get {
         env.push((
-            "PALMR_E2E_S3_PRESIGNED_GET".to_owned(),
+            "PALMYRA_E2E_S3_PRESIGNED_GET".to_owned(),
             OsString::from("off"),
         ));
     }
@@ -323,7 +323,7 @@ async fn it_preview_s3_conditional_range_real_minio() -> Result<()> {
     assert_ne!(
         unchanged.require("etag")?,
         provider_etag,
-        "Palmr's own validator"
+        "Palmyra's own validator"
     );
     assert_eq!(unchanged.require("cache-control")?, "private, no-cache");
     assert!(rig.tap.object_reads().is_empty());
@@ -359,10 +359,10 @@ async fn it_preview_s3_conditional_range_real_minio() -> Result<()> {
         assert_eq!(reply.sha256(), generated_digest(MEDIA)?);
         assert_eq!(reply.require("content-length")?, MEDIA.to_string());
     }
-    let by_palmr = rig
+    let by_palmyra = rig
         .preview(&file, &[("range", "bytes=0-9"), ("if-range", &own)])
         .await?;
-    assert_eq!(by_palmr.status, 206);
+    assert_eq!(by_palmyra.status, 206);
     Ok(())
 }
 

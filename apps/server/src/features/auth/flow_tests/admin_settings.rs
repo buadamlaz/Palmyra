@@ -173,7 +173,7 @@ async fn it_settings_admin_get_and_patch_round_trip() {
         all.json(),
         json!({
             "general": {
-                "appName": "Palmr",
+                "appName": "Palmyra",
                 "appDescription": "Self-hosted file transfer",
                 "defaultLocale": "en-US",
                 "hideVersion": false,
@@ -344,7 +344,7 @@ async fn it_settings_normal_user_is_forbidden() {
     assert_eq!(stack.scalar_i64("SELECT COUNT(*) FROM audit_events WHERE action LIKE '%POLICY%' OR action = 'SETTING_CHANGED'").await, 0);
     assert_eq!(
         stack.read_settings("general", &admin).await["appName"],
-        "Palmr"
+        "Palmyra"
     );
     stack.stop().await;
 }
@@ -446,7 +446,7 @@ async fn it_settings_unknown_group_key_and_body_shape() {
         assert_eq!(rejected.json()["error"]["details"], json!({}), "{body}");
     }
     assert_eq!(stack.all_stored_settings().await, before);
-    assert_eq!(stack.settings.current().app_name(), "Palmr");
+    assert_eq!(stack.settings.current().app_name(), "Palmyra");
 
     for body in [json!([]), json!("appName"), json!(7), json!(null)] {
         let rejected = stack.patch_settings("general", &admin, &body).await;
@@ -541,7 +541,7 @@ async fn it_settings_wrong_json_types_and_invalid_values() {
         "SETTING_VALUE_INVALID",
     );
     assert_eq!(stack.all_stored_settings().await, before);
-    assert_eq!(stack.settings.current().app_name(), "Palmr");
+    assert_eq!(stack.settings.current().app_name(), "Palmyra");
     stack.stop().await;
 }
 
@@ -884,7 +884,7 @@ async fn it_settings_change_audited_in_tx() {
             (
                 "SETTING_CHANGED".to_owned(),
                 "app_name".to_owned(),
-                json!({ "key": "app_name", "from": "Palmr", "to": "Nova" })
+                json!({ "key": "app_name", "from": "Palmyra", "to": "Nova" })
             ),
             (
                 "SETTING_CHANGED".to_owned(),
@@ -1266,7 +1266,7 @@ async fn it_settings_operator_values_are_not_expressible() {
     for operator in crate::config::Variable::ALL {
         let camel = operator
             .name()
-            .trim_start_matches("PALMR_")
+            .trim_start_matches("PALMYRA_")
             .to_lowercase()
             .split('_')
             .enumerate()
@@ -1302,7 +1302,7 @@ async fn it_settings_operator_values_are_not_expressible() {
     ];
     for operator in crate::config::Variable::ALL {
         let name = operator.name();
-        let lowered = name.trim_start_matches("PALMR_").to_lowercase();
+        let lowered = name.trim_start_matches("PALMYRA_").to_lowercase();
         if smtp_members
             .iter()
             .any(|member| member.to_lowercase() == lowered.replace('_', ""))

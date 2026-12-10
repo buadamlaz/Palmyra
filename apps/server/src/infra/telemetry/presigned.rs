@@ -48,8 +48,8 @@ mod tests {
         "<presigned:storage.example.com/bucket/object>"
     )]
     #[case::explicit_port(
-        "http://minio:9000/palmr/objects/ab/cd?X-Amz-Signature=f00dfacecafe5ea1ed5160a7e2e",
-        "<presigned:minio:9000/palmr/objects/ab/cd>"
+        "http://minio:9000/palmyra/objects/ab/cd?X-Amz-Signature=f00dfacecafe5ea1ed5160a7e2e",
+        "<presigned:minio:9000/palmyra/objects/ab/cd>"
     )]
     #[case::userinfo_and_fragment(
         "https://AKIA:f00dfacecafe5ea1ed5160a7e2e@storage.example.com/b/o#f00dfacecafe5ea1ed5160a7e2e",

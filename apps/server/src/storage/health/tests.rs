@@ -585,9 +585,9 @@ fn unit_probe_key_is_outside_object_key_grammar() {
         format!("{PROBE_PREFIX}0192f3c8d7e94a1b8f0c2d5e6a7b8c9d"),
         PROBE_PREFIX.to_owned(),
         format!("/{}", key.as_str()),
-        format!("_palmr/probe//{}", key.oid()),
-        format!("_PALMR/probe/{}", key.oid()),
-        "objects/_palmr/probe".to_owned(),
+        format!("_palmyra/probe//{}", key.oid()),
+        format!("_PALMYRA/probe/{}", key.oid()),
+        "objects/_palmyra/probe".to_owned(),
     ] {
         assert_eq!(ProbeKey::from_listed(&hostile), None, "{hostile}");
     }
@@ -613,7 +613,7 @@ fn unit_probe_key_has_no_public_constructor() {
         .split("#[cfg(test)]")
         .next()
         .unwrap();
-    assert!(!key_source.contains("_palmr"));
+    assert!(!key_source.contains("_palmyra"));
     assert!(!key_source.contains("from_unchecked"));
 }
 

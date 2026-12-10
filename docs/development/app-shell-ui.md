@@ -32,7 +32,7 @@ Everything is expressed with Ant Design tokens (`theme.useToken()`) and inline s
 
 ## Footer
 
-The version is a small monospace chip (`fontFamilyCode`, `colorFillQuaternary`); its text content must stay the bare version string. `Powered by Palmr` uses `colorTextTertiary` and stays pinned to the inline end. Both are separated from content by a `colorSplit` hairline. Visibility rules are unchanged (Decision 93).
+The version is a small monospace chip (`fontFamilyCode`, `colorFillQuaternary`); its text content must stay the bare version string. `Powered by Palmyra` uses `colorTextTertiary` and stays pinned to the inline end. Both are separated from content by a `colorSplit` hairline. Visibility rules are unchanged (Decision 93).
 
 ## Page conventions
 
@@ -64,19 +64,19 @@ The version is a small monospace chip (`fontFamilyCode`, `colorFillQuaternary`);
 
 Component tests cannot see layout. For any change to the shell, run the real backend against a throwaway data directory and capture desktop (1440 × 900), tablet (834 × 1112, drawer open) and phone (390 × 844) in both colour schemes, plus the expanded account menu and the collapsed sider.
 
-While iterating, use the Vite dev server with hot reload. It serves the SPA on `http://localhost:5173` and proxies `/api` to the backend (`PALMR_DEV_API`, default `http://127.0.0.1:5487`). `PALMR_BASE_URL` must be the Vite origin so the backend accepts the browser's requests:
+While iterating, use the Vite dev server with hot reload. It serves the SPA on `http://localhost:5173` and proxies `/api` to the backend (`PALMYRA_DEV_API`, default `http://127.0.0.1:5487`). `PALMYRA_BASE_URL` must be the Vite origin so the backend accepts the browser's requests:
 
 ```sh
-PALMR_DATA_DIR=$(mktemp -d) PALMR_BASE_URL=http://localhost:5173 cargo run -p palmr-server --bin palmr
+PALMYRA_DATA_DIR=$(mktemp -d) PALMYRA_BASE_URL=http://localhost:5173 cargo run -p palmyra-server --bin palmyra
 pnpm --filter web dev
 ```
 
-If port 5487 is taken, start the backend with `PALMR_PORT=5488` and the web server with `PALMR_DEV_API=http://127.0.0.1:5488`. The dev server does not receive the backend's head injection (CSP nonce, favicon), so confirm the final result against the binary serving the built SPA:
+If port 5487 is taken, start the backend with `PALMYRA_PORT=5488` and the web server with `PALMYRA_DEV_API=http://127.0.0.1:5488`. The dev server does not receive the backend's head injection (CSP nonce, favicon), so confirm the final result against the binary serving the built SPA:
 
 ```sh
 pnpm --filter web build
-cargo build -p palmr-server --bin palmr --features dev-assets
-PALMR_DATA_DIR=$(mktemp -d) PALMR_PORT=5599 PALMR_BASE_URL=http://127.0.0.1:5599 target/debug/palmr
+cargo build -p palmyra-server --bin palmyra --features dev-assets
+PALMYRA_DATA_DIR=$(mktemp -d) PALMYRA_PORT=5599 PALMYRA_BASE_URL=http://127.0.0.1:5599 target/debug/palmyra
 ```
 
 With `dev-assets` the server reads `apps/web/dist` from disk, but the asset manifest is read at startup: restart the binary after each web build.

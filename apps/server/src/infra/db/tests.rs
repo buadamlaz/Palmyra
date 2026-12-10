@@ -141,8 +141,8 @@ async fn it_sqlite_runtime_defaults() {
 
     let root = TempDir::new().unwrap();
     let explicit = config(&[
-        ("PALMR_DB_SYNCHRONOUS", "normal"),
-        ("PALMR_DB_READ_CONNECTIONS", "7"),
+        ("PALMYRA_DB_SYNCHRONOUS", "normal"),
+        ("PALMYRA_DB_READ_CONNECTIONS", "7"),
     ]);
     let pools = open(root.path(), &explicit).await;
     assert_eq!(pools.writer().options().get_max_connections(), 1);
@@ -164,7 +164,11 @@ async fn it_sqlite_runtime_defaults() {
 #[tokio::test]
 async fn it_foreign_keys_on_every_connection() {
     let root = TempDir::new().unwrap();
-    let pools = open(root.path(), &config(&[("PALMR_DB_READ_CONNECTIONS", "3")])).await;
+    let pools = open(
+        root.path(),
+        &config(&[("PALMYRA_DB_READ_CONNECTIONS", "3")]),
+    )
+    .await;
     sqlx::raw_sql(
         "CREATE TABLE fk_parent(id INTEGER PRIMARY KEY);
          CREATE TABLE fk_child(parent_id INTEGER NOT NULL REFERENCES fk_parent(id));",
@@ -264,7 +268,11 @@ async fn it_shutdown_checkpoints_wal() {
     let root = TempDir::new().unwrap();
     let database = root.path().join(DATABASE_FILE);
     let wal = root.path().join(format!("{DATABASE_FILE}-wal"));
-    let pools = open(root.path(), &config(&[("PALMR_DB_READ_CONNECTIONS", "2")])).await;
+    let pools = open(
+        root.path(),
+        &config(&[("PALMYRA_DB_READ_CONNECTIONS", "2")]),
+    )
+    .await;
 
     sqlx::raw_sql("CREATE TABLE wal_activity(id INTEGER PRIMARY KEY, payload BLOB NOT NULL)")
         .execute(pools.writer())

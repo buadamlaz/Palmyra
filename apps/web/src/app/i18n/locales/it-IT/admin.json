@@ -207,7 +207,7 @@
       "expiry": "Valido per",
       "expiryHint": "Lascia vuoto per usare la validità degli inviti dell'istanza.",
       "sendEmail": "Invia l'invito per e-mail",
-      "sendEmailHint": "Palmr invia il link all'indirizzo indicato sopra.",
+      "sendEmailHint": "Palmyra invia il link all'indirizzo indicato sopra.",
       "sendEmailOff": "L'e-mail non è configurata, quindi riceverai un link da condividere tu stesso.",
       "submit": "Crea invito"
     },
@@ -402,7 +402,7 @@
       "appDescription": "Descrizione",
       "defaultLocale": "Lingua predefinita",
       "thumbnailSourceLimit": "Limite sorgente miniature",
-      "thumbnailSourceLimitHint": "L'immagine più grande per cui Palmr genera una miniatura.",
+      "thumbnailSourceLimitHint": "L'immagine più grande per cui Palmyra genera una miniatura.",
       "thumbnailLimits": {
         "64MiB": "64 MiB",
         "128MiB": "128 MiB",
@@ -410,8 +410,8 @@
         "512MiB": "512 MiB",
         "unlimited": "Nessun limite"
       },
-      "showVersion": "Mostra il numero di versione di Palmr",
-      "poweredByVisible": "Mostra «Powered by Palmr»"
+      "showVersion": "Mostra il numero di versione di Palmyra",
+      "poweredByVisible": "Mostra «Powered by Palmyra»"
     },
     "security": {
       "title": "Accesso e sessioni",
@@ -449,7 +449,7 @@
         "passwordResetValidityMinutes": "Per quanto tempo funziona un link di reimpostazione inviato per e-mail.",
         "inviteValidityHours": "Usata quando un invito non imposta una propria scadenza.",
         "trustedDeviceDurationDays": "Per quanto tempo un dispositivo attendibile salta il secondo fattore.",
-        "twoFactorRequired": "Gli account locali devono configurarla prima di poter usare Palmr.",
+        "twoFactorRequired": "Gli account locali devono configurarla prima di poter usare Palmyra.",
         "trustedDevicesEnabled": "Permette di saltare il secondo fattore sui dispositivi attendibili."
       }
     },
@@ -477,7 +477,7 @@
     "pageTitle": "SMTP",
     "pageDescription": "Posta in uscita per inviti, reimpostazioni di password e notifiche.",
     "title": "Server di posta",
-    "description": "Palmr funziona anche senza e-mail. Le funzioni che la richiedono restano non disponibili finché non viene configurata.",
+    "description": "Palmyra funziona anche senza e-mail. Le funzioni che la richiedono restano non disponibili finché non viene configurata.",
     "enabledTag": "Attivo",
     "disabledTag": "Disattivato",
     "fields": {
@@ -654,7 +654,7 @@
       "slug": "Slug",
       "slugHint": "Da 2 a 40 lettere minuscole, cifre, trattini o trattini bassi. Diventa parte dell'URI di reindirizzamento e non può essere modificato in seguito.",
       "issuerUrl": "URL dell'emittente",
-      "issuerHint": "Palmr legge le impostazioni del provider da questo indirizzo.",
+      "issuerHint": "Palmyra legge le impostazioni del provider da questo indirizzo.",
       "clientId": "ID client",
       "clientSecret": "Segreto del client",
       "secretWriteOnly": "Memorizzato cifrato e mai più mostrato.",
@@ -744,7 +744,7 @@
       "intro": "Controlla queste conseguenze prima di continuare.",
       "points": {
         "unavailable": "L'accesso locale con password non sarà più disponibile per nessuno, te compreso.",
-        "admission": "Palmr lo consente solo quando un provider attivo è stato testato con successo nelle ultime 24 ore ed è collegato a un amministratore attivo, te compreso.",
+        "admission": "Palmyra lo consente solo quando un provider attivo è stato testato con successo nelle ultime 24 ore ed è collegato a un amministratore attivo, te compreso.",
         "standing": "Dopo la disattivazione, le modifiche che rimuoverebbero l'ultimo percorso di accesso di un amministratore tramite provider vengono rifiutate.",
         "recovery": "Se resti bloccato fuori, un operatore può ripristinare l'accesso dalla riga di comando."
       },

@@ -8,7 +8,7 @@ Introduced in M14-T03 and completed by M14-T04; M14-T05 connects it to finalizat
 | Staging seam | `apps/server/src/storage/staging.rs` (`StagingStorage`, `StagingAppend`) implemented by `storage/local/staging.rs` |
 | Routes | `OPTIONS/POST /api/v1/uploads/tus`, `HEAD/PATCH/DELETE/POST /api/v1/uploads/tus/{id}` (the last `POST` is the `X-HTTP-Method-Override` form) |
 | Integration tests | `apps/server/src/features/auth/flow_tests/tus*.rs` (in-process), `apps/server/tests/it_tus_patch.rs` (real TCP, real shutdown and restart, generated data) |
-| Third-party client | `tests/tus-conformance` (`tus-js-client`, pinned) against a real `palmr` process; CI job `tus-conformance` |
+| Third-party client | `tests/tus-conformance` (`tus-js-client`, pinned) against a real `palmyra` process; CI job `tus-conformance` |
 
 ## What a TUS resource is
 
@@ -24,7 +24,7 @@ The durable intent comes first because every reaper in the plan acts on rows. A 
 
 ## `creation-with-upload` and the bounded loop
 
-`append.rs` is the one loop shared by `POST` (creation-with-upload) and `PATCH`. It copies each frame through one `PALMR_UPLOAD_BUFFER_BYTES` buffer, flushes every 8 MiB or 2 s (sync, then one short transaction that persists the offset and renews the 60 s lease), applies a per-frame idle timeout (`408 TRANSFER_IDLE_TIMEOUT`, never a whole-transfer deadline), and runs in a spawned task so a client disconnect still persists the final offset and releases the lease. Ceilings are applied before a byte is accepted: the declared length, the effective maximum for a deferred length, and the owner's quota headroom for items whose size was never reserved. Bytes past a ceiling are not stored.
+`append.rs` is the one loop shared by `POST` (creation-with-upload) and `PATCH`. It copies each frame through one `PALMYRA_UPLOAD_BUFFER_BYTES` buffer, flushes every 8 MiB or 2 s (sync, then one short transaction that persists the offset and renews the 60 s lease), applies a per-frame idle timeout (`408 TRANSFER_IDLE_TIMEOUT`, never a whole-transfer deadline), and runs in a spawned task so a client disconnect still persists the final offset and releases the lease. Ceilings are applied before a byte is accepted: the declared length, the effective maximum for a deferred length, and the owner's quota headroom for items whose size was never reserved. Bytes past a ceiling are not stored.
 
 When the body fills `Upload-Length` the row is `in_progress` with `upload_offset = upload_length` and the item is `uploading`; that predicate is the finalizer's input and the completion of the request starts it (see the boundary below).
 
@@ -56,7 +56,7 @@ The application cancels one token before it stops accepting connections. Each st
 
 ### Startup recovery
 
-`tus.release_orphan_leases` is registered in `ReconcileRegistry::production()` (`app/reconcile.rs`). It runs after the exclusive instance/data-dir lock is acquired and before the listener serves, in one short batched write transaction: `locked_by`/`lock_expires_at` become `NULL` on `created`/`in_progress` rows whose holder is not this instance. The lock proves the previous single-host writer is gone; a second live process on the same data directory cannot start, so it cannot run this step against a live writer (`it_tus_startup_recovery_never_runs_against_a_live_instance`). Nothing else changes: no offset, no staging byte, no session, no reservation, no state; no filesystem I/O. It is not a reaper: expiry and staging cleanup belong to the `tus.expire_stale` job described in [transfer-reaper.md](./transfer-reaper.md), which startup only schedules. Tests: `it_startup_reconcile_releases_orphan_tus_leases_and_nothing_else` (unit, pins the exact columns and idempotency), the `it_tus_startup_*` integration tests, and `it_tus_real_process_crash_recovers_without_a_lease_wait`, which `SIGKILL`s a real `palmr`, restarts it on the same data directory and resumes immediately.
+`tus.release_orphan_leases` is registered in `ReconcileRegistry::production()` (`app/reconcile.rs`). It runs after the exclusive instance/data-dir lock is acquired and before the listener serves, in one short batched write transaction: `locked_by`/`lock_expires_at` become `NULL` on `created`/`in_progress` rows whose holder is not this instance. The lock proves the previous single-host writer is gone; a second live process on the same data directory cannot start, so it cannot run this step against a live writer (`it_tus_startup_recovery_never_runs_against_a_live_instance`). Nothing else changes: no offset, no staging byte, no session, no reservation, no state; no filesystem I/O. It is not a reaper: expiry and staging cleanup belong to the `tus.expire_stale` job described in [transfer-reaper.md](./transfer-reaper.md), which startup only schedules. Tests: `it_startup_reconcile_releases_orphan_tus_leases_and_nothing_else` (unit, pins the exact columns and idempotency), the `it_tus_startup_*` integration tests, and `it_tus_real_process_crash_recovers_without_a_lease_wait`, which `SIGKILL`s a real `palmyra`, restarts it on the same data directory and resumes immediately.
 
 Known gap: the canonical audit catalogue has no action for a downward offset repair, so the repair is a structured `WARN` diagnostic only; the audited action is left for a later convergence.
 
@@ -70,13 +70,13 @@ DELETE and the streaming request coordinate only through durable state. Every of
 
 ## Errors
 
-Every failure carries the TUS status, `Tus-Resumable`, `Cache-Control: no-store`, `X-Request-Id` and the Palmr envelope (a `HEAD` response has no body by HTTP). Unknown and foreign uploads are the same `404 NOT_FOUND`; an owned upload that expired or was terminated is `410 UPLOAD_SESSION_EXPIRED`. `Upload-Concat` is `501 TUS_EXTENSION_UNSUPPORTED` before anything is parsed. A header problem is `400 UPLOAD_METADATA_INVALID` with `details.key`.
+Every failure carries the TUS status, `Tus-Resumable`, `Cache-Control: no-store`, `X-Request-Id` and the Palmyra envelope (a `HEAD` response has no body by HTTP). Unknown and foreign uploads are the same `404 NOT_FOUND`; an owned upload that expired or was terminated is `410 UPLOAD_SESSION_EXPIRED`. `Upload-Concat` is `501 TUS_EXTENSION_UNSUPPORTED` before anything is parsed. A header problem is `400 UPLOAD_METADATA_INVALID` with `details.key`.
 
 ## Running the third-party client locally
 
 ```sh
-cargo build --package palmr-server --bin palmr
-PALMR_BIN="$PWD/target/debug/palmr" pnpm --filter @palmr/tus-conformance test
+cargo build --package palmyra-server --bin palmyra
+PALMYRA_BIN="$PWD/target/debug/palmyra" pnpm --filter @palmyra/tus-conformance test
 ```
 
 The suite drives `tus-js-client` (chunked `PATCH`, one long `PATCH`, a streamed body of deferred length, resume after an interrupted request, the checksum header through `onBeforeRequest`, termination) and raw requests for the cases a client library hides (`409`, `423`, `460`, `413`, header validation, method override). No test is skipped or recorded as a todo.

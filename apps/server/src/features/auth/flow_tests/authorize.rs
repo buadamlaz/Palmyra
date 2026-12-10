@@ -453,11 +453,11 @@ async fn it_authorize_state_binding_and_nonce_are_hashed_and_independent() {
     let first = authorize(&stack, "corp", &json!({ "purpose": "login" }), 70).await;
     assert_eq!(first.status, StatusCode::OK);
     let first_url = authorization_url(&first);
-    let first_cookie = first.cookie("palmr_oauth");
+    let first_cookie = first.cookie("palmyra_oauth");
     let second = authorize(&stack, "corp", &json!({ "purpose": "login" }), 71).await;
     assert_eq!(second.status, StatusCode::OK);
     let second_url = authorization_url(&second);
-    let second_cookie = second.cookie("palmr_oauth");
+    let second_cookie = second.cookie("palmyra_oauth");
 
     let first_state = query_param(&first_url, "state").unwrap();
     let second_state = query_param(&second_url, "state").unwrap();
@@ -519,7 +519,7 @@ async fn it_authorize_cookie_attributes_and_ten_minute_lifetime() {
     let cookies = fetched.set_cookies();
     assert_eq!(cookies.len(), 1, "{cookies:?}");
     let cookie = &cookies[0];
-    assert!(cookie.starts_with("palmr_oauth="), "{cookie}");
+    assert!(cookie.starts_with("palmyra_oauth="), "{cookie}");
     assert!(cookie.contains("; Path=/api/v1/auth/providers"), "{cookie}");
     assert!(cookie.contains("; SameSite=Lax"), "{cookie}");
     assert!(cookie.contains("; Max-Age=600"), "{cookie}");

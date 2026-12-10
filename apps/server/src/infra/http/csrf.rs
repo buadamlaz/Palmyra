@@ -19,7 +19,7 @@ use crate::domain::error_code::ErrorCode;
 use crate::infra::crypto::hash::TokenDigest;
 use crate::infra::crypto::token::Token;
 
-pub const CSRF_HEADER: HeaderName = HeaderName::from_static("x-palmr-csrf");
+pub const CSRF_HEADER: HeaderName = HeaderName::from_static("x-palmyra-csrf");
 
 const FORM_URLENCODED: &str = "application/x-www-form-urlencoded";
 const JSON: &str = "application/json";

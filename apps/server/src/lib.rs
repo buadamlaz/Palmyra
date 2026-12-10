@@ -1,5 +1,5 @@
 #[cfg(not(unix))]
-compile_error!("Palmr runs on Unix-like operating systems only");
+compile_error!("Palmyra runs on Unix-like operating systems only");
 
 #[cfg_attr(
     not(test),

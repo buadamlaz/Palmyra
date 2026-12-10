@@ -1944,7 +1944,7 @@ export interface components {
             id: string;
             /**
              * @description The one-time invite link, built from the configured public base URL.
-             * @example https://palmr.example.com/invite/9f3c…
+             * @example https://palmyra.example.com/invite/9f3c…
              */
             inviteUrl: string;
         };
@@ -1953,7 +1953,7 @@ export interface components {
             checksumHeadersRequired: boolean;
             /** Format: int32 */
             maxPresignBatch: number;
-            /** @description The Palmr handle of the multipart upload. It is not the provider's upload id and addresses nothing by itself: every route is addressed by session and item. */
+            /** @description The Palmyra handle of the multipart upload. It is not the provider's upload id and addresses nothing by itself: every route is addressed by session and item. */
             multipartId: string;
             /** Format: int32 */
             partCount: number;
@@ -1981,7 +1981,7 @@ export interface components {
             endpoints?: null | components["schemas"]["EndpointsRequest"];
             /**
              * @description OIDC only. Discovery runs from `<issuerUrl>/.well-known/openid-configuration`, and the document's `issuer` must equal this value exactly.
-             * @example https://sso.example.com/application/o/palmr/
+             * @example https://sso.example.com/application/o/palmyra/
              */
             issuerUrl?: string | null;
             preset?: null | components["schemas"]["Preset"];
@@ -2060,14 +2060,14 @@ export interface components {
         };
         DetailValue: boolean | number | number[] | string | string[] | components["schemas"]["CheckDetail"][] | components["schemas"]["BlockerDetail"][] | components["schemas"]["ItemFailureDetail"][];
         DiscoverRequest: {
-            /** @example https://sso.example.com/application/o/palmr/ */
+            /** @example https://sso.example.com/application/o/palmyra/ */
             issuerUrl: string;
         };
         Discovered: {
             endpoints: components["schemas"]["Endpoints"];
             /**
              * @description The `issuer` of the discovery document; it always equals the requested issuer exactly.
-             * @example https://sso.example.com/application/o/palmr/
+             * @example https://sso.example.com/application/o/palmyra/
              */
             issuerUrl: string;
             /** @description `scopes_supported`, bounded; empty when the document omits it. */
@@ -2133,7 +2133,7 @@ export interface components {
              * @example 2026-09-22T14:18:51.204Z
              */
             expiresAt: string;
-            /** @example otpauth://totp/Palmr:ada@example.com?secret=JBSWY3DPEHPK3PXPJBSWY3DPEHPK3PXP&issuer=Palmr&algorithm=SHA1&digits=6&period=30 */
+            /** @example otpauth://totp/Palmyra:ada@example.com?secret=JBSWY3DPEHPK3PXPJBSWY3DPEHPK3PXP&issuer=Palmyra&algorithm=SHA1&digits=6&period=30 */
             otpauthUri: string;
             /** @example JBSWY3DPEHPK3PXPJBSWY3DPEHPK3PXP */
             secretBase32: string;
@@ -2184,7 +2184,7 @@ export interface components {
         /** Format: binary */
         FileBytes: string;
         FileItem: {
-            /** @description The content type Palmr stored when the file was finalized. It is never the type the browser declared. */
+            /** @description The content type Palmyra stored when the file was finalized. It is never the type the browser declared. */
             contentType: string;
             createdAt: string;
             description: string | null;
@@ -2265,7 +2265,7 @@ export interface components {
             appDescription?: string;
             /**
              * @description Trimmed, 1–100 characters, no control characters.
-             * @example Palmr
+             * @example Palmyra
              */
             appName?: string;
             /**
@@ -2280,7 +2280,7 @@ export interface components {
         GeneralSettings: {
             /** @example Self-hosted file transfer */
             appDescription: string;
-            /** @example Palmr */
+            /** @example Palmyra */
             appName: string;
             /** @example en-US */
             defaultLocale: string;
@@ -2402,7 +2402,7 @@ export interface components {
             code: string;
             /** Format: password */
             mfaToken: string;
-            /** @description Set `palmr_device` on success; refused with `TRUSTED_DEVICE_DISABLED` while the policy disables trusted devices. */
+            /** @description Set `palmyra_device` on success; refused with `TRUSTED_DEVICE_DISABLED` while the policy disables trusted devices. */
             rememberDevice?: boolean | null;
         };
         LoginUnauthorized: components["schemas"]["MfaChallengeBody"] | components["schemas"]["ApiErrorBody"];
@@ -2651,7 +2651,7 @@ export interface components {
                 linkedUserCount: number;
                 preset: components["schemas"]["Preset"];
                 protocol: components["schemas"]["Protocol"];
-                /** @description Derived from `PALMR_BASE_URL`; register exactly this value at the identity provider. */
+                /** @description Derived from `PALMYRA_BASE_URL`; register exactly this value at the identity provider. */
                 readonly redirectUri: string;
                 scopes: string[];
                 slug: string;
@@ -2847,7 +2847,7 @@ export interface components {
             linkedUserCount: number;
             preset: components["schemas"]["Preset"];
             protocol: components["schemas"]["Protocol"];
-            /** @description Derived from `PALMR_BASE_URL`; register exactly this value at the identity provider. */
+            /** @description Derived from `PALMYRA_BASE_URL`; register exactly this value at the identity provider. */
             readonly redirectUri: string;
             scopes: string[];
             slug: string;
@@ -3075,7 +3075,7 @@ export interface components {
         /** @enum {string} */
         SessionOrigin: "password" | "external";
         SetupRequest: {
-            /** @example Palmr */
+            /** @example Palmyra */
             appName: string;
             email: string;
             firstName: string;
@@ -3108,7 +3108,7 @@ export interface components {
             enabled?: boolean;
             /**
              * @description Absent leaves it unchanged; explicit `null` clears it.
-             * @example palmr@example.com
+             * @example palmyra@example.com
              */
             fromEmail?: string | null;
             /** @description Absent leaves it unchanged; explicit `null` clears it. */
@@ -3135,9 +3135,9 @@ export interface components {
         SmtpSettings: {
             allowSelfSignedCertificate: boolean;
             enabled: boolean;
-            /** @example palmr@example.com */
+            /** @example palmyra@example.com */
             fromEmail: string | null;
-            /** @example Palmr */
+            /** @example Palmyra */
             fromName: string | null;
             /** @example smtp.example.com */
             host: string | null;
@@ -3335,7 +3335,7 @@ export interface components {
             id: string;
             /** @description Display metadata; recorded only when the client address came through a trusted proxy. */
             ipAtEnrollment: string | null;
-            /** @description True only when this request presented the device's own `palmr_device` token. */
+            /** @description True only when this request presented the device's own `palmyra_device` token. */
             isCurrent: boolean;
             /** @description Display metadata derived from the enrolling User-Agent; never part of trust. */
             label: string | null;
@@ -3951,7 +3951,7 @@ export interface operations {
             path?: never;
             cookie?: never;
         };
-        /** @description Creates a provider; nothing is created by choosing a preset. An `oidc` provider runs discovery from `<issuerUrl>/.well-known/openid-configuration` for every endpoint the request does not supply, and the document's `issuer` must equal `issuerUrl` exactly. An `oauth2` provider requires `endpoints.authorization`, `.token` and `.userinfo`. `autoProvision` defaults to `false`; `allowEmailLinking` defaults to `true` for `oidc` and `false` for `oauth2`. The callback URI is derived from `PALMR_BASE_URL` and returned as `redirectUri`; it cannot be supplied. */
+        /** @description Creates a provider; nothing is created by choosing a preset. An `oidc` provider runs discovery from `<issuerUrl>/.well-known/openid-configuration` for every endpoint the request does not supply, and the document's `issuer` must equal `issuerUrl` exactly. An `oauth2` provider requires `endpoints.authorization`, `.token` and `.userinfo`. `autoProvision` defaults to `false`; `allowEmailLinking` defaults to `true` for `oidc` and `false` for `oauth2`. The callback URI is derived from `PALMYRA_BASE_URL` and returned as `redirectUri`; it cannot be supplied. */
         requestBody: {
             content: {
                 "application/json": components["schemas"]["CreateProviderRequest"];
@@ -5207,7 +5207,7 @@ export interface operations {
             path?: never;
             cookie?: never;
         };
-        /** @description Sends one test message inline, with a hard 20-second total deadline, and reports each transport stage that ran. It is the single synchronous e-mail send in Palmr: it never uses the outbox. Without `useUnsavedSettings` the saved configuration is tested, whether or not it is enabled. With it, only the supplied values are used: they are not persisted, not audited and never combined with the saved password. */
+        /** @description Sends one test message inline, with a hard 20-second total deadline, and reports each transport stage that ran. It is the single synchronous e-mail send in Palmyra: it never uses the outbox. Without `useUnsavedSettings` the saved configuration is tested, whether or not it is enabled. With it, only the supplied values are used: they are not persisted, not audited and never combined with the saved password. */
         requestBody: {
             content: {
                 "application/json": components["schemas"]["SmtpTestRequest"];
@@ -6664,7 +6664,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description The TOTP secret and every backup code are deleted; every session of the account, including the current one, and every trusted device are revoked, and `palmr_session` and `palmr_csrf` are cleared. */
+            /** @description The TOTP secret and every backup code are deleted; every session of the account, including the current one, and every trusted device are revoked, and `palmyra_session` and `palmyra_csrf` are cleared. */
             204: {
                 headers: {
                     [name: string]: unknown;
@@ -6778,7 +6778,7 @@ export interface operations {
             };
         };
         responses: {
-            /** @description Two-factor authentication is enabled against the server-held pending secret. The ten backup codes are returned exactly once; every other session is revoked and the current session is rotated with fresh `palmr_session` and `palmr_csrf` cookies. An `mfa_enrollment_required` restriction is lifted by this change. */
+            /** @description Two-factor authentication is enabled against the server-held pending secret. The ten backup codes are returned exactly once; every other session is revoked and the current session is rotated with fresh `palmyra_session` and `palmyra_csrf` cookies. An `mfa_enrollment_required` restriction is lifted by this change. */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -6941,7 +6941,7 @@ export interface operations {
             };
         };
         responses: {
-            /** @description Signed in; `palmr_session` and `palmr_csrf` are set and any presented session is revoked. For an account with TOTP, a presented `palmr_device` satisfies the second factor only when it is unrevoked, unexpired, bound to this account and trusted devices are enabled. */
+            /** @description Signed in; `palmyra_session` and `palmyra_csrf` are set and any presented session is revoked. For an account with TOTP, a presented `palmyra_device` satisfies the second factor only when it is unrevoked, unexpired, bound to this account and trusted devices are enabled. */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -7020,7 +7020,7 @@ export interface operations {
             };
         };
         responses: {
-            /** @description Signed in; the pending challenge is promoted to a fresh session, `palmr_session` and `palmr_csrf` are set, and any presented session is revoked. With `rememberDevice: true`, `palmr_device` is also set. */
+            /** @description Signed in; the pending challenge is promoted to a fresh session, `palmyra_session` and `palmyra_csrf` are set, and any presented session is revoked. With `rememberDevice: true`, `palmyra_device` is also set. */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -7094,7 +7094,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description The current session is revoked, or none remained; `palmr_session` and `palmr_csrf` are cleared. */
+            /** @description The current session is revoked, or none remained; `palmyra_session` and `palmyra_csrf` are cleared. */
             204: {
                 headers: {
                     [name: string]: unknown;
@@ -7395,14 +7395,14 @@ export interface operations {
             };
             cookie?: never;
         };
-        /** @description Starts an **anonymous login** only. `purpose` must be `login`; `link` and `reauth` enter through dedicated authenticated flows and are rejected here as `VALIDATION_ERROR`. `returnTo` is an optional validated relative SPA path (default `/overview`). There is no `redirectUri`/`redirect`/`next`/`callbackUrl` field: the redirect URI is always derived from `PALMR_BASE_URL`. */
+        /** @description Starts an **anonymous login** only. `purpose` must be `login`; `link` and `reauth` enter through dedicated authenticated flows and are rejected here as `VALIDATION_ERROR`. `returnTo` is an optional validated relative SPA path (default `/overview`). There is no `redirectUri`/`redirect`/`next`/`callbackUrl` field: the redirect URI is always derived from `PALMYRA_BASE_URL`. */
         requestBody: {
             content: {
                 "application/json": components["schemas"]["AuthorizeRequest"];
             };
         };
         responses: {
-            /** @description An authorization URL plus the `palmr_oauth` browser-binding cookie. The exact callback URI was derived from `PALMR_BASE_URL`, not from the request. */
+            /** @description An authorization URL plus the `palmyra_oauth` browser-binding cookie. The exact callback URI was derived from `PALMYRA_BASE_URL`, not from the request. */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -7488,7 +7488,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Always a redirect, for all three purposes; the landing is chosen by the purpose stored in the server-side authorization request, never by a client or provider parameter. `login`: on success `Location` is `PALMR_BASE_URL` plus the validated post-authentication path (default `/overview`) and `palmr_session` and `palmr_csrf` are set. `link` (started by `POST /api/v1/auth/providers/{slug}/link`): the callback additionally requires the same live Palmr session that started it, whose recent-authentication window must still be open, and on success `Location` is `PALMR_BASE_URL/settings/security`; no session cookie is set or rotated. `reauth` (started by the SSO branch of `POST /api/v1/auth/reauthenticate`, normally in a popup): the callback requires the same session and proves the same provider and subject that established it; on success `last_auth_at` of that session only is stamped, the session token is not rotated and `Location` is `PALMR_BASE_URL/auth/reauth-complete?status=success&channel=<CHANNEL>`, a SPA completion route, not an API route. `<CHANNEL>` is the correlation identifier returned as `externalReauthChannel` when the challenge started, recovered from the same server-side authorization request, never from a callback parameter. On every success `palmr_oauth` is cleared. On failure `Location` is `PALMR_BASE_URL/login?error=<CODE>&requestId=<REQUEST_ID>` for `login`, `PALMR_BASE_URL/settings/security?error=<CODE>&requestId=<REQUEST_ID>` for `link` and `PALMR_BASE_URL/auth/reauth-complete?status=error&error=<CODE>&requestId=<REQUEST_ID>&channel=<CHANNEL>` for `reauth`. The purpose is recovered only from an unexpired authorization request whose provider matches the callback and whose browser-binding cookie matches; when it cannot be established (missing, malformed, unknown, expired, already consumed or foreign state, a binding mismatch or a provider mismatch) the landing is the `login` failure form. `<REQUEST_ID>` is the `X-Request-Id` of the callback request itself and is diagnostic only; `error_description`, provider text, codes, state, tokens, subjects and e-mail addresses are never forwarded. `<CODE>` is one of `PROVIDER_STATE_INVALID`, `PROVIDER_AUTH_DENIED`, `PROVIDER_DISABLED`, `PROVIDER_CODE_EXCHANGE_FAILED`, `PROVIDER_ID_TOKEN_INVALID`, `PROVIDER_USERINFO_FAILED`, `PROVIDER_SUBJECT_MISSING`, `PROVIDER_EMAIL_UNVERIFIED`, `PROVIDER_AUTO_PROVISION_DISABLED`, `PROVIDER_IDENTITY_ALREADY_LINKED`, `PROVIDER_LINK_NOT_FOUND`, `AUTH_RECENT_AUTH_REQUIRED`, `AUTH_EXTERNAL_AMBIGUOUS_IDENTITY`, `AUTH_EXTERNAL_USERNAME_UNAVAILABLE`, `AUTH_ACCOUNT_INACTIVE`, `AUTH_LOCKED` or `INTERNAL_ERROR`; `palmr_oauth` is cleared. No JSON body is returned. */
+            /** @description Always a redirect, for all three purposes; the landing is chosen by the purpose stored in the server-side authorization request, never by a client or provider parameter. `login`: on success `Location` is `PALMYRA_BASE_URL` plus the validated post-authentication path (default `/overview`) and `palmyra_session` and `palmyra_csrf` are set. `link` (started by `POST /api/v1/auth/providers/{slug}/link`): the callback additionally requires the same live Palmyra session that started it, whose recent-authentication window must still be open, and on success `Location` is `PALMYRA_BASE_URL/settings/security`; no session cookie is set or rotated. `reauth` (started by the SSO branch of `POST /api/v1/auth/reauthenticate`, normally in a popup): the callback requires the same session and proves the same provider and subject that established it; on success `last_auth_at` of that session only is stamped, the session token is not rotated and `Location` is `PALMYRA_BASE_URL/auth/reauth-complete?status=success&channel=<CHANNEL>`, a SPA completion route, not an API route. `<CHANNEL>` is the correlation identifier returned as `externalReauthChannel` when the challenge started, recovered from the same server-side authorization request, never from a callback parameter. On every success `palmyra_oauth` is cleared. On failure `Location` is `PALMYRA_BASE_URL/login?error=<CODE>&requestId=<REQUEST_ID>` for `login`, `PALMYRA_BASE_URL/settings/security?error=<CODE>&requestId=<REQUEST_ID>` for `link` and `PALMYRA_BASE_URL/auth/reauth-complete?status=error&error=<CODE>&requestId=<REQUEST_ID>&channel=<CHANNEL>` for `reauth`. The purpose is recovered only from an unexpired authorization request whose provider matches the callback and whose browser-binding cookie matches; when it cannot be established (missing, malformed, unknown, expired, already consumed or foreign state, a binding mismatch or a provider mismatch) the landing is the `login` failure form. `<REQUEST_ID>` is the `X-Request-Id` of the callback request itself and is diagnostic only; `error_description`, provider text, codes, state, tokens, subjects and e-mail addresses are never forwarded. `<CODE>` is one of `PROVIDER_STATE_INVALID`, `PROVIDER_AUTH_DENIED`, `PROVIDER_DISABLED`, `PROVIDER_CODE_EXCHANGE_FAILED`, `PROVIDER_ID_TOKEN_INVALID`, `PROVIDER_USERINFO_FAILED`, `PROVIDER_SUBJECT_MISSING`, `PROVIDER_EMAIL_UNVERIFIED`, `PROVIDER_AUTO_PROVISION_DISABLED`, `PROVIDER_IDENTITY_ALREADY_LINKED`, `PROVIDER_LINK_NOT_FOUND`, `AUTH_RECENT_AUTH_REQUIRED`, `AUTH_EXTERNAL_AMBIGUOUS_IDENTITY`, `AUTH_EXTERNAL_USERNAME_UNAVAILABLE`, `AUTH_ACCOUNT_INACTIVE`, `AUTH_LOCKED` or `INTERNAL_ERROR`; `palmyra_oauth` is cleared. No JSON body is returned. */
             303: {
                 headers: {
                     [name: string]: unknown;
@@ -7518,7 +7518,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description An authorization URL for linking the provider to the signed-in account, plus the `palmr_oauth` browser-binding cookie. The request is bound to the caller and returns to `/settings/security`. No body is accepted and nothing is linked until the callback validates the provider identity. */
+            /** @description An authorization URL for linking the provider to the signed-in account, plus the `palmyra_oauth` browser-binding cookie. The request is bound to the caller and returns to `/settings/security`. No body is accepted and nothing is linked until the callback validates the provider identity. */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -7597,7 +7597,7 @@ export interface operations {
             };
         };
         responses: {
-            /** @description SSO-only account. `externalReauthUrl` is the provider authorization URL generated server-side (`prompt=login`, and `max_age=0` for OIDC) and `palmr_oauth` is set. Send the browser there; the callback stamps `last_auth_at` of this session only after proving the same provider and subject. `externalReauthChannel` is a fresh random 256-bit base64url identifier of this one challenge; it names the same-origin `BroadcastChannel` that carries the completion notification and is repeated as `channel` in the completion landing. It is correlation only: it grants nothing, refreshes nothing and is never sent to the provider, so the client must re-read its authoritative session state before acting on a notification. */
+            /** @description SSO-only account. `externalReauthUrl` is the provider authorization URL generated server-side (`prompt=login`, and `max_age=0` for OIDC) and `palmyra_oauth` is set. Send the browser there; the callback stamps `last_auth_at` of this session only after proving the same provider and subject. `externalReauthChannel` is a fresh random 256-bit base64url identifier of this one challenge; it names the same-origin `BroadcastChannel` that carries the completion notification and is repeated as `channel` in the completion landing. It is correlation only: it grants nothing, refreshes nothing and is never sent to the provider, so the client must re-read its authoritative session state before acting on a notification. */
             202: {
                 headers: {
                     [name: string]: unknown;
@@ -7694,7 +7694,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description The caller's unrevoked, unexpired trusted devices and the current policy. Label and IP are display metadata only; `isCurrent` is derived from the presented `palmr_device` token. */
+            /** @description The caller's unrevoked, unexpired trusted devices and the current policy. Label and IP are display metadata only; `isCurrent` is derived from the presented `palmyra_device` token. */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -7750,7 +7750,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Every trusted device of the caller is revoked, including the current one, and `palmr_device` is expired. Sessions are not revoked. */
+            /** @description Every trusted device of the caller is revoked, including the current one, and `palmyra_device` is expired. Sessions are not revoked. */
             204: {
                 headers: {
                     [name: string]: unknown;
@@ -7798,7 +7798,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description The device no longer satisfies the second factor at the next login. Sessions are not revoked. `palmr_device` is expired when it belonged to this device. */
+            /** @description The device no longer satisfies the second factor at the next login. Sessions are not revoked. `palmyra_device` is expired when it belonged to this device. */
             204: {
                 headers: {
                     [name: string]: unknown;
@@ -8548,7 +8548,7 @@ export interface operations {
                     "application/octet-stream": components["schemas"]["FileBytes"];
                 };
             };
-            /** @description The satisfiable first byte range of `Range`, honoured when `If-Range` is absent or matches. On S3, both Palmr's `ETag` and the provider's own strong `ETag` (what a client holds after a direct download) match; `Last-Modified` dates match exactly. A header with several ranges is answered with its first range only; later ranges are ignored and never merged. */
+            /** @description The satisfiable first byte range of `Range`, honoured when `If-Range` is absent or matches. On S3, both Palmyra's `ETag` and the provider's own strong `ETag` (what a client holds after a direct download) match; `Last-Modified` dates match exactly. A header with several ranges is answered with its first range only; later ranges are ignored and never merged. */
             206: {
                 headers: {
                     /** @description `bytes`. */
@@ -8565,7 +8565,7 @@ export interface operations {
                     "application/octet-stream": components["schemas"]["FileBytes"];
                 };
             };
-            /** @description S3 storage only: the caller owns the file, and `Location` is a presigned `GET` signed against the public S3 endpoint for 300 seconds, with `response-content-disposition` and `response-content-type` pinned into the signature. The redirect is never cached. It is issued only when Palmr has nothing to decide: a plain request, or a `Range` without `If-Range` that is satisfiable against the recorded size (the provider then answers the `Range`). A request with `If-None-Match`, or with both `Range` and `If-Range`, is decided by Palmr and, when it needs bytes, streamed by Palmr (`200` or `206`). A missing object is discovered by the provider after this redirect and is the provider's own error, not a Palmr envelope. */
+            /** @description S3 storage only: the caller owns the file, and `Location` is a presigned `GET` signed against the public S3 endpoint for 300 seconds, with `response-content-disposition` and `response-content-type` pinned into the signature. The redirect is never cached. It is issued only when Palmyra has nothing to decide: a plain request, or a `Range` without `If-Range` that is satisfiable against the recorded size (the provider then answers the `Range`). A request with `If-None-Match`, or with both `Range` and `If-Range`, is decided by Palmyra and, when it needs bytes, streamed by Palmyra (`200` or `206`). A missing object is discovered by the provider after this redirect and is the provider's own error, not a Palmyra envelope. */
             302: {
                 headers: {
                     /** @description `no-store`. */
@@ -8885,7 +8885,7 @@ export interface operations {
                     "application/octet-stream": components["schemas"]["FileBytes"];
                 };
             };
-            /** @description S3 storage only, and only for an image, video, audio or PDF: the caller owns the file, its type is previewable, and `Location` is a presigned `GET` signed against the public S3 endpoint for 300 seconds with `response-content-disposition` (`inline`) and `response-content-type` pinned into the signature. The same conditions as `GET /api/v1/files/{id}/content` decide between this redirect and a Palmr-streamed answer. Text and code are never redirected: their bytes are always relayed by Palmr within the 5 MiB limit, because a presigned URL cannot enforce it. */
+            /** @description S3 storage only, and only for an image, video, audio or PDF: the caller owns the file, its type is previewable, and `Location` is a presigned `GET` signed against the public S3 endpoint for 300 seconds with `response-content-disposition` (`inline`) and `response-content-type` pinned into the signature. The same conditions as `GET /api/v1/files/{id}/content` decide between this redirect and a Palmyra-streamed answer. Text and code are never redirected: their bytes are always relayed by Palmyra within the 5 MiB limit, because a presigned URL cannot enforce it. */
             302: {
                 headers: {
                     /** @description `no-store`. */
@@ -9798,7 +9798,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description The identity link is removed and every session and trusted device of the caller is revoked in the same transaction, including the current session. `palmr_session`, `palmr_csrf` and `palmr_device` are expired. */
+            /** @description The identity link is removed and every session and trusted device of the caller is revoked in the same transaction, including the current session. `palmyra_session`, `palmyra_csrf` and `palmyra_device` are expired. */
             204: {
                 headers: {
                     [name: string]: unknown;
@@ -9974,7 +9974,7 @@ export interface operations {
             };
         };
         responses: {
-            /** @description The password is changed and `must_change_password` is cleared; every other session and every trusted device is revoked, and the current session is rotated with fresh `palmr_session` and `palmr_csrf` cookies. The session's restriction is then re-derived from current account state, so a session may move directly to `mfa_enrollment_required`. */
+            /** @description The password is changed and `must_change_password` is cleared; every other session and every trusted device is revoked, and the current session is rotated with fresh `palmyra_session` and `palmyra_csrf` cookies. The session's restriction is then re-derived from current account state, so a session may move directly to `mfa_enrollment_required`. */
             204: {
                 headers: {
                     [name: string]: unknown;
@@ -10281,7 +10281,7 @@ export interface operations {
             };
         };
         responses: {
-            /** @description The account is created and signed in; `palmr_session` and `palmr_csrf` are set. The invite is consumed in the same transaction. */
+            /** @description The account is created and signed in; `palmyra_session` and `palmyra_csrf` are set. The invite is consumed in the same transaction. */
             201: {
                 headers: {
                     [name: string]: unknown;
@@ -10529,7 +10529,7 @@ export interface operations {
             };
         };
         responses: {
-            /** @description The first Admin was created and signed in; `palmr_session` and `palmr_csrf` are set. */
+            /** @description The first Admin was created and signed in; `palmyra_session` and `palmyra_csrf` are set. */
             201: {
                 headers: {
                     [name: string]: unknown;
@@ -11155,7 +11155,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description The multipart upload now exists at the storage provider. The part plan was computed from the declared size before any byte moved; `multipartId` is Palmr's handle, never the provider's upload id. No bucket, object key or provider upload id is ever returned. `checksumHeadersRequired` is `true` only when the storage profile demands checksum headers a browser cannot produce: parts then use the server-proxied path and no part URL is issued. */
+            /** @description The multipart upload now exists at the storage provider. The part plan was computed from the declared size before any byte moved; `multipartId` is Palmyra's handle, never the provider's upload id. No bucket, object key or provider upload id is ever returned. `checksumHeadersRequired` is `true` only when the storage profile demands checksum headers a browser cannot produce: parts then use the server-proxied path and no part URL is issued. */
             201: {
                 headers: {
                     [name: string]: unknown;
@@ -11356,7 +11356,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description The item is committed as a file. The body carries no manifest: Palmr rebuilds it from the provider's `ListParts`, completes the upload in strictly ascending part order, measures the object with `HeadObject` and commits exactly once. A zero-byte item is written by the server with an empty `PutObject` and completed here too. Completing a completed item returns the original file again. */
+            /** @description The item is committed as a file. The body carries no manifest: Palmyra rebuilds it from the provider's `ListParts`, completes the upload in strictly ascending part order, measures the object with `HeadObject` and commits exactly once. A zero-byte item is written by the server with an empty `PutObject` and completed here too. Completing a completed item returns the original file again. */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -11489,7 +11489,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description The storage provider's authoritative view of the upload, read from `ListParts` across every page and written back to Palmr's cache. `uploadedBytes` is the sum of the provider-reported part sizes. Only `missingPartNumbers` need to be signed and uploaded again; a held part of the wrong size is listed in `completedParts` with its real size. */
+            /** @description The storage provider's authoritative view of the upload, read from `ListParts` across every page and written back to Palmyra's cache. `uploadedBytes` is the sum of the provider-reported part sizes. Only `missingPartNumbers` need to be signed and uploaded again; a held part of the wrong size is listed in `completedParts` with its real size. */
             200: {
                 headers: {
                     [name: string]: unknown;

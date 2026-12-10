@@ -354,7 +354,7 @@ async fn patch_smtp(
     request_body(
         content = SmtpTestRequest,
         content_type = "application/json",
-        description = "Sends one test message inline, with a hard 20-second total deadline, and reports each transport stage that ran. It is the single synchronous e-mail send in Palmr: it never uses the outbox. Without `useUnsavedSettings` the saved configuration is tested, whether or not it is enabled. With it, only the supplied values are used: they are not persisted, not audited and never combined with the saved password."
+        description = "Sends one test message inline, with a hard 20-second total deadline, and reports each transport stage that ran. It is the single synchronous e-mail send in Palmyra: it never uses the outbox. Without `useUnsavedSettings` the saved configuration is tested, whether or not it is enabled. With it, only the supplied values are used: they are not persisted, not audited and never combined with the saved password."
     ),
     responses(
         (status = 200, description = "The message was accepted by the SMTP server.", body = SmtpTestResult),

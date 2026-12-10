@@ -37,15 +37,15 @@ fn storage_env(minio: &MinioServer, bucket: &str) -> Result<Vec<(String, OsStrin
     let public = Url::parse(minio.endpoint())?;
     let internal = format!("http://127.0.0.1:{}", public.port().context("port")?);
     Ok([
-        ("PALMR_STORAGE_PROVIDER", "s3"),
-        ("PALMR_S3_PROFILE", "minio"),
-        ("PALMR_S3_ENDPOINT", internal.as_str()),
-        ("PALMR_S3_PUBLIC_ENDPOINT", minio.endpoint()),
-        ("PALMR_S3_REGION", "us-east-1"),
-        ("PALMR_S3_BUCKET", bucket),
-        ("PALMR_S3_ACCESS_KEY", minio.access_key()),
-        ("PALMR_S3_SECRET_KEY", minio.secret_key()),
-        ("PALMR_S3_FORCE_PATH_STYLE", "true"),
+        ("PALMYRA_STORAGE_PROVIDER", "s3"),
+        ("PALMYRA_S3_PROFILE", "minio"),
+        ("PALMYRA_S3_ENDPOINT", internal.as_str()),
+        ("PALMYRA_S3_PUBLIC_ENDPOINT", minio.endpoint()),
+        ("PALMYRA_S3_REGION", "us-east-1"),
+        ("PALMYRA_S3_BUCKET", bucket),
+        ("PALMYRA_S3_ACCESS_KEY", minio.access_key()),
+        ("PALMYRA_S3_SECRET_KEY", minio.secret_key()),
+        ("PALMYRA_S3_FORCE_PATH_STYLE", "true"),
     ]
     .into_iter()
     .map(|(name, value)| (name.to_owned(), OsString::from(value)))
@@ -409,12 +409,12 @@ async fn it_download_s3_range_real_minio() -> Result<()> {
     assert_eq!(again.sha256(), generated_digest(SIZE)?);
 
     let followed = reqwest::Client::builder().build()?;
-    let through_palmr = followed
+    let through_palmyra = followed
         .get(rig.base.join(content_path(&file).trim_start_matches('/'))?)
         .header(
             "cookie",
             format!(
-                "palmr_session={}; palmr_csrf={}",
+                "palmyra_session={}; palmyra_csrf={}",
                 rig.owner.session, rig.owner.csrf
             ),
         )
@@ -422,12 +422,12 @@ async fn it_download_s3_range_real_minio() -> Result<()> {
         .send()
         .await?;
     assert_eq!(
-        through_palmr.status().as_u16(),
+        through_palmyra.status().as_u16(),
         206,
         "a redirect-following client re-sends Range to the presigned URL (clients differ; this one does)"
     );
     assert_eq!(
-        through_palmr.bytes().await?.to_vec(),
+        through_palmyra.bytes().await?.to_vec(),
         expected_bytes(SIZE, 100, 200)?
     );
 
@@ -524,7 +524,7 @@ async fn it_download_s3_conditional_range_real_minio() -> Result<()> {
     let by_canonical = send(with(&canonical)).await?;
     assert_eq!(
         by_canonical.status, 206,
-        "3: Palmr's own validator is honoured too"
+        "3: Palmyra's own validator is honoured too"
     );
     assert_eq!(by_canonical.body, expected_bytes(SIZE, 100, 200)?);
 
@@ -709,13 +709,13 @@ async fn it_download_s3_missing_object_redirect_boundary() -> Result<()> {
     let redirected = rig.redirect(&file, "").await?;
     assert_eq!(
         redirected.status, 302,
-        "Palmr does not probe storage before signing; it cannot know"
+        "Palmyra does not probe storage before signing; it cannot know"
     );
     let provider_answer = fetch_url(&Url::parse(redirected.require("location")?)?, &[]).await?;
     assert_eq!(provider_answer.status, 404);
     assert!(
         provider_answer.text().contains("NoSuchKey"),
-        "the provider's own error, not a Palmr envelope"
+        "the provider's own error, not a Palmyra envelope"
     );
     assert!(provider_answer.error_code().is_err());
 
@@ -726,7 +726,7 @@ async fn it_download_s3_missing_object_redirect_boundary() -> Result<()> {
         let seen = rig.conditional(&file, &headers).await?;
         assert_eq!(
             seen.status, 502,
-            "{headers:?}: Palmr reads the object itself here"
+            "{headers:?}: Palmyra reads the object itself here"
         );
         assert_eq!(seen.error_code()?, "STORAGE_OBJECT_MISSING");
         assert_eq!(

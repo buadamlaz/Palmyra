@@ -28,13 +28,13 @@ export interface FallbackText {
 const FALLBACK_TEXT: Readonly<Record<"crash" | "staleChunk", FallbackText>> = {
   crash: {
     title: "Something went wrong",
-    description: "An unexpected error stopped Palmr from loading.",
+    description: "An unexpected error stopped Palmyra from loading.",
     reload: "Reload",
     requestId: (requestId) => `Request ID: ${requestId}`,
   },
   staleChunk: {
-    title: "Palmr was updated",
-    description: "A newer version of Palmr is available. Reload the page to continue.",
+    title: "Palmyra was updated",
+    description: "A newer version of Palmyra is available. Reload the page to continue.",
     reload: "Reload",
     requestId: (requestId) => `Request ID: ${requestId}`,
   },
@@ -99,7 +99,7 @@ function RootFallback({ text, requestId, onReload }: RootFallbackProps) {
   return (
     <main
       role="alert"
-      aria-labelledby="palmr-root-error-title"
+      aria-labelledby="palmyra-root-error-title"
       style={{
         maxWidth: "32rem",
         margin: "15vh auto",
@@ -107,7 +107,7 @@ function RootFallback({ text, requestId, onReload }: RootFallbackProps) {
         fontFamily: "system-ui",
       }}
     >
-      <h1 id="palmr-root-error-title">{text.title}</h1>
+      <h1 id="palmyra-root-error-title">{text.title}</h1>
       <p>{text.description}</p>
       {requestId === null ? null : (
         <p>

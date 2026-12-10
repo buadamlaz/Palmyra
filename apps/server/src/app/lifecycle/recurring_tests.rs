@@ -30,10 +30,10 @@ fn config(data: &Path, address: SocketAddr) -> OperatorConfig {
     let port = address.port().to_string();
     let base_url = format!("http://{address}");
     let vars = [
-        ("PALMR_HOST", "127.0.0.1"),
-        ("PALMR_PORT", port.as_str()),
-        ("PALMR_BASE_URL", base_url.as_str()),
-        ("PALMR_DATA_DIR", data.to_str().unwrap()),
+        ("PALMYRA_HOST", "127.0.0.1"),
+        ("PALMYRA_PORT", port.as_str()),
+        ("PALMYRA_BASE_URL", base_url.as_str()),
+        ("PALMYRA_DATA_DIR", data.to_str().unwrap()),
     ];
     OperatorConfig::load(&EnvironmentSource::from_vars(vars))
         .unwrap()
@@ -49,7 +49,7 @@ async fn start(data: &Path, clock: &TestClock) -> Application {
 }
 
 async fn connect(data: &Path) -> SqliteConnection {
-    SqliteConnection::connect_with(&SqliteConnectOptions::new().filename(data.join("palmr.db")))
+    SqliteConnection::connect_with(&SqliteConnectOptions::new().filename(data.join("palmyra.db")))
         .await
         .unwrap()
 }

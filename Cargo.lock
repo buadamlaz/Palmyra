@@ -2505,7 +2505,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "1a80800c0488c3a21695ea981a54918fbb37abf04f4d0720c453632255e2ff0e"
 
 [[package]]
-name = "palmr-server"
+name = "palmyra-server"
 version = "4.0.0-dev"
 dependencies = [
  "anyhow",
@@ -2541,7 +2541,7 @@ dependencies = [
  "lettre",
  "mime_guess",
  "minijinja",
- "palmr-stress",
+ "palmyra-stress",
  "percent-encoding",
  "proptest",
  "rand 0.9.5",
@@ -2582,7 +2582,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "palmr-stress"
+name = "palmyra-stress"
 version = "4.0.0-dev"
 dependencies = [
  "anyhow",

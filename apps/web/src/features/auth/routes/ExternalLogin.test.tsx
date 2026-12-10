@@ -162,7 +162,7 @@ describe("component_login_external_start", () => {
       await user.click(screen.getByRole("button", { name: "Continue with GitHub" }));
 
       expect(
-        await screen.findByText(/The server sent a response Palmr didn't expect/),
+        await screen.findByText(/The server sent a response Palmyra didn't expect/),
       ).toBeDefined();
       expect(assign).not.toHaveBeenCalled();
     },
@@ -199,7 +199,7 @@ describe("component_login_callback_error", () => {
     await renderLogin({ callbackError: { code: "PROVIDER_FUTURE_CODE", requestId: "req-9" } });
 
     const alert = screen.getByTestId("login-callback-error");
-    expect(within(alert).getByText(/Palmr couldn't complete this action/)).toBeDefined();
+    expect(within(alert).getByText(/Palmyra couldn't complete this action/)).toBeDefined();
     expect(within(alert).getByText("Error code: PROVIDER_FUTURE_CODE")).toBeDefined();
     expect(within(alert).getByText("Request ID: req-9")).toBeDefined();
   });

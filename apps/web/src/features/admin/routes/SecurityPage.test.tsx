@@ -263,7 +263,7 @@ describe("unexpected failures", () => {
     await user.click(within(general()).getByRole("button", { name: "Save changes" }));
 
     const alert = await within(general()).findByRole("alert");
-    expect(alert.textContent).toContain("Palmr ran into an unexpected problem");
+    expect(alert.textContent).toContain("Palmyra ran into an unexpected problem");
     expect(within(alert).getByText("Request ID: req-internal-77")).toBeDefined();
     expect(name).toHaveProperty("value", "Acme");
   });
@@ -371,10 +371,10 @@ describe("general settings", () => {
     const { state, user } = await openSecurity();
     const form = general();
 
-    expect(within(form).getByLabelText("Instance name")).toHaveProperty("value", "Palmr");
+    expect(within(form).getByLabelText("Instance name")).toHaveProperty("value", "Palmyra");
     expect(within(form).queryByLabelText(/Powered by text/i)).toBeNull();
-    await user.click(within(form).getByRole("switch", { name: "Show the Palmr version number" }));
-    await user.click(within(form).getByRole("switch", { name: "Show “Powered by Palmr”" }));
+    await user.click(within(form).getByRole("switch", { name: "Show the Palmyra version number" }));
+    await user.click(within(form).getByRole("switch", { name: "Show “Powered by Palmyra”" }));
     await chooseOption(
       user,
       within(form).getByRole("combobox", { name: "Thumbnail source limit" }),

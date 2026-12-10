@@ -40,7 +40,7 @@ use crate::infra::telemetry::build_dispatch;
 const X_REQUEST_ID: HeaderName = HeaderName::from_static("x-request-id");
 const TRUSTED_PROXY: &str = "10.0.0.2";
 const UNTRUSTED_PEER: &str = "203.0.113.9";
-const PANIC_SENTINEL: &str = "palmr-panic-sentinel /srv/palmr/src/secret.rs:42";
+const PANIC_SENTINEL: &str = "palmyra-panic-sentinel /srv/palmyra/src/secret.rs:42";
 const TWO_MIB: usize = 2 * 1024 * 1024;
 const RESPONSE_READ_CAP: usize = 8 * 1024 * 1024;
 const OFFSET_OCTET_STREAM: &str = "application/offset+octet-stream";
@@ -436,8 +436,8 @@ async fn svc_panic_becomes_internal_error_with_request_id() {
     assert_eq!(body["error"]["details"], json!({}));
     let wire = body.to_string();
     for needle in [
-        "palmr-panic-sentinel",
-        "/srv/palmr",
+        "palmyra-panic-sentinel",
+        "/srv/palmyra",
         "secret.rs",
         "panicked",
         "backtrace",
@@ -754,7 +754,7 @@ async fn it_path_is_normalized_before_routing() {
 }
 
 const EVIL_ORIGIN: &str = "https://evil.example";
-const PALMR_HEADERS: [&str; 6] = [
+const PALMYRA_HEADERS: [&str; 6] = [
     "content-security-policy",
     "x-content-type-options",
     "referrer-policy",
@@ -801,7 +801,7 @@ fn csp_nonce(response: &Response) -> String {
 
 fn assert_strict_security_headers(response: &Response) {
     let headers = response.headers();
-    for name in PALMR_HEADERS {
+    for name in PALMYRA_HEADERS {
         assert_eq!(headers.get_all(name).iter().count(), 1, "{name}");
     }
     assert_eq!(headers["x-content-type-options"], "nosniff");
@@ -886,13 +886,16 @@ async fn it_csp_nonce_changes_per_response() {
 #[tokio::test]
 async fn it_s3_public_origin_in_data_plane_directives() {
     let security = SecurityHeaders::new(&operator_config(&[
-        ("PALMR_STORAGE_PROVIDER", "s3"),
-        ("PALMR_S3_ENDPOINT", "http://minio:9000"),
-        ("PALMR_S3_PUBLIC_ENDPOINT", "https://files.example.com:9443"),
-        ("PALMR_S3_REGION", "us-east-1"),
-        ("PALMR_S3_BUCKET", "palmr"),
-        ("PALMR_S3_ACCESS_KEY", "AKIAEXAMPLEACCESS"),
-        ("PALMR_S3_SECRET_KEY", "example-secret-key-value"),
+        ("PALMYRA_STORAGE_PROVIDER", "s3"),
+        ("PALMYRA_S3_ENDPOINT", "http://minio:9000"),
+        (
+            "PALMYRA_S3_PUBLIC_ENDPOINT",
+            "https://files.example.com:9443",
+        ),
+        ("PALMYRA_S3_REGION", "us-east-1"),
+        ("PALMYRA_S3_BUCKET", "palmyra"),
+        ("PALMYRA_S3_ACCESS_KEY", "AKIAEXAMPLEACCESS"),
+        ("PALMYRA_S3_SECRET_KEY", "example-secret-key-value"),
     ]));
     let app = with_middleware(
         test_routes(ControlPlaneLimits::default())
@@ -1026,7 +1029,7 @@ async fn it_cors_not_origin_reflecting() {
     let credentialed = send(
         request(Method::POST, "/test/body", UNTRUSTED_PEER)
             .header(ORIGIN, "null")
-            .header("cookie", "palmr_session=value")
+            .header("cookie", "palmyra_session=value")
             .body(Body::from("{}"))
             .unwrap(),
     )
@@ -1070,7 +1073,7 @@ fn assert_not_origin_reflecting(response: &Response) {
 #[allow(non_snake_case, reason = "the accepted regression identifier is R-050")]
 async fn regression_R050_cors_not_origin_reflecting_and_csrf() {
     let token = "AwsTGyMrMztDS1NbY2tze4OLk5ujq7O7w8vT2-Pr8_s";
-    let victim_cookies = format!("palmr_session=victim; palmr_csrf={token}");
+    let victim_cookies = format!("palmyra_session=victim; palmyra_csrf={token}");
     let upload = |origin: Option<&str>| {
         let builder = request(Method::PATCH, "/test/stream", UNTRUSTED_PEER)
             .header("cookie", victim_cookies.as_str())
@@ -1086,7 +1089,7 @@ async fn regression_R050_cors_not_origin_reflecting_and_csrf() {
         request(Method::OPTIONS, "/test/stream", UNTRUSTED_PEER)
             .header(ORIGIN, EVIL_ORIGIN)
             .header("access-control-request-method", "PATCH")
-            .header("access-control-request-headers", "x-palmr-csrf")
+            .header("access-control-request-headers", "x-palmyra-csrf")
             .body(Body::empty())
             .unwrap(),
     )
@@ -1105,7 +1108,7 @@ async fn regression_R050_cors_not_origin_reflecting_and_csrf() {
     let wrong_header = send(
         upload(Some("http://localhost:5487"))
             .header(
-                "x-palmr-csrf",
+                "x-palmyra-csrf",
                 "AwsTGyMrMztDS1NbY2tze4OLk5ujq7O7w8vT2-Pr8_t",
             )
             .body(Body::from("abcd"))
@@ -1140,7 +1143,7 @@ async fn regression_R050_cors_not_origin_reflecting_and_csrf() {
 
     let same_origin = send(
         upload(Some("http://localhost:5487"))
-            .header("x-palmr-csrf", token)
+            .header("x-palmyra-csrf", token)
             .body(Body::from("abcd"))
             .unwrap(),
     )
@@ -1219,7 +1222,7 @@ async fn it_request_span_records_canonical_fields() {
         request(Method::GET, "/test/echo?token=query-secret", TRUSTED_PROXY)
             .header("x-forwarded-for", "203.0.113.7")
             .header("authorization", "Bearer header-secret")
-            .header("cookie", "palmr_session=cookie-secret")
+            .header("cookie", "palmyra_session=cookie-secret")
             .body(Body::empty())
             .unwrap(),
     )
@@ -1251,7 +1254,7 @@ async fn it_request_span_records_route_template_and_error_code() {
     assert_eq!(panic_line["request_id"], request_id.as_str());
     assert!(!serde_json::to_string(&lines)
         .unwrap()
-        .contains("palmr-panic-sentinel"));
+        .contains("palmyra-panic-sentinel"));
 
     let line = completion(&lines);
     assert_eq!(line["route"], "/test/panic");
@@ -1281,22 +1284,22 @@ fn warnings_while(build: impl FnOnce()) -> Vec<Value> {
 
 #[rstest::rstest]
 #[case::http_public_under_https_base(
-    "https://palmr.example.com",
+    "https://palmyra.example.com",
     Some("http://files.example.com:9000"),
     Some("http://files.example.com:9000")
 )]
 #[case::http_fallback_endpoint_under_https_base(
-    "https://palmr.example.com",
+    "https://palmyra.example.com",
     None,
     Some("http://minio:9000")
 )]
 #[case::https_public_under_https_base(
-    "https://palmr.example.com",
+    "https://palmyra.example.com",
     Some("https://files.example.com"),
     None
 )]
 #[case::http_public_under_http_base(
-    "http://palmr.example.com",
+    "http://palmyra.example.com",
     Some("http://files.example.com:9000"),
     None
 )]
@@ -1306,15 +1309,15 @@ fn it_s3_http_public_endpoint_under_https_base_warns(
     #[case] warned_origin: Option<&str>,
 ) {
     let mut vars = vec![
-        ("PALMR_BASE_URL", base_url),
-        ("PALMR_STORAGE_PROVIDER", "s3"),
-        ("PALMR_S3_ENDPOINT", "http://minio:9000"),
-        ("PALMR_S3_REGION", "us-east-1"),
-        ("PALMR_S3_BUCKET", "palmr"),
-        ("PALMR_S3_ACCESS_KEY", "AKIAEXAMPLEACCESS"),
-        ("PALMR_S3_SECRET_KEY", "example-secret-key-value"),
+        ("PALMYRA_BASE_URL", base_url),
+        ("PALMYRA_STORAGE_PROVIDER", "s3"),
+        ("PALMYRA_S3_ENDPOINT", "http://minio:9000"),
+        ("PALMYRA_S3_REGION", "us-east-1"),
+        ("PALMYRA_S3_BUCKET", "palmyra"),
+        ("PALMYRA_S3_ACCESS_KEY", "AKIAEXAMPLEACCESS"),
+        ("PALMYRA_S3_SECRET_KEY", "example-secret-key-value"),
     ];
-    vars.extend(public_endpoint.map(|endpoint| ("PALMR_S3_PUBLIC_ENDPOINT", endpoint)));
+    vars.extend(public_endpoint.map(|endpoint| ("PALMYRA_S3_PUBLIC_ENDPOINT", endpoint)));
     let config = operator_config(&vars);
     let warnings = warnings_while(|| {
         SecurityHeaders::new(&config);
@@ -1335,7 +1338,7 @@ fn it_s3_http_public_endpoint_under_https_base_warns(
 
 #[test]
 fn it_local_storage_never_warns_about_s3() {
-    let config = operator_config(&[("PALMR_BASE_URL", "https://palmr.example.com")]);
+    let config = operator_config(&[("PALMYRA_BASE_URL", "https://palmyra.example.com")]);
     assert!(warnings_while(|| {
         SecurityHeaders::new(&config);
     })

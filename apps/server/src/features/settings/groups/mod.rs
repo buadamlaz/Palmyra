@@ -438,7 +438,7 @@ mod tests {
                 for variable in crate::config::Variable::ALL {
                     let operator = variable.name().to_ascii_lowercase();
                     assert_ne!(field.key, operator);
-                    assert!(!field.api.to_ascii_lowercase().contains("palmr"));
+                    assert!(!field.api.to_ascii_lowercase().contains("palmyra"));
                 }
                 for forbidden in [
                     "port", "bind", "proxy", "s3", "endpoint", "bucket", "base_url",
@@ -493,10 +493,10 @@ mod tests {
                         Value::Null,
                     ]),
                     Kind::SmtpFromName => {
-                        candidates.extend([Value::from("Palmr"), Value::Null]);
+                        candidates.extend([Value::from("Palmyra"), Value::Null]);
                     }
                     Kind::SmtpFromEmail => {
-                        candidates.extend([Value::from("palmr@example.com"), Value::Null]);
+                        candidates.extend([Value::from("palmyra@example.com"), Value::Null]);
                     }
                     Kind::Secret(_) => {}
                 }

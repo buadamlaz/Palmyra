@@ -11,17 +11,17 @@ use crate::features::email::transport::{CapturingTransport, ProbeScript, SmtpTra
 use crate::features::settings::model::AppSettings;
 
 const USER: &str = "mailer";
-const PASSWORD: &str = "palmr-smtp-test-password-5d2e";
-const WRONG_PASSWORD: &str = "palmr-smtp-wrong-password-9a41";
-const SAVED_PASSWORD: &str = "palmr-smtp-saved-password-0c7b";
+const PASSWORD: &str = "palmyra-smtp-test-password-5d2e";
+const WRONG_PASSWORD: &str = "palmyra-smtp-wrong-password-9a41";
+const SAVED_PASSWORD: &str = "palmyra-smtp-saved-password-0c7b";
 
 fn unsaved(port: u16, security: &str, extra: &Value) -> Value {
     let mut body = json!({
         "host": "127.0.0.1",
         "port": port,
         "security": security,
-        "fromEmail": "palmr@example.test",
-        "fromName": "Palmr",
+        "fromEmail": "palmyra@example.test",
+        "fromName": "Palmyra",
     });
     for (key, value) in extra.as_object().unwrap() {
         body[key] = value.clone();
@@ -64,7 +64,7 @@ async fn it_smtp_test_plaintext_none_reports_only_connect_and_send() {
 
     let record = server.record();
     assert_eq!(record.messages.len(), 1);
-    assert!(record.messages[0].contains("Subject: Palmr SMTP test"));
+    assert!(record.messages[0].contains("Subject: Palmyra SMTP test"));
     assert!(record.messages[0].contains("ada@example.test"));
     assert_eq!(record.encrypted_commands, 0);
     assert!(!record.commands.contains(&"STARTTLS".to_owned()));
@@ -293,7 +293,7 @@ async fn it_smtp_test_saved_configuration_is_tested_even_while_disabled() {
     settings.smtp.security = SmtpSecurity::None;
     settings.smtp.username = Some(USER.to_owned());
     settings.smtp.password = Some(Secret::new(SAVED_PASSWORD.to_owned()));
-    settings.smtp.from_email = Some("palmr@example.test".to_owned());
+    settings.smtp.from_email = Some("palmyra@example.test".to_owned());
     let service = SmtpTestService::new(SettingsHandle::new(settings), Arc::new(SmtpTransport));
 
     let input = parse_request(&json!({ "to": "ada@example.test" })).unwrap();
@@ -405,7 +405,7 @@ async fn it_smtp_test_uses_own_tls_config() {
     .unwrap();
     let mut stream = rustls::StreamOwned::new(connection, tcp);
     let outcome = stream
-        .write_all(b"EHLO palmr\r\n")
+        .write_all(b"EHLO palmyra\r\n")
         .and_then(|()| stream.read(&mut [0_u8; 16]).map(drop));
     assert!(
         outcome.is_err(),

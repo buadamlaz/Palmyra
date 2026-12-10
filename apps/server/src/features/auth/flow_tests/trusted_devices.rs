@@ -24,7 +24,7 @@ const NEW_PASSWORD: &str = "a brand new passphrase";
 const STEP: Duration = Duration::from_secs(30);
 const DEVICE_LIFETIME: Duration = Duration::from_secs(30 * 24 * 60 * 60);
 const RECENT_AUTH_LAPSE: Duration = Duration::from_secs(6 * 60);
-const TRUST_PROXY: (&str, &str) = ("PALMR_TRUST_PROXY", "198.51.100.0/24");
+const TRUST_PROXY: (&str, &str) = ("PALMYRA_TRUST_PROXY", "198.51.100.0/24");
 const FIREFOX: &str =
     "Mozilla/5.0 (Macintosh; Intel Mac OS X 14.6; rv:130.0) Gecko/20100101 Firefox/130.0";
 const CHROME: &str = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 \
@@ -121,12 +121,12 @@ impl Stack {
         }
         let mut cookies = Vec::new();
         if let Some(credentials) = session {
-            cookies.push(format!("palmr_session={}", credentials.session));
-            cookies.push(format!("palmr_csrf={}", credentials.csrf));
+            cookies.push(format!("palmyra_session={}", credentials.session));
+            cookies.push(format!("palmyra_csrf={}", credentials.csrf));
             builder = builder.header(CSRF_HEADER, &credentials.csrf);
         }
         if let Some(device) = browser.device {
-            cookies.push(format!("palmr_device={device}"));
+            cookies.push(format!("palmyra_device={device}"));
         }
         if !cookies.is_empty() {
             builder = builder.header(COOKIE, cookies.join("; "));
@@ -196,7 +196,7 @@ impl Stack {
         assert_eq!(fetched.status, StatusCode::OK, "{}", fetched.text());
         self.clock.advance(STEP);
         Remembered {
-            device: fetched.cookie("palmr_device"),
+            device: fetched.cookie("palmyra_device"),
             credentials: Credentials::from(&fetched),
             fetched,
         }
@@ -369,7 +369,7 @@ fn assert_trusted_sign_in(fetched: &Fetched) -> Credentials {
     assert_eq!(fetched.status, StatusCode::OK, "{}", fetched.text());
     assert_eq!(
         cookie_names(fetched),
-        BTreeSet::from(["palmr_csrf".to_owned(), "palmr_session".to_owned()]),
+        BTreeSet::from(["palmyra_csrf".to_owned(), "palmyra_session".to_owned()]),
         "a used device is honored, never rotated"
     );
     Credentials::from(fetched)
@@ -379,11 +379,11 @@ fn expired_device_cookie(fetched: &Fetched) -> Vec<String> {
     fetched
         .set_cookies()
         .into_iter()
-        .filter(|cookie| cookie.starts_with("palmr_device="))
+        .filter(|cookie| cookie.starts_with("palmyra_device="))
         .collect()
 }
 
-const EXPIRED_DEVICE: &str = "palmr_device=; Path=/; SameSite=Lax; Max-Age=0; Secure; HttpOnly";
+const EXPIRED_DEVICE: &str = "palmyra_device=; Path=/; SameSite=Lax; Max-Age=0; Secure; HttpOnly";
 
 #[allow(non_snake_case, reason = "the accepted regression identifier is R-043")]
 #[tokio::test]
@@ -404,15 +404,15 @@ async fn regression_R043_trusted_device_random_token() {
     assert_eq!(
         cookie_names(&remembered.fetched),
         BTreeSet::from([
-            "palmr_csrf".to_owned(),
-            "palmr_device".to_owned(),
-            "palmr_session".to_owned()
+            "palmyra_csrf".to_owned(),
+            "palmyra_device".to_owned(),
+            "palmyra_session".to_owned()
         ])
     );
     assert_eq!(
         expired_device_cookie(&remembered.fetched),
         [format!(
-            "palmr_device={device}; Path=/; SameSite=Lax; Max-Age=2592000; Secure; HttpOnly"
+            "palmyra_device={device}; Path=/; SameSite=Lax; Max-Age=2592000; Secure; HttpOnly"
         )]
     );
     assert_eq!(device.len(), 43);
@@ -793,7 +793,7 @@ async fn it_trusted_device_created_only_after_second_factor() {
         .td_complete(&token, &stack.td_code(&ada_tf), Some(json!(false)), browser)
         .await;
     assert_eq!(declined.status, StatusCode::OK, "{}", declined.text());
-    assert!(!cookie_names(&declined).contains("palmr_device"));
+    assert!(!cookie_names(&declined).contains("palmyra_device"));
     clock.advance(STEP);
 
     let (token, _) = stack.td_challenge("ada", browser).await;
@@ -801,7 +801,7 @@ async fn it_trusted_device_created_only_after_second_factor() {
         .td_complete(&token, &stack.td_code(&ada_tf), None, browser)
         .await;
     assert_eq!(omitted.status, StatusCode::OK, "{}", omitted.text());
-    assert!(!cookie_names(&omitted).contains("palmr_device"));
+    assert!(!cookie_names(&omitted).contains("palmyra_device"));
     clock.advance(STEP);
 
     let (token, _) = stack.td_challenge("ada", browser).await;
@@ -809,7 +809,7 @@ async fn it_trusted_device_created_only_after_second_factor() {
         .td_complete(&token, &stack.td_code(&ada_tf), Some(Value::Null), browser)
         .await;
     assert_eq!(null.status, StatusCode::OK, "{}", null.text());
-    assert!(!cookie_names(&null).contains("palmr_device"));
+    assert!(!cookie_names(&null).contains("palmyra_device"));
     assert!(stack.td_rows(ada).await.is_empty());
     clock.advance(STEP);
 
@@ -833,7 +833,7 @@ async fn it_trusted_device_created_only_after_second_factor() {
         .td_complete(&token, &ada_tf.codes[0], Some(json!(true)), browser)
         .await;
     assert_eq!(backup.status, StatusCode::OK, "{}", backup.text());
-    let device = backup.cookie("palmr_device");
+    let device = backup.cookie("palmyra_device");
     assert_eq!(
         stack.td_link(&Credentials::from(&backup).session).await,
         SessionLink {
@@ -895,7 +895,7 @@ async fn it_trusted_device_creation_rolls_back_with_promotion() {
         .td_complete(&token, &stack.td_code(&ada_tf), Some(json!(true)), browser)
         .await;
     assert_eq!(completed.status, StatusCode::OK, "{}", completed.text());
-    assert!(cookie_names(&completed).contains("palmr_device"));
+    assert!(cookie_names(&completed).contains("palmyra_device"));
     assert_eq!(stack.td_rows(ada).await.len(), 1);
     assert_eq!(stack.td_active_sessions(ada).await, active_before + 1);
     stack.stop().await;
@@ -955,7 +955,7 @@ async fn it_trusted_device_policy_disable() {
             .td_complete(&token, &stack.td_code(&ada_tf), Some(json!(false)), browser)
             .await;
         assert_eq!(plain.status, StatusCode::OK, "{}", plain.text());
-        assert!(!cookie_names(&plain).contains("palmr_device"));
+        assert!(!cookie_names(&plain).contains("palmyra_device"));
         clock.advance(STEP);
 
         let listed = stack
@@ -1185,7 +1185,7 @@ async fn it_trusted_device_revocation_matrix() {
     );
     let logged_out = stack.logout(LogoutRequest::with(&via_device), 20).await;
     assert_eq!(logged_out.status, StatusCode::NO_CONTENT);
-    assert!(!cookie_names(&logged_out).contains("palmr_device"));
+    assert!(!cookie_names(&logged_out).contains("palmyra_device"));
     let revoked_sessions = stack
         .call(
             Call::new(

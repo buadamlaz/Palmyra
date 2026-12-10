@@ -20,7 +20,7 @@ pub const FIELDS: &[Field] = &[
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
 pub struct GeneralSettings {
-    #[schema(example = "Palmr", min_length = 1, max_length = 100)]
+    #[schema(example = "Palmyra", min_length = 1, max_length = 100)]
     pub app_name: String,
     #[schema(example = "Self-hosted file transfer", max_length = 300)]
     pub app_description: String,
@@ -76,7 +76,12 @@ impl From<&AppSettings> for GeneralSettings {
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct GeneralPatch {
     /// Trimmed, 1–100 characters, no control characters.
-    #[schema(nullable = false, example = "Palmr", min_length = 1, max_length = 100)]
+    #[schema(
+        nullable = false,
+        example = "Palmyra",
+        min_length = 1,
+        max_length = 100
+    )]
     pub app_name: Option<String>,
     /// Trimmed, at most 300 characters, no control characters. The empty string clears the description.
     #[schema(nullable = false, max_length = 300)]

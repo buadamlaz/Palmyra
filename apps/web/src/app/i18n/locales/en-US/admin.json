@@ -207,7 +207,7 @@
       "expiry": "Valid for",
       "expiryHint": "Leave empty to use the instance's invite validity.",
       "sendEmail": "Send the invite by e-mail",
-      "sendEmailHint": "Palmr e-mails the link to the address above.",
+      "sendEmailHint": "Palmyra e-mails the link to the address above.",
       "sendEmailOff": "E-mail isn't configured, so you'll get a link to share yourself.",
       "submit": "Create invite"
     },
@@ -402,7 +402,7 @@
       "appDescription": "Description",
       "defaultLocale": "Default language",
       "thumbnailSourceLimit": "Thumbnail source limit",
-      "thumbnailSourceLimitHint": "Largest image Palmr generates a thumbnail for.",
+      "thumbnailSourceLimitHint": "Largest image Palmyra generates a thumbnail for.",
       "thumbnailLimits": {
         "64MiB": "64 MiB",
         "128MiB": "128 MiB",
@@ -410,8 +410,8 @@
         "512MiB": "512 MiB",
         "unlimited": "No limit"
       },
-      "showVersion": "Show the Palmr version number",
-      "poweredByVisible": "Show “Powered by Palmr”"
+      "showVersion": "Show the Palmyra version number",
+      "poweredByVisible": "Show “Powered by Palmyra”"
     },
     "security": {
       "title": "Sign-in and sessions",
@@ -449,7 +449,7 @@
         "passwordResetValidityMinutes": "How long an e-mailed reset link works.",
         "inviteValidityHours": "Used when an invite doesn't set its own expiry.",
         "trustedDeviceDurationDays": "How long a trusted device skips the second factor.",
-        "twoFactorRequired": "Local accounts must enroll before they can use Palmr.",
+        "twoFactorRequired": "Local accounts must enroll before they can use Palmyra.",
         "trustedDevicesEnabled": "Lets people skip the second factor on devices they trust."
       }
     },
@@ -477,7 +477,7 @@
     "pageTitle": "SMTP",
     "pageDescription": "Outgoing e-mail for invitations, password resets and notifications.",
     "title": "Mail server",
-    "description": "Palmr works without e-mail. Features that need it stay unavailable until it is configured.",
+    "description": "Palmyra works without e-mail. Features that need it stay unavailable until it is configured.",
     "enabledTag": "Enabled",
     "disabledTag": "Disabled",
     "fields": {
@@ -654,7 +654,7 @@
       "slug": "Slug",
       "slugHint": "2–40 lowercase letters, digits, hyphens or underscores. It becomes part of the redirect URI and can't be changed later.",
       "issuerUrl": "Issuer URL",
-      "issuerHint": "Palmr reads the provider's settings from this address.",
+      "issuerHint": "Palmyra reads the provider's settings from this address.",
       "clientId": "Client ID",
       "clientSecret": "Client secret",
       "secretWriteOnly": "Stored encrypted and never shown again.",
@@ -744,7 +744,7 @@
       "intro": "Check these consequences before you continue.",
       "points": {
         "unavailable": "Local password sign-in becomes unavailable for everyone, including you.",
-        "admission": "Palmr only allows this when an enabled provider has been tested successfully in the last 24 hours and is linked to an active administrator, including you.",
+        "admission": "Palmyra only allows this when an enabled provider has been tested successfully in the last 24 hours and is linked to an active administrator, including you.",
         "standing": "Afterwards, changes that would remove the last administrator sign-in path through a provider are refused.",
         "recovery": "If you get locked out, an operator can recover access from the command line."
       },

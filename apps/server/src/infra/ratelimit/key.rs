@@ -39,14 +39,14 @@ pub enum PublicScope {
 impl PublicScope {
     pub fn alias(alias: &str) -> Self {
         Self::Alias(IdentityDigest::derive(
-            b"palmr:ratelimit:alias",
+            b"palmyra:ratelimit:alias",
             alias.to_ascii_lowercase().as_bytes(),
         ))
     }
 
     pub fn capability(token: &str) -> Self {
         Self::Capability(IdentityDigest::derive(
-            b"palmr:ratelimit:capability",
+            b"palmyra:ratelimit:capability",
             token.as_bytes(),
         ))
     }
@@ -61,14 +61,14 @@ pub enum RateLimitPrincipal {
 impl RateLimitPrincipal {
     pub fn session(stable_id: &[u8]) -> Self {
         Self::Session(IdentityDigest::derive(
-            b"palmr:ratelimit:session",
+            b"palmyra:ratelimit:session",
             stable_id,
         ))
     }
 
     pub fn reverse_share_grant(stable_id: &[u8]) -> Self {
         Self::ReverseShareGrant(IdentityDigest::derive(
-            b"palmr:ratelimit:reverse-share-grant",
+            b"palmyra:ratelimit:reverse-share-grant",
             stable_id,
         ))
     }
@@ -80,14 +80,14 @@ pub struct NormalizedAccount(IdentityDigest);
 impl NormalizedAccount {
     pub fn new(identifier: &str) -> Self {
         Self(IdentityDigest::derive(
-            b"palmr:ratelimit:account",
+            b"palmyra:ratelimit:account",
             normalize(identifier).as_bytes(),
         ))
     }
 
     pub fn resolved(account_id: &[u8]) -> Self {
         Self(IdentityDigest::derive(
-            b"palmr:ratelimit:account-id",
+            b"palmyra:ratelimit:account-id",
             account_id,
         ))
     }
@@ -99,7 +99,7 @@ pub struct MfaPendingToken(IdentityDigest);
 impl MfaPendingToken {
     pub fn new(raw_token: &[u8]) -> Self {
         Self(IdentityDigest::derive(
-            b"palmr:ratelimit:mfa-pending",
+            b"palmyra:ratelimit:mfa-pending",
             raw_token,
         ))
     }

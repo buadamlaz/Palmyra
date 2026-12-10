@@ -13,9 +13,9 @@ use url::Url;
 use uuid::Uuid;
 
 pub const PASSWORD: &str = "correct horse battery staple";
-const SESSION_COOKIE: &str = "palmr_session";
-const CSRF_COOKIE: &str = "palmr_csrf";
-const CSRF_HEADER: &str = "X-Palmr-CSRF";
+const SESSION_COOKIE: &str = "palmyra_session";
+const CSRF_COOKIE: &str = "palmyra_csrf";
+const CSRF_HEADER: &str = "X-Palmyra-CSRF";
 
 #[derive(Debug, Clone)]
 pub struct Creds {
@@ -223,7 +223,7 @@ impl Http {
             "/api/v1/setup",
             None,
             Some(json!({
-                "appName": "Palmr",
+                "appName": "Palmyra",
                 "firstName": "Ada",
                 "lastName": "Lovelace",
                 "username": "ada",
@@ -279,7 +279,7 @@ pub struct Db {
 impl Db {
     pub fn new(data_dir: &std::path::Path) -> Self {
         Self {
-            path: data_dir.join("palmr.db"),
+            path: data_dir.join("palmyra.db"),
         }
     }
 

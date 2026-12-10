@@ -1,5 +1,5 @@
 {
-  "name": "palmr",
+  "name": "palmyra",
   "private": true,
   "license": "AGPL-3.0-only",
   "packageManager": "pnpm@12.4.2",
@@ -8,7 +8,7 @@
   },
   "scripts": {
     "build": "pnpm -r build",
-    "build:release": "pnpm --filter web build && cargo build --release --locked --package palmr-server --bin palmr",
+    "build:release": "pnpm --filter web build && cargo build --release --locked --package palmyra-server --bin palmyra",
     "api:generate": "./scripts/generate-api-types.sh"
   }
 }

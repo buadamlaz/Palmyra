@@ -364,7 +364,7 @@ fn classify(errno: Errno, entry: &str) -> StorageError {
         tracing::error!(
             storage_error = "unexpected_entry_type",
             entry,
-            "a storage path component is a symlink or not a directory; something other than Palmr is writing into the storage tree"
+            "a storage path component is a symlink or not a directory; something other than Palmyra is writing into the storage tree"
         );
         return StorageError::PermissionDenied;
     }

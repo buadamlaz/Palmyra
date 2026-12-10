@@ -1,6 +1,6 @@
 # S3 multipart control plane
 
-Introduced in M14-T07. It implements TRANSFER_ENGINE §4.1 to §4.13, API_DESIGN §2.15.2 and DATABASE_SCHEMA §5.11 for authenticated My Files uploads: Palmr authorizes, allocates identity, plans parts, signs, reconciles, completes and commits. The upload bytes travel **browser → S3**; Palmr moves none of them, except in the degraded mode of [Server-proxied parts](#server-proxied-parts-m14-t08) (M14-T08), where the profile requires a checksum a browser cannot compute. The abandoned-upload reapers and the provider orphan sweep (M14-T09, [Reapers](#reapers-and-restart-reconciliation-m14-t09)), directory trees (M14-T10) and the public Reverse Share mount (M20) are not part of it.
+Introduced in M14-T07. It implements TRANSFER_ENGINE §4.1 to §4.13, API_DESIGN §2.15.2 and DATABASE_SCHEMA §5.11 for authenticated My Files uploads: Palmyra authorizes, allocates identity, plans parts, signs, reconciles, completes and commits. The upload bytes travel **browser → S3**; Palmyra moves none of them, except in the degraded mode of [Server-proxied parts](#server-proxied-parts-m14-t08) (M14-T08), where the profile requires a checksum a browser cannot compute. The abandoned-upload reapers and the provider orphan sweep (M14-T09, [Reapers](#reapers-and-restart-reconciliation-m14-t09)), directory trees (M14-T10) and the public Reverse Share mount (M20) are not part of it.
 
 | Artefact | Location |
 |---|---|
@@ -10,11 +10,11 @@ Introduced in M14-T07. It implements TRANSFER_ENGINE §4.1 to §4.13, API_DESIGN
 | Routes | `POST …/s3/multipart`, `POST …/presign`, `POST` and `GET …/parts`, `POST …/complete`, `POST …/abort`, all under `/api/v1/transfers/sessions/{sid}/files/{itemId}`; plus the degraded-mode `PUT …/parts/{partNumber}` |
 | Policy | `authenticated`, CSRF, `rl.transfer.control`, `X-Request-Id`, control-plane deadline and body limit (the `PUT` part route is a streamed byte path with `rl.transfer.data`, see below) |
 | In-process tests | `apps/server/src/features/auth/flow_tests/s3_multipart*.rs` (real MinIO container, real presigned `PUT`s) |
-| Process test | `apps/server/tests/it_s3_finalize_process.rs` (feature `e2e-fixture`: real `palmr`, real MinIO, `SIGKILL`) |
+| Process test | `apps/server/tests/it_s3_finalize_process.rs` (feature `e2e-fixture`: real `palmyra`, real MinIO, `SIGKILL`) |
 
 ## What the browser can and cannot say
 
-There is no key, bucket, upload id or path in any request. Every route is addressed by `(sessionId, itemId)`; the handler resolves the item, checks that the caller owns it (otherwise `404`, indistinguishable from an unknown id) and derives everything else from the row: the object key allocated at session admission, the bucket from the operator configuration, the provider upload id from `s3_multipart_uploads`. A part number, an `ETag` and a size are the only caller-supplied values. `multipartId` in the create response is Palmr's handle, not the provider's upload id; no response, error or log carries a key, bucket, upload id or credential (a presigned URL naturally carries the key in its path and the access key id in its credential; it is a short-lived scoped capability, never stored or logged).
+There is no key, bucket, upload id or path in any request. Every route is addressed by `(sessionId, itemId)`; the handler resolves the item, checks that the caller owns it (otherwise `404`, indistinguishable from an unknown id) and derives everything else from the row: the object key allocated at session admission, the bucket from the operator configuration, the provider upload id from `s3_multipart_uploads`. A part number, an `ETag` and a size are the only caller-supplied values. `multipartId` in the create response is Palmyra's handle, not the provider's upload id; no response, error or log carries a key, bucket, upload id or credential (a presigned URL naturally carries the key in its path and the access key id in its credential; it is a short-lived scoped capability, never stored or logged).
 
 Only an admitted S3 session can use these routes. A local item answers `409 TRANSFER_SESSION_STATE_INVALID` on create and `404 MULTIPART_NOT_FOUND` elsewhere; a zero-byte item (`s3_single`) answers the same, because it has no multipart upload.
 
@@ -34,7 +34,7 @@ An unknown declared length cannot be planned: create answers `422 MULTIPART_PART
 
 ## Presign
 
-`POST …/presign {"partNumbers":[…]}` signs one `UploadPart` per number with the **public** signer client (`PALMR_S3_PUBLIC_ENDPOINT`, else the internal endpoint). Server-side calls never use that client.
+`POST …/presign {"partNumbers":[…]}` signs one `UploadPart` per number with the **public** signer client (`PALMYRA_S3_PUBLIC_ENDPOINT`, else the internal endpoint). Server-side calls never use that client.
 
 * at most 16 numbers (`422 PRESIGN_BATCH_TOO_LARGE`, nothing is signed); empty or malformed bodies are `422 VALIDATION_ERROR`; a number outside `1..=partCount`, a repeated, non-integer, negative or oversized number is `422 MULTIPART_PART_INVALID`;
 * TTL 900 s, never longer; `expiresAt` is the earliest expiry the provider signed;
@@ -50,7 +50,7 @@ An unknown declared length cannot be planned: create answers `422 MULTIPART_PART
 
 `GET …/parts` calls `ListParts` through every provider page (the provider caps pages at 1 000 and 10 000 parts overall; the memory bound is one metadata vector of at most 10 000 entries), analyses the result against the plan, writes the outcome back to the cache and answers from the **provider's** data: `completedParts` (with the provider's sizes), `missingPartNumbers`, `uploadedBytes = Σ provider sizes`, `partSizeBytes`, `partCount`. A held part of the wrong size is reported as held with its real size; completion refuses it.
 
-The cache write is one short transaction that runs after the network call and is guarded by `state IN ('created','in_progress')` on the multipart row, so a snapshot can never resurrect an aborted, abandoned, completing or completed upload (the caller then gets the error that describes the current state). Present parts become `verified` with the provider's `ETag` and size; recorded parts the provider does not hold return to `planned` (planned size restored) **only if** their hint is not newer than the moment the snapshot was requested. The multipart expiry is extended by `PALMR_S3_MULTIPART_TTL_HOURS` on every part-level request.
+The cache write is one short transaction that runs after the network call and is guarded by `state IN ('created','in_progress')` on the multipart row, so a snapshot can never resurrect an aborted, abandoned, completing or completed upload (the caller then gets the error that describes the current state). Present parts become `verified` with the provider's `ETag` and size; recorded parts the provider does not hold return to `planned` (planned size restored) **only if** their hint is not newer than the moment the snapshot was requested. The multipart expiry is extended by `PALMYRA_S3_MULTIPART_TTL_HOURS` on every part-level request.
 
 ## Completion
 
@@ -84,7 +84,7 @@ The intent transaction is the durable ownership record: once it commits, a resta
 | `NoSuchUpload` and no object | the item fails with `MULTIPART_NOT_FOUND`, the key is tombstone-inserted, the share released |
 | timeout, 5xx, connection error, an XML error inside `200` | `503 STORAGE_UNAVAILABLE` or `502 STORAGE_UPSTREAM_ERROR`; durable state is kept and a retry resumes |
 
-The SDK-level parse of a `200` response with an `<Error>` body is the M07-T07 behaviour and is classified like any other service error; Palmr never reads HTTP 200 alone as success.
+The SDK-level parse of a `200` response with an `<Error>` body is the M07-T07 behaviour and is classified like any other service error; Palmyra never reads HTTP 200 alone as success.
 
 ### Measured size
 
@@ -122,12 +122,12 @@ Content-Type: application/octet-stream      body: exactly the bytes of this part
 
 | Property | Value |
 |---|---|
-| When | the capability `requires_checksum_headers` resolves to true. Precedence: the operator's `PALMR_S3_REQUIRE_PART_CHECKSUMS` (`true`/`false`, unset = no opinion) > the profile default (`r2` = true, others false) > a self-test relaxation, which only applies to a profile-sourced `true`. An explicit value is never overridden by a probe; nothing raises the flag automatically. No hostname, bucket, header or error text is ever consulted |
+| When | the capability `requires_checksum_headers` resolves to true. Precedence: the operator's `PALMYRA_S3_REQUIRE_PART_CHECKSUMS` (`true`/`false`, unset = no opinion) > the profile default (`r2` = true, others false) > a self-test relaxation, which only applies to a profile-sourced `true`. An explicit value is never overridden by a probe; nothing raises the flag automatically. No hostname, bucket, header or error text is ever consulted |
 | Part size | pinned 8 MiB; every part but the last is exactly that. The **persisted** `part_size_bytes` decides what an upload may do: an upload planned with larger parts (created in direct mode before a profile change) answers `422 part_size_exceeds_proxy_buffer` and has to be aborted |
 | Ceiling | `min(provider max_object, 8 MiB × (max_parts − safety margin), file-size policy)`; **83 047 219 200 bytes** by default (79 200 MiB = 77.34375 GiB). Refused with `FILE_TOO_LARGE`, `reason = proxy_part_count`, at session creation and again at multipart create, before any provider call. The earlier "79.2 GiB" was a unit slip |
 | Middleware | authenticated, CSRF + Origin, `rl.transfer.data`, `RequestContent::OctetStream`; opts out of the JSON body cap, the whole-request deadline and compression (a `BytePath(Streamed, Identity, IdleOnly)` policy). only a 60 s idle gap ends the request (`TRANSFER_IDLE_TIMEOUT`); there is no total-duration limit |
 | Concurrency | one `Semaphore(S3_PROXY_CONCURRENCY = 8)` per process, held from before the buffer is allocated until the part is recorded; a ninth request waits 5 s without reading its body, then `503 TRANSFER_BACKPRESSURE` + `Retry-After` |
-| Memory | one `BytesMut::with_capacity(expected)` per admitted request, never grown; a frame that would pass the expected length ends the request before any byte reaches the provider. The buffer is moved into the provider call as an owned `std::io::Cursor`, so the SDK reads it in `PALMR_UPLOAD_BUFFER_BYTES` chunks (256 KiB by default) and no second full-size copy exists. 8 buffers = 64 MiB of application-owned part memory (not the process RSS) |
+| Memory | one `BytesMut::with_capacity(expected)` per admitted request, never grown; a frame that would pass the expected length ends the request before any byte reaches the provider. The buffer is moved into the provider call as an owned `std::io::Cursor`, so the SDK reads it in `PALMYRA_UPLOAD_BUFFER_BYTES` chunks (256 KiB by default) and no second full-size copy exists. 8 buffers = 64 MiB of application-owned part memory (not the process RSS) |
 | Checksum | SHA-256 of exactly the received bytes, computed while receiving, sent as `x-amz-checksum-sha256` by `MultipartStorage::upload_part_checksummed` on the internal client. Presigned parts never sign a checksum |
 | Part state | `uploaded` (ETag verbatim, size, `attempts + 1`) after the provider answered and only while the multipart is `created`/`in_progress`; never before. A lost answer leaves the row `planned` and the part present in `ListParts`, which stays the truth |
 | Same part twice | exclusive: the second request answers `423 UPLOAD_LOCKED` while the first is in flight; a later request replaces the part |
@@ -141,7 +141,7 @@ Tests: `regression_381_provider_checksum_rejection` (real MinIO behind a layer t
 
 ## Reapers and restart reconciliation (M14-T09)
 
-Design record: TRANSFER_ENGINE §4.8.3 to §4.8.5 and STORAGE_DESIGN §4.10. Code: `features/transfers/s3/reapers.rs` and its submodules; the two job kinds `s3.abort_abandoned_multipart` and `s3.reconcile_multipart` (closed registry, handlers registered in `start_jobs` and for `palmr jobs run-once`). No migration: the `abandoned` state, `expires_at`, `completed_at` and the existing indexes already carry the whole design.
+Design record: TRANSFER_ENGINE §4.8.3 to §4.8.5 and STORAGE_DESIGN §4.10. Code: `features/transfers/s3/reapers.rs` and its submodules; the two job kinds `s3.abort_abandoned_multipart` and `s3.reconcile_multipart` (closed registry, handlers registered in `start_jobs` and for `palmyra jobs run-once`). No migration: the `abandoned` state, `expires_at`, `completed_at` and the existing indexes already carry the whole design.
 
 ### Who may abort what
 
@@ -149,7 +149,7 @@ Design record: TRANSFER_ENGINE §4.8.3 to §4.8.5 and STORAGE_DESIGN §4.10. Cod
 |---|---|---|
 | explicit `POST …/abort` | the route, directly | immediately; a failure leaves the row `abandoned` |
 | session cancel, session expiry, rejected finalization | nobody directly | the hourly abort sweep, 2 minutes after the row was abandoned |
-| TTL (`expires_at <= now`, no activity for `PALMR_S3_MULTIPART_TTL_HOURS`) | the sweep ends the row and enqueues `s3mp:<id>` | the targeted job, immediately; the sweep is the backstop |
+| TTL (`expires_at <= now`, no activity for `PALMYRA_S3_MULTIPART_TTL_HOURS`) | the sweep ends the row and enqueues `s3mp:<id>` | the targeted job, immediately; the sweep is the backstop |
 | provider upload without a row, `Initiated` at least 24 h old | an `orphan` job queued by the reconcile scan | after the scan; the job re-checks everything |
 | startup | nobody | startup only inserts jobs and has no storage handle |
 
@@ -190,7 +190,7 @@ One `INFO` line per pass: `scanned, matched, expired, abandoned, aborted, provid
 
 ### Tests
 
-`regression_R007_abandoned_multipart_abort`, `it_startup_issues_no_abort_for_live_multipart`, `it_reconcile_sweep_age_guard`, `regression_R083_restart_preserves_multipart_state` (direct and proxied), the orphan, degraded-listing, race, retry, retention, backlog and recurrence tests in `flow_tests/s3_reapers*.rs` (real MinIO, injected clock, `Faulty` provider with listing modes `Native`, `PrefixAware`, `ExactOnly`, `NotImplemented`), the unit tests in `reapers.rs`, and the real-process `it_e2e_fixture_s3_reaper_kill_before_provider_abort_recovers_once` and `regression_R083_restart_preserves_multipart_state_e2e_fixture` (feature `e2e-fixture`, pause hook `PALMR_E2E_S3_REAPER_PAUSE_AT=before_provider_abort` plus `PALMR_E2E_S3_REAPER_PAUSE_FILE`).
+`regression_R007_abandoned_multipart_abort`, `it_startup_issues_no_abort_for_live_multipart`, `it_reconcile_sweep_age_guard`, `regression_R083_restart_preserves_multipart_state` (direct and proxied), the orphan, degraded-listing, race, retry, retention, backlog and recurrence tests in `flow_tests/s3_reapers*.rs` (real MinIO, injected clock, `Faulty` provider with listing modes `Native`, `PrefixAware`, `ExactOnly`, `NotImplemented`), the unit tests in `reapers.rs`, and the real-process `it_e2e_fixture_s3_reaper_kill_before_provider_abort_recovers_once` and `regression_R083_restart_preserves_multipart_state_e2e_fixture` (feature `e2e-fixture`, pause hook `PALMYRA_E2E_S3_REAPER_PAUSE_AT=before_provider_abort` plus `PALMYRA_E2E_S3_REAPER_PAUSE_FILE`).
 
 ## Deferrals
 

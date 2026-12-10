@@ -36,10 +36,10 @@ use crate::storage::provider::{
 use super::object_tests::minio::MinioServer;
 
 const BUFFER_BYTES: u32 = 64 * 1024;
-const INTERNAL: &str = "https://s3.internal.palmr.test:9000";
-const PUBLIC: &str = "https://files.palmr.test";
-const BUCKET: &str = "palmr";
-const UPLOAD_ID: &str = "palmr-upload-id-sentinel";
+const INTERNAL: &str = "https://s3.internal.palmyra.test:9000";
+const PUBLIC: &str = "https://files.palmyra.test";
+const BUCKET: &str = "palmyra";
+const UPLOAD_ID: &str = "palmyra-upload-id-sentinel";
 const LAST_MODIFIED: &str = "Thu, 24 Sep 2026 12:00:00 GMT";
 const FINAL_SIZE: u64 = 123_456_789;
 const XML_DECLARATION: &str = "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n";
@@ -159,8 +159,8 @@ impl FakeS3 {
             public_endpoint: Some(Url::parse(PUBLIC).unwrap()),
             region: "us-east-1".to_owned(),
             bucket: BUCKET.to_owned(),
-            access_key: Secret::new("AKIA-palmr-fake".to_owned()),
-            secret_key: Secret::new("palmr-fake-secret".to_owned()),
+            access_key: Secret::new("AKIA-palmyra-fake".to_owned()),
+            secret_key: Secret::new("palmyra-fake-secret".to_owned()),
             force_path_style: true,
             ca_file: None,
             tls_verification: S3TlsVerification::Enabled,
@@ -535,8 +535,8 @@ async fn it_abort_nosuchupload_is_success() {
             public_endpoint: None,
             region: "us-east-1".to_owned(),
             bucket: BUCKET.to_owned(),
-            access_key: Secret::new("AKIA-palmr-fake".to_owned()),
-            secret_key: Secret::new("palmr-fake-secret".to_owned()),
+            access_key: Secret::new("AKIA-palmyra-fake".to_owned()),
+            secret_key: Secret::new("palmyra-fake-secret".to_owned()),
             force_path_style: true,
             ca_file: None,
             tls_verification: S3TlsVerification::Enabled,
@@ -616,7 +616,7 @@ async fn unit_list_parts_pages_past_the_provider_page() {
         assert_eq!(request.method, "GET");
         assert_eq!(request.query("max-parts").as_deref(), Some("1000"));
         assert_eq!(request.query("uploadId").as_deref(), Some(UPLOAD_ID));
-        assert_eq!(request.url.host_str(), Some("s3.internal.palmr.test"));
+        assert_eq!(request.url.host_str(), Some("s3.internal.palmyra.test"));
     }
     assert_eq!(requests[0].query("part-number-marker"), None);
     assert_eq!(
@@ -693,7 +693,7 @@ async fn unit_list_multipart_uploads_is_paged() {
                     &[
                         (&first_key, "upload-a"),
                         ("objects/../../foreign", "upload-foreign"),
-                        ("not-a-palmr-key", "upload-foreign-2"),
+                        ("not-a-palmyra-key", "upload-foreign-2"),
                         (&second_key, "upload-b"),
                     ],
                     Some((&second_key, "upload-b")),
@@ -818,7 +818,7 @@ async fn unit_upload_part_copy_sends_source_range() {
     assert_eq!(requests.len(), 1);
     let request = &requests[0];
     assert_eq!(request.method, "PUT");
-    assert_eq!(request.url.host_str(), Some("s3.internal.palmr.test"));
+    assert_eq!(request.url.host_str(), Some("s3.internal.palmyra.test"));
     assert_eq!(
         request.url.path(),
         format!("/{BUCKET}/{}", handle.key().as_str())
@@ -835,7 +835,7 @@ async fn unit_upload_part_copy_sends_source_range() {
     );
     assert!(
         request.body.is_empty(),
-        "no source byte passes through Palmr"
+        "no source byte passes through Palmyra"
     );
     assert!(request
         .headers
@@ -928,7 +928,7 @@ async fn unit_upload_part_stream_is_bounded() {
     assert_eq!(requests.len(), 1);
     let request = &requests[0];
     assert_eq!(request.method, "PUT");
-    assert_eq!(request.url.host_str(), Some("s3.internal.palmr.test"));
+    assert_eq!(request.url.host_str(), Some("s3.internal.palmyra.test"));
     assert_eq!(request.query("partNumber").as_deref(), Some("2"));
     assert_eq!(
         request.header("content-length"),
@@ -1020,7 +1020,7 @@ async fn unit_upload_part_checksummed_sends_the_digest_of_the_exact_bytes() {
     assert_eq!(requests.len(), 1);
     let request = &requests[0];
     assert_eq!(request.method, "PUT");
-    assert_eq!(request.url.host_str(), Some("s3.internal.palmr.test"));
+    assert_eq!(request.url.host_str(), Some("s3.internal.palmyra.test"));
     assert_eq!(request.query("partNumber").as_deref(), Some("2"));
     assert_eq!(request.query("uploadId").as_deref(), Some(UPLOAD_ID));
     assert_eq!(request.body, bytes);
@@ -1261,7 +1261,7 @@ async fn unit_server_side_calls_use_internal_client() {
     let requests = fake.requests();
     assert_eq!(requests.len(), 8);
     for request in &requests {
-        assert_eq!(request.url.host_str(), Some("s3.internal.palmr.test"));
+        assert_eq!(request.url.host_str(), Some("s3.internal.palmyra.test"));
         assert_eq!(request.url.port(), Some(9000));
     }
 

@@ -1,5 +1,5 @@
-export const CSRF_COOKIE = "palmr_csrf";
-export const CSRF_HEADER = "X-Palmr-CSRF";
+export const CSRF_COOKIE = "palmyra_csrf";
+export const CSRF_HEADER = "X-Palmyra-CSRF";
 
 export function readCookie(name: string, cookies: string = document.cookie): string | null {
   for (const pair of cookies.split(";")) {

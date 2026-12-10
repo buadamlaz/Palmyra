@@ -4,8 +4,8 @@ use std::sync::Arc;
 use std::time::Duration;
 
 use anyhow::{Context, Result};
-use palmr_server::lifecycle::{Application, Drain};
-use palmr_server::{Clock, EnvironmentSource, OperatorConfig, TestClock};
+use palmyra_server::lifecycle::{Application, Drain};
+use palmyra_server::{Clock, EnvironmentSource, OperatorConfig, TestClock};
 use reqwest::cookie::{CookieStore, Jar};
 use reqwest::{Client, RequestBuilder};
 use tempfile::{Builder, TempDir};
@@ -13,8 +13,8 @@ use time::macros::datetime;
 use tokio::net::TcpListener;
 use url::Url;
 
-const CSRF_COOKIE: &str = "palmr_csrf";
-const CSRF_HEADER: &str = "X-Palmr-CSRF";
+const CSRF_COOKIE: &str = "palmyra_csrf";
+const CSRF_HEADER: &str = "X-Palmyra-CSRF";
 
 pub struct TestApplication {
     application: Application,
@@ -28,7 +28,7 @@ pub struct TestApplication {
 impl TestApplication {
     pub async fn start(test_name: &str) -> Result<Self> {
         let data_dir = Builder::new()
-            .prefix("palmr-it-")
+            .prefix("palmyra-it-")
             .tempdir()
             .context("create isolated data directory")?;
         let clock = TestClock::new(datetime!(2026-01-01 00:00 UTC));
@@ -141,17 +141,17 @@ async fn launch(data_dir: &Path, clock: &TestClock, test_name: &str) -> Result<(
         .context("read test listener address")?;
     let base_url = Url::parse(&format!("http://{address}/"))?;
     let source = EnvironmentSource::from_vars([
-        (OsString::from("PALMR_HOST"), OsString::from("127.0.0.1")),
+        (OsString::from("PALMYRA_HOST"), OsString::from("127.0.0.1")),
         (
-            OsString::from("PALMR_PORT"),
+            OsString::from("PALMYRA_PORT"),
             OsString::from(address.port().to_string()),
         ),
         (
-            OsString::from("PALMR_BASE_URL"),
+            OsString::from("PALMYRA_BASE_URL"),
             OsString::from(base_url.as_str()),
         ),
         (
-            OsString::from("PALMR_DATA_DIR"),
+            OsString::from("PALMYRA_DATA_DIR"),
             data_dir.as_os_str().to_owned(),
         ),
     ]);

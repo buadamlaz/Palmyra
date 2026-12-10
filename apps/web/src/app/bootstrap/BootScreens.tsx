@@ -2,8 +2,8 @@ import { type CSSProperties, useEffect, useRef, useState } from "react";
 import { requestIdOf } from "../error/staleChunk";
 
 export const BOOT_TEXT = {
-  loading: "Loading Palmr",
-  failedTitle: "Palmr could not start",
+  loading: "Loading Palmyra",
+  failedTitle: "Palmyra could not start",
   failedDescription:
     "The server could not be reached or did not respond as expected. Check your connection and try again.",
   retry: "Retry",
@@ -101,11 +101,11 @@ export function BootFailure({ error, onRetry }: BootFailureProps) {
     <div style={screen}>
       <main
         role="alert"
-        aria-labelledby="palmr-boot-error-title"
+        aria-labelledby="palmyra-boot-error-title"
         style={{ width: "100%", maxWidth: "28rem" }}
       >
         <h1
-          id="palmr-boot-error-title"
+          id="palmyra-boot-error-title"
           style={{ margin: "0 0 8px", fontSize: "1.25rem", fontWeight: 600, lineHeight: 1.4 }}
         >
           {BOOT_TEXT.failedTitle}

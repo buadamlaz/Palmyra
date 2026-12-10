@@ -207,7 +207,7 @@
       "expiry": "Ważne przez",
       "expiryHint": "Zostaw puste, aby użyć domyślnej ważności zaproszeń w instancji.",
       "sendEmail": "Wyślij zaproszenie e-mailem",
-      "sendEmailHint": "Palmr wyśle link na powyższy adres.",
+      "sendEmailHint": "Palmyra wyśle link na powyższy adres.",
       "sendEmailOff": "E-mail nie jest skonfigurowany, więc otrzymasz link do samodzielnego przekazania.",
       "submit": "Utwórz zaproszenie"
     },
@@ -402,7 +402,7 @@
       "appDescription": "Opis",
       "defaultLocale": "Język domyślny",
       "thumbnailSourceLimit": "Limit źródła miniatur",
-      "thumbnailSourceLimitHint": "Największy obraz, dla którego Palmr tworzy miniaturę.",
+      "thumbnailSourceLimitHint": "Największy obraz, dla którego Palmyra tworzy miniaturę.",
       "thumbnailLimits": {
         "64MiB": "64 MiB",
         "128MiB": "128 MiB",
@@ -410,8 +410,8 @@
         "512MiB": "512 MiB",
         "unlimited": "Bez limitu"
       },
-      "showVersion": "Pokazuj numer wersji Palmr",
-      "poweredByVisible": "Pokazuj „Powered by Palmr”"
+      "showVersion": "Pokazuj numer wersji Palmyra",
+      "poweredByVisible": "Pokazuj „Powered by Palmyra”"
     },
     "security": {
       "title": "Logowanie i sesje",
@@ -449,7 +449,7 @@
         "passwordResetValidityMinutes": "Jak długo działa link do resetu wysłany e-mailem.",
         "inviteValidityHours": "Używane, gdy zaproszenie nie ma własnego terminu ważności.",
         "trustedDeviceDurationDays": "Jak długo zaufane urządzenie pomija drugi składnik.",
-        "twoFactorRequired": "Konta lokalne muszą to skonfigurować, zanim będą mogły korzystać z Palmr.",
+        "twoFactorRequired": "Konta lokalne muszą to skonfigurować, zanim będą mogły korzystać z Palmyra.",
         "trustedDevicesEnabled": "Pozwala pomijać drugi składnik na urządzeniach, którym ufasz."
       }
     },
@@ -477,7 +477,7 @@
     "pageTitle": "SMTP",
     "pageDescription": "Poczta wychodząca dla zaproszeń, resetów haseł i powiadomień.",
     "title": "Serwer poczty",
-    "description": "Palmr działa bez poczty e-mail. Funkcje, które jej potrzebują, pozostają niedostępne do czasu konfiguracji.",
+    "description": "Palmyra działa bez poczty e-mail. Funkcje, które jej potrzebują, pozostają niedostępne do czasu konfiguracji.",
     "enabledTag": "Włączone",
     "disabledTag": "Wyłączone",
     "fields": {
@@ -654,7 +654,7 @@
       "slug": "Slug",
       "slugHint": "2–40 małych liter, cyfr, myślników lub podkreślników. Staje się częścią URI przekierowania i nie można go później zmienić.",
       "issuerUrl": "Adres URL wystawcy",
-      "issuerHint": "Palmr odczytuje ustawienia dostawcy z tego adresu.",
+      "issuerHint": "Palmyra odczytuje ustawienia dostawcy z tego adresu.",
       "clientId": "Identyfikator klienta",
       "clientSecret": "Sekret klienta",
       "secretWriteOnly": "Przechowywany w postaci zaszyfrowanej i nigdy więcej nie wyświetlany.",
@@ -744,7 +744,7 @@
       "intro": "Sprawdź te konsekwencje, zanim przejdziesz dalej.",
       "points": {
         "unavailable": "Lokalne logowanie hasłem przestaje być dostępne dla wszystkich, także dla Ciebie.",
-        "admission": "Palmr zezwala na to tylko wtedy, gdy włączony dostawca został pomyślnie przetestowany w ciągu ostatnich 24 godzin i jest powiązany z aktywnym administratorem, w tym z Tobą.",
+        "admission": "Palmyra zezwala na to tylko wtedy, gdy włączony dostawca został pomyślnie przetestowany w ciągu ostatnich 24 godzin i jest powiązany z aktywnym administratorem, w tym z Tobą.",
         "standing": "Potem zmiany, które usunęłyby ostatnią ścieżkę logowania administratora przez dostawcę, są odrzucane.",
         "recovery": "Jeśli stracisz dostęp, operator może go przywrócić z wiersza poleceń."
       },

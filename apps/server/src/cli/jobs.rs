@@ -298,7 +298,7 @@ mod tests {
         let data = temp.path().join("data");
         std::fs::create_dir(&data).unwrap();
         let config = OperatorConfig::load(&EnvironmentSource::from_vars([(
-            "PALMR_DATA_DIR",
+            "PALMYRA_DATA_DIR",
             data.to_str().unwrap(),
         )]))
         .unwrap()

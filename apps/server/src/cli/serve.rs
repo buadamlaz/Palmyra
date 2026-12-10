@@ -51,7 +51,7 @@ pub fn export_openapi() -> ExitCode {
     match written {
         Ok(()) => ExitCode::SUCCESS,
         Err(error) => {
-            let _ = writeln!(io::stderr().lock(), "palmr: {error}");
+            let _ = writeln!(io::stderr().lock(), "palmyra: {error}");
             ExitCode::FAILURE
         }
     }

@@ -108,7 +108,7 @@ impl SetupStatus {
 #[derive(Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct SetupRequest {
-    #[schema(example = "Palmr")]
+    #[schema(example = "Palmyra")]
     pub app_name: String,
     pub first_name: String,
     pub last_name: String,

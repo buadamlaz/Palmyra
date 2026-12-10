@@ -38,8 +38,8 @@ export function providerFixture(
     sortOrder: 1,
     autoProvision: false,
     allowEmailLinking: true,
-    issuerUrl: "https://sso.example.test/application/o/palmr/",
-    clientId: "palmr-client",
+    issuerUrl: "https://sso.example.test/application/o/palmyra/",
+    clientId: "palmyra-client",
     clientSecretConfigured: true,
     tokenAuthMethod: "client_secret_basic",
     scopes: ["openid", "email", "profile"],
@@ -53,7 +53,7 @@ export function providerFixture(
     validatedAt: "2026-09-27T12:00:00Z",
     validationError: null,
     linkedUserCount: 0,
-    redirectUri: `https://palmr.example.test/api/v1/auth/providers/${overrides.slug}/callback`,
+    redirectUri: `https://palmyra.example.test/api/v1/auth/providers/${overrides.slug}/callback`,
     createdAt: "2026-09-01T08:00:00Z",
     updatedAt: "2026-09-27T12:00:00Z",
     ...overrides,
@@ -268,7 +268,7 @@ export function installProviderServer(
       }
       return HttpResponse.json(
         discovery ?? {
-          issuerUrl: "https://sso.example.test/application/o/palmr/",
+          issuerUrl: "https://sso.example.test/application/o/palmyra/",
           endpoints: {
             authorization: "https://sso.example.test/discovered/authorize",
             token: "https://sso.example.test/discovered/token",

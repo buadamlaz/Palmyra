@@ -17,17 +17,17 @@ use crate::config::{
 use crate::storage::provider::StorageDescriptor;
 use crate::storage::ProviderKind;
 
-const ACCESS_KEY: &str = "AKIA-palmr-access-sentinel";
-const SECRET_KEY: &str = "palmr-secret-sentinel-9f2c";
+const ACCESS_KEY: &str = "AKIA-palmyra-access-sentinel";
+const SECRET_KEY: &str = "palmyra-secret-sentinel-9f2c";
 const DEFAULT_ENDPOINT: &str = "http://minio:9000";
 
 const BASE: [(&str, &str); 6] = [
-    ("PALMR_STORAGE_PROVIDER", "s3"),
-    ("PALMR_S3_ENDPOINT", DEFAULT_ENDPOINT),
-    ("PALMR_S3_REGION", "us-east-1"),
-    ("PALMR_S3_BUCKET", "palmr"),
-    ("PALMR_S3_ACCESS_KEY", ACCESS_KEY),
-    ("PALMR_S3_SECRET_KEY", SECRET_KEY),
+    ("PALMYRA_STORAGE_PROVIDER", "s3"),
+    ("PALMYRA_S3_ENDPOINT", DEFAULT_ENDPOINT),
+    ("PALMYRA_S3_REGION", "us-east-1"),
+    ("PALMYRA_S3_BUCKET", "palmyra"),
+    ("PALMYRA_S3_ACCESS_KEY", ACCESS_KEY),
+    ("PALMYRA_S3_SECRET_KEY", SECRET_KEY),
 ];
 
 const CA_BUNDLE: &str = "-----BEGIN CERTIFICATE-----
@@ -61,7 +61,7 @@ const PRODUCTION_SOURCES: [&str; 5] = [
 ];
 
 pub(super) fn test_base_url() -> Url {
-    Url::parse("https://palmr.example.test").unwrap()
+    Url::parse("https://palmyra.example.test").unwrap()
 }
 
 fn vars(extra: &[(&str, &str)]) -> Vec<(String, String)> {
@@ -146,27 +146,27 @@ fn it_storage_profile_is_explicit() {
 
     for endpoint in [aws_endpoint, minio_endpoint] {
         let omitted = clients(&[
-            ("PALMR_S3_ENDPOINT", endpoint),
-            ("PALMR_S3_PUBLIC_ENDPOINT", endpoint),
+            ("PALMYRA_S3_ENDPOINT", endpoint),
+            ("PALMYRA_S3_PUBLIC_ENDPOINT", endpoint),
         ]);
         assert_eq!(omitted.shared().profile(), ProviderProfile::Generic);
     }
 
-    let aws_looking_generic = clients(&[("PALMR_S3_ENDPOINT", aws_endpoint)]);
+    let aws_looking_generic = clients(&[("PALMYRA_S3_ENDPOINT", aws_endpoint)]);
     assert_eq!(
         aws_looking_generic.shared().profile(),
         ProviderProfile::Generic
     );
 
     let minio_looking_aws = clients(&[
-        ("PALMR_S3_ENDPOINT", minio_endpoint),
-        ("PALMR_S3_PROFILE", "aws"),
+        ("PALMYRA_S3_ENDPOINT", minio_endpoint),
+        ("PALMYRA_S3_PROFILE", "aws"),
     ]);
     assert_eq!(minio_looking_aws.shared().profile(), ProviderProfile::Aws);
 
     let aws_looking_minio = clients(&[
-        ("PALMR_S3_ENDPOINT", aws_endpoint),
-        ("PALMR_S3_PROFILE", "minio"),
+        ("PALMYRA_S3_ENDPOINT", aws_endpoint),
+        ("PALMYRA_S3_PROFILE", "minio"),
     ]);
     assert_eq!(aws_looking_minio.shared().profile(), ProviderProfile::Minio);
 
@@ -182,13 +182,13 @@ fn it_storage_profile_is_explicit() {
         ("garage", ProviderProfile::Garage),
     ] {
         assert_eq!(
-            clients(&[("PALMR_S3_PROFILE", name)]).shared().profile(),
+            clients(&[("PALMYRA_S3_PROFILE", name)]).shared().profile(),
             expected,
             "{name}"
         );
     }
 
-    let error = load(&[("PALMR_S3_PROFILE", "digitalocean")]).unwrap_err();
+    let error = load(&[("PALMYRA_S3_PROFILE", "digitalocean")]).unwrap_err();
     assert_eq!(error.issues()[0].variable, Variable::S3Profile);
 }
 
@@ -243,7 +243,7 @@ fn unit_public_endpoint_fallback() {
         Some(&RequestChecksumCalculation::WhenRequired)
     );
 
-    let split = clients(&[("PALMR_S3_PUBLIC_ENDPOINT", "https://s3.example.com")]);
+    let split = clients(&[("PALMYRA_S3_PUBLIC_ENDPOINT", "https://s3.example.com")]);
     assert_eq!(
         split.internal_client().endpoint().as_str(),
         "http://minio:9000/"
@@ -326,7 +326,7 @@ fn regression_R052_s3_tls_options_scoped_to_client() {
 
     let ca = tempfile::NamedTempFile::new().unwrap();
     std::fs::write(ca.path(), CA_BUNDLE).unwrap();
-    let with_ca = clients(&[("PALMR_S3_CA_FILE", ca.path().to_str().unwrap())]);
+    let with_ca = clients(&[("PALMYRA_S3_CA_FILE", ca.path().to_str().unwrap())]);
     assert!(with_ca.internal_tls().verifies_certificates());
     assert!(with_ca.internal_tls().policy().additional_ca);
     assert_eq!(
@@ -345,7 +345,7 @@ fn regression_R052_s3_tls_options_scoped_to_client() {
         }
     );
 
-    let insecure = clients(&[("PALMR_S3_REJECT_UNAUTHORIZED", "false")]);
+    let insecure = clients(&[("PALMYRA_S3_REJECT_UNAUTHORIZED", "false")]);
     assert!(!insecure.internal_tls().verifies_certificates());
     assert!(!insecure.public_tls().verifies_certificates());
     assert_eq!(
@@ -376,9 +376,12 @@ fn regression_R052_s3_tls_options_scoped_to_client() {
 
 #[test]
 fn it_s3_ca_file_failure_is_config_error() {
-    let missing = PathBuf::from("/nonexistent/palmr/ca.pem");
-    let error =
-        S3Clients::build(&storage(&[("PALMR_S3_CA_FILE", missing.to_str().unwrap())])).unwrap_err();
+    let missing = PathBuf::from("/nonexistent/palmyra/ca.pem");
+    let error = S3Clients::build(&storage(&[(
+        "PALMYRA_S3_CA_FILE",
+        missing.to_str().unwrap(),
+    )]))
+    .unwrap_err();
     assert!(matches!(error, S3SetupError::CaFileUnreadable { .. }));
     assert_eq!(error.code(), STORAGE_CONFIG_INVALID);
     assert!(error.to_string().contains("STORAGE_CONFIG_INVALID"));
@@ -386,7 +389,7 @@ fn it_s3_ca_file_failure_is_config_error() {
 
     let empty = tempfile::NamedTempFile::new().unwrap();
     let error = S3Clients::build(&storage(&[(
-        "PALMR_S3_CA_FILE",
+        "PALMYRA_S3_CA_FILE",
         empty.path().to_str().unwrap(),
     )]))
     .unwrap_err();
@@ -399,7 +402,7 @@ fn it_s3_ca_file_failure_is_config_error() {
     )
     .unwrap();
     let error = S3Clients::build(&storage(&[(
-        "PALMR_S3_CA_FILE",
+        "PALMYRA_S3_CA_FILE",
         malformed.path().to_str().unwrap(),
     )]))
     .unwrap_err();
@@ -528,24 +531,24 @@ fn regression_no_default_aws_credential_chain() {
 #[test]
 fn regression_force_path_style_is_operator_configuration_only() {
     let virtual_hosted = clients(&[
-        ("PALMR_S3_ENDPOINT", "https://s3.us-east-1.amazonaws.com"),
-        ("PALMR_S3_FORCE_PATH_STYLE", "false"),
+        ("PALMYRA_S3_ENDPOINT", "https://s3.us-east-1.amazonaws.com"),
+        ("PALMYRA_S3_FORCE_PATH_STYLE", "false"),
     ]);
     assert!(!virtual_hosted.shared().force_path_style());
 
-    let path_style = clients(&[("PALMR_S3_ENDPOINT", "http://minio:9000")]);
+    let path_style = clients(&[("PALMYRA_S3_ENDPOINT", "http://minio:9000")]);
     assert!(path_style.shared().force_path_style());
 
     let aws_profile_default_style = clients(&[
-        ("PALMR_S3_ENDPOINT", "https://s3.us-east-1.amazonaws.com"),
-        ("PALMR_S3_PROFILE", "aws"),
+        ("PALMYRA_S3_ENDPOINT", "https://s3.us-east-1.amazonaws.com"),
+        ("PALMYRA_S3_PROFILE", "aws"),
     ]);
     assert!(aws_profile_default_style.shared().force_path_style());
 
     let aws_profile_virtual_hosted = clients(&[
-        ("PALMR_S3_ENDPOINT", "https://s3.us-east-1.amazonaws.com"),
-        ("PALMR_S3_PROFILE", "aws"),
-        ("PALMR_S3_FORCE_PATH_STYLE", "false"),
+        ("PALMYRA_S3_ENDPOINT", "https://s3.us-east-1.amazonaws.com"),
+        ("PALMYRA_S3_PROFILE", "aws"),
+        ("PALMYRA_S3_FORCE_PATH_STYLE", "false"),
     ]);
     assert!(!aws_profile_virtual_hosted.shared().force_path_style());
 
@@ -591,7 +594,7 @@ fn regression_s3_clients_are_constructed_once() {
 fn unit_local_storage_builds_no_clients() {
     assert!(S3Clients::build(&StorageConfig::Local).unwrap().is_none());
     assert_eq!(effective_public_endpoint(&StorageConfig::Local), None);
-    let configured = storage(&[("PALMR_S3_PUBLIC_ENDPOINT", "https://s3.example.com")]);
+    let configured = storage(&[("PALMYRA_S3_PUBLIC_ENDPOINT", "https://s3.example.com")]);
     assert_eq!(
         effective_public_endpoint(&configured).map(Url::as_str),
         Some("https://s3.example.com/")

@@ -90,7 +90,7 @@ jobs:
       - run: pnpm --filter web build
       - run: cargo nextest run --locked --profile ci
       - run: cargo nextest run --locked --profile ci --features e2e-fixture -E 'test(e2e_fixture) | binary(it_finalize_process)'
-      - run: cargo run --locked --bin palmr -- --version
+      - run: cargo run --locked --bin palmyra -- --version
 
   web:
     name: Web
@@ -120,17 +120,17 @@ jobs:
       - run: pnpm --filter web typecheck
       - run: pnpm --filter web test
       - run: pnpm --filter web build
-      - run: pnpm --filter @palmr/e2e format:check
-      - run: pnpm --filter @palmr/e2e lint
-      - run: pnpm --filter @palmr/e2e typecheck
-      - run: pnpm --filter @palmr/e2e test:list
-      - run: pnpm --filter @palmr/engine-harness format:check
-      - run: pnpm --filter @palmr/engine-harness lint
-      - run: pnpm --filter @palmr/engine-harness typecheck
-      - run: pnpm --filter @palmr/engine-harness test
+      - run: pnpm --filter @palmyra/e2e format:check
+      - run: pnpm --filter @palmyra/e2e lint
+      - run: pnpm --filter @palmyra/e2e typecheck
+      - run: pnpm --filter @palmyra/e2e test:list
+      - run: pnpm --filter @palmyra/engine-harness format:check
+      - run: pnpm --filter @palmyra/engine-harness lint
+      - run: pnpm --filter @palmyra/engine-harness typecheck
+      - run: pnpm --filter @palmyra/engine-harness test
 
   tus-conformance:
-    name: TUS conformance (tus-js-client against real Palmr)
+    name: TUS conformance (tus-js-client against real Palmyra)
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -145,16 +145,16 @@ jobs:
       - run: rustup toolchain install
       - uses: Swatinem/rust-cache@6323deb102c322ba6fcbdcafc7e3dddab59af2b6 # v2.9.2
       - run: pnpm install --frozen-lockfile
-      - run: pnpm --filter @palmr/tus-conformance format:check
-      - run: pnpm --filter @palmr/tus-conformance lint
-      - run: pnpm --filter @palmr/tus-conformance typecheck
+      - run: pnpm --filter @palmyra/tus-conformance format:check
+      - run: pnpm --filter @palmyra/tus-conformance lint
+      - run: pnpm --filter @palmyra/tus-conformance typecheck
       # The server embeds apps/web/dist at compile time; build it first.
       - run: pnpm --filter web build
-      - run: cargo build --locked --package palmr-server --bin palmr
+      - run: cargo build --locked --package palmyra-server --bin palmyra
       - name: No skipped or todo conformance test
         run: "! grep -rnE '\\b(it|test|describe)\\.(todo|skip|skipIf)\\b' tests/tus-conformance/test"
-      - name: Third-party TUS client against a real Palmr process
-        run: PALMR_BIN="$PWD/target/debug/palmr" pnpm --filter @palmr/tus-conformance test
+      - name: Third-party TUS client against a real Palmyra process
+        run: PALMYRA_BIN="$PWD/target/debug/palmyra" pnpm --filter @palmyra/tus-conformance test
 
   container:
     name: Container smoke
@@ -172,11 +172,11 @@ jobs:
       - run: rustup toolchain install
       - uses: Swatinem/rust-cache@6323deb102c322ba6fcbdcafc7e3dddab59af2b6
       - run: pnpm install --frozen-lockfile
-      - run: pnpm --filter @palmr/e2e exec playwright install --with-deps chromium
+      - run: pnpm --filter @palmyra/e2e exec playwright install --with-deps chromium
       - run: pnpm build:release
       - name: Record release binary size
         run: |
-          echo "Release binary size (bytes): $(stat -c %s target/release/palmr)" | tee -a "$GITHUB_STEP_SUMMARY"
-      - run: PALMR_CONTAINER_REQUIRED=1 ./tests/container/smoke.sh
-      - run: pnpm --filter @palmr/e2e test:container --project=Chromium --grep e2e_shell_loads
-      - run: pnpm --filter @palmr/e2e test:container --project=Chromium setup-login.spec.ts
+          echo "Release binary size (bytes): $(stat -c %s target/release/palmyra)" | tee -a "$GITHUB_STEP_SUMMARY"
+      - run: PALMYRA_CONTAINER_REQUIRED=1 ./tests/container/smoke.sh
+      - run: pnpm --filter @palmyra/e2e test:container --project=Chromium --grep e2e_shell_loads
+      - run: pnpm --filter @palmyra/e2e test:container --project=Chromium setup-login.spec.ts

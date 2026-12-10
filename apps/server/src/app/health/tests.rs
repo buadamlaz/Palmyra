@@ -45,7 +45,7 @@ const INFRASTRUCTURE_SENTINELS: [&str; 10] = [
     "private-bucket",
     "https://internal-minio:9000",
     "internal-minio",
-    "/data/palmr.db",
+    "/data/palmyra.db",
     "database password=secret",
     "permission denied at /srv/private",
     "/srv/private",
@@ -61,13 +61,13 @@ fn operator_config(vars: &[(&str, &str)]) -> OperatorConfig {
 
 fn sentinel_config() -> OperatorConfig {
     operator_config(&[
-        ("PALMR_DATA_DIR", "/srv/private"),
-        ("PALMR_STORAGE_PROVIDER", "s3"),
-        ("PALMR_S3_ENDPOINT", "https://internal-minio:9000"),
-        ("PALMR_S3_REGION", "us-east-1"),
-        ("PALMR_S3_BUCKET", "private-bucket"),
-        ("PALMR_S3_ACCESS_KEY", "AKIA-health-access-sentinel"),
-        ("PALMR_S3_SECRET_KEY", "health-secret-sentinel-5c1a"),
+        ("PALMYRA_DATA_DIR", "/srv/private"),
+        ("PALMYRA_STORAGE_PROVIDER", "s3"),
+        ("PALMYRA_S3_ENDPOINT", "https://internal-minio:9000"),
+        ("PALMYRA_S3_REGION", "us-east-1"),
+        ("PALMYRA_S3_BUCKET", "private-bucket"),
+        ("PALMYRA_S3_ACCESS_KEY", "AKIA-health-access-sentinel"),
+        ("PALMYRA_S3_SECRET_KEY", "health-secret-sentinel-5c1a"),
     ])
 }
 

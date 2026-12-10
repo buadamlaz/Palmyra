@@ -87,10 +87,10 @@ impl Stack {
         }
         let mut cookies = Vec::new();
         if let Some(session) = call.session {
-            cookies.push(format!("palmr_session={session}"));
+            cookies.push(format!("palmyra_session={session}"));
         }
         if let Some(csrf) = call.csrf_cookie {
-            cookies.push(format!("palmr_csrf={csrf}"));
+            cookies.push(format!("palmyra_csrf={csrf}"));
         }
         if !cookies.is_empty() {
             builder = builder.header(COOKIE, cookies.join("; "));

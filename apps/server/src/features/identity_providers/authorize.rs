@@ -46,7 +46,7 @@ const SPA_PREFIXES: [&str; 10] = [
     "/e/",
 ];
 
-/// Authorization parameters Palmr generates. Any configured duplicate in the
+/// Authorization parameters Palmyra generates. Any configured duplicate in the
 /// provider's authorization endpoint is removed so configuration can never
 /// override a security parameter.
 const RESERVED_AUTHORIZE_PARAMS: [&str; 9] = [
@@ -109,7 +109,7 @@ impl AuthorizeContext {
 }
 
 /// The result of a successful authorization-request creation. `binding` is the
-/// raw browser-binding value that is *only* placed in the `palmr_oauth` cookie.
+/// raw browser-binding value that is *only* placed in the `palmyra_oauth` cookie.
 /// It is a `Secret` so no `Debug`/log path can render it.
 pub struct Authorized {
     pub authorization_url: String,
@@ -377,9 +377,10 @@ mod tests {
 
     #[test]
     fn unit_default_base_url_redirect_uri_is_localhost() {
-        let config = OperatorConfig::load(&EnvironmentSource::from_vars([("PALMR_PORT", "8080")]))
-            .unwrap()
-            .config;
+        let config =
+            OperatorConfig::load(&EnvironmentSource::from_vars([("PALMYRA_PORT", "8080")]))
+                .unwrap()
+                .config;
         assert_eq!(
             crate::features::identity_providers::model::redirect_uri(config.base_url.url(), "corp"),
             "http://localhost:8080/api/v1/auth/providers/corp/callback"

@@ -312,7 +312,7 @@ async fn it_tus_location_is_built_only_from_the_configured_base_url() {
         location,
         format!("https://files.example.test/api/v1/uploads/tus/{id}")
     );
-    for leaked in ["evil", "objects/", "/blob", "palmr_session", "csrf"] {
+    for leaked in ["evil", "objects/", "/blob", "palmyra_session", "csrf"] {
         assert!(!location.contains(leaked), "{leaked}");
     }
     let origin = stack
@@ -329,7 +329,7 @@ async fn it_tus_location_is_built_only_from_the_configured_base_url() {
         proxied_root.path(),
         &TestClock::new(START),
         Routes::new(),
-        &[("PALMR_TRUST_PROXY", "10.0.0.0/8")],
+        &[("PALMYRA_TRUST_PROXY", "10.0.0.0/8")],
     )
     .await;
     let bob = proxied.member("bob", HOST_B).await;
@@ -356,7 +356,7 @@ async fn it_tus_location_supports_a_non_root_base_path() {
         root.path(),
         &TestClock::new(START),
         Routes::new(),
-        &[("PALMR_BASE_URL", "https://files.example.test/palmr")],
+        &[("PALMYRA_BASE_URL", "https://files.example.test/palmyra")],
     )
     .await;
     let alice = stack.member("alice", HOST_A).await;
@@ -366,7 +366,7 @@ async fn it_tus_location_supports_a_non_root_base_path() {
     assert_eq!(
         header(&created, "location"),
         format!(
-            "https://files.example.test/palmr/api/v1/uploads/tus/{}",
+            "https://files.example.test/palmyra/api/v1/uploads/tus/{}",
             upload_id_of(&created)
         )
     );

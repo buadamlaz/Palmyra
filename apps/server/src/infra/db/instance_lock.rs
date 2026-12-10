@@ -185,7 +185,7 @@ impl fmt::Display for InstanceLockError {
         match self {
             Self::InUse { path } => write!(
                 f,
-                "{STARTUP_DATA_DIR_IN_USE}: another running Palmr process holds the lock on {}; a data directory can be used by only one Palmr process at a time. Stop the other process or give this one its own PALMR_DATA_DIR. Deleting the lock file does not release the lock",
+                "{STARTUP_DATA_DIR_IN_USE}: another running Palmyra process holds the lock on {}; a data directory can be used by only one Palmyra process at a time. Stop the other process or give this one its own PALMYRA_DATA_DIR. Deleting the lock file does not release the lock",
                 path.display()
             ),
             Self::Unusable {
@@ -194,7 +194,7 @@ impl fmt::Display for InstanceLockError {
                 source,
             } => write!(
                 f,
-                "{STARTUP_DB_OPEN_FAILED}: cannot use the single-instance lock file {} (operation: {}; reason: {source}). Check that PALMR_DATA_DIR is a local, writable filesystem that supports file locks",
+                "{STARTUP_DB_OPEN_FAILED}: cannot use the single-instance lock file {} (operation: {}; reason: {source}). Check that PALMYRA_DATA_DIR is a local, writable filesystem that supports file locks",
                 path.display(),
                 operation.as_str()
             ),

@@ -63,7 +63,7 @@ impl Federation {
                 .await
                 .unwrap();
         Begun {
-            binding: fetched.cookie("palmr_oauth"),
+            binding: fetched.cookie("palmyra_oauth"),
             state,
             nonce,
         }
@@ -75,9 +75,9 @@ impl Federation {
         begun: &Begun,
         session: Option<&Credentials>,
     ) -> Fetched {
-        let mut cookies = vec![format!("palmr_oauth={}", begun.binding)];
+        let mut cookies = vec![format!("palmyra_oauth={}", begun.binding)];
         if let Some(session) = session {
-            cookies.push(format!("palmr_session={}", session.session));
+            cookies.push(format!("palmyra_session={}", session.session));
         }
         let request = Request::builder()
             .method(Method::GET)
@@ -217,7 +217,7 @@ async fn it_manual_link_request_binds_the_caller_and_reuses_the_authorization_se
     let binding = fetched
         .set_cookies()
         .into_iter()
-        .find(|cookie| cookie.starts_with("palmr_oauth="))
+        .find(|cookie| cookie.starts_with("palmyra_oauth="))
         .unwrap();
     assert!(binding.contains("HttpOnly"));
     assert!(binding.contains("Path=/api/v1/auth/providers"));
@@ -284,7 +284,7 @@ async fn it_manual_link_start_refusals_persist_nothing() {
 }
 
 #[tokio::test]
-async fn it_link_callback_requires_the_same_live_palmr_session() {
+async fn it_link_callback_requires_the_same_live_palmyra_session() {
     let f = Federation::start().await;
     f.oidc("corp", json!({})).await;
     let ada = f.local_member("ada").await;

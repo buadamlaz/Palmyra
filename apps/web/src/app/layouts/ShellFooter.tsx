@@ -5,8 +5,8 @@ import { useBootState } from "../bootstrap/bootState";
 // Decision 93: the vendor credit text and destination are fixed product
 // behavior. Neither the text nor the URL is admin-editable, so both live here
 // as constants instead of in the translation catalogue.
-export const POWERED_BY_TEXT = "Powered by Palmr";
-export const PALMR_REPOSITORY_URL = "https://github.com/kyantech/Palmr";
+export const POWERED_BY_TEXT = "Powered by Palmyra";
+export const PALMYRA_REPOSITORY_URL = "https://github.com/buadamlaz/Palmyra";
 
 interface ShellFooterProps {
   style?: CSSProperties;
@@ -62,7 +62,7 @@ export function ShellFooter({ style }: ShellFooterProps) {
         ) : null}
         {showPoweredBy ? (
           <Typography.Link
-            href={PALMR_REPOSITORY_URL}
+            href={PALMYRA_REPOSITORY_URL}
             target="_blank"
             rel="noreferrer"
             data-testid="powered-by"

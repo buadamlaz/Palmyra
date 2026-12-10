@@ -207,7 +207,7 @@
       "expiry": "Berlaku selama",
       "expiryHint": "Biarkan kosong untuk memakai masa berlaku undangan instans.",
       "sendEmail": "Kirim undangan lewat e-mail",
-      "sendEmailHint": "Palmr mengirim tautan ke alamat di atas.",
+      "sendEmailHint": "Palmyra mengirim tautan ke alamat di atas.",
       "sendEmailOff": "E-mail belum dikonfigurasi, jadi Anda akan mendapat tautan untuk dibagikan sendiri.",
       "submit": "Buat undangan"
     },
@@ -402,7 +402,7 @@
       "appDescription": "Deskripsi",
       "defaultLocale": "Bahasa default",
       "thumbnailSourceLimit": "Batas sumber thumbnail",
-      "thumbnailSourceLimitHint": "Gambar terbesar yang dibuatkan thumbnail oleh Palmr.",
+      "thumbnailSourceLimitHint": "Gambar terbesar yang dibuatkan thumbnail oleh Palmyra.",
       "thumbnailLimits": {
         "64MiB": "64 MiB",
         "128MiB": "128 MiB",
@@ -410,8 +410,8 @@
         "512MiB": "512 MiB",
         "unlimited": "Tanpa batas"
       },
-      "showVersion": "Tampilkan nomor versi Palmr",
-      "poweredByVisible": "Tampilkan “Powered by Palmr”"
+      "showVersion": "Tampilkan nomor versi Palmyra",
+      "poweredByVisible": "Tampilkan “Powered by Palmyra”"
     },
     "security": {
       "title": "Masuk dan sesi",
@@ -449,7 +449,7 @@
         "passwordResetValidityMinutes": "Berapa lama tautan atur ulang yang dikirim lewat e-mail berfungsi.",
         "inviteValidityHours": "Dipakai saat undangan tidak menetapkan masa berlakunya sendiri.",
         "trustedDeviceDurationDays": "Berapa lama perangkat tepercaya melewati faktor kedua.",
-        "twoFactorRequired": "Akun lokal harus menyiapkannya sebelum dapat memakai Palmr.",
+        "twoFactorRequired": "Akun lokal harus menyiapkannya sebelum dapat memakai Palmyra.",
         "trustedDevicesEnabled": "Memungkinkan orang melewati faktor kedua di perangkat yang mereka percayai."
       }
     },
@@ -477,7 +477,7 @@
     "pageTitle": "SMTP",
     "pageDescription": "E-mail keluar untuk undangan, atur ulang kata sandi, dan notifikasi.",
     "title": "Server e-mail",
-    "description": "Palmr tetap berfungsi tanpa e-mail. Fitur yang membutuhkannya tidak tersedia sampai dikonfigurasi.",
+    "description": "Palmyra tetap berfungsi tanpa e-mail. Fitur yang membutuhkannya tidak tersedia sampai dikonfigurasi.",
     "enabledTag": "Aktif",
     "disabledTag": "Nonaktif",
     "fields": {
@@ -654,7 +654,7 @@
       "slug": "Slug",
       "slugHint": "2–40 huruf kecil, angka, tanda hubung, atau garis bawah. Slug menjadi bagian dari URI pengalihan dan tidak dapat diubah nanti.",
       "issuerUrl": "URL penerbit",
-      "issuerHint": "Palmr membaca pengaturan penyedia dari alamat ini.",
+      "issuerHint": "Palmyra membaca pengaturan penyedia dari alamat ini.",
       "clientId": "ID klien",
       "clientSecret": "Rahasia klien",
       "secretWriteOnly": "Disimpan terenkripsi dan tidak pernah ditampilkan lagi.",
@@ -744,7 +744,7 @@
       "intro": "Periksa konsekuensi berikut sebelum melanjutkan.",
       "points": {
         "unavailable": "Login kata sandi lokal tidak lagi tersedia untuk siapa pun, termasuk Anda.",
-        "admission": "Palmr hanya mengizinkannya jika penyedia yang aktif berhasil diuji dalam 24 jam terakhir dan tertaut ke administrator aktif, termasuk Anda.",
+        "admission": "Palmyra hanya mengizinkannya jika penyedia yang aktif berhasil diuji dalam 24 jam terakhir dan tertaut ke administrator aktif, termasuk Anda.",
         "standing": "Setelah itu, perubahan yang akan menghapus jalur login administrator terakhir melalui penyedia ditolak.",
         "recovery": "Jika Anda terkunci, operator dapat memulihkan akses dari command line."
       },

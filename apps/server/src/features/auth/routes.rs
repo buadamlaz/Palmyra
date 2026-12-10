@@ -79,7 +79,7 @@ pub fn routes() -> Routes<AppState> {
     responses(
         (
             status = 200,
-            description = "Signed in; `palmr_session` and `palmr_csrf` are set and any presented session is revoked. For an account with TOTP, a presented `palmr_device` satisfies the second factor only when it is unrevoked, unexpired, bound to this account and trusted devices are enabled.",
+            description = "Signed in; `palmyra_session` and `palmyra_csrf` are set and any presented session is revoked. For an account with TOTP, a presented `palmyra_device` satisfies the second factor only when it is unrevoked, unexpired, bound to this account and trusted devices are enabled.",
             body = LoginResponse
         ),
         (status = 400, description = "The body is not parseable JSON.", body = ApiErrorBody),
@@ -156,7 +156,7 @@ enum LoginUnauthorized {
     responses(
         (
             status = 200,
-            description = "Signed in; the pending challenge is promoted to a fresh session, `palmr_session` and `palmr_csrf` are set, and any presented session is revoked. With `rememberDevice: true`, `palmr_device` is also set.",
+            description = "Signed in; the pending challenge is promoted to a fresh session, `palmyra_session` and `palmyra_csrf` are set, and any presented session is revoked. With `rememberDevice: true`, `palmyra_device` is also set.",
             body = LoginResponse
         ),
         (status = 400, description = "The body is not parseable JSON.", body = ApiErrorBody),
@@ -238,7 +238,7 @@ fn signed_in(
     path = "/api/v1/auth/logout",
     tag = "auth",
     responses(
-        (status = 204, description = "The current session is revoked, or none remained; `palmr_session` and `palmr_csrf` are cleared."),
+        (status = 204, description = "The current session is revoked, or none remained; `palmyra_session` and `palmyra_csrf` are cleared."),
         (status = 403, description = "A presented session lacks its CSRF proof, or the origin is not allowed.", body = ApiErrorBody),
     )
 )]
@@ -299,7 +299,7 @@ async fn me(
     responses(
         (
             status = 202,
-            description = "SSO-only account. `externalReauthUrl` is the provider authorization URL generated server-side (`prompt=login`, and `max_age=0` for OIDC) and `palmr_oauth` is set. Send the browser there; the callback stamps `last_auth_at` of this session only after proving the same provider and subject. `externalReauthChannel` is a fresh random 256-bit base64url identifier of this one challenge; it names the same-origin `BroadcastChannel` that carries the completion notification and is repeated as `channel` in the completion landing. It is correlation only: it grants nothing, refreshes nothing and is never sent to the provider, so the client must re-read its authoritative session state before acting on a notification.",
+            description = "SSO-only account. `externalReauthUrl` is the provider authorization URL generated server-side (`prompt=login`, and `max_age=0` for OIDC) and `palmyra_oauth` is set. Send the browser there; the callback stamps `last_auth_at` of this session only after proving the same provider and subject. `externalReauthChannel` is a fresh random 256-bit base64url identifier of this one challenge; it names the same-origin `BroadcastChannel` that carries the completion notification and is repeated as `channel` in the completion landing. It is correlation only: it grants nothing, refreshes nothing and is never sent to the provider, so the client must re-read its authoritative session state before acting on a notification.",
             body = ExternalReauthResponse
         ),
         (

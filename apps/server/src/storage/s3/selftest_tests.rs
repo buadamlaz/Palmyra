@@ -28,8 +28,8 @@ use crate::storage::provider::{PresignedRequest, StorageProvider};
 const NOW: OffsetDateTime = datetime!(2026-09-25 12:00 UTC);
 const ACCESS_KEY: &str = "AKIA-selftest-access-sentinel";
 const SECRET_KEY: &str = "selftest-secret-sentinel-3f9d";
-const BASE_URL: &str = "https://palmr.example.test";
-const BROWSER_ORIGIN: &str = "https://palmr.example.test";
+const BASE_URL: &str = "https://palmyra.example.test";
+const BROWSER_ORIGIN: &str = "https://palmyra.example.test";
 
 const DEEP_CHECKS: [CheckName; 13] = [
     CheckName::HeadBucket,
@@ -86,16 +86,16 @@ impl Capture {
 
 fn config_forced(fake: &FakeS3, profile: &str, forced: Option<&str>) -> OperatorConfig {
     let endpoint = fake.endpoint();
-    let forced = forced.map(|value| ("PALMR_S3_REQUIRE_PART_CHECKSUMS", value));
+    let forced = forced.map(|value| ("PALMYRA_S3_REQUIRE_PART_CHECKSUMS", value));
     OperatorConfig::load(&EnvironmentSource::from_vars(forced.into_iter().chain([
-        ("PALMR_BASE_URL", BASE_URL),
-        ("PALMR_STORAGE_PROVIDER", "s3"),
-        ("PALMR_S3_ENDPOINT", endpoint.as_str()),
-        ("PALMR_S3_REGION", "us-east-1"),
-        ("PALMR_S3_BUCKET", BUCKET),
-        ("PALMR_S3_ACCESS_KEY", ACCESS_KEY),
-        ("PALMR_S3_SECRET_KEY", SECRET_KEY),
-        ("PALMR_S3_PROFILE", profile),
+        ("PALMYRA_BASE_URL", BASE_URL),
+        ("PALMYRA_STORAGE_PROVIDER", "s3"),
+        ("PALMYRA_S3_ENDPOINT", endpoint.as_str()),
+        ("PALMYRA_S3_REGION", "us-east-1"),
+        ("PALMYRA_S3_BUCKET", BUCKET),
+        ("PALMYRA_S3_ACCESS_KEY", ACCESS_KEY),
+        ("PALMYRA_S3_SECRET_KEY", SECRET_KEY),
+        ("PALMYRA_S3_PROFILE", profile),
     ])))
     .unwrap()
     .config
@@ -153,7 +153,7 @@ fn assert_no_secrets(text: &str) {
 async fn captured_startup(provider: S3Provider) -> (Arc<SelfTestReport>, StorageHealth, String) {
     let output = Capture::default();
     let dispatch = build_dispatch(
-        EnvFilter::new("palmr_server=debug"),
+        EnvFilter::new("palmyra_server=debug"),
         LogFormat::Json,
         output.clone(),
         (),
@@ -337,7 +337,7 @@ async fn it_selftest_clock_skew_named_failure() {
 
     let output = Capture::default();
     let dispatch = build_dispatch(
-        EnvFilter::new("palmr_server=debug"),
+        EnvFilter::new("palmyra_server=debug"),
         LogFormat::Json,
         output.clone(),
         (),
@@ -422,7 +422,7 @@ async fn it_selftest_addressing_style_failure() {
     );
     assert!(Diagnosis::AddressingStyleMismatch
         .remediation()
-        .contains("PALMR_S3_FORCE_PATH_STYLE"));
+        .contains("PALMYRA_S3_FORCE_PATH_STYLE"));
     assert_eq!(report.core_failure(), None);
     assert_eq!(report.result(), SelfTestResult::Degraded);
     assert_eq!(
@@ -626,14 +626,14 @@ async fn it_s3_stale_probe_cleanup_touches_only_probe_namespace() {
     let fake = FakeS3::start().await;
     let old = NOW - time::Duration::hours(2);
     let recent = NOW - time::Duration::minutes(10);
-    let stale = "_palmr/probe/0192f3c8d7e97a1b8f0c2d5e6a7b8c9d";
-    let fresh = "_palmr/probe/0192f3c8d7e97a1b8f0c2d5e6a7b8c9e";
+    let stale = "_palmyra/probe/0192f3c8d7e97a1b8f0c2d5e6a7b8c9d";
+    let fresh = "_palmyra/probe/0192f3c8d7e97a1b8f0c2d5e6a7b8c9e";
     let user = "objects/01/92/0192f3c8d7e97a1b8f0c2d5e6a7b8c9f";
     let unparseable = [
-        "_palmr/probe/notes.txt",
-        "_palmr/probe/0192F3C8D7E97A1B8F0C2D5E6A7B8C9D",
-        "_palmr/probe/0192f3c8d7e94a1b8f0c2d5e6a7b8c9d",
-        "_palmr/probe/x/0192f3c8d7e97a1b8f0c2d5e6a7b8c9d",
+        "_palmyra/probe/notes.txt",
+        "_palmyra/probe/0192F3C8D7E97A1B8F0C2D5E6A7B8C9D",
+        "_palmyra/probe/0192f3c8d7e94a1b8f0c2d5e6a7b8c9d",
+        "_palmyra/probe/x/0192f3c8d7e97a1b8f0c2d5e6a7b8c9d",
     ];
     fake.insert(stale, b"stale", old);
     fake.insert(fresh, b"fresh", recent);
@@ -880,15 +880,15 @@ async fn minio_self_test(
     let bucket = server.create_bucket("selftest").await.unwrap();
     let style = if force_path_style { "true" } else { "false" };
     let config = OperatorConfig::load(&EnvironmentSource::from_vars([
-        ("PALMR_BASE_URL", BASE_URL),
-        ("PALMR_STORAGE_PROVIDER", "s3"),
-        ("PALMR_S3_ENDPOINT", server.endpoint()),
-        ("PALMR_S3_REGION", "us-east-1"),
-        ("PALMR_S3_BUCKET", bucket.as_str()),
-        ("PALMR_S3_ACCESS_KEY", server.access_key()),
-        ("PALMR_S3_SECRET_KEY", server.secret_key()),
-        ("PALMR_S3_PROFILE", "minio"),
-        ("PALMR_S3_FORCE_PATH_STYLE", style),
+        ("PALMYRA_BASE_URL", BASE_URL),
+        ("PALMYRA_STORAGE_PROVIDER", "s3"),
+        ("PALMYRA_S3_ENDPOINT", server.endpoint()),
+        ("PALMYRA_S3_REGION", "us-east-1"),
+        ("PALMYRA_S3_BUCKET", bucket.as_str()),
+        ("PALMYRA_S3_ACCESS_KEY", server.access_key()),
+        ("PALMYRA_S3_SECRET_KEY", server.secret_key()),
+        ("PALMYRA_S3_PROFILE", "minio"),
+        ("PALMYRA_S3_FORCE_PATH_STYLE", style),
     ]))
     .unwrap()
     .config;
@@ -949,14 +949,14 @@ async fn it_selftest_unreachable_public_endpoint_is_informational() {
     drop(closed);
     let endpoint = fake.endpoint();
     let config = OperatorConfig::load(&EnvironmentSource::from_vars([
-        ("PALMR_BASE_URL", BASE_URL),
-        ("PALMR_STORAGE_PROVIDER", "s3"),
-        ("PALMR_S3_ENDPOINT", endpoint.as_str()),
-        ("PALMR_S3_PUBLIC_ENDPOINT", public.as_str()),
-        ("PALMR_S3_REGION", "us-east-1"),
-        ("PALMR_S3_BUCKET", BUCKET),
-        ("PALMR_S3_ACCESS_KEY", ACCESS_KEY),
-        ("PALMR_S3_SECRET_KEY", SECRET_KEY),
+        ("PALMYRA_BASE_URL", BASE_URL),
+        ("PALMYRA_STORAGE_PROVIDER", "s3"),
+        ("PALMYRA_S3_ENDPOINT", endpoint.as_str()),
+        ("PALMYRA_S3_PUBLIC_ENDPOINT", public.as_str()),
+        ("PALMYRA_S3_REGION", "us-east-1"),
+        ("PALMYRA_S3_BUCKET", BUCKET),
+        ("PALMYRA_S3_ACCESS_KEY", ACCESS_KEY),
+        ("PALMYRA_S3_SECRET_KEY", SECRET_KEY),
     ]))
     .unwrap()
     .config;

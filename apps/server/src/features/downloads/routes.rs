@@ -87,7 +87,7 @@ pub fn routes() -> Routes<AppState> {
                 ("ETag" = String, description = "Strong validator of the stored object."),
                 ("Last-Modified" = String, description = "When the stored object was written."),
             )),
-        (status = 206, description = "The satisfiable first byte range of `Range`, honoured when `If-Range` is absent or matches. On S3, both Palmr's `ETag` and the provider's own strong `ETag` (what a client holds after a direct download) match; `Last-Modified` dates match exactly. A header with several ranges is answered with its first range only; later ranges are ignored and never merged.",
+        (status = 206, description = "The satisfiable first byte range of `Range`, honoured when `If-Range` is absent or matches. On S3, both Palmyra's `ETag` and the provider's own strong `ETag` (what a client holds after a direct download) match; `Last-Modified` dates match exactly. A header with several ranges is answered with its first range only; later ranges are ignored and never merged.",
             content((FileBytes = "application/octet-stream")),
             headers(
                 ("Content-Range" = String, description = "`bytes <first>-<last>/<size>`, both bounds inclusive."),
@@ -95,7 +95,7 @@ pub fn routes() -> Routes<AppState> {
                 ("Accept-Ranges" = String, description = "`bytes`."),
                 ("ETag" = String, description = "Strong validator of the stored object."),
             )),
-        (status = 302, description = "S3 storage only: the caller owns the file, and `Location` is a presigned `GET` signed against the public S3 endpoint for 300 seconds, with `response-content-disposition` and `response-content-type` pinned into the signature. The redirect is never cached. It is issued only when Palmr has nothing to decide: a plain request, or a `Range` without `If-Range` that is satisfiable against the recorded size (the provider then answers the `Range`). A request with `If-None-Match`, or with both `Range` and `If-Range`, is decided by Palmr and, when it needs bytes, streamed by Palmr (`200` or `206`). A missing object is discovered by the provider after this redirect and is the provider's own error, not a Palmr envelope.",
+        (status = 302, description = "S3 storage only: the caller owns the file, and `Location` is a presigned `GET` signed against the public S3 endpoint for 300 seconds, with `response-content-disposition` and `response-content-type` pinned into the signature. The redirect is never cached. It is issued only when Palmyra has nothing to decide: a plain request, or a `Range` without `If-Range` that is satisfiable against the recorded size (the provider then answers the `Range`). A request with `If-None-Match`, or with both `Range` and `If-Range`, is decided by Palmyra and, when it needs bytes, streamed by Palmyra (`200` or `206`). A missing object is discovered by the provider after this redirect and is the provider's own error, not a Palmyra envelope.",
             headers(
                 ("Location" = String, description = "The short-lived presigned URL; a capability, never logged or stored."),
                 ("Cache-Control" = String, description = "`no-store`."),

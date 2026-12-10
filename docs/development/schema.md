@@ -59,7 +59,7 @@ cargo nextest run -E 'test(it_schema_golden_matches) or test(it_schema_table_cou
 Regenerating the golden snapshot is an explicit developer action, never automatic:
 
 ```sh
-PALMR_UPDATE_SCHEMA_SNAPSHOT=1 cargo nextest run -E 'test(it_schema_golden_matches)'
+PALMYRA_UPDATE_SCHEMA_SNAPSHOT=1 cargo nextest run -E 'test(it_schema_golden_matches)'
 ```
 
 Regenerate only for an intended schema change or a new migration that changes the normalized schema, and review the resulting diff before committing. The frozen fingerprint is never updated to accept an edit to `0001_initial_schema.sql`; an intended schema change is a new `0002_*.sql` migration.

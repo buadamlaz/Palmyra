@@ -207,7 +207,7 @@
       "expiry": "Geçerlilik süresi",
       "expiryHint": "Örneğin davet geçerlilik süresini kullanmak için boş bırakın.",
       "sendEmail": "Daveti e-postayla gönder",
-      "sendEmailHint": "Palmr bağlantıyı yukarıdaki adrese e-postayla gönderir.",
+      "sendEmailHint": "Palmyra bağlantıyı yukarıdaki adrese e-postayla gönderir.",
       "sendEmailOff": "E-posta yapılandırılmadığı için kendiniz paylaşacağınız bir bağlantı alacaksınız.",
       "submit": "Davet oluştur"
     },
@@ -402,7 +402,7 @@
       "appDescription": "Açıklama",
       "defaultLocale": "Varsayılan dil",
       "thumbnailSourceLimit": "Küçük resim kaynak sınırı",
-      "thumbnailSourceLimitHint": "Palmr'ın küçük resim oluşturduğu en büyük görsel.",
+      "thumbnailSourceLimitHint": "Palmyra'ın küçük resim oluşturduğu en büyük görsel.",
       "thumbnailLimits": {
         "64MiB": "64 MiB",
         "128MiB": "128 MiB",
@@ -410,8 +410,8 @@
         "512MiB": "512 MiB",
         "unlimited": "Sınır yok"
       },
-      "showVersion": "Palmr sürüm numarasını göster",
-      "poweredByVisible": "“Powered by Palmr” ibaresini göster"
+      "showVersion": "Palmyra sürüm numarasını göster",
+      "poweredByVisible": "“Powered by Palmyra” ibaresini göster"
     },
     "security": {
       "title": "Oturum açma ve oturumlar",
@@ -449,7 +449,7 @@
         "passwordResetValidityMinutes": "E-postayla gönderilen sıfırlama bağlantısının ne kadar çalışacağı.",
         "inviteValidityHours": "Bir davetin kendi bitiş zamanı yoksa kullanılır.",
         "trustedDeviceDurationDays": "Güvenilen bir cihazın ikinci adımı ne kadar atlayacağı.",
-        "twoFactorRequired": "Yerel hesapların Palmr'ı kullanabilmek için önce kurulum yapması gerekir.",
+        "twoFactorRequired": "Yerel hesapların Palmyra'ı kullanabilmek için önce kurulum yapması gerekir.",
         "trustedDevicesEnabled": "İnsanların güvendikleri cihazlarda ikinci adımı atlamasına izin verir."
       }
     },
@@ -477,7 +477,7 @@
     "pageTitle": "SMTP",
     "pageDescription": "Davetler, parola sıfırlamaları ve bildirimler için giden e-posta.",
     "title": "E-posta sunucusu",
-    "description": "Palmr e-posta olmadan da çalışır. E-posta gerektiren özellikler yapılandırılana kadar kullanılamaz.",
+    "description": "Palmyra e-posta olmadan da çalışır. E-posta gerektiren özellikler yapılandırılana kadar kullanılamaz.",
     "enabledTag": "Etkin",
     "disabledTag": "Devre dışı",
     "fields": {
@@ -654,7 +654,7 @@
       "slug": "Slug",
       "slugHint": "2–40 küçük harf, rakam, tire veya alt çizgi. Yönlendirme URI'sinin parçası olur ve sonradan değiştirilemez.",
       "issuerUrl": "Veren URL'si",
-      "issuerHint": "Palmr sağlayıcının ayarlarını bu adresten okur.",
+      "issuerHint": "Palmyra sağlayıcının ayarlarını bu adresten okur.",
       "clientId": "İstemci kimliği",
       "clientSecret": "İstemci gizli anahtarı",
       "secretWriteOnly": "Şifrelenmiş olarak saklanır ve bir daha gösterilmez.",
@@ -744,7 +744,7 @@
       "intro": "Devam etmeden önce bu sonuçları gözden geçirin.",
       "points": {
         "unavailable": "Yerel parolayla oturum açma, siz dahil herkes için kullanılamaz hale gelir.",
-        "admission": "Palmr buna yalnızca etkin bir sağlayıcı son 24 saatte başarıyla test edilmişse ve siz dahil aktif bir yöneticiye bağlıysa izin verir.",
+        "admission": "Palmyra buna yalnızca etkin bir sağlayıcı son 24 saatte başarıyla test edilmişse ve siz dahil aktif bir yöneticiye bağlıysa izin verir.",
         "standing": "Sonrasında, bir yöneticinin bir sağlayıcı üzerinden son oturum açma yolunu kaldıracak değişiklikler reddedilir.",
         "recovery": "Erişiminizi kaybederseniz bir operatör bunu komut satırından kurtarabilir."
       },

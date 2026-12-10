@@ -93,7 +93,10 @@ pub(crate) mod tests {
             ("\u{fb01}le", "file"),
             ("\u{2460}", "1"),
             ("\u{3000}Mixed\u{00a0}Case\u{2003}", "mixed case"),
-            ("\u{1d40f}\u{1d41a}\u{1d425}\u{1d426}\u{1d42b}", "palmr"),
+            (
+                "\u{1d40f}\u{1d41a}\u{1d425}\u{1d426}\u{1d432}\u{1d42b}\u{1d41a}",
+                "palmyra",
+            ),
             ("", ""),
         ] {
             let normalized = normalize(input);

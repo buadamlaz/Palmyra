@@ -124,7 +124,7 @@ async fn enroll(
     responses(
         (
             status = 200,
-            description = "Two-factor authentication is enabled against the server-held pending secret. The ten backup codes are returned exactly once; every other session is revoked and the current session is rotated with fresh `palmr_session` and `palmr_csrf` cookies. An `mfa_enrollment_required` restriction is lifted by this change.",
+            description = "Two-factor authentication is enabled against the server-held pending secret. The ten backup codes are returned exactly once; every other session is revoked and the current session is rotated with fresh `palmyra_session` and `palmyra_csrf` cookies. An `mfa_enrollment_required` restriction is lifted by this change.",
             body = BackupCodesResponse
         ),
         (status = 400, description = "The body is not parseable JSON.", body = ApiErrorBody),
@@ -177,7 +177,7 @@ async fn verify(
     responses(
         (
             status = 204,
-            description = "The TOTP secret and every backup code are deleted; every session of the account, including the current one, and every trusted device are revoked, and `palmr_session` and `palmr_csrf` are cleared."
+            description = "The TOTP secret and every backup code are deleted; every session of the account, including the current one, and every trusted device are revoked, and `palmyra_session` and `palmyra_csrf` are cleared."
         ),
         (status = 401, description = "Authentication required.", body = ApiErrorBody),
         (status = 403, description = "Instance policy requires two-factor authentication, recent authentication is required, the session is restricted, or the CSRF proof or origin is not allowed.", body = ApiErrorBody),

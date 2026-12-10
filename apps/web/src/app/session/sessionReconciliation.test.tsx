@@ -119,7 +119,7 @@ function expectSignedOutInPlace(queryClient: QueryClient) {
   expect(queryClient.getQueryData(["files", "list", "root"])).toBeUndefined();
   expect(queryClient.getQueryData(["me", "sessions"])).toBeUndefined();
   expect(queryClient.getQueryData(["admin", "users"])).toBeUndefined();
-  expect(screen.queryByText("Loading Palmr")).toBeNull();
+  expect(screen.queryByText("Loading Palmyra")).toBeNull();
   expect(lifecycle).toEqual({ mounts: 1, unmounts: 0 });
 }
 
@@ -262,7 +262,7 @@ describe("component_auth_required_reconciliation", () => {
     expect(queryClient.getQueryData(qk.bootstrap())).toBe(bootstrapBefore);
     expect(queryClient.getQueryState(qk.bootstrap())?.status).toBe("success");
     expect(queryClient.getQueryState(qk.me.current())?.status).toBe("success");
-    expect(screen.queryByText("Loading Palmr")).toBeNull();
+    expect(screen.queryByText("Loading Palmyra")).toBeNull();
     expect(lifecycle).toEqual({ mounts: 1, unmounts: 0 });
     expect(calls).toEqual({ bootstrap: 1, me: 1 });
   });

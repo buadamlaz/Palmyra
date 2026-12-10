@@ -83,8 +83,8 @@ impl<'a> MakeWriter<'a> for Capture {
 
 fn operator_config(root: &Path) -> OperatorConfig {
     OperatorConfig::load(&EnvironmentSource::from_vars([
-        ("PALMR_DATA_DIR", root.to_str().unwrap()),
-        ("PALMR_BASE_URL", BASE_URL),
+        ("PALMYRA_DATA_DIR", root.to_str().unwrap()),
+        ("PALMYRA_BASE_URL", BASE_URL),
     ]))
     .unwrap()
     .config
@@ -674,7 +674,7 @@ async fn it_cli_user_reset_password_forces_change() {
     assert_eq!(released.json()["mustChangePassword"], false);
     stack.stop().await;
 
-    for file in ["palmr.db", "palmr.db-wal"] {
+    for file in ["palmyra.db", "palmyra.db-wal"] {
         let bytes = read_bounded(&root.path().join(file));
         assert!(
             !contains(&bytes, &temporary),

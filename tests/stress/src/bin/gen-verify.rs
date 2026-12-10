@@ -2,8 +2,8 @@ use std::path::PathBuf;
 use std::process::ExitCode;
 use std::time::Instant;
 
-use palmr_stress::gen::{encode_hex, generate_bytes, hash_generated, GenError, Seed};
-use palmr_stress::manifest::{default_manifest_path, verify_entry, Manifest};
+use palmyra_stress::gen::{encode_hex, generate_bytes, hash_generated, GenError, Seed};
+use palmyra_stress::manifest::{default_manifest_path, verify_entry, Manifest};
 
 const USAGE: &str = "Usage:
   gen-verify [--manifest <path>] [--max-size <bytes>]

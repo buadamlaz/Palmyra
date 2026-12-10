@@ -33,15 +33,15 @@ struct World {
 fn storage_env(minio: &MinioServer, gate: &ChecksumGate, bucket: &str) -> Vec<(String, OsString)> {
     let endpoint = gate.endpoint();
     [
-        ("PALMR_STORAGE_PROVIDER", "s3"),
-        ("PALMR_S3_PROFILE", "generic"),
-        ("PALMR_S3_REQUIRE_PART_CHECKSUMS", "true"),
-        ("PALMR_S3_ENDPOINT", endpoint.as_str()),
-        ("PALMR_S3_REGION", "us-east-1"),
-        ("PALMR_S3_BUCKET", bucket),
-        ("PALMR_S3_ACCESS_KEY", minio.access_key()),
-        ("PALMR_S3_SECRET_KEY", minio.secret_key()),
-        ("PALMR_S3_FORCE_PATH_STYLE", "true"),
+        ("PALMYRA_STORAGE_PROVIDER", "s3"),
+        ("PALMYRA_S3_PROFILE", "generic"),
+        ("PALMYRA_S3_REQUIRE_PART_CHECKSUMS", "true"),
+        ("PALMYRA_S3_ENDPOINT", endpoint.as_str()),
+        ("PALMYRA_S3_REGION", "us-east-1"),
+        ("PALMYRA_S3_BUCKET", bucket),
+        ("PALMYRA_S3_ACCESS_KEY", minio.access_key()),
+        ("PALMYRA_S3_SECRET_KEY", minio.secret_key()),
+        ("PALMYRA_S3_FORCE_PATH_STYLE", "true"),
     ]
     .into_iter()
     .map(|(name, value)| (name.to_owned(), OsString::from(value)))
@@ -160,7 +160,7 @@ impl World {
         let chunked = length_header.starts_with("Transfer-Encoding");
         let head = format!(
             "PUT {path} HTTP/1.1\r\nHost: {host}:{port}\r\nOrigin: {origin}\r\n\
-             Cookie: palmr_session={session_cookie}; palmr_csrf={csrf}\r\nX-Palmr-CSRF: {csrf}\r\n\
+             Cookie: palmyra_session={session_cookie}; palmyra_csrf={csrf}\r\nX-Palmyra-CSRF: {csrf}\r\n\
              Content-Type: application/octet-stream\r\n{length_header}\r\n",
             path = Self::route(session, item, &format!("/parts/{part}")),
             origin = self.base.origin().ascii_serialization(),
@@ -198,7 +198,7 @@ impl World {
         let mut stream = TcpStream::connect((host, port)).await?;
         let head = format!(
             "PUT {path} HTTP/1.1\r\nHost: {host}:{port}\r\nOrigin: {origin}\r\n\
-             Cookie: palmr_session={session_cookie}; palmr_csrf={csrf}\r\nX-Palmr-CSRF: {csrf}\r\n\
+             Cookie: palmyra_session={session_cookie}; palmyra_csrf={csrf}\r\nX-Palmyra-CSRF: {csrf}\r\n\
              Content-Type: application/octet-stream\r\nContent-Length: {PART}\r\n\r\n",
             path = Self::route(session, item, &format!("/parts/{part}")),
             origin = self.base.origin().ascii_serialization(),

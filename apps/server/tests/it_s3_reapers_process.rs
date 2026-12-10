@@ -29,14 +29,14 @@ struct World {
 
 fn storage_env(minio: &MinioServer, bucket: &str) -> Vec<(String, OsString)> {
     [
-        ("PALMR_STORAGE_PROVIDER", "s3"),
-        ("PALMR_S3_PROFILE", "minio"),
-        ("PALMR_S3_ENDPOINT", minio.endpoint()),
-        ("PALMR_S3_REGION", "us-east-1"),
-        ("PALMR_S3_BUCKET", bucket),
-        ("PALMR_S3_ACCESS_KEY", minio.access_key()),
-        ("PALMR_S3_SECRET_KEY", minio.secret_key()),
-        ("PALMR_S3_FORCE_PATH_STYLE", "true"),
+        ("PALMYRA_STORAGE_PROVIDER", "s3"),
+        ("PALMYRA_S3_PROFILE", "minio"),
+        ("PALMYRA_S3_ENDPOINT", minio.endpoint()),
+        ("PALMYRA_S3_REGION", "us-east-1"),
+        ("PALMYRA_S3_BUCKET", bucket),
+        ("PALMYRA_S3_ACCESS_KEY", minio.access_key()),
+        ("PALMYRA_S3_SECRET_KEY", minio.secret_key()),
+        ("PALMYRA_S3_FORCE_PATH_STYLE", "true"),
     ]
     .into_iter()
     .map(|(name, value)| (name.to_owned(), OsString::from(value)))
@@ -212,11 +212,11 @@ async fn it_e2e_fixture_s3_reaper_kill_before_provider_abort_recovers_once() -> 
     let plain = storage_env(&minio, &bucket);
     let mut paused = plain.clone();
     paused.push((
-        "PALMR_E2E_S3_REAPER_PAUSE_AT".to_owned(),
+        "PALMYRA_E2E_S3_REAPER_PAUSE_AT".to_owned(),
         "before_provider_abort".into(),
     ));
     paused.push((
-        "PALMR_E2E_S3_REAPER_PAUSE_FILE".to_owned(),
+        "PALMYRA_E2E_S3_REAPER_PAUSE_FILE".to_owned(),
         marker.as_os_str().to_owned(),
     ));
 

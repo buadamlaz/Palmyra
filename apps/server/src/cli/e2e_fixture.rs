@@ -15,7 +15,7 @@ use crate::infra::db::DbPools;
 
 #[derive(Debug, Parser)]
 #[command(
-    name = "palmr-e2e-fixture",
+    name = "palmyra-e2e-fixture",
     version,
     about = "Prepare an isolated E2E data directory through the real settings service"
 )]
@@ -75,11 +75,11 @@ pub fn main() -> ExitCode {
     let fixture = Args::parse().fixture;
     match run(&fixture) {
         Ok(()) => {
-            println!("palmr-e2e-fixture: applied {}", fixture.summary());
+            println!("palmyra-e2e-fixture: applied {}", fixture.summary());
             ExitCode::SUCCESS
         }
         Err(error) => {
-            eprintln!("palmr-e2e-fixture: {error:#}");
+            eprintln!("palmyra-e2e-fixture: {error:#}");
             ExitCode::FAILURE
         }
     }
@@ -169,7 +169,7 @@ mod tests {
     use crate::infra::db::DbPools;
 
     fn config(dir: &TempDir) -> OperatorConfig {
-        let source = EnvironmentSource::from_vars([("PALMR_DATA_DIR", dir.path().as_os_str())]);
+        let source = EnvironmentSource::from_vars([("PALMYRA_DATA_DIR", dir.path().as_os_str())]);
         OperatorConfig::load(&source).unwrap().config
     }
 
@@ -203,7 +203,7 @@ mod tests {
             &Fixture::SmtpSink {
                 host: "smtp-sink".to_owned(),
                 port: 1025,
-                from_email: "palmr@example.test".to_owned(),
+                from_email: "palmyra@example.test".to_owned(),
             },
         )
         .await
@@ -223,7 +223,10 @@ mod tests {
         assert_eq!(after.smtp.security, SmtpSecurity::None);
         assert!(after.smtp.no_auth);
         assert!(after.smtp.password.is_none());
-        assert_eq!(after.smtp.from_email.as_deref(), Some("palmr@example.test"));
+        assert_eq!(
+            after.smtp.from_email.as_deref(),
+            Some("palmyra@example.test")
+        );
         assert!(after.security.two_factor_required);
 
         apply(
@@ -281,7 +284,7 @@ mod tests {
     #[test]
     fn unit_e2e_fixture_accepts_only_narrow_typed_commands() {
         let parse = |args: &[&str]| {
-            Args::try_parse_from(std::iter::once("palmr-e2e-fixture").chain(args.iter().copied()))
+            Args::try_parse_from(std::iter::once("palmyra-e2e-fixture").chain(args.iter().copied()))
         };
 
         assert!(parse(&[
@@ -291,7 +294,7 @@ mod tests {
             "--port",
             "1025",
             "--from-email",
-            "palmr@example.test",
+            "palmyra@example.test",
         ])
         .is_ok());
         assert!(parse(&["two-factor-required", "true"]).is_ok());

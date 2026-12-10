@@ -64,7 +64,7 @@ impl JsonRequest for CreateInviteRequest {
 pub struct CreateInviteResponse {
     pub id: String,
     /// The one-time invite link, built from the configured public base URL.
-    #[schema(example = "https://palmr.example.com/invite/9f3c…")]
+    #[schema(example = "https://palmyra.example.com/invite/9f3c…")]
     pub invite_url: String,
     #[schema(value_type = String, format = DateTime, example = "2026-09-23T14:20:00.000Z")]
     pub expires_at: String,

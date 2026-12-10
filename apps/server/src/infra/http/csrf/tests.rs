@@ -34,7 +34,7 @@ use crate::infra::http::cookies::CookiePolicy;
 use crate::infra::http::headers::SecurityHeaders;
 use crate::infra::http::proxy::TrustedProxies;
 
-const BASE_URL: &str = "https://palmr.example.com";
+const BASE_URL: &str = "https://palmyra.example.com";
 const RESPONSE_READ_CAP: usize = 64 * 1024;
 const OFFSET_OCTET_STREAM: &str = "application/offset+octet-stream";
 const FORM: &str = "application/x-www-form-urlencoded";
@@ -185,7 +185,7 @@ fn config(base_url: &str) -> OperatorConfig {
     let vars: Vec<(&str, &str)> = if base_url.is_empty() {
         Vec::new()
     } else {
-        vec![("PALMR_BASE_URL", base_url)]
+        vec![("PALMYRA_BASE_URL", base_url)]
     };
     OperatorConfig::load(&EnvironmentSource::from_vars(vars))
         .unwrap()
@@ -246,7 +246,7 @@ fn request(method: Method, uri: &str) -> http::request::Builder {
 }
 
 fn pair(cookie: &str, header: &str) -> impl Fn(http::request::Builder) -> http::request::Builder {
-    let cookie = format!("palmr_csrf={cookie}");
+    let cookie = format!("palmyra_csrf={cookie}");
     let header = header.to_owned();
     move |builder| {
         builder
@@ -291,7 +291,7 @@ fn csrf_set_cookies(response: &Response) -> Vec<String> {
         .get_all(SET_COOKIE)
         .iter()
         .map(|value| value.to_str().unwrap().to_owned())
-        .filter(|value| value.starts_with("palmr_csrf="))
+        .filter(|value| value.starts_with("palmyra_csrf="))
         .collect()
 }
 
@@ -388,18 +388,18 @@ fn unit_content_type_required_only_when_a_body_is_declared() {
 }
 
 #[rstest]
-#[case::exact("https://palmr.example.com", true)]
-#[case::explicit_default_port("https://palmr.example.com:443", true)]
-#[case::host_case("https://PALMR.example.com", true)]
-#[case::suffix_lookalike("https://palmr.example.com.evil.test", false)]
-#[case::prefix_lookalike("https://evil-palmr.example.com", false)]
-#[case::subdomain("https://files.palmr.example.com", false)]
-#[case::scheme("http://palmr.example.com", false)]
-#[case::port("https://palmr.example.com:8443", false)]
+#[case::exact("https://palmyra.example.com", true)]
+#[case::explicit_default_port("https://palmyra.example.com:443", true)]
+#[case::host_case("https://PALMYRA.example.com", true)]
+#[case::suffix_lookalike("https://palmyra.example.com.evil.test", false)]
+#[case::prefix_lookalike("https://evil-palmyra.example.com", false)]
+#[case::subdomain("https://files.palmyra.example.com", false)]
+#[case::scheme("http://palmyra.example.com", false)]
+#[case::port("https://palmyra.example.com:8443", false)]
 #[case::opaque("null", false)]
-#[case::path("https://palmr.example.com/evil", false)]
-#[case::userinfo("https://user@palmr.example.com", false)]
-#[case::garbage("palmr.example.com", false)]
+#[case::path("https://palmyra.example.com/evil", false)]
+#[case::userinfo("https://user@palmyra.example.com", false)]
+#[case::garbage("palmyra.example.com", false)]
 fn unit_origin_compares_the_origin_tuple(#[case] origin: &str, #[case] allowed: bool) {
     let guard = CsrfGuard::new(&config(BASE_URL).base_url);
     let mut headers = HeaderMap::new();
@@ -419,7 +419,7 @@ fn unit_origin_absent_passes_and_repeated_fails() {
 
 #[test]
 fn unit_origin_ignores_base_url_path() {
-    let guard = CsrfGuard::new(&config("https://example.com/palmr").base_url);
+    let guard = CsrfGuard::new(&config("https://example.com/palmyra").base_url);
     let mut headers = HeaderMap::new();
     headers.insert(ORIGIN, HeaderValue::from_static("https://example.com"));
     assert!(guard.origin_allowed(&headers));
@@ -497,7 +497,7 @@ async fn svc_csrf_missing_and_mismatched() {
     let grant = || request(Method::POST, "/test/csrf/grant");
 
     let cookie_only = app
-        .send(grant().header(COOKIE, format!("palmr_csrf={token}")))
+        .send(grant().header(COOKIE, format!("palmyra_csrf={token}")))
         .await;
     assert_rejected(cookie_only, StatusCode::FORBIDDEN, "CSRF_TOKEN_MISSING").await;
 
@@ -520,7 +520,7 @@ async fn svc_csrf_missing_and_mismatched() {
     assert_rejected(repeated_header, StatusCode::FORBIDDEN, "CSRF_TOKEN_INVALID").await;
 
     let repeated_cookie = app
-        .send(pair(&token, &token)(grant()).header(COOKIE, format!("palmr_csrf={other}")))
+        .send(pair(&token, &token)(grant()).header(COOKIE, format!("palmyra_csrf={other}")))
         .await;
     assert_rejected(repeated_cookie, StatusCode::FORBIDDEN, "CSRF_TOKEN_INVALID").await;
 
@@ -540,7 +540,7 @@ async fn svc_public_cookieless_authority_is_exempt() {
     let with_cookie_only = app
         .send(
             request(Method::POST, "/test/csrf/public")
-                .header(COOKIE, format!("palmr_csrf={token}")),
+                .header(COOKIE, format!("palmyra_csrf={token}")),
         )
         .await;
     assert_eq!(with_cookie_only.status(), StatusCode::NO_CONTENT);
@@ -620,7 +620,7 @@ async fn svc_streaming_routes_are_not_forced_to_json() {
     let multipart = app
         .send_body(
             request(Method::POST, "/test/csrf/multipart")
-                .header(CONTENT_TYPE, "multipart/form-data; boundary=palmr")
+                .header(CONTENT_TYPE, "multipart/form-data; boundary=palmyra")
                 .header(CONTENT_LENGTH, "2"),
             Body::from("--"),
         )
@@ -722,8 +722,8 @@ async fn it_form_urlencoded_rejected_415() {
 async fn svc_origin_checked_against_base_url() {
     let app = app();
     for origin in [
-        "https://palmr.example.com.evil.test",
-        "http://palmr.example.com",
+        "https://palmyra.example.com.evil.test",
+        "http://palmyra.example.com",
         "https://evil.test",
         "null",
     ] {
@@ -818,7 +818,7 @@ async fn svc_unconfigured_base_url_refuses_foreign_origins() {
         "http://127.0.0.1:5487",
         "http://localhost:3000",
         "https://localhost:5487",
-        "https://palmr.example.com",
+        "https://palmyra.example.com",
     ] {
         let response = app
             .send(request(Method::POST, "/test/csrf/public").header(ORIGIN, origin))
@@ -837,7 +837,7 @@ async fn it_anonymous_public_response_establishes_csrf_cookie() {
     assert_eq!(issued.len(), 1, "{issued:?}");
     let cookie = &issued[0];
     let value = cookie
-        .strip_prefix("palmr_csrf=")
+        .strip_prefix("palmyra_csrf=")
         .and_then(|rest| rest.split(';').next())
         .unwrap();
     assert_eq!(value.len(), ENCODED_TOKEN_LEN);
@@ -879,7 +879,7 @@ async fn it_existing_anonymous_csrf_is_not_rotated() {
         let response = app
             .send(
                 request(method.clone(), "/test/csrf/bootstrap")
-                    .header(COOKIE, format!("other=1; palmr_csrf={token}")),
+                    .header(COOKIE, format!("other=1; palmyra_csrf={token}")),
             )
             .await;
         assert_eq!(response.status(), StatusCode::NO_CONTENT);
@@ -887,9 +887,9 @@ async fn it_existing_anonymous_csrf_is_not_rotated() {
     }
 
     for unusable in [
-        "palmr_csrf=forged",
-        "palmr_csrf=",
-        "palmr_csrf=a; palmr_csrf=b",
+        "palmyra_csrf=forged",
+        "palmyra_csrf=",
+        "palmyra_csrf=a; palmyra_csrf=b",
     ] {
         let response = app
             .send(request(Method::GET, "/test/csrf/bootstrap").header(COOKIE, unusable))

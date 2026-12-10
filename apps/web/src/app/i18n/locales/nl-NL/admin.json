@@ -207,7 +207,7 @@
       "expiry": "Geldig voor",
       "expiryHint": "Laat leeg om de geldigheid van uitnodigingen van de instantie te gebruiken.",
       "sendEmail": "Uitnodiging per e-mail versturen",
-      "sendEmailHint": "Palmr mailt de link naar het adres hierboven.",
+      "sendEmailHint": "Palmyra mailt de link naar het adres hierboven.",
       "sendEmailOff": "E-mail is niet ingesteld, dus je krijgt een link om zelf te delen.",
       "submit": "Uitnodiging aanmaken"
     },
@@ -402,7 +402,7 @@
       "appDescription": "Beschrijving",
       "defaultLocale": "Standaardtaal",
       "thumbnailSourceLimit": "Bronlimiet voor miniaturen",
-      "thumbnailSourceLimitHint": "De grootste afbeelding waarvoor Palmr een miniatuur maakt.",
+      "thumbnailSourceLimitHint": "De grootste afbeelding waarvoor Palmyra een miniatuur maakt.",
       "thumbnailLimits": {
         "64MiB": "64 MiB",
         "128MiB": "128 MiB",
@@ -410,8 +410,8 @@
         "512MiB": "512 MiB",
         "unlimited": "Geen limiet"
       },
-      "showVersion": "Het Palmr-versienummer tonen",
-      "poweredByVisible": "“Powered by Palmr” tonen"
+      "showVersion": "Het Palmyra-versienummer tonen",
+      "poweredByVisible": "“Powered by Palmyra” tonen"
     },
     "security": {
       "title": "Aanmelden en sessies",
@@ -449,7 +449,7 @@
         "passwordResetValidityMinutes": "Hoe lang een gemailde resetlink werkt.",
         "inviteValidityHours": "Wordt gebruikt als een uitnodiging geen eigen vervaldatum heeft.",
         "trustedDeviceDurationDays": "Hoe lang een vertrouwd apparaat de tweede stap overslaat.",
-        "twoFactorRequired": "Lokale accounts moeten dit instellen voordat ze Palmr kunnen gebruiken.",
+        "twoFactorRequired": "Lokale accounts moeten dit instellen voordat ze Palmyra kunnen gebruiken.",
         "trustedDevicesEnabled": "Laat mensen de tweede stap overslaan op apparaten die ze vertrouwen."
       }
     },
@@ -477,7 +477,7 @@
     "pageTitle": "SMTP",
     "pageDescription": "Uitgaande e-mail voor uitnodigingen, wachtwoordresets en meldingen.",
     "title": "Mailserver",
-    "description": "Palmr werkt ook zonder e-mail. Functies die e-mail nodig hebben blijven niet beschikbaar totdat het is ingesteld.",
+    "description": "Palmyra werkt ook zonder e-mail. Functies die e-mail nodig hebben blijven niet beschikbaar totdat het is ingesteld.",
     "enabledTag": "Ingeschakeld",
     "disabledTag": "Uitgeschakeld",
     "fields": {
@@ -654,7 +654,7 @@
       "slug": "Slug",
       "slugHint": "2–40 kleine letters, cijfers, koppeltekens of underscores. Het wordt onderdeel van de redirect-URI en kan later niet meer worden gewijzigd.",
       "issuerUrl": "Uitgever-URL",
-      "issuerHint": "Palmr leest de instellingen van de provider op dit adres.",
+      "issuerHint": "Palmyra leest de instellingen van de provider op dit adres.",
       "clientId": "Client-ID",
       "clientSecret": "Clientgeheim",
       "secretWriteOnly": "Versleuteld opgeslagen en nooit meer getoond.",
@@ -744,7 +744,7 @@
       "intro": "Controleer deze gevolgen voordat je verdergaat.",
       "points": {
         "unavailable": "Lokaal inloggen met wachtwoord is niet meer beschikbaar voor iedereen, ook niet voor jou.",
-        "admission": "Palmr staat dit alleen toe als een ingeschakelde provider in de afgelopen 24 uur succesvol is getest en is gekoppeld aan een actieve beheerder, jou inbegrepen.",
+        "admission": "Palmyra staat dit alleen toe als een ingeschakelde provider in de afgelopen 24 uur succesvol is getest en is gekoppeld aan een actieve beheerder, jou inbegrepen.",
         "standing": "Daarna worden wijzigingen geweigerd die de laatste inlogroute van een beheerder via een provider zouden verwijderen.",
         "recovery": "Als je buitengesloten raakt, kan een operator de toegang herstellen via de opdrachtregel."
       },

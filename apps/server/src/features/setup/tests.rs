@@ -56,7 +56,7 @@ fn app(
     settings: AppSettings,
 ) -> impl Service<Request, Response = Response, Error = Infallible, Future: Send> + Clone {
     let config = OperatorConfig::load(&EnvironmentSource::from_vars([(
-        "PALMR_BASE_URL",
+        "PALMYRA_BASE_URL",
         "https://files.example.test",
     )]))
     .unwrap()
@@ -152,7 +152,7 @@ async fn it_bootstrap_shape_matches_contract() {
         body,
         json!({
             "setupCompleted": false,
-            "appName": "Palmr",
+            "appName": "Palmyra",
             "appDescription": "Self-hosted file transfer",
             "logoUrl": "/api/v1/public/branding/logo",
             "faviconUrl": "/api/v1/public/branding/favicon",
@@ -245,7 +245,7 @@ async fn it_bootstrap_contains_no_user_session_or_secret_data() {
     settings.quotas.default_user_quota_bytes = Some(1_234_567_u64.try_into().unwrap());
     let session = Token::mint().unwrap().encode();
     let cookie = format!(
-        "palmr_session={}; palmr_csrf={}",
+        "palmyra_session={}; palmyra_csrf={}",
         session.expose_secret(),
         session.expose_secret()
     );
@@ -295,14 +295,14 @@ async fn it_bootstrap_issues_anonymous_csrf_once() {
     let fresh = bootstrap(AppSettings::defaults()).await;
     let cookies = fresh.set_cookies();
     assert_eq!(cookies.len(), 1, "{cookies:?}");
-    assert!(cookies[0].starts_with("palmr_csrf="), "{cookies:?}");
+    assert!(cookies[0].starts_with("palmyra_csrf="), "{cookies:?}");
     assert!(cookies[0].contains("; Path=/; SameSite=Lax"));
     assert!(cookies[0].contains("; Secure"));
     assert!(!cookies[0].contains("HttpOnly"));
     assert_eq!(fresh.headers.get(CACHE_CONTROL).unwrap(), "no-store");
 
     let token = Token::mint().unwrap().encode();
-    let existing = format!("palmr_csrf={}", token.expose_secret());
+    let existing = format!("palmyra_csrf={}", token.expose_secret());
     let kept = fetch(AppSettings::defaults(), BOOTSTRAP_PATH, Some(&existing)).await;
     assert_eq!(kept.status, StatusCode::OK);
     assert!(kept.set_cookies().is_empty());
@@ -311,12 +311,12 @@ async fn it_bootstrap_issues_anonymous_csrf_once() {
     let malformed = fetch(
         AppSettings::defaults(),
         BOOTSTRAP_PATH,
-        Some("palmr_csrf=not-a-token"),
+        Some("palmyra_csrf=not-a-token"),
     )
     .await;
     let reissued = malformed.set_cookies();
     assert_eq!(reissued.len(), 1);
-    assert!(reissued[0].starts_with("palmr_csrf="));
+    assert!(reissued[0].starts_with("palmyra_csrf="));
 }
 
 #[test]

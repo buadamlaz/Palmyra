@@ -507,7 +507,7 @@ async fn it_preview_text_cap_cannot_be_bypassed() -> Result<()> {
 #[tokio::test(flavor = "multi_thread", worker_threads = 4)]
 async fn it_preview_unsafe_type_refused() -> Result<()> {
     let rig = rig().await?;
-    let marker = b"PALMR-SECRET-MARKER-0123456789";
+    let marker = b"PALMYRA-SECRET-MARKER-0123456789";
     let cases = [
         ("page.html", "text/html", "unsafe_content"),
         ("page.htm", "text/html; charset=utf-8", "unsafe_content"),
@@ -519,7 +519,11 @@ async fn it_preview_unsafe_type_refused() -> Result<()> {
         ("blob.bin", "application/octet-stream", "unsupported_type"),
         ("archive.zip", "application/zip", "unsupported_type"),
         ("tool.exe", "application/x-msdownload", "unsupported_type"),
-        ("odd.bin", "application/x-palmr-unknown", "unsupported_type"),
+        (
+            "odd.bin",
+            "application/x-palmyra-unknown",
+            "unsupported_type",
+        ),
         ("weird.bin", "not a mime", "unsupported_type"),
         ("empty-mime.bin", "", "unsupported_type"),
         ("wild.txt", "text/*", "unsupported_type"),
@@ -955,7 +959,7 @@ async fn regression_358_preview_mime_behind_proxy() -> Result<()> {
     let behind_proxy = [
         ("x-forwarded-for", "198.51.100.4"),
         ("x-forwarded-proto", "https"),
-        ("x-forwarded-host", "palmr.example.test"),
+        ("x-forwarded-host", "palmyra.example.test"),
         ("via", "1.1 nginx"),
     ];
     for (name, stored_mime, served) in cases {

@@ -6,11 +6,11 @@ Introduced in M14-T01. It implements TEST_STRATEGY §5 (P4: no committed giant f
 |---|---|
 | Manifest (the one integrity contract) | `tests/fixtures/generated-manifest.json` |
 | Reference vectors (bytes, not digests) | `tests/fixtures/generator-vectors.json` |
-| Rust generator, `GenReader`, `GenHasher`, manifest loader, `gen-verify` | `tests/stress` (crate `palmr-stress`) |
-| Node/TypeScript twin, File-like source, manifest loader | `tests/engine-harness` (package `@palmr/engine-harness`) |
+| Rust generator, `GenReader`, `GenHasher`, manifest loader, `gen-verify` | `tests/stress` (crate `palmyra-stress`) |
+| Node/TypeScript twin, File-like source, manifest loader | `tests/engine-harness` (package `@palmyra/engine-harness`) |
 | G7 gate script | `scripts/check-generator-manifest.sh` |
 
-Both implementations are test-only. Neither is imported by `apps/server/src` or `apps/web/src`, and `palmr-server` depends on `palmr-stress` only as a dev-dependency, for the real-HTTP integration tests (`apps/server/tests/it_tus_patch.rs`); the production binary does not link it.
+Both implementations are test-only. Neither is imported by `apps/server/src` or `apps/web/src`, and `palmyra-server` depends on `palmyra-stress` only as a dev-dependency, for the real-HTTP integration tests (`apps/server/tests/it_tus_patch.rs`); the production binary does not link it.
 
 ## Generator identity
 
@@ -73,7 +73,7 @@ The TypeScript block function is additionally checked against RFC 8439 section 2
 ## Using the Rust generator
 
 ```rust
-use palmr_stress::gen::{hash_async_reader, hash_generated, GenReader, Seed};
+use palmyra_stress::gen::{hash_async_reader, hash_generated, GenReader, Seed};
 
 let seed = Seed::from_hex("00000000000000000000000000000000000000000000000000000000000000ab")?;
 let size = 16 * 1024 * 1024 * 1024;
@@ -115,10 +115,10 @@ All commands run from `v4/` with Node.js 24.
 | Purpose | Command |
 |---|---|
 | G7 (PR tier): manifest entries up to 64 MiB, both languages | `./scripts/check-generator-manifest.sh` |
-| Rust generator and manifest tests | `cargo nextest run --locked --profile ci --package palmr-stress` |
-| Node generator and manifest tests | `pnpm --filter @palmr/engine-harness test` |
-| Full manifest, Rust (includes 1 GiB and 16 GiB) | `cargo run --locked --release --package palmr-stress --bin gen-verify` |
-| Full manifest, Node | `pnpm --filter @palmr/engine-harness gen:verify` |
+| Rust generator and manifest tests | `cargo nextest run --locked --profile ci --package palmyra-stress` |
+| Node generator and manifest tests | `pnpm --filter @palmyra/engine-harness test` |
+| Full manifest, Rust (includes 1 GiB and 16 GiB) | `cargo run --locked --release --package palmyra-stress --bin gen-verify` |
+| Full manifest, Node | `pnpm --filter @palmyra/engine-harness gen:verify` |
 | Subset | `... gen-verify --max-size <bytes>` or `... gen:verify --max-size <bytes>` |
 | Digest of one stream | `gen-verify digest --seed <hex> --size <bytes>` or `gen:verify digest --seed <hex> --size <bytes>` |
 | Raw bytes at an offset | `gen-verify slice --seed <hex> --size <bytes> --offset <n> --length <n>` |
@@ -129,7 +129,7 @@ The full-manifest commands hash every entry completely and print `seed`, `size`,
 
 CI wiring:
 
-- `.github/workflows/pr.yml`, job `G7 / generator manifest`, blocking, runs the script. The `Web` job also runs format, lint, typecheck and the full Vitest suite of `@palmr/engine-harness`, and the `Rust test` job runs the `palmr-stress` tests as part of the workspace.
+- `.github/workflows/pr.yml`, job `G7 / generator manifest`, blocking, runs the script. The `Web` job also runs format, lint, typecheck and the full Vitest suite of `@palmyra/engine-harness`, and the `Rust test` job runs the `palmyra-stress` tests as part of the workspace.
 - `.github/workflows/nightly.yml`, job `Generator full manifest`, runs both full-manifest commands. This is the full 16 GiB verification required by TEST_STRATEGY §5.7. The `Stress` placeholder job is untouched and still disabled.
 
 The stress tier (`cargo nextest --profile stress`) is for later M14/M15 suites. Nothing in this task runs in that tier, and no 1 GiB or 16 GiB hashing runs in the ordinary nextest suite or on a PR.
@@ -139,7 +139,7 @@ The stress tier (`cargo nextest --profile stress`) is for later M14/M15 suites. 
 1. Identify the named stress, chaos or endurance test that needs the size.
 2. Choose a fixed, reviewed seed. Do not derive it from a clock or an RNG.
 3. Compute the digest with the Rust tool: `gen-verify digest --seed <hex> --size <bytes>`.
-4. Compute it again with the Node tool: `pnpm --filter @palmr/engine-harness gen:verify digest --seed <hex> --size <bytes>`. The two digests must be identical.
+4. Compute it again with the Node tool: `pnpm --filter @palmyra/engine-harness gen:verify digest --seed <hex> --size <bytes>`. The two digests must be identical.
 5. Insert the entry in ascending `(seed, size)` order with the full 64-character digest.
 6. Run `./scripts/check-generator-manifest.sh`.
 7. Run both full-manifest commands for any entry larger than 64 MiB.

@@ -184,7 +184,7 @@ fn cookie_names(fetched: &Fetched) -> BTreeSet<String> {
 
 fn openapi_document() -> Value {
     let config = OperatorConfig::load(&EnvironmentSource::from_vars([(
-        "PALMR_BASE_URL",
+        "PALMYRA_BASE_URL",
         BASE_URL,
     )]))
     .unwrap()
@@ -508,7 +508,7 @@ async fn it_mfa_token_browser_contract() {
     assert_eq!(completed.status, StatusCode::OK, "{}", completed.text());
     assert_eq!(
         cookie_names(&completed),
-        BTreeSet::from(["palmr_csrf".to_owned(), "palmr_session".to_owned()])
+        BTreeSet::from(["palmyra_csrf".to_owned(), "palmyra_session".to_owned()])
     );
     assert_eq!(completed.headers.get("cache-control").unwrap(), "no-store");
     let credentials = Credentials::from(&completed);
@@ -1007,7 +1007,7 @@ async fn it_mfa_completion_rotates_presented_session() {
             LOGIN_TOTP,
             &json!({ "mfaToken": token, "code": stack.mfa_code(&enabled) }).to_string(),
             12,
-            Some(&format!("palmr_session={}", presented.session)),
+            Some(&format!("palmyra_session={}", presented.session)),
         )
         .await;
     assert_eq!(completed.status, StatusCode::OK, "{}", completed.text());

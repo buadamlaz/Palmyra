@@ -56,7 +56,7 @@ pub struct S3Ref {
 #[derive(Debug, Clone, Serialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
 pub struct CreateMultipartResponse {
-    /// The Palmr handle of the multipart upload. It is not the provider's upload id and addresses nothing by itself: every route is addressed by session and item.
+    /// The Palmyra handle of the multipart upload. It is not the provider's upload id and addresses nothing by itself: every route is addressed by session and item.
     pub multipart_id: String,
     /// The size of every part except the last.
     pub part_size_bytes: WireBytes,

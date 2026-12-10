@@ -2,8 +2,8 @@ use std::fmt;
 
 use uuid::{Uuid, Variant, Version};
 
-pub(in crate::storage) const PROBE_PREFIX: &str = "_palmr/probe/";
-pub(in crate::storage) const PROBE_DIRS: [&str; 2] = ["_palmr", "probe"];
+pub(in crate::storage) const PROBE_PREFIX: &str = "_palmyra/probe/";
+pub(in crate::storage) const PROBE_DIRS: [&str; 2] = ["_palmyra", "probe"];
 
 const OID_LEN: usize = 32;
 

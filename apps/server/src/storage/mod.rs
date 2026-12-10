@@ -89,7 +89,7 @@ pub fn build_provider(
                 .map_err(ProviderBuildError::S3Build)?
                 .with_clock(clock);
             #[cfg(feature = "e2e-fixture")]
-            let s3 = if std::env::var("PALMR_E2E_S3_PRESIGNED_GET").as_deref() == Ok("off") {
+            let s3 = if std::env::var("PALMYRA_E2E_S3_PRESIGNED_GET").as_deref() == Ok("off") {
                 s3.without_presigned_get()
             } else {
                 s3

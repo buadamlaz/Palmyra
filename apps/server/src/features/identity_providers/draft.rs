@@ -427,14 +427,14 @@ mod tests {
     fn oidc_body() -> serde_json::Value {
         json!({
             "slug": "authentik", "displayName": "Company SSO", "protocol": "oidc",
-            "issuerUrl": "https://sso.example.com/application/o/palmr/",
-            "clientId": "palmr", "clientSecret": "s3cret",
+            "issuerUrl": "https://sso.example.com/application/o/palmyra/",
+            "clientId": "palmyra", "clientSecret": "s3cret",
         })
     }
 
     fn discovered() -> Discovered {
         Discovered {
-            issuer_url: "https://sso.example.com/application/o/palmr/".to_owned(),
+            issuer_url: "https://sso.example.com/application/o/palmyra/".to_owned(),
             endpoints: Endpoints {
                 authorization: Some("https://sso.example.com/authorize".to_owned()),
                 token: Some("https://sso.example.com/token".to_owned()),
@@ -625,8 +625,8 @@ mod tests {
         let mut draft = existing();
         let changes = draft.apply(update(json!({
             "displayName": "Company SSO",
-            "clientId": "palmr",
-            "issuerUrl": "https://sso.example.com/application/o/palmr/",
+            "clientId": "palmyra",
+            "issuerUrl": "https://sso.example.com/application/o/palmyra/",
             "enabled": false,
             "autoProvision": false,
             "sortOrder": 3,

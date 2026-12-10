@@ -41,7 +41,7 @@ impl fmt::Display for TelemetryInitError {
         write!(f, "{STARTUP_TRACING_INIT_FAILED}: ")?;
         match self {
             Self::InvalidFilter(source) => {
-                write!(f, "PALMR_LOG_LEVEL is not a valid log filter: {source}")
+                write!(f, "PALMYRA_LOG_LEVEL is not a valid log filter: {source}")
             }
             Self::SubscriberAlreadyInstalled => {
                 f.write_str("a global tracing subscriber is already installed")

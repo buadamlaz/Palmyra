@@ -9,7 +9,7 @@ type IdentityLinkItem = components["schemas"]["IdentityLinkItem"];
 const API = "*/api/v1";
 
 export const AUTHORIZATION_URL =
-  "https://idp.example.test/authorize?response_type=code&client_id=palmr&state=server-state";
+  "https://idp.example.test/authorize?response_type=code&client_id=palmyra&state=server-state";
 
 export function identityLink(
   overrides: Partial<IdentityLinkItem> & { id: string },

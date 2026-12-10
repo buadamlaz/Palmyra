@@ -428,7 +428,10 @@ impl Stack {
             let creds = &member.creds;
             builder = builder.header(
                 COOKIE,
-                format!("palmr_session={}; palmr_csrf={}", creds.session, creds.csrf),
+                format!(
+                    "palmyra_session={}; palmyra_csrf={}",
+                    creds.session, creds.csrf
+                ),
             );
             let state_changing = matches!(
                 request.method,

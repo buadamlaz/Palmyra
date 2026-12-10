@@ -40,14 +40,14 @@ async fn it_provider_fetch_sends_no_credentials_cookies_or_caller_headers() {
         "authorization",
         "cookie",
         "proxy-authorization",
-        "x-palmr-csrf",
+        "x-palmyra-csrf",
         "origin",
         "referer",
     ] {
         assert_eq!(requests[0].header(forbidden), None, "{forbidden}");
     }
     assert_eq!(requests[0].header("accept"), Some("application/json"));
-    assert_eq!(requests[0].header("user-agent"), Some("Palmr"));
+    assert_eq!(requests[0].header("user-agent"), Some("Palmyra"));
 }
 
 #[tokio::test]

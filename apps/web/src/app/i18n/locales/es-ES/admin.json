@@ -207,7 +207,7 @@
       "expiry": "Válida durante",
       "expiryHint": "Déjalo vacío para usar la validez de invitaciones de la instancia.",
       "sendEmail": "Enviar la invitación por correo",
-      "sendEmailHint": "Palmr envía el enlace a la dirección indicada.",
+      "sendEmailHint": "Palmyra envía el enlace a la dirección indicada.",
       "sendEmailOff": "El correo no está configurado, así que recibirás un enlace para compartir tú mismo.",
       "submit": "Crear invitación"
     },
@@ -402,7 +402,7 @@
       "appDescription": "Descripción",
       "defaultLocale": "Idioma predeterminado",
       "thumbnailSourceLimit": "Límite de origen de miniaturas",
-      "thumbnailSourceLimitHint": "La imagen más grande para la que Palmr genera una miniatura.",
+      "thumbnailSourceLimitHint": "La imagen más grande para la que Palmyra genera una miniatura.",
       "thumbnailLimits": {
         "64MiB": "64 MiB",
         "128MiB": "128 MiB",
@@ -410,8 +410,8 @@
         "512MiB": "512 MiB",
         "unlimited": "Sin límite"
       },
-      "showVersion": "Mostrar el número de versión de Palmr",
-      "poweredByVisible": "Mostrar «Powered by Palmr»"
+      "showVersion": "Mostrar el número de versión de Palmyra",
+      "poweredByVisible": "Mostrar «Powered by Palmyra»"
     },
     "security": {
       "title": "Acceso y sesiones",
@@ -449,7 +449,7 @@
         "passwordResetValidityMinutes": "Cuánto tiempo funciona un enlace de restablecimiento enviado por correo.",
         "inviteValidityHours": "Se usa cuando una invitación no define su propia caducidad.",
         "trustedDeviceDurationDays": "Cuánto tiempo un dispositivo de confianza omite el segundo factor.",
-        "twoFactorRequired": "Las cuentas locales deben configurarlo antes de poder usar Palmr.",
+        "twoFactorRequired": "Las cuentas locales deben configurarlo antes de poder usar Palmyra.",
         "trustedDevicesEnabled": "Permite omitir el segundo factor en los dispositivos de confianza."
       }
     },
@@ -477,7 +477,7 @@
     "pageTitle": "SMTP",
     "pageDescription": "Correo saliente para invitaciones, restablecimientos de contraseña y notificaciones.",
     "title": "Servidor de correo",
-    "description": "Palmr funciona sin correo. Las funciones que lo necesitan no estarán disponibles hasta que lo configures.",
+    "description": "Palmyra funciona sin correo. Las funciones que lo necesitan no estarán disponibles hasta que lo configures.",
     "enabledTag": "Activado",
     "disabledTag": "Desactivado",
     "fields": {
@@ -654,7 +654,7 @@
       "slug": "Slug",
       "slugHint": "De 2 a 40 letras minúsculas, dígitos, guiones o guiones bajos. Forma parte de la URI de redirección y no se puede cambiar después.",
       "issuerUrl": "URL del emisor",
-      "issuerHint": "Palmr lee los ajustes del proveedor desde esta dirección.",
+      "issuerHint": "Palmyra lee los ajustes del proveedor desde esta dirección.",
       "clientId": "ID de cliente",
       "clientSecret": "Secreto de cliente",
       "secretWriteOnly": "Se guarda cifrado y no se vuelve a mostrar.",
@@ -744,7 +744,7 @@
       "intro": "Revisa estas consecuencias antes de continuar.",
       "points": {
         "unavailable": "El inicio de sesión local con contraseña deja de estar disponible para todos, incluido tú.",
-        "admission": "Palmr solo lo permite cuando un proveedor activado se ha probado correctamente en las últimas 24 horas y está vinculado a un administrador activo, incluido tú.",
+        "admission": "Palmyra solo lo permite cuando un proveedor activado se ha probado correctamente en las últimas 24 horas y está vinculado a un administrador activo, incluido tú.",
         "standing": "Después, se rechazan los cambios que eliminarían la última vía de inicio de sesión de administrador mediante un proveedor.",
         "recovery": "Si te quedas sin acceso, un operador puede recuperarlo desde la línea de comandos."
       },

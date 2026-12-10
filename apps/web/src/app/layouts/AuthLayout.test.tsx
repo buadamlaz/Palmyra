@@ -27,7 +27,7 @@ async function renderLayout(bootstrap = bootstrapFixture(), backgroundUrl: strin
 
 test("component_auth_layout_renders_instance_branding", async () => {
   const base = document.createElement("base");
-  base.href = "/palmr/";
+  base.href = "/palmyra/";
   document.head.append(base);
 
   await renderLayout(
@@ -38,7 +38,7 @@ test("component_auth_layout_renders_instance_branding", async () => {
   const brand = screen.getByTestId("auth-brand");
   expect(brand.textContent).toBe("Acme Files");
   expect(brand.querySelector("img")?.getAttribute("src")).toBe(
-    "/palmr/api/v1/public/branding/logo",
+    "/palmyra/api/v1/public/branding/logo",
   );
   expect(brand.querySelector("img")?.getAttribute("alt")).toBe("");
 });

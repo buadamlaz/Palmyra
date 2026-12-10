@@ -10,7 +10,7 @@ const IMAGE_NAME: &str = "cgr.dev/chainguard/minio@sha256";
 const IMAGE_DIGEST: &str = "bd014394a80898e68c149f2311fdf8d5a2c2f3bb2c33b9327ae6d02b4b065ae1";
 const API_PORT: u16 = 9000;
 const DOMAIN: &str = "localhost";
-const DATA_DIR: &str = "/tmp/palmr-minio";
+const DATA_DIR: &str = "/tmp/palmyra-minio";
 const STARTUP_TIMEOUT: Duration = Duration::from_secs(60);
 const READY_LINE: &str = "API: ";
 
@@ -23,7 +23,7 @@ pub struct MinioServer {
 
 impl MinioServer {
     pub async fn start() -> Result<Self> {
-        let access_key = format!("palmr{}", random_hex(8)?);
+        let access_key = format!("palmyra{}", random_hex(8)?);
         let secret_key = random_hex(24)?;
         let container = GenericImage::new(IMAGE_NAME, IMAGE_DIGEST)
             .with_exposed_port(API_PORT.tcp())
@@ -53,7 +53,7 @@ impl MinioServer {
             .mc(&[
                 "alias",
                 "set",
-                "palmr",
+                "palmyra",
                 &format!("http://127.0.0.1:{API_PORT}"),
                 &server.access_key,
                 &server.secret_key,
@@ -75,8 +75,8 @@ impl MinioServer {
     }
 
     pub async fn create_bucket(&self, label: &str) -> Result<String> {
-        let bucket = format!("palmr-{label}-{}", random_hex(4)?);
-        self.mc(&["mb", &format!("palmr/{bucket}")]).await?;
+        let bucket = format!("palmyra-{label}-{}", random_hex(4)?);
+        self.mc(&["mb", &format!("palmyra/{bucket}")]).await?;
         Ok(bucket)
     }
 
@@ -85,7 +85,7 @@ impl MinioServer {
         reason = "only the process tests read objects through the container"
     )]
     pub async fn read_object(&self, bucket: &str, key: &str) -> Result<Vec<u8>> {
-        let target = format!("palmr/{bucket}/{key}");
+        let target = format!("palmyra/{bucket}/{key}");
         let mut result = self
             .container
             .exec(
@@ -110,7 +110,7 @@ impl MinioServer {
         reason = "only the process tests probe objects through the container"
     )]
     pub async fn object_exists(&self, bucket: &str, key: &str) -> bool {
-        self.mc(&["stat", &format!("palmr/{bucket}/{key}")])
+        self.mc(&["stat", &format!("palmyra/{bucket}/{key}")])
             .await
             .is_ok()
     }
@@ -120,7 +120,7 @@ impl MinioServer {
         reason = "only the reaper process tests count incomplete uploads through the container"
     )]
     pub async fn incomplete_uploads(&self, bucket: &str) -> Result<usize> {
-        let target = format!("palmr/{bucket}");
+        let target = format!("palmyra/{bucket}");
         let mut result = self
             .container
             .exec(
@@ -155,7 +155,7 @@ impl MinioServer {
         reason = "only the download process tests delete objects through the container"
     )]
     pub async fn remove_object(&self, bucket: &str, key: &str) -> Result<()> {
-        self.mc(&["rm", &format!("palmr/{bucket}/{key}")]).await
+        self.mc(&["rm", &format!("palmyra/{bucket}/{key}")]).await
     }
 
     async fn mc(&self, args: &[&str]) -> Result<()> {

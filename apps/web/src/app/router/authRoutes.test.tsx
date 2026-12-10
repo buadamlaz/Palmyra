@@ -70,7 +70,7 @@ function installInstance(initial: Pick<Instance, "setupCompleted" | "signedIn">)
       return HttpResponse.json(
         bootstrapFixture({
           setupCompleted: instance.setupCompleted,
-          appName: instance.setupCompleted ? "Acme Files" : "Palmr",
+          appName: instance.setupCompleted ? "Acme Files" : "Palmyra",
         }),
       );
     }),
@@ -166,7 +166,7 @@ describe("component_setup_completion_reconciles", () => {
     expect(queryClient.getQueryData(qk.bootstrap())).toMatchObject({ setupCompleted: true });
     expect(queryClient.getQueryData(qk.me.current())).toMatchObject({ user: { role: "admin" } });
     expect(lifecycle.mounts).toBe(1);
-    expect(screen.queryByText("Loading Palmr")).toBeNull();
+    expect(screen.queryByText("Loading Palmyra")).toBeNull();
   });
 
   test("a setup lost to another browser reconciles to /login instead of re-opening setup", async () => {

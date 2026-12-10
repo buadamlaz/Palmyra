@@ -290,11 +290,11 @@ fn unit_log_pretty_is_human_readable_and_redacted() {
 
 #[test]
 fn unit_log_level_filter_applied() {
-    let output = capture("warn,palmr_server::infra=debug", LogFormat::Json, || {
+    let output = capture("warn,palmyra_server::infra=debug", LogFormat::Json, || {
         tracing::info!(target: "elsewhere", "dropped");
         tracing::warn!(target: "elsewhere", "kept");
-        tracing::debug!(target: "palmr_server::infra::telemetry", "kept");
-        tracing::trace!(target: "palmr_server::infra::telemetry", "dropped");
+        tracing::debug!(target: "palmyra_server::infra::telemetry", "kept");
+        tracing::trace!(target: "palmyra_server::infra::telemetry", "dropped");
     });
 
     let messages: Vec<Value> = output
@@ -310,7 +310,7 @@ fn unit_log_filter_accepts_operator_directives() {
     for directives in [
         "info",
         "debug",
-        "palmr=debug,info",
+        "palmyra=debug,info",
         "warn,tower_http=trace",
         "off",
     ] {
@@ -320,19 +320,19 @@ fn unit_log_filter_accepts_operator_directives() {
 
 #[test]
 fn unit_log_filter_invalid_is_tracing_init_failure() {
-    let error = parse_filter("info,palmr=loud").unwrap_err();
+    let error = parse_filter("info,palmyra=loud").unwrap_err();
 
     assert!(matches!(error, TelemetryInitError::InvalidFilter(_)));
     assert_eq!(error.code(), STARTUP_TRACING_INIT_FAILED);
     let rendered = error.to_string();
     assert!(rendered
-        .starts_with("STARTUP_TRACING_INIT_FAILED: PALMR_LOG_LEVEL is not a valid log filter"));
+        .starts_with("STARTUP_TRACING_INIT_FAILED: PALMYRA_LOG_LEVEL is not a valid log filter"));
     assert!(std::error::Error::source(&error).is_some());
 }
 
 #[test]
 fn unit_telemetry_init_installs_global_subscriber_once() {
-    let invalid = init("info,palmr=loud", LogFormat::Json).unwrap_err();
+    let invalid = init("info,palmyra=loud", LogFormat::Json).unwrap_err();
     assert!(matches!(invalid, TelemetryInitError::InvalidFilter(_)));
 
     init("off", LogFormat::Json).unwrap();

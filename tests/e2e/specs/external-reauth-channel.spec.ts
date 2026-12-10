@@ -2,7 +2,7 @@ import { expect, type Page, test } from "@playwright/test";
 import { randomBytes } from "node:crypto";
 
 const IDP_ORIGIN = "https://idp.example.test";
-const CHANNEL_PREFIX = "palmr:external-reauth:";
+const CHANNEL_PREFIX = "palmyra:external-reauth:";
 
 interface Received {
   channel: string;
@@ -117,7 +117,7 @@ test("e2e_external_reauth_broadcast_channel_survives_coop", async ({
   );
 
   await announce(popup, channelA, {
-    type: "palmr:external-reauth",
+    type: "palmyra:external-reauth",
     status: "success",
   });
   await expect
@@ -125,12 +125,12 @@ test("e2e_external_reauth_broadcast_channel_survives_coop", async ({
     .toEqual([
       {
         channel: channelA,
-        data: { type: "palmr:external-reauth", status: "success" },
+        data: { type: "palmyra:external-reauth", status: "success" },
       },
     ]);
 
   await announce(popup, channelB, {
-    type: "palmr:external-reauth",
+    type: "palmyra:external-reauth",
     status: "error",
     error: "PROVIDER_AUTH_DENIED",
     requestId: "req-1",
@@ -139,12 +139,12 @@ test("e2e_external_reauth_broadcast_channel_survives_coop", async ({
   expect(await received(page)).toEqual([
     {
       channel: channelA,
-      data: { type: "palmr:external-reauth", status: "success" },
+      data: { type: "palmyra:external-reauth", status: "success" },
     },
     {
       channel: channelB,
       data: {
-        type: "palmr:external-reauth",
+        type: "palmyra:external-reauth",
         status: "error",
         error: "PROVIDER_AUTH_DENIED",
         requestId: "req-1",

@@ -12,7 +12,7 @@ use crate::infra::crypto::hash::sha256_hex;
 use crate::infra::crypto::totp::{TotpSecret, TOTP_DIGITS, TOTP_PERIOD_SECONDS};
 use crate::infra::http::json::{JsonField, JsonKind, JsonRequest};
 
-pub const ISSUER: &str = "Palmr";
+pub const ISSUER: &str = "Palmyra";
 pub const ENROLLMENT_ID_LEN: usize = 32;
 
 const AAD_LABEL: &[u8] = b"totp";
@@ -124,7 +124,7 @@ pub struct EnrollmentResponse {
     #[schema(example = "3f9c1d2ab47e5f60718293a4b5c6d7e8")]
     pub enrollment_id: String,
     #[schema(
-        example = "otpauth://totp/Palmr:ada@example.com?secret=JBSWY3DPEHPK3PXPJBSWY3DPEHPK3PXP&issuer=Palmr&algorithm=SHA1&digits=6&period=30"
+        example = "otpauth://totp/Palmyra:ada@example.com?secret=JBSWY3DPEHPK3PXPJBSWY3DPEHPK3PXP&issuer=Palmyra&algorithm=SHA1&digits=6&period=30"
     )]
     pub otpauth_uri: String,
     #[schema(example = "JBSWY3DPEHPK3PXPJBSWY3DPEHPK3PXP")]
@@ -194,7 +194,7 @@ mod tests {
             TotpSecret::from_opened(&Secret::new(b"12345678901234567890".to_vec())).unwrap();
         assert_eq!(
             provisioning_uri("ada+2fa@example.com", &secret),
-            "otpauth://totp/Palmr:ada%2B2fa@example.com?secret=GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ&issuer=Palmr&algorithm=SHA1&digits=6&period=30"
+            "otpauth://totp/Palmyra:ada%2B2fa@example.com?secret=GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ&issuer=Palmyra&algorithm=SHA1&digits=6&period=30"
         );
     }
 

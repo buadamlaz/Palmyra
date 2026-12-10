@@ -83,7 +83,7 @@ impl fmt::Display for SettingsError {
             }
             Self::Decrypt { key } => write!(
                 f,
-                "{STARTUP_SETTINGS_DECRYPT_FAILED}: the encrypted settings value {key:?} could not be decrypted. The most likely cause is that /data/instance.key does not match this palmr.db, for example a database restored without its key. Restore the original instance.key from the same backup as the database; if it is lost, the encrypted value must be re-entered"
+                "{STARTUP_SETTINGS_DECRYPT_FAILED}: the encrypted settings value {key:?} could not be decrypted. The most likely cause is that /data/instance.key does not match this palmyra.db, for example a database restored without its key. Restore the original instance.key from the same backup as the database; if it is lost, the encrypted value must be re-entered"
             ),
             Self::Crypto(error) => write!(f, "a settings secret could not be sealed: {error}"),
             Self::Time(error) => write!(f, "the server clock is outside the supported range: {error}"),

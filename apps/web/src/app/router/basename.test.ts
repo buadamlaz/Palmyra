@@ -18,11 +18,11 @@ function setBase(href: string) {
 describe("unit_basename_from_base_uri", () => {
   test.each([
     ["https://example.com/", "/"],
-    ["https://example.com/palmr/", "/palmr"],
-    ["https://example.com/services/palmr/", "/services/palmr"],
-    ["https://example.com/palmr", "/palmr"],
-    ["https://example.com/palmr//", "/palmr"],
-    ["https://example.com/palmr/?tab=files#top", "/palmr"],
+    ["https://example.com/palmyra/", "/palmyra"],
+    ["https://example.com/services/palmyra/", "/services/palmyra"],
+    ["https://example.com/palmyra", "/palmyra"],
+    ["https://example.com/palmyra//", "/palmyra"],
+    ["https://example.com/palmyra/?tab=files#top", "/palmyra"],
     ["http://127.0.0.1:5487/", "/"],
   ])("%s → %s", (baseURI, basename) => {
     expect(resolveBasename(baseURI)).toBe(basename);
@@ -30,8 +30,8 @@ describe("unit_basename_from_base_uri", () => {
 
   test.each([
     ["/", "/"],
-    ["/palmr/", "/palmr"],
-    ["/nested/palmr/", "/nested/palmr"],
+    ["/palmyra/", "/palmyra"],
+    ["/nested/palmyra/", "/nested/palmyra"],
   ])("<base href=%s> resolves to %s regardless of the current route depth", (href, basename) => {
     setBase(href);
     window.history.replaceState(null, "", `${href}files/019a/abc?sort=name#details`);
@@ -41,8 +41,8 @@ describe("unit_basename_from_base_uri", () => {
   });
 
   test("the router basename and the API base come from the same primitive", () => {
-    setBase("/nested/palmr/");
-    window.history.replaceState(null, "", "/nested/palmr/settings/security");
+    setBase("/nested/palmyra/");
+    window.history.replaceState(null, "", "/nested/palmyra/settings/security");
 
     expect(resolveApiBase()).toBe(`${resolveBasename()}/api/v1`);
   });

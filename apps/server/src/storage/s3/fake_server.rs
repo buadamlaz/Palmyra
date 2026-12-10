@@ -20,7 +20,7 @@ use time::OffsetDateTime;
 use tokio::net::TcpListener;
 use tokio::task::JoinHandle;
 
-pub(crate) const BUCKET: &str = "palmr";
+pub(crate) const BUCKET: &str = "palmyra";
 const BODY_LIMIT: usize = 16 * 1024 * 1024;
 const RECOMMENDED_EXPOSE: &str = "ETag, Content-Length, Content-Range, Accept-Ranges";
 const EXPOSE_WITHOUT_ETAG: &str = "Content-Length, Content-Range, Accept-Ranges";

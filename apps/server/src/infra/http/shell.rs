@@ -11,12 +11,12 @@ use crate::config::PublicBaseUrl;
 
 const HEAD_TEMPLATE_NAME: &str = "shell/head.html.j2";
 const HEAD_TEMPLATE_SOURCE: &str = include_str!("../../../templates/shell/head.html.j2");
-const HEAD_MARKER: &str = "<!--palmr:head-->";
+const HEAD_MARKER: &str = "<!--palmyra:head-->";
 const HEAD_OPEN: &str = "<head>";
 const HEAD_CLOSE: &str = "</head>";
 const URL_ATTRIBUTES: [&str; 3] = ["href", "src", "srcset"];
 
-pub(crate) const FRESH_INSTALL_APP_NAME: &str = "Palmr";
+pub(crate) const FRESH_INSTALL_APP_NAME: &str = "Palmyra";
 const FRESH_INSTALL_APP_DESCRIPTION: &str = "Self-hosted file transfer";
 const PROBE_NONCE: &str = "00000000000000000000000000000000";
 
@@ -270,7 +270,7 @@ impl fmt::Display for ShellPart {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         f.write_str(match self {
             Self::Head => "the <head> element",
-            Self::HeadMarker => "the <!--palmr:head--> placeholder",
+            Self::HeadMarker => "the <!--palmyra:head--> placeholder",
             Self::Base => "the <base> placeholder",
             Self::Title => "the <title> element",
         })
@@ -324,7 +324,7 @@ impl fmt::Display for ShellInitError {
                 write!(f, "the built SPA index.html cannot be used as the shell: {defect}")
             }
             Self::AuthorityRelativeBasePath => f.write_str(
-                "the PALMR_BASE_URL path starts with '//', which a browser would resolve as a different host",
+                "the PALMYRA_BASE_URL path starts with '//', which a browser would resolve as a different host",
             ),
             Self::Template(error) => write!(f, "the shell head template is invalid: {error}"),
         }

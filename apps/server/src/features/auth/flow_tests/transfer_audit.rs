@@ -107,7 +107,7 @@ fn assert_clean(rows: &[Row], forbidden: &[String]) {
             "objects/",
             "blob",
             "staging",
-            "palmr_session",
+            "palmyra_session",
             "csrf",
         ] {
             assert!(!everything.contains(banned), "{banned} leaked into {row:?}");

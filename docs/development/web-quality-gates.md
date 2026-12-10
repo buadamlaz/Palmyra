@@ -22,7 +22,7 @@ pnpm --filter web check:structure
 | I4 `shared/` imports only `shared/` | `boundaries/dependencies` |
 | I5 components and routes do not import `apiFetch` | `no-restricted-imports` on `features/*/{components,routes}/**` |
 | No `JSZip`, `response.blob()` or `localStorage` in `transfer-engine/` | `no-restricted-imports`, `no-restricted-syntax`, `no-restricted-globals` (TRANSFER_ENGINE §1.7, ADR 0027 §4). The repository-wide G2 gate is M01-T06 |
-| No literal user-facing strings | `i18next/no-literal-string` in `jsx-only` mode on `features/*/components/**` and `app/layouts/**`. It checks JSX text and the user-facing attributes listed in `eslint.config.js`. `Palmr`, upper-case technical tokens, numbers, punctuation and emoji are allowed (FRONTEND_ARCHITECTURE §12.6) |
+| No literal user-facing strings | `i18next/no-literal-string` in `jsx-only` mode on `features/*/components/**` and `app/layouts/**`. It checks JSX text and the user-facing attributes listed in `eslint.config.js`. `Palmyra`, upper-case technical tokens, numbers, punctuation and emoji are allowed (FRONTEND_ARCHITECTURE §12.6) |
 | No `src/{components,services,hooks,utils,lib,helpers,common,store}/` | `scripts/check-web-structure.mjs` (exit 1 names each offending path) and `import/no-restricted-paths` |
 
 The prohibited names apply only directly under `src/`. `features/<x>/components/`, `features/<x>/hooks/` and `shared/hooks/` are part of the canonical tree.

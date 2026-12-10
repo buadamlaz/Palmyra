@@ -24,7 +24,7 @@ pub const REAUTH_WINDOW_SECS: i64 = 300;
 /// A defensible upper bound on an ID token; a real one is a few kilobytes.
 pub const MAX_ID_TOKEN_BYTES: usize = 64 * 1024;
 
-/// The asymmetric JWS algorithms Palmr accepts on the OIDC path.
+/// The asymmetric JWS algorithms Palmyra accepts on the OIDC path.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum JwsAlgorithm {
     Rs256,
@@ -141,7 +141,7 @@ impl std::fmt::Display for IdTokenError {
 
 impl std::error::Error for IdTokenError {}
 
-/// The signed claims Palmr preserves for the callback layer. Account
+/// The signed claims Palmyra preserves for the callback layer. Account
 /// resolution, linking and role assignment are owned by M12-T04.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct ValidatedIdToken {
@@ -516,7 +516,7 @@ mod tests {
     use super::*;
 
     const ISSUER: &str = "https://sso.example.com/";
-    const CLIENT_ID: &str = "palmr-client";
+    const CLIENT_ID: &str = "palmyra-client";
     const NOW: i64 = 1_800_000_000;
 
     fn context<'a>(mapping: &'a ClaimMapping, purpose: ValidationPurpose) -> ClaimContext<'a> {

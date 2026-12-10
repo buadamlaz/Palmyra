@@ -27,7 +27,7 @@ use crate::storage::health::{ProbeDepth, SelfTestReport, SelfTestResult};
 use crate::storage::key::{KeyNamespace, ObjectKey};
 use crate::storage::ProviderKind;
 
-const CONTENT: &[u8] = b"palmr-storage-contract-body";
+const CONTENT: &[u8] = b"palmyra-storage-contract-body";
 const UPLOAD_ID: &str = "upload-id-sentinel-7c1f";
 const SIGNATURE: &str = "X-Amz-Signature=signature-sentinel";
 
@@ -41,7 +41,7 @@ const BRANCH_FIELDS: [&str; 4] = [
 const PROVIDER_BRANCH_TOKENS: [&str; 7] = [
     "ProviderKind",
     "StorageConfig::",
-    "PALMR_STORAGE_PROVIDER",
+    "PALMYRA_STORAGE_PROVIDER",
     "supports_presigned_put",
     "S3_DEFAULT",
     "LocalProvider",
@@ -84,8 +84,8 @@ async fn measure(mut body: ObjectBody) -> Result<u64, StorageError> {
 }
 
 fn presigned(method: Method, key: &ObjectKey, ttl: Duration) -> PresignedRequest {
-    let mut url = Url::parse("https://s3.example.test/palmr/").unwrap();
-    url.set_path(&format!("/palmr/{}", key.as_str()));
+    let mut url = Url::parse("https://s3.example.test/palmyra/").unwrap();
+    url.set_path(&format!("/palmyra/{}", key.as_str()));
     url.set_query(Some(SIGNATURE));
     let mut headers = HeaderMap::new();
     headers.insert(
@@ -617,7 +617,7 @@ async fn unit_caps_branch_points() {
     assert_eq!(provider_branch_violations(&sources), Vec::<String>::new());
     let planted = [(
         "src/features/files/mod.rs".to_owned(),
-        "fn plane(p: &dyn StorageProvider) -> bool { p.caps().supports_multipart }\nmatch kind { ProviderKind::S3 => {} }\n#[cfg(test)]\nmod tests { const X: &str = \"PALMR_STORAGE_PROVIDER\"; }\n".to_owned(),
+        "fn plane(p: &dyn StorageProvider) -> bool { p.caps().supports_multipart }\nmatch kind { ProviderKind::S3 => {} }\n#[cfg(test)]\nmod tests { const X: &str = \"PALMYRA_STORAGE_PROVIDER\"; }\n".to_owned(),
     )];
     assert_eq!(
         provider_branch_violations(&planted),
@@ -633,12 +633,12 @@ async fn unit_caps_branch_points() {
     );
     assert_eq!(
         crate::storage::configured_provider(&storage_config(&[
-            ("PALMR_STORAGE_PROVIDER", "s3"),
-            ("PALMR_S3_ENDPOINT", "http://minio:9000"),
-            ("PALMR_S3_REGION", "us-east-1"),
-            ("PALMR_S3_BUCKET", "palmr"),
-            ("PALMR_S3_ACCESS_KEY", "access"),
-            ("PALMR_S3_SECRET_KEY", "secret"),
+            ("PALMYRA_STORAGE_PROVIDER", "s3"),
+            ("PALMYRA_S3_ENDPOINT", "http://minio:9000"),
+            ("PALMYRA_S3_REGION", "us-east-1"),
+            ("PALMYRA_S3_BUCKET", "palmyra"),
+            ("PALMYRA_S3_ACCESS_KEY", "access"),
+            ("PALMYRA_S3_SECRET_KEY", "secret"),
         ])),
         ProviderKind::S3
     );
@@ -688,7 +688,7 @@ async fn exercise_core_contract(provider: &dyn StorageProvider) {
 
     let (whole, reader) = provider.open_read(&key).await.unwrap();
     assert_eq!(measure(reader).await.unwrap(), whole.size);
-    let (_, mut ranged) = provider.open_range(&key, 6, 7).await.unwrap();
+    let (_, mut ranged) = provider.open_range(&key, 8, 7).await.unwrap();
     let mut slice = [0_u8; 7];
     ranged.read_exact(&mut slice).await.unwrap();
     assert_eq!(&slice, b"storage");

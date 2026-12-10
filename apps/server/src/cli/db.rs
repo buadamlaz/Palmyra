@@ -145,7 +145,7 @@ pub fn backup_file_name(now: OffsetDateTime) -> String {
             "[year][month][day]T[hour][minute][second]Z"
         ))
         .unwrap_or_default();
-    format!("palmr-{stamp}.db")
+    format!("palmyra-{stamp}.db")
 }
 
 fn publish(staging: &Path, target: &Path, directory: &Path) -> io::Result<()> {
@@ -183,11 +183,11 @@ mod tests {
     fn unit_backup_file_name_is_utc_and_sortable() {
         assert_eq!(
             backup_file_name(datetime!(2026-09-22 03:15:00 UTC)),
-            "palmr-20260922T031500Z.db"
+            "palmyra-20260922T031500Z.db"
         );
         assert_eq!(
             backup_file_name(datetime!(2026-09-22 05:15:00 +02:00)),
-            "palmr-20260922T031500Z.db"
+            "palmyra-20260922T031500Z.db"
         );
     }
 
@@ -199,7 +199,7 @@ mod tests {
         fs::create_dir(&data).unwrap();
         fs::create_dir(&out).unwrap();
         let config = OperatorConfig::load(&EnvironmentSource::from_vars([(
-            "PALMR_DATA_DIR",
+            "PALMYRA_DATA_DIR",
             data.to_str().unwrap(),
         )]))
         .unwrap()
@@ -212,7 +212,7 @@ mod tests {
             first,
             out.canonicalize()
                 .unwrap()
-                .join("palmr-20260922T031500Z.db")
+                .join("palmyra-20260922T031500Z.db")
         );
         fs::write(&first, b"operator copy").unwrap();
 

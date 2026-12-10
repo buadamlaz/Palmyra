@@ -1,7 +1,7 @@
 import { type ReportedError, reportedError } from "../../shared/errors";
 import { isExternalReauthChannelId } from "./externalReauthChannel";
 
-export const EXTERNAL_REAUTH_MESSAGE_TYPE = "palmr:external-reauth";
+export const EXTERNAL_REAUTH_MESSAGE_TYPE = "palmyra:external-reauth";
 
 export type ExternalReauthMessage =
   | { readonly type: typeof EXTERNAL_REAUTH_MESSAGE_TYPE; readonly status: "success" }

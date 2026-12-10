@@ -141,12 +141,12 @@ impl fmt::Display for CliError {
             }
             Self::DatabaseNotFound { path } => write!(
                 f,
-                "{CLI_DATABASE_NOT_FOUND}: there is no Palmr database at {}. Check PALMR_DATA_DIR",
+                "{CLI_DATABASE_NOT_FOUND}: there is no Palmyra database at {}. Check PALMYRA_DATA_DIR",
                 path.display()
             ),
             Self::IntegrityFailed { path, problems } => write!(
                 f,
-                "{CLI_DB_INTEGRITY_FAILED}: the SQLite integrity check reported {problems} problem(s) in {}. Stop Palmr and restore the database from a backup",
+                "{CLI_DB_INTEGRITY_FAILED}: the SQLite integrity check reported {problems} problem(s) in {}. Stop Palmyra and restore the database from a backup",
                 path.display()
             ),
             Self::CheckFailed { path, source } => write!(

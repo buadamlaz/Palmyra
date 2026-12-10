@@ -52,7 +52,7 @@ describe("component_reauth_complete_broadcasts_on_the_challenge_channel", () => 
     await renderCompletion(`?status=success&channel=${CHANNEL_ID}`);
 
     await waitFor(() => {
-      expect(own.messages).toEqual([{ type: "palmr:external-reauth", status: "success" }]);
+      expect(own.messages).toEqual([{ type: "palmyra:external-reauth", status: "success" }]);
     });
     expect(close).toHaveBeenCalledTimes(1);
     expect(screen.getByTestId("reauth-complete").getAttribute("data-outcome")).toBe("success");
@@ -69,7 +69,7 @@ describe("component_reauth_complete_broadcasts_on_the_challenge_channel", () => 
     await waitFor(() => {
       expect(own.messages).toEqual([
         {
-          type: "palmr:external-reauth",
+          type: "palmyra:external-reauth",
           status: "error",
           error: "PROVIDER_AUTH_DENIED",
           requestId: "req-8c1",
@@ -155,7 +155,7 @@ describe("component_reauth_complete_fallback_view", () => {
       expect(own.messages).toHaveLength(1);
     });
     expect(screen.getByRole("heading", { level: 1, name: "Identity confirmed" })).toBeDefined();
-    await user.click(screen.getByRole("button", { name: "Continue to Palmr" }));
+    await user.click(screen.getByRole("button", { name: "Continue to Palmyra" }));
     expect(onContinue).toHaveBeenCalledTimes(1);
   });
 
@@ -168,7 +168,7 @@ describe("component_reauth_complete_fallback_view", () => {
       screen.getByRole("heading", { level: 1, name: "Couldn't confirm your identity" }),
     ).toBeDefined();
     expect(screen.getByText("Request ID: req-5")).toBeDefined();
-    expect(screen.getByRole("button", { name: "Continue to Palmr" })).toBeDefined();
+    expect(screen.getByRole("button", { name: "Continue to Palmyra" })).toBeDefined();
   });
 
   test.each([
@@ -188,7 +188,7 @@ describe("component_reauth_complete_fallback_view", () => {
       expect(close).not.toHaveBeenCalled();
       expect(screen.getByTestId("reauth-complete").getAttribute("data-outcome")).toBe("invalid");
       expect(screen.getByTestId("reauth-complete").getAttribute("data-reporting")).toBe("false");
-      expect(screen.getByRole("button", { name: "Continue to Palmr" })).toBeDefined();
+      expect(screen.getByRole("button", { name: "Continue to Palmyra" })).toBeDefined();
     },
   );
 });

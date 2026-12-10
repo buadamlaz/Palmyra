@@ -5,9 +5,9 @@ use clap::{Parser, Subcommand};
 use crate::features::users::model::UserId;
 use crate::infra::jobs::cli::JobsCommand;
 
-/// Palmr — self-hosted file sharing.
+/// Palmyra — self-hosted file sharing.
 #[derive(Debug, Parser)]
-#[command(name = "palmr", version)]
+#[command(name = "palmyra", version)]
 pub struct Cli {
     #[command(subcommand)]
     pub command: Option<Command>,
@@ -15,12 +15,12 @@ pub struct Cli {
 
 #[derive(Debug, Clone, PartialEq, Eq, Default, Subcommand)]
 pub enum Command {
-    /// Run the Palmr server (the default when no command is given).
+    /// Run the Palmyra server (the default when no command is given).
     #[default]
     Serve,
     /// Apply the database migrations built into this binary, then exit.
     ///
-    /// Refuses to run while a Palmr server is using the data directory.
+    /// Refuses to run while a Palmyra server is using the data directory.
     Migrate,
     /// Check or back up the database.
     Db {
@@ -55,13 +55,13 @@ pub enum DbCommand {
     /// Prints `ok` and exits 0 when the database is intact. The database is
     /// opened read-only and is never migrated or modified.
     Check {
-        /// Run while a Palmr server is using the data directory.
+        /// Run while a Palmyra server is using the data directory.
         #[arg(long)]
         allow_concurrent: bool,
     },
     /// Write a consistent, compacted copy of the database into a directory.
     ///
-    /// Creates `palmr-<UTC timestamp>.db` in the given directory and prints its
+    /// Creates `palmyra-<UTC timestamp>.db` in the given directory and prints its
     /// path. An existing file is never overwritten. The database file alone is
     /// not a complete backup: keep `instance.key` and the storage root (or the
     /// S3 bucket) with it.
@@ -69,7 +69,7 @@ pub enum DbCommand {
         /// Existing directory that receives the backup file.
         #[arg(long, value_name = "DIR")]
         out: PathBuf,
-        /// Run while a Palmr server is using the data directory.
+        /// Run while a Palmyra server is using the data directory.
         #[arg(long)]
         allow_concurrent: bool,
     },
@@ -81,7 +81,7 @@ pub enum AdminCommand {
     ///
     /// Promotes the account to Admin, reactivates it, clears its lockout and
     /// re-enables password login for the instance. The account is selected by
-    /// user id, then e-mail, then username. Refuses to run while a Palmr server
+    /// user id, then e-mail, then username. Refuses to run while a Palmyra server
     /// is using the data directory.
     Recover {
         /// User id, e-mail address or username of the account to recover.
@@ -96,7 +96,7 @@ pub enum UserCommand {
     ///
     /// The user must change the temporary password at the next login. Every
     /// session and trusted device of the account is revoked and its lockout is
-    /// cleared. Refuses to run while a Palmr server is using the data
+    /// cleared. Refuses to run while a Palmyra server is using the data
     /// directory.
     ResetPassword {
         /// User id of the account.
@@ -126,22 +126,22 @@ mod tests {
     fn unit_cli_version_flag() {
         Cli::command().debug_assert();
 
-        let err = Cli::try_parse_from(["palmr", "--version"]).unwrap_err();
+        let err = Cli::try_parse_from(["palmyra", "--version"]).unwrap_err();
         assert_eq!(err.kind(), ErrorKind::DisplayVersion);
         assert_eq!(err.exit_code(), 0);
         assert_eq!(
             err.render().to_string(),
-            format!("palmr {}\n", env!("CARGO_PKG_VERSION"))
+            format!("palmyra {}\n", env!("CARGO_PKG_VERSION"))
         );
     }
 
     #[test]
     fn unit_cli_serve_is_the_default_command() {
-        let bare = Cli::try_parse_from(["palmr"]).unwrap();
+        let bare = Cli::try_parse_from(["palmyra"]).unwrap();
         assert_eq!(bare.command, None);
         assert_eq!(bare.command.unwrap_or_default(), Command::Serve);
 
-        let explicit = Cli::try_parse_from(["palmr", "serve"]).unwrap();
+        let explicit = Cli::try_parse_from(["palmyra", "serve"]).unwrap();
         assert_eq!(explicit.command, Some(Command::Serve));
     }
 
@@ -176,26 +176,26 @@ mod tests {
         assert_eq!(subcommand_names(user), ["reset-password"]);
 
         for unknown in [
-            &["palmr", "storage"][..],
-            &["palmr", "db", "restore"],
-            &["palmr", "admin", "reset-password", "ada"],
-            &["palmr", "admin", "promote", "ada"],
-            &["palmr", "admin", "unlock", "ada"],
-            &["palmr", "admin", "enable-password-login"],
-            &["palmr", "user", "recover", "ada"],
+            &["palmyra", "storage"][..],
+            &["palmyra", "db", "restore"],
+            &["palmyra", "admin", "reset-password", "ada"],
+            &["palmyra", "admin", "promote", "ada"],
+            &["palmyra", "admin", "unlock", "ada"],
+            &["palmyra", "admin", "enable-password-login"],
+            &["palmyra", "user", "recover", "ada"],
         ] {
             let err = Cli::try_parse_from(unknown).unwrap_err();
             assert_eq!(err.kind(), ErrorKind::InvalidSubcommand, "{unknown:?}");
         }
-        assert!(Cli::try_parse_from(["palmr", "jobs"]).is_err());
-        assert!(Cli::try_parse_from(["palmr", "admin"]).is_err());
-        assert!(Cli::try_parse_from(["palmr", "user"]).is_err());
+        assert!(Cli::try_parse_from(["palmyra", "jobs"]).is_err());
+        assert!(Cli::try_parse_from(["palmyra", "admin"]).is_err());
+        assert!(Cli::try_parse_from(["palmyra", "user"]).is_err());
     }
 
     #[test]
     fn unit_cli_recovery_commands_parse() {
         let recover =
-            Cli::try_parse_from(["palmr", "admin", "recover", "Ada@Example.test"]).unwrap();
+            Cli::try_parse_from(["palmyra", "admin", "recover", "Ada@Example.test"]).unwrap();
         assert_eq!(
             recover.command,
             Some(Command::Admin {
@@ -206,7 +206,7 @@ mod tests {
         );
 
         let id = "01996fc4-6a33-7c1e-9d2b-4f1a8e3c5b7d";
-        let reset = Cli::try_parse_from(["palmr", "user", "reset-password", id]).unwrap();
+        let reset = Cli::try_parse_from(["palmyra", "user", "reset-password", id]).unwrap();
         assert_eq!(
             reset.command,
             Some(Command::User {
@@ -223,13 +223,13 @@ mod tests {
             "550e8400-e29b-41d4-a716-446655440000",
         ] {
             let err =
-                Cli::try_parse_from(["palmr", "user", "reset-password", invalid]).unwrap_err();
+                Cli::try_parse_from(["palmyra", "user", "reset-password", invalid]).unwrap_err();
             assert_eq!(err.kind(), ErrorKind::ValueValidation, "{invalid}");
         }
 
         for missing in [
-            &["palmr", "admin", "recover"][..],
-            &["palmr", "user", "reset-password"],
+            &["palmyra", "admin", "recover"][..],
+            &["palmyra", "user", "reset-password"],
         ] {
             let err = Cli::try_parse_from(missing).unwrap_err();
             assert_eq!(
@@ -240,8 +240,14 @@ mod tests {
         }
 
         for bypass in [
-            &["palmr", "admin", "recover", "ada", "--allow-concurrent"][..],
-            &["palmr", "user", "reset-password", id, "--allow-concurrent"],
+            &["palmyra", "admin", "recover", "ada", "--allow-concurrent"][..],
+            &[
+                "palmyra",
+                "user",
+                "reset-password",
+                id,
+                "--allow-concurrent",
+            ],
         ] {
             let err = Cli::try_parse_from(bypass).unwrap_err();
             assert_eq!(err.kind(), ErrorKind::UnknownArgument, "{bypass:?}");
@@ -251,7 +257,7 @@ mod tests {
     #[test]
     fn unit_cli_jobs_run_once_parses() {
         let run =
-            Cli::try_parse_from(["palmr", "jobs", "run-once", "--kind", "tokens.prune"]).unwrap();
+            Cli::try_parse_from(["palmyra", "jobs", "run-once", "--kind", "tokens.prune"]).unwrap();
         assert_eq!(
             run.command,
             Some(Command::Jobs {
@@ -261,20 +267,21 @@ mod tests {
             })
         );
 
-        let err = Cli::try_parse_from(["palmr", "jobs", "run-once"]).unwrap_err();
+        let err = Cli::try_parse_from(["palmyra", "jobs", "run-once"]).unwrap_err();
         assert_eq!(err.kind(), ErrorKind::MissingRequiredArgument);
 
-        let err = Cli::try_parse_from(["palmr", "jobs", "run-once", "--kind", "run"]).unwrap_err();
+        let err =
+            Cli::try_parse_from(["palmyra", "jobs", "run-once", "--kind", "run"]).unwrap_err();
         assert_eq!(err.kind(), ErrorKind::ValueValidation);
 
-        let err =
-            Cli::try_parse_from(["palmr", "jobs", "run-once", "--kind", "EMAIL.SEND"]).unwrap_err();
+        let err = Cli::try_parse_from(["palmyra", "jobs", "run-once", "--kind", "EMAIL.SEND"])
+            .unwrap_err();
         assert_eq!(err.kind(), ErrorKind::ValueValidation);
     }
 
     #[test]
     fn unit_cli_db_commands_parse() {
-        let check = Cli::try_parse_from(["palmr", "db", "check"]).unwrap();
+        let check = Cli::try_parse_from(["palmyra", "db", "check"]).unwrap();
         assert_eq!(
             check.command,
             Some(Command::Db {
@@ -285,7 +292,7 @@ mod tests {
         );
 
         let concurrent =
-            Cli::try_parse_from(["palmr", "db", "check", "--allow-concurrent"]).unwrap();
+            Cli::try_parse_from(["palmyra", "db", "check", "--allow-concurrent"]).unwrap();
         assert_eq!(
             concurrent.command,
             Some(Command::Db {
@@ -296,7 +303,7 @@ mod tests {
         );
 
         let backup =
-            Cli::try_parse_from(["palmr", "db", "backup", "--out", "/srv/backup"]).unwrap();
+            Cli::try_parse_from(["palmyra", "db", "backup", "--out", "/srv/backup"]).unwrap();
         assert_eq!(
             backup.command,
             Some(Command::Db {
@@ -307,24 +314,24 @@ mod tests {
             })
         );
 
-        let err = Cli::try_parse_from(["palmr", "db", "backup"]).unwrap_err();
+        let err = Cli::try_parse_from(["palmyra", "db", "backup"]).unwrap_err();
         assert_eq!(err.kind(), ErrorKind::MissingRequiredArgument);
 
-        let err = Cli::try_parse_from(["palmr", "migrate", "--allow-concurrent"]).unwrap_err();
+        let err = Cli::try_parse_from(["palmyra", "migrate", "--allow-concurrent"]).unwrap_err();
         assert_eq!(err.kind(), ErrorKind::UnknownArgument);
     }
 
     #[cfg(not(feature = "openapi-export"))]
     #[test]
     fn unit_cli_default_build_has_no_openapi_export() {
-        let err = Cli::try_parse_from(["palmr", "openapi"]).unwrap_err();
+        let err = Cli::try_parse_from(["palmyra", "openapi"]).unwrap_err();
         assert_eq!(err.kind(), ErrorKind::InvalidSubcommand);
     }
 
     #[cfg(feature = "openapi-export")]
     #[test]
     fn unit_cli_openapi_export_is_hidden() {
-        let parsed = Cli::try_parse_from(["palmr", "openapi"]).unwrap();
+        let parsed = Cli::try_parse_from(["palmyra", "openapi"]).unwrap();
         assert_eq!(parsed.command, Some(Command::Openapi));
 
         let export = Cli::command()

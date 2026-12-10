@@ -122,7 +122,7 @@ Recorded on the item and session: `FILE_TOO_LARGE` and `QUOTA_EXCEEDED` observed
 
 ## Upstream proxy `413`
 
-A reverse proxy that rejects the body before forwarding it never reaches Palmr: there is no request, no request id and nothing to persist, and the server must not pretend otherwise. That case is the client's: the SPA synthesises `CLIENT_PROXY_BODY_LIMIT` (API_DESIGN §3.5), which the web retry table already classes `never`. What Palmr owns is its own refusal (`FILE_TOO_LARGE` on a body that overruns the planned or maximum size), which is correlated and persisted. The client-side synthesis and its persistence in IndexedDB belong to the M16 transfer engine; M14-T11 does not implement or claim them.
+A reverse proxy that rejects the body before forwarding it never reaches Palmyra: there is no request, no request id and nothing to persist, and the server must not pretend otherwise. That case is the client's: the SPA synthesises `CLIENT_PROXY_BODY_LIMIT` (API_DESIGN §3.5), which the web retry table already classes `never`. What Palmyra owns is its own refusal (`FILE_TOO_LARGE` on a body that overruns the planned or maximum size), which is correlated and persisted. The client-side synthesis and its persistence in IndexedDB belong to the M16 transfer engine; M14-T11 does not implement or claim them.
 
 ## Retry contract for the client engine (M16)
 

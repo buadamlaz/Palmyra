@@ -87,7 +87,7 @@ Calls out of order, a payload longer or shorter than declared, and offset overfl
 
 ## Verification
 
-Run from `v4/`: `cargo test -p palmr-server --lib zip::`.
+Run from `v4/`: `cargo test -p palmyra-server --lib zip::`.
 
 | Test | Proves |
 |---|---|

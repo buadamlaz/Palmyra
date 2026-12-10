@@ -83,7 +83,7 @@ impl Harness {
         let clock = TestClock::new(START);
         let settings = SettingsHandle::new(settings);
         let config = OperatorConfig::load(&EnvironmentSource::from_vars([(
-            "PALMR_BASE_URL",
+            "PALMYRA_BASE_URL",
             "https://files.example.test",
         )]))
         .unwrap()
@@ -133,7 +133,7 @@ impl Harness {
                 user_id,
                 auth_method: AuthMethod::Password,
                 ip_address: Some("203.0.113.7".to_owned()),
-                user_agent: Some("Palmr test agent".to_owned()),
+                user_agent: Some("Palmyra test agent".to_owned()),
             })
             .await
             .unwrap()
@@ -180,12 +180,12 @@ impl Harness {
 }
 
 fn token_cookie(token: &Secret<String>) -> HeaderValue {
-    HeaderValue::from_str(&format!("palmr_session={}", token.expose_secret())).unwrap()
+    HeaderValue::from_str(&format!("palmyra_session={}", token.expose_secret())).unwrap()
 }
 
 fn session_cookies(session: &MintedSession) -> HeaderValue {
     HeaderValue::from_str(&format!(
-        "palmr_session={}; palmr_csrf={}",
+        "palmyra_session={}; palmyra_csrf={}",
         session.session_token.expose_secret(),
         session.csrf_token.expose_secret()
     ))
@@ -330,7 +330,7 @@ async fn it_session_request_metadata_and_transactional_revocation_primitives() {
     let request = Request::builder()
         .header(
             http::header::USER_AGENT,
-            format!("Palmr/{}", "x".repeat(600)),
+            format!("Palmyra/{}", "x".repeat(600)),
         )
         .body(Body::empty())
         .unwrap();
@@ -1315,8 +1315,8 @@ fn set_cookies(response: &Response) -> Vec<String> {
 fn assert_session_pair_cleared(response: &Response) {
     let cookies = set_cookies(response);
     assert_eq!(cookies.len(), 2);
-    assert!(cookies[0].starts_with("palmr_session=;"));
-    assert!(cookies[1].starts_with("palmr_csrf=;"));
+    assert!(cookies[0].starts_with("palmyra_session=;"));
+    assert!(cookies[1].starts_with("palmyra_csrf=;"));
     assert!(cookies.iter().all(|cookie| cookie.contains("; Max-Age=0")));
 }
 
@@ -1374,7 +1374,7 @@ async fn it_sessions_list_and_revoke() {
     );
     assert_eq!(current_items[0]["origin"], "password");
     assert_eq!(current_items[0]["ipAddress"], "203.0.113.7");
-    assert_eq!(current_items[0]["userAgent"], "Palmr test agent");
+    assert_eq!(current_items[0]["userAgent"], "Palmyra test agent");
     assert!(!items
         .iter()
         .any(|item| item["id"] == foreign_session.id.to_string()));
@@ -1708,10 +1708,10 @@ async fn csrf_call(
 ) -> (StatusCode, Option<String>) {
     let mut cookies = Vec::new();
     if let Some(session) = session {
-        cookies.push(format!("palmr_session={session}"));
+        cookies.push(format!("palmyra_session={session}"));
     }
     if let Some(cookie) = csrf.0 {
-        cookies.push(format!("palmr_csrf={cookie}"));
+        cookies.push(format!("palmyra_csrf={cookie}"));
     }
     let mut builder = Request::builder()
         .method(method)

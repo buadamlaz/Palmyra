@@ -3,7 +3,7 @@ pub mod support;
 use std::time::Duration;
 
 use anyhow::{ensure, Result};
-use palmr_server::{Classification, ErrorCode, RetryClass};
+use palmyra_server::{Classification, ErrorCode, RetryClass};
 
 use support::transfer_errors::{blob_of, error_of, failure, failure_of, World};
 

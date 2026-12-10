@@ -34,7 +34,7 @@ impl<T> fmt::Display for Secret<T> {
 mod tests {
     use super::{Secret, REDACTED};
 
-    const SENTINEL: &str = "palmr-secret-sentinel-7c1e";
+    const SENTINEL: &str = "palmyra-secret-sentinel-7c1e";
 
     #[derive(Debug)]
     #[expect(dead_code, reason = "fields are read only through Debug")]

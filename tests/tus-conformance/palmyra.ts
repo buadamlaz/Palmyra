@@ -43,7 +43,7 @@ export function cookieHeader(principal: Principal): string {
     .join("; ");
 }
 
-export class Palmr {
+export class Palmyra {
   readonly baseUrl: string;
   private readonly child: ChildProcess;
   readonly dataDir: string;
@@ -61,34 +61,34 @@ export class Palmr {
     this.log = (this.log + chunk.toString("utf8")).slice(-20_000);
   }
 
-  static async start(): Promise<Palmr> {
+  static async start(): Promise<Palmyra> {
     const binary =
-      process.env.PALMR_BIN ??
-      resolve(import.meta.dirname, "../../target/debug/palmr");
-    const dataDir = mkdtempSync(join(tmpdir(), "palmr-tus-conformance-"));
+      process.env.PALMYRA_BIN ??
+      resolve(import.meta.dirname, "../../target/debug/palmyra");
+    const dataDir = mkdtempSync(join(tmpdir(), "palmyra-tus-conformance-"));
     const port = await freePort();
     const baseUrl = `http://127.0.0.1:${port}`;
     const child = spawn(binary, [], {
       env: {
         PATH: process.env.PATH ?? "",
-        PALMR_DATA_DIR: dataDir,
-        PALMR_HOST: "127.0.0.1",
-        PALMR_PORT: String(port),
-        PALMR_BASE_URL: baseUrl,
-        PALMR_LOG_LEVEL: "warn",
+        PALMYRA_DATA_DIR: dataDir,
+        PALMYRA_HOST: "127.0.0.1",
+        PALMYRA_PORT: String(port),
+        PALMYRA_BASE_URL: baseUrl,
+        PALMYRA_LOG_LEVEL: "warn",
       },
       stdio: ["ignore", "pipe", "pipe"],
     });
-    const palmr = new Palmr(baseUrl, child, dataDir);
-    await palmr.waitForLive();
-    return palmr;
+    const palmyra = new Palmyra(baseUrl, child, dataDir);
+    await palmyra.waitForLive();
+    return palmyra;
   }
 
   private async waitForLive() {
     for (let attempt = 0; attempt < 300; attempt += 1) {
       if (this.child.exitCode !== null) {
         throw new Error(
-          `palmr exited early (${this.child.exitCode}): ${this.log}`,
+          `palmyra exited early (${this.child.exitCode}): ${this.log}`,
         );
       }
       try {
@@ -100,11 +100,11 @@ export class Palmr {
       }
       await new Promise((settle) => setTimeout(settle, 100));
     }
-    throw new Error(`palmr did not become live: ${this.log}`);
+    throw new Error(`palmyra did not become live: ${this.log}`);
   }
 
   storedPath(uploadId: string): string | null {
-    const database = new DatabaseSync(join(this.dataDir, "palmr.db"), {
+    const database = new DatabaseSync(join(this.dataDir, "palmyra.db"), {
       readOnly: true,
     });
     try {
@@ -178,7 +178,7 @@ export class Palmr {
         principal.cookies.set(name, value.join("="));
       }
     }
-    const csrf = principal.cookies.get("palmr_csrf");
+    const csrf = principal.cookies.get("palmyra_csrf");
     if (csrf !== undefined) {
       principal.csrf = csrf;
     }
@@ -193,7 +193,7 @@ export class Palmr {
     const headers: Record<string, string> = {
       cookie: cookieHeader(principal),
       origin: this.baseUrl,
-      "x-palmr-csrf": principal.csrf,
+      "x-palmyra-csrf": principal.csrf,
     };
     if (body !== undefined) {
       headers["content-type"] = "application/json";
@@ -214,7 +214,7 @@ export class Palmr {
     };
     this.remember(principal, await this.raw("GET", "/api/v1/setup/status"));
     const created = await this.json(principal, "POST", "/api/v1/setup", {
-      appName: "Palmr",
+      appName: "Palmyra",
       firstName: "Ada",
       lastName: "Admin",
       username: "admin",

@@ -207,7 +207,7 @@ mod tests {
     use crate::infra::db::MIGRATOR;
 
     const START: time::OffsetDateTime = datetime!(2026-09-24 12:00 UTC);
-    const SMTP_SENTINEL: &str = "palmr-settings-smtp-sentinel-7c1e";
+    const SMTP_SENTINEL: &str = "palmyra-settings-smtp-sentinel-7c1e";
 
     struct Harness {
         _root: TempDir,
@@ -290,7 +290,7 @@ mod tests {
         let settings = service.current();
 
         assert!(!settings.setup_completed());
-        assert_eq!(settings.app_name(), "Palmr");
+        assert_eq!(settings.app_name(), "Palmyra");
         assert_eq!(settings.app_description(), "Self-hosted file transfer");
         assert_eq!(settings.default_locale().as_str(), "en-US");
         assert!(settings.general.show_version);
@@ -401,12 +401,12 @@ mod tests {
         let key = harness.instance_key();
         let service = harness.service(&key).await.unwrap();
         let before = service.current();
-        assert_eq!(before.app_name(), "Palmr");
+        assert_eq!(before.app_name(), "Palmyra");
         assert_eq!(before.audit.audit_retention_days, 90);
 
         service
             .update_group(SETTINGS_UPDATE_GROUP, async |tx| {
-                assert_eq!(service.current().app_name(), "Palmr");
+                assert_eq!(service.current().app_name(), "Palmyra");
                 service
                     .write_setting(tx, "app_name", SettingValueInput::String("Nova"), None)
                     .await
@@ -414,7 +414,7 @@ mod tests {
             .await
             .unwrap();
 
-        assert_eq!(before.app_name(), "Palmr");
+        assert_eq!(before.app_name(), "Palmyra");
         assert_eq!(service.current().app_name(), "Nova");
 
         let stored: String =
@@ -495,7 +495,7 @@ mod tests {
                 "{rejected}"
             );
         }
-        assert_eq!(service.current().app_name(), "Palmr");
+        assert_eq!(service.current().app_name(), "Palmyra");
         harness.service(&key).await.unwrap();
     }
 

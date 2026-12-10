@@ -33,13 +33,13 @@ impl SealPurpose {
 
     pub const fn label(self) -> &'static str {
         match self {
-            Self::Totp => "palmr:v1:totp",
-            Self::Smtp => "palmr:v1:smtp",
-            Self::Idp => "palmr:v1:idp",
-            Self::Oidc => "palmr:v1:oidc",
-            Self::OutboxToken => "palmr:v1:outbox-token",
-            Self::InviteToken => "palmr:v1:invite-token",
-            Self::IdempotencyReplay => "palmr:v1:idempotency-replay",
+            Self::Totp => "palmyra:v1:totp",
+            Self::Smtp => "palmyra:v1:smtp",
+            Self::Idp => "palmyra:v1:idp",
+            Self::Oidc => "palmyra:v1:oidc",
+            Self::OutboxToken => "palmyra:v1:outbox-token",
+            Self::InviteToken => "palmyra:v1:invite-token",
+            Self::IdempotencyReplay => "palmyra:v1:idempotency-replay",
         }
     }
 }
@@ -56,9 +56,9 @@ impl MacPurpose {
 
     pub const fn label(self) -> &'static str {
         match self {
-            Self::IdempotencyRequest => "palmr:v1:idempotency-request",
-            Self::Cursor => "palmr:v1:cursor",
-            Self::ArchiveTicket => "palmr:v1:archive-ticket",
+            Self::IdempotencyRequest => "palmyra:v1:idempotency-request",
+            Self::Cursor => "palmyra:v1:cursor",
+            Self::ArchiveTicket => "palmyra:v1:archive-ticket",
         }
     }
 }
@@ -181,16 +181,16 @@ mod tests {
         assert_eq!(
             labels,
             [
-                "palmr:v1:totp",
-                "palmr:v1:smtp",
-                "palmr:v1:idp",
-                "palmr:v1:oidc",
-                "palmr:v1:outbox-token",
-                "palmr:v1:invite-token",
-                "palmr:v1:idempotency-replay",
-                "palmr:v1:idempotency-request",
-                "palmr:v1:cursor",
-                "palmr:v1:archive-ticket",
+                "palmyra:v1:totp",
+                "palmyra:v1:smtp",
+                "palmyra:v1:idp",
+                "palmyra:v1:oidc",
+                "palmyra:v1:outbox-token",
+                "palmyra:v1:invite-token",
+                "palmyra:v1:idempotency-replay",
+                "palmyra:v1:idempotency-request",
+                "palmyra:v1:cursor",
+                "palmyra:v1:archive-ticket",
             ]
         );
         assert_eq!(
@@ -240,11 +240,11 @@ mod tests {
 
         assert_eq!(
             hex(ring.seal_key(SealPurpose::Totp).expose_secret()),
-            "0360472b18bf25d19c3151027c966e5a8439c947ed39f30dd0703196dca4ac1c"
+            "1c188f3b12616baa9be36c38acae1d6925db7f5856bf86b57dc3a1910423f53c"
         );
         assert_eq!(
             hex(ring.mac_key(MacPurpose::ArchiveTicket).expose_secret()),
-            "8c0576c3b68f77258da3bf9fa8a9ede817846cdd112f6c3ce9f9bd939f67031e"
+            "34c95521aa22f21e4f7ef64b4ae5796f87e0b89ab8ab127515dca4e472916242"
         );
     }
 

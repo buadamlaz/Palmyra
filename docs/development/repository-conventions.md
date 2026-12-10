@@ -1,6 +1,6 @@
 # Repository conventions
 
-Palmr keeps one SQLite database with two pools: a single write connection and a bounded read pool. `DbPools` (`apps/server/src/infra/db`) exposes them as two executor forms, and every repository function declares which one it takes.
+Palmyra keeps one SQLite database with two pools: a single write connection and a bounded read pool. `DbPools` (`apps/server/src/infra/db`) exposes them as two executor forms, and every repository function declares which one it takes.
 
 | Access | Executor | Obtained from |
 |---|---|---|
@@ -68,16 +68,16 @@ When an operation mixes I/O and state, use three steps: a short transaction that
 | `Other` | everything else | `INTERNAL_ERROR` |
 
 - Services match constraint variants on purpose. For example, a duplicate name retries with the next keep-both candidate, and each attempt runs in its own write transaction. Any constraint failure a service does not handle is a bug and reaches clients as `INTERNAL_ERROR`.
-- Never retry `SQLITE_BUSY` in a loop. Palmr writers cannot cause it, because they queue for the single write connection. It only occurs when an external process holds the lock past the 5 s busy timeout. Return `DATABASE_BUSY` and let the client retry.
+- Never retry `SQLITE_BUSY` in a loop. Palmyra writers cannot cause it, because they queue for the single write connection. It only occurs when an external process holds the lock past the 5 s busy timeout. Return `DATABASE_BUSY` and let the client retry.
 
 ## Storage keys and errors
 
 `ObjectKey` is the only type a storage operation accepts as physical identity. It has two constructors:
 
 - `ObjectKey::allocate(KeyNamespace)` generates a fresh UUIDv7 `oid`, independent of every row id, and renders `objects/<oid[0:2]>/<oid[2:4]>/<oid>` or `branding/<kind>/<oid>`. It takes no string.
-- `ObjectKey::parse(&str)` accepts only the two grammars, checks that the fan-out segments equal the start of the `oid`, and never normalizes its input. Use it only for strings Palmr stored or a provider listed, never for request input.
+- `ObjectKey::parse(&str)` accepts only the two grammars, checks that the fan-out segments equal the start of the `oid`, and never normalizes its input. Use it only for strings Palmyra stored or a provider listed, never for request input.
 
-`_palmr/probe/`, `thumbnails/`, `runtime/cache/` and `uploads/` are not object keys. `ObjectKey` has no `From`, `FromStr`, `Deref`, `Deserialize` or `ToSchema` implementation, so no request DTO can carry one. Tests in `storage/key.rs` fail the build if one is added.
+`_palmyra/probe/`, `thumbnails/`, `runtime/cache/` and `uploads/` are not object keys. `ObjectKey` has no `From`, `FromStr`, `Deref`, `Deserialize` or `ToSchema` implementation, so no request DTO can carry one. Tests in `storage/key.rs` fail the build if one is added.
 
 `StorageError` classifies `std::io::Error` by `ErrorKind`, never by message text. `ENOENT` becomes `NotFound`, `EACCES`/`EPERM` become `PermissionDenied`, and `ENOSPC`/`EDQUOT` become `QuotaOnDevice`.
 

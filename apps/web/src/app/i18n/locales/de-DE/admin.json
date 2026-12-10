@@ -207,7 +207,7 @@
       "expiry": "Gültig für",
       "expiryHint": "Leer lassen, um die Gültigkeit der Instanz zu verwenden.",
       "sendEmail": "Einladung per E-Mail senden",
-      "sendEmailHint": "Palmr sendet den Link an die oben genannte Adresse.",
+      "sendEmailHint": "Palmyra sendet den Link an die oben genannte Adresse.",
       "sendEmailOff": "E-Mail ist nicht eingerichtet, daher erhältst du einen Link, den du selbst weitergibst.",
       "submit": "Einladung erstellen"
     },
@@ -402,7 +402,7 @@
       "appDescription": "Beschreibung",
       "defaultLocale": "Standardsprache",
       "thumbnailSourceLimit": "Grenze für Vorschaubild-Quellen",
-      "thumbnailSourceLimitHint": "Größtes Bild, für das Palmr ein Vorschaubild erzeugt.",
+      "thumbnailSourceLimitHint": "Größtes Bild, für das Palmyra ein Vorschaubild erzeugt.",
       "thumbnailLimits": {
         "64MiB": "64 MiB",
         "128MiB": "128 MiB",
@@ -410,8 +410,8 @@
         "512MiB": "512 MiB",
         "unlimited": "Keine Grenze"
       },
-      "showVersion": "Palmr-Versionsnummer anzeigen",
-      "poweredByVisible": "„Powered by Palmr“ anzeigen"
+      "showVersion": "Palmyra-Versionsnummer anzeigen",
+      "poweredByVisible": "„Powered by Palmyra“ anzeigen"
     },
     "security": {
       "title": "Anmeldung und Sitzungen",
@@ -449,7 +449,7 @@
         "passwordResetValidityMinutes": "Wie lange ein per E-Mail gesendeter Reset-Link funktioniert.",
         "inviteValidityHours": "Gilt, wenn eine Einladung kein eigenes Ablaufdatum hat.",
         "trustedDeviceDurationDays": "Wie lange ein vertrauenswürdiges Gerät den zweiten Faktor überspringt.",
-        "twoFactorRequired": "Lokale Konten müssen sich einrichten, bevor sie Palmr nutzen können.",
+        "twoFactorRequired": "Lokale Konten müssen sich einrichten, bevor sie Palmyra nutzen können.",
         "trustedDevicesEnabled": "Erlaubt es, auf vertrauten Geräten den zweiten Faktor zu überspringen."
       }
     },
@@ -477,7 +477,7 @@
     "pageTitle": "SMTP",
     "pageDescription": "Ausgehende E-Mails für Einladungen, Passwort-Resets und Benachrichtigungen.",
     "title": "Mailserver",
-    "description": "Palmr funktioniert auch ohne E-Mail. Funktionen, die E-Mail brauchen, bleiben bis zur Einrichtung nicht verfügbar.",
+    "description": "Palmyra funktioniert auch ohne E-Mail. Funktionen, die E-Mail brauchen, bleiben bis zur Einrichtung nicht verfügbar.",
     "enabledTag": "Aktiviert",
     "disabledTag": "Deaktiviert",
     "fields": {
@@ -654,7 +654,7 @@
       "slug": "Slug",
       "slugHint": "2–40 Kleinbuchstaben, Ziffern, Bindestriche oder Unterstriche. Er wird Teil des Weiterleitungs-URI und kann später nicht geändert werden.",
       "issuerUrl": "Aussteller-URL",
-      "issuerHint": "Palmr liest die Einstellungen des Anbieters von dieser Adresse.",
+      "issuerHint": "Palmyra liest die Einstellungen des Anbieters von dieser Adresse.",
       "clientId": "Client-ID",
       "clientSecret": "Client-Geheimnis",
       "secretWriteOnly": "Verschlüsselt gespeichert und nie wieder angezeigt.",
@@ -744,7 +744,7 @@
       "intro": "Prüfe diese Folgen, bevor du fortfährst.",
       "points": {
         "unavailable": "Die lokale Passwortanmeldung steht für alle nicht mehr zur Verfügung, auch für dich.",
-        "admission": "Palmr erlaubt das nur, wenn ein aktivierter Anbieter in den letzten 24 Stunden erfolgreich getestet wurde und mit einem aktiven Administrator verknüpft ist, dich eingeschlossen.",
+        "admission": "Palmyra erlaubt das nur, wenn ein aktivierter Anbieter in den letzten 24 Stunden erfolgreich getestet wurde und mit einem aktiven Administrator verknüpft ist, dich eingeschlossen.",
         "standing": "Danach werden Änderungen abgelehnt, die den letzten Anmeldeweg eines Administrators über einen Anbieter entfernen würden.",
         "recovery": "Falls du ausgesperrt wirst, kann ein Operator den Zugriff über die Befehlszeile wiederherstellen."
       },

@@ -26,7 +26,10 @@ fn keyed_request(
         .header(CONTENT_TYPE, "application/json")
         .header(
             COOKIE,
-            format!("palmr_session={}; palmr_csrf={}", creds.session, creds.csrf),
+            format!(
+                "palmyra_session={}; palmyra_csrf={}",
+                creds.session, creds.csrf
+            ),
         );
     for (name, value) in headers {
         builder = builder.header(*name, *value);

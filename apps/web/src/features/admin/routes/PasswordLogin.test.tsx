@@ -340,7 +340,7 @@ describe("component_password_login_external_recent_auth", () => {
     recentAuthUntil = "2026-09-28T12:05:00Z";
     admin.reauthenticated = true;
     await act(async () => {
-      broadcastOnChannel(CHANNEL_ID, { type: "palmr:external-reauth", status: "success" });
+      broadcastOnChannel(CHANNEL_ID, { type: "palmyra:external-reauth", status: "success" });
       await new Promise((resolve) => setTimeout(resolve, 30));
     });
 

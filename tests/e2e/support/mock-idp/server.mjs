@@ -9,7 +9,7 @@ import { createServer } from "node:http";
 const PORT = Number(process.env.MOCK_IDP_PORT ?? "9100");
 const ISSUER =
   process.env.MOCK_IDP_ISSUER ?? `http://127.0.0.1:${String(PORT)}`;
-const CLIENT_ID = process.env.MOCK_IDP_CLIENT_ID ?? "palmr-e2e";
+const CLIENT_ID = process.env.MOCK_IDP_CLIENT_ID ?? "palmyra-e2e";
 const CLIENT_SECRET =
   process.env.MOCK_IDP_CLIENT_SECRET ?? "mock-client-secret";
 const KEY_ID = "mock-idp-key-1";

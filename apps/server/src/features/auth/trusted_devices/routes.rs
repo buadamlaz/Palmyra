@@ -57,7 +57,7 @@ pub fn routes() -> Routes<AppState> {
     responses(
         (
             status = 200,
-            description = "The caller's unrevoked, unexpired trusted devices and the current policy. Label and IP are display metadata only; `isCurrent` is derived from the presented `palmr_device` token.",
+            description = "The caller's unrevoked, unexpired trusted devices and the current policy. Label and IP are display metadata only; `isCurrent` is derived from the presented `palmyra_device` token.",
             body = TrustedDeviceList
         ),
         (status = 400, description = "Invalid cursor or query.", body = ApiErrorBody),
@@ -95,7 +95,7 @@ async fn list_trusted_devices(
     responses(
         (
             status = 204,
-            description = "The device no longer satisfies the second factor at the next login. Sessions are not revoked. `palmr_device` is expired when it belonged to this device."
+            description = "The device no longer satisfies the second factor at the next login. Sessions are not revoked. `palmyra_device` is expired when it belonged to this device."
         ),
         (status = 401, description = "Authentication required.", body = ApiErrorBody),
         (status = 403, description = "Recent authentication is required, the session is restricted, or the CSRF proof or origin is not allowed.", body = ApiErrorBody),
@@ -135,7 +135,7 @@ async fn revoke_trusted_device(
     responses(
         (
             status = 204,
-            description = "Every trusted device of the caller is revoked, including the current one, and `palmr_device` is expired. Sessions are not revoked."
+            description = "Every trusted device of the caller is revoked, including the current one, and `palmyra_device` is expired. Sessions are not revoked."
         ),
         (status = 401, description = "Authentication required.", body = ApiErrorBody),
         (status = 403, description = "Recent authentication is required, the session is restricted, or the CSRF proof or origin is not allowed.", body = ApiErrorBody),

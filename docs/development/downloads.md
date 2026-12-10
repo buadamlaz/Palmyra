@@ -9,7 +9,7 @@ Introduced in M15-T01. It implements API_DESIGN §2.16 (`GET /api/v1/files/{id}/
 | Header builder | `apps/server/src/domain/content_disposition.rs` (M07-T12, reused) |
 | Sealed grant | `GrantContext::after_authorization()` in `apps/server/src/storage/provider/grant.rs` |
 | Unit tests | `features/downloads/tests.rs`, `domain/http_range.rs` |
-| Process tests (real `palmr`, TCP) | `tests/it_download_local_process.rs`; `tests/it_download_s3_process.rs` (real MinIO); `tests/it_download_s3_proxy_process.rs` (feature `e2e-fixture`, real MinIO) |
+| Process tests (real `palmyra`, TCP) | `tests/it_download_local_process.rs`; `tests/it_download_s3_process.rs` (real MinIO); `tests/it_download_s3_proxy_process.rs` (feature `e2e-fixture`, real MinIO) |
 
 ## Order of operations
 
@@ -25,10 +25,10 @@ Every conditional header is evaluated after step 3, so `Range`, `If-Range` and `
 
 | Capability | Behaviour |
 |---|---|
-| `as_presign()` is present (S3 default) | `302 Found` (unless a condition below needs Palmr) to a presigned `GET` signed against `PALMR_S3_PUBLIC_ENDPOINT`, TTL 300 s, `response-content-disposition` and `response-content-type` pinned into the signature, `Cache-Control: no-store`, the `Location` header marked sensitive. No `HeadObject` is issued for a plain request: the control plane stays O(0). |
-| no presign capability (local, or an S3 profile that forbids presigned `GET`) | Palmr streams. `stat` first (authoritative size), then `open_read` or `open_range(start, len)`. Local uses `openat(O_NOFOLLOW)` + `seek` + `take`; S3 issues a real `GetObject` with `Range: bytes=start-end`. |
+| `as_presign()` is present (S3 default) | `302 Found` (unless a condition below needs Palmyra) to a presigned `GET` signed against `PALMYRA_S3_PUBLIC_ENDPOINT`, TTL 300 s, `response-content-disposition` and `response-content-type` pinned into the signature, `Cache-Control: no-store`, the `Location` header marked sensitive. No `HeadObject` is issued for a plain request: the control plane stays O(0). |
+| no presign capability (local, or an S3 profile that forbids presigned `GET`) | Palmyra streams. `stat` first (authoritative size), then `open_read` or `open_range(start, len)`. Local uses `openat(O_NOFOLLOW)` + `seek` + `take`; S3 issues a real `GetObject` with `Range: bytes=start-end`. |
 
-No profile forbids presigned `GET` today. The proxy path is therefore exercised by the `e2e-fixture` seam `PALMR_E2E_S3_PRESIGNED_GET=off`, which is read only from the environment of a binary built with that feature and is absent from the release build.
+No profile forbids presigned `GET` today. The proxy path is therefore exercised by the `e2e-fixture` seam `PALMYRA_E2E_S3_PRESIGNED_GET=off`, which is read only from the environment of a binary built with that feature and is absent from the release build.
 
 ## Representation, validators and conditional requests
 
@@ -80,29 +80,29 @@ One parser serves local and proxied S3 responses (`domain::http_range`):
 
 ## S3 delivery decision and conditional requests
 
-The first M15-T01 implementation returned `302` as soon as ownership was proven, so `Range`, `If-Range` and `If-None-Match` were never evaluated by Palmr and went to the provider. Measured against the pinned MinIO, the provider ignores `If-Range` entirely (a stale validator still gets `206`) and its `ETag` is a different string from Palmr's strong ETag. That broke the accepted contract (a stale or weak `If-Range` must restart with `200`) and was corrected:
+The first M15-T01 implementation returned `302` as soon as ownership was proven, so `Range`, `If-Range` and `If-None-Match` were never evaluated by Palmyra and went to the provider. Measured against the pinned MinIO, the provider ignores `If-Range` entirely (a stale validator still gets `206`) and its `ETag` is a different string from Palmyra's strong ETag. That broke the accepted contract (a stale or weak `If-Range` must restart with `200`) and was corrected:
 
 | Request | Result on S3 (presign available) |
 |---|---|
 | plain `GET` | `302`, no storage call (O(0) control plane) |
 | `Range`, no `If-Range`, satisfiable against the recorded size | `302`; the provider answers the `Range` |
-| `Range`, no `If-Range`, unsatisfiable against the recorded size | `416` from Palmr, canonical envelope, no storage call |
-| `If-None-Match` | one internal `HeadObject`; a match (Palmr's ETag or the provider's) is `304`, otherwise the rows above apply |
-| `Range` **and** `If-Range` | one `HeadObject`, then Palmr decides with `domain::http_range` and streams through the bounded relay: `206` (match), `200` (stale, weak, malformed, empty, repeated or non-matching date) or `416` |
+| `Range`, no `If-Range`, unsatisfiable against the recorded size | `416` from Palmyra, canonical envelope, no storage call |
+| `If-None-Match` | one internal `HeadObject`; a match (Palmyra's ETag or the provider's) is `304`, otherwise the rows above apply |
+| `Range` **and** `If-Range` | one `HeadObject`, then Palmyra decides with `domain::http_range` and streams through the bounded relay: `206` (match), `200` (stale, weak, malformed, empty, repeated or non-matching date) or `416` |
 
-Validators. A client that downloaded directly holds the provider's strong ETag and its `Last-Modified`; a client that was served through Palmr holds Palmr's ETag. Both identify the same immutable object, so `If-Range` and `If-None-Match` accept either. Weak forms are never honoured for `If-Range`; `If-None-Match` uses weak comparison. Palmr's own responses (`200`, `206`, `304`) always carry Palmr's ETag. Dates are compared exactly at one-second precision against the provider's `Last-Modified`.
+Validators. A client that downloaded directly holds the provider's strong ETag and its `Last-Modified`; a client that was served through Palmyra holds Palmyra's ETag. Both identify the same immutable object, so `If-Range` and `If-None-Match` accept either. Weak forms are never honoured for `If-Range`; `If-None-Match` uses weak comparison. Palmyra's own responses (`200`, `206`, `304`) always carry Palmyra's ETag. Dates are compared exactly at one-second precision against the provider's `Last-Modified`.
 
 Redirected `Range` requests are not rewritten: a client that follows the redirect re-sends `Range` (reqwest does; clients differ) and the provider answers it. Nothing is signed except `host`, so no client header is bound into the URL. The relay uses the single internal S3 client; storage keys are unchanged. Tests: `it_download_s3_conditional_range_real_minio` (real MinIO, byte and SHA-256 checks for every case above, foreign owner, 140 abandoned conditional streams followed by 128 concurrent ones).
 
 ### Missing object behind a redirect
 
-API_DESIGN lists `STORAGE_OBJECT_MISSING` (502) for this route but does not require a preflight. Palmr produces it wherever Palmr itself reads the object: local files, the proxy relay, and every conditional S3 request (the `HeadObject` fails). For a plain or ranged redirect Palmr has issued `302` before anything touches the provider, so the failure is the provider's own `404 NoSuchKey` XML at the target, not a Palmr envelope and not a `FILE_NOT_FOUND`. A `HeadObject` on every download would add a provider round trip to the O(0) path and would still leave a check-to-use window, so it is not added. Characterized by `it_download_s3_missing_object_redirect_boundary`.
+API_DESIGN lists `STORAGE_OBJECT_MISSING` (502) for this route but does not require a preflight. Palmyra produces it wherever Palmyra itself reads the object: local files, the proxy relay, and every conditional S3 request (the `HeadObject` fails). For a plain or ranged redirect Palmyra has issued `302` before anything touches the provider, so the failure is the provider's own `404 NoSuchKey` XML at the target, not a Palmyra envelope and not a `FILE_NOT_FOUND`. A `HeadObject` on every download would add a provider round trip to the O(0) path and would still leave a check-to-use window, so it is not added. Characterized by `it_download_s3_missing_object_redirect_boundary`.
 
 ## Known limits
 
 * The 5 GiB Firefox run, the multi-proxy browser matrix and the RSS size sweep belong to M24 and M15-T05. The integration tests here use 2 to 24 MiB of generated data and never claim those.
 * The plain redirect path does not verify that the object exists (see above).
-* A `Range` + `If-Range` request on S3 moves its bytes through Palmr (bounded relay, 128-permit limit); that is the price of exact conditional semantics.
+* A `Range` + `If-Range` request on S3 moves its bytes through Palmyra (bounded relay, 128-permit limit); that is the price of exact conditional semantics.
 
 # Authenticated file preview
 
@@ -120,7 +120,7 @@ Introduced in M15-T02. `GET /api/v1/files/{id}/preview` (API_DESIGN §2.16, SPEC
 
 1. Authenticate; parse the id (malformed is `404 FILE_NOT_FOUND`); resolve the file with the same owner-scoped read as `/content`. Nothing about the file's type, size, validators or range is decided before this succeeds, so a foreign, deleted or unknown id is an identical `404` for every header combination, including for a type that would be `415` or a size that would be `413` for its owner.
 2. Provider and key checks (`500` operator errors), then **type policy** from the stored MIME only: `415 PREVIEW_UNSUPPORTED` before any storage access, redirect or conditional evaluation.
-3. If the provider can presign and the type is not text: the `/content` redirect rules (plain or ranged request is `302`; `If-None-Match` or `Range` with `If-Range` is decided by Palmr after one `HeadObject`), with `response-content-disposition: inline` and the allowlisted type pinned into the signature.
+3. If the provider can presign and the type is not text: the `/content` redirect rules (plain or ranged request is `302`; `If-None-Match` or `Range` with `If-Range` is decided by Palmyra after one `HeadObject`), with `response-content-disposition: inline` and the allowlisted type pinned into the signature.
 4. Otherwise `stat`, size-integrity check, the `Range`/`If-Range` decision, then for text **the limit** (`413 PREVIEW_TOO_LARGE`), then `If-None-Match` (`304`), then `416`, then the stream. The limit is checked before `304` so a validator cannot launder a refused request; `304` still precedes `416`, as for downloads.
 
 ## Type policy
@@ -165,12 +165,12 @@ The `413` envelope carries `details.limitBytes = 5242880` and `details.prefixByt
 How the bound is enforced, not assumed:
 
 * The comparison uses the size measured by `stat`/`HeadObject` (after the recorded-size check), and `ContentStream` still truncates at the declared length and treats a short source as an error, so a provider that sends more cannot enlarge the response.
-* Local: `open_range(start, length)` seeks and reads `length` bytes through 256 KiB chunks. S3: text is never redirected, because a presigned `GET` grants the whole object for its TTL whatever `Range` the browser first sent. Palmr issues its own `GetObject` with `Range: bytes=start-end` through the internal client and relays it. The real-MinIO tests record the provider's side with a tap and assert exactly one object read of at most the prefix (or 5 MiB) bytes, and zero object reads for every `413`.
-* Palmr never builds, collects or buffers the text: the unit test `unit_download_sources_never_materialise_a_whole_object` now scans `preview.rs` as well.
+* Local: `open_range(start, length)` seeks and reads `length` bytes through 256 KiB chunks. S3: text is never redirected, because a presigned `GET` grants the whole object for its TTL whatever `Range` the browser first sent. Palmyra issues its own `GetObject` with `Range: bytes=start-end` through the internal client and relays it. The real-MinIO tests record the provider's side with a tap and assert exactly one object read of at most the prefix (or 5 MiB) bytes, and zero object reads for every `413`.
+* Palmyra never builds, collects or buffers the text: the unit test `unit_download_sources_never_materialise_a_whole_object` now scans `preview.rs` as well.
 
 ## Headers
 
-`200` and `206` served by Palmr: `Content-Type` (table above), `Content-Disposition: inline; filename="…"; filename*=UTF-8''…` from the M07-T12 builder, `X-Content-Type-Options: nosniff`, `Cache-Control: private, no-cache`, `Accept-Ranges: bytes`, `ETag` (strong, as for downloads), `Last-Modified`, the measured `Content-Length`, and `Content-Range` for `206`. No `Content-Encoding`. The `302` is `Cache-Control: no-store` with a sensitive `Location` and carries Palmr's default security headers (including `nosniff`), which the browser does **not** carry over to the response it receives after following the redirect.
+`200` and `206` served by Palmyra: `Content-Type` (table above), `Content-Disposition: inline; filename="…"; filename*=UTF-8''…` from the M07-T12 builder, `X-Content-Type-Options: nosniff`, `Cache-Control: private, no-cache`, `Accept-Ranges: bytes`, `ETag` (strong, as for downloads), `Last-Modified`, the measured `Content-Length`, and `Content-Range` for `206`. No `Content-Encoding`. The `302` is `Cache-Control: no-store` with a sensitive `Location` and carries Palmyra's default security headers (including `nosniff`), which the browser does **not** carry over to the response it receives after following the redirect.
 
 ## Concurrency, cancellation, timeouts
 
@@ -186,21 +186,21 @@ Thumbnails, a media viewer, pdf.js, transcoding, Share, Received and Embed previ
 
 ## Who controls which header on a redirected S3 preview (M15-T02 corrective)
 
-After `302` the browser talks to the S3 provider, not to Palmr. The final `200`/`206` is the provider's, measured against the pinned MinIO target by `it_preview_s3_post_redirect_response_contract_real_minio`:
+After `302` the browser talks to the S3 provider, not to Palmyra. The final `200`/`206` is the provider's, measured against the pinned MinIO target by `it_preview_s3_post_redirect_response_contract_real_minio`:
 
 | Header on the final response | Controlled by | Observed (MinIO) | Guarantee |
 |---|---|---|---|
-| `Content-Type` | Palmr, signed (`response-content-type`) | the stored allowlisted type, for png, webp, mp4, webm, mp3, pdf | enforced: the provider rejects a changed, added or removed value with `403` |
-| `Content-Disposition` | Palmr, signed (`response-content-disposition`) | `inline; filename="…"; filename*=UTF-8''…` | enforced, same `403` rule |
+| `Content-Type` | Palmyra, signed (`response-content-type`) | the stored allowlisted type, for png, webp, mp4, webm, mp3, pdf | enforced: the provider rejects a changed, added or removed value with `403` |
+| `Content-Disposition` | Palmyra, signed (`response-content-disposition`) | `inline; filename="…"; filename*=UTF-8''…` | enforced, same `403` rule |
 | `Content-Length`, `Content-Range`, `ETag`, `Last-Modified`, `Accept-Ranges` | provider | correct on `200` and on every `206` tested | provider behaviour; bytes and framing verified |
 | `X-Content-Type-Options: nosniff` | **provider** | present on `200` and `206` | **not signable**: S3 `GetObject` response overrides cover only `Cache-Control`, `Content-Disposition`, `Content-Encoding`, `Content-Language`, `Content-Type` and `Expires`. MinIO sent it on every response observed; the S3 API does not require it and other providers need not send it |
-| `Cache-Control`, CSP, CORP, COOP, `Referrer-Policy` | provider (or its proxy) | MinIO sends none of the CSP family | not Palmr's to enforce on the provider origin |
+| `Cache-Control`, CSP, CORP, COOP, `Referrer-Policy` | provider (or its proxy) | MinIO sends none of the CSP family | not Palmyra's to enforce on the provider origin |
 
 What is enforced and what is a provider property, stated without extension:
 
-* Palmr enforces, before any URL exists: ownership, the type allowlist (so no SVG, HTML, XHTML, XML or unknown type ever receives a `Location`; text is never redirected), the signed type and disposition, a 300 s TTL and a signature over `host` only. A URL whose pinned parameters or expiry are altered is refused by the provider.
-* Palmr cannot make a third-party provider send `nosniff`. API_DESIGN §1.17 and R-025 state `nosniff` for "download and preview responses" in the context of Palmr's own response headers; STORAGE_DESIGN §4.5 promises only that the signed type and disposition are correct "even though Palmr is not serving the bytes". The tests therefore assert `nosniff` on the provider response as a **verified property of the MinIO test target**, and on Palmr's `302` and every Palmr-streamed response. For other providers it is an operator requirement (add `X-Content-Type-Options: nosniff` at the provider or at the proxy fronting the public endpoint) and is not verified by this repository.
+* Palmyra enforces, before any URL exists: ownership, the type allowlist (so no SVG, HTML, XHTML, XML or unknown type ever receives a `Location`; text is never redirected), the signed type and disposition, a 300 s TTL and a signature over `host` only. A URL whose pinned parameters or expiry are altered is refused by the provider.
+* Palmyra cannot make a third-party provider send `nosniff`. API_DESIGN §1.17 and R-025 state `nosniff` for "download and preview responses" in the context of Palmyra's own response headers; STORAGE_DESIGN §4.5 promises only that the signed type and disposition are correct "even though Palmyra is not serving the bytes". The tests therefore assert `nosniff` on the provider response as a **verified property of the MinIO test target**, and on Palmyra's `302` and every Palmyra-streamed response. For other providers it is an operator requirement (add `X-Content-Type-Options: nosniff` at the provider or at the proxy fronting the public endpoint) and is not verified by this repository.
 * Why the residual risk is bounded: only raster images, video, audio and PDF are ever signed, each with a trusted `Content-Type`. By the MIME Sniffing Standard a browser does not promote a supplied image, audio or video type to HTML and does not sniff a supplied `application/pdf` (this is the standard's rule, not re-verified in a browser here). Active content, which is what `nosniff` guards, is not in the allowlist.
-* Same-origin condition. `PALMR_S3_PUBLIC_ENDPOINT` is not validated against `PALMR_BASE_URL`. If an operator publishes the object store on the same origin as Palmr (for example through a path on the same host), user-owned bytes are served from the authenticated application origin and origin isolation no longer limits them. The allowlist and the signed type still apply, but the deployment should use a distinct origin (host or port). Recommendation for a later task: warn or refuse at config parse when the two origins are equal.
+* Same-origin condition. `PALMYRA_S3_PUBLIC_ENDPOINT` is not validated against `PALMYRA_BASE_URL`. If an operator publishes the object store on the same origin as Palmyra (for example through a path on the same host), user-owned bytes are served from the authenticated application origin and origin isolation no longer limits them. The allowlist and the signed type still apply, but the deployment should use a distinct origin (host or port). Recommendation for a later task: warn or refuse at config parse when the two origins are equal.
 * Presigned material is not logged: the same test reads the server log after every request and finds none of the signatures, the `X-Amz-Signature` or `X-Amz-Credential` names, or the S3 access and secret keys.
 * The CSP sent with the application (ARCHITECTURE §11.4) adds the S3 public origin to `img-src`, `media-src` and `connect-src` only. `object-src` and `frame-src` stay `'self'`, so a PDF framed from the application URL that redirects to the S3 origin is a CSP question for the frontend milestone (FRONTEND_ARCHITECTURE §7.4). Browser behaviour was not tested here and this task changes no CSP.

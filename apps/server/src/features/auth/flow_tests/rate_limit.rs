@@ -258,7 +258,7 @@ async fn svc_rl_read_falls_back_to_ip_without_a_session() {
         StatusCode::NO_CONTENT
     );
 
-    let forged = "palmr_session_not_a_live_session";
+    let forged = "palmyra_session_not_a_live_session";
     for _ in 0..300 {
         let fetched = stack.get(READ, Some(forged), 52).await;
         assert_eq!(fetched.status, StatusCode::UNAUTHORIZED);

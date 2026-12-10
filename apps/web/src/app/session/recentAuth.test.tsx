@@ -361,7 +361,7 @@ describe("component_recent_auth_challenge_lifecycle", () => {
     await user.click(within(dialog).getByRole("button", { name: "Confirm" }));
 
     const alert = await within(dialog).findByRole("alert");
-    expect(alert.textContent).toContain("Palmr ran into an unexpected problem.");
+    expect(alert.textContent).toContain("Palmyra ran into an unexpected problem.");
     expect(alert.textContent).toContain("Request ID: req-500");
     expect(recentAuthStore.getState().challenge).not.toBeNull();
   });

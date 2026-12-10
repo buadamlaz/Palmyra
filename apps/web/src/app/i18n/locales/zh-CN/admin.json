@@ -207,7 +207,7 @@
       "expiry": "有效期",
       "expiryHint": "留空则使用实例的邀请有效期。",
       "sendEmail": "通过电子邮件发送邀请",
-      "sendEmailHint": "Palmr 会将链接发送到上方的地址。",
+      "sendEmailHint": "Palmyra 会将链接发送到上方的地址。",
       "sendEmailOff": "尚未配置电子邮件，因此你将获得一个需要自行分享的链接。",
       "submit": "创建邀请"
     },
@@ -402,7 +402,7 @@
       "appDescription": "描述",
       "defaultLocale": "默认语言",
       "thumbnailSourceLimit": "缩略图源文件上限",
-      "thumbnailSourceLimitHint": "Palmr 会为其生成缩略图的最大图片。",
+      "thumbnailSourceLimitHint": "Palmyra 会为其生成缩略图的最大图片。",
       "thumbnailLimits": {
         "64MiB": "64 MiB",
         "128MiB": "128 MiB",
@@ -410,8 +410,8 @@
         "512MiB": "512 MiB",
         "unlimited": "无限制"
       },
-      "showVersion": "显示 Palmr 版本号",
-      "poweredByVisible": "显示“Powered by Palmr”"
+      "showVersion": "显示 Palmyra 版本号",
+      "poweredByVisible": "显示“Powered by Palmyra”"
     },
     "security": {
       "title": "登录与会话",
@@ -449,7 +449,7 @@
         "passwordResetValidityMinutes": "通过电子邮件发送的重置链接的有效时间。",
         "inviteValidityHours": "邀请未设置自己的到期时间时使用。",
         "trustedDeviceDurationDays": "受信任设备免于验证第二因素的时长。",
-        "twoFactorRequired": "本地账户必须先完成设置才能使用 Palmr。",
+        "twoFactorRequired": "本地账户必须先完成设置才能使用 Palmyra。",
         "trustedDevicesEnabled": "允许在信任的设备上跳过第二因素验证。"
       }
     },
@@ -477,7 +477,7 @@
     "pageTitle": "SMTP",
     "pageDescription": "用于邀请、密码重置和通知的发信服务。",
     "title": "邮件服务器",
-    "description": "没有电子邮件，Palmr 也能运行。需要电子邮件的功能在配置之前将不可用。",
+    "description": "没有电子邮件，Palmyra 也能运行。需要电子邮件的功能在配置之前将不可用。",
     "enabledTag": "已启用",
     "disabledTag": "已停用",
     "fields": {
@@ -654,7 +654,7 @@
       "slug": "Slug",
       "slugHint": "2–40 个小写字母、数字、连字符或下划线。它会成为重定向 URI 的一部分，之后无法更改。",
       "issuerUrl": "颁发者 URL",
-      "issuerHint": "Palmr 会从此地址读取提供商的设置。",
+      "issuerHint": "Palmyra 会从此地址读取提供商的设置。",
       "clientId": "客户端 ID",
       "clientSecret": "客户端密钥",
       "secretWriteOnly": "加密存储，不会再次显示。",
@@ -744,7 +744,7 @@
       "intro": "继续之前，请先确认以下影响。",
       "points": {
         "unavailable": "本地密码登录将对所有人不可用，包括你自己。",
-        "admission": "仅当已启用的提供商在过去 24 小时内测试成功，并且关联到包括你在内的活跃管理员时，Palmr 才允许这样做。",
+        "admission": "仅当已启用的提供商在过去 24 小时内测试成功，并且关联到包括你在内的活跃管理员时，Palmyra 才允许这样做。",
         "standing": "之后，会拒绝将移除管理员通过提供商登录的最后一条途径的更改。",
         "recovery": "如果你被锁在门外，运维人员可以通过命令行恢复访问。"
       },

@@ -252,7 +252,7 @@ mod tests {
             format!("uploads/01/92/{OID}"),
             format!("thumbnails/01/92/{OID}"),
             format!("runtime/cache/{OID}"),
-            format!("_palmr/probe/{OID}"),
+            format!("_palmyra/probe/{OID}"),
             format!("Objects/01/92/{OID}"),
             format!("branding/banner/{OID}"),
             format!("branding/Logo/{OID}"),

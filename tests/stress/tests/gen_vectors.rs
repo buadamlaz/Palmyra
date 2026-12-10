@@ -1,6 +1,6 @@
 use anyhow::{ensure, Result};
-use palmr_stress::gen::{encode_hex, generate_bytes, Seed, MAX_STREAM_SIZE};
-use palmr_stress::vectors::ReferenceVectors;
+use palmyra_stress::gen::{encode_hex, generate_bytes, Seed, MAX_STREAM_SIZE};
+use palmyra_stress::vectors::ReferenceVectors;
 
 const MIB: u64 = 1024 * 1024;
 const GIB: u64 = 1024 * MIB;

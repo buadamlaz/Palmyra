@@ -96,7 +96,7 @@ describe("component_login_maps_error_codes", () => {
       "INTERNAL_ERROR",
       500,
       {},
-      "Palmr ran into an unexpected problem. Try again, and contact your administrator with the request ID if it keeps happening.",
+      "Palmyra ran into an unexpected problem. Try again, and contact your administrator with the request ID if it keeps happening.",
       true,
     ],
   ])("%s renders its mapped message", async (code, status, headers, text, showsRequestId) => {

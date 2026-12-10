@@ -9,7 +9,7 @@ afterEach(() => {
 
 test.each([
   ["https://files.example.com/", "/", "/api/v1"],
-  ["https://files.example.com/palmr/", "/palmr", "/palmr/api/v1"],
+  ["https://files.example.com/palmyra/", "/palmyra", "/palmyra/api/v1"],
   ["https://files.example.com/a/b//", "/a/b", "/a/b/api/v1"],
   ["http://127.0.0.1:5487/", "/", "/api/v1"],
 ])("%s resolves to basename %s and API base %s", (baseURI, basename, apiBase) => {
@@ -19,24 +19,24 @@ test.each([
 
 test("the API base follows the document's <base href> and carries no origin", () => {
   const base = document.createElement("base");
-  base.href = "/palmr/";
+  base.href = "/palmyra/";
   document.head.append(base);
 
-  expect(resolveBasename()).toBe("/palmr");
-  expect(resolveApiBase()).toBe("/palmr/api/v1");
+  expect(resolveBasename()).toBe("/palmyra");
+  expect(resolveApiBase()).toBe("/palmyra/api/v1");
   expect(resolveApiBase()).not.toContain(window.location.host);
 });
 
 test.each([
   ["https://files.example.com/", "/api/v1/public/branding/logo", "/api/v1/public/branding/logo"],
   [
-    "https://files.example.com/palmr/",
+    "https://files.example.com/palmyra/",
     "/api/v1/public/branding/logo",
-    "/palmr/api/v1/public/branding/logo",
+    "/palmyra/api/v1/public/branding/logo",
   ],
-  ["https://files.example.com/palmr/", "/api/v1x/other", "/api/v1x/other"],
+  ["https://files.example.com/palmyra/", "/api/v1x/other", "/api/v1x/other"],
   [
-    "https://files.example.com/palmr/",
+    "https://files.example.com/palmyra/",
     "https://cdn.example/logo.png",
     "https://cdn.example/logo.png",
   ],

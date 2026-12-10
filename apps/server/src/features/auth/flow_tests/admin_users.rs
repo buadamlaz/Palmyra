@@ -45,7 +45,10 @@ fn users_request(
         .header(CSRF_HEADER, &creds.csrf)
         .header(
             COOKIE,
-            format!("palmr_session={}; palmr_csrf={}", creds.session, creds.csrf),
+            format!(
+                "palmyra_session={}; palmyra_csrf={}",
+                creds.session, creds.csrf
+            ),
         );
     if payload.is_some() {
         builder = builder.header(CONTENT_TYPE, "application/json");

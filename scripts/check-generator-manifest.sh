@@ -13,11 +13,11 @@ trap 'rm -f "$report"' EXIT
 failed=0
 
 echo "G7 generator manifest: Rust ($RUST_TEST)"
-cargo nextest run --locked --profile ci --package palmr-stress --no-tests=fail \
+cargo nextest run --locked --profile ci --package palmyra-stress --no-tests=fail \
   -E "test(=$RUST_TEST)" || failed=1
 
 echo "G7 generator manifest: Node ($NODE_TEST)"
-if pnpm --filter @palmr/engine-harness exec vitest run \
+if pnpm --filter @palmyra/engine-harness exec vitest run \
   "test/$NODE_TEST.test.ts" --reporter=json --outputFile="$report" >/dev/null; then
   jq -e --arg name "$NODE_TEST" '
     .numFailedTests == 0

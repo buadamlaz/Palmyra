@@ -14,8 +14,8 @@ pub(crate) const VITE_INDEX: &str = r#"<!doctype html>
     <meta charset="UTF-8" />
     <base href="/" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Palmr</title>
-    <!--palmr:head-->
+    <title>Palmyra</title>
+    <!--palmyra:head-->
     <script type="module" crossorigin src="./assets/index-C0iiOcF1.js"></script>
     <link rel="modulepreload" crossorigin href="./assets/vendor-Dx1a2B3c.js">
     <link rel="stylesheet" crossorigin href="./assets/index-B5BXDqMa.css">
@@ -258,7 +258,7 @@ pub(crate) fn titles(nodes: &[Node]) -> Vec<String> {
 }
 
 fn base_url(value: &str) -> PublicBaseUrl {
-    OperatorConfig::load(&EnvironmentSource::from_vars([("PALMR_BASE_URL", value)]))
+    OperatorConfig::load(&EnvironmentSource::from_vars([("PALMYRA_BASE_URL", value)]))
         .unwrap()
         .config
         .base_url
@@ -356,7 +356,7 @@ fn prop_shell_render_escapes_hostile_values() {
     let reference = scan(&render(
         &renderer,
         &Hostile {
-            app_name: "Palmr",
+            app_name: "Palmyra",
             app_description: "Self-hosted file transfer",
             base_href: "/",
             csp_nonce: NONCE,
@@ -429,7 +429,7 @@ fn unit_shell_splits_the_built_index_once_around_the_head_placeholder() {
     let head = render(
         &renderer,
         &Hostile {
-            app_name: "Palmr",
+            app_name: "Palmyra",
             app_description: "Self-hosted file transfer",
             base_href: "/",
             csp_nonce: NONCE,
@@ -440,7 +440,7 @@ fn unit_shell_splits_the_built_index_once_around_the_head_placeholder() {
     assert!(!document.contains("<base href=\"/\" />"));
     let nodes = scan(&document);
     assert_eq!(base_hrefs(&nodes), ["/"]);
-    assert_eq!(titles(&nodes), ["Palmr"]);
+    assert_eq!(titles(&nodes), ["Palmyra"]);
 
     let first_url = nodes
         .iter()
@@ -471,11 +471,11 @@ fn unit_frontend_index_source_satisfies_the_shell_layout() {
 #[rstest]
 #[case::no_marker(VITE_INDEX.replace(HEAD_MARKER, ""), ShellLayoutDefect::Missing(ShellPart::HeadMarker))]
 #[case::duplicate_marker(
-    VITE_INDEX.replace(HEAD_MARKER, "<!--palmr:head--><!--palmr:head-->"),
+    VITE_INDEX.replace(HEAD_MARKER, "<!--palmyra:head--><!--palmyra:head-->"),
     ShellLayoutDefect::Duplicated(ShellPart::HeadMarker)
 )]
 #[case::marker_in_body(
-    VITE_INDEX.replace(HEAD_MARKER, "").replace("<div id=\"root\">", "<!--palmr:head--><div id=\"root\">"),
+    VITE_INDEX.replace(HEAD_MARKER, "").replace("<div id=\"root\">", "<!--palmyra:head--><div id=\"root\">"),
     ShellLayoutDefect::OutsideHead(ShellPart::HeadMarker)
 )]
 #[case::no_head(VITE_INDEX.replace("<head>", "<head data-x>"), ShellLayoutDefect::Missing(ShellPart::Head))]
@@ -488,9 +488,9 @@ fn unit_frontend_index_source_satisfies_the_shell_layout() {
     VITE_INDEX.replace("<base href=\"/\" />", "").replace("</head>", "<base href=\"/\"></head>"),
     ShellLayoutDefect::OutsideHead(ShellPart::Base)
 )]
-#[case::no_title(VITE_INDEX.replace("<title>Palmr</title>", ""), ShellLayoutDefect::Missing(ShellPart::Title))]
+#[case::no_title(VITE_INDEX.replace("<title>Palmyra</title>", ""), ShellLayoutDefect::Missing(ShellPart::Title))]
 #[case::unterminated_title(
-    VITE_INDEX.replace("<title>Palmr</title>", "<title>Palmr"),
+    VITE_INDEX.replace("<title>Palmyra</title>", "<title>Palmyra"),
     ShellLayoutDefect::Unterminated(ShellPart::Title)
 )]
 #[case::url_before_marker(
@@ -521,17 +521,17 @@ fn unit_non_utf8_index_fails_initialization() {
 #[rstest]
 #[case::origin("https://example.test", "/")]
 #[case::origin_slash("https://example.test/", "/")]
-#[case::subpath("https://example.test/palmr", "/palmr/")]
-#[case::subpath_slash("https://example.test/palmr/", "/palmr/")]
-#[case::nested("https://example.test/apps/palmr", "/apps/palmr/")]
-#[case::port("http://10.0.0.5:8080/palmr/", "/palmr/")]
+#[case::subpath("https://example.test/palmyra", "/palmyra/")]
+#[case::subpath_slash("https://example.test/palmyra/", "/palmyra/")]
+#[case::nested("https://example.test/apps/palmyra", "/apps/palmyra/")]
+#[case::port("http://10.0.0.5:8080/palmyra/", "/palmyra/")]
 #[case::encoded("https://example.test/my%20files", "/my%20files/")]
 #[case::defaulted("", "/")]
 fn unit_base_href_is_the_base_url_path(#[case] configured: &str, #[case] expected: &str) {
     let vars: Vec<(&str, &str)> = if configured.is_empty() {
         Vec::new()
     } else {
-        vec![("PALMR_BASE_URL", configured)]
+        vec![("PALMYRA_BASE_URL", configured)]
     };
     let base_url = OperatorConfig::load(&EnvironmentSource::from_vars(vars))
         .unwrap()
@@ -614,6 +614,6 @@ fn unit_invalid_head_template_fails_initialization() {
 fn unit_fresh_install_metadata_defaults() {
     assert_eq!(
         ShellMetadata::fresh_install(),
-        ShellMetadata::new("Palmr", "Self-hosted file transfer")
+        ShellMetadata::new("Palmyra", "Self-hosted file transfer")
     );
 }

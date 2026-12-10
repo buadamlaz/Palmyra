@@ -92,7 +92,7 @@ pub struct TrustedDeviceItem {
     pub created_at: String,
     pub last_seen_at: String,
     pub expires_at: String,
-    /// True only when this request presented the device's own `palmr_device` token.
+    /// True only when this request presented the device's own `palmyra_device` token.
     pub is_current: bool,
 }
 

@@ -35,8 +35,8 @@ describe("smtp settings", () => {
         ?.textContent,
     ).toContain("STARTTLS");
     expect(input("Username").value).toBe("mailer");
-    expect(input("Sender name").value).toBe("Palmr");
-    expect(input("Sender address").value).toBe("palmr@example.test");
+    expect(input("Sender name").value).toBe("Palmyra");
+    expect(input("Sender address").value).toBe("palmyra@example.test");
     expect(
       within(form()).getByRole("switch", { name: "Send e-mail through this server" }),
     ).toHaveProperty("ariaChecked", "true");
@@ -236,8 +236,8 @@ describe("smtp test", () => {
           host: "draft.example.test",
           port: 587,
           security: "starttls",
-          fromEmail: "palmr@example.test",
-          fromName: "Palmr",
+          fromEmail: "palmyra@example.test",
+          fromName: "Palmyra",
           username: "mailer",
           allowSelfSignedCertificate: false,
           noAuth: false,

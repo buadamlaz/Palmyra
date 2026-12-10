@@ -42,8 +42,8 @@ async fn paused_process(
     let mut process = ServerProcess::spawn_with(
         data_dir,
         &[
-            ("PALMR_E2E_FINALIZE_PAUSE_AT", point.as_ref()),
-            ("PALMR_E2E_FINALIZE_PAUSE_FILE", marker.as_os_str()),
+            ("PALMYRA_E2E_FINALIZE_PAUSE_AT", point.as_ref()),
+            ("PALMYRA_E2E_FINALIZE_PAUSE_FILE", marker.as_os_str()),
         ],
     )?;
     process.wait_ready().await?;

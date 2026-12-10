@@ -284,7 +284,7 @@ mod tests {
     use crate::domain::secret::Secret;
 
     const TEST_REQUEST_ID: &str = "0192f3a7-5c4b-7e21-9a02-3f8c1d6e4b90";
-    const SOURCE_SECRET: &str = "palmr-leak-sentinel-super-secret";
+    const SOURCE_SECRET: &str = "palmyra-leak-sentinel-super-secret";
     const SOURCE_PATH: &str = "/srv/internal/path";
 
     fn render(error: impl IntoResponse) -> (StatusCode, String, Value) {

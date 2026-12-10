@@ -1,5 +1,5 @@
 export const IDP_ORIGIN =
-  process.env.PALMR_E2E_IDP_URL ?? "http://127.0.0.1:9100";
+  process.env.PALMYRA_E2E_IDP_URL ?? "http://127.0.0.1:9100";
 
 export interface IdpIdentity {
   sub: string;

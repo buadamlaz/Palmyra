@@ -1,6 +1,6 @@
 pub mod support;
 
-use palmr_server::lifecycle::Drain;
+use palmyra_server::lifecycle::Drain;
 
 use support::TestApplication;
 
@@ -8,7 +8,7 @@ use support::TestApplication;
 async fn it_harness_boots_and_serves_health() -> anyhow::Result<()> {
     let application = TestApplication::start("it_harness_boots_and_serves_health").await?;
     assert!(application.data_dir().join("instance.key").is_file());
-    assert!(application.data_dir().join("palmr.db").is_file());
+    assert!(application.data_dir().join("palmyra.db").is_file());
 
     let response = application
         .client()

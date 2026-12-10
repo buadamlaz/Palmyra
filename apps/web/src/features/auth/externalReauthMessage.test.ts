@@ -80,18 +80,18 @@ describe("unit_external_reauth_landing", () => {
 describe("unit_external_reauth_message", () => {
   test("the outgoing messages have exactly the accepted shapes", () => {
     expect(messageForLanding({ status: "success" })).toEqual({
-      type: "palmr:external-reauth",
+      type: "palmyra:external-reauth",
       status: "success",
     });
     expect(
       messageForLanding({ status: "error", reported: { code: "AUTH_LOCKED", requestId: "req-2" } }),
     ).toEqual({
-      type: "palmr:external-reauth",
+      type: "palmyra:external-reauth",
       status: "error",
       error: "AUTH_LOCKED",
       requestId: "req-2",
     });
-    expect(EXTERNAL_REAUTH_MESSAGE_TYPE).toBe("palmr:external-reauth");
+    expect(EXTERNAL_REAUTH_MESSAGE_TYPE).toBe("palmyra:external-reauth");
   });
 
   test("a message round-trips through the parser", () => {
@@ -109,37 +109,37 @@ describe("unit_external_reauth_message", () => {
 
   test.each([
     ["null", null],
-    ["a string", "palmr:external-reauth"],
-    ["an array", ["palmr:external-reauth", "success"]],
+    ["a string", "palmyra:external-reauth"],
+    ["an array", ["palmyra:external-reauth", "success"]],
     ["no type", { status: "success" }],
     ["another type", { type: "other", status: "success" }],
-    ["an unknown status", { type: "palmr:external-reauth", status: "pending" }],
-    ["success with an extra key", { type: "palmr:external-reauth", status: "success", extra: 1 }],
+    ["an unknown status", { type: "palmyra:external-reauth", status: "pending" }],
+    ["success with an extra key", { type: "palmyra:external-reauth", status: "success", extra: 1 }],
     [
       "success carrying an error",
-      { type: "palmr:external-reauth", status: "success", error: "AUTH_LOCKED" },
+      { type: "palmyra:external-reauth", status: "success", error: "AUTH_LOCKED" },
     ],
-    ["an error without a code", { type: "palmr:external-reauth", status: "error" }],
+    ["an error without a code", { type: "palmyra:external-reauth", status: "error" }],
     [
       "an error without a request id key",
-      { type: "palmr:external-reauth", status: "error", error: "AUTH_LOCKED" },
+      { type: "palmyra:external-reauth", status: "error", error: "AUTH_LOCKED" },
     ],
     [
       "an error with a non-string code",
-      { type: "palmr:external-reauth", status: "error", error: 7, requestId: null },
+      { type: "palmyra:external-reauth", status: "error", error: 7, requestId: null },
     ],
     [
       "an error with a malformed code",
-      { type: "palmr:external-reauth", status: "error", error: "bad code", requestId: null },
+      { type: "palmyra:external-reauth", status: "error", error: "bad code", requestId: null },
     ],
     [
       "an error with a malformed request id",
-      { type: "palmr:external-reauth", status: "error", error: "AUTH_LOCKED", requestId: "a b" },
+      { type: "palmyra:external-reauth", status: "error", error: "AUTH_LOCKED", requestId: "a b" },
     ],
     [
       "an error with an extra key",
       {
-        type: "palmr:external-reauth",
+        type: "palmyra:external-reauth",
         status: "error",
         error: "AUTH_LOCKED",
         requestId: null,

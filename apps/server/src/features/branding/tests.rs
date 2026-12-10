@@ -58,15 +58,15 @@ const X_REQUEST_ID: HeaderName = HeaderName::from_static("x-request-id");
 const BROWSER_NAVIGATION: &str =
     "text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,*/*;q=0.8";
 const INDEX: &str = "<!doctype html><html><head><meta charset=\"UTF-8\" />\
-    <base href=\"/\" /><title>Palmr</title><!--palmr:head--></head>\
+    <base href=\"/\" /><title>Palmyra</title><!--palmyra:head--></head>\
     <body><div id=\"root\"></div></body></html>";
-const STALE_MANIFEST: &str = "{\"name\":\"palmr-stale-static-manifest-sentinel\"}";
+const STALE_MANIFEST: &str = "{\"name\":\"palmyra-stale-static-manifest-sentinel\"}";
 const BODY_CAP: usize = 64 * 1024;
 
 fn fresh_install_manifest() -> Value {
     json!({
-        "name": "Palmr",
-        "short_name": "Palmr",
+        "name": "Palmyra",
+        "short_name": "Palmyra",
         "theme_color": "#1668dc",
         "background_color": "#ffffff",
         "icons": [
@@ -88,7 +88,7 @@ fn settings(app_name: &str) -> ManifestSettings<'_> {
 
 #[test]
 fn unit_manifest_fresh_install_defaults() {
-    assert_eq!(FRESH_INSTALL_APP_NAME, "Palmr");
+    assert_eq!(FRESH_INSTALL_APP_NAME, "Palmyra");
     assert_eq!(FRESH_INSTALL_PRIMARY_COLOR, "#1668dc");
     assert_eq!(MANIFEST_BACKGROUND_COLOR, "#ffffff");
     assert_eq!(
@@ -122,7 +122,7 @@ fn unit_manifest_wire_fields_are_exactly_the_contract() {
     );
     let body = render_manifest(&ManifestSettings::FRESH_INSTALL).unwrap();
     let text = std::str::from_utf8(body.body()).unwrap();
-    assert!(text.starts_with("{\"name\":\"Palmr\",\"short_name\":\"Palmr\","));
+    assert!(text.starts_with("{\"name\":\"Palmyra\",\"short_name\":\"Palmyra\","));
 }
 
 #[rstest]
@@ -153,13 +153,13 @@ fn unit_manifest_icon_sources_are_base_relative_and_local() {
 }
 
 #[rstest]
-#[case::ascii("Palmr", "Palmr")]
-#[case::cjk_suffix("Palmr 企業", "Palmr 企業")]
+#[case::ascii("Palmyra", "Palmyra")]
+#[case::cjk_suffix("Palmyra 企業", "Palmyra 企業")]
 #[case::emoji_suffix("Arquivo 🚀", "Arquivo 🚀")]
-#[case::exactly_the_limit("Palmr Transf", "Palmr Transf")]
-#[case::long_ascii("Palmr Transfers", "Palmr Transf")]
-#[case::cut_at_space("Palmr Files and more", "Palmr Files")]
-#[case::surrounding_space("  Palmr  ", "Palmr")]
+#[case::exactly_the_limit("Palmyra Tran", "Palmyra Tran")]
+#[case::long_ascii("Palmyra Transfers", "Palmyra Tran")]
+#[case::cut_at_space("Palmyra App and more", "Palmyra App")]
+#[case::surrounding_space("  Palmyra  ", "Palmyra")]
 #[case::empty("", "")]
 #[case::rtl("مشاركة الملفات الآمنة", "مشاركة الملف")]
 #[case::long_multibyte("企業ファイル共有サービスプラットフォーム", "企業ファイル共有サービス")]
@@ -466,7 +466,7 @@ async fn it_manifest_wins_over_spa_fallback_and_built_file() {
         let text = std::str::from_utf8(&fetched.body).unwrap();
         assert!(!text.contains("<html"), "{accept}");
         assert!(
-            !text.contains("palmr-stale-static-manifest-sentinel"),
+            !text.contains("palmyra-stale-static-manifest-sentinel"),
             "{accept}"
         );
     }
@@ -501,7 +501,7 @@ async fn it_manifest_is_anonymous_and_ignores_credentials() {
     let dist = built_dist();
     let with_cookie = send(
         app(&dist, &[]),
-        get(&[(COOKIE, "palmr_session=forged; palmr_csrf=forged")]),
+        get(&[(COOKIE, "palmyra_session=forged; palmyra_csrf=forged")]),
     )
     .await;
     assert_manifest_response(&with_cookie);
@@ -515,7 +515,7 @@ async fn it_manifest_is_identical_under_a_sub_path_base_url() {
     let sub_path = send(
         app(
             &dist,
-            &[("PALMR_BASE_URL", "https://files.example.com/palmr/")],
+            &[("PALMYRA_BASE_URL", "https://files.example.com/palmyra/")],
         ),
         get(&[
             (HeaderName::from_static("host"), "attacker.example"),
@@ -531,11 +531,11 @@ async fn it_manifest_is_identical_under_a_sub_path_base_url() {
     assert_manifest_response(&sub_path);
     assert_eq!(sub_path.body, root.body);
     let text = std::str::from_utf8(&sub_path.body).unwrap();
-    for leaked in ["example.com", "attacker", "localhost", "5487", "palmr/"] {
+    for leaked in ["example.com", "attacker", "localhost", "5487", "palmyra/"] {
         assert!(!text.contains(leaked), "{leaked}");
     }
 
-    let base = url::Url::parse("https://files.example.com/palmr/").unwrap();
+    let base = url::Url::parse("https://files.example.com/palmyra/").unwrap();
     let manifest_url = base.join("manifest.webmanifest").unwrap();
     let icon = manifest_url
         .join(
@@ -546,7 +546,7 @@ async fn it_manifest_is_identical_under_a_sub_path_base_url() {
         .unwrap();
     assert_eq!(
         icon.as_str(),
-        "https://files.example.com/palmr/api/v1/public/branding/favicon"
+        "https://files.example.com/palmyra/api/v1/public/branding/favicon"
     );
 }
 
@@ -559,7 +559,7 @@ async fn it_manifest_discloses_no_internals() {
     for leaked in [
         root.as_str(),
         "/data",
-        "PALMR_",
+        "PALMYRA_",
         "instance.key",
         "ibb.co",
         "imgur",
@@ -888,7 +888,7 @@ async fn it_public_branding_is_identical_for_every_visitor() {
         app(&dist, &[]),
         branding_get(
             "/api/v1/public/branding/logo",
-            &[(COOKIE, "palmr_session=forged; palmr_csrf=forged")],
+            &[(COOKIE, "palmyra_session=forged; palmyra_csrf=forged")],
         ),
     )
     .await;
@@ -1071,8 +1071,8 @@ impl CustomHarness {
 
 #[tokio::test]
 async fn it_public_branding_custom_asset_streamed_from_storage() {
-    const CUSTOM_LOGO: &[u8] = b"RIFF\x1a\x00\x00\x00WEBPVP8L\x0d\x00\x00\x00palmr-custom";
-    const REPLACEMENT: &[u8] = b"RIFF\x1a\x00\x00\x00WEBPVP8L\x0d\x00\x00\x00palmr-second";
+    const CUSTOM_LOGO: &[u8] = b"RIFF\x1a\x00\x00\x00WEBPVP8L\x0d\x00\x00\x00palmyra-custom";
+    const REPLACEMENT: &[u8] = b"RIFF\x1a\x00\x00\x00WEBPVP8L\x0d\x00\x00\x00palmyra-second";
     let dist = built_dist();
     let harness = CustomHarness::open().await;
     let missing = send(

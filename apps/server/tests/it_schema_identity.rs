@@ -7,7 +7,7 @@ use sqlx::{Connection, SqliteConnection};
 use support::schema::{migrated_schema, IndexColumn, Table};
 use support::TestApplication;
 
-const DATABASE_FILE: &str = "palmr.db";
+const DATABASE_FILE: &str = "palmyra.db";
 const NOW: &str = "2026-01-01T00:00:00.000Z";
 const LATER: &str = "2026-01-01T00:05:00.000Z";
 const RESTRICT_VIOLATION: &str = "1811";
@@ -1378,7 +1378,7 @@ async fn insert_request(database: &mut MigratedDatabase, request: Request<'_>) -
                   pkce_verifier_nonce, nonce, redirect_uri, post_auth_path, purpose,
                   link_user_id, created_at, expires_at)
              VALUES (?1, ?2, ?3, ?4, ?5, ?6, 'nonce-0123456789abcdef',
-                     'https://palmr.example/api/v1/auth/providers/corp/callback',
+                     'https://palmyra.example/api/v1/auth/providers/corp/callback',
                      ?7, ?8, ?9, ?10, ?11)",
             arguments![
                 request.id,

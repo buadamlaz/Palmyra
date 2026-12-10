@@ -17,7 +17,7 @@ export function backupCodesFileName(appName: string): string {
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-+|-+$/g, "");
-  return `${slug === "" ? "palmr" : slug}-backup-codes.txt`;
+  return `${slug === "" ? "palmyra" : slug}-backup-codes.txt`;
 }
 
 function saveTextFile(text: string, fileName: string) {

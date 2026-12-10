@@ -207,7 +207,7 @@
       "expiry": "Válido por",
       "expiryHint": "Deixe em branco para usar a validade de convites da instância.",
       "sendEmail": "Enviar o convite por e-mail",
-      "sendEmailHint": "O Palmr envia o link para o endereço acima.",
+      "sendEmailHint": "O Palmyra envia o link para o endereço acima.",
       "sendEmailOff": "O e-mail não está configurado, então você receberá um link para compartilhar por conta própria.",
       "submit": "Criar convite"
     },
@@ -402,7 +402,7 @@
       "appDescription": "Descrição",
       "defaultLocale": "Idioma padrão",
       "thumbnailSourceLimit": "Limite de origem das miniaturas",
-      "thumbnailSourceLimitHint": "A maior imagem para a qual o Palmr gera miniatura.",
+      "thumbnailSourceLimitHint": "A maior imagem para a qual o Palmyra gera miniatura.",
       "thumbnailLimits": {
         "64MiB": "64 MiB",
         "128MiB": "128 MiB",
@@ -410,8 +410,8 @@
         "512MiB": "512 MiB",
         "unlimited": "Sem limite"
       },
-      "showVersion": "Mostrar o número da versão do Palmr",
-      "poweredByVisible": "Mostrar “Powered by Palmr”"
+      "showVersion": "Mostrar o número da versão do Palmyra",
+      "poweredByVisible": "Mostrar “Powered by Palmyra”"
     },
     "security": {
       "title": "Acesso e sessões",
@@ -449,7 +449,7 @@
         "passwordResetValidityMinutes": "Por quanto tempo um link de redefinição enviado por e-mail funciona.",
         "inviteValidityHours": "Usada quando um convite não define a própria expiração.",
         "trustedDeviceDurationDays": "Por quanto tempo um dispositivo confiável dispensa o segundo fator.",
-        "twoFactorRequired": "Contas locais precisam configurar antes de poder usar o Palmr.",
+        "twoFactorRequired": "Contas locais precisam configurar antes de poder usar o Palmyra.",
         "trustedDevicesEnabled": "Permite dispensar o segundo fator em dispositivos confiáveis."
       }
     },
@@ -477,7 +477,7 @@
     "pageTitle": "SMTP",
     "pageDescription": "E-mail de saída para convites, redefinições de senha e notificações.",
     "title": "Servidor de e-mail",
-    "description": "O Palmr funciona sem e-mail. Os recursos que dependem dele ficam indisponíveis até que seja configurado.",
+    "description": "O Palmyra funciona sem e-mail. Os recursos que dependem dele ficam indisponíveis até que seja configurado.",
     "enabledTag": "Ativado",
     "disabledTag": "Desativado",
     "fields": {
@@ -654,7 +654,7 @@
       "slug": "Slug",
       "slugHint": "2 a 40 letras minúsculas, dígitos, hifens ou sublinhados. Ele faz parte do URI de redirecionamento e não pode ser alterado depois.",
       "issuerUrl": "URL do emissor",
-      "issuerHint": "O Palmr lê as configurações do provedor a partir deste endereço.",
+      "issuerHint": "O Palmyra lê as configurações do provedor a partir deste endereço.",
       "clientId": "ID do cliente",
       "clientSecret": "Segredo do cliente",
       "secretWriteOnly": "Armazenado criptografado e nunca exibido novamente.",
@@ -744,7 +744,7 @@
       "intro": "Confira estas consequências antes de continuar.",
       "points": {
         "unavailable": "O login local com senha deixa de estar disponível para todos, inclusive para você.",
-        "admission": "O Palmr só permite isso quando um provedor ativado foi testado com sucesso nas últimas 24 horas e está vinculado a um administrador ativo, incluindo você.",
+        "admission": "O Palmyra só permite isso quando um provedor ativado foi testado com sucesso nas últimas 24 horas e está vinculado a um administrador ativo, incluindo você.",
         "standing": "Depois disso, alterações que removeriam o último caminho de login de administrador por um provedor são recusadas.",
         "recovery": "Se você ficar sem acesso, um operador pode recuperá-lo pela linha de comando."
       },

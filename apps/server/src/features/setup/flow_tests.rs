@@ -60,9 +60,9 @@ struct BoxedService(tower::util::BoxCloneSyncService<Request, Response, Infallib
 
 impl Stack {
     async fn start(root: &Path, default_language: Option<&str>) -> Self {
-        let mut vars = vec![("PALMR_BASE_URL", BASE_URL)];
+        let mut vars = vec![("PALMYRA_BASE_URL", BASE_URL)];
         if let Some(language) = default_language {
-            vars.push(("PALMR_DEFAULT_LANGUAGE", language));
+            vars.push(("PALMYRA_DEFAULT_LANGUAGE", language));
         }
         let config = OperatorConfig::load(&EnvironmentSource::from_vars(vars))
             .unwrap()
@@ -350,13 +350,13 @@ async fn it_setup_seeds_instance_identity() {
     let stack = Stack::start(root.path(), None).await;
 
     let anonymous = stack.get("/api/v1/bootstrap", None).await;
-    let anonymous_csrf = anonymous.cookie("palmr_csrf");
+    let anonymous_csrf = anonymous.cookie("palmyra_csrf");
     let request = Request::builder()
         .method(Method::POST)
         .uri(SETUP_PATH)
         .header(CONTENT_TYPE, "application/json")
         .header(ORIGIN, BASE_URL)
-        .header(COOKIE, format!("palmr_csrf={anonymous_csrf}"))
+        .header(COOKIE, format!("palmyra_csrf={anonymous_csrf}"))
         .body(Body::from(admin("Ada.Admin", "pt-BR").to_string()))
         .unwrap();
     let created = stack.send(with_peer(request, 30)).await;
@@ -380,21 +380,23 @@ async fn it_setup_seeds_instance_identity() {
 
     let set_cookies = created.set_cookies();
     assert_eq!(set_cookies.len(), 2, "{set_cookies:?}");
-    assert!(set_cookies.iter().all(|value| !value.contains(", palmr_")));
+    assert!(set_cookies
+        .iter()
+        .all(|value| !value.contains(", palmyra_")));
     let session_cookie = set_cookies
         .iter()
-        .find(|value| value.starts_with("palmr_session="))
+        .find(|value| value.starts_with("palmyra_session="))
         .unwrap();
     assert!(session_cookie.contains("; HttpOnly"));
     assert!(session_cookie.contains("; Secure"));
     let csrf_cookie = set_cookies
         .iter()
-        .find(|value| value.starts_with("palmr_csrf="))
+        .find(|value| value.starts_with("palmyra_csrf="))
         .unwrap();
     assert!(!csrf_cookie.contains("HttpOnly"));
     assert!(csrf_cookie.contains("; Secure"));
-    let session_token = created.cookie("palmr_session");
-    let csrf_token = created.cookie("palmr_csrf");
+    let session_token = created.cookie("palmyra_session");
+    let csrf_token = created.cookie("palmyra_csrf");
     assert_ne!(csrf_token, anonymous_csrf);
     for secret in [&session_token, &csrf_token, &anonymous_csrf] {
         assert!(!created.text().contains(secret.as_str()));
@@ -514,7 +516,7 @@ async fn it_setup_seeds_instance_identity() {
         .get(
             "/api/v1/sessions",
             Some(&format!(
-                "palmr_session={session_token}; palmr_csrf={csrf_token}"
+                "palmyra_session={session_token}; palmyra_csrf={csrf_token}"
             )),
         )
         .await;
@@ -769,7 +771,7 @@ async fn it_setup_rejects_invalid_requests_and_stays_open() {
     let long = "x".repeat(101);
     let cases: Vec<(Value, Value)> = vec![
         (
-            json!({ "appName": "Palmr" }),
+            json!({ "appName": "Palmyra" }),
             json!([
                 "firstName",
                 "lastName",
@@ -872,7 +874,7 @@ async fn it_setup_rejects_invalid_requests_and_stays_open() {
         assert!(error["error"]["requestId"].is_string());
     }
 
-    for (host, raw) in (150..).zip(["", "{\"appName\":", "{'appName':'Palmr'}", "nul"]) {
+    for (host, raw) in (150..).zip(["", "{\"appName\":", "{'appName':'Palmyra'}", "nul"]) {
         let malformed = Request::builder()
             .method(Method::POST)
             .uri(SETUP_PATH)

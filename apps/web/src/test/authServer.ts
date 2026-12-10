@@ -12,7 +12,7 @@ const API = "*/api/v1";
 
 export const MFA_TOKEN = "mfa-7c1e2f9a4b6d8e0f1a3c5e7b9d1f3a5c";
 export const TOTP_SECRET = "JBSWY3DPEHPK3PXPJBSWY3DPEHPK3PXP";
-export const OTPAUTH_URI = `otpauth://totp/Palmr:ada@example.test?secret=${TOTP_SECRET}&issuer=Palmr&algorithm=SHA1&digits=6&period=30`;
+export const OTPAUTH_URI = `otpauth://totp/Palmyra:ada@example.test?secret=${TOTP_SECRET}&issuer=Palmyra&algorithm=SHA1&digits=6&period=30`;
 export const ENROLLMENT_ID = "3f9c1d2ab47e5f60718293a4b5c6d7e8";
 export const BACKUP_CODES = [
   "A3F2-QK7L-QW7E-M4ZP",

@@ -1,5 +1,5 @@
 {
-  "name": "@palmr/e2e",
+  "name": "@palmyra/e2e",
   "private": true,
   "license": "AGPL-3.0-only",
   "type": "module",

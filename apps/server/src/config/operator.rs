@@ -15,7 +15,7 @@ pub use crate::infra::telemetry::LogFormat;
 
 pub const STARTUP_BASE_URL_DEFAULTED: &str = "STARTUP_BASE_URL_DEFAULTED";
 
-const VARIABLE_PREFIX: &str = "PALMR_";
+const VARIABLE_PREFIX: &str = "PALMYRA_";
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub enum Variable {
@@ -85,35 +85,35 @@ impl Variable {
 
     pub const fn name(self) -> &'static str {
         match self {
-            Self::Host => "PALMR_HOST",
-            Self::Port => "PALMR_PORT",
-            Self::BaseUrl => "PALMR_BASE_URL",
-            Self::DataDir => "PALMR_DATA_DIR",
-            Self::TrustProxy => "PALMR_TRUST_PROXY",
-            Self::LogLevel => "PALMR_LOG_LEVEL",
-            Self::LogFormat => "PALMR_LOG_FORMAT",
-            Self::StorageProvider => "PALMR_STORAGE_PROVIDER",
-            Self::S3Profile => "PALMR_S3_PROFILE",
-            Self::S3Endpoint => "PALMR_S3_ENDPOINT",
-            Self::S3PublicEndpoint => "PALMR_S3_PUBLIC_ENDPOINT",
-            Self::S3Region => "PALMR_S3_REGION",
-            Self::S3Bucket => "PALMR_S3_BUCKET",
-            Self::S3AccessKey => "PALMR_S3_ACCESS_KEY",
-            Self::S3SecretKey => "PALMR_S3_SECRET_KEY",
-            Self::S3ForcePathStyle => "PALMR_S3_FORCE_PATH_STYLE",
-            Self::S3CaFile => "PALMR_S3_CA_FILE",
-            Self::S3RejectUnauthorized => "PALMR_S3_REJECT_UNAUTHORIZED",
-            Self::S3MultipartTtlHours => "PALMR_S3_MULTIPART_TTL_HOURS",
-            Self::S3RequirePartChecksums => "PALMR_S3_REQUIRE_PART_CHECKSUMS",
-            Self::DbReadConnections => "PALMR_DB_READ_CONNECTIONS",
-            Self::DbSynchronous => "PALMR_DB_SYNCHRONOUS",
-            Self::ZipMaxEntries => "PALMR_ZIP_MAX_ENTRIES",
-            Self::JobWorkers => "PALMR_JOB_WORKERS",
-            Self::ShutdownGraceSecs => "PALMR_SHUTDOWN_GRACE_SECS",
-            Self::UploadBufferBytes => "PALMR_UPLOAD_BUFFER_BYTES",
-            Self::MaxConcurrentTransfers => "PALMR_MAX_CONCURRENT_TRANSFERS",
-            Self::StorageOrphanReap => "PALMR_STORAGE_ORPHAN_REAP",
-            Self::DefaultLanguage => "PALMR_DEFAULT_LANGUAGE",
+            Self::Host => "PALMYRA_HOST",
+            Self::Port => "PALMYRA_PORT",
+            Self::BaseUrl => "PALMYRA_BASE_URL",
+            Self::DataDir => "PALMYRA_DATA_DIR",
+            Self::TrustProxy => "PALMYRA_TRUST_PROXY",
+            Self::LogLevel => "PALMYRA_LOG_LEVEL",
+            Self::LogFormat => "PALMYRA_LOG_FORMAT",
+            Self::StorageProvider => "PALMYRA_STORAGE_PROVIDER",
+            Self::S3Profile => "PALMYRA_S3_PROFILE",
+            Self::S3Endpoint => "PALMYRA_S3_ENDPOINT",
+            Self::S3PublicEndpoint => "PALMYRA_S3_PUBLIC_ENDPOINT",
+            Self::S3Region => "PALMYRA_S3_REGION",
+            Self::S3Bucket => "PALMYRA_S3_BUCKET",
+            Self::S3AccessKey => "PALMYRA_S3_ACCESS_KEY",
+            Self::S3SecretKey => "PALMYRA_S3_SECRET_KEY",
+            Self::S3ForcePathStyle => "PALMYRA_S3_FORCE_PATH_STYLE",
+            Self::S3CaFile => "PALMYRA_S3_CA_FILE",
+            Self::S3RejectUnauthorized => "PALMYRA_S3_REJECT_UNAUTHORIZED",
+            Self::S3MultipartTtlHours => "PALMYRA_S3_MULTIPART_TTL_HOURS",
+            Self::S3RequirePartChecksums => "PALMYRA_S3_REQUIRE_PART_CHECKSUMS",
+            Self::DbReadConnections => "PALMYRA_DB_READ_CONNECTIONS",
+            Self::DbSynchronous => "PALMYRA_DB_SYNCHRONOUS",
+            Self::ZipMaxEntries => "PALMYRA_ZIP_MAX_ENTRIES",
+            Self::JobWorkers => "PALMYRA_JOB_WORKERS",
+            Self::ShutdownGraceSecs => "PALMYRA_SHUTDOWN_GRACE_SECS",
+            Self::UploadBufferBytes => "PALMYRA_UPLOAD_BUFFER_BYTES",
+            Self::MaxConcurrentTransfers => "PALMYRA_MAX_CONCURRENT_TRANSFERS",
+            Self::StorageOrphanReap => "PALMYRA_STORAGE_ORPHAN_REAP",
+            Self::DefaultLanguage => "PALMYRA_DEFAULT_LANGUAGE",
         }
     }
 
@@ -346,7 +346,7 @@ impl EnvironmentSource {
 
 impl Provider for EnvironmentSource {
     fn metadata(&self) -> Metadata {
-        Metadata::named("PALMR_* environment variables")
+        Metadata::named("PALMYRA_* environment variables")
     }
 
     fn data(&self) -> Result<Map<Profile, Dict>, figment::Error> {
@@ -397,12 +397,12 @@ pub(super) mod tests {
     pub(in crate::config) const SECRET_KEY: &str = "secret-key-sentinel-9f2c";
 
     pub(in crate::config) const COMPLETE_S3: &[(&str, &str)] = &[
-        ("PALMR_STORAGE_PROVIDER", "s3"),
-        ("PALMR_S3_ENDPOINT", "http://minio:9000"),
-        ("PALMR_S3_REGION", "us-east-1"),
-        ("PALMR_S3_BUCKET", "palmr"),
-        ("PALMR_S3_ACCESS_KEY", ACCESS_KEY),
-        ("PALMR_S3_SECRET_KEY", SECRET_KEY),
+        ("PALMYRA_STORAGE_PROVIDER", "s3"),
+        ("PALMYRA_S3_ENDPOINT", "http://minio:9000"),
+        ("PALMYRA_S3_REGION", "us-east-1"),
+        ("PALMYRA_S3_BUCKET", "palmyra"),
+        ("PALMYRA_S3_ACCESS_KEY", ACCESS_KEY),
+        ("PALMYRA_S3_SECRET_KEY", SECRET_KEY),
     ];
 
     pub(in crate::config) fn load(vars: &[(&str, &str)]) -> Result<LoadedConfig, ConfigError> {
@@ -473,7 +473,7 @@ pub(super) mod tests {
         assert_eq!(s3.endpoint.as_str(), "http://minio:9000/");
         assert_eq!(s3.public_endpoint, None);
         assert_eq!(s3.region, "us-east-1");
-        assert_eq!(s3.bucket, "palmr");
+        assert_eq!(s3.bucket, "palmyra");
         assert_eq!(s3.access_key.expose_secret(), ACCESS_KEY);
         assert_eq!(s3.secret_key.expose_secret(), SECRET_KEY);
         assert!(s3.force_path_style);
@@ -487,27 +487,27 @@ pub(super) mod tests {
         let vars = with(
             COMPLETE_S3,
             &[
-                ("PALMR_HOST", "::1"),
-                ("PALMR_PORT", "8080"),
-                ("PALMR_BASE_URL", "https://files.example.com/palmr"),
-                ("PALMR_DATA_DIR", "/srv/palmr"),
-                ("PALMR_TRUST_PROXY", "10.0.0.0/8, 192.168.1.10"),
-                ("PALMR_LOG_LEVEL", "palmr=debug,info"),
-                ("PALMR_LOG_FORMAT", "pretty"),
-                ("PALMR_S3_PROFILE", "minio"),
-                ("PALMR_S3_PUBLIC_ENDPOINT", "https://s3.example.com"),
-                ("PALMR_S3_FORCE_PATH_STYLE", "false"),
-                ("PALMR_S3_CA_FILE", "/data/ca.pem"),
-                ("PALMR_S3_MULTIPART_TTL_HOURS", "48"),
-                ("PALMR_DB_READ_CONNECTIONS", "16"),
-                ("PALMR_DB_SYNCHRONOUS", "normal"),
-                ("PALMR_ZIP_MAX_ENTRIES", "250000"),
-                ("PALMR_JOB_WORKERS", "4"),
-                ("PALMR_SHUTDOWN_GRACE_SECS", "60"),
-                ("PALMR_UPLOAD_BUFFER_BYTES", "524288"),
-                ("PALMR_MAX_CONCURRENT_TRANSFERS", "2"),
-                ("PALMR_STORAGE_ORPHAN_REAP", "true"),
-                ("PALMR_DEFAULT_LANGUAGE", "pt-BR"),
+                ("PALMYRA_HOST", "::1"),
+                ("PALMYRA_PORT", "8080"),
+                ("PALMYRA_BASE_URL", "https://files.example.com/palmyra"),
+                ("PALMYRA_DATA_DIR", "/srv/palmyra"),
+                ("PALMYRA_TRUST_PROXY", "10.0.0.0/8, 192.168.1.10"),
+                ("PALMYRA_LOG_LEVEL", "palmyra=debug,info"),
+                ("PALMYRA_LOG_FORMAT", "pretty"),
+                ("PALMYRA_S3_PROFILE", "minio"),
+                ("PALMYRA_S3_PUBLIC_ENDPOINT", "https://s3.example.com"),
+                ("PALMYRA_S3_FORCE_PATH_STYLE", "false"),
+                ("PALMYRA_S3_CA_FILE", "/data/ca.pem"),
+                ("PALMYRA_S3_MULTIPART_TTL_HOURS", "48"),
+                ("PALMYRA_DB_READ_CONNECTIONS", "16"),
+                ("PALMYRA_DB_SYNCHRONOUS", "normal"),
+                ("PALMYRA_ZIP_MAX_ENTRIES", "250000"),
+                ("PALMYRA_JOB_WORKERS", "4"),
+                ("PALMYRA_SHUTDOWN_GRACE_SECS", "60"),
+                ("PALMYRA_UPLOAD_BUFFER_BYTES", "524288"),
+                ("PALMYRA_MAX_CONCURRENT_TRANSFERS", "2"),
+                ("PALMYRA_STORAGE_ORPHAN_REAP", "true"),
+                ("PALMYRA_DEFAULT_LANGUAGE", "pt-BR"),
             ],
         );
         let LoadedConfig { config, warnings } = load_owned(vars).unwrap();
@@ -516,10 +516,10 @@ pub(super) mod tests {
         assert_eq!(config.port, 8080);
         assert_eq!(
             config.base_url.url().as_str(),
-            "https://files.example.com/palmr"
+            "https://files.example.com/palmyra"
         );
         assert_eq!(config.base_url.source(), PublicBaseUrlSource::Configured);
-        assert_eq!(config.data_dir, PathBuf::from("/srv/palmr"));
+        assert_eq!(config.data_dir, PathBuf::from("/srv/palmyra"));
         assert_eq!(
             config.trust_proxy,
             TrustProxy::AllowList(vec![
@@ -527,7 +527,7 @@ pub(super) mod tests {
                 "192.168.1.10/32".parse().unwrap()
             ])
         );
-        assert_eq!(config.log_level, "palmr=debug,info");
+        assert_eq!(config.log_level, "palmyra=debug,info");
         assert_eq!(config.log_format, LogFormat::Pretty);
         assert!(config.storage_orphan_reap);
         assert_eq!(config.db_read_connections, 16);
@@ -556,10 +556,10 @@ pub(super) mod tests {
     #[test]
     fn unit_config_choices_ignore_ascii_case() {
         let config = load(&[
-            ("PALMR_LOG_FORMAT", "PRETTY"),
-            ("PALMR_DB_SYNCHRONOUS", "Normal"),
-            ("PALMR_STORAGE_ORPHAN_REAP", "TRUE"),
-            ("PALMR_TRUST_PROXY", "OFF"),
+            ("PALMYRA_LOG_FORMAT", "PRETTY"),
+            ("PALMYRA_DB_SYNCHRONOUS", "Normal"),
+            ("PALMYRA_STORAGE_ORPHAN_REAP", "TRUE"),
+            ("PALMYRA_TRUST_PROXY", "OFF"),
         ])
         .unwrap()
         .config;
@@ -573,7 +573,7 @@ pub(super) mod tests {
     #[test]
     fn unit_config_empty_value_is_unset() {
         let LoadedConfig { config, warnings } =
-            load(&[("PALMR_BASE_URL", ""), ("PALMR_PORT", "")]).unwrap();
+            load(&[("PALMYRA_BASE_URL", ""), ("PALMYRA_PORT", "")]).unwrap();
 
         assert_eq!(config.port, 5487);
         assert_eq!(config.base_url.source(), PublicBaseUrlSource::Defaulted);
@@ -597,7 +597,7 @@ pub(super) mod tests {
             }]
         );
 
-        let custom_port = load(&[("PALMR_PORT", "8080")]).unwrap();
+        let custom_port = load(&[("PALMYRA_PORT", "8080")]).unwrap();
         assert_eq!(
             custom_port.config.base_url.url().as_str(),
             "http://localhost:8080/"
@@ -612,7 +612,7 @@ pub(super) mod tests {
                 effective: "http://localhost:8080/".parse().unwrap()
             }));
 
-        let configured = load(&[("PALMR_BASE_URL", "https://files.example.com")]).unwrap();
+        let configured = load(&[("PALMYRA_BASE_URL", "https://files.example.com")]).unwrap();
         assert_eq!(
             configured.config.base_url.source(),
             PublicBaseUrlSource::Configured
@@ -628,14 +628,14 @@ pub(super) mod tests {
     }
 
     #[test]
-    fn unit_config_unknown_palmr_variables_warned() {
+    fn unit_config_unknown_palmyra_variables_warned() {
         let LoadedConfig { warnings, .. } = load(&[
-            ("PALMR_UID", "1000"),
-            ("PALMR_GID", "1000"),
-            ("PALMR_PROT", "8080"),
-            ("PALMR_S3_SECRETKEY", SECRET_KEY),
-            ("PALMR_port", "8080"),
-            ("palmr_port", "8080"),
+            ("PALMYRA_UID", "1000"),
+            ("PALMYRA_GID", "1000"),
+            ("PALMYRA_PROT", "8080"),
+            ("PALMYRA_S3_SECRETKEY", SECRET_KEY),
+            ("PALMYRA_port", "8080"),
+            ("palmyra_port", "8080"),
             ("HOME", "/root"),
             ("S3_SECRET_KEY", SECRET_KEY),
         ])
@@ -651,11 +651,11 @@ pub(super) mod tests {
         assert_eq!(
             unknown,
             [
-                "PALMR_GID",
-                "PALMR_PROT",
-                "PALMR_S3_SECRETKEY",
-                "PALMR_UID",
-                "PALMR_port"
+                "PALMYRA_GID",
+                "PALMYRA_PROT",
+                "PALMYRA_S3_SECRETKEY",
+                "PALMYRA_UID",
+                "PALMYRA_port"
             ]
         );
         assert!(!format!("{warnings:?}").contains(SECRET_KEY));
@@ -663,21 +663,21 @@ pub(super) mod tests {
 
     #[test]
     fn unit_config_uid_gid_are_not_configuration() {
-        let config = load(&[("PALMR_UID", "1000"), ("PALMR_GID", "1000")])
+        let config = load(&[("PALMYRA_UID", "1000"), ("PALMYRA_GID", "1000")])
             .unwrap()
             .config;
 
         assert_eq!(config, load(&[]).unwrap().config);
-        assert_eq!(Variable::from_name("PALMR_UID"), None);
-        assert_eq!(Variable::from_name("PALMR_GID"), None);
+        assert_eq!(Variable::from_name("PALMYRA_UID"), None);
+        assert_eq!(Variable::from_name("PALMYRA_GID"), None);
     }
 
     #[test]
     fn unit_config_s3_variables_ignored_for_local_storage() {
         let LoadedConfig { config, warnings } = load(&[
-            ("PALMR_S3_BUCKET", "palmr"),
-            ("PALMR_S3_SECRET_KEY", SECRET_KEY),
-            ("PALMR_S3_PROFILE", "not-a-profile"),
+            ("PALMYRA_S3_BUCKET", "palmyra"),
+            ("PALMYRA_S3_SECRET_KEY", SECRET_KEY),
+            ("PALMYRA_S3_PROFILE", "not-a-profile"),
         ])
         .unwrap();
 
@@ -693,7 +693,7 @@ pub(super) mod tests {
 
     #[test]
     fn unit_config_s3_tls_verification_disabled_is_warned() {
-        let vars = with(COMPLETE_S3, &[("PALMR_S3_REJECT_UNAUTHORIZED", "false")]);
+        let vars = with(COMPLETE_S3, &[("PALMYRA_S3_REJECT_UNAUTHORIZED", "false")]);
         let LoadedConfig { config, warnings } = load_owned(vars).unwrap();
 
         let StorageConfig::S3(s3) = &config.storage else {
@@ -729,17 +729,17 @@ pub(super) mod tests {
         let invalid = with(
             COMPLETE_S3,
             &[
-                ("PALMR_PORT", "0"),
+                ("PALMYRA_PORT", "0"),
                 (
-                    "PALMR_S3_ENDPOINT",
+                    "PALMYRA_S3_ENDPOINT",
                     "https://AKIA-access-key-sentinel:secret-key-sentinel-9f2c@minio:9000?x=1",
                 ),
                 (
-                    "PALMR_S3_PUBLIC_ENDPOINT",
+                    "PALMYRA_S3_PUBLIC_ENDPOINT",
                     "https://AKIA-access-key-sentinel@",
                 ),
                 (
-                    "PALMR_BASE_URL",
+                    "PALMYRA_BASE_URL",
                     "ftp://secret-key-sentinel-9f2c@example.com",
                 ),
             ],
@@ -767,14 +767,14 @@ pub(super) mod tests {
             .map(|(key, value)| (OsString::from(key), OsString::from(value)))
             .collect();
         vars.push((
-            OsString::from("PALMR_S3_SECRET_KEY"),
+            OsString::from("PALMYRA_S3_SECRET_KEY"),
             OsString::from_vec(b"secret-key-sentinel-9f2c\xff".to_vec()),
         ));
-        vars.retain(|(key, value)| key != "PALMR_S3_SECRET_KEY" || value.to_str().is_none());
+        vars.retain(|(key, value)| key != "PALMYRA_S3_SECRET_KEY" || value.to_str().is_none());
 
         let error = OperatorConfig::load(&EnvironmentSource::from_vars(vars)).unwrap_err();
         let text = format!("{error} {error:?}");
-        assert!(text.contains("PALMR_S3_SECRET_KEY (non-UTF-8 value): must be valid UTF-8"));
+        assert!(text.contains("PALMYRA_S3_SECRET_KEY (non-UTF-8 value): must be valid UTF-8"));
         assert!(!text.contains(SECRET_KEY));
     }
 
@@ -787,35 +787,35 @@ pub(super) mod tests {
         assert_eq!(
             names,
             [
-                "PALMR_HOST",
-                "PALMR_PORT",
-                "PALMR_BASE_URL",
-                "PALMR_DATA_DIR",
-                "PALMR_TRUST_PROXY",
-                "PALMR_LOG_LEVEL",
-                "PALMR_LOG_FORMAT",
-                "PALMR_STORAGE_PROVIDER",
-                "PALMR_S3_PROFILE",
-                "PALMR_S3_ENDPOINT",
-                "PALMR_S3_PUBLIC_ENDPOINT",
-                "PALMR_S3_REGION",
-                "PALMR_S3_BUCKET",
-                "PALMR_S3_ACCESS_KEY",
-                "PALMR_S3_SECRET_KEY",
-                "PALMR_S3_FORCE_PATH_STYLE",
-                "PALMR_S3_CA_FILE",
-                "PALMR_S3_REJECT_UNAUTHORIZED",
-                "PALMR_S3_MULTIPART_TTL_HOURS",
-                "PALMR_S3_REQUIRE_PART_CHECKSUMS",
-                "PALMR_DB_READ_CONNECTIONS",
-                "PALMR_DB_SYNCHRONOUS",
-                "PALMR_ZIP_MAX_ENTRIES",
-                "PALMR_JOB_WORKERS",
-                "PALMR_SHUTDOWN_GRACE_SECS",
-                "PALMR_UPLOAD_BUFFER_BYTES",
-                "PALMR_MAX_CONCURRENT_TRANSFERS",
-                "PALMR_STORAGE_ORPHAN_REAP",
-                "PALMR_DEFAULT_LANGUAGE",
+                "PALMYRA_HOST",
+                "PALMYRA_PORT",
+                "PALMYRA_BASE_URL",
+                "PALMYRA_DATA_DIR",
+                "PALMYRA_TRUST_PROXY",
+                "PALMYRA_LOG_LEVEL",
+                "PALMYRA_LOG_FORMAT",
+                "PALMYRA_STORAGE_PROVIDER",
+                "PALMYRA_S3_PROFILE",
+                "PALMYRA_S3_ENDPOINT",
+                "PALMYRA_S3_PUBLIC_ENDPOINT",
+                "PALMYRA_S3_REGION",
+                "PALMYRA_S3_BUCKET",
+                "PALMYRA_S3_ACCESS_KEY",
+                "PALMYRA_S3_SECRET_KEY",
+                "PALMYRA_S3_FORCE_PATH_STYLE",
+                "PALMYRA_S3_CA_FILE",
+                "PALMYRA_S3_REJECT_UNAUTHORIZED",
+                "PALMYRA_S3_MULTIPART_TTL_HOURS",
+                "PALMYRA_S3_REQUIRE_PART_CHECKSUMS",
+                "PALMYRA_DB_READ_CONNECTIONS",
+                "PALMYRA_DB_SYNCHRONOUS",
+                "PALMYRA_ZIP_MAX_ENTRIES",
+                "PALMYRA_JOB_WORKERS",
+                "PALMYRA_SHUTDOWN_GRACE_SECS",
+                "PALMYRA_UPLOAD_BUFFER_BYTES",
+                "PALMYRA_MAX_CONCURRENT_TRANSFERS",
+                "PALMYRA_STORAGE_ORPHAN_REAP",
+                "PALMYRA_DEFAULT_LANGUAGE",
             ]
         );
         for variable in Variable::ALL {

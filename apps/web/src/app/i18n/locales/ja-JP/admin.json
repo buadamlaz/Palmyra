@@ -207,7 +207,7 @@
       "expiry": "有効期間",
       "expiryHint": "空のままにすると、インスタンスの招待有効期間を使用します。",
       "sendEmail": "招待をメールで送信する",
-      "sendEmailHint": "Palmr が上記のアドレスにリンクをメールで送ります。",
+      "sendEmailHint": "Palmyra が上記のアドレスにリンクをメールで送ります。",
       "sendEmailOff": "メールが設定されていないため、ご自身で共有するリンクが発行されます。",
       "submit": "招待を作成"
     },
@@ -402,7 +402,7 @@
       "appDescription": "説明",
       "defaultLocale": "既定の言語",
       "thumbnailSourceLimit": "サムネイル元画像の上限",
-      "thumbnailSourceLimitHint": "Palmr がサムネイルを生成する最大の画像サイズです。",
+      "thumbnailSourceLimitHint": "Palmyra がサムネイルを生成する最大の画像サイズです。",
       "thumbnailLimits": {
         "64MiB": "64 MiB",
         "128MiB": "128 MiB",
@@ -410,8 +410,8 @@
         "512MiB": "512 MiB",
         "unlimited": "制限なし"
       },
-      "showVersion": "Palmr のバージョン番号を表示する",
-      "poweredByVisible": "「Powered by Palmr」を表示する"
+      "showVersion": "Palmyra のバージョン番号を表示する",
+      "poweredByVisible": "「Powered by Palmyra」を表示する"
     },
     "security": {
       "title": "サインインとセッション",
@@ -449,7 +449,7 @@
         "passwordResetValidityMinutes": "メールで送られるリセットリンクが使える時間です。",
         "inviteValidityHours": "招待に独自の有効期限がない場合に使われます。",
         "trustedDeviceDurationDays": "信頼済みデバイスが第 2 要素を省略できる期間です。",
-        "twoFactorRequired": "ローカルアカウントは、Palmr を使う前に設定が必要になります。",
+        "twoFactorRequired": "ローカルアカウントは、Palmyra を使う前に設定が必要になります。",
         "trustedDevicesEnabled": "信頼するデバイスで第 2 要素を省略できるようにします。"
       }
     },
@@ -477,7 +477,7 @@
     "pageTitle": "SMTP",
     "pageDescription": "招待、パスワードリセット、通知のための送信メールです。",
     "title": "メールサーバー",
-    "description": "Palmr はメールなしでも動作します。メールが必要な機能は、設定するまで利用できません。",
+    "description": "Palmyra はメールなしでも動作します。メールが必要な機能は、設定するまで利用できません。",
     "enabledTag": "有効",
     "disabledTag": "無効",
     "fields": {
@@ -654,7 +654,7 @@
       "slug": "スラッグ",
       "slugHint": "小文字、数字、ハイフン、アンダースコアで 2～40 文字。リダイレクト URI の一部になり、後から変更できません。",
       "issuerUrl": "発行者 URL",
-      "issuerHint": "Palmr はこのアドレスからプロバイダーの設定を読み取ります。",
+      "issuerHint": "Palmyra はこのアドレスからプロバイダーの設定を読み取ります。",
       "clientId": "クライアント ID",
       "clientSecret": "クライアントシークレット",
       "secretWriteOnly": "暗号化して保存され、再表示されることはありません。",
@@ -744,7 +744,7 @@
       "intro": "続行する前に、次の影響を確認してください。",
       "points": {
         "unavailable": "ローカルのパスワードサインインは、あなたを含むすべてのユーザーが使えなくなります。",
-        "admission": "Palmr がこれを許可するのは、有効なプロバイダーが過去 24 時間以内にテストに成功し、あなたを含む有効な管理者に連携されている場合のみです。",
+        "admission": "Palmyra がこれを許可するのは、有効なプロバイダーが過去 24 時間以内にテストに成功し、あなたを含む有効な管理者に連携されている場合のみです。",
         "standing": "その後は、プロバイダー経由の管理者サインイン経路の最後の 1 つを削除する変更は拒否されます。",
         "recovery": "ロックアウトされた場合は、オペレーターがコマンドラインからアクセスを回復できます。"
       },

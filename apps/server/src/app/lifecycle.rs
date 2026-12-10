@@ -340,15 +340,15 @@ impl BindError {
     fn hint(&self) -> &'static str {
         match self.source.kind() {
             io::ErrorKind::AddrInUse => {
-                "another process is already listening on this address; stop it or choose a different PALMR_PORT"
+                "another process is already listening on this address; stop it or choose a different PALMYRA_PORT"
             }
             io::ErrorKind::PermissionDenied => {
-                "the process may not bind this port; ports below 1024 need extra privileges, so use a PALMR_PORT of 1024 or above and publish it through Docker"
+                "the process may not bind this port; ports below 1024 need extra privileges, so use a PALMYRA_PORT of 1024 or above and publish it through Docker"
             }
             io::ErrorKind::AddrNotAvailable => {
-                "PALMR_HOST is not an address of this machine"
+                "PALMYRA_HOST is not an address of this machine"
             }
-            _ => "check PALMR_HOST and PALMR_PORT",
+            _ => "check PALMYRA_HOST and PALMYRA_PORT",
         }
     }
 }
@@ -1335,7 +1335,7 @@ pub(crate) fn setup_locale(config: &OperatorConfig) -> Option<LocaleCode> {
         Ok(locale) => Some(locale),
         Err(_) => {
             tracing::warn!(
-                variable = "PALMR_DEFAULT_LANGUAGE",
+                variable = "PALMYRA_DEFAULT_LANGUAGE",
                 "the suggested setup locale is not a supported locale and is ignored"
             );
             None
@@ -1455,7 +1455,7 @@ fn warn_cross_device(cross: CrossDevice) {
         startup_warning = STARTUP_UPLOADS_STORAGE_CROSS_DEVICE,
         uploads_device = format!("{:#06x}", cross.uploads_device),
         objects_device = format!("{:#06x}", cross.objects_device),
-        "upload staging (uploads/) and object storage (storage/objects/) are on different filesystems; finalization will copy each completed upload through a bounded buffer instead of an atomic rename, writing its bytes twice and taking roughly twice as long. Mount a single volume at PALMR_DATA_DIR to restore the fast path"
+        "upload staging (uploads/) and object storage (storage/objects/) are on different filesystems; finalization will copy each completed upload through a bounded buffer instead of an atomic rename, writing its bytes twice and taking roughly twice as long. Mount a single volume at PALMYRA_DATA_DIR to restore the fast path"
     );
 }
 
@@ -1465,22 +1465,22 @@ fn log_config_warnings(warnings: &[ConfigWarning]) {
             ConfigWarning::BaseUrlDefaulted { effective } => tracing::warn!(
                 startup_warning = STARTUP_BASE_URL_DEFAULTED,
                 base_url = %effective,
-                "PALMR_BASE_URL is not set; generated links and OAuth callbacks point at the default base URL and browsers reaching Palmr through any other origin have state-changing requests refused"
+                "PALMYRA_BASE_URL is not set; generated links and OAuth callbacks point at the default base URL and browsers reaching Palmyra through any other origin have state-changing requests refused"
             ),
             ConfigWarning::S3VariablesIgnored { variables } => {
                 let names: Vec<&str> = variables.iter().map(|variable| variable.name()).collect();
                 tracing::warn!(
                     variables = names.join(","),
-                    "PALMR_S3_* variables are ignored because the storage provider is local"
+                    "PALMYRA_S3_* variables are ignored because the storage provider is local"
                 );
             }
             ConfigWarning::S3TlsVerificationDisabled { endpoint } => tracing::warn!(
                 endpoint = %endpoint,
-                "TLS certificate verification is disabled for the S3 client; prefer PALMR_S3_CA_FILE"
+                "TLS certificate verification is disabled for the S3 client; prefer PALMYRA_S3_CA_FILE"
             ),
             ConfigWarning::UnknownVariable { name } => tracing::warn!(
                 variable = name.as_str(),
-                "unrecognized PALMR_* variable ignored; check it for typos"
+                "unrecognized PALMYRA_* variable ignored; check it for typos"
             ),
         }
     }

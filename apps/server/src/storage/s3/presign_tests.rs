@@ -29,10 +29,10 @@ use super::object_tests::minio::MinioServer;
 const BUFFER_BYTES: u32 = 64 * 1024;
 const NOW: OffsetDateTime = datetime!(2026-09-24 12:00:00.750 UTC);
 const SIGNED_AT: OffsetDateTime = datetime!(2026-09-24 12:00:00 UTC);
-const UPLOAD_ID: &str = "palmr-upload-id-sentinel";
-const INTERNAL: &str = "https://s3.internal.palmr.test:9000";
-const PUBLIC: &str = "https://files.palmr.test";
-const BUCKET: &str = "palmr";
+const UPLOAD_ID: &str = "palmyra-upload-id-sentinel";
+const INTERNAL: &str = "https://s3.internal.palmyra.test:9000";
+const PUBLIC: &str = "https://files.palmyra.test";
+const BUCKET: &str = "palmyra";
 const DISPOSITION: &str =
     "attachment; filename=\"resume\"; filename*=UTF-8''r%C3%A9sum%C3%A9%20%E2%9C%93";
 const CONTENT_TYPE: &str = "text/plain; charset=utf-8";
@@ -44,10 +44,10 @@ const PRESIGN_SOURCES: [(&str, &str); 2] = [
 
 fn env_provider(pairs: &[(&str, &str)]) -> S3Provider {
     let mut vars: Vec<(String, String)> = [
-        ("PALMR_STORAGE_PROVIDER", "s3"),
-        ("PALMR_S3_REGION", "us-east-1"),
-        ("PALMR_S3_ACCESS_KEY", "AKIA-palmr-presign-test"),
-        ("PALMR_S3_SECRET_KEY", "palmr-presign-secret-sentinel"),
+        ("PALMYRA_STORAGE_PROVIDER", "s3"),
+        ("PALMYRA_S3_REGION", "us-east-1"),
+        ("PALMYRA_S3_ACCESS_KEY", "AKIA-palmyra-presign-test"),
+        ("PALMYRA_S3_SECRET_KEY", "palmyra-presign-secret-sentinel"),
     ]
     .iter()
     .map(|(key, value)| ((*key).to_owned(), (*value).to_owned()))
@@ -67,11 +67,11 @@ fn env_provider(pairs: &[(&str, &str)]) -> S3Provider {
 
 fn split_provider(profile: &str, force_path_style: &str) -> S3Provider {
     env_provider(&[
-        ("PALMR_S3_ENDPOINT", INTERNAL),
-        ("PALMR_S3_PUBLIC_ENDPOINT", PUBLIC),
-        ("PALMR_S3_BUCKET", BUCKET),
-        ("PALMR_S3_PROFILE", profile),
-        ("PALMR_S3_FORCE_PATH_STYLE", force_path_style),
+        ("PALMYRA_S3_ENDPOINT", INTERNAL),
+        ("PALMYRA_S3_PUBLIC_ENDPOINT", PUBLIC),
+        ("PALMYRA_S3_BUCKET", BUCKET),
+        ("PALMYRA_S3_PROFILE", profile),
+        ("PALMYRA_S3_FORCE_PATH_STYLE", force_path_style),
     ])
 }
 
@@ -309,7 +309,7 @@ async fn unit_presign_uses_public_signer_only() {
         let get = sign_get(&s3, MAX_GET_URL_TTL).await.unwrap();
         for request in [&part, &get] {
             let host = request.url().host_str().unwrap();
-            assert!(host.ends_with("files.palmr.test"), "{style}: {host}");
+            assert!(host.ends_with("files.palmyra.test"), "{style}: {host}");
             assert!(!host.contains("internal"), "{style}: {host}");
             assert_eq!(request.url().scheme(), "https");
             assert_eq!(request.url().port_or_known_default(), Some(443));
@@ -442,8 +442,8 @@ async fn unit_presigned_urls_and_upload_ids_are_redacted() {
             UPLOAD_ID,
             "X-Amz-Signature",
             "X-Amz-Credential",
-            "palmr-presign-secret-sentinel",
-            "AKIA-palmr-presign-test",
+            "palmyra-presign-secret-sentinel",
+            "AKIA-palmyra-presign-test",
         ] {
             assert!(!rendered.contains(secret), "{rendered} leaks {secret}");
         }
@@ -492,7 +492,7 @@ const HOSTILE_ENDPOINTS: [&str; 7] = [
     "https://evil-amazonaws.com.attacker.net",
     "https://storage.googleapis.com",
     "https://account.r2.cloudflarestorage.com",
-    "https://palmr.minio.lan:9443",
+    "https://palmyra.minio.lan:9443",
     "http://nas.local:9000",
 ];
 
@@ -502,11 +502,11 @@ async fn assert_hostile_hostnames_follow_configuration() {
         let host = base.host_str().unwrap();
         for force_path_style in [true, false] {
             let s3 = env_provider(&[
-                ("PALMR_S3_ENDPOINT", endpoint),
-                ("PALMR_S3_BUCKET", "palmr-media"),
-                ("PALMR_S3_PROFILE", "generic"),
+                ("PALMYRA_S3_ENDPOINT", endpoint),
+                ("PALMYRA_S3_BUCKET", "palmyra-media"),
+                ("PALMYRA_S3_PROFILE", "generic"),
                 (
-                    "PALMR_S3_FORCE_PATH_STYLE",
+                    "PALMYRA_S3_FORCE_PATH_STYLE",
                     if force_path_style { "true" } else { "false" },
                 ),
             ]);
@@ -533,11 +533,11 @@ async fn assert_hostile_hostnames_follow_configuration() {
                 assert_eq!(url.port_or_known_default(), base.port_or_known_default());
                 if force_path_style {
                     assert_eq!(url.host_str(), Some(host), "{endpoint}");
-                    assert_eq!(url.path(), format!("/palmr-media/{key}"), "{endpoint}");
+                    assert_eq!(url.path(), format!("/palmyra-media/{key}"), "{endpoint}");
                 } else {
                     assert_eq!(
                         url.host_str(),
-                        Some(format!("palmr-media.{host}").as_str()),
+                        Some(format!("palmyra-media.{host}").as_str()),
                         "{endpoint}"
                     );
                     assert_eq!(url.path(), format!("/{key}"), "{endpoint}");
@@ -550,12 +550,12 @@ async fn assert_hostile_hostnames_follow_configuration() {
 
 fn minio_provider(server: &MinioServer, bucket: &str, profile: &str, style: &str) -> S3Provider {
     env_provider(&[
-        ("PALMR_S3_ENDPOINT", server.endpoint()),
-        ("PALMR_S3_BUCKET", bucket),
-        ("PALMR_S3_ACCESS_KEY", server.access_key()),
-        ("PALMR_S3_SECRET_KEY", server.secret_key()),
-        ("PALMR_S3_PROFILE", profile),
-        ("PALMR_S3_FORCE_PATH_STYLE", style),
+        ("PALMYRA_S3_ENDPOINT", server.endpoint()),
+        ("PALMYRA_S3_BUCKET", bucket),
+        ("PALMYRA_S3_ACCESS_KEY", server.access_key()),
+        ("PALMYRA_S3_SECRET_KEY", server.secret_key()),
+        ("PALMYRA_S3_PROFILE", profile),
+        ("PALMYRA_S3_FORCE_PATH_STYLE", style),
     ])
 }
 

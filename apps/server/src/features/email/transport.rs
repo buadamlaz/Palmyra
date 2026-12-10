@@ -244,7 +244,7 @@ impl FailureReason {
             Self::Tls => "The TLS handshake failed. Check the certificate and the security mode.",
             Self::StarttlsUnsupported => "The SMTP server does not offer STARTTLS.",
             Self::NoAuthMechanism => {
-                "The SMTP server offers no authentication mechanism Palmr supports."
+                "The SMTP server offers no authentication mechanism Palmyra supports."
             }
             Self::CredentialsRejected => "The SMTP server rejected the credentials.",
             Self::AuthDeferred => "The SMTP server could not process the credentials right now.",
@@ -617,7 +617,7 @@ mod tests {
     use crate::domain::secret::Secret;
     use crate::features::settings::model::SmtpSettings;
 
-    const PASSWORD: &str = "palmr-smtp-password-sentinel-4b1c";
+    const PASSWORD: &str = "palmyra-smtp-password-sentinel-4b1c";
 
     fn settings(enabled: bool, security: SmtpSecurity) -> SmtpSettings {
         SmtpSettings {
@@ -625,10 +625,10 @@ mod tests {
             host: Some("smtp.example.test".to_owned()),
             port: 587,
             security,
-            username: Some("palmr".to_owned()),
+            username: Some("palmyra".to_owned()),
             password: Some(Secret::new(PASSWORD.to_owned())),
-            from_name: Some("Palmr".to_owned()),
-            from_email: Some("palmr@example.test".to_owned()),
+            from_name: Some("Palmyra".to_owned()),
+            from_email: Some("palmyra@example.test".to_owned()),
             allow_self_signed_certificate: false,
             no_auth: false,
         }
@@ -637,8 +637,8 @@ mod tests {
     fn message() -> OutboundMessage {
         OutboundMessage {
             from: OutboundMailbox {
-                name: Some("Palmr".to_owned()),
-                email: Email::parse("palmr@example.test").unwrap(),
+                name: Some("Palmyra".to_owned()),
+                email: Email::parse("palmyra@example.test").unwrap(),
             },
             to: OutboundMailbox {
                 name: Some("Ada".to_owned()),
@@ -718,11 +718,11 @@ mod tests {
                 SmtpConfig::gap(&gaps)
             },
             {
-                gaps.from_email = Some("palmr@example.test".to_owned());
+                gaps.from_email = Some("palmyra@example.test".to_owned());
                 SmtpConfig::gap(&gaps)
             },
             {
-                gaps.username = Some("palmr".to_owned());
+                gaps.username = Some("palmyra".to_owned());
                 SmtpConfig::gap(&gaps)
             },
         ]

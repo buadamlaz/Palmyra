@@ -39,9 +39,9 @@ jobs:
       - run: rustup toolchain install
       - uses: Swatinem/rust-cache@6323deb102c322ba6fcbdcafc7e3dddab59af2b6 # v2.9.2
       - run: pnpm install --frozen-lockfile
-      - run: pnpm --filter @palmr/e2e exec playwright install --with-deps chromium firefox webkit
-      - run: PALMR_CONTAINER_REQUIRED=1 ./tests/container/smoke.sh
-      - run: pnpm --filter @palmr/e2e test:container --grep e2e_shell_loads
+      - run: pnpm --filter @palmyra/e2e exec playwright install --with-deps chromium firefox webkit
+      - run: PALMYRA_CONTAINER_REQUIRED=1 ./tests/container/smoke.sh
+      - run: pnpm --filter @palmyra/e2e test:container --grep e2e_shell_loads
 
   generator-manifest-full:
     name: Generator full manifest
@@ -59,8 +59,8 @@ jobs:
       - run: rustup toolchain install
       - uses: Swatinem/rust-cache@6323deb102c322ba6fcbdcafc7e3dddab59af2b6 # v2.9.2
       - run: pnpm install --frozen-lockfile
-      - run: cargo run --locked --release --package palmr-stress --bin gen-verify
-      - run: pnpm --filter @palmr/engine-harness gen:verify
+      - run: cargo run --locked --release --package palmyra-stress --bin gen-verify
+      - run: pnpm --filter @palmyra/engine-harness gen:verify
 
   proxy-matrix:
     name: Proxy matrix
@@ -102,4 +102,4 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
-      - run: PALMR_CONTAINER_REQUIRED=1 ./tests/container/smoke.sh
+      - run: PALMYRA_CONTAINER_REQUIRED=1 ./tests/container/smoke.sh

@@ -8,7 +8,7 @@ use serde::Serialize;
 use super::model::{DisplayText, MailKind, MailParams, MAX_SUBJECT_CHARS};
 use crate::domain::locale::LocaleCode;
 
-const FALLBACK_SUBJECT: &str = "Palmr";
+const FALLBACK_SUBJECT: &str = "Palmyra";
 
 macro_rules! locale_sources {
     ($($code:literal),+ $(,)?) => {
@@ -338,7 +338,7 @@ mod tests {
     use super::*;
     use crate::features::email::model::{FileNames, SecurityEvent};
 
-    const BASE: &str = "https://palmr.example";
+    const BASE: &str = "https://palmyra.example";
     const HOSTILE_IMG: &str = "<img src=x onerror=alert(1)>";
     const HOSTILE_TD: &str = "</td><script>alert(2)</script>";
     const HOSTILE_JS: &str = "<a href=\"javascript:alert(3)\">x</a>";
@@ -617,7 +617,7 @@ mod tests {
                     kind,
                     locale: *locale,
                     recipient_name: Some("Ada"),
-                    app_name: "Palmr",
+                    app_name: "Palmyra",
                     logo_url: Some(&logo_url),
                     action_url: &action_url,
                     params: &params,
@@ -626,7 +626,7 @@ mod tests {
                 assert!(!rendered.subject.is_empty());
                 assert!(rendered.html.contains("<!doctype html>"));
                 assert!(rendered.html.contains("logo.webp"));
-                assert!(rendered.html.contains("alt=\"Palmr\""));
+                assert!(rendered.html.contains("alt=\"Palmyra\""));
                 assert!(!rendered.text.is_empty());
             }
         }
