@@ -457,7 +457,12 @@ impl<'a> Call<'a> {
             .header(self.scope.0, self.scope.1)
             .extension(ConnectInfo(SocketAddr::from(([198, 51, 100, 7], 40_000))));
         if let Some(key) = self.key {
-            builder = builder.header(IDEMPOTENCY_KEY, key);
+            // http >= 1.6 rejects non-ASCII in string conversions; send raw
+            // bytes so the server's own validation of such keys is exercised.
+            builder = builder.header(
+                IDEMPOTENCY_KEY,
+                HeaderValue::from_bytes(key.as_bytes()).unwrap(),
+            );
         }
         if self.hold {
             builder = builder.header(HOLD_HEADER, "1");
