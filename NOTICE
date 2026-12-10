@@ -1,0 +1,21 @@
+Palmyra
+https://github.com/buadamlaz/Palmyra
+
+Palmyra is a continuation of Palmr, a self-hosted file-sharing application
+created by Daniel Luiz Alves and Kyantech (https://github.com/kyantech/Palmr).
+Palmr was archived by its author in 2026.
+
+Palmyra is derived from the Palmr v4 rewrite (branch "v4" of the Palmr
+repository), which is licensed under the GNU Affero General Public License,
+version 3 only. Palmyra is distributed under the same license; see LICENSE.
+
+Changes made in Palmyra are recorded in the Git history of the Palmyra
+repository. Commits up to and including eb4ef76 are the work of the Palmr
+authors.
+
+"Palmr" is the name of the original project and is used here only to identify
+its origin. Palmyra is not affiliated with or endorsed by the Palmr authors or
+Kyantech.
+
+Third-party components bundled with Palmyra keep their own licenses, which
+are included alongside them (for example apps/server/vendor/).
