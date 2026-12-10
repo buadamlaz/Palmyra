@@ -1,3 +1,26 @@
 {
-  "title": "Panoramica"
+  "title": "Panoramica",
+  "storage": {
+    "title": "Utilizzo dello spazio",
+    "total": "Totale: {{size}}",
+    "unlimited": "Illimitato",
+    "used": "{{size}} utilizzati",
+    "available": "{{size}} disponibili",
+    "retry": "Riprova"
+  },
+  "quick": {
+    "soon": "Prossimamente",
+    "files": {
+      "title": "I miei file",
+      "description": "Carica, organizza e gestisci i tuoi file"
+    },
+    "shares": {
+      "title": "Le mie condivisioni",
+      "description": "Crea e gestisci condivisioni di file"
+    },
+    "receive": {
+      "title": "Link di ricezione",
+      "description": "Crea link con cui altri possono inviarti file"
+    }
+  }
 }

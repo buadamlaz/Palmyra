@@ -1,3 +1,26 @@
 {
-  "title": "개요"
+  "title": "개요",
+  "storage": {
+    "title": "저장 공간 사용량",
+    "total": "전체: {{size}}",
+    "unlimited": "무제한",
+    "used": "{{size}} 사용됨",
+    "available": "{{size}} 사용 가능",
+    "retry": "다시 시도"
+  },
+  "quick": {
+    "soon": "곧 제공",
+    "files": {
+      "title": "내 파일",
+      "description": "파일을 업로드하고 정리하고 관리하세요"
+    },
+    "shares": {
+      "title": "내 공유",
+      "description": "파일 공유를 만들고 관리하세요"
+    },
+    "receive": {
+      "title": "받기 링크",
+      "description": "다른 사람이 파일을 보낼 수 있는 링크를 만드세요"
+    }
+  }
 }

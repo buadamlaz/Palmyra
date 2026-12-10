@@ -1,3 +1,26 @@
 {
-  "title": "Översikt"
+  "title": "Översikt",
+  "storage": {
+    "title": "Lagringsanvändning",
+    "total": "Totalt: {{size}}",
+    "unlimited": "Obegränsat",
+    "used": "{{size}} använt",
+    "available": "{{size}} ledigt",
+    "retry": "Försök igen"
+  },
+  "quick": {
+    "soon": "Kommer snart",
+    "files": {
+      "title": "Mina filer",
+      "description": "Ladda upp, ordna och hantera dina filer"
+    },
+    "shares": {
+      "title": "Mina delningar",
+      "description": "Skapa och hantera fildelningar"
+    },
+    "receive": {
+      "title": "Mottagningslänkar",
+      "description": "Skapa länkar som andra kan använda för att skicka filer till dig"
+    }
+  }
 }

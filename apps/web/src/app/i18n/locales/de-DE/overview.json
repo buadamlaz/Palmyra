@@ -1,3 +1,26 @@
 {
-  "title": "Übersicht"
+  "title": "Übersicht",
+  "storage": {
+    "title": "Speichernutzung",
+    "total": "Gesamt: {{size}}",
+    "unlimited": "Unbegrenzt",
+    "used": "{{size}} belegt",
+    "available": "{{size}} frei",
+    "retry": "Erneut versuchen"
+  },
+  "quick": {
+    "soon": "Demnächst",
+    "files": {
+      "title": "Meine Dateien",
+      "description": "Dateien hochladen, ordnen und verwalten"
+    },
+    "shares": {
+      "title": "Meine Freigaben",
+      "description": "Dateifreigaben erstellen und verwalten"
+    },
+    "receive": {
+      "title": "Empfangslinks",
+      "description": "Links erstellen, über die andere Ihnen Dateien senden können"
+    }
+  }
 }

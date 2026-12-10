@@ -1,3 +1,26 @@
 {
-  "title": "Overview"
+  "title": "Overview",
+  "storage": {
+    "title": "Storage usage",
+    "total": "Total: {{size}}",
+    "unlimited": "Unlimited",
+    "used": "{{size}} used",
+    "available": "{{size}} available",
+    "retry": "Try again"
+  },
+  "quick": {
+    "soon": "Coming soon",
+    "files": {
+      "title": "My files",
+      "description": "Upload, organise and manage your files"
+    },
+    "shares": {
+      "title": "My shares",
+      "description": "Create and manage file shares"
+    },
+    "receive": {
+      "title": "Receive links",
+      "description": "Create links others can use to send you files"
+    }
+  }
 }

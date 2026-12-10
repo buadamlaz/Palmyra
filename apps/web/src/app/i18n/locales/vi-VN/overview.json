@@ -1,3 +1,26 @@
 {
-  "title": "Tổng quan"
+  "title": "Tổng quan",
+  "storage": {
+    "title": "Dung lượng đã dùng",
+    "total": "Tổng: {{size}}",
+    "unlimited": "Không giới hạn",
+    "used": "Đã dùng {{size}}",
+    "available": "Còn trống {{size}}",
+    "retry": "Thử lại"
+  },
+  "quick": {
+    "soon": "Sắp ra mắt",
+    "files": {
+      "title": "Tệp của tôi",
+      "description": "Tải lên, sắp xếp và quản lý tệp của bạn"
+    },
+    "shares": {
+      "title": "Chia sẻ của tôi",
+      "description": "Tạo và quản lý chia sẻ tệp"
+    },
+    "receive": {
+      "title": "Liên kết nhận tệp",
+      "description": "Tạo liên kết để người khác gửi tệp cho bạn"
+    }
+  }
 }

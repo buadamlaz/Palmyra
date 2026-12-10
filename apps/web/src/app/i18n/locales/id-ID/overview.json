@@ -1,3 +1,26 @@
 {
-  "title": "Ikhtisar"
+  "title": "Ikhtisar",
+  "storage": {
+    "title": "Penggunaan penyimpanan",
+    "total": "Total: {{size}}",
+    "unlimited": "Tanpa batas",
+    "used": "{{size}} terpakai",
+    "available": "{{size}} tersedia",
+    "retry": "Coba lagi"
+  },
+  "quick": {
+    "soon": "Segera hadir",
+    "files": {
+      "title": "File saya",
+      "description": "Unggah, atur, dan kelola file Anda"
+    },
+    "shares": {
+      "title": "Berbagi saya",
+      "description": "Buat dan kelola berbagi file"
+    },
+    "receive": {
+      "title": "Tautan penerimaan",
+      "description": "Buat tautan agar orang lain dapat mengirimi Anda file"
+    }
+  }
 }

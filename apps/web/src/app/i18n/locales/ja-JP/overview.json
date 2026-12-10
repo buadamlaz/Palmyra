@@ -1,3 +1,26 @@
 {
-  "title": "概要"
+  "title": "概要",
+  "storage": {
+    "title": "ストレージ使用量",
+    "total": "合計: {{size}}",
+    "unlimited": "無制限",
+    "used": "{{size}} 使用中",
+    "available": "{{size}} 空き",
+    "retry": "再試行"
+  },
+  "quick": {
+    "soon": "近日公開",
+    "files": {
+      "title": "マイファイル",
+      "description": "ファイルをアップロード・整理・管理します"
+    },
+    "shares": {
+      "title": "マイ共有",
+      "description": "ファイル共有を作成・管理します"
+    },
+    "receive": {
+      "title": "受信リンク",
+      "description": "他の人があなたにファイルを送れるリンクを作成します"
+    }
+  }
 }

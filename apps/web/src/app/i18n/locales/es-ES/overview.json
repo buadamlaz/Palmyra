@@ -1,3 +1,26 @@
 {
-  "title": "Resumen"
+  "title": "Resumen",
+  "storage": {
+    "title": "Uso del almacenamiento",
+    "total": "Total: {{size}}",
+    "unlimited": "Ilimitado",
+    "used": "{{size}} usados",
+    "available": "{{size}} disponibles",
+    "retry": "Reintentar"
+  },
+  "quick": {
+    "soon": "Próximamente",
+    "files": {
+      "title": "Mis archivos",
+      "description": "Sube, organiza y gestiona tus archivos"
+    },
+    "shares": {
+      "title": "Mis enlaces compartidos",
+      "description": "Crea y gestiona enlaces para compartir archivos"
+    },
+    "receive": {
+      "title": "Enlaces de recepción",
+      "description": "Crea enlaces para que otros te envíen archivos"
+    }
+  }
 }

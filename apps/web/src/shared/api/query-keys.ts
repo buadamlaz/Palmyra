@@ -12,6 +12,7 @@ export const qk = {
     current: () => ["me", "current"] as const,
     profile: () => ["me", "profile"] as const,
     preferences: () => ["me", "preferences"] as const,
+    usage: () => ["me", "usage"] as const,
     sessions: () => ["me", "sessions"] as const,
     effectiveSettings: () => ["me", "effective-settings"] as const,
     twoFactor: () => ["me", "two-factor"] as const,
