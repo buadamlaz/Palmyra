@@ -26,10 +26,10 @@ function profileSchema(t: TFunction<"settings">) {
     .trim()
     .min(1, t("profile.validation.required"))
     .refine((value) => characters(value) <= DISPLAY_TEXT_MAX, {
-      message: t("profile.validation.tooLong", { max: DISPLAY_TEXT_MAX }),
+      error: t("profile.validation.tooLong", { max: DISPLAY_TEXT_MAX }),
     })
     .refine((value) => !CONTROL_CHARACTER.test(value), {
-      message: t("profile.validation.invalid"),
+      error: t("profile.validation.invalid"),
     });
   return z.object({ firstName: name, lastName: name });
 }

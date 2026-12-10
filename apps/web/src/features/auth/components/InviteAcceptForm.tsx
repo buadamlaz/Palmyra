@@ -42,7 +42,7 @@ function inviteSchema(t: TFunction<"auth">, minLength: number) {
     .trim()
     .min(1, required)
     .refine((value) => characters(value) <= DISPLAY_TEXT_MAX, {
-      message: t("invite.validation.tooLong", { max: DISPLAY_TEXT_MAX }),
+      error: t("invite.validation.tooLong", { max: DISPLAY_TEXT_MAX }),
     });
   return z
     .object({
@@ -52,20 +52,20 @@ function inviteSchema(t: TFunction<"auth">, minLength: number) {
         .string()
         .min(1, required)
         .refine((value) => characters(value) >= USERNAME_MIN && characters(value) <= USERNAME_MAX, {
-          message: t("invite.validation.usernameLength", { min: USERNAME_MIN, max: USERNAME_MAX }),
+          error: t("invite.validation.usernameLength", { min: USERNAME_MIN, max: USERNAME_MAX }),
         }),
       password: z
         .string()
         .min(1, required)
         .refine((value) => characters(value) >= minLength, {
-          message: t("password.validation.tooShort", { minLength }),
+          error: t("password.validation.tooShort", { minLength }),
         }),
       confirmPassword: z.string().min(1, required),
       locale: z.string().min(1, required),
     })
     .refine((values) => values.password === values.confirmPassword, {
       path: ["confirmPassword"],
-      message: t("password.validation.mismatch"),
+      error: t("password.validation.mismatch"),
     });
 }
 

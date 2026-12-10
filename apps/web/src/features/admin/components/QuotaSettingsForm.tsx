@@ -59,7 +59,7 @@ function quotaSchema(t: TFunction<"admin">) {
         }),
       })
       .refine((value) => value.unlimited || isWithinByteRange(value.amount), {
-        message: t("validation.quota"),
+        error: t("validation.quota"),
       });
   return z.object({ defaultUserQuotaBytes: field(), maxFileSizeBytes: field() });
 }
