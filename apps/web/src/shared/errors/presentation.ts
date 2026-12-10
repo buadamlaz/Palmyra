@@ -113,6 +113,8 @@ export const ERROR_PRESENTATION: Readonly<Record<ErrorCode, ErrorPresentation>> 
   FOLDER_DEPTH_EXCEEDED: entry("message.folderDepthExceeded", inline()),
   FOLDER_CYCLE: entry("message.folderCycle", inline()),
   FOLDER_DELETING: entry("message.folderDeleting", inline("warning")),
+  SHARE_NOT_FOUND: entry("message.shareNotFound", inline()),
+  SHARE_ALIAS_TAKEN: entry("message.shareAliasTaken", inline()),
   RANGE_NOT_SATISFIABLE: entry("message.rangeNotSatisfiable", inline()),
   PREVIEW_UNSUPPORTED: entry("message.previewUnsupported", inline("info")),
   PREVIEW_TOO_LARGE: entry("message.previewTooLarge", inline("info")),

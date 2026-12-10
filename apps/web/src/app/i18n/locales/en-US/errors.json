@@ -53,6 +53,8 @@
     "folderDepthExceeded": "Folders can be nested at most 64 levels deep. Choose a shallower location.",
     "folderCycle": "A folder cannot be moved into itself or one of its own subfolders.",
     "folderDeleting": "This folder is being deleted.",
+    "shareNotFound": "This share no longer exists.",
+    "shareAliasTaken": "This link is already in use. Choose a different one.",
     "batchDeleteFailed": "None of the selected items could be deleted.",
     "rangeNotSatisfiable": "The requested part of the file isn't available. Start the download again.",
     "previewUnsupported": "This file type can't be previewed. Download it to open it.",

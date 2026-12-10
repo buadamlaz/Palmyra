@@ -301,6 +301,13 @@ impl Stack {
             audit.clone(),
         );
         let folders = FolderService::new(pools.clone(), Arc::new(clock.clone()), settings.keys());
+        let shares = crate::features::shares::ShareService::new(
+            pools.clone(),
+            Arc::new(clock.clone()),
+            settings.keys(),
+            settings.handle(),
+            audit.clone(),
+        );
         let storage_down = Arc::new(std::sync::atomic::AtomicBool::new(false));
         let transfer_storage = transfer_storage.unwrap_or_else(|| {
             let down = Arc::clone(&storage_down);
@@ -434,6 +441,7 @@ impl Stack {
             .layer(Extension(invites.clone()))
             .layer(Extension(admin_users.clone()))
             .layer(Extension(folders.clone()))
+            .layer(Extension(shares.clone()))
             .layer(Extension(transfers.clone()))
             .layer(Extension(tus.clone()))
             .layer(Extension(files.clone()))
@@ -2035,6 +2043,7 @@ mod s3_multipart_faults;
 mod s3_proxied;
 mod s3_reapers;
 mod s3_reapers_orphans;
+mod shares;
 mod totp;
 mod transfer_audit;
 mod transfer_cleanup;

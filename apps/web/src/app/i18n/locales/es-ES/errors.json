@@ -53,6 +53,8 @@
     "folderDepthExceeded": "Las carpetas pueden anidarse como máximo 64 niveles. Elige una ubicación menos profunda.",
     "folderCycle": "Una carpeta no se puede mover dentro de sí misma ni de una de sus propias subcarpetas.",
     "folderDeleting": "Esta carpeta se está eliminando.",
+    "shareNotFound": "Este enlace compartido ya no existe.",
+    "shareAliasTaken": "Este enlace ya está en uso. Elige otro.",
     "batchDeleteFailed": "No se pudo eliminar ninguno de los elementos seleccionados.",
     "rangeNotSatisfiable": "La parte solicitada del archivo no está disponible. Inicia la descarga de nuevo.",
     "previewUnsupported": "Este tipo de archivo no se puede previsualizar. Descárgalo para abrirlo.",

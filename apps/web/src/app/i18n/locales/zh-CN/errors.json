@@ -53,6 +53,8 @@
     "folderDepthExceeded": "文件夹最多可嵌套 64 层。请选择层级更浅的位置。",
     "folderCycle": "不能将文件夹移动到它自身或它的任一子文件夹中。",
     "folderDeleting": "此文件夹正在被删除。",
+    "shareNotFound": "此共享已不存在。",
+    "shareAliasTaken": "此链接已被使用，请选择其他链接。",
     "batchDeleteFailed": "所选项目均无法删除。",
     "rangeNotSatisfiable": "所请求的文件部分不可用。请重新开始下载。",
     "previewUnsupported": "无法预览此类文件。请下载后打开。",

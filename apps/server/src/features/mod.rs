@@ -46,6 +46,7 @@ pub mod quota;
 )]
 pub mod settings;
 pub mod setup;
+pub mod shares;
 pub mod transfers;
 #[allow(
     dead_code,

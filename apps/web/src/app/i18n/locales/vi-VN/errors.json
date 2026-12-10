@@ -53,6 +53,8 @@
     "folderDepthExceeded": "Thư mục chỉ có thể lồng nhau tối đa 64 cấp. Hãy chọn vị trí nông hơn.",
     "folderCycle": "Không thể di chuyển thư mục vào chính nó hoặc vào một trong các thư mục con của nó.",
     "folderDeleting": "Thư mục này đang được xóa.",
+    "shareNotFound": "Lượt chia sẻ này không còn tồn tại.",
+    "shareAliasTaken": "Liên kết này đã được sử dụng. Hãy chọn liên kết khác.",
     "batchDeleteFailed": "Không thể xóa bất kỳ mục nào đã chọn.",
     "rangeNotSatisfiable": "Phần tệp được yêu cầu không khả dụng. Hãy bắt đầu tải xuống lại.",
     "previewUnsupported": "Không thể xem trước loại tệp này. Hãy tải xuống để mở.",

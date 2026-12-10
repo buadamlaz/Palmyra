@@ -53,6 +53,8 @@
     "folderDepthExceeded": "Les dossiers peuvent être imbriqués sur 64 niveaux au maximum. Choisissez un emplacement moins profond.",
     "folderCycle": "Un dossier ne peut pas être déplacé dans lui-même ni dans l'un de ses propres sous-dossiers.",
     "folderDeleting": "Ce dossier est en cours de suppression.",
+    "shareNotFound": "Ce partage n'existe plus.",
+    "shareAliasTaken": "Ce lien est déjà utilisé. Choisissez-en un autre.",
     "batchDeleteFailed": "Aucun des éléments sélectionnés n'a pu être supprimé.",
     "rangeNotSatisfiable": "La partie demandée du fichier n'est pas disponible. Relancez le téléchargement.",
     "previewUnsupported": "Ce type de fichier ne peut pas être prévisualisé. Téléchargez-le pour l'ouvrir.",

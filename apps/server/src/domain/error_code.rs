@@ -182,6 +182,10 @@ error_catalog! {
         "A folder cannot be moved into itself or one of its own subfolders";
     FolderDeleting = "FOLDER_DELETING", CONFLICT, retryable: false,
         "The folder is being deleted";
+    ShareNotFound = "SHARE_NOT_FOUND", NOT_FOUND, retryable: false,
+        "The share was not found";
+    ShareAliasTaken = "SHARE_ALIAS_TAKEN", CONFLICT, retryable: false,
+        "The share link is already in use";
     NameInvalid = "NAME_INVALID", UNPROCESSABLE_ENTITY, retryable: false,
         "The name is not valid";
     RangeNotSatisfiable = "RANGE_NOT_SATISFIABLE", RANGE_NOT_SATISFIABLE, retryable: false,

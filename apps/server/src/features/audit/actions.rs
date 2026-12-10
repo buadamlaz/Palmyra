@@ -1146,3 +1146,67 @@ mod tests {
         }
     }
 }
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct ShareFacts {
+    pub items: u64,
+    pub password: bool,
+    pub expires: bool,
+    pub max_views: Option<i64>,
+    pub max_downloads: Option<i64>,
+}
+
+/// Never records the password, the alias or recipient addresses.
+pub fn share_created(facts: &ShareFacts) -> ActionSpec {
+    let metadata = Metadata::json(&[
+        ("items", Value::from(facts.items)),
+        ("password", Value::from(facts.password)),
+        ("expires", Value::from(facts.expires)),
+        (
+            "max_views",
+            facts.max_views.map_or(Value::Null, Value::from),
+        ),
+        (
+            "max_downloads",
+            facts.max_downloads.map_or(Value::Null, Value::from),
+        ),
+    ]);
+    ActionSpec::new(AuditAction::ShareCreated, metadata)
+}
+
+pub fn share_updated(
+    fields: &[&'static str],
+    alias_changed: bool,
+    grants_revoked: u64,
+) -> ActionSpec {
+    let metadata = Metadata::json(&[
+        ("fields", Value::from(fields.to_vec())),
+        ("alias_changed", Value::from(alias_changed)),
+        ("grants_revoked", Value::from(grants_revoked)),
+    ]);
+    ActionSpec::new(AuditAction::ShareUpdated, metadata)
+}
+
+pub fn share_password_changed(password_set: bool, grants_revoked: u64) -> ActionSpec {
+    let metadata = Metadata::json(&[
+        ("password", Value::from(password_set)),
+        ("grants_revoked", Value::from(grants_revoked)),
+    ]);
+    ActionSpec::new(AuditAction::SharePasswordChanged, metadata)
+}
+
+pub fn share_items_changed(added: u64, removed: u64) -> ActionSpec {
+    let metadata = Metadata::json(&[
+        ("added", Value::from(added)),
+        ("removed", Value::from(removed)),
+    ]);
+    ActionSpec::new(AuditAction::ShareItemsChanged, metadata)
+}
+
+pub fn share_deleted(views: i64, downloads: i64) -> ActionSpec {
+    let metadata = Metadata::json(&[
+        ("views", Value::from(views)),
+        ("downloads", Value::from(downloads)),
+    ]);
+    ActionSpec::new(AuditAction::ShareDeleted, metadata)
+}

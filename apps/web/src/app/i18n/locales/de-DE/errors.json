@@ -53,6 +53,8 @@
     "folderDepthExceeded": "Ordner können höchstens 64 Ebenen tief verschachtelt werden. Wähle einen weniger tiefen Speicherort.",
     "folderCycle": "Ein Ordner kann nicht in sich selbst oder in einen seiner eigenen Unterordner verschoben werden.",
     "folderDeleting": "Dieser Ordner wird gerade gelöscht.",
+    "shareNotFound": "Diese Freigabe existiert nicht mehr.",
+    "shareAliasTaken": "Dieser Link wird bereits verwendet. Wählen Sie einen anderen.",
     "batchDeleteFailed": "Keines der ausgewählten Elemente konnte gelöscht werden.",
     "rangeNotSatisfiable": "Der angeforderte Teil der Datei ist nicht verfügbar. Starte den Download erneut.",
     "previewUnsupported": "Dieser Dateityp kann nicht in der Vorschau angezeigt werden. Lade ihn herunter, um ihn zu öffnen.",
