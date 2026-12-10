@@ -22,7 +22,7 @@ async fn connect(root: &TempDir) -> SqliteConnection {
 
 async fn failure(connection: &mut SqliteConnection, sql: &str) -> DbError {
     DbError::from(
-        sqlx::raw_sql(sql)
+        sqlx::raw_sql(sqlx::AssertSqlSafe(sql))
             .execute(&mut *connection)
             .await
             .unwrap_err(),

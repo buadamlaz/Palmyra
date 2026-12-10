@@ -376,7 +376,7 @@ impl Harness {
     async fn execute(&self, sql: &str, binds: &[&str]) -> u64 {
         self.pools
             .write_tx(&self.clock, "test.mutate", async |tx| {
-                let mut query = sqlx::query(sql);
+                let mut query = sqlx::query(sqlx::AssertSqlSafe(sql));
                 for bind in binds {
                     query = query.bind(*bind);
                 }

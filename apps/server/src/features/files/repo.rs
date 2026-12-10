@@ -189,7 +189,7 @@ where
     Ok(taken != 0)
 }
 
-fn push_scope(query: &mut QueryBuilder<'_, Sqlite>, owner: UserId, folder: Option<FolderId>) {
+fn push_scope(query: &mut QueryBuilder<Sqlite>, owner: UserId, folder: Option<FolderId>) {
     query
         .push(" WHERE owner_id = ")
         .push_bind(owner.to_string());

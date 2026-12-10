@@ -378,10 +378,12 @@ mod tests {
         }
 
         async fn job_count(&self, predicate: &str) -> i64 {
-            sqlx::query_scalar(&format!("SELECT COUNT(*) FROM jobs WHERE {predicate}"))
-                .fetch_one(self.pools.reader().executor())
-                .await
-                .unwrap()
+            sqlx::query_scalar(crate::infra::db::composed_sql(format!(
+                "SELECT COUNT(*) FROM jobs WHERE {predicate}"
+            )))
+            .fetch_one(self.pools.reader().executor())
+            .await
+            .unwrap()
         }
 
         async fn seed_audit(&self, occurred_at: Timestamp, count: usize) {

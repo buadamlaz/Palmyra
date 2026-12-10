@@ -366,7 +366,7 @@ impl Committer {
             let candidate = names
                 .next_candidate()
                 .map_err(|_| Stop::Reject(RejectCause::NameExhausted))?;
-            let result = sqlx::query(&sql)
+            let result = sqlx::query(crate::infra::db::composed_sql(&sql))
                 .bind(file_id.to_string())
                 .bind(proof.owner.to_string())
                 .bind(folder.map(|folder| folder.to_string()))

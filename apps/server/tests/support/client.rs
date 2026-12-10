@@ -295,7 +295,7 @@ impl Db {
 
     pub async fn execute(&self, sql: &str) -> Result<()> {
         let mut connection = self.writer().await?;
-        sqlx::query(sql)
+        sqlx::query(sqlx::AssertSqlSafe(sql))
             .execute(&mut connection)
             .await
             .with_context(|| format!("execute {sql}"))?;
@@ -304,7 +304,7 @@ impl Db {
 
     pub async fn scalar_string(&self, sql: &str) -> Result<String> {
         let mut connection = self.writer().await?;
-        sqlx::query_scalar(sql)
+        sqlx::query_scalar(sqlx::AssertSqlSafe(sql))
             .fetch_one(&mut connection)
             .await
             .with_context(|| format!("query {sql}"))
@@ -312,7 +312,7 @@ impl Db {
 
     pub async fn scalar_i64(&self, sql: &str) -> Result<i64> {
         let mut connection = self.writer().await?;
-        sqlx::query_scalar(sql)
+        sqlx::query_scalar(sqlx::AssertSqlSafe(sql))
             .fetch_one(&mut connection)
             .await
             .with_context(|| format!("query {sql}"))
@@ -428,7 +428,7 @@ impl Db {
 
     pub async fn execute_bound(&self, sql: &str, binds: &[&str]) -> Result<()> {
         let mut connection = self.writer().await?;
-        let mut query = sqlx::query(sql);
+        let mut query = sqlx::query(sqlx::AssertSqlSafe(sql));
         for bind in binds {
             query = query.bind(*bind);
         }

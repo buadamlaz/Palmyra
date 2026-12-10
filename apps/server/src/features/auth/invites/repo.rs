@@ -285,7 +285,7 @@ pub async fn list(
 }
 
 fn push_status(
-    query: &mut QueryBuilder<'_, Sqlite>,
+    query: &mut QueryBuilder<Sqlite>,
     status: Option<InviteStatus>,
     now: Timestamp,
 ) -> Conjunction {

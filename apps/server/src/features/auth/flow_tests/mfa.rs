@@ -68,9 +68,9 @@ impl Stack {
     }
 
     async fn mfa_pending_rows(&self, user: UserId) -> Vec<MfaRow> {
-        sqlx::query_as(&format!(
+        sqlx::query_as(crate::infra::db::composed_sql(format!(
             "{SELECT_MFA_ROW} WHERE user_id = ?1 AND state = 'mfa_pending' ORDER BY id"
-        ))
+        )))
         .bind(user.to_string())
         .fetch_all(self.pools.reader().executor())
         .await
@@ -78,19 +78,23 @@ impl Stack {
     }
 
     async fn mfa_pending_for(&self, token: &str) -> Option<MfaRow> {
-        sqlx::query_as(&format!("{SELECT_MFA_ROW} WHERE mfa_token_hash = ?1"))
-            .bind(digest(token))
-            .fetch_optional(self.pools.reader().executor())
-            .await
-            .unwrap()
+        sqlx::query_as(crate::infra::db::composed_sql(format!(
+            "{SELECT_MFA_ROW} WHERE mfa_token_hash = ?1"
+        )))
+        .bind(digest(token))
+        .fetch_optional(self.pools.reader().executor())
+        .await
+        .unwrap()
     }
 
     async fn mfa_row(&self, id: &str) -> Option<MfaRow> {
-        sqlx::query_as(&format!("{SELECT_MFA_ROW} WHERE id = ?1"))
-            .bind(id)
-            .fetch_optional(self.pools.reader().executor())
-            .await
-            .unwrap()
+        sqlx::query_as(crate::infra::db::composed_sql(format!(
+            "{SELECT_MFA_ROW} WHERE id = ?1"
+        )))
+        .bind(id)
+        .fetch_optional(self.pools.reader().executor())
+        .await
+        .unwrap()
     }
 
     async fn mfa_active_count(&self, user: UserId) -> i64 {

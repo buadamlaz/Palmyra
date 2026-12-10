@@ -42,7 +42,7 @@ async fn latest_scalar<T>(stack: &Stack, sql: &str) -> T
 where
     T: Send + Unpin + for<'r> sqlx::Decode<'r, sqlx::Sqlite> + sqlx::Type<sqlx::Sqlite>,
 {
-    sqlx::query_scalar(sql)
+    sqlx::query_scalar(sqlx::AssertSqlSafe(sql))
         .fetch_one(stack.pools.reader().executor())
         .await
         .unwrap()

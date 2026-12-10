@@ -26,7 +26,7 @@ pub(crate) fn embedded_files() -> Vec<(String, String)> {
                     migration.version,
                     migration.description.replace(' ', "_")
                 ),
-                migration.sql.to_string(),
+                migration.sql.as_str().to_owned(),
             )
         })
         .collect()
@@ -227,13 +227,13 @@ async fn it_migrate_from_0001_derives_email_linking_by_protocol() {
         } else {
             "NULL, NULL"
         };
-        sqlx::query(&format!(
+        sqlx::query(crate::infra::db::composed_sql(format!(
             "INSERT INTO identity_providers
                  (id, key, display_name, kind, authorization_endpoint, token_endpoint,
                   client_id, created_at, updated_at)
              VALUES (?1, ?1, ?1, ?2, {endpoints}, 'client', '2026-09-25T12:00:00.000Z',
                      '2026-09-25T12:00:00.000Z')"
-        ))
+        )))
         .bind(id)
         .bind(kind)
         .execute(&mut connection)
@@ -468,12 +468,12 @@ async fn it_migrate_email_linking_rejects_non_boolean_values() {
     let mut connection = raw_connection(data.path()).await;
     for (index, value) in ["2", "-1", "NULL"].into_iter().enumerate() {
         let id = format!("0192f3a1-0000-7000-8000-00000000010{index}");
-        let outcome = sqlx::query(&format!(
+        let outcome = sqlx::query(crate::infra::db::composed_sql(format!(
             "INSERT INTO identity_providers
                  (id, key, display_name, kind, client_id, allow_email_linking, created_at, updated_at)
              VALUES (?1, ?1, ?1, 'oidc', 'client', {value}, '2026-09-25T12:00:00.000Z',
                      '2026-09-25T12:00:00.000Z')"
-        ))
+        )))
         .bind(id)
         .execute(&mut connection)
         .await;
@@ -582,7 +582,7 @@ async fn it_migrate_session_revoked_reason_accepts_identity_unlink() {
          VALUES ('link', 'owner', 'corp', 'subject-1', 'manual', '2026-09-25T12:00:00.000Z')",
         device.as_str(),
     ] {
-        sqlx::query(statement)
+        sqlx::query(sqlx::AssertSqlSafe(statement))
             .execute(&mut connection)
             .await
             .unwrap();
@@ -857,7 +857,7 @@ async fn it_migrate_deletion_lifecycle_keeps_existing_folders_live_and_checksums
                  'completed', '0192f3a1-0000-7000-8000-0000000000a2',
                  '2026-09-25T12:00:00.000Z', '2026-09-25T12:00:00.000Z', '2026-09-26T12:00:00.000Z')",
     ] {
-        sqlx::query(statement).execute(&mut connection).await.unwrap();
+        sqlx::query(sqlx::AssertSqlSafe(statement)).execute(&mut connection).await.unwrap();
     }
     let folders_before: Vec<(String, Option<String>, String, i64)> =
         sqlx::query_as("SELECT id, parent_id, name, depth FROM folders ORDER BY id")
@@ -1190,26 +1190,29 @@ const TRANSFER_TABLES: [&str; 4] = [
 async fn transfer_shape(connection: &mut SqliteConnection) -> Vec<String> {
     let mut shape = Vec::new();
     for table in TRANSFER_TABLES {
-        let columns: Vec<(String, String, i64, i64)> = sqlx::query_as(&format!(
-            "SELECT name, type, \"notnull\", pk FROM pragma_table_info('{table}')"
-        ))
-        .fetch_all(&mut *connection)
-        .await
-        .unwrap();
-        let foreign_keys: Vec<(String, String, String, String)> = sqlx::query_as(&format!(
+        let columns: Vec<(String, String, i64, i64)> =
+            sqlx::query_as(crate::infra::db::composed_sql(format!(
+                "SELECT name, type, \"notnull\", pk FROM pragma_table_info('{table}')"
+            )))
+            .fetch_all(&mut *connection)
+            .await
+            .unwrap();
+        let foreign_keys: Vec<(String, String, String, String)> =
+            sqlx::query_as(crate::infra::db::composed_sql(format!(
             "SELECT \"from\", \"table\", \"to\", on_delete FROM pragma_foreign_key_list('{table}')
               ORDER BY \"from\", \"table\""
-        ))
-        .fetch_all(&mut *connection)
-        .await
-        .unwrap();
-        let indexes: Vec<(String, Option<String>)> = sqlx::query_as(&format!(
-            "SELECT name, sql FROM sqlite_schema WHERE type = 'index' AND tbl_name = '{table}'
+        )))
+            .fetch_all(&mut *connection)
+            .await
+            .unwrap();
+        let indexes: Vec<(String, Option<String>)> =
+            sqlx::query_as(crate::infra::db::composed_sql(format!(
+                "SELECT name, sql FROM sqlite_schema WHERE type = 'index' AND tbl_name = '{table}'
                 AND sql IS NOT NULL ORDER BY name"
-        ))
-        .fetch_all(&mut *connection)
-        .await
-        .unwrap();
+            )))
+            .fetch_all(&mut *connection)
+            .await
+            .unwrap();
         shape.push(format!("{table} {columns:?} {foreign_keys:?} {indexes:?}"));
     }
     shape
@@ -1294,7 +1297,7 @@ async fn it_migrate_relative_path_exact_dot_segments_rebuilds_transfer_tables_wi
          VALUES ('s3mp-1', 1, 5242880, 'etag-1', 'uploaded', 1), ('s3mp-1', 2, 120, NULL, 'planned', 0)"
             .to_owned(),
     ] {
-        sqlx::query(&statement).execute(&mut connection).await.unwrap();
+        sqlx::query(crate::infra::db::composed_sql(&statement)).execute(&mut connection).await.unwrap();
     }
     let rows_before = transfer_rows(&mut connection).await;
     let shape_before = transfer_shape(&mut connection).await;
@@ -1363,12 +1366,12 @@ async fn it_migrate_relative_path_exact_dot_segments_rebuilds_transfer_tables_wi
         (5, "a/..hidden"),
         (6, "x/mid..dle/y"),
     ] {
-        sqlx::query(&transfer_item_insert(
+        sqlx::query(crate::infra::db::composed_sql(transfer_item_insert(
             &format!("0192f3a1-0000-7000-8000-0000000000f{ordinal}"),
             ordinal,
             prefix,
             &format!("{ordinal:0>32}"),
-        ))
+        )))
         .execute(&mut connection)
         .await
         .unwrap_or_else(|error| panic!("{prefix:?} must be accepted: {error}"));
@@ -1380,12 +1383,12 @@ async fn it_migrate_relative_path_exact_dot_segments_rebuilds_transfer_tables_wi
         (10, "x/../y"),
         (11, "/abs"),
     ] {
-        let refused = sqlx::query(&transfer_item_insert(
+        let refused = sqlx::query(crate::infra::db::composed_sql(transfer_item_insert(
             &format!("0192f3a1-0000-7000-8000-0000000000f{ordinal}"),
             ordinal,
             prefix,
             &format!("{ordinal:0>32}"),
-        ))
+        )))
         .execute(&mut connection)
         .await;
         assert!(refused.is_err(), "{prefix:?} must still be refused");

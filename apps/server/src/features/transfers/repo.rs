@@ -789,7 +789,7 @@ async fn counted(
     u32::try_from(total).map_err(|_| invariant("count"))
 }
 
-fn push_state_filter(query: &mut QueryBuilder<'_, Sqlite>, states: &[TransferSessionState]) {
+fn push_state_filter(query: &mut QueryBuilder<Sqlite>, states: &[TransferSessionState]) {
     if states.is_empty() {
         return;
     }

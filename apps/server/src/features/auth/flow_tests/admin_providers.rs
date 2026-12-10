@@ -110,9 +110,9 @@ impl Stack {
     }
 
     pub(super) async fn provider_scalar(&self, id: &str, column: &str) -> Option<String> {
-        sqlx::query_scalar(&format!(
+        sqlx::query_scalar(crate::infra::db::composed_sql(format!(
             "SELECT CAST({column} AS TEXT) FROM identity_providers WHERE id = ?1"
-        ))
+        )))
         .bind(id)
         .fetch_one(self.pools.reader().executor())
         .await

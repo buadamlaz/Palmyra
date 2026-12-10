@@ -139,10 +139,12 @@ impl Harness {
     }
 
     async fn count(&self, predicate: &str) -> i64 {
-        sqlx::query_scalar(&format!("SELECT COUNT(*) FROM jobs WHERE {predicate}"))
-            .fetch_one(self.pools.reader().executor())
-            .await
-            .unwrap()
+        sqlx::query_scalar(crate::infra::db::composed_sql(format!(
+            "SELECT COUNT(*) FROM jobs WHERE {predicate}"
+        )))
+        .fetch_one(self.pools.reader().executor())
+        .await
+        .unwrap()
     }
 
     fn dispatcher(&self, registry: Registry, jitter: Jitter, audit: JobAudit) -> Dispatcher {

@@ -143,10 +143,12 @@ pub async fn find_all_by_email_normalized_in_tx(
     tx: &mut WriteTx<'_>,
     email: &NormalizedIdentifier,
 ) -> Result<Vec<User>, UserError> {
-    let rows = sqlx::query(&format!("{SELECT_BY_EMAIL_NORMALIZED} LIMIT 2"))
-        .bind(email.as_str())
-        .fetch_all(tx.executor())
-        .await?;
+    let rows = sqlx::query(crate::infra::db::composed_sql(format!(
+        "{SELECT_BY_EMAIL_NORMALIZED} LIMIT 2"
+    )))
+    .bind(email.as_str())
+    .fetch_all(tx.executor())
+    .await?;
     rows.iter().map(user_from).collect()
 }
 

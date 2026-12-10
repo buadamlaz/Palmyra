@@ -148,7 +148,7 @@ pub async fn probe(provider: &dyn StorageProvider, rows: &[SampledRow]) -> Consi
 
 async fn first_row(
     reader: &ReadPool,
-    query: &str,
+    query: &'static str,
     floor: &str,
 ) -> Result<Option<SampledRow>, DbError> {
     let row: Option<(String, String, String)> = sqlx::query_as(query)

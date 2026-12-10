@@ -852,21 +852,23 @@ impl S3Rig {
             "storage_objects",
             "files",
         ] {
-            let columns: Vec<String> =
-                sqlx::query_scalar(&format!("SELECT name FROM pragma_table_info('{table}')"))
-                    .fetch_all(self.stack.pools.reader().executor())
-                    .await
-                    .unwrap();
+            let columns: Vec<String> = sqlx::query_scalar(crate::infra::db::composed_sql(format!(
+                "SELECT name FROM pragma_table_info('{table}')"
+            )))
+            .fetch_all(self.stack.pools.reader().executor())
+            .await
+            .unwrap();
             let expression = columns
                 .iter()
                 .map(|column| format!("quote({column})"))
                 .collect::<Vec<_>>()
                 .join(" || '|' || ");
-            let rows: Vec<String> =
-                sqlx::query_scalar(&format!("SELECT {expression} FROM {table}"))
-                    .fetch_all(self.stack.pools.reader().executor())
-                    .await
-                    .unwrap();
+            let rows: Vec<String> = sqlx::query_scalar(crate::infra::db::composed_sql(format!(
+                "SELECT {expression} FROM {table}"
+            )))
+            .fetch_all(self.stack.pools.reader().executor())
+            .await
+            .unwrap();
             for row in rows {
                 all.push_str(&row);
                 all.push('\n');

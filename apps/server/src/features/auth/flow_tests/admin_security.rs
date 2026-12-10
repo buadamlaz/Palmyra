@@ -201,17 +201,17 @@ impl Stack {
     }
 
     async fn strings(&self, sql: &str) -> Vec<String> {
-        sqlx::query_scalar(sql)
+        sqlx::query_scalar(sqlx::AssertSqlSafe(sql))
             .fetch_all(self.pools.reader().executor())
             .await
             .unwrap()
     }
 
     async fn lock_details(&self, user: UserId) -> Option<LockRow> {
-        sqlx::query_as(&format!(
+        sqlx::query_as(crate::infra::db::composed_sql(format!(
             "SELECT failed_count, locked_until, lock_count, cleared_at, cleared_by
                FROM account_lockouts WHERE user_id = '{user}'"
-        ))
+        )))
         .fetch_optional(self.pools.reader().executor())
         .await
         .unwrap()
@@ -221,10 +221,10 @@ impl Stack {
         &self,
         action: &str,
     ) -> Vec<(String, Option<String>, Option<String>, String)> {
-        sqlx::query_as(&format!(
+        sqlx::query_as(crate::infra::db::composed_sql(format!(
             "SELECT actor_type, actor_user_id, target_id, metadata_json
                FROM audit_events WHERE action = '{action}' ORDER BY id"
-        ))
+        )))
         .fetch_all(self.pools.reader().executor())
         .await
         .unwrap()
@@ -235,18 +235,18 @@ impl Stack {
     }
 
     async fn reset_link_state(&self, user: UserId) -> (Option<String>, Option<String>) {
-        sqlx::query_as(&format!(
+        sqlx::query_as(crate::infra::db::composed_sql(format!(
             "SELECT used_at, invalidated_at FROM password_reset_tokens WHERE user_id = '{user}'"
-        ))
+        )))
         .fetch_one(self.pools.reader().executor())
         .await
         .unwrap()
     }
 
     async fn quota_columns(&self, user: UserId) -> (String, Option<i64>, String) {
-        sqlx::query_as(&format!(
+        sqlx::query_as(crate::infra::db::composed_sql(format!(
             "SELECT quota_override_mode, quota_bytes, updated_at FROM users WHERE id = '{user}'"
-        ))
+        )))
         .fetch_one(self.pools.reader().executor())
         .await
         .unwrap()

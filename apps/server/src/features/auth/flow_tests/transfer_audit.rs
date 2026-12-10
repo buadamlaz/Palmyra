@@ -51,11 +51,11 @@ type RawRow = (
 );
 
 pub(super) async fn rows(stack: &Stack, filter: &str) -> Vec<Row> {
-    let raw: Vec<RawRow> = sqlx::query_as(&format!(
+    let raw: Vec<RawRow> = sqlx::query_as(crate::infra::db::composed_sql(format!(
         "SELECT id, action, actor_type, actor_user_id, actor_label, target_type, target_id, result,
                 request_id, client_ip, metadata_json
            FROM audit_events WHERE action IN ({filter}) ORDER BY id"
-    ))
+    )))
     .fetch_all(stack.pools.reader().executor())
     .await
     .unwrap();

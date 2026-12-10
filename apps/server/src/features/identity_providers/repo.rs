@@ -91,10 +91,12 @@ pub async fn find(
     reader: &ReadPool,
     id: ProviderId,
 ) -> Result<Option<ProviderRecord>, ProviderError> {
-    let row = sqlx::query(&format!("SELECT {COLUMNS}{FROM} WHERE p.id = ?1"))
-        .bind(id.to_string())
-        .fetch_optional(reader.executor())
-        .await?;
+    let row = sqlx::query(crate::infra::db::composed_sql(format!(
+        "SELECT {COLUMNS}{FROM} WHERE p.id = ?1"
+    )))
+    .bind(id.to_string())
+    .fetch_optional(reader.executor())
+    .await?;
     row.as_ref().map(record_from).transpose()
 }
 
@@ -102,10 +104,12 @@ pub async fn find_in_tx(
     tx: &mut WriteTx<'_>,
     id: ProviderId,
 ) -> Result<Option<ProviderRecord>, ProviderError> {
-    let row = sqlx::query(&format!("SELECT {COLUMNS}{FROM} WHERE p.id = ?1"))
-        .bind(id.to_string())
-        .fetch_optional(tx.executor())
-        .await?;
+    let row = sqlx::query(crate::infra::db::composed_sql(format!(
+        "SELECT {COLUMNS}{FROM} WHERE p.id = ?1"
+    )))
+    .bind(id.to_string())
+    .fetch_optional(tx.executor())
+    .await?;
     row.as_ref().map(record_from).transpose()
 }
 
@@ -113,10 +117,12 @@ pub async fn find_by_slug(
     reader: &ReadPool,
     slug: &str,
 ) -> Result<Option<ProviderRecord>, ProviderError> {
-    let row = sqlx::query(&format!("SELECT {COLUMNS}{FROM} WHERE p.key = ?1"))
-        .bind(slug)
-        .fetch_optional(reader.executor())
-        .await?;
+    let row = sqlx::query(crate::infra::db::composed_sql(format!(
+        "SELECT {COLUMNS}{FROM} WHERE p.key = ?1"
+    )))
+    .bind(slug)
+    .fetch_optional(reader.executor())
+    .await?;
     row.as_ref().map(record_from).transpose()
 }
 
@@ -136,9 +142,9 @@ pub async fn user_has_link(
 }
 
 pub async fn list_enabled(reader: &ReadPool) -> Result<Vec<ProviderRecord>, ProviderError> {
-    let rows = sqlx::query(&format!(
+    let rows = sqlx::query(crate::infra::db::composed_sql(format!(
         "SELECT {COLUMNS}{FROM} WHERE p.is_enabled = 1 ORDER BY p.sort_order, p.key"
-    ))
+    )))
     .fetch_all(reader.executor())
     .await?;
     rows.iter().map(record_from).collect()
@@ -399,7 +405,7 @@ fn consumed_from(row: &SqliteRow) -> Result<ConsumedAuthRequest, ProviderError> 
     })
 }
 
-type Query<'q> = sqlx::query::Query<'q, Sqlite, sqlx::sqlite::SqliteArguments<'q>>;
+type Query<'q> = sqlx::query::Query<'q, Sqlite, sqlx::sqlite::SqliteArguments>;
 
 fn bind_all<'q>(query: Query<'q>, write: &ProviderWrite<'_>, second: String) -> Query<'q> {
     let endpoints = write.kind.endpoints();

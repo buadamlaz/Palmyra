@@ -111,11 +111,11 @@ impl Stack {
     }
 
     pub(super) async fn settings_audit(&self) -> Vec<AuditRow> {
-        sqlx::query_as(&format!(
+        sqlx::query_as(crate::infra::db::composed_sql(format!(
             "SELECT action, actor_type, actor_user_id, target_type, target_id, target_label,
                     result, metadata_json
                FROM audit_events WHERE action IN ({AUDIT_ACTIONS}) ORDER BY id"
-        ))
+        )))
         .fetch_all(self.pools.reader().executor())
         .await
         .unwrap()

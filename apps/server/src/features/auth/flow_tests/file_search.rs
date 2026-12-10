@@ -173,7 +173,7 @@ impl Stack {
         }
     }
 
-    async fn plan(&self, build: impl FnOnce(&mut QueryBuilder<'_, Sqlite>)) -> Vec<String> {
+    async fn plan(&self, build: impl FnOnce(&mut QueryBuilder<Sqlite>)) -> Vec<String> {
         let mut query = QueryBuilder::<Sqlite>::new("EXPLAIN QUERY PLAN ");
         build(&mut query);
         query
@@ -1530,7 +1530,7 @@ async fn it_search_primary_query_is_driven_by_files_fts() {
             };
             let mut text = QueryBuilder::<Sqlite>::new("");
             push_indexed(&mut text, &probe);
-            let sql = text.sql().to_owned();
+            let sql = text.sql().as_str().to_owned();
             assert!(sql.contains("files_fts MATCH ?"), "{sort}: {sql}");
             assert!(sql.contains("f.owner_id = ?"), "{sort}: {sql}");
             assert!(
@@ -1573,7 +1573,7 @@ async fn it_search_primary_query_is_driven_by_files_fts() {
     };
     let mut text = QueryBuilder::<Sqlite>::new("");
     push_scanned(&mut text, &probe);
-    let sql = text.sql().to_owned();
+    let sql = text.sql().as_str().to_owned();
     assert!(sql.contains("owner_id = ?"), "{sql}");
     assert!(sql.contains("LIMIT ?"), "{sql}");
     assert!(sql.contains("instr(name_normalized, ?"), "{sql}");
