@@ -53,6 +53,8 @@
     "folderDepthExceeded": "Klasörler en fazla 64 düzey iç içe olabilir. Daha az derin bir konum seçin.",
     "folderCycle": "Bir klasör kendi içine veya kendi alt klasörlerinden birine taşınamaz.",
     "folderDeleting": "Bu klasör siliniyor.",
+    "shareNotFound": "Bu paylaşım artık yok.",
+    "shareAliasTaken": "Bu bağlantı zaten kullanılıyor. Başka bir tane seçin.",
     "batchDeleteFailed": "Seçilen öğelerin hiçbiri silinemedi.",
     "rangeNotSatisfiable": "Dosyanın istenen bölümü kullanılamıyor. İndirmeyi yeniden başlatın.",
     "previewUnsupported": "Bu dosya türü önizlenemiyor. Açmak için indirin.",

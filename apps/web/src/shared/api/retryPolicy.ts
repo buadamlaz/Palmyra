@@ -91,6 +91,8 @@ export const RETRY_CLASS: Readonly<Record<ErrorCode, RetryClass>> = {
   FOLDER_DEPTH_EXCEEDED: "never",
   FOLDER_CYCLE: "never",
   FOLDER_DELETING: "never",
+  SHARE_NOT_FOUND: "never",
+  SHARE_ALIAS_TAKEN: "never",
   RANGE_NOT_SATISFIABLE: "never",
   PREVIEW_UNSUPPORTED: "never",
   PREVIEW_TOO_LARGE: "never",

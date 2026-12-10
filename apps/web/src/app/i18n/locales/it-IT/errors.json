@@ -53,6 +53,8 @@
     "folderDepthExceeded": "Le cartelle possono essere annidate al massimo per 64 livelli. Scegli una posizione meno profonda.",
     "folderCycle": "Una cartella non può essere spostata dentro se stessa o in una delle sue sottocartelle.",
     "folderDeleting": "Questa cartella è in corso di eliminazione.",
+    "shareNotFound": "Questa condivisione non esiste più.",
+    "shareAliasTaken": "Questo link è già in uso. Scegline un altro.",
     "batchDeleteFailed": "Nessuno degli elementi selezionati è stato eliminato.",
     "rangeNotSatisfiable": "La parte richiesta del file non è disponibile. Avvia di nuovo il download.",
     "previewUnsupported": "Non è possibile visualizzare l'anteprima di questo tipo di file. Scaricalo per aprirlo.",

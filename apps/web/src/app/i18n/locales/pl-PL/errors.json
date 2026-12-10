@@ -53,6 +53,8 @@
     "folderDepthExceeded": "Foldery można zagnieżdżać maksymalnie na 64 poziomach. Wybierz płytszą lokalizację.",
     "folderCycle": "Folderu nie można przenieść do niego samego ani do jednego z jego podfolderów.",
     "folderDeleting": "Ten folder jest usuwany.",
+    "shareNotFound": "To udostępnienie już nie istnieje.",
+    "shareAliasTaken": "Ten link jest już używany. Wybierz inny.",
     "batchDeleteFailed": "Nie udało się usunąć żadnego z zaznaczonych elementów.",
     "rangeNotSatisfiable": "Żądana część pliku jest niedostępna. Rozpocznij pobieranie od nowa.",
     "previewUnsupported": "Tego typu pliku nie można wyświetlić w podglądzie. Pobierz go, aby go otworzyć.",

@@ -315,6 +315,11 @@ pub enum AuditAction {
     FolderDeleted,
     TransferCanceled,
     TransferExpired,
+    ShareCreated,
+    ShareUpdated,
+    SharePasswordChanged,
+    ShareItemsChanged,
+    ShareDeleted,
 }
 
 impl AuditAction {
@@ -366,6 +371,11 @@ impl AuditAction {
         Self::FolderDeleted,
         Self::TransferCanceled,
         Self::TransferExpired,
+        Self::ShareCreated,
+        Self::ShareUpdated,
+        Self::SharePasswordChanged,
+        Self::ShareItemsChanged,
+        Self::ShareDeleted,
     ];
 
     pub const fn as_str(self) -> &'static str {
@@ -417,6 +427,11 @@ impl AuditAction {
             Self::FolderDeleted => "FOLDER_DELETED",
             Self::TransferCanceled => "TRANSFER_CANCELED",
             Self::TransferExpired => "TRANSFER_EXPIRED",
+            Self::ShareCreated => "SHARE_CREATED",
+            Self::ShareUpdated => "SHARE_UPDATED",
+            Self::SharePasswordChanged => "SHARE_PASSWORD_CHANGED",
+            Self::ShareItemsChanged => "SHARE_ITEMS_CHANGED",
+            Self::ShareDeleted => "SHARE_DELETED",
         }
     }
 
@@ -468,7 +483,12 @@ impl AuditAction {
             | Self::FileUploaded
             | Self::FileDeleted
             | Self::FolderDeleted
-            | Self::TransferCanceled => WritePath::InTransaction,
+            | Self::TransferCanceled
+            | Self::ShareCreated
+            | Self::ShareUpdated
+            | Self::SharePasswordChanged
+            | Self::ShareItemsChanged
+            | Self::ShareDeleted => WritePath::InTransaction,
         }
     }
 }

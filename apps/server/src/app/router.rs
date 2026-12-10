@@ -26,6 +26,7 @@ use crate::features::branding;
 use crate::features::downloads;
 use crate::features::files;
 use crate::features::folders;
+use crate::features::shares;
 use crate::features::{identity_providers, settings, setup, transfers, users};
 use crate::infra::http::csrf::{self, AnonymousCsrf, CsrfGuard, RequestContent, RequestGate};
 use crate::infra::http::encoding::{
@@ -675,6 +676,7 @@ pub fn application_routes() -> Routes<AppState> {
         .merge(files::routes::routes())
         .merge(downloads::routes::routes())
         .merge(folders::routes::routes())
+        .merge(shares::routes::routes())
         .merge(identity_providers::routes::routes())
         .merge(identity_providers::link_routes::routes())
         .merge(identity_providers::password_login_routes::routes())

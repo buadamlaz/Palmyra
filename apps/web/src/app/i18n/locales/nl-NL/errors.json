@@ -53,6 +53,8 @@
     "folderDepthExceeded": "Mappen kunnen maximaal 64 niveaus diep genest zijn. Kies een minder diepe locatie.",
     "folderCycle": "Een map kan niet naar zichzelf of naar een van zijn eigen submappen worden verplaatst.",
     "folderDeleting": "Deze map wordt momenteel verwijderd.",
+    "shareNotFound": "Deze deellink bestaat niet meer.",
+    "shareAliasTaken": "Deze link is al in gebruik. Kies een andere.",
     "batchDeleteFailed": "Geen van de geselecteerde items kon worden verwijderd.",
     "rangeNotSatisfiable": "Het gevraagde deel van het bestand is niet beschikbaar. Start de download opnieuw.",
     "previewUnsupported": "Van dit bestandstype is geen voorbeeld mogelijk. Download het om het te openen.",

@@ -62,6 +62,7 @@ use crate::features::settings::{
     SettingsService, SmtpTestService,
 };
 use crate::features::setup::SetupService;
+use crate::features::shares::ShareService;
 #[cfg(feature = "e2e-fixture")]
 use crate::features::transfers::finalize::PauseHook;
 use crate::features::transfers::finalize::{
@@ -865,6 +866,13 @@ async fn initialize(
         Arc::clone(&clock),
         Arc::clone(&email_keys),
     );
+    let shares = ShareService::new(
+        database.pools().clone(),
+        Arc::clone(&clock),
+        Arc::clone(&email_keys),
+        settings.clone(),
+        audit_service.clone(),
+    );
     let files = FileService::new(
         database.pools().clone(),
         Arc::clone(&clock),
@@ -991,6 +999,7 @@ async fn initialize(
         profile,
         admin_users,
         folders,
+        shares,
         files,
         downloads,
         transfers,
@@ -1348,6 +1357,7 @@ struct RequestServices {
     profile: ProfileService,
     admin_users: AdminUserService,
     folders: FolderService,
+    shares: ShareService,
     files: FileService,
     downloads: DownloadService,
     transfers: TransferService,
@@ -1393,6 +1403,7 @@ fn composed_router(
             .layer(axum::Extension(services.profile))
             .layer(axum::Extension(services.admin_users))
             .layer(axum::Extension(services.folders))
+            .layer(axum::Extension(services.shares))
             .layer(axum::Extension(services.files))
             .layer(axum::Extension(services.downloads))
             .layer(axum::Extension(services.transfers))

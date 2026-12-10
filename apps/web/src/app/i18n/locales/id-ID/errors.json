@@ -53,6 +53,8 @@
     "folderDepthExceeded": "Folder dapat bersarang paling dalam 64 tingkat. Pilih lokasi yang tidak terlalu dalam.",
     "folderCycle": "Folder tidak dapat dipindahkan ke dalam dirinya sendiri atau ke salah satu subfoldernya.",
     "folderDeleting": "Folder ini sedang dihapus.",
+    "shareNotFound": "Berbagi ini sudah tidak ada.",
+    "shareAliasTaken": "Tautan ini sudah digunakan. Pilih yang lain.",
     "batchDeleteFailed": "Tidak ada item terpilih yang dapat dihapus.",
     "rangeNotSatisfiable": "Bagian file yang diminta tidak tersedia. Mulai ulang unduhan.",
     "previewUnsupported": "Jenis berkas ini tidak dapat dipratinjau. Unduh untuk membukanya.",
