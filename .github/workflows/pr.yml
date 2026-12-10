@@ -60,7 +60,7 @@ jobs:
       - uses: Swatinem/rust-cache@6323deb102c322ba6fcbdcafc7e3dddab59af2b6 # v2.9.2
       - uses: taiki-e/install-action@7623a79cdfecb99d681017af368ca353d9f49bb5 # v2.87.19
         with:
-          tool: cargo-deny@0.20.2
+          tool: cargo-deny@0.22.3
       - run: cargo fmt --check
       - run: cargo clippy --all-targets --locked -- -D warnings
       - run: cargo clippy --all-targets --locked --features openapi-export -- -D warnings
@@ -70,16 +70,24 @@ jobs:
   rust-test:
     name: Rust test
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      - uses: pnpm/action-setup@ea17c68df8912ef543352723c149a84f56e3d413 # v6.1.0
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version: 24
+          cache: pnpm
       - run: rustup toolchain install
       - uses: Swatinem/rust-cache@6323deb102c322ba6fcbdcafc7e3dddab59af2b6 # v2.9.2
       - uses: taiki-e/install-action@7623a79cdfecb99d681017af368ca353d9f49bb5 # v2.87.19
         with:
           tool: cargo-nextest@0.9.146
+      - run: pnpm install --frozen-lockfile
+      # The server embeds apps/web/dist at compile time; build it first.
+      - run: pnpm --filter web build
       - run: cargo nextest run --locked --profile ci
       - run: cargo nextest run --locked --profile ci --features e2e-fixture -E 'test(e2e_fixture) | binary(it_finalize_process)'
       - run: cargo run --locked --bin palmr -- --version
@@ -140,6 +148,8 @@ jobs:
       - run: pnpm --filter @palmr/tus-conformance format:check
       - run: pnpm --filter @palmr/tus-conformance lint
       - run: pnpm --filter @palmr/tus-conformance typecheck
+      # The server embeds apps/web/dist at compile time; build it first.
+      - run: pnpm --filter web build
       - run: cargo build --locked --package palmr-server --bin palmr
       - name: No skipped or todo conformance test
         run: "! grep -rnE '\\b(it|test|describe)\\.(todo|skip|skipIf)\\b' tests/tus-conformance/test"
