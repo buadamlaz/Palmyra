@@ -1,3 +1,26 @@
 {
-  "title": "Genel Bakış"
+  "title": "Genel Bakış",
+  "storage": {
+    "title": "Depolama kullanımı",
+    "total": "Toplam: {{size}}",
+    "unlimited": "Sınırsız",
+    "used": "{{size}} kullanıldı",
+    "available": "{{size}} boş",
+    "retry": "Yeniden dene"
+  },
+  "quick": {
+    "soon": "Yakında",
+    "files": {
+      "title": "Dosyalarım",
+      "description": "Dosyalarınızı yükleyin, düzenleyin ve yönetin"
+    },
+    "shares": {
+      "title": "Paylaşımlarım",
+      "description": "Dosya paylaşımları oluşturun ve yönetin"
+    },
+    "receive": {
+      "title": "Dosya alma linkleri",
+      "description": "Başkalarının size dosya gönderebileceği linkler oluşturun"
+    }
+  }
 }
