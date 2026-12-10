@@ -57,7 +57,7 @@ pub fn build(
     ca_file: Option<&Path>,
     verify_certificates: bool,
 ) -> Result<S3TlsConfig, S3SetupError> {
-    let provider = Arc::new(rustls::crypto::ring::default_provider());
+    let provider = Arc::new(crate::infra::tls::crypto_provider());
     let builder = rustls::ClientConfig::builder_with_provider(Arc::clone(&provider))
         .with_safe_default_protocol_versions()
         .map_err(|_| S3SetupError::TlsConfiguration)?;
