@@ -12,14 +12,12 @@
     }
   },
   "nav": {
-    "label": "主导航",
     "overview": "概览",
-    "settings": "设置",
-    "open": "打开导航",
-    "more": "更多",
-    "collapse": "收起导航",
-    "expand": "展开导航",
-    "admin": "管理"
+    "settings": "设置"
+  },
+  "header": {
+    "language": "语言",
+    "theme": "主题"
   },
   "user": {
     "menu": {

@@ -12,14 +12,12 @@
     }
   },
   "nav": {
-    "label": "メインナビゲーション",
     "overview": "概要",
-    "settings": "設定",
-    "open": "ナビゲーションを開く",
-    "more": "その他",
-    "collapse": "ナビゲーションを折りたたむ",
-    "expand": "ナビゲーションを展開する",
-    "admin": "管理"
+    "settings": "設定"
+  },
+  "header": {
+    "language": "言語",
+    "theme": "テーマ"
   },
   "user": {
     "menu": {

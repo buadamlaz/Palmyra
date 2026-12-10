@@ -12,14 +12,12 @@
     }
   },
   "nav": {
-    "label": "Huvudnavigering",
     "overview": "Översikt",
-    "settings": "Inställningar",
-    "open": "Öppna navigering",
-    "more": "Mer",
-    "collapse": "Fäll ihop navigering",
-    "expand": "Expandera navigering",
-    "admin": "Administration"
+    "settings": "Inställningar"
+  },
+  "header": {
+    "language": "Språk",
+    "theme": "Tema"
   },
   "user": {
     "menu": {

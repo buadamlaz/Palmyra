@@ -87,7 +87,7 @@ describe("profile reconciliation", () => {
     const { state, user, queryClient } = renderSettings("/settings/profile");
     const firstName = await screen.findByLabelText("First name");
     const account = screen.getByRole("button", { name: "Account menu" });
-    expect(within(account).getByText("Ada Lovelace")).toBeDefined();
+    expect(within(account).getByText("AL")).toBeDefined();
     const meCalls = state.calls.me;
 
     await user.clear(firstName);
@@ -95,7 +95,7 @@ describe("profile reconciliation", () => {
     await user.click(screen.getByRole("button", { name: "Save changes" }));
 
     await waitFor(() => {
-      expect(within(account).getByText("Grace Lovelace")).toBeDefined();
+      expect(within(account).getByText("GL")).toBeDefined();
     });
     expect(state.profileBodies).toEqual([{ firstName: "Grace", lastName: "Lovelace" }]);
     expect(state.calls.me).toBeGreaterThan(meCalls);

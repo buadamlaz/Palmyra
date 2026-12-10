@@ -12,14 +12,12 @@
     }
   },
   "nav": {
-    "label": "Navigasi utama",
     "overview": "Ikhtisar",
-    "settings": "Pengaturan",
-    "open": "Buka navigasi",
-    "more": "Lainnya",
-    "collapse": "Ciutkan navigasi",
-    "expand": "Perluas navigasi",
-    "admin": "Administrasi"
+    "settings": "Pengaturan"
+  },
+  "header": {
+    "language": "Bahasa",
+    "theme": "Tema"
   },
   "user": {
     "menu": {

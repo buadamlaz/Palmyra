@@ -12,14 +12,12 @@
     }
   },
   "nav": {
-    "label": "Primary navigation",
     "overview": "Overview",
-    "settings": "Settings",
-    "open": "Open navigation",
-    "more": "More",
-    "collapse": "Collapse navigation",
-    "expand": "Expand navigation",
-    "admin": "Admin"
+    "settings": "Settings"
+  },
+  "header": {
+    "language": "Language",
+    "theme": "Theme"
   },
   "user": {
     "menu": {

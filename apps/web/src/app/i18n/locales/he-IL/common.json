@@ -12,14 +12,12 @@
     }
   },
   "nav": {
-    "label": "ניווט ראשי",
     "overview": "סקירה כללית",
-    "settings": "הגדרות",
-    "open": "פתיחת ניווט",
-    "more": "עוד",
-    "collapse": "כיווץ ניווט",
-    "expand": "הרחבת ניווט",
-    "admin": "ניהול"
+    "settings": "הגדרות"
+  },
+  "header": {
+    "language": "שפה",
+    "theme": "ערכת נושא"
   },
   "user": {
     "menu": {
