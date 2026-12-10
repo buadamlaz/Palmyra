@@ -165,7 +165,7 @@ test("component_footer_version_and_powered_by_toggles", async () => {
     initialEntries: ["/overview"],
   });
   await screen.findByTestId("app-shell");
-  expect(screen.getByTestId("app-version").textContent).toBe("4.0.0");
+  expect(screen.getByTestId("app-version").textContent).toBe("0.1.0");
   const poweredBy = screen.getByTestId("powered-by");
   expect(poweredBy.textContent).toBe(POWERED_BY_TEXT);
   expect(poweredBy.getAttribute("href")).toBe(PALMYRA_REPOSITORY_URL);
@@ -185,7 +185,7 @@ test("component_footer_version_and_powered_by_toggles", async () => {
     initialEntries: ["/overview"],
   });
   await screen.findByTestId("app-shell");
-  expect(screen.getByTestId("app-version").textContent).toBe("4.0.0");
+  expect(screen.getByTestId("app-version").textContent).toBe("0.1.0");
   expect(screen.queryByTestId("powered-by")).toBeNull();
   withoutCredit.view.unmount();
 
