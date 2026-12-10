@@ -12,14 +12,12 @@
     }
   },
   "nav": {
-    "label": "Nawigacja główna",
     "overview": "Przegląd",
-    "settings": "Ustawienia",
-    "open": "Otwórz nawigację",
-    "more": "Więcej",
-    "collapse": "Zwiń nawigację",
-    "expand": "Rozwiń nawigację",
-    "admin": "Administracja"
+    "settings": "Ustawienia"
+  },
+  "header": {
+    "language": "Język",
+    "theme": "Motyw"
   },
   "user": {
     "menu": {

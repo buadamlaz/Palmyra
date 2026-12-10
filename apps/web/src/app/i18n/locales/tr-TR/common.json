@@ -12,14 +12,12 @@
     }
   },
   "nav": {
-    "label": "Ana gezinme",
     "overview": "Genel Bakış",
-    "settings": "Ayarlar",
-    "open": "Gezinmeyi aç",
-    "more": "Daha fazla",
-    "collapse": "Gezinmeyi daralt",
-    "expand": "Gezinmeyi genişlet",
-    "admin": "Yönetim"
+    "settings": "Ayarlar"
+  },
+  "header": {
+    "language": "Dil",
+    "theme": "Tema"
   },
   "user": {
     "menu": {

@@ -12,14 +12,12 @@
     }
   },
   "nav": {
-    "label": "Điều hướng chính",
     "overview": "Tổng quan",
-    "settings": "Cài đặt",
-    "open": "Mở điều hướng",
-    "more": "Thêm",
-    "collapse": "Thu gọn điều hướng",
-    "expand": "Mở rộng điều hướng",
-    "admin": "Quản trị"
+    "settings": "Cài đặt"
+  },
+  "header": {
+    "language": "Ngôn ngữ",
+    "theme": "Giao diện"
   },
   "user": {
     "menu": {

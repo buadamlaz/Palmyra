@@ -7,6 +7,7 @@ export interface AppBrandProps {
   logoUrl: string | null;
   logoSize?: number;
   showName?: boolean;
+  nameFontSize?: number;
   testId?: string;
   style?: CSSProperties;
 }
@@ -16,6 +17,7 @@ export function AppBrand({
   logoUrl,
   logoSize = 32,
   showName = true,
+  nameFontSize,
   testId,
   style,
 }: AppBrandProps) {
@@ -53,8 +55,8 @@ export function AppBrand({
             overflow: "hidden",
             textOverflow: "ellipsis",
             whiteSpace: "nowrap",
-            fontSize: token.fontSizeLG,
-            lineHeight: token.lineHeightLG,
+            fontSize: nameFontSize ?? token.fontSizeLG,
+            lineHeight: nameFontSize === undefined ? token.lineHeightLG : 1.2,
             fontWeight: 650,
             letterSpacing: "-0.015em",
           }}

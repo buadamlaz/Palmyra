@@ -12,14 +12,12 @@
     }
   },
   "nav": {
-    "label": "Hoofdnavigatie",
     "overview": "Overzicht",
-    "settings": "Instellingen",
-    "open": "Navigatie openen",
-    "more": "Meer",
-    "collapse": "Navigatie invouwen",
-    "expand": "Navigatie uitvouwen",
-    "admin": "Beheer"
+    "settings": "Instellingen"
+  },
+  "header": {
+    "language": "Taal",
+    "theme": "Thema"
   },
   "user": {
     "menu": {

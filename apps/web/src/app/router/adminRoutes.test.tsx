@@ -1,4 +1,5 @@
 import { act, screen, waitFor, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { GRACE_ID } from "../../test/adminServer";
 import { meFixture } from "../../test/bootFixtures";
@@ -136,15 +137,14 @@ describe("AdminLayout", () => {
     expect(active()).toEqual(["Security"]);
   });
 
-  test("the primary navigation offers Admin to administrators and marks it selected", async () => {
+  test("the account menu offers Administration to administrators", async () => {
     stubViewportWidth(1280);
     renderAdmin("/admin/users");
     await screen.findByTestId("admin-page");
 
-    const sider = await screen.findByTestId("app-sider");
-    const link = within(sider).getByRole("link", { name: "Admin" });
-    expect(link.getAttribute("href")).toBe("/admin");
-    expect(link.getAttribute("aria-current")).toBe("page");
+    const header = await screen.findByTestId("app-header");
+    await userEvent.click(within(header).getByRole("button", { name: "Account menu" }));
+    expect(await screen.findByRole("menuitem", { name: "Administration" })).toBeDefined();
   });
 
   test.each(["/admin/storage", "/admin/branding", "/admin/audit", "/admin/invites"])(
