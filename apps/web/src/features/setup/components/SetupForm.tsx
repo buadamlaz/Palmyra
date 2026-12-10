@@ -54,7 +54,7 @@ function setupSchema(t: TFunction<"setup">, passwordMinLength: number) {
     .trim()
     .min(1, required)
     .refine((value) => characters(value) <= DISPLAY_TEXT_MAX, {
-      message: t("validation.tooLong", { max: DISPLAY_TEXT_MAX }),
+      error: t("validation.tooLong", { max: DISPLAY_TEXT_MAX }),
     });
   return z.object({
     appName: displayText,
@@ -64,19 +64,19 @@ function setupSchema(t: TFunction<"setup">, passwordMinLength: number) {
       .string()
       .min(1, required)
       .refine((value) => characters(value) >= USERNAME_MIN && characters(value) <= USERNAME_MAX, {
-        message: t("validation.usernameLength", { min: USERNAME_MIN, max: USERNAME_MAX }),
+        error: t("validation.usernameLength", { min: USERNAME_MIN, max: USERNAME_MAX }),
       }),
     email: z
       .string()
       .min(1, required)
       .refine((value) => characters(value) <= EMAIL_MAX && EMAIL_SHAPE.test(value), {
-        message: t("validation.email"),
+        error: t("validation.email"),
       }),
     password: z
       .string()
       .min(1, required)
       .refine((value) => characters(value) >= passwordMinLength, {
-        message: t("validation.passwordLength", { minLength: passwordMinLength }),
+        error: t("validation.passwordLength", { minLength: passwordMinLength }),
       }),
     locale: z.string().min(1, required),
   });

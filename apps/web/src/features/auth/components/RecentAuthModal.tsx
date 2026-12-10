@@ -219,7 +219,7 @@ function CredentialChallenge({
         password: z.string().min(1, t("recentAuth.passwordRequired")),
         totpCode: requireCode
           ? z.string().refine(isTotpCode, {
-              message: t("recentAuth.codeRequired"),
+              error: t("recentAuth.codeRequired"),
             })
           : z.string(),
       }),

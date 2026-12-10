@@ -14,13 +14,13 @@ export function newPasswordSchema(t: TFunction<"auth">, minLength: number) {
         .string()
         .min(1, required)
         .refine((value) => characters(value) >= minLength, {
-          message: t("password.validation.tooShort", { minLength }),
+          error: t("password.validation.tooShort", { minLength }),
         }),
       confirmPassword: z.string().min(1, required),
     })
     .refine((values) => values.newPassword === values.confirmPassword, {
       path: ["confirmPassword"],
-      message: t("password.validation.mismatch"),
+      error: t("password.validation.mismatch"),
     });
 }
 
