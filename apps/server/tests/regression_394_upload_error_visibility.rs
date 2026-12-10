@@ -114,16 +114,29 @@ async fn regression_394_upload_error_visibility() -> Result<()> {
         session_request.as_deref(),
         Some(expiry_failure.header_id.as_str())
     );
-    assert_eq!(
-        world
-            .db
-            .scalar_string(&format!(
-                "SELECT state FROM transfer_sessions WHERE id = '{}'",
-                expiring.session
-            ))
-            .await?,
-        "uploading",
-        "an observed expiry is recorded, never acted on by the request"
+    // The request only records the expiry it observed. Advancing the clock
+    // also makes the recurring expiry reaper due, and the job worker may run it
+    // at any moment; that transition is the reaper's, so it is accepted only
+    // once a reaper job has been claimed.
+    let session_state = world
+        .db
+        .scalar_string(&format!(
+            "SELECT state FROM transfer_sessions WHERE id = '{}'",
+            expiring.session
+        ))
+        .await?;
+    let reaper_ran = world
+        .db
+        .scalar_i64(
+            "SELECT COUNT(*) FROM jobs
+              WHERE kind = 'tus.expire_stale' AND state IN ('claimed', 'succeeded')",
+        )
+        .await?
+        > 0;
+    assert!(
+        session_state == "uploading" || (session_state == "expired" && reaper_ran),
+        "an observed expiry is recorded, never acted on by the request: \
+         state {session_state}, reaper ran {reaper_ran}"
     );
     assert_eq!(before_b.used, 0);
 
