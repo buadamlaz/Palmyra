@@ -129,7 +129,7 @@ pub struct CreateProviderRequest {
     /// OIDC only. Discovery runs from `<issuerUrl>/.well-known/openid-configuration`, and the document's `issuer` must equal this value exactly.
     #[schema(
         max_length = 512,
-        example = "https://sso.example.com/application/o/palmr/"
+        example = "https://sso.example.com/application/o/palmyra/"
     )]
     pub issuer_url: Option<String>,
     #[schema(min_length = 1, max_length = 512)]
@@ -285,7 +285,7 @@ impl JsonRequest for UpdateProviderRequest {
 pub struct DiscoverRequest {
     #[schema(
         max_length = 512,
-        example = "https://sso.example.com/application/o/palmr/"
+        example = "https://sso.example.com/application/o/palmyra/"
     )]
     pub issuer_url: String,
 }
@@ -777,8 +777,8 @@ mod tests {
             "slug": "authentik",
             "displayName": "Company SSO",
             "protocol": "oidc",
-            "issuerUrl": "https://sso.example.com/application/o/palmr/",
-            "clientId": "palmr",
+            "issuerUrl": "https://sso.example.com/application/o/palmyra/",
+            "clientId": "palmyra",
             "clientSecret": "s3cret",
         })
     }

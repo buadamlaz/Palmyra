@@ -232,7 +232,7 @@ mod tests {
     use crate::storage::error::{Retryable, StorageError};
     use crate::storage::s3::{classify_failure, Failure, Operation};
 
-    const SENTINEL: &str = "palmr-classification-leak-sentinel";
+    const SENTINEL: &str = "palmyra-classification-leak-sentinel";
 
     struct Row {
         label: &'static str,

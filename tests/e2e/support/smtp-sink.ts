@@ -1,4 +1,4 @@
-const SINK_URL = process.env.PALMR_E2E_SINK_URL ?? "http://127.0.0.1:8025";
+const SINK_URL = process.env.PALMYRA_E2E_SINK_URL ?? "http://127.0.0.1:8025";
 
 interface SinkSummary {
   ID: string;

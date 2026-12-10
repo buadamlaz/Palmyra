@@ -3,7 +3,7 @@ pub mod support;
 use std::os::unix::fs::PermissionsExt;
 
 use anyhow::{ensure, Result};
-use palmr_server::{Classification, ErrorCode, RetryClass};
+use palmyra_server::{Classification, ErrorCode, RetryClass};
 use serde_json::Value;
 use sha2::{Digest, Sha256};
 
@@ -19,7 +19,7 @@ fn clean(world: &World, body: &str) -> Result<()> {
         world.creds.csrf.as_str(),
         data_dir.as_str(),
         "objects/",
-        "palmr.db",
+        "palmyra.db",
         "X-Amz",
         "SQLITE",
     ] {

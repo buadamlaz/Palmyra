@@ -5,8 +5,8 @@ use std::time::Duration;
 
 use anyhow::{bail, ensure, Context, Result};
 use base64ct::{Base64, Encoding};
-use palmr_stress::gen::{GeneratedStream, Seed};
-use palmr_stress::manifest::Manifest;
+use palmyra_stress::gen::{GeneratedStream, Seed};
+use palmyra_stress::manifest::Manifest;
 use reqwest::{Method, StatusCode};
 use serde_json::json;
 use sha2::{Digest, Sha256};
@@ -137,7 +137,7 @@ impl TusWorld {
         let mut stream = TcpStream::connect((host, port)).await?;
         let head = format!(
             "POST {TUS} HTTP/1.1\r\nHost: {host}:{port}\r\nOrigin: {origin}\r\n\
-             Cookie: palmr_session={session}; palmr_csrf={csrf}\r\nX-Palmr-CSRF: {csrf}\r\n\
+             Cookie: palmyra_session={session}; palmyra_csrf={csrf}\r\nX-Palmyra-CSRF: {csrf}\r\n\
              Tus-Resumable: 1.0.0\r\nUpload-Length: {length}\r\nUpload-Metadata: {metadata}\r\n\
              Content-Type: application/offset+octet-stream\r\nTransfer-Encoding: chunked\r\n\r\n",
             origin = base.origin().ascii_serialization(),
@@ -222,7 +222,7 @@ impl TusWorld {
         let mut stream = TcpStream::connect((host, port)).await?;
         let mut head = format!(
             "PATCH {TUS}/{id} HTTP/1.1\r\nHost: {host}:{port}\r\nOrigin: {origin}\r\n\
-             Cookie: palmr_session={session}; palmr_csrf={csrf}\r\nX-Palmr-CSRF: {csrf}\r\n\
+             Cookie: palmyra_session={session}; palmyra_csrf={csrf}\r\nX-Palmyra-CSRF: {csrf}\r\n\
              Tus-Resumable: 1.0.0\r\nUpload-Offset: {offset}\r\n\
              Content-Type: application/offset+octet-stream\r\nTransfer-Encoding: chunked\r\n",
             id = upload.id,

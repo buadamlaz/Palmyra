@@ -146,7 +146,7 @@ impl fmt::Display for Constraint {
             Self::TrustProxyAllMode => f.write_str(
                 "trusting every proxy is not supported; list the trusted proxy IP addresses or CIDR ranges explicitly",
             ),
-            Self::RequiredForS3 => f.write_str("required when PALMR_STORAGE_PROVIDER=s3"),
+            Self::RequiredForS3 => f.write_str("required when PALMYRA_STORAGE_PROVIDER=s3"),
         }
     }
 }
@@ -525,74 +525,78 @@ mod tests {
     ];
 
     #[rstest]
-    #[case::port_zero("PALMR_PORT", "0", integer(1, 65_535))]
-    #[case::port_too_large("PALMR_PORT", "65536", integer(1, 65_535))]
-    #[case::port_not_numeric("PALMR_PORT", "http", integer(1, 65_535))]
-    #[case::port_negative("PALMR_PORT", "-1", integer(1, 65_535))]
-    #[case::host_name("PALMR_HOST", "localhost", Constraint::IpAddress)]
-    #[case::host_with_port("PALMR_HOST", "0.0.0.0:5487", Constraint::IpAddress)]
-    #[case::base_url_malformed("PALMR_BASE_URL", "not a url", Constraint::AbsoluteUrl)]
-    #[case::base_url_relative("PALMR_BASE_URL", "/palmr", Constraint::AbsoluteUrl)]
-    #[case::base_url_scheme("PALMR_BASE_URL", "ftp://files.example.com", Constraint::HttpScheme)]
+    #[case::port_zero("PALMYRA_PORT", "0", integer(1, 65_535))]
+    #[case::port_too_large("PALMYRA_PORT", "65536", integer(1, 65_535))]
+    #[case::port_not_numeric("PALMYRA_PORT", "http", integer(1, 65_535))]
+    #[case::port_negative("PALMYRA_PORT", "-1", integer(1, 65_535))]
+    #[case::host_name("PALMYRA_HOST", "localhost", Constraint::IpAddress)]
+    #[case::host_with_port("PALMYRA_HOST", "0.0.0.0:5487", Constraint::IpAddress)]
+    #[case::base_url_malformed("PALMYRA_BASE_URL", "not a url", Constraint::AbsoluteUrl)]
+    #[case::base_url_relative("PALMYRA_BASE_URL", "/palmyra", Constraint::AbsoluteUrl)]
+    #[case::base_url_scheme("PALMYRA_BASE_URL", "ftp://files.example.com", Constraint::HttpScheme)]
     #[case::base_url_host_as_scheme(
-        "PALMR_BASE_URL",
+        "PALMYRA_BASE_URL",
         "files.example.com:443",
         Constraint::HttpScheme
     )]
-    #[case::base_url_without_host("PALMR_BASE_URL", "https://", Constraint::UrlHost)]
+    #[case::base_url_without_host("PALMYRA_BASE_URL", "https://", Constraint::UrlHost)]
     #[case::base_url_query(
-        "PALMR_BASE_URL",
+        "PALMYRA_BASE_URL",
         "https://files.example.com/?a=b",
         Constraint::UrlWithoutQuery
     )]
     #[case::base_url_fragment(
-        "PALMR_BASE_URL",
+        "PALMYRA_BASE_URL",
         "https://files.example.com/#top",
         Constraint::UrlWithoutFragment
     )]
-    #[case::trust_proxy_all("PALMR_TRUST_PROXY", "all", Constraint::TrustProxyAllMode)]
+    #[case::trust_proxy_all("PALMYRA_TRUST_PROXY", "all", Constraint::TrustProxyAllMode)]
     #[case::trust_proxy_invalid_entry(
-        "PALMR_TRUST_PROXY",
+        "PALMYRA_TRUST_PROXY",
         "10.0.0.300",
         Constraint::TrustProxyEntry
     )]
-    #[case::trust_proxy_empty_entry("PALMR_TRUST_PROXY", "10.0.0.1,", Constraint::TrustProxyEntry)]
+    #[case::trust_proxy_empty_entry(
+        "PALMYRA_TRUST_PROXY",
+        "10.0.0.1,",
+        Constraint::TrustProxyEntry
+    )]
     #[case::trust_proxy_off_in_list(
-        "PALMR_TRUST_PROXY",
+        "PALMYRA_TRUST_PROXY",
         "off,10.0.0.1",
         Constraint::TrustProxyEntry
     )]
     #[case::trust_proxy_hostname(
-        "PALMR_TRUST_PROXY",
+        "PALMYRA_TRUST_PROXY",
         "proxy.internal",
         Constraint::TrustProxyEntry
     )]
-    #[case::log_format("PALMR_LOG_FORMAT", "xml", one_of(&["json", "pretty"]))]
-    #[case::storage_provider("PALMR_STORAGE_PROVIDER", "minio", one_of(&["local", "s3"]))]
-    #[case::db_read_connections_zero("PALMR_DB_READ_CONNECTIONS", "0", integer(1, 16))]
-    #[case::db_read_connections_too_many("PALMR_DB_READ_CONNECTIONS", "17", integer(1, 16))]
-    #[case::db_read_connections_not_numeric("PALMR_DB_READ_CONNECTIONS", "four", integer(1, 16))]
-    #[case::db_synchronous_off("PALMR_DB_SYNCHRONOUS", "off", one_of(&["full", "normal"]))]
-    #[case::db_synchronous_extra("PALMR_DB_SYNCHRONOUS", "extra", one_of(&["full", "normal"]))]
-    #[case::zip_max_entries_zero("PALMR_ZIP_MAX_ENTRIES", "0", integer(1, 10_000_000))]
-    #[case::zip_max_entries_too_many("PALMR_ZIP_MAX_ENTRIES", "10000001", integer(1, 10_000_000))]
-    #[case::zip_max_entries_negative("PALMR_ZIP_MAX_ENTRIES", "-5", integer(1, 10_000_000))]
-    #[case::zip_max_entries_fractional("PALMR_ZIP_MAX_ENTRIES", "1.5", integer(1, 10_000_000))]
-    #[case::job_workers_zero("PALMR_JOB_WORKERS", "0", integer(1, 64))]
-    #[case::shutdown_grace_zero("PALMR_SHUTDOWN_GRACE_SECS", "0", integer(1, 3_600))]
+    #[case::log_format("PALMYRA_LOG_FORMAT", "xml", one_of(&["json", "pretty"]))]
+    #[case::storage_provider("PALMYRA_STORAGE_PROVIDER", "minio", one_of(&["local", "s3"]))]
+    #[case::db_read_connections_zero("PALMYRA_DB_READ_CONNECTIONS", "0", integer(1, 16))]
+    #[case::db_read_connections_too_many("PALMYRA_DB_READ_CONNECTIONS", "17", integer(1, 16))]
+    #[case::db_read_connections_not_numeric("PALMYRA_DB_READ_CONNECTIONS", "four", integer(1, 16))]
+    #[case::db_synchronous_off("PALMYRA_DB_SYNCHRONOUS", "off", one_of(&["full", "normal"]))]
+    #[case::db_synchronous_extra("PALMYRA_DB_SYNCHRONOUS", "extra", one_of(&["full", "normal"]))]
+    #[case::zip_max_entries_zero("PALMYRA_ZIP_MAX_ENTRIES", "0", integer(1, 10_000_000))]
+    #[case::zip_max_entries_too_many("PALMYRA_ZIP_MAX_ENTRIES", "10000001", integer(1, 10_000_000))]
+    #[case::zip_max_entries_negative("PALMYRA_ZIP_MAX_ENTRIES", "-5", integer(1, 10_000_000))]
+    #[case::zip_max_entries_fractional("PALMYRA_ZIP_MAX_ENTRIES", "1.5", integer(1, 10_000_000))]
+    #[case::job_workers_zero("PALMYRA_JOB_WORKERS", "0", integer(1, 64))]
+    #[case::shutdown_grace_zero("PALMYRA_SHUTDOWN_GRACE_SECS", "0", integer(1, 3_600))]
     #[case::upload_buffer_too_small(
-        "PALMR_UPLOAD_BUFFER_BYTES",
+        "PALMYRA_UPLOAD_BUFFER_BYTES",
         "1024",
         integer(4_096, 16_777_216)
     )]
     #[case::upload_buffer_too_large(
-        "PALMR_UPLOAD_BUFFER_BYTES",
+        "PALMYRA_UPLOAD_BUFFER_BYTES",
         "16777217",
         integer(4_096, 16_777_216)
     )]
-    #[case::max_concurrent_transfers_zero("PALMR_MAX_CONCURRENT_TRANSFERS", "0", integer(1, 64))]
-    #[case::orphan_reap_yes("PALMR_STORAGE_ORPHAN_REAP", "yes", Constraint::Boolean)]
-    #[case::orphan_reap_numeric("PALMR_STORAGE_ORPHAN_REAP", "1", Constraint::Boolean)]
+    #[case::max_concurrent_transfers_zero("PALMYRA_MAX_CONCURRENT_TRANSFERS", "0", integer(1, 64))]
+    #[case::orphan_reap_yes("PALMYRA_STORAGE_ORPHAN_REAP", "yes", Constraint::Boolean)]
+    #[case::orphan_reap_numeric("PALMYRA_STORAGE_ORPHAN_REAP", "1", Constraint::Boolean)]
     fn unit_config_rejects_invalid_value(
         #[case] name: &'static str,
         #[case] value: &'static str,
@@ -612,38 +616,38 @@ mod tests {
     }
 
     #[rstest]
-    #[case::profile("PALMR_S3_PROFILE", "digitalocean", one_of(PROFILES))]
-    #[case::endpoint_scheme("PALMR_S3_ENDPOINT", "minio:9000", Constraint::HttpScheme)]
+    #[case::profile("PALMYRA_S3_PROFILE", "digitalocean", one_of(PROFILES))]
+    #[case::endpoint_scheme("PALMYRA_S3_ENDPOINT", "minio:9000", Constraint::HttpScheme)]
     #[case::endpoint_path(
-        "PALMR_S3_ENDPOINT",
-        "http://minio:9000/palmr",
+        "PALMYRA_S3_ENDPOINT",
+        "http://minio:9000/palmyra",
         Constraint::UrlWithoutPath
     )]
     #[case::endpoint_query(
-        "PALMR_S3_ENDPOINT",
+        "PALMYRA_S3_ENDPOINT",
         "http://minio:9000/?region=x",
         Constraint::UrlWithoutQuery
     )]
     #[case::public_endpoint_malformed(
-        "PALMR_S3_PUBLIC_ENDPOINT",
+        "PALMYRA_S3_PUBLIC_ENDPOINT",
         "s3 example com",
         Constraint::AbsoluteUrl
     )]
     #[case::public_endpoint_fragment(
-        "PALMR_S3_PUBLIC_ENDPOINT",
+        "PALMYRA_S3_PUBLIC_ENDPOINT",
         "https://s3.example.com/#x",
         Constraint::UrlWithoutFragment
     )]
-    #[case::force_path_style("PALMR_S3_FORCE_PATH_STYLE", "maybe", Constraint::Boolean)]
-    #[case::reject_unauthorized("PALMR_S3_REJECT_UNAUTHORIZED", "0", Constraint::Boolean)]
-    #[case::require_part_checksums("PALMR_S3_REQUIRE_PART_CHECKSUMS", "1", Constraint::Boolean)]
+    #[case::force_path_style("PALMYRA_S3_FORCE_PATH_STYLE", "maybe", Constraint::Boolean)]
+    #[case::reject_unauthorized("PALMYRA_S3_REJECT_UNAUTHORIZED", "0", Constraint::Boolean)]
+    #[case::require_part_checksums("PALMYRA_S3_REQUIRE_PART_CHECKSUMS", "1", Constraint::Boolean)]
     #[case::require_part_checksums_word(
-        "PALMR_S3_REQUIRE_PART_CHECKSUMS",
+        "PALMYRA_S3_REQUIRE_PART_CHECKSUMS",
         "auto",
         Constraint::Boolean
     )]
-    #[case::multipart_ttl_zero("PALMR_S3_MULTIPART_TTL_HOURS", "0", integer(1, 720))]
-    #[case::multipart_ttl_too_long("PALMR_S3_MULTIPART_TTL_HOURS", "721", integer(1, 720))]
+    #[case::multipart_ttl_zero("PALMYRA_S3_MULTIPART_TTL_HOURS", "0", integer(1, 720))]
+    #[case::multipart_ttl_too_long("PALMYRA_S3_MULTIPART_TTL_HOURS", "721", integer(1, 720))]
     fn unit_config_rejects_invalid_s3_value(
         #[case] name: &'static str,
         #[case] value: &'static str,
@@ -660,11 +664,11 @@ mod tests {
     }
 
     #[rstest]
-    #[case::endpoint("PALMR_S3_ENDPOINT")]
-    #[case::region("PALMR_S3_REGION")]
-    #[case::bucket("PALMR_S3_BUCKET")]
-    #[case::access_key("PALMR_S3_ACCESS_KEY")]
-    #[case::secret_key("PALMR_S3_SECRET_KEY")]
+    #[case::endpoint("PALMYRA_S3_ENDPOINT")]
+    #[case::region("PALMYRA_S3_REGION")]
+    #[case::bucket("PALMYRA_S3_BUCKET")]
+    #[case::access_key("PALMYRA_S3_ACCESS_KEY")]
+    #[case::secret_key("PALMYRA_S3_SECRET_KEY")]
     fn unit_config_rejects_incomplete_s3(#[case] missing: &'static str) {
         let vars: Vec<(&str, &str)> = COMPLETE_S3
             .iter()
@@ -680,13 +684,13 @@ mod tests {
         assert_eq!(issue.received, Received::NotSet);
         assert_eq!(issue.constraint, Constraint::RequiredForS3);
         assert!(error.to_string().contains(&format!(
-            "{missing} is not set: required when PALMR_STORAGE_PROVIDER=s3"
+            "{missing} is not set: required when PALMYRA_STORAGE_PROVIDER=s3"
         )));
     }
 
     #[test]
     fn unit_config_rejects_s3_provider_alone_naming_every_missing_variable() {
-        let error = load(&[("PALMR_STORAGE_PROVIDER", "s3")]).unwrap_err();
+        let error = load(&[("PALMYRA_STORAGE_PROVIDER", "s3")]).unwrap_err();
 
         let missing: Vec<Variable> = error.issues().iter().map(|issue| issue.variable).collect();
         assert_eq!(
@@ -708,10 +712,10 @@ mod tests {
     #[test]
     fn unit_config_rejects_reports_every_invalid_variable() {
         let error = load(&[
-            ("PALMR_PORT", "0"),
-            ("PALMR_TRUST_PROXY", "all"),
-            ("PALMR_DB_READ_CONNECTIONS", "32"),
-            ("PALMR_ZIP_MAX_ENTRIES", "0"),
+            ("PALMYRA_PORT", "0"),
+            ("PALMYRA_TRUST_PROXY", "all"),
+            ("PALMYRA_DB_READ_CONNECTIONS", "32"),
+            ("PALMYRA_ZIP_MAX_ENTRIES", "0"),
         ])
         .unwrap_err();
 
@@ -728,10 +732,10 @@ mod tests {
         assert_eq!(
             error.to_string(),
             "STARTUP_CONFIG_INVALID: invalid operator configuration; \
-             PALMR_PORT=\"0\": must be an integer from 1 to 65535; \
-             PALMR_TRUST_PROXY=\"all\": trusting every proxy is not supported; list the trusted proxy IP addresses or CIDR ranges explicitly; \
-             PALMR_DB_READ_CONNECTIONS=\"32\": must be an integer from 1 to 16; \
-             PALMR_ZIP_MAX_ENTRIES=\"0\": must be an integer from 1 to 10000000"
+             PALMYRA_PORT=\"0\": must be an integer from 1 to 65535; \
+             PALMYRA_TRUST_PROXY=\"all\": trusting every proxy is not supported; list the trusted proxy IP addresses or CIDR ranges explicitly; \
+             PALMYRA_DB_READ_CONNECTIONS=\"32\": must be an integer from 1 to 16; \
+             PALMYRA_ZIP_MAX_ENTRIES=\"0\": must be an integer from 1 to 10000000"
         );
     }
 
@@ -739,7 +743,7 @@ mod tests {
     fn unit_config_rejects_credentials_in_urls_without_echoing_them() {
         let error = load_owned(with(
             COMPLETE_S3,
-            &[("PALMR_S3_ENDPOINT", "http://user:password@minio:9000")],
+            &[("PALMYRA_S3_ENDPOINT", "http://user:password@minio:9000")],
         ))
         .unwrap_err();
 
@@ -762,7 +766,7 @@ mod tests {
     #[case::every_ipv6("::/0")]
     #[case::every_address_inside_list("10.0.0.0/8,::/0")]
     fn it_trust_proxy_has_no_all_mode(#[case] value: &str) {
-        let error = load(&[("PALMR_TRUST_PROXY", value)]).unwrap_err();
+        let error = load(&[("PALMYRA_TRUST_PROXY", value)]).unwrap_err();
 
         let [issue] = error.issues() else {
             panic!("expected exactly one issue, got {error}");
@@ -785,7 +789,7 @@ mod tests {
         #[case] expected: TrustProxy,
     ) {
         let vars: Vec<(&str, &str)> = value
-            .map(|v| ("PALMR_TRUST_PROXY", v))
+            .map(|v| ("PALMYRA_TRUST_PROXY", v))
             .into_iter()
             .collect();
         assert_eq!(load(&vars).unwrap().config.trust_proxy, expected);
@@ -802,8 +806,8 @@ mod tests {
         let omitted = load_owned(with(
             COMPLETE_S3,
             &[
-                ("PALMR_S3_ENDPOINT", endpoint),
-                ("PALMR_S3_PUBLIC_ENDPOINT", endpoint),
+                ("PALMYRA_S3_ENDPOINT", endpoint),
+                ("PALMYRA_S3_PUBLIC_ENDPOINT", endpoint),
             ],
         ))
         .unwrap();
@@ -815,8 +819,8 @@ mod tests {
         let explicit = load_owned(with(
             COMPLETE_S3,
             &[
-                ("PALMR_S3_ENDPOINT", endpoint),
-                ("PALMR_S3_PROFILE", "garage"),
+                ("PALMYRA_S3_ENDPOINT", endpoint),
+                ("PALMYRA_S3_PROFILE", "garage"),
             ],
         ))
         .unwrap();
@@ -837,7 +841,7 @@ mod tests {
     ) {
         let overrides: Vec<(&str, &str)> = value
             .into_iter()
-            .map(|value| ("PALMR_S3_REQUIRE_PART_CHECKSUMS", value))
+            .map(|value| ("PALMYRA_S3_REQUIRE_PART_CHECKSUMS", value))
             .collect();
         let loaded = load_owned(with(COMPLETE_S3, &overrides)).unwrap();
         let StorageConfig::S3(s3) = loaded.config.storage else {
@@ -849,7 +853,7 @@ mod tests {
 
     #[test]
     fn it_s3_part_checksum_requirement_is_ignored_with_a_warning_for_local_storage() {
-        let loaded = load(&[("PALMR_S3_REQUIRE_PART_CHECKSUMS", "true")]).unwrap();
+        let loaded = load(&[("PALMYRA_S3_REQUIRE_PART_CHECKSUMS", "true")]).unwrap();
         assert!(matches!(loaded.config.storage, StorageConfig::Local));
         assert!(
             format!("{:?}", loaded.warnings).contains("S3RequirePartChecksums"),
@@ -880,7 +884,10 @@ mod tests {
         };
         let loaded = load_owned(with(
             COMPLETE_S3,
-            &[("PALMR_S3_ENDPOINT", endpoint), ("PALMR_S3_PROFILE", name)],
+            &[
+                ("PALMYRA_S3_ENDPOINT", endpoint),
+                ("PALMYRA_S3_PROFILE", name),
+            ],
         ))
         .unwrap();
         let StorageConfig::S3(s3) = loaded.config.storage else {
@@ -903,7 +910,7 @@ mod tests {
         #[case] value: &'static str,
         #[case] expected: S3Profile,
     ) {
-        let config = load_owned(with(COMPLETE_S3, &[("PALMR_S3_PROFILE", value)]))
+        let config = load_owned(with(COMPLETE_S3, &[("PALMYRA_S3_PROFILE", value)]))
             .unwrap()
             .config;
         let StorageConfig::S3(s3) = config.storage else {
@@ -915,13 +922,13 @@ mod tests {
     #[rstest]
     #[case::https_host("https://files.example.com", Ok("https://files.example.com/"))]
     #[case::http_ip_port("http://192.168.1.20:5487", Ok("http://192.168.1.20:5487/"))]
-    #[case::sub_path("https://example.com/palmr/", Ok("https://example.com/palmr/"))]
+    #[case::sub_path("https://example.com/palmyra/", Ok("https://example.com/palmyra/"))]
     #[case::ipv6_host("http://[fd00::10]:8080", Ok("http://[fd00::10]:8080/"))]
     #[case::uppercase_scheme("HTTPS://Files.Example.com", Ok("https://files.example.com/"))]
     #[case::malformed("https://exa mple.com", Err(Constraint::AbsoluteUrl))]
     #[case::no_scheme("files.example.com", Err(Constraint::AbsoluteUrl))]
     #[case::unsupported_scheme("ws://files.example.com", Err(Constraint::HttpScheme))]
-    #[case::file_scheme("file:///srv/palmr", Err(Constraint::HttpScheme))]
+    #[case::file_scheme("file:///srv/palmyra", Err(Constraint::HttpScheme))]
     #[case::no_host("http://", Err(Constraint::UrlHost))]
     #[case::query("https://files.example.com/?next=/", Err(Constraint::UrlWithoutQuery))]
     #[case::empty_query("https://files.example.com/?", Err(Constraint::UrlWithoutQuery))]
@@ -937,7 +944,7 @@ mod tests {
         #[case] value: &'static str,
         #[case] expected: Result<&'static str, Constraint>,
     ) {
-        let loaded = load(&[("PALMR_BASE_URL", value)]);
+        let loaded = load(&[("PALMYRA_BASE_URL", value)]);
         match expected {
             Ok(url) => {
                 let config = loaded.unwrap().config;

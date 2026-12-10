@@ -147,7 +147,7 @@ describe("unit_every_error_code_has_i18n_key", () => {
 
     const alert = screen.getByRole("alert");
     expect(alert.textContent).toContain(
-      "Palmr couldn't complete this action. If the problem continues, contact your administrator and include the details below.",
+      "Palmyra couldn't complete this action. If the problem continues, contact your administrator and include the details below.",
     );
     expect(alert.textContent).toContain("Error code: QUOTA_EXCEEDED_V9");
     expect(alert.textContent).toContain("Request ID: req-unknown");
@@ -159,7 +159,7 @@ describe("unit_every_error_code_has_i18n_key", () => {
     await renderAlert(apiError("INTERNAL_ERROR", "req-1", "sqlite: disk image is malformed"));
 
     const alert = screen.getByRole("alert");
-    expect(alert.textContent).toContain("Palmr ran into an unexpected problem.");
+    expect(alert.textContent).toContain("Palmyra ran into an unexpected problem.");
     expect(alert.textContent).toContain("Request ID: req-1");
     expect(alert.textContent).not.toContain("sqlite");
     expect(alert.textContent).not.toContain("Error code");
@@ -169,7 +169,7 @@ describe("unit_every_error_code_has_i18n_key", () => {
     await renderAlert(new TypeError("undefined is not a function"));
 
     const alert = screen.getByRole("alert");
-    expect(alert.textContent).toContain("Palmr couldn't complete this action.");
+    expect(alert.textContent).toContain("Palmyra couldn't complete this action.");
     expect(alert.textContent).not.toContain("undefined is not a function");
     expect(alert.textContent).not.toContain("Request ID");
   });
@@ -188,7 +188,7 @@ describe("component_error_request_id", () => {
     await renderAlert(apiError("CLIENT_PROXY_BODY_LIMIT", null, "CLIENT_PROXY_BODY_LIMIT"));
 
     const alert = screen.getByRole("alert");
-    expect(alert.textContent).toContain("A proxy in front of Palmr rejected the request");
+    expect(alert.textContent).toContain("A proxy in front of Palmyra rejected the request");
     expect(alert.textContent).not.toContain("Request ID");
     expect(alert.querySelector("[data-request-id]")).toBeNull();
   });

@@ -3,7 +3,7 @@ import { PATHS } from "./paths";
 
 export const NEXT_PARAM = "next";
 
-const SENTINEL_ORIGIN = "http://palmr.invalid";
+const SENTINEL_ORIGIN = "http://palmyra.invalid";
 function hasUnsafeCharacter(value: string): boolean {
   for (const character of value) {
     const code = character.codePointAt(0) ?? 0;

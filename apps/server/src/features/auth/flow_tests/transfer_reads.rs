@@ -348,7 +348,7 @@ async fn it_transfer_session_requires_authentication_and_a_csrf_proof() {
                     .uri(&path)
                     .header(ORIGIN, BASE_URL)
                     .header(CONTENT_TYPE, "application/json")
-                    .header(COOKIE, format!("palmr_csrf={}", alice.creds.csrf))
+                    .header(COOKIE, format!("palmyra_csrf={}", alice.creds.csrf))
                     .header(CSRF_HEADER, &alice.creds.csrf)
                     .body(Body::from("{}"))
                     .unwrap(),
@@ -383,7 +383,7 @@ async fn it_transfer_session_requires_authentication_and_a_csrf_proof() {
                     .header(
                         COOKIE,
                         format!(
-                            "palmr_session={}; palmr_csrf={}",
+                            "palmyra_session={}; palmyra_csrf={}",
                             alice.creds.session, alice.creds.csrf
                         ),
                     )

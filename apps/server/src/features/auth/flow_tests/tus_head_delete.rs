@@ -50,7 +50,7 @@ async fn it_tus_head_reports_the_authoritative_offset() {
     );
     assert_eq!(header(&response, "cache-control"), "no-store");
     assert!(response.headers.contains_key("x-request-id"));
-    for leaked in ["location", "upload-metadata", "x-palmr-storage"] {
+    for leaked in ["location", "upload-metadata", "x-palmyra-storage"] {
         assert!(!response.headers.contains_key(leaked), "{leaked}");
     }
 

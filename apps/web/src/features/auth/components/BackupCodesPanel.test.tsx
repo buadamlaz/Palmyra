@@ -97,7 +97,7 @@ test("the codes cannot be dismissed until the user confirms they were saved", as
 
 test("the document and file name are built only from non-secret inputs", () => {
   expect(backupCodesDocument("H", "N", ["A", "B"])).toBe("H\nN\n\nA\nB\n");
-  expect(backupCodesFileName("Palmr")).toBe("palmr-backup-codes.txt");
+  expect(backupCodesFileName("Palmyra")).toBe("palmyra-backup-codes.txt");
   expect(backupCodesFileName("  Équipe / Files  ")).toBe("equipe-files-backup-codes.txt");
-  expect(backupCodesFileName("文件")).toBe("palmr-backup-codes.txt");
+  expect(backupCodesFileName("文件")).toBe("palmyra-backup-codes.txt");
 });

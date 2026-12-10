@@ -65,7 +65,7 @@ test("e2e_setup_login_overview_smoke", async ({ page, browser }) => {
     page.getByRole("heading", { level: 1, name: "Set up your instance" }),
   ).toBeVisible();
   const appName = page.getByLabel("Instance name");
-  await expect(appName).toHaveValue("Palmr");
+  await expect(appName).toHaveValue("Palmyra");
   await expect(page.getByText("Use at least 8 characters.")).toBeVisible();
 
   await appName.fill(APP_NAME);
@@ -149,8 +149,8 @@ test("regression_R069_setup_atomic_and_idempotent", async ({ page }) => {
       document.cookie
         .split(";")
         .map((pair) => pair.trim())
-        .find((pair) => pair.startsWith("palmr_csrf="))
-        ?.slice("palmr_csrf=".length) ?? "";
+        .find((pair) => pair.startsWith("palmyra_csrf="))
+        ?.slice("palmyra_csrf=".length) ?? "";
     const attempt = async (username: string) => {
       const response = await fetch("api/v1/setup", {
         method: "POST",
@@ -158,7 +158,7 @@ test("regression_R069_setup_atomic_and_idempotent", async ({ page }) => {
         headers: {
           Accept: "application/json",
           "Content-Type": "application/json",
-          "X-Palmr-CSRF": csrf,
+          "X-Palmyra-CSRF": csrf,
         },
         body: JSON.stringify({
           appName: "Hijacked",
@@ -387,7 +387,7 @@ const INVITEE_NEW_PASSWORD = "a freshly chosen passphrase";
 
 async function csrfOf(context: BrowserContext): Promise<string> {
   const cookies = await context.cookies();
-  return cookies.find((cookie) => cookie.name === "palmr_csrf")?.value ?? "";
+  return cookies.find((cookie) => cookie.name === "palmyra_csrf")?.value ?? "";
 }
 
 async function apiLogin(
@@ -414,7 +414,7 @@ test("regression_R068_user_self_service_profile_and_password", async ({
   const login = await apiLogin(adminContext, ADMIN.username, NEW_PASSWORD);
   expect(login.status()).toBe(200);
   const created = await adminContext.request.post("/api/v1/admin/invites", {
-    headers: { "X-Palmr-CSRF": await csrfOf(adminContext) },
+    headers: { "X-Palmyra-CSRF": await csrfOf(adminContext) },
     data: { email: INVITEE.email, role: "user", sendEmail: false },
   });
   expect(created.status()).toBe(201);
@@ -481,7 +481,7 @@ test("regression_R068_user_self_service_profile_and_password", async ({
   });
 
   const wrong = await page.request.post("/api/v1/profile/password", {
-    headers: { "X-Palmr-CSRF": await csrfOf(userContext) },
+    headers: { "X-Palmyra-CSRF": await csrfOf(userContext) },
     data: {
       currentPassword: "not the password",
       newPassword: INVITEE_NEW_PASSWORD,
@@ -597,7 +597,7 @@ async function submitPasswordLogin(
 
 async function signOutViaApi(context: BrowserContext) {
   const response = await context.request.post("/api/v1/auth/logout", {
-    headers: { "X-Palmr-CSRF": await csrfOf(context) },
+    headers: { "X-Palmyra-CSRF": await csrfOf(context) },
   });
   expect(response.status()).toBe(204);
 }
@@ -628,7 +628,7 @@ test("e2e_invite_accept", async ({ browser }) => {
     (await apiLogin(adminContext, ADMIN.username, NEW_PASSWORD)).status(),
   ).toBe(200);
   const created = await adminContext.request.post("/api/v1/admin/invites", {
-    headers: { "X-Palmr-CSRF": await csrfOf(adminContext) },
+    headers: { "X-Palmyra-CSRF": await csrfOf(adminContext) },
     data: { email: HEDY.email, role: "user", sendEmail: false },
   });
   expect(created.status()).toBe(201);
@@ -751,14 +751,16 @@ test("e2e_login_totp_trusted_device", async ({ browser }) => {
   expect(challenged.status()).toBe(401);
   await expect(page).toHaveURL(/\/login\/2fa$/);
   expect(
-    (await context.cookies()).some((cookie) => cookie.name === "palmr_session"),
+    (await context.cookies()).some(
+      (cookie) => cookie.name === "palmyra_session",
+    ),
   ).toBe(false);
   await page.getByLabel("Authentication code").fill(await freshTotp());
   await page.getByRole("checkbox", { name: "Remember this device" }).check();
   await page.getByRole("button", { name: "Verify" }).click();
   await expect(page.getByTestId("app-shell")).toBeVisible();
   const device = (await context.cookies()).find(
-    (cookie) => cookie.name === "palmr_device",
+    (cookie) => cookie.name === "palmyra_device",
   );
   expect(device?.httpOnly).toBe(true);
 
@@ -876,7 +878,7 @@ test("it_mfa_token_browser_contract", async ({ browser }) => {
   await context.close();
 });
 
-const APP_ORIGIN = process.env.PALMR_E2E_BASE_URL ?? "http://127.0.0.1:5487";
+const APP_ORIGIN = process.env.PALMYRA_E2E_BASE_URL ?? "http://127.0.0.1:5487";
 
 const KATHERINE = {
   firstName: "Katherine",
@@ -896,7 +898,7 @@ async function createAccountThroughInvite(
     (await apiLogin(adminContext, ADMIN.username, NEW_PASSWORD)).status(),
   ).toBe(200);
   const created = await adminContext.request.post("/api/v1/admin/invites", {
-    headers: { "X-Palmr-CSRF": await csrfOf(adminContext) },
+    headers: { "X-Palmyra-CSRF": await csrfOf(adminContext) },
     data: { email: account.email, role: "user", sendEmail: false },
   });
   expect(created.status()).toBe(201);
@@ -1003,7 +1005,9 @@ test("e2e_password_reset_via_smtp_sink", async ({ browser, baseURL }) => {
     },
   ]);
   expect(
-    (await context.cookies()).some((cookie) => cookie.name === "palmr_session"),
+    (await context.cookies()).some(
+      (cookie) => cookie.name === "palmyra_session",
+    ),
   ).toBe(false);
 
   const fresh = await browser.newContext();
@@ -1369,7 +1373,7 @@ test("e2e_forced_password_change", async ({ browser, baseURL }) => {
   ).toBeVisible();
 
   const oldSession = (await context.cookies()).filter(
-    (cookie) => cookie.name === "palmr_session",
+    (cookie) => cookie.name === "palmyra_session",
   );
   expect(oldSession).toHaveLength(1);
   const passwordBodies: unknown[] = [];
@@ -1390,7 +1394,7 @@ test("e2e_forced_password_change", async ({ browser, baseURL }) => {
   await expect(page.getByTestId("app-shell")).toBeVisible();
   expect(passwordBodies).toEqual([{ newPassword: chosen }]);
   const rotated = (await context.cookies()).find(
-    (cookie) => cookie.name === "palmr_session",
+    (cookie) => cookie.name === "palmyra_session",
   );
   expect(rotated?.value).not.toBe(oldSession[0]?.value);
   expect(
@@ -1511,7 +1515,7 @@ test("e2e_forced_password_change", async ({ browser, baseURL }) => {
   ]);
 });
 
-const SSO_CLIENT = { id: "palmr-e2e", secret: "mock-client-secret" };
+const SSO_CLIENT = { id: "palmyra-e2e", secret: "mock-client-secret" };
 const FIRST_PROVIDER = { slug: "mockidp", displayName: "Mock IdP" };
 const SECOND_PROVIDER = { slug: "mockidp2", displayName: "Mock IdP Two" };
 const ALICE_AT_IDP = {
@@ -1538,7 +1542,7 @@ async function adminApi(
   const csrf = await csrfOf(context);
   return context.request.fetch(path, {
     method,
-    headers: { "X-Palmr-CSRF": csrf },
+    headers: { "X-Palmyra-CSRF": csrf },
     ...(data === undefined ? {} : { data }),
   });
 }
@@ -1715,7 +1719,7 @@ test.describe("external identity", () => {
 
     const english = await page.request.fetch("/api/v1/profile/preferences", {
       method: "PATCH",
-      headers: { "X-Palmr-CSRF": await csrfOf(context) },
+      headers: { "X-Palmyra-CSRF": await csrfOf(context) },
       data: { locale: "en-US" },
     });
     expect(english.status()).toBe(200);
@@ -2101,7 +2105,7 @@ test.describe("external identity", () => {
     });
     expect(
       (await context.cookies()).map((cookie) => cookie.name).sort(),
-    ).toEqual(expect.not.arrayContaining(["palmr_replay", "palmr_reauth"]));
+    ).toEqual(expect.not.arrayContaining(["palmyra_replay", "palmyra_reauth"]));
     expect(pageErrors).toEqual([]);
   });
 });

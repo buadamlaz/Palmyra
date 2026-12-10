@@ -136,7 +136,7 @@ export function defaultInvites(): Invite[] {
 
 export function defaultSettings() {
   const general: General = {
-    appName: "Palmr",
+    appName: "Palmyra",
     appDescription: "Self-hosted file transfer",
     defaultLocale: "en-US",
     hideVersion: false,
@@ -167,8 +167,8 @@ export function defaultSettings() {
     security: "starttls",
     username: "mailer",
     passwordConfigured: true,
-    fromName: "Palmr",
-    fromEmail: "palmr@example.test",
+    fromName: "Palmyra",
+    fromEmail: "palmyra@example.test",
     allowSelfSignedCertificate: false,
     noAuth: false,
   };
@@ -649,7 +649,7 @@ export function installAdminServer({
         {
           id: invite.id,
           expiresAt: invite.expiresAt,
-          inviteUrl: `https://palmr.example.test/invite/token-${invite.id.slice(-4)}`,
+          inviteUrl: `https://palmyra.example.test/invite/token-${invite.id.slice(-4)}`,
         },
         { status: 201 },
       );

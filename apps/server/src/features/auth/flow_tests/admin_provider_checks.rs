@@ -235,7 +235,7 @@ async fn it_provider_test_success_stamps_validated_at_with_safe_checks() {
     );
     for request in &probes {
         assert_eq!(request.method, "GET");
-        for forbidden in ["authorization", "cookie", "x-palmr-csrf"] {
+        for forbidden in ["authorization", "cookie", "x-palmyra-csrf"] {
             assert_eq!(request.header(forbidden), None, "{forbidden}");
         }
         assert!(!format!("{request:?}").contains(SECRET));
@@ -683,7 +683,7 @@ async fn it_provider_discover_previews_without_persisting_or_mutating() {
     assert_eq!(fetched.len(), 1);
     assert_eq!(fetched[0].path, "/realm/.well-known/openid-configuration");
     assert_eq!(fetched[0].method, "GET");
-    for forbidden in ["authorization", "cookie", "x-palmr-csrf"] {
+    for forbidden in ["authorization", "cookie", "x-palmyra-csrf"] {
         assert_eq!(fetched[0].header(forbidden), None, "{forbidden}");
     }
     assert_eq!(

@@ -222,7 +222,7 @@ impl Stack {
         transfer_storage: Option<crate::features::transfers::TransferStorage>,
         tus_setup: TusSetup,
     ) -> Self {
-        let vars = std::iter::once(("PALMR_BASE_URL", BASE_URL)).chain(env.iter().copied());
+        let vars = std::iter::once(("PALMYRA_BASE_URL", BASE_URL)).chain(env.iter().copied());
         let config = OperatorConfig::load(&EnvironmentSource::from_vars(vars))
             .unwrap()
             .config;
@@ -564,10 +564,10 @@ impl Stack {
             .header(ORIGIN, request.origin.unwrap_or(BASE_URL));
         let mut cookies = Vec::new();
         if let Some(session) = request.session {
-            cookies.push(format!("palmr_session={session}"));
+            cookies.push(format!("palmyra_session={session}"));
         }
         if let Some(csrf) = request.csrf_cookie {
-            cookies.push(format!("palmr_csrf={csrf}"));
+            cookies.push(format!("palmyra_csrf={csrf}"));
         }
         if !cookies.is_empty() {
             builder = builder.header(COOKIE, cookies.join("; "));
@@ -582,7 +582,7 @@ impl Stack {
     async fn get(&self, path: &str, session: Option<&str>, host: u8) -> Fetched {
         let mut builder = Request::builder().method(Method::GET).uri(path);
         if let Some(session) = session {
-            builder = builder.header(COOKIE, format!("palmr_session={session}"));
+            builder = builder.header(COOKIE, format!("palmyra_session={session}"));
         }
         self.send(with_peer(builder.body(Body::empty()).unwrap(), host))
             .await
@@ -746,8 +746,8 @@ struct Credentials {
 impl From<&Fetched> for Credentials {
     fn from(fetched: &Fetched) -> Self {
         Self {
-            session: fetched.cookie("palmr_session"),
-            csrf: fetched.cookie("palmr_csrf"),
+            session: fetched.cookie("palmyra_session"),
+            csrf: fetched.cookie("palmyra_csrf"),
         }
     }
 }
@@ -1254,13 +1254,15 @@ async fn it_logout_idempotent() {
     assert_eq!(cleared.len(), 2, "{cleared:?}");
     assert!(cleared
         .iter()
-        .any(|value| value.starts_with("palmr_session=;")
+        .any(|value| value.starts_with("palmyra_session=;")
             && value.contains("Max-Age=0")
             && value.contains("HttpOnly")));
     assert!(cleared
         .iter()
-        .any(|value| value.starts_with("palmr_csrf=;") && value.contains("Max-Age=0")));
-    assert!(cleared.iter().all(|value| !value.contains("palmr_device")));
+        .any(|value| value.starts_with("palmyra_csrf=;") && value.contains("Max-Age=0")));
+    assert!(cleared
+        .iter()
+        .all(|value| !value.contains("palmyra_device")));
     assert_eq!(
         session_state(&stack, &first.session).await,
         ("revoked".to_owned(), Some("logout".to_owned()))
@@ -1290,7 +1292,7 @@ async fn it_logout_idempotent() {
                 .method(Method::DELETE)
                 .uri(format!("/api/v1/sessions/{session_id}"))
                 .header(ORIGIN, BASE_URL)
-                .header(COOKIE, format!("palmr_session={}", second.session))
+                .header(COOKIE, format!("palmyra_session={}", second.session))
                 .body(Body::empty())
                 .unwrap(),
             16,
@@ -1689,22 +1691,22 @@ async fn it_login_replaces_presented_session() {
         .await;
 
     let bootstrap = stack.get("/api/v1/bootstrap", None, 10).await;
-    let anonymous_csrf = bootstrap.cookie("palmr_csrf");
+    let anonymous_csrf = bootstrap.cookie("palmyra_csrf");
     let first_login = stack
         .login_with(
             "ada",
             PASSWORD,
             11,
-            Some(&format!("palmr_csrf={anonymous_csrf}")),
+            Some(&format!("palmyra_csrf={anonymous_csrf}")),
         )
         .await;
     assert_eq!(first_login.status, StatusCode::OK);
     let cookies = first_login.set_cookies();
     assert_eq!(cookies.len(), 2, "{cookies:?}");
-    assert!(cookies.iter().all(|value| !value.contains(", palmr_")));
+    assert!(cookies.iter().all(|value| !value.contains(", palmyra_")));
     assert!(cookies
         .iter()
-        .all(|value| !value.starts_with("palmr_device")));
+        .all(|value| !value.starts_with("palmyra_device")));
     let first = Credentials::from(&first_login);
     assert_ne!(first.csrf, anonymous_csrf);
 
@@ -1714,7 +1716,7 @@ async fn it_login_replaces_presented_session() {
             PASSWORD,
             12,
             Some(&format!(
-                "palmr_session={}; palmr_csrf={}",
+                "palmyra_session={}; palmyra_csrf={}",
                 first.session, first.csrf
             )),
         )

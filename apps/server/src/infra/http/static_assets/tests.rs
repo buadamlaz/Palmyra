@@ -42,13 +42,13 @@ const BROWSER_NAVIGATION: &str =
 const BODY_CAP: usize = 1024 * 1024;
 
 const INDEX: &str = "<!doctype html><html><head><meta charset=\"UTF-8\" />\
-    <base href=\"/\" /><title>Palmr</title><!--palmr:head-->\
+    <base href=\"/\" /><title>Palmyra</title><!--palmyra:head-->\
     <script type=\"module\" crossorigin src=\"./assets/index-C0iiOcF1.js\"></script>\
     <link rel=\"stylesheet\" crossorigin href=\"./assets/index-B5BXDqMa.css\"></head>\
     <body><div id=\"root\"></div></body></html>";
 const SCRIPT_PATH: &str = "/assets/index-C0iiOcF1.js";
 const STYLE_PATH: &str = "/assets/index-B5BXDqMa.css";
-const OUTSIDE_SECRET: &str = "palmr-static-outside-root-sentinel";
+const OUTSIDE_SECRET: &str = "palmyra-static-outside-root-sentinel";
 
 struct Dist {
     _temp: TempDir,
@@ -57,7 +57,7 @@ struct Dist {
 }
 
 fn script() -> String {
-    format!("export const palmr = {:?};\n", "a".repeat(2048))
+    format!("export const palmyra = {:?};\n", "a".repeat(2048))
 }
 
 fn style() -> String {
@@ -265,7 +265,7 @@ fn assert_shell(fetched: &Fetched, context: &str) {
 fn is_rendered_shell(body: &[u8]) -> bool {
     let html = std::str::from_utf8(body).unwrap();
     let nodes = scan(html);
-    !html.contains("<!--palmr:head-->")
+    !html.contains("<!--palmyra:head-->")
         && meta(&nodes, "name", "csp-nonce").len() == 1
         && base_hrefs(&nodes).len() == 1
         && titles(&nodes).len() == 1
@@ -726,26 +726,26 @@ async fn it_shell_base_href_from_base_url_subpath() {
     let dist = built_dist();
     let cases: [(&[(&str, &str)], &str); 7] = [
         (&[], "/"),
-        (&[("PALMR_BASE_URL", "https://example.test")], "/"),
-        (&[("PALMR_BASE_URL", "https://example.test/")], "/"),
+        (&[("PALMYRA_BASE_URL", "https://example.test")], "/"),
+        (&[("PALMYRA_BASE_URL", "https://example.test/")], "/"),
         (
-            &[("PALMR_BASE_URL", "https://example.test/palmr")],
-            "/palmr/",
+            &[("PALMYRA_BASE_URL", "https://example.test/palmyra")],
+            "/palmyra/",
         ),
         (
-            &[("PALMR_BASE_URL", "https://example.test/palmr/")],
-            "/palmr/",
+            &[("PALMYRA_BASE_URL", "https://example.test/palmyra/")],
+            "/palmyra/",
         ),
         (
             &[
-                ("PALMR_BASE_URL", "https://example.test/palmr/"),
-                ("PALMR_TRUST_PROXY", "127.0.0.1"),
+                ("PALMYRA_BASE_URL", "https://example.test/palmyra/"),
+                ("PALMYRA_TRUST_PROXY", "127.0.0.1"),
             ],
-            "/palmr/",
+            "/palmyra/",
         ),
         (
-            &[("PALMR_BASE_URL", "https://example.test/apps/palmr")],
-            "/apps/palmr/",
+            &[("PALMYRA_BASE_URL", "https://example.test/apps/palmyra")],
+            "/apps/palmyra/",
         ),
     ];
     let hostile: [(HeaderName, &str); 9] = [
@@ -768,7 +768,7 @@ async fn it_shell_base_href_from_base_url_subpath() {
 
     for (vars, expected) in cases {
         let app = app_with(&dist, vars);
-        for path in ["/", "/files/deep/link", "/palmr/settings"] {
+        for path in ["/", "/files/deep/link", "/palmyra/settings"] {
             let context = format!("{vars:?} {path}");
             let plain = send_to(
                 app.clone(),
@@ -801,12 +801,15 @@ async fn it_shell_base_href_from_base_url_subpath() {
                 .position(|node| matches!(node, Node::Open { attributes, .. } if attributes.iter().any(|(name, _)| name == "src" || name == "href")))
                 .unwrap();
             assert!(matches!(&spoofed_nodes[first_url], Node::Open { name, .. } if name == "base"));
-            assert_eq!(titles(&spoofed_nodes), ["Palmr"], "{context}");
+            assert_eq!(titles(&spoofed_nodes), ["Palmyra"], "{context}");
             assert_eq!(
                 meta(&spoofed_nodes, "name", "description"),
                 ["Self-hosted file transfer"]
             );
-            assert_eq!(meta(&spoofed_nodes, "property", "og:site_name"), ["Palmr"]);
+            assert_eq!(
+                meta(&spoofed_nodes, "property", "og:site_name"),
+                ["Palmyra"]
+            );
         }
     }
 }
@@ -916,20 +919,20 @@ fn unit_content_type_by_extension(#[case] key: &str, #[case] expected: &str) {
 #[test]
 fn unit_etag_is_a_deterministic_content_hash() {
     let first = Asset::new(
-        Bytes::from_static(b"palmr"),
-        Sha256::digest(b"palmr").into(),
+        Bytes::from_static(b"palmyra"),
+        Sha256::digest(b"palmyra").into(),
     );
     let same = Asset::new(
-        Bytes::from_static(b"palmr"),
-        Sha256::digest(b"palmr").into(),
+        Bytes::from_static(b"palmyra"),
+        Sha256::digest(b"palmyra").into(),
     );
     let different = Asset::new(
-        Bytes::from_static(b"palmr!"),
-        Sha256::digest(b"palmr!").into(),
+        Bytes::from_static(b"palmyra!"),
+        Sha256::digest(b"palmyra!").into(),
     );
     assert_eq!(first.etag, same.etag);
     assert_ne!(first.etag, different.etag);
-    assert_eq!(first.etag.to_str().unwrap(), weak_sha256(b"palmr"));
+    assert_eq!(first.etag.to_str().unwrap(), weak_sha256(b"palmyra"));
     assert_eq!(first.etag.len(), 68);
 }
 
@@ -995,11 +998,11 @@ fn unit_embedded_and_filesystem_sources_agree() {
 #[test]
 fn unit_asset_location_is_not_runtime_configuration() {
     let names = [
-        "PALMR_ASSET_DIR",
-        "PALMR_ASSETS_DIR",
-        "PALMR_STATIC_DIR",
-        "PALMR_WEB_DIST",
-        "PALMR_DIST_DIR",
+        "PALMYRA_ASSET_DIR",
+        "PALMYRA_ASSETS_DIR",
+        "PALMYRA_STATIC_DIR",
+        "PALMYRA_WEB_DIST",
+        "PALMYRA_DIST_DIR",
     ];
     let loaded = OperatorConfig::load(&EnvironmentSource::from_vars(
         names.map(|name| (name, "/tmp/x")),

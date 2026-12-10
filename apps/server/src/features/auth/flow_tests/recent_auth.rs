@@ -64,7 +64,7 @@ impl Stack {
             .header(
                 COOKIE,
                 format!(
-                    "palmr_session={}; palmr_csrf={}",
+                    "palmyra_session={}; palmyra_csrf={}",
                     credentials.session, credentials.csrf
                 ),
             )
@@ -334,7 +334,7 @@ async fn it_reauthenticate_request_contract() {
                 .header(
                     COOKIE,
                     format!(
-                        "palmr_session={}; palmr_csrf={}",
+                        "palmyra_session={}; palmyra_csrf={}",
                         current.session, current.csrf
                     ),
                 )
@@ -352,7 +352,7 @@ async fn it_reauthenticate_request_contract() {
             &body,
             14,
             Some(&format!(
-                "palmr_session={}; palmr_csrf={}",
+                "palmyra_session={}; palmyra_csrf={}",
                 current.session, current.csrf
             )),
         )
@@ -384,7 +384,7 @@ async fn it_reauthenticate_request_contract() {
                 .header(
                     COOKIE,
                     format!(
-                        "palmr_session={}; palmr_csrf={}",
+                        "palmyra_session={}; palmyra_csrf={}",
                         current.session, current.csrf
                     ),
                 )

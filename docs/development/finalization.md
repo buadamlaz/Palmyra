@@ -120,7 +120,7 @@ The cancel transaction and the commit transaction serialize on the write lock, s
 
 ## Test seams
 
-`FinalizeHooks` is an injectable observer called at ten points (`Point`); the flow tests use it for barrier-controlled races and simulated process death (`Flow::Crash` abandons the task with its durable state untouched). In a build with the `e2e-fixture` feature the application reads `PALMR_E2E_FINALIZE_PAUSE_AT` and `PALMR_E2E_FINALIZE_PAUSE_FILE` and parks at that point, which lets `it_finalize_process.rs` SIGKILL the real binary at a controlled boundary. Release builds contain neither.
+`FinalizeHooks` is an injectable observer called at ten points (`Point`); the flow tests use it for barrier-controlled races and simulated process death (`Flow::Crash` abandons the task with its durable state untouched). In a build with the `e2e-fixture` feature the application reads `PALMYRA_E2E_FINALIZE_PAUSE_AT` and `PALMYRA_E2E_FINALIZE_PAUSE_FILE` and parks at that point, which lets `it_finalize_process.rs` SIGKILL the real binary at a controlled boundary. Release builds contain neither.
 
 ## Known deferrals
 
@@ -146,4 +146,4 @@ The cancel transaction and the commit transaction serialize on the write lock, s
 
 Crash windows: before the intent the item is `finalizing/none` or `uploading` and the multipart `in_progress` (nothing was placed); after the intent and before the provider answer the multipart is `completing` and the object may or may not exist; after the provider answer and before the commit the object exists and the item is `finalizing/placing` (the `before_commit` pause point); after the commit nothing is owed. The re-drive probes `HeadObject` of the recorded key first, so each window converges to exactly one file.
 
-Test seams: the existing hook points apply (`dispatched`, `claimed`, `intent_committed`, `before_place`, `after_place`, `measured`, `mime_resolved`, `before_commit`, `after_commit`); `PALMR_E2E_FINALIZE_PAUSE_AT=before_commit` pauses after the provider completed and before the metadata commit, which `it_s3_finalize_process.rs` uses to `SIGKILL` a real `palmr` against a real MinIO.
+Test seams: the existing hook points apply (`dispatched`, `claimed`, `intent_committed`, `before_place`, `after_place`, `measured`, `mime_resolved`, `before_commit`, `after_commit`); `PALMYRA_E2E_FINALIZE_PAUSE_AT=before_commit` pauses after the provider completed and before the metadata commit, which `it_s3_finalize_process.rs` uses to `SIGKILL` a real `palmyra` against a real MinIO.

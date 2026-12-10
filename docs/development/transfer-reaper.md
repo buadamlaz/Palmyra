@@ -63,5 +63,5 @@ Session expiry marks live multipart rows `abandoned` and leaves `bucket`, `objec
 `flow_tests/transfer_reaper.rs` (mandatory), `transfer_reaper_races.rs` (guards, races, staging failures, restart), `transfer_audit.rs` (the audit contract above), `transfer_reaper_scale.rs` (backlog, retention order, quota shares, 2 000 items, S3 identity, query plans), and the structural unit tests in `reaper.rs`.
 
 ```sh
-cargo nextest run -p palmr-server -E 'test(transfer_reaper) or test(it_tus_expire_stale_idempotent) or test(it_active_upload_never_expires) or test(it_cancel_releases_reservation) or test(it_startup_reconcile_releases_expired_holds) or test(it_abandoned_placed_object_tombstone_inserted) or test(it_cancel_keeps_completed_items)'
+cargo nextest run -p palmyra-server -E 'test(transfer_reaper) or test(it_tus_expire_stale_idempotent) or test(it_active_upload_never_expires) or test(it_cancel_releases_reservation) or test(it_startup_reconcile_releases_expired_holds) or test(it_abandoned_placed_object_tombstone_inserted) or test(it_cancel_keeps_completed_items)'
 ```

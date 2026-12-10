@@ -207,7 +207,7 @@
       "expiry": "Valable pendant",
       "expiryHint": "Laissez vide pour utiliser la validité des invitations de l'instance.",
       "sendEmail": "Envoyer l'invitation par e-mail",
-      "sendEmailHint": "Palmr envoie le lien à l'adresse ci-dessus.",
+      "sendEmailHint": "Palmyra envoie le lien à l'adresse ci-dessus.",
       "sendEmailOff": "L'e-mail n'est pas configuré : vous obtiendrez un lien à transmettre vous-même.",
       "submit": "Créer l'invitation"
     },
@@ -402,7 +402,7 @@
       "appDescription": "Description",
       "defaultLocale": "Langue par défaut",
       "thumbnailSourceLimit": "Limite de source des miniatures",
-      "thumbnailSourceLimitHint": "La plus grande image pour laquelle Palmr génère une miniature.",
+      "thumbnailSourceLimitHint": "La plus grande image pour laquelle Palmyra génère une miniature.",
       "thumbnailLimits": {
         "64MiB": "64 Mio",
         "128MiB": "128 Mio",
@@ -410,8 +410,8 @@
         "512MiB": "512 Mio",
         "unlimited": "Aucune limite"
       },
-      "showVersion": "Afficher le numéro de version de Palmr",
-      "poweredByVisible": "Afficher « Powered by Palmr »"
+      "showVersion": "Afficher le numéro de version de Palmyra",
+      "poweredByVisible": "Afficher « Powered by Palmyra »"
     },
     "security": {
       "title": "Connexion et sessions",
@@ -449,7 +449,7 @@
         "passwordResetValidityMinutes": "Durée de validité d'un lien de réinitialisation envoyé par e-mail.",
         "inviteValidityHours": "Utilisée lorsqu'une invitation ne définit pas sa propre expiration.",
         "trustedDeviceDurationDays": "Durée pendant laquelle un appareil de confiance ignore le second facteur.",
-        "twoFactorRequired": "Les comptes locaux doivent l'activer avant de pouvoir utiliser Palmr.",
+        "twoFactorRequired": "Les comptes locaux doivent l'activer avant de pouvoir utiliser Palmyra.",
         "trustedDevicesEnabled": "Permet d'ignorer le second facteur sur les appareils de confiance."
       }
     },
@@ -477,7 +477,7 @@
     "pageTitle": "SMTP",
     "pageDescription": "E-mails sortants pour les invitations, les réinitialisations de mot de passe et les notifications.",
     "title": "Serveur de messagerie",
-    "description": "Palmr fonctionne sans e-mail. Les fonctionnalités qui en ont besoin restent indisponibles tant qu'il n'est pas configuré.",
+    "description": "Palmyra fonctionne sans e-mail. Les fonctionnalités qui en ont besoin restent indisponibles tant qu'il n'est pas configuré.",
     "enabledTag": "Activé",
     "disabledTag": "Désactivé",
     "fields": {
@@ -654,7 +654,7 @@
       "slug": "Slug",
       "slugHint": "2 à 40 lettres minuscules, chiffres, tirets ou tirets bas. Il fait partie de l'URI de redirection et ne peut pas être modifié ensuite.",
       "issuerUrl": "URL de l'émetteur",
-      "issuerHint": "Palmr lit les paramètres du fournisseur à cette adresse.",
+      "issuerHint": "Palmyra lit les paramètres du fournisseur à cette adresse.",
       "clientId": "ID client",
       "clientSecret": "Secret client",
       "secretWriteOnly": "Stocké chiffré et plus jamais affiché.",
@@ -744,7 +744,7 @@
       "intro": "Vérifiez ces conséquences avant de continuer.",
       "points": {
         "unavailable": "La connexion locale par mot de passe devient indisponible pour tout le monde, vous compris.",
-        "admission": "Palmr ne l'autorise que si un fournisseur activé a été testé avec succès au cours des 24 dernières heures et est associé à un administrateur actif, vous compris.",
+        "admission": "Palmyra ne l'autorise que si un fournisseur activé a été testé avec succès au cours des 24 dernières heures et est associé à un administrateur actif, vous compris.",
         "standing": "Ensuite, les modifications qui supprimeraient la dernière voie de connexion d'administrateur via un fournisseur sont refusées.",
         "recovery": "Si vous perdez l'accès, un opérateur peut le rétablir en ligne de commande."
       },

@@ -162,7 +162,7 @@ mod tests {
     use crate::storage::key::ObjectKey;
     use crate::storage::ProviderKind;
 
-    const SENTINEL: &str = "palmr-storage-leak-sentinel";
+    const SENTINEL: &str = "palmyra-storage-leak-sentinel";
 
     fn every_variant() -> Vec<StorageError> {
         vec![
@@ -173,7 +173,7 @@ mod tests {
             StorageError::QuotaOnDevice,
             StorageError::PermissionDenied,
             StorageError::ProviderUnavailable(Retryable::new(io::Error::other(SENTINEL))),
-            StorageError::Config(format!("PALMR_S3_SECRET_ACCESS_KEY={SENTINEL}")),
+            StorageError::Config(format!("PALMYRA_S3_SECRET_ACCESS_KEY={SENTINEL}")),
             StorageError::ProviderMismatch {
                 expected: ProviderKind::Local,
                 found: ProviderKind::S3,
@@ -219,7 +219,7 @@ mod tests {
             assert!(api.details().is_empty());
             let body: Value = serde_json::to_value(ApiErrorBody::from(api)).unwrap();
             assert!(!body.to_string().contains(SENTINEL), "{body}");
-            assert!(!body.to_string().contains("PALMR_"), "{body}");
+            assert!(!body.to_string().contains("PALMYRA_"), "{body}");
         }
 
         let invalid = ObjectKey::parse("objects/../../etc/shadow").unwrap_err();

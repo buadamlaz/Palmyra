@@ -9,7 +9,7 @@ workdir="$(mktemp -d)"
 trap 'rm -rf "$workdir"' EXIT
 
 cd "$REPO_ROOT"
-cargo run --locked --quiet --package palmr-server --features openapi-export -- openapi \
+cargo run --locked --quiet --package palmyra-server --features openapi-export -- openapi \
   >"$workdir/openapi.json"
 
 cd "$REPO_ROOT/apps/web"

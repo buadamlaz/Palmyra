@@ -345,7 +345,7 @@ impl S3Provider {
         } else if accepted && self.checksum_forced() && self.caps.requires_checksum_headers {
             tracing::info!(
                 profile = self.clients.shared().profile().as_str(),
-                "the provider accepted a browser-shaped part upload, but PALMR_S3_REQUIRE_PART_CHECKSUMS is set: parts keep going through this server"
+                "the provider accepted a browser-shaped part upload, but PALMYRA_S3_REQUIRE_PART_CHECKSUMS is set: parts keep going through this server"
             );
         }
         run.fact(FactReport {

@@ -19,7 +19,7 @@ function Throws({ error }: { error: unknown }): never {
 
 const staleChunk = () =>
   new TypeError(
-    "Failed to fetch dynamically imported module: https://palmr.test/assets/Files-3f9a.js",
+    "Failed to fetch dynamically imported module: https://palmyra.test/assets/Files-3f9a.js",
   );
 
 async function loadedI18n(locale: LocaleCode): Promise<I18n> {
@@ -99,7 +99,7 @@ describe("RootErrorBoundary", () => {
     );
 
     const alert = await screen.findByRole("alert");
-    expect(alert.textContent).toContain("Palmr was updated");
+    expect(alert.textContent).toContain("Palmyra was updated");
     expect(memory.reload).toHaveBeenCalledTimes(1);
     await userEvent.click(screen.getByRole("button", { name: "Reload" }));
     expect(memory.reload).toHaveBeenCalledTimes(2);
@@ -196,11 +196,11 @@ describe("RouteErrorBoundary", () => {
     await waitFor(() => {
       expect(memory.reload).toHaveBeenCalledTimes(1);
     });
-    expect(screen.queryByText("Palmr was updated")).toBeNull();
+    expect(screen.queryByText("Palmyra was updated")).toBeNull();
     first.unmount();
 
     await renderRoute(staleChunk(), createStaleChunkRecovery(memory.environment));
-    expect(await screen.findByText("Palmr was updated")).toBeDefined();
+    expect(await screen.findByText("Palmyra was updated")).toBeDefined();
     expect(memory.reload).toHaveBeenCalledTimes(1);
   });
 

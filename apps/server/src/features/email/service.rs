@@ -351,8 +351,8 @@ mod tests {
 
     const START: time::OffsetDateTime = datetime!(2026-09-24 12:00 UTC);
     const USER_ID: &str = "01996fc4-6a33-7c1e-9d2b-4f1a8e3c5b7d";
-    const TOKEN: &str = "palmr-outbox-token-sentinel-7f3a91c2";
-    const BASE: &str = "https://palmr.example";
+    const TOKEN: &str = "palmyra-outbox-token-sentinel-7f3a91c2";
+    const BASE: &str = "https://palmyra.example";
 
     struct Harness {
         _root: TempDir,
@@ -375,10 +375,10 @@ mod tests {
             settings.smtp.host = Some("smtp.example.test".to_owned());
             settings.smtp.port = 587;
             settings.smtp.security = SmtpSecurity::Starttls;
-            settings.smtp.username = Some("palmr".to_owned());
-            settings.smtp.password = Some(Secret::new("palmr-smtp-secret".to_owned()));
-            settings.smtp.from_name = Some("Palmr".to_owned());
-            settings.smtp.from_email = Some("palmr@example.test".to_owned());
+            settings.smtp.username = Some("palmyra".to_owned());
+            settings.smtp.password = Some(Secret::new("palmyra-smtp-secret".to_owned()));
+            settings.smtp.from_name = Some("Palmyra".to_owned());
+            settings.smtp.from_email = Some("palmyra@example.test".to_owned());
             Self::open_with_settings(SettingsHandle::new(settings)).await
         }
 
@@ -513,7 +513,7 @@ mod tests {
     }
 
     fn base_url() -> PublicBaseUrl {
-        OperatorConfig::load(&EnvironmentSource::from_vars([("PALMR_BASE_URL", BASE)]))
+        OperatorConfig::load(&EnvironmentSource::from_vars([("PALMYRA_BASE_URL", BASE)]))
             .unwrap()
             .config
             .base_url
@@ -799,7 +799,7 @@ mod tests {
         assert!(captured[0]
             .message
             .text
-            .contains("https://palmr.example/settings/security"));
+            .contains("https://palmyra.example/settings/security"));
     }
 
     #[test]

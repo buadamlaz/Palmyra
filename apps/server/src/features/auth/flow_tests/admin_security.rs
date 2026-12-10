@@ -545,8 +545,8 @@ async fn it_admin_password_reset_of_the_acting_admin_revokes_the_current_session
 
     let reset = stack.reset_password_of(&operator, &operator_id, 20).await;
     assert_eq!(reset.status, StatusCode::OK, "{}", reset.text());
-    assert_eq!(reset.cookie("palmr_session"), "");
-    assert_eq!(reset.cookie("palmr_csrf"), "");
+    assert_eq!(reset.cookie("palmyra_session"), "");
+    assert_eq!(reset.cookie("palmyra_csrf"), "");
     let temporary = reset.json()["temporaryPassword"]
         .as_str()
         .unwrap()
@@ -754,8 +754,8 @@ async fn it_admin_revoke_sessions_of_the_acting_admin_revokes_the_current_sessio
 
     let revoked = stack.revoke_sessions_of(&operator, &operator_id, 20).await;
     assert_eq!(revoked.status, StatusCode::NO_CONTENT, "{}", revoked.text());
-    assert_eq!(revoked.cookie("palmr_session"), "");
-    assert_eq!(revoked.cookie("palmr_csrf"), "");
+    assert_eq!(revoked.cookie("palmyra_session"), "");
+    assert_eq!(revoked.cookie("palmyra_csrf"), "");
     assert_eq!(
         stack.me_status(&operator, 21).await,
         StatusCode::UNAUTHORIZED

@@ -7,7 +7,7 @@ export default defineConfig({
   retries: process.env.CI ? 1 : 0,
   reporter: process.env.CI ? "line" : "list",
   use: {
-    baseURL: process.env.PALMR_E2E_BASE_URL ?? "http://127.0.0.1:5487",
+    baseURL: process.env.PALMYRA_E2E_BASE_URL ?? "http://127.0.0.1:5487",
     trace: "on-first-retry",
     video: "retain-on-failure",
   },

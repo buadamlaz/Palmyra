@@ -155,7 +155,7 @@ mod tests {
     const TEXT: &[u8] = fixture!("sample.txt");
     const ZIP_NAMED_PNG: &[u8] = fixture!("zip-named.png");
     const TEXT_NAMED_PDF: &[u8] = fixture!("text-named.pdf");
-    const UNKNOWN: &[u8] = b"palmr-unrecognised-payload\x7f\x01";
+    const UNKNOWN: &[u8] = b"palmyra-unrecognised-payload\x7f\x01";
 
     const ALL_FIXTURES: &[(&str, &[u8])] = &[
         ("sample.png", PNG),
@@ -327,7 +327,7 @@ mod tests {
             (
                 "unknown bytes + unmapped ext + hint",
                 UNKNOWN,
-                Some("palmrunknownext"),
+                Some("palmyraunknownext"),
                 Some("video/mp4"),
                 "video/mp4",
                 ClientHint,
@@ -530,7 +530,7 @@ mod tests {
 
     #[test]
     fn unit_mime_unusable_extension_falls_through() {
-        for extension in ["", "bin", "palmrunknownext"] {
+        for extension in ["", "bin", "palmyraunknownext"] {
             assert_eq!(
                 resolved(UNKNOWN, Some(extension), Some("text/plain")),
                 ("text/plain".to_owned(), MimeSource::ClientHint),

@@ -15,9 +15,9 @@ use crate::infra::telemetry::build_dispatch;
 
 const SMTP: &str = "smtp";
 const TEST: &str = "smtp/test";
-const SENTINEL: &str = "palmr-smtp-flow-sentinel-6b0d3f";
-const REPLACEMENT: &str = "palmr-smtp-flow-replacement-91ac7e";
-const UNSAVED_SENTINEL: &str = "palmr-smtp-unsaved-sentinel-4e82c5";
+const SENTINEL: &str = "palmyra-smtp-flow-sentinel-6b0d3f";
+const REPLACEMENT: &str = "palmyra-smtp-flow-replacement-91ac7e";
+const UNSAVED_SENTINEL: &str = "palmyra-smtp-unsaved-sentinel-4e82c5";
 const FORGOT: &str = "/api/v1/auth/password/forgot";
 const INVITES: &str = "/api/v1/admin/invites";
 const USERS: &str = "/api/v1/admin/users";
@@ -40,8 +40,8 @@ fn complete() -> Value {
         "security": "starttls",
         "username": "mailer",
         "password": SENTINEL,
-        "fromName": "Palmr",
-        "fromEmail": "palmr@example.test",
+        "fromName": "Palmyra",
+        "fromEmail": "palmyra@example.test",
         "allowSelfSignedCertificate": false,
         "noAuth": false,
     })
@@ -100,7 +100,7 @@ impl Stack {
 
 fn database_files_containing(root: &Path, needle: &str) -> Vec<String> {
     let mut found = Vec::new();
-    for name in ["palmr.db", "palmr.db-wal", "palmr.db-shm"] {
+    for name in ["palmyra.db", "palmyra.db-wal", "palmyra.db-shm"] {
         let path = root.join(name);
         let Ok(file) = std::fs::File::open(&path) else {
             continue;
@@ -156,8 +156,8 @@ async fn it_smtp_get_and_patch_round_trip_and_aggregate() {
         "security": "starttls",
         "username": "mailer",
         "passwordConfigured": true,
-        "fromName": "Palmr",
-        "fromEmail": "palmr@example.test",
+        "fromName": "Palmyra",
+        "fromEmail": "palmyra@example.test",
         "allowSelfSignedCertificate": false,
         "noAuth": false,
     });
@@ -168,7 +168,7 @@ async fn it_smtp_get_and_patch_round_trip_and_aggregate() {
         .await
         .json();
     assert_eq!(all["smtp"], expected);
-    assert_eq!(all["general"]["appName"], "Palmr");
+    assert_eq!(all["general"]["appName"], "Palmyra");
 
     let changed = stack
         .patch_ok(
@@ -374,7 +374,7 @@ async fn it_smtp_audit_records_presence_only() {
                 "username": "mailer-a",
                 "password": SENTINEL,
                 "port": 2525,
-                "fromEmail": "palmr@example.test",
+                "fromEmail": "palmyra@example.test",
             }),
         )
         .await;
@@ -420,7 +420,7 @@ async fn it_smtp_audit_records_presence_only() {
             ),
             (
                 "smtp_from_email".to_owned(),
-                json!({ "key": "smtp_from_email", "from": null, "to": "palmr@example.test" })
+                json!({ "key": "smtp_from_email", "from": null, "to": "palmyra@example.test" })
             ),
             (
                 "smtp_username".to_owned(),
@@ -704,7 +704,11 @@ async fn it_smtp_validation_and_incremental_configuration() {
         .await;
     stack.patch_ok(SMTP, &admin, &json!({ "port": 2525 })).await;
     stack
-        .patch_ok(SMTP, &admin, &json!({ "fromEmail": "palmr@example.test" }))
+        .patch_ok(
+            SMTP,
+            &admin,
+            &json!({ "fromEmail": "palmyra@example.test" }),
+        )
         .await;
     let incomplete = stack.read_settings(SMTP, &admin).await;
     assert_eq!(
@@ -1031,7 +1035,7 @@ async fn it_smtp_test_endpoint_contract() {
                 "to": "ada@example.test",
                 "useUnsavedSettings": {
                     "host": "plain.example.test", "port": 25, "security": "none",
-                    "fromEmail": "palmr@example.test", "noAuth": true,
+                    "fromEmail": "palmyra@example.test", "noAuth": true,
                 },
             }),
         )
@@ -1087,7 +1091,7 @@ async fn it_smtp_test_endpoint_contract() {
         (
             json!({ "to": "a@b.test", "useUnsavedSettings": {
                 "host": "x.test", "port": 25, "security": "none",
-                "fromEmail": "palmr@example.test", "username": "u" } }),
+                "fromEmail": "palmyra@example.test", "username": "u" } }),
             json!(["useUnsavedSettings.password"]),
         ),
     ] {
@@ -1367,7 +1371,7 @@ async fn it_smtp_absent_core_features_work() {
         .patch_ok(
             SMTP,
             &admin,
-            &json!({ "host": "smtp.example.test", "fromEmail": "palmr@example.test" }),
+            &json!({ "host": "smtp.example.test", "fromEmail": "palmyra@example.test" }),
         )
         .await;
     assert!(
@@ -1470,7 +1474,7 @@ async fn it_smtp_unavailable_still_allows_manual_invites_but_not_delivery() {
                 .patch_ok(
                     SMTP,
                     &admin,
-                    &json!({ "host": "smtp.example.test", "fromEmail": "palmr@example.test" }),
+                    &json!({ "host": "smtp.example.test", "fromEmail": "palmyra@example.test" }),
                 )
                 .await;
         }

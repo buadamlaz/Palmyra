@@ -71,9 +71,9 @@ pub struct SmtpSettings {
     pub username: Option<String>,
     /// Whether a password is stored. The password itself is write-only and never returned.
     pub password_configured: bool,
-    #[schema(required = true, example = "Palmr")]
+    #[schema(required = true, example = "Palmyra")]
     pub from_name: Option<String>,
-    #[schema(required = true, example = "palmr@example.com")]
+    #[schema(required = true, example = "palmyra@example.com")]
     pub from_email: Option<String>,
     pub allow_self_signed_certificate: bool,
     pub no_auth: bool,
@@ -119,7 +119,7 @@ pub struct SmtpPatch {
     #[schema(value_type = Option<String>, nullable = true, max_length = 100)]
     pub from_name: Option<Option<String>>,
     /// Absent leaves it unchanged; explicit `null` clears it.
-    #[schema(value_type = Option<String>, nullable = true, example = "palmr@example.com")]
+    #[schema(value_type = Option<String>, nullable = true, example = "palmyra@example.com")]
     pub from_email: Option<Option<String>>,
     #[schema(nullable = false)]
     pub allow_self_signed_certificate: Option<bool>,
@@ -187,14 +187,14 @@ mod tests {
         assert_eq!(password(&long).map(str::len), Some(1 << 20));
         assert_eq!(password(""), None);
         assert_eq!(
-            sender_name("  Palmr Files ").as_deref(),
-            Some("Palmr Files")
+            sender_name("  Palmyra Files ").as_deref(),
+            Some("Palmyra Files")
         );
         assert_eq!(sender_name("   "), None);
         assert_eq!(sender_name("bad\nname"), None);
         assert_eq!(
-            sender_email("Palmr@Example.COM").as_deref(),
-            Some("Palmr@Example.COM")
+            sender_email("Palmyra@Example.COM").as_deref(),
+            Some("Palmyra@Example.COM")
         );
         for rejected in ["", "nope", "a@@b", "a b@c.test", "a@b@c"] {
             assert_eq!(sender_email(rejected), None, "{rejected:?}");

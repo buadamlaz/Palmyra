@@ -48,7 +48,7 @@ use crate::storage::ProviderKind;
 
 const START: OffsetDateTime = datetime!(2026-09-25 12:00 UTC);
 const DAY: Duration = Duration::from_secs(24 * 60 * 60);
-const SECRET: &str = "palmr-lifecycle-secret-sentinel";
+const SECRET: &str = "palmyra-lifecycle-secret-sentinel";
 const USER: &str = "01996fc4-6a33-7c1e-9d2b-4f1a8e3c5b7d";
 const SESSION: &str = "01996fc4-6a33-7c1e-9d2b-4f1a8e3c5b7e";
 const TRANSFER_FILE: &str = "01996fc4-6a33-7c1e-9d2b-4f1a8e3c5b7f";

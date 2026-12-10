@@ -185,7 +185,7 @@ fn it_zip_validates_with_real_unzip() {
 
     let scratch = TempDir::new().unwrap();
     let tools = TempDir::new().unwrap();
-    let archive = scratch.path().join("palmr.zip");
+    let archive = scratch.path().join("palmyra.zip");
     fs::write(&archive, &built.bytes).unwrap();
     assert_eq!(
         fs::metadata(&archive).unwrap().len(),

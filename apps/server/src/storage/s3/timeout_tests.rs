@@ -107,7 +107,7 @@ fn config(endpoint: &Url) -> S3Config {
         endpoint: endpoint.clone(),
         public_endpoint: None,
         region: "us-east-1".to_owned(),
-        bucket: "palmr".to_owned(),
+        bucket: "palmyra".to_owned(),
         access_key: Secret::new("AKIA-timeout-test".to_owned()),
         secret_key: Secret::new("timeout-test-secret".to_owned()),
         force_path_style: true,

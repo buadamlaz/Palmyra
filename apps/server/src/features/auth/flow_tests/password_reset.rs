@@ -25,7 +25,7 @@ const CHECK: &str = "/api/v1/auth/password/reset/check";
 const RESET: &str = "/api/v1/auth/password/reset";
 const LINK_PREFIX: &str = "https://files.example.test/reset-password/";
 const REPLACEMENT: &str = "a brand new passphrase";
-const TRUST_PROXY: (&str, &str) = ("PALMR_TRUST_PROXY", "198.51.100.0/24");
+const TRUST_PROXY: (&str, &str) = ("PALMYRA_TRUST_PROXY", "198.51.100.0/24");
 const HOSTILE: &str = "evil.example";
 
 type OutboxToken = (String, Option<Vec<u8>>, Option<Vec<u8>>, Option<i64>);
@@ -47,7 +47,7 @@ impl Stack {
             "smtp",
             "smtp_from_email",
             "string",
-            "\"palmr@example.test\"",
+            "\"palmyra@example.test\"",
         )
         .await;
         self.setting_in("smtp", "smtp_no_auth", "boolean", "true")
@@ -421,7 +421,7 @@ async fn it_forgot_request_contract_has_no_url_field() {
     let schema = ApiDocs::new(
         application_routes().build().unwrap().openapi,
         &OperatorConfig::load(&EnvironmentSource::from_vars([(
-            "PALMR_BASE_URL",
+            "PALMYRA_BASE_URL",
             BASE_URL,
         )]))
         .unwrap()

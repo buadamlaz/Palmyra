@@ -30,19 +30,19 @@ impl Server {
         let port = free_port()?;
         let logs = data_dir.with_extension(format!("{name}.stdout"));
         let errors = data_dir.with_extension(format!("{name}.stderr"));
-        let child = Command::new(env!("CARGO_BIN_EXE_palmr"))
+        let child = Command::new(env!("CARGO_BIN_EXE_palmyra"))
             .env_clear()
-            .env("PALMR_DATA_DIR", data_dir)
-            .env("PALMR_HOST", "127.0.0.1")
-            .env("PALMR_PORT", port.to_string())
-            .env("PALMR_BASE_URL", format!("http://127.0.0.1:{port}/"))
-            .env("PALMR_LOG_FORMAT", "json")
-            .env("PALMR_LOG_LEVEL", "info")
+            .env("PALMYRA_DATA_DIR", data_dir)
+            .env("PALMYRA_HOST", "127.0.0.1")
+            .env("PALMYRA_PORT", port.to_string())
+            .env("PALMYRA_BASE_URL", format!("http://127.0.0.1:{port}/"))
+            .env("PALMYRA_LOG_FORMAT", "json")
+            .env("PALMYRA_LOG_LEVEL", "info")
             .stdin(Stdio::null())
             .stdout(File::create(&logs)?)
             .stderr(File::create(&errors)?)
             .spawn()
-            .context("spawn palmr")?;
+            .context("spawn palmyra")?;
         Ok(Self {
             child,
             port,
@@ -58,7 +58,7 @@ impl Server {
         while Instant::now() < deadline {
             if let Some(status) = self.child.try_wait()? {
                 bail!(
-                    "palmr exited before becoming ready: {status}; {}",
+                    "palmyra exited before becoming ready: {status}; {}",
                     read_text(&self.errors)?
                 );
             }
@@ -69,7 +69,7 @@ impl Server {
             }
             tokio::time::sleep(Duration::from_millis(50)).await;
         }
-        bail!("palmr did not become ready within {TIMEOUT:?}")
+        bail!("palmyra did not become ready within {TIMEOUT:?}")
     }
 
     async fn wait_exit(&mut self) -> Result<ExitStatus> {
@@ -81,7 +81,7 @@ impl Server {
             tokio::time::sleep(Duration::from_millis(20)).await;
         }
         self.child.kill()?;
-        bail!("palmr did not exit within {TIMEOUT:?}")
+        bail!("palmyra did not exit within {TIMEOUT:?}")
     }
 
     async fn stop(&mut self, signal: Signal) -> Result<ExitStatus> {
@@ -129,7 +129,7 @@ fn free_port() -> Result<u16> {
 }
 
 fn data_dir() -> Result<TempDir> {
-    Ok(Builder::new().prefix("palmr-lock-").tempdir()?)
+    Ok(Builder::new().prefix("palmyra-lock-").tempdir()?)
 }
 
 fn lock_contents(data_dir: &Path) -> Result<String> {

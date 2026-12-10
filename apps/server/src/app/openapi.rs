@@ -46,7 +46,7 @@ const HTML_CONTENT_TYPE: HeaderValue = HeaderValue::from_static("text/html; char
 const JAVASCRIPT_CONTENT_TYPE: HeaderValue =
     HeaderValue::from_static("text/javascript; charset=utf-8");
 
-const API_TITLE: &str = "Palmr";
+const API_TITLE: &str = "Palmyra";
 const API_LICENSE: &str = "AGPL-3.0-only";
 
 pub const SCALAR_RUNTIME: &[u8] =
@@ -58,14 +58,14 @@ pub const SCALAR_RUNTIME_SHA256: [u8; 32] = [
 
 const PAGE_HEAD: &str = "<!doctype html><html lang=\"en\"><head><meta charset=\"utf-8\">\
 <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\
-<title>Palmr API reference</title><meta property=\"csp-nonce\" content=\"";
+<title>Palmyra API reference</title><meta property=\"csp-nonce\" content=\"";
 // The runtime auto-mounts a second, unconfigured instance onto any element
 // with id "api-reference", so the page mounts under a different id.
 const PAGE_RUNTIME_OPEN: &str =
-    "\"></head><body><div id=\"palmr-api-reference\"></div><script src=\"";
+    "\"></head><body><div id=\"palmyra-api-reference\"></div><script src=\"";
 const PAGE_RUNTIME_CLOSE: &str = "\"></script><script nonce=\"";
 const PAGE_INIT: &str =
-    "\">Scalar.createApiReference(\"#palmr-api-reference\", $spec);</script></body></html>";
+    "\">Scalar.createApiReference(\"#palmyra-api-reference\", $spec);</script></body></html>";
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
 pub enum Credential {
@@ -87,9 +87,9 @@ impl Credential {
 
     pub const fn scheme_name(self) -> &'static str {
         match self {
-            Self::Session => "palmrSession",
-            Self::CsrfCookie => "palmrCsrfCookie",
-            Self::CsrfHeader => "palmrCsrfHeader",
+            Self::Session => "palmyraSession",
+            Self::CsrfCookie => "palmyraCsrfCookie",
+            Self::CsrfHeader => "palmyraCsrfHeader",
             Self::ShareGrant => "shareGrant",
             Self::ReverseShareGrant => "reverseShareGrant",
         }
@@ -99,32 +99,32 @@ impl Credential {
         let (location, name, description): (fn(ApiKeyValue) -> ApiKey, &str, &str) = match self {
             Self::Session => (
                 ApiKey::Cookie,
-                "palmr_session",
+                "palmyra_session",
                 "Opaque server-side session issued at login and revocable at any time. \
                  Authorization is always decided by the server from the session row.",
             ),
             Self::CsrfCookie => (
                 ApiKey::Cookie,
-                "palmr_csrf",
+                "palmyra_csrf",
                 "Double-submit token that accompanies the session. It grants nothing on its own; \
-                 state-changing requests must echo it in the X-Palmr-CSRF header.",
+                 state-changing requests must echo it in the X-Palmyra-CSRF header.",
             ),
             Self::CsrfHeader => (
                 ApiKey::Header,
-                "X-Palmr-CSRF",
-                "The palmr_csrf cookie value, required on POST, PUT, PATCH and DELETE requests \
+                "X-Palmyra-CSRF",
+                "The palmyra_csrf cookie value, required on POST, PUT, PATCH and DELETE requests \
                  authorized by a cookie. Never required on GET or HEAD.",
             ),
             Self::ShareGrant => (
                 ApiKey::Cookie,
-                "palmr_share_{sharePublicId}",
+                "palmyra_share_{sharePublicId}",
                 "Grant for exactly one Share, issued by that Share's authorize operation. \
                  {sharePublicId} stands for the Share's public identifier: the browser sends one \
                  cookie per granted Share and the server reads only the one for the addressed alias.",
             ),
             Self::ReverseShareGrant => (
                 ApiKey::Cookie,
-                "palmr_rs_{reverseSharePublicId}",
+                "palmyra_rs_{reverseSharePublicId}",
                 "Grant for exactly one Reverse Share, issued by that Reverse Share's authorize \
                  operation. {reverseSharePublicId} stands for the Reverse Share's public identifier.",
             ),

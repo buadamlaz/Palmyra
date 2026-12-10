@@ -6,10 +6,10 @@ use http::{HeaderMap, HeaderValue};
 use crate::config::PublicBaseUrl;
 use crate::domain::secret::Secret;
 
-pub const SESSION_COOKIE: &str = "palmr_session";
-pub const CSRF_COOKIE: &str = "palmr_csrf";
-pub const DEVICE_COOKIE: &str = "palmr_device";
-pub const OAUTH_COOKIE: &str = "palmr_oauth";
+pub const SESSION_COOKIE: &str = "palmyra_session";
+pub const CSRF_COOKIE: &str = "palmyra_csrf";
+pub const DEVICE_COOKIE: &str = "palmyra_device";
+pub const OAUTH_COOKIE: &str = "palmyra_oauth";
 pub const OAUTH_COOKIE_PATH: &str = "/api/v1/auth/providers";
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -230,7 +230,7 @@ mod tests {
 
     fn policy(base_url: &str) -> CookiePolicy {
         let config = OperatorConfig::load(&EnvironmentSource::from_vars([(
-            "PALMR_BASE_URL",
+            "PALMYRA_BASE_URL",
             base_url,
         )]))
         .unwrap()
@@ -257,13 +257,13 @@ mod tests {
             .map(|value| value.to_str().unwrap())
             .collect();
         assert_eq!(values.len(), 2);
-        assert!(values[0].starts_with("palmr_session=session-token;"));
+        assert!(values[0].starts_with("palmyra_session=session-token;"));
         assert!(values[0].contains("; HttpOnly"));
         assert!(values[0].contains("; Secure"));
-        assert!(values[1].starts_with("palmr_csrf=csrf-token;"));
+        assert!(values[1].starts_with("palmyra_csrf=csrf-token;"));
         assert!(!values[1].contains("HttpOnly"));
         assert!(values[1].contains("; Secure"));
-        assert!(!values.iter().any(|value| value.contains(", palmr_")));
+        assert!(!values.iter().any(|value| value.contains(", palmyra_")));
     }
 
     #[test]
@@ -317,8 +317,8 @@ mod tests {
         assert_eq!(
             values,
             [
-                "palmr_device=device-token; Path=/; SameSite=Lax; Max-Age=2592000; Secure; HttpOnly",
-                "palmr_device=; Path=/; SameSite=Lax; Max-Age=0; Secure; HttpOnly",
+                "palmyra_device=device-token; Path=/; SameSite=Lax; Max-Age=2592000; Secure; HttpOnly",
+                "palmyra_device=; Path=/; SameSite=Lax; Max-Age=0; Secure; HttpOnly",
             ]
         );
 
@@ -340,7 +340,7 @@ mod tests {
             .unwrap();
         assert_eq!(
             https.get(SET_COOKIE).unwrap(),
-            "palmr_oauth=binding; Path=/api/v1/auth/providers; SameSite=Lax; Max-Age=600; Secure; HttpOnly"
+            "palmyra_oauth=binding; Path=/api/v1/auth/providers; SameSite=Lax; Max-Age=600; Secure; HttpOnly"
         );
 
         let mut http = HeaderMap::new();
@@ -356,8 +356,8 @@ mod tests {
         assert_eq!(
             values,
             [
-                "palmr_oauth=binding; Path=/api/v1/auth/providers; SameSite=Lax; Max-Age=600; HttpOnly",
-                "palmr_oauth=; Path=/api/v1/auth/providers; SameSite=Lax; Max-Age=0; HttpOnly",
+                "palmyra_oauth=binding; Path=/api/v1/auth/providers; SameSite=Lax; Max-Age=600; HttpOnly",
+                "palmyra_oauth=; Path=/api/v1/auth/providers; SameSite=Lax; Max-Age=0; HttpOnly",
             ]
         );
     }
@@ -367,7 +367,7 @@ mod tests {
         let mut headers = HeaderMap::new();
         headers.append(
             COOKIE,
-            HeaderValue::from_static("other=x; palmr_session=one"),
+            HeaderValue::from_static("other=x; palmyra_session=one"),
         );
         assert_eq!(
             read(&headers, SESSION_COOKIE).unwrap().as_deref(),
@@ -375,7 +375,7 @@ mod tests {
         );
         assert_eq!(read(&headers, CSRF_COOKIE).unwrap(), None);
 
-        headers.append(COOKIE, HeaderValue::from_static("palmr_session=two"));
+        headers.append(COOKIE, HeaderValue::from_static("palmyra_session=two"));
         assert_eq!(read(&headers, SESSION_COOKIE), Err(CookieError::Duplicate));
     }
 }

@@ -64,7 +64,7 @@ mod tests {
     #[case::query_preserved("/api//v1/files/?b=2&a=1", "/api/v1/files?b=2&a=1")]
     #[case::query_slashes_untouched("/api/v1/?next=//x//", "/api/v1?next=//x//")]
     #[case::empty_query_kept("/api/v1/?", "/api/v1?")]
-    #[case::absolute_form("http://palmr.test//api/v1/", "http://palmr.test/api/v1")]
+    #[case::absolute_form("http://palmyra.test//api/v1/", "http://palmyra.test/api/v1")]
     fn unit_normalized_uri_keeps_query(#[case] input: &str, #[case] expected: &str) {
         let uri: Uri = input.parse().unwrap();
         assert_eq!(normalized_uri(&uri).unwrap().to_string(), expected);

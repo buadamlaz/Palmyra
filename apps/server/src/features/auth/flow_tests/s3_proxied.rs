@@ -728,8 +728,8 @@ async fn it_s3_proxied_part_route_is_authenticated_scoped_and_stateful() {
         .put(
             TusReq::anonymous(Method::PUT, &part_path(&session, item, "1"))
                 .no_version()
-                .header("cookie", &format!("palmr_csrf={proof}"))
-                .header("x-palmr-csrf", &proof)
+                .header("cookie", &format!("palmyra_csrf={proof}"))
+                .header("x-palmyra-csrf", &proof)
                 .header("content-type", OCTET_STREAM)
                 .header("content-length", &length)
                 .raw_body(Body::from(body.clone())),
@@ -1509,7 +1509,7 @@ async fn it_s3_unconfigured_generic_provider_keeps_the_direct_path() {
     let (stored, digest) = rig.read_object(&rig.final_key(&item).await).await;
     assert_eq!(stored, size);
     assert_eq!(digest, Sha256::digest(&data).to_vec());
-    assert_eq!(rig.provider_part_calls(), 0, "no byte traversed Palmr");
+    assert_eq!(rig.provider_part_calls(), 0, "no byte traversed Palmyra");
     assert_eq!(rig.proxy_snapshot().peak_buffers, 0);
 }
 
@@ -1600,7 +1600,7 @@ async fn it_s3_mode_transitions_keep_uploaded_parts_resumable() {
     assert_eq!(
         rig.provider_part_calls(),
         3,
-        "only the three proxied parts went through Palmr"
+        "only the three proxied parts went through Palmyra"
     );
     let completed = rig.complete(&session, &item).await;
     assert_eq!(completed.status, StatusCode::OK, "{}", completed.text());

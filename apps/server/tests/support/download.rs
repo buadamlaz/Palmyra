@@ -88,7 +88,10 @@ impl Fetcher {
         if let Some(creds) = creds {
             request = request.header(
                 COOKIE,
-                format!("palmr_session={}; palmr_csrf={}", creds.session, creds.csrf),
+                format!(
+                    "palmyra_session={}; palmyra_csrf={}",
+                    creds.session, creds.csrf
+                ),
             );
         }
         for (name, value) in headers {
@@ -374,7 +377,7 @@ pub async fn raw_get_path(base: &Url, path: &str, creds: &Creds, extra: &str) ->
     let port = base.port().context("port")?;
     let mut stream = TcpStream::connect((host, port)).await?;
     let request = format!(
-        "GET {path} HTTP/1.1\r\nHost: {host}:{port}\r\nCookie: palmr_session={}; palmr_csrf={}\r\n{extra}\r\n",
+        "GET {path} HTTP/1.1\r\nHost: {host}:{port}\r\nCookie: palmyra_session={}; palmyra_csrf={}\r\n{extra}\r\n",
         creds.session,
         creds.csrf,
     );

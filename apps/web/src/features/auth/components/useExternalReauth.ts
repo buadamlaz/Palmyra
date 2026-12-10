@@ -10,7 +10,7 @@ import { type RecentAuthChallenge, takeRecentAuthReplay } from "../store";
 
 type Me = components["schemas"]["MeResponse"];
 
-export const REAUTH_POPUP_NAME = "palmr-external-reauth";
+export const REAUTH_POPUP_NAME = "palmyra-external-reauth";
 
 export const EXTERNAL_REAUTH_WAIT_LIMIT_MS = 600_000;
 

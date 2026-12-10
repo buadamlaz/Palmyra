@@ -139,7 +139,7 @@ describe("component_admin_providers_list", () => {
     const google = await rowOf("Google");
     const redirect = within(google).getByTestId("provider-redirect-uri");
     expect(redirect.querySelector("[data-redirect-uri]")?.getAttribute("data-redirect-uri")).toBe(
-      "https://palmr.example.test/api/v1/auth/providers/google/callback",
+      "https://palmyra.example.test/api/v1/auth/providers/google/callback",
     );
     expect(redirect.textContent).not.toContain(window.location.origin);
     expect(within(redirect).queryByRole("textbox")).toBeNull();
@@ -356,13 +356,13 @@ describe("component_provider_create", () => {
     await chooseOption(user, within(form).getByLabelText("Provider type"), "Custom OpenID Connect");
     await user.type(
       within(form).getByLabelText("Issuer URL"),
-      "https://sso.example.test/application/o/palmr/",
+      "https://sso.example.test/application/o/palmyra/",
     );
     await user.click(within(form).getByRole("button", { name: "Discover settings" }));
 
     const preview = await within(form).findByTestId("provider-discovery");
     expect(providers.discoverBodies).toEqual([
-      { issuerUrl: "https://sso.example.test/application/o/palmr/" },
+      { issuerUrl: "https://sso.example.test/application/o/palmyra/" },
     ]);
     expect(within(preview).getByText("https://sso.example.test/discovered/token")).toBeDefined();
     expect(within(preview).getByText("offline_access")).toBeDefined();
@@ -383,7 +383,7 @@ describe("component_provider_create", () => {
     });
     expect(providers.createBodies[0]).toMatchObject({
       protocol: "oidc",
-      issuerUrl: "https://sso.example.test/application/o/palmr/",
+      issuerUrl: "https://sso.example.test/application/o/palmyra/",
       endpoints: { token: "https://sso.example.test/discovered/token" },
     });
   });
@@ -506,7 +506,7 @@ describe("component_provider_edit", () => {
 
     const redirect = within(form).getByTestId("provider-redirect-uri");
     expect(redirect.textContent).toContain(
-      "https://palmr.example.test/api/v1/auth/providers/google/callback",
+      "https://palmyra.example.test/api/v1/auth/providers/google/callback",
     );
     expect(within(redirect).queryByRole("textbox")).toBeNull();
   });

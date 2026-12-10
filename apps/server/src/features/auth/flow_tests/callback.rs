@@ -36,7 +36,7 @@ const PROVIDERS: &str = "/api/v1/auth/providers";
 const SECRET: &str = "callback-test-client-secret";
 const BASE: &str = "https://files.example.test";
 const OAUTH_CLEARED: &str =
-    "palmr_oauth=; Path=/api/v1/auth/providers; SameSite=Lax; Max-Age=0; Secure; HttpOnly";
+    "palmyra_oauth=; Path=/api/v1/auth/providers; SameSite=Lax; Max-Age=0; Secure; HttpOnly";
 
 type TokenArm = Box<dyn Fn(&MockIdp)>;
 
@@ -143,7 +143,7 @@ impl Federation {
                 .await
                 .unwrap();
         Begun {
-            binding: fetched.cookie("palmr_oauth"),
+            binding: fetched.cookie("palmyra_oauth"),
             state,
             nonce,
         }
@@ -154,7 +154,7 @@ impl Federation {
             .method(Method::GET)
             .uri(format!("{PROVIDERS}/{slug}/callback?{query}"));
         if let Some(cookie) = cookie {
-            builder = builder.header(COOKIE, format!("palmr_oauth={cookie}"));
+            builder = builder.header(COOKIE, format!("palmyra_oauth={cookie}"));
         }
         self.stack
             .send(with_peer(
@@ -422,10 +422,10 @@ fn assert_signed_in(fetched: &Fetched, destination: &str) -> Credentials {
     assert!(cookies.iter().any(|cookie| cookie == OAUTH_CLEARED));
     assert!(cookies
         .iter()
-        .any(|cookie| cookie.starts_with("palmr_session=") && cookie.contains("HttpOnly")));
+        .any(|cookie| cookie.starts_with("palmyra_session=") && cookie.contains("HttpOnly")));
     assert!(cookies
         .iter()
-        .any(|cookie| cookie.starts_with("palmr_csrf=")));
+        .any(|cookie| cookie.starts_with("palmyra_csrf=")));
     Credentials::from(fetched)
 }
 
@@ -525,10 +525,10 @@ fn unit_callback_locations_are_built_from_the_trusted_base_url() {
         success_location(&base, "/files?x=1"),
         "https://files.example.test/files?x=1"
     );
-    let nested = Url::parse("https://example.com/palmr/").unwrap();
+    let nested = Url::parse("https://example.com/palmyra/").unwrap();
     assert_eq!(
         failure_location(&nested, None, None, ErrorCode::AuthLocked, Some("req-2")),
-        "https://example.com/palmr/login?error=AUTH_LOCKED&requestId=req-2"
+        "https://example.com/palmyra/login?error=AUTH_LOCKED&requestId=req-2"
     );
     assert_eq!(
         failure_location(
@@ -538,7 +538,7 @@ fn unit_callback_locations_are_built_from_the_trusted_base_url() {
             ErrorCode::AuthLocked,
             Some("req-2")
         ),
-        "https://example.com/palmr/auth/reauth-complete?status=error&error=AUTH_LOCKED&requestId=req-2"
+        "https://example.com/palmyra/auth/reauth-complete?status=error&error=AUTH_LOCKED&requestId=req-2"
     );
     let channel = "AwsTGyMrMztDS1NbY2tze4OLk5ujq7O7w8vT2-Pr8_s";
     assert_eq!(
@@ -584,7 +584,7 @@ fn unit_callback_locations_are_built_from_the_trusted_base_url() {
     );
     assert_eq!(
         success_location(&nested, "/overview"),
-        "https://example.com/palmr/overview"
+        "https://example.com/palmyra/overview"
     );
 }
 
@@ -1108,7 +1108,7 @@ async fn it_callback_oidc_round_trip_issues_a_normal_server_side_session() {
     assert_eq!(me.status, StatusCode::OK, "{}", me.text());
 
     let cookies = fetched.set_cookies().join(";");
-    for secret in ["access-token-value", "external-subject", "palmr-client"] {
+    for secret in ["access-token-value", "external-subject", "palmyra-client"] {
         assert!(!cookies.contains(secret), "{secret}");
     }
     assert!(!location(&fetched).contains("access-token"));
@@ -2110,7 +2110,7 @@ async fn it_callback_audit_records_link_user_and_login_without_secrets() {
             .await
             .unwrap();
     for text in all {
-        for secret in ["access-token-value", "auth-code", SECRET, "palmr-client"] {
+        for secret in ["access-token-value", "auth-code", SECRET, "palmyra-client"] {
             assert!(!text.contains(secret), "{text}");
         }
     }
@@ -2338,7 +2338,7 @@ async fn it_callback_replaces_a_presented_session_and_clears_the_binding_cookie(
                 .header(
                     COOKIE,
                     format!(
-                        "palmr_oauth={}; palmr_session={}",
+                        "palmyra_oauth={}; palmyra_session={}",
                         begun.binding, f.admin.session
                     ),
                 )

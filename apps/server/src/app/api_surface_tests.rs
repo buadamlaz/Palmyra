@@ -1153,7 +1153,7 @@ fn it_openapi_admin_email_change_routes_declare_typed_contracts() {
             .any(|tag| tag == class));
         assert_eq!(
             operation["security"],
-            json!([{ "palmrSession": [], "palmrCsrfCookie": [], "palmrCsrfHeader": [] }])
+            json!([{ "palmyraSession": [], "palmyraCsrfCookie": [], "palmyraCsrfHeader": [] }])
         );
         for status in [success, "401", "403", "404", "429"] {
             assert!(operation["responses"][status].is_object(), "{status}");
@@ -1260,7 +1260,8 @@ fn it_openapi_admin_settings_routes_declare_typed_contracts() {
     let document = application_document();
     let paths = &document["paths"];
     let schemas = &document["components"]["schemas"];
-    let security = json!([{ "palmrSession": [], "palmrCsrfCookie": [], "palmrCsrfHeader": [] }]);
+    let security =
+        json!([{ "palmyraSession": [], "palmyraCsrfCookie": [], "palmyraCsrfHeader": [] }]);
 
     for (group, patch_schema, view_schema, class) in [
         ("general", "GeneralPatch", "GeneralSettings", "admin"),
@@ -1282,7 +1283,11 @@ fn it_openapi_admin_settings_routes_declare_typed_contracts() {
         let item = &paths[format!("/api/v1/admin/settings/{group}")];
         let read = &item["get"];
         let write = &item["patch"];
-        assert_eq!(read["security"], json!([{ "palmrSession": [] }]), "{group}");
+        assert_eq!(
+            read["security"],
+            json!([{ "palmyraSession": [] }]),
+            "{group}"
+        );
         assert_eq!(write["security"], security, "{group}");
         for operation in [read, write] {
             assert!(operation["tags"]
@@ -1505,7 +1510,7 @@ fn it_openapi_admin_smtp_group_never_declares_a_readable_password() {
     assert!(schemas["SmtpPatch"]["required"].is_null());
     for schema in schemas.as_object().unwrap().values() {
         let text = schema.to_string();
-        assert!(!text.contains("\"example\":\"palmr-smtp"), "{text}");
+        assert!(!text.contains("\"example\":\"palmyra-smtp"), "{text}");
     }
 }
 
@@ -1516,7 +1521,7 @@ fn it_openapi_admin_smtp_test_route_declares_typed_contract() {
     let operation = &document["paths"]["/api/v1/admin/settings/smtp/test"]["post"];
     assert_eq!(
         operation["security"],
-        json!([{ "palmrSession": [], "palmrCsrfCookie": [], "palmrCsrfHeader": [] }])
+        json!([{ "palmyraSession": [], "palmyraCsrfCookie": [], "palmyraCsrfHeader": [] }])
     );
     let tags: Vec<&str> = operation["tags"]
         .as_array()
@@ -1588,7 +1593,7 @@ fn it_openapi_admin_user_lifecycle_routes_declare_typed_contracts() {
             .any(|tag| tag == class));
         assert_eq!(
             operation["security"],
-            json!([{ "palmrSession": [], "palmrCsrfCookie": [], "palmrCsrfHeader": [] }])
+            json!([{ "palmyraSession": [], "palmyraCsrfCookie": [], "palmyraCsrfHeader": [] }])
         );
         for status in ["200", "401", "403", "404", "429"] {
             assert!(operation["responses"][status].is_object(), "{status}");
@@ -1644,7 +1649,7 @@ fn it_openapi_admin_user_security_routes_declare_typed_contracts() {
             .any(|tag| tag == class));
         assert_eq!(
             operation["security"],
-            json!([{ "palmrSession": [], "palmrCsrfCookie": [], "palmrCsrfHeader": [] }])
+            json!([{ "palmyraSession": [], "palmyraCsrfCookie": [], "palmyraCsrfHeader": [] }])
         );
         for status in [success, "401", "403", "404", "429"] {
             assert!(operation["responses"][status].is_object(), "{status}");
@@ -1723,7 +1728,7 @@ fn it_openapi_admin_user_read_routes_declare_closed_typed_contracts() {
             .unwrap()
             .iter()
             .any(|tag| tag == "admin"));
-        assert_eq!(operation["security"], json!([{ "palmrSession": [] }]));
+        assert_eq!(operation["security"], json!([{ "palmyraSession": [] }]));
         for status in ["401", "403", "429"] {
             assert!(operation["responses"][status].is_object(), "{status}");
         }

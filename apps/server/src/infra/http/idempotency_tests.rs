@@ -198,10 +198,10 @@ async fn execute(
     let envelope = if route == "grants" {
         ReplayEnvelope::new(
             StatusCode::CREATED,
-            json!({ "inviteUrl": format!("https://palmr.example.test/invite/{CAPABILITY}") }),
+            json!({ "inviteUrl": format!("https://palmyra.example.test/invite/{CAPABILITY}") }),
         )
         .with_grant_cookie(HeaderValue::from_static(
-            "palmr_rs_0193=grant-cookie-sentinel-5d21aa; Path=/; HttpOnly; Secure",
+            "palmyra_rs_0193=grant-cookie-sentinel-5d21aa; Path=/; HttpOnly; Secure",
         ))
     } else {
         let mut payload = json!({ "id": effect_id, "name": name, "route": route });
@@ -212,7 +212,7 @@ async fn execute(
             .with_location(HeaderValue::try_from(format!("{ITEMS}/{effect_id}")).unwrap());
         if body["grantCookie"] == json!(true) {
             envelope.with_grant_cookie(HeaderValue::from_static(
-                "palmr_rs_0194=plaintext-cookie-sentinel-77e0c3; Path=/",
+                "palmyra_rs_0194=plaintext-cookie-sentinel-77e0c3; Path=/",
             ))
         } else {
             envelope
@@ -966,7 +966,7 @@ async fn it_idempotency_sealed_payload_never_plaintext() {
             "UPDATE idempotency_records
                 SET response_json = json_set(response_json, '$.headers.\"Set-Cookie\"', ?1)
               WHERE scope_id = ?2 AND route_template = ?3",
-            &["palmr_rs_tamper=injected", &user, ITEMS],
+            &["palmyra_rs_tamper=injected", &user, ITEMS],
         )
         .await;
     assert_eq!(tampered, 1);

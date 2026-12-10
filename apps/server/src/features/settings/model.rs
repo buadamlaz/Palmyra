@@ -527,7 +527,7 @@ impl AppSettings {
         Self {
             general: GeneralSettings {
                 setup_completed: false,
-                app_name: "Palmr".to_owned(),
+                app_name: "Palmyra".to_owned(),
                 app_description: "Self-hosted file transfer".to_owned(),
                 default_locale: LocaleCode::EnUs,
                 show_version: true,

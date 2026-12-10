@@ -34,7 +34,7 @@ impl DiscoveryFailure {
 #[serde(rename_all = "camelCase")]
 pub struct Discovered {
     /// The `issuer` of the discovery document; it always equals the requested issuer exactly.
-    #[schema(example = "https://sso.example.com/application/o/palmr/")]
+    #[schema(example = "https://sso.example.com/application/o/palmyra/")]
     pub issuer_url: String,
     pub endpoints: Endpoints,
     /// `scopes_supported`, bounded; empty when the document omits it.
@@ -130,7 +130,7 @@ mod tests {
 
     use super::*;
 
-    const ISSUER: &str = "https://sso.example.com/application/o/palmr/";
+    const ISSUER: &str = "https://sso.example.com/application/o/palmyra/";
 
     fn document() -> Value {
         json!({
@@ -157,7 +157,7 @@ mod tests {
         );
         assert_eq!(
             discovery_url(ISSUER),
-            "https://sso.example.com/application/o/palmr/.well-known/openid-configuration"
+            "https://sso.example.com/application/o/palmyra/.well-known/openid-configuration"
         );
         assert_eq!(
             discovery_url("https://sso.example.com/realms/main"),
@@ -189,11 +189,11 @@ mod tests {
     #[test]
     fn unit_discovery_issuer_must_equal_the_configured_issuer_exactly() {
         for variant in [
-            "https://sso.example.com/application/o/palmr",
-            "https://SSO.example.com/application/o/palmr/",
-            "http://sso.example.com/application/o/palmr/",
-            "https://sso.example.com/application/o/palmr/ ",
-            "https://evil.example.com/application/o/palmr/",
+            "https://sso.example.com/application/o/palmyra",
+            "https://SSO.example.com/application/o/palmyra/",
+            "http://sso.example.com/application/o/palmyra/",
+            "https://sso.example.com/application/o/palmyra/ ",
+            "https://evil.example.com/application/o/palmyra/",
         ] {
             let mut doc = document();
             doc["issuer"] = json!(variant);

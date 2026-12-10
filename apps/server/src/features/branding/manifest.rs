@@ -9,7 +9,7 @@ pub const MANIFEST_BACKGROUND_COLOR: &str = "#ffffff";
 pub const SHORT_NAME_MAX_GRAPHEMES: usize = 12;
 
 // Relative, so the browser resolves it against the manifest's own URL: a
-// deployment under a PALMR_BASE_URL sub-path keeps its prefix without the
+// deployment under a PALMYRA_BASE_URL sub-path keeps its prefix without the
 // server ever building an absolute URL.
 const FAVICON_ICONS: &[ManifestIcon] = &[ManifestIcon {
     src: "api/v1/public/branding/favicon",

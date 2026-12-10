@@ -279,7 +279,7 @@ async fn lookup_invite(
         description = "The account's e-mail address and role come from the invite and cannot be supplied here."
     ),
     responses(
-        (status = 201, description = "The account is created and signed in; `palmr_session` and `palmr_csrf` are set. The invite is consumed in the same transaction.", body = LoginResponse),
+        (status = 201, description = "The account is created and signed in; `palmyra_session` and `palmyra_csrf` are set. The invite is consumed in the same transaction.", body = LoginResponse),
         (status = 400, description = "The body is not parseable JSON.", body = ApiErrorBody),
         (status = 404, description = "`INVITE_NOT_FOUND` for a malformed or unknown token.", body = ApiErrorBody),
         (status = 409, description = "`USER_USERNAME_TAKEN` or `USER_EMAIL_TAKEN`; the invite stays usable.", body = ApiErrorBody),

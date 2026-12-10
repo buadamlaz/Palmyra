@@ -467,7 +467,7 @@ fn cross_device_pair() -> (TempDir, TempDir) {
         .iter()
         .filter_map(|candidate| {
             tempfile::Builder::new()
-                .prefix("palmr-exdev-")
+                .prefix("palmyra-exdev-")
                 .tempdir_in(candidate)
                 .ok()
         })

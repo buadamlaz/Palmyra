@@ -207,7 +207,7 @@
       "expiry": "Giltig i",
       "expiryHint": "Lämna tomt för att använda instansens giltighetstid för inbjudningar.",
       "sendEmail": "Skicka inbjudan via e-post",
-      "sendEmailHint": "Palmr mejlar länken till adressen ovan.",
+      "sendEmailHint": "Palmyra mejlar länken till adressen ovan.",
       "sendEmailOff": "E-post är inte konfigurerat, så du får en länk att dela själv.",
       "submit": "Skapa inbjudan"
     },
@@ -402,7 +402,7 @@
       "appDescription": "Beskrivning",
       "defaultLocale": "Standardspråk",
       "thumbnailSourceLimit": "Källgräns för miniatyrer",
-      "thumbnailSourceLimitHint": "Den största bilden som Palmr skapar en miniatyr för.",
+      "thumbnailSourceLimitHint": "Den största bilden som Palmyra skapar en miniatyr för.",
       "thumbnailLimits": {
         "64MiB": "64 MiB",
         "128MiB": "128 MiB",
@@ -410,8 +410,8 @@
         "512MiB": "512 MiB",
         "unlimited": "Ingen gräns"
       },
-      "showVersion": "Visa Palmrs versionsnummer",
-      "poweredByVisible": "Visa ”Powered by Palmr”"
+      "showVersion": "Visa Palmyras versionsnummer",
+      "poweredByVisible": "Visa ”Powered by Palmyra”"
     },
     "security": {
       "title": "Inloggning och sessioner",
@@ -449,7 +449,7 @@
         "passwordResetValidityMinutes": "Hur länge en mejlad återställningslänk fungerar.",
         "inviteValidityHours": "Används när en inbjudan inte anger egen giltighetstid.",
         "trustedDeviceDurationDays": "Hur länge en betrodd enhet hoppar över den andra faktorn.",
-        "twoFactorRequired": "Lokala konton måste ställa in det innan de kan använda Palmr.",
+        "twoFactorRequired": "Lokala konton måste ställa in det innan de kan använda Palmyra.",
         "trustedDevicesEnabled": "Låter människor hoppa över den andra faktorn på enheter de litar på."
       }
     },
@@ -477,7 +477,7 @@
     "pageTitle": "SMTP",
     "pageDescription": "Utgående e-post för inbjudningar, lösenordsåterställningar och aviseringar.",
     "title": "E-postserver",
-    "description": "Palmr fungerar utan e-post. Funktioner som kräver e-post är otillgängliga tills den har konfigurerats.",
+    "description": "Palmyra fungerar utan e-post. Funktioner som kräver e-post är otillgängliga tills den har konfigurerats.",
     "enabledTag": "Aktiverad",
     "disabledTag": "Inaktiverad",
     "fields": {
@@ -654,7 +654,7 @@
       "slug": "Slug",
       "slugHint": "2–40 gemena bokstäver, siffror, bindestreck eller understreck. Den blir en del av omdirigerings-URI:n och kan inte ändras senare.",
       "issuerUrl": "Utfärdar-URL",
-      "issuerHint": "Palmr läser leverantörens inställningar från den här adressen.",
+      "issuerHint": "Palmyra läser leverantörens inställningar från den här adressen.",
       "clientId": "Klient-ID",
       "clientSecret": "Klienthemlighet",
       "secretWriteOnly": "Lagras krypterad och visas aldrig igen.",
@@ -744,7 +744,7 @@
       "intro": "Kontrollera de här följderna innan du fortsätter.",
       "points": {
         "unavailable": "Lokal lösenordsinloggning blir otillgänglig för alla, även för dig.",
-        "admission": "Palmr tillåter det bara när en aktiverad leverantör har testats framgångsrikt de senaste 24 timmarna och är länkad till en aktiv administratör, dig inräknad.",
+        "admission": "Palmyra tillåter det bara när en aktiverad leverantör har testats framgångsrikt de senaste 24 timmarna och är länkad till en aktiv administratör, dig inräknad.",
         "standing": "Efteråt avvisas ändringar som skulle ta bort administratörens sista inloggningsväg via en leverantör.",
         "recovery": "Om du blir utelåst kan en operatör återställa åtkomsten från kommandoraden."
       },

@@ -31,8 +31,8 @@ use crate::infra::db::{DbError, DbPools, WriteTx};
 
 pub const ADMIN_RECOVER_TRANSACTION: &str = "operator.admin_recover";
 pub const PASSWORD_RESET_TRANSACTION: &str = "operator.user_reset_password";
-pub const ADMIN_RECOVER_ACTOR: &str = "palmr admin recover";
-pub const PASSWORD_RESET_ACTOR: &str = "palmr user reset-password";
+pub const ADMIN_RECOVER_ACTOR: &str = "palmyra admin recover";
+pub const PASSWORD_RESET_ACTOR: &str = "palmyra user reset-password";
 
 #[derive(Debug)]
 pub enum RecoveryError {

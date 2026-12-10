@@ -112,7 +112,7 @@ fn digest_seed(seed: &str) -> String {
 
 fn clears_credentials(fetched: &Fetched) {
     let cookies = fetched.set_cookies();
-    for name in ["palmr_session", "palmr_csrf", "palmr_device"] {
+    for name in ["palmyra_session", "palmyra_csrf", "palmyra_device"] {
         assert!(
             cookies
                 .iter()

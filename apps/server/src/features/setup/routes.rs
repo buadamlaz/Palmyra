@@ -120,7 +120,7 @@ async fn setup_status(State(state): State<AppState>, request: Request) -> Respon
     responses(
         (
             status = 201,
-            description = "The first Admin was created and signed in; `palmr_session` and `palmr_csrf` are set.",
+            description = "The first Admin was created and signed in; `palmyra_session` and `palmyra_csrf` are set.",
             body = SetupResponse
         ),
         (status = 400, description = "The body is not parseable JSON.", body = ApiErrorBody),

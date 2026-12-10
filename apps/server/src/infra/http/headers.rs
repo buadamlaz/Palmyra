@@ -228,12 +228,12 @@ mod tests {
     use crate::config::{EnvironmentSource, OperatorConfig};
 
     const S3: &[(&str, &str)] = &[
-        ("PALMR_STORAGE_PROVIDER", "s3"),
-        ("PALMR_S3_ENDPOINT", "http://minio:9000"),
-        ("PALMR_S3_REGION", "us-east-1"),
-        ("PALMR_S3_BUCKET", "palmr"),
-        ("PALMR_S3_ACCESS_KEY", "AKIAEXAMPLEACCESS"),
-        ("PALMR_S3_SECRET_KEY", "example-secret-key-value"),
+        ("PALMYRA_STORAGE_PROVIDER", "s3"),
+        ("PALMYRA_S3_ENDPOINT", "http://minio:9000"),
+        ("PALMYRA_S3_REGION", "us-east-1"),
+        ("PALMYRA_S3_BUCKET", "palmyra"),
+        ("PALMYRA_S3_ACCESS_KEY", "AKIAEXAMPLEACCESS"),
+        ("PALMYRA_S3_SECRET_KEY", "example-secret-key-value"),
     ];
 
     const DIRECTIVES: [&str; 12] = [
@@ -393,7 +393,7 @@ mod tests {
     #[test]
     fn unit_local_provider_ignores_s3_public_endpoint() {
         let security = SecurityHeaders::new(&config(&[(
-            "PALMR_S3_PUBLIC_ENDPOINT",
+            "PALMYRA_S3_PUBLIC_ENDPOINT",
             "https://files.example.com",
         )]));
         assert_eq!(security.storage_origin, None);
@@ -401,15 +401,15 @@ mod tests {
 
     #[rstest]
     #[case::public_endpoint(
-        &[("PALMR_S3_PUBLIC_ENDPOINT", "https://files.example.com")],
+        &[("PALMYRA_S3_PUBLIC_ENDPOINT", "https://files.example.com")],
         "https://files.example.com"
     )]
     #[case::public_endpoint_port(
-        &[("PALMR_S3_PUBLIC_ENDPOINT", "https://files.example.com:9443/")],
+        &[("PALMYRA_S3_PUBLIC_ENDPOINT", "https://files.example.com:9443/")],
         "https://files.example.com:9443"
     )]
     #[case::default_port_elided(
-        &[("PALMR_S3_PUBLIC_ENDPOINT", "https://files.example.com:443")],
+        &[("PALMYRA_S3_PUBLIC_ENDPOINT", "https://files.example.com:443")],
         "https://files.example.com"
     )]
     #[case::falls_back_to_endpoint(&[], "http://minio:9000")]

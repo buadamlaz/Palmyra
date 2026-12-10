@@ -615,12 +615,12 @@ mod tests {
             "https://files.example.test/api/v1/uploads/tus/abc"
         );
         assert_eq!(
-            upload_location(&base("https://example.test/palmr/"), "abc"),
-            "https://example.test/palmr/api/v1/uploads/tus/abc"
+            upload_location(&base("https://example.test/palmyra/"), "abc"),
+            "https://example.test/palmyra/api/v1/uploads/tus/abc"
         );
         assert_eq!(
-            upload_location(&base("https://example.test/palmr"), "abc"),
-            "https://example.test/palmr/api/v1/uploads/tus/abc"
+            upload_location(&base("https://example.test/palmyra"), "abc"),
+            "https://example.test/palmyra/api/v1/uploads/tus/abc"
         );
     }
 }

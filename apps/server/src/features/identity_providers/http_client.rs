@@ -27,7 +27,7 @@ pub const CONNECT_TIMEOUT: Duration = Duration::from_secs(5);
 pub const RESPONSE_LIMIT_BYTES: usize = 256 * 1024;
 pub const MAX_REDIRECTS: usize = 2;
 
-const AGENT: HeaderValue = HeaderValue::from_static("Palmr");
+const AGENT: HeaderValue = HeaderValue::from_static("Palmyra");
 const JSON: HeaderValue = HeaderValue::from_static("application/json");
 const FORM: HeaderValue = HeaderValue::from_static("application/x-www-form-urlencoded");
 
@@ -562,7 +562,7 @@ mod tests {
     #[test]
     fn unit_provider_url_policy_is_https_or_loopback_http() {
         for accepted in [
-            "https://sso.example.com/application/o/palmr/",
+            "https://sso.example.com/application/o/palmyra/",
             "https://accounts.google.com",
             "https://10.0.0.5:8443/realms/main",
             "http://localhost:8080/realms/main",

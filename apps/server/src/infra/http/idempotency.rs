@@ -1161,7 +1161,7 @@ mod tests {
         let message = format!("POST\0{path}\0{}", canonical.as_str());
         assert_eq!(
             MacPurpose::IdempotencyRequest.label(),
-            "palmr:v1:idempotency-request"
+            "palmyra:v1:idempotency-request"
         );
         assert_eq!(
             identity.as_str(),

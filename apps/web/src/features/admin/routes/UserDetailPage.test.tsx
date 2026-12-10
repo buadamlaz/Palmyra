@@ -203,7 +203,7 @@ describe("role", () => {
     await user.click(within(dialog).getByRole("button", { name: "Change role" }));
 
     expect(
-      await within(account).findByText("Palmr must keep at least one active administrator."),
+      await within(account).findByText("Palmyra must keep at least one active administrator."),
     ).toBeDefined();
     expect(screen.queryByText("Something went wrong")).toBeNull();
     await waitFor(() => {
@@ -249,7 +249,7 @@ describe("activation, unlock and sessions", () => {
     await user.click(within(dialog).getByRole("button", { name: "Deactivate" }));
 
     expect(
-      await within(danger).findByText("Palmr must keep at least one active administrator."),
+      await within(danger).findByText("Palmyra must keep at least one active administrator."),
     ).toBeDefined();
     expect(state.actions).toEqual([]);
     expect(screen.queryByText(/This account is deactivated/)).toBeNull();

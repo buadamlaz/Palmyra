@@ -303,11 +303,11 @@ impl fmt::Display for InstanceKeyError {
                     ),
                     InvalidKey::InsecureMode { mode } => write!(
                         f,
-                        "{path} has mode {mode:04o} but must be exactly 0600; run `chmod 600` on it from the host. Palmr never changes the mode of an existing key"
+                        "{path} has mode {mode:04o} but must be exactly 0600; run `chmod 600` on it from the host. Palmyra never changes the mode of an existing key"
                     ),
                     InvalidKey::WrongLength { actual } => write!(
                         f,
-                        "{path} is {actual} bytes but must be exactly {INSTANCE_KEY_LEN}; restore the original key from backup. Palmr never replaces an existing key"
+                        "{path} is {actual} bytes but must be exactly {INSTANCE_KEY_LEN}; restore the original key from backup. Palmyra never replaces an existing key"
                     ),
                     InvalidKey::Unreadable(source) => {
                         write!(f, "{path} cannot be read: {source}")
@@ -320,7 +320,7 @@ impl fmt::Display for InstanceKeyError {
                 source,
             } => write!(
                 f,
-                "{} could not be created ({}: {source}); the data directory must be writable by the Palmr process",
+                "{} could not be created ({}: {source}); the data directory must be writable by the Palmyra process",
                 path.display(),
                 operation.as_str()
             ),

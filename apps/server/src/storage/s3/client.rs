@@ -30,7 +30,7 @@ use super::config::{public_origin, ResolvedS3Config, S3SetupError};
 use super::profile::ProviderProfile;
 use super::tls::{self, S3TlsConfig, S3TlsPolicy};
 
-const CREDENTIALS_PROVIDER_NAME: &str = "palmr-static";
+const CREDENTIALS_PROVIDER_NAME: &str = "palmyra-static";
 pub(super) const CONNECT_TIMEOUT: Duration = Duration::from_secs(10);
 pub(super) const STALL_GRACE: Duration = Duration::from_secs(60);
 pub(super) const SEND_BUFFER_BYTES: u32 = 256 * 1024;
@@ -180,7 +180,7 @@ impl S3Clients {
         if !resolved.verify_certificates {
             tracing::warn!(
                 endpoint = %resolved.endpoint,
-                "TLS certificate verification is DISABLED for the S3 client; S3 credentials and every uploaded byte can be read and modified in transit. Use PALMR_S3_CA_FILE to trust your CA instead. SMTP and identity-provider connections are UNAFFECTED and still verify certificates."
+                "TLS certificate verification is DISABLED for the S3 client; S3 credentials and every uploaded byte can be read and modified in transit. Use PALMYRA_S3_CA_FILE to trust your CA instead. SMTP and identity-provider connections are UNAFFECTED and still verify certificates."
             );
         }
 

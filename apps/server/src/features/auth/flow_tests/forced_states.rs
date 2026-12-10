@@ -134,7 +134,7 @@ impl Stack {
                 (credentials(&session), restriction)
             }
             SessionIssue::SecondFactorRequired(_) => {
-                panic!("external sign-in must never be challenged with Palmr TOTP")
+                panic!("external sign-in must never be challenged with Palmyra TOTP")
             }
             SessionIssue::Refused(refusal) => panic!("external sign-in refused: {refusal:?}"),
         }
@@ -532,7 +532,7 @@ async fn it_forced_password_change_preserves_existing_totp() {
     assert_eq!(completed.status, StatusCode::OK, "{}", completed.text());
     assert_eq!(completed.json()["mustChangePassword"], true);
     let restricted = Credentials::from(&completed);
-    let device = completed.cookie("palmr_device");
+    let device = completed.cookie("palmyra_device");
     assert_eq!(
         stack.fs_me(&restricted).await["restriction"],
         "must_change_password"
@@ -543,7 +543,7 @@ async fn it_forced_password_change_preserves_existing_totp() {
         "AUTH_PASSWORD_CHANGE_REQUIRED",
     );
 
-    let device_cookie = format!("palmr_device={device}");
+    let device_cookie = format!("palmyra_device={device}");
     let trusted = stack
         .login_with("ada", &temporary, 12, Some(&device_cookie))
         .await;

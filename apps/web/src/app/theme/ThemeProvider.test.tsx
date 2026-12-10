@@ -7,7 +7,7 @@ import {
   type AccentKey,
   type Appearance,
   composeTheme,
-  PALMR_PRIMARY_COLOR,
+  PALMYRA_PRIMARY_COLOR,
   safePrimaryColor,
   THEME_PREFERENCES,
   type ThemePreference,
@@ -156,10 +156,10 @@ describe("brand primary colour", () => {
     "",
     null,
     undefined,
-  ])("%j falls back to the Palmr default", (value) => {
-    expect(safePrimaryColor(value)).toBe(PALMR_PRIMARY_COLOR);
+  ])("%j falls back to the Palmyra default", (value) => {
+    expect(safePrimaryColor(value)).toBe(PALMYRA_PRIMARY_COLOR);
     expect(composeTheme("light", { accent: "default", primaryColor: value }).token).toEqual({
-      colorPrimary: PALMR_PRIMARY_COLOR,
+      colorPrimary: PALMYRA_PRIMARY_COLOR,
     });
   });
 });

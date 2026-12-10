@@ -2,12 +2,12 @@ pub mod support;
 
 use std::time::Duration;
 
-use palmr_server::identity_providers::http_client::{FetchFailure, ProviderHttpClient};
-use palmr_server::identity_providers::model::ClaimMapping;
-use palmr_server::identity_providers::oauth2::{
+use palmyra_server::identity_providers::http_client::{FetchFailure, ProviderHttpClient};
+use palmyra_server::identity_providers::model::ClaimMapping;
+use palmyra_server::identity_providers::oauth2::{
     fetch_userinfo, profile_from_claims, UserinfoError, USERINFO_SIZE_CAP_BYTES,
 };
-use palmr_server::ErrorCode;
+use palmyra_server::ErrorCode;
 use serde_json::json;
 use support::mock_idp::{self, MockIdp};
 

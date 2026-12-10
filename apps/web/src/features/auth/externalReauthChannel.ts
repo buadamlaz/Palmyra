@@ -1,4 +1,4 @@
-export const EXTERNAL_REAUTH_CHANNEL_PREFIX = "palmr:external-reauth:";
+export const EXTERNAL_REAUTH_CHANNEL_PREFIX = "palmyra:external-reauth:";
 
 const CHANNEL_ID = /^[A-Za-z0-9_-]{43}$/;
 

@@ -49,16 +49,16 @@ async fn rig() -> Result<Rig> {
     let data_dir = root.path().join("data");
     std::fs::create_dir(&data_dir)?;
     let env: Vec<(String, OsString)> = [
-        ("PALMR_STORAGE_PROVIDER", "s3"),
-        ("PALMR_S3_PROFILE", "minio"),
-        ("PALMR_S3_ENDPOINT", tapped.as_str()),
-        ("PALMR_S3_PUBLIC_ENDPOINT", minio.endpoint()),
-        ("PALMR_S3_REGION", "us-east-1"),
-        ("PALMR_S3_BUCKET", bucket.as_str()),
-        ("PALMR_S3_ACCESS_KEY", minio.access_key()),
-        ("PALMR_S3_SECRET_KEY", minio.secret_key()),
-        ("PALMR_S3_FORCE_PATH_STYLE", "true"),
-        ("PALMR_E2E_S3_PRESIGNED_GET", "off"),
+        ("PALMYRA_STORAGE_PROVIDER", "s3"),
+        ("PALMYRA_S3_PROFILE", "minio"),
+        ("PALMYRA_S3_ENDPOINT", tapped.as_str()),
+        ("PALMYRA_S3_PUBLIC_ENDPOINT", minio.endpoint()),
+        ("PALMYRA_S3_REGION", "us-east-1"),
+        ("PALMYRA_S3_BUCKET", bucket.as_str()),
+        ("PALMYRA_S3_ACCESS_KEY", minio.access_key()),
+        ("PALMYRA_S3_SECRET_KEY", minio.secret_key()),
+        ("PALMYRA_S3_FORCE_PATH_STYLE", "true"),
+        ("PALMYRA_E2E_S3_PRESIGNED_GET", "off"),
     ]
     .into_iter()
     .map(|(name, value)| (name.to_owned(), OsString::from(value)))

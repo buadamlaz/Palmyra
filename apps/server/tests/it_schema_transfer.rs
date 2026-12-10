@@ -7,7 +7,7 @@ use sqlx::{Connection, SqliteConnection};
 use support::schema::{byte_owner_cascades, Schema};
 use support::TestApplication;
 
-const DATABASE_FILE: &str = "palmr.db";
+const DATABASE_FILE: &str = "palmyra.db";
 const NOW: &str = "2026-01-01T00:00:00.000Z";
 const LATER: &str = "2026-01-02T00:00:00.000Z";
 const RESTRICT_VIOLATION: &str = "1811";
@@ -362,7 +362,7 @@ impl MigratedDatabase {
                  (id, transfer_session_file_id, s3_upload_id, bucket, object_key,
                   owner_user_id, reverse_share_upload_session_id,
                   part_size_bytes, part_count, created_at, updated_at, expires_at)
-             VALUES (?1, ?2, ?3, 'palmr-bucket', ?4, ?5, ?6, 8388608, 2, ?7, ?7, ?8)",
+             VALUES (?1, ?2, ?3, 'palmyra-bucket', ?4, ?5, ?6, 8388608, 2, ?7, ?7, ?8)",
             arguments![
                 id,
                 file,

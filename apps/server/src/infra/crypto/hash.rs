@@ -196,7 +196,7 @@ mod tests {
 
         assert_eq!(
             hex(&ring.mac(MacPurpose::Cursor, MESSAGE)),
-            "43690af07492ed945cce269b5cab0441800e459ed679d0f8870de65beff02219"
+            "da66d19daf5934e4838b19b742615d2d1f0db71ec56e7c5209b3e6d52e703610"
         );
     }
 

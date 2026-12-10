@@ -240,41 +240,41 @@ describe("sub-path deployment (R-072)", () => {
     return router;
   }
 
-  test("root redirect keeps the /palmr basename in the browser URL", async () => {
-    const router = await mountUnder("/palmr/", "/", ANONYMOUS);
+  test("root redirect keeps the /palmyra basename in the browser URL", async () => {
+    const router = await mountUnder("/palmyra/", "/", ANONYMOUS);
 
     await waitFor(() => {
-      expect(window.location.pathname).toBe("/palmr/login");
+      expect(window.location.pathname).toBe("/palmyra/login");
     });
-    expect(router.state.location.pathname).toBe("/palmr/login");
-    expect(router.basename).toBe("/palmr");
+    expect(router.state.location.pathname).toBe("/palmyra/login");
+    expect(router.basename).toBe("/palmyra");
   });
 
   test("a deep unknown path under the prefix renders 404 and navigation keeps the prefix", async () => {
-    const router = await mountUnder("/services/palmr/", "/files/abc/def", AUTHENTICATED);
+    const router = await mountUnder("/services/palmyra/", "/files/abc/def", AUTHENTICATED);
 
     expect(await screen.findByRole("heading", { name: "Page not found" })).toBeDefined();
-    expect(router.basename).toBe("/services/palmr");
-    expect(window.location.pathname).toBe("/services/palmr/files/abc/def");
+    expect(router.basename).toBe("/services/palmyra");
+    expect(window.location.pathname).toBe("/services/palmyra/files/abc/def");
 
     await userEvent.click(screen.getByRole("button", { name: "Go to the home page" }));
 
     await waitFor(() => {
-      expect(window.location.pathname).toBe("/services/palmr/overview");
+      expect(window.location.pathname).toBe("/services/palmyra/overview");
     });
     expect(window.location.origin).toBe("http://localhost:3000");
   });
 
   test("application-relative paths are prefixed exactly once", async () => {
-    const router = await mountUnder("/palmr/", "/somewhere", AUTHENTICATED);
+    const router = await mountUnder("/palmyra/", "/somewhere", AUTHENTICATED);
     await screen.findByRole("heading", { name: "Page not found" });
 
     await act(async () => {
       await router.navigate("/elsewhere?tab=1");
     });
 
-    expect(window.location.pathname).toBe("/palmr/elsewhere");
+    expect(window.location.pathname).toBe("/palmyra/elsewhere");
     expect(window.location.search).toBe("?tab=1");
-    expect(window.location.pathname).not.toContain("/palmr/palmr");
+    expect(window.location.pathname).not.toContain("/palmyra/palmyra");
   });
 });

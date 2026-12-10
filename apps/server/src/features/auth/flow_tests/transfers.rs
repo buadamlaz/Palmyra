@@ -47,7 +47,10 @@ fn session_request(member: &Member, body: &Value, key: Option<&str>) -> Request 
         .header(CONTENT_TYPE, "application/json")
         .header(
             COOKIE,
-            format!("palmr_session={}; palmr_csrf={}", creds.session, creds.csrf),
+            format!(
+                "palmyra_session={}; palmyra_csrf={}",
+                creds.session, creds.csrf
+            ),
         );
     if let Some(key) = key {
         builder = builder.header("idempotency-key", key);

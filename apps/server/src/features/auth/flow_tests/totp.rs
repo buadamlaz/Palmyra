@@ -289,14 +289,14 @@ async fn it_totp_enroll_requires_verification() {
     assert!(
         first
             .uri
-            .starts_with("otpauth://totp/Palmr:ada@example.test?secret="),
+            .starts_with("otpauth://totp/Palmyra:ada@example.test?secret="),
         "{}",
         first.uri
     );
     assert!(first.uri.contains(&format!("secret={}&", first.base32)));
     assert!(first
         .uri
-        .ends_with("&issuer=Palmr&algorithm=SHA1&digits=6&period=30"));
+        .ends_with("&issuer=Palmyra&algorithm=SHA1&digits=6&period=30"));
     assert_eq!(first.base32.len(), 32);
     assert_eq!(first.expires_at, stamp(START + PENDING_TTL));
     let pending = stack.tf_secret_row(ada).await.unwrap();
@@ -928,7 +928,7 @@ async fn it_totp_disable_blocked_by_policy() {
         disabled.text()
     );
     let cleared = disabled.set_cookies();
-    for name in ["palmr_session=", "palmr_csrf="] {
+    for name in ["palmyra_session=", "palmyra_csrf="] {
         assert!(
             cleared
                 .iter()

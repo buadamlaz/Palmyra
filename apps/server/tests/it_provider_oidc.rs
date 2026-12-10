@@ -3,14 +3,14 @@ pub mod support;
 use std::sync::Arc;
 use std::time::Duration;
 
-use palmr_server::identity_providers::http_client::ProviderHttpClient;
-use palmr_server::identity_providers::jwks::JwksError;
-use palmr_server::identity_providers::model::{ClaimMapping, ProviderId};
-use palmr_server::identity_providers::oidc::{
+use palmyra_server::identity_providers::http_client::ProviderHttpClient;
+use palmyra_server::identity_providers::jwks::JwksError;
+use palmyra_server::identity_providers::model::{ClaimMapping, ProviderId};
+use palmyra_server::identity_providers::oidc::{
     IdTokenError, IdTokenRequest, IdTokenValidator, JwsAlgorithm, ValidationPurpose,
     DEFAULT_ALLOWED_ALGORITHMS,
 };
-use palmr_server::{ErrorCode, TestClock};
+use palmyra_server::{ErrorCode, TestClock};
 use serde_json::{json, Value};
 use support::mock_idp::{self, MockIdp};
 use time::macros::datetime;

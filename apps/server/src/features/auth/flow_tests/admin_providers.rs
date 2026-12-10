@@ -14,8 +14,8 @@ use crate::infra::crypto::hkdf::SealPurpose;
 use crate::infra::telemetry::build_dispatch;
 
 pub(super) const PROVIDERS: &str = "/api/v1/admin/providers";
-pub(super) const SECRET: &str = "palmr-idp-flow-sentinel-4c9a17e0";
-pub(super) const REPLACEMENT: &str = "palmr-idp-flow-replacement-83be02d1";
+pub(super) const SECRET: &str = "palmyra-idp-flow-sentinel-4c9a17e0";
+pub(super) const REPLACEMENT: &str = "palmyra-idp-flow-replacement-83be02d1";
 const CALLBACK: &str = "https://files.example.test/api/v1/auth/providers";
 
 pub(super) type ProviderAudit = (String, String, String, String, String, String);
@@ -160,7 +160,7 @@ impl Stack {
 
 pub(super) fn database_files_containing(root: &Path, needle: &str) -> Vec<String> {
     let mut found = Vec::new();
-    for name in ["palmr.db", "palmr.db-wal", "palmr.db-shm"] {
+    for name in ["palmyra.db", "palmyra.db-wal", "palmyra.db-shm"] {
         let Ok(file) = std::fs::File::open(root.join(name)) else {
             continue;
         };
@@ -945,9 +945,12 @@ async fn it_provider_redirect_uri_is_derived_from_the_base_url_only() {
         .header("forwarded", "host=evil.example.test;proto=http")
         .header(
             "cookie",
-            format!("palmr_session={}; palmr_csrf={}", admin.session, admin.csrf),
+            format!(
+                "palmyra_session={}; palmyra_csrf={}",
+                admin.session, admin.csrf
+            ),
         )
-        .header("x-palmr-csrf", &admin.csrf)
+        .header("x-palmyra-csrf", &admin.csrf)
         .body(Body::from(body))
         .unwrap();
     let created = stack.send(with_peer(hostile, 10)).await;

@@ -46,7 +46,7 @@ deny = [
 
     { crate = "chrono", wrappers = [], reason = "use `time` 0.3 (ARCHITECTURE §3.2, §3.3)" },
     { crate = "eyre", wrappers = [], reason = "use `anyhow` at process edges (ARCHITECTURE §3.2, §3.3)" },
-    { crate = "axum-login", wrappers = [], reason = "Palmr owns its session model (ARCHITECTURE §3.3)" },
+    { crate = "axum-login", wrappers = [], reason = "Palmyra owns its session model (ARCHITECTURE §3.3)" },
     { crate = "aide", wrappers = [], reason = "use utoipa (ARCHITECTURE §3.2, §3.3)" },
 ]
 

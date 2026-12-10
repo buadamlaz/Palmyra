@@ -9,7 +9,7 @@ const CHUNK_LOAD_FAILURES = [
 
 const MAX_CAUSE_DEPTH = 4;
 
-export const STALE_CHUNK_GUARD_KEY = "palmr.staleChunkReloadAt";
+export const STALE_CHUNK_GUARD_KEY = "palmyra.staleChunkReloadAt";
 export const STALE_CHUNK_GUARD_WINDOW_MS = 30_000;
 
 export type StaleChunkOutcome = "notStale" | "reloading" | "exhausted";

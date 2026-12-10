@@ -19,7 +19,7 @@ const localesRoot = resolve(import.meta.dirname, "locales");
 const sandboxes: string[] = [];
 
 function sandbox(): string {
-  const root = mkdtempSync(join(tmpdir(), "palmr-i18n-"));
+  const root = mkdtempSync(join(tmpdir(), "palmyra-i18n-"));
   sandboxes.push(root);
   return root;
 }

@@ -17,7 +17,7 @@ import { localeOptions } from "../../../shared/format/locale";
 import { FormField } from "../../../shared/ui/FormField";
 import { type SetupRequest, useCompleteSetup } from "../api/mutations";
 
-export const DEFAULT_APP_NAME = "Palmr";
+export const DEFAULT_APP_NAME = "Palmyra";
 
 const DISPLAY_TEXT_MAX = 100;
 const USERNAME_MIN = 3;

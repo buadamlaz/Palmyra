@@ -18,7 +18,7 @@ export const ACCENT_PRESETS = {
 
 export type AccentKey = keyof typeof ACCENT_PRESETS;
 
-export const PALMR_PRIMARY_COLOR = "#1668dc";
+export const PALMYRA_PRIMARY_COLOR = "#1668dc";
 
 const HEX_COLOR = /^#[0-9a-fA-F]{6}$/;
 
@@ -35,7 +35,7 @@ export const DEFAULT_APPEARANCE: Appearance = {
 };
 
 export function safePrimaryColor(value: unknown): string {
-  return typeof value === "string" && HEX_COLOR.test(value) ? value : PALMR_PRIMARY_COLOR;
+  return typeof value === "string" && HEX_COLOR.test(value) ? value : PALMYRA_PRIMARY_COLOR;
 }
 
 export function toThemePreference(value: unknown): ThemePreference {

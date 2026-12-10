@@ -171,8 +171,8 @@ fn unit_s3_list_page_size_clamped() {
 fn unit_s3_copy_source_names_configured_bucket() {
     let key = ObjectKey::allocate(KeyNamespace::Objects);
     assert_eq!(
-        copy_source("palmr-bucket", &key),
-        format!("palmr-bucket/{}", key.as_str())
+        copy_source("palmyra-bucket", &key),
+        format!("palmyra-bucket/{}", key.as_str())
     );
 }
 
@@ -692,7 +692,7 @@ async fn failure_classes(server: &MinioServer) {
     ));
     assert!(s3.object_exists(&key).await.unwrap());
 
-    let absent_bucket = provider(server, "palmr-no-such-bucket", true);
+    let absent_bucket = provider(server, "palmyra-no-such-bucket", true);
     assert!(matches!(
         absent_bucket.get_object(&key).await.map(|(stat, _)| stat),
         Err(StorageError::S3(_))

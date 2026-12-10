@@ -403,7 +403,7 @@ fn log_startup(report: &SelfTestReport, state: &Supervised) {
                     provider,
                     diagnosis = diagnosis.as_str(),
                     remediation = diagnosis.remediation(),
-                    "the startup storage self-test found a degraded capability; Palmr serves traffic with storage degraded"
+                    "the startup storage self-test found a degraded capability; Palmyra serves traffic with storage degraded"
                 );
             }
         }
@@ -419,7 +419,7 @@ fn log_startup(report: &SelfTestReport, state: &Supervised) {
                 check = failed.map(|check| check.name.as_str()),
                 diagnosis = diagnosis.as_str(),
                 remediation = diagnosis.remediation(),
-                "the startup storage self-test failed; Palmr keeps running, reports not ready and re-checks storage every minute"
+                "the startup storage self-test failed; Palmyra keeps running, reports not ready and re-checks storage every minute"
             );
         }
     }

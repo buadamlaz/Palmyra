@@ -7,7 +7,7 @@ use anyhow::{ensure, Context, Result};
 use reqwest::{Method, StatusCode};
 use serde_json::{json, Value};
 
-use palmr_server::TestClock;
+use palmyra_server::TestClock;
 use support::client::{v7, Creds, Db, Http, SessionSpec};
 use support::TestApplication;
 
@@ -59,7 +59,7 @@ impl AdminRoute {
 
 fn admin_routes() -> Result<Vec<AdminRoute>> {
     let document: Value = serde_json::from_slice(
-        &palmr_server::openapi::export_document()
+        &palmyra_server::openapi::export_document()
             .map_err(|error| anyhow::anyhow!("export OpenAPI document: {error}"))?,
     )?;
     let paths = document["paths"].as_object().context("paths object")?;

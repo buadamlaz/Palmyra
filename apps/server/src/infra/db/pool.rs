@@ -10,7 +10,7 @@ use super::tx::ReadPool;
 use crate::config::SqliteSynchronous;
 
 pub const STARTUP_DB_OPEN_FAILED: &str = "STARTUP_DB_OPEN_FAILED";
-pub const DATABASE_FILE: &str = "palmr.db";
+pub const DATABASE_FILE: &str = "palmyra.db";
 
 const WRITE_CONNECTIONS: u32 = 1;
 
@@ -185,12 +185,12 @@ impl fmt::Display for DbOpenError {
         match &self.cause {
             DbOpenCause::Connect { pool, source } => write!(
                 f,
-                "{STARTUP_DB_OPEN_FAILED}: cannot open the {} connection pool for {path}: {source}. Check that the file is a Palmr v4 SQLite database on a local, writable filesystem",
+                "{STARTUP_DB_OPEN_FAILED}: cannot open the {} connection pool for {path}: {source}. Check that the file is a Palmyra SQLite database on a local, writable filesystem",
                 pool.as_str()
             ),
             DbOpenCause::Fts5Unavailable(source) => write!(
                 f,
-                "{STARTUP_DB_OPEN_FAILED}: the SQLite runtime opened for {path} does not provide FTS5 full-text search ({source}); this build of Palmr is unsupported"
+                "{STARTUP_DB_OPEN_FAILED}: the SQLite runtime opened for {path} does not provide FTS5 full-text search ({source}); this build of Palmyra is unsupported"
             ),
         }
     }

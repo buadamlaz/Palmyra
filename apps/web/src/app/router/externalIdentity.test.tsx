@@ -325,9 +325,9 @@ describe("component_identity_unlink", () => {
 
     const dialog = await openUnlinkDialog(user);
     expect(
-      within(dialog).getByText(/no longer be able to sign in to Palmr with this account/),
+      within(dialog).getByText(/no longer be able to sign in to Palmyra with this account/),
     ).toBeDefined();
-    expect(within(dialog).getByText(/signed out of Palmr on every device/)).toBeDefined();
+    expect(within(dialog).getByText(/signed out of Palmyra on every device/)).toBeDefined();
     await user.click(within(dialog).getByRole("button", { name: "Cancel" }));
 
     await waitFor(() => {
@@ -405,7 +405,7 @@ describe("component_reauth_complete_route", () => {
     expect(screen.queryByTestId("app-shell")).toBeNull();
     expect(screen.queryByTestId("auth-brand")).toBeNull();
     await waitFor(() => {
-      expect(own.messages).toEqual([{ type: "palmr:external-reauth", status: "success" }]);
+      expect(own.messages).toEqual([{ type: "palmyra:external-reauth", status: "success" }]);
     });
     own.close();
   });
@@ -423,7 +423,7 @@ describe("component_reauth_complete_route", () => {
     })();
 
     expect(await screen.findByText("Request ID: req-ra-1")).toBeDefined();
-    await user.click(screen.getByRole("button", { name: "Continue to Palmr" }));
+    await user.click(screen.getByRole("button", { name: "Continue to Palmyra" }));
     await waitFor(() => {
       expect(router.state.location.pathname).toBe("/overview");
     });

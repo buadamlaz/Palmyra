@@ -42,9 +42,9 @@ use crate::storage::provider::{
 use crate::storage::ProviderKind;
 
 const BUFFER_BYTES: u32 = 64 * 1024;
-const INTERNAL: &str = "https://s3.internal.palmr.test:9000";
-const BUCKET: &str = "palmr";
-const UPLOAD_ID: &str = "palmr-t06b-upload-id";
+const INTERNAL: &str = "https://s3.internal.palmyra.test:9000";
+const BUCKET: &str = "palmyra";
+const UPLOAD_ID: &str = "palmyra-t06b-upload-id";
 const LAST_MODIFIED: &str = "Thu, 24 Sep 2026 12:00:00 GMT";
 const XML: &str = "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n";
 const HEAD_ETAG: &str = "\"provider-measured\"";
@@ -265,8 +265,8 @@ impl Scripted {
             profile,
             INTERNAL,
             BUCKET,
-            "AKIA-palmr-fake",
-            "palmr-fake-secret",
+            "AKIA-palmyra-fake",
+            "palmyra-fake-secret",
             true,
         ))))
         .unwrap()
@@ -1443,7 +1443,7 @@ async fn copy_orchestration(server: &MinioServer, force_path_style: bool) {
     assert_eq!(calls[calls.len() - 2..], [Call::Complete, Call::HeadObject]);
     assert!(
         !calls.contains(&Call::Get),
-        "{style}: no source bytes through Palmr"
+        "{style}: no source bytes through Palmyra"
     );
     assert_eq!(tap.gauge.peak(), COPY_CONCURRENCY, "{style}");
 

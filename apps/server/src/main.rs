@@ -1,5 +1,5 @@
 use std::process::ExitCode;
 
 fn main() -> ExitCode {
-    palmr_server::cli::main()
+    palmyra_server::cli::main()
 }

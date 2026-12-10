@@ -62,7 +62,7 @@ pub fn list_parameters() -> Vec<Parameter> {
     tag = "auth-providers",
     params(("slug" = String, Path, description = "Provider slug")),
     responses(
-        (status = 200, description = "An authorization URL for linking the provider to the signed-in account, plus the `palmr_oauth` browser-binding cookie. The request is bound to the caller and returns to `/settings/security`. No body is accepted and nothing is linked until the callback validates the provider identity.", body = AuthorizeResponse),
+        (status = 200, description = "An authorization URL for linking the provider to the signed-in account, plus the `palmyra_oauth` browser-binding cookie. The request is bound to the caller and returns to `/settings/security`. No body is accepted and nothing is linked until the callback validates the provider identity.", body = AuthorizeResponse),
         (status = 401, description = "Authentication required.", body = ApiErrorBody),
         (status = 403, description = "`AUTH_RECENT_AUTH_REQUIRED`, `PROVIDER_DISABLED` (the provider is disabled or the global provider toggle is off), the session is restricted, or the CSRF proof or origin is not allowed.", body = ApiErrorBody),
         (status = 404, description = "`PROVIDER_NOT_FOUND`.", body = ApiErrorBody),
@@ -139,7 +139,7 @@ async fn list_identity_links(
     tag = "identity-links",
     params(("id" = String, Path, description = "Identity-link UUIDv7")),
     responses(
-        (status = 204, description = "The identity link is removed and every session and trusted device of the caller is revoked in the same transaction, including the current session. `palmr_session`, `palmr_csrf` and `palmr_device` are expired."),
+        (status = 204, description = "The identity link is removed and every session and trusted device of the caller is revoked in the same transaction, including the current session. `palmyra_session`, `palmyra_csrf` and `palmyra_device` are expired."),
         (status = 401, description = "Authentication required.", body = ApiErrorBody),
         (status = 403, description = "`AUTH_RECENT_AUTH_REQUIRED`, the session is restricted, or the CSRF proof or origin is not allowed.", body = ApiErrorBody),
         (status = 404, description = "`PROVIDER_LINK_NOT_FOUND`: the id is unknown, malformed or belongs to another account; the cases are indistinguishable.", body = ApiErrorBody),

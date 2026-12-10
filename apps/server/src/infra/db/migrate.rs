@@ -72,7 +72,7 @@ impl fmt::Display for MigrationError {
         match &self.failure {
             MigrationFailure::UnrecognizedDatabase => write!(
                 f,
-                "{STARTUP_MIGRATION_FAILED}: the data directory contains a database Palmr v4 does not recognize ({path}). Palmr v4 does not upgrade Palmr v3 data; point PALMR_DATA_DIR at an empty directory"
+                "{STARTUP_MIGRATION_FAILED}: the data directory contains a database Palmyra does not recognize ({path}). Palmyra does not upgrade Palmr v3 data; point PALMYRA_DATA_DIR at an empty directory"
             ),
             MigrationFailure::Failed {
                 migration: Some((version, description)),
@@ -90,17 +90,17 @@ impl fmt::Display for MigrationError {
             ),
             MigrationFailure::ChecksumMismatch { version } => write!(
                 f,
-                "{STARTUP_MIGRATION_CHECKSUM_MISMATCH}: schema migration {version} recorded in {path} differs from the migration built into this Palmr binary. The recorded checksum is never bypassed; run the Palmr release that created this database or restore a backup"
+                "{STARTUP_MIGRATION_CHECKSUM_MISMATCH}: schema migration {version} recorded in {path} differs from the migration built into this Palmyra binary. The recorded checksum is never bypassed; run the Palmyra release that created this database or restore a backup"
             ),
             MigrationFailure::SchemaAhead { recorded, known } => {
                 write!(
                     f,
-                    "{DB_SCHEMA_AHEAD_OF_BINARY}: {path} records schema migration {recorded}, which this Palmr binary does not contain"
+                    "{DB_SCHEMA_AHEAD_OF_BINARY}: {path} records schema migration {recorded}, which this Palmyra binary does not contain"
                 )?;
                 if let Some(known) = known {
                     write!(f, " (its latest is {known})")?;
                 }
-                f.write_str(". The database was upgraded by a newer Palmr release; run that release or restore a backup taken before the upgrade")
+                f.write_str(". The database was upgraded by a newer Palmyra release; run that release or restore a backup taken before the upgrade")
             }
         }
     }

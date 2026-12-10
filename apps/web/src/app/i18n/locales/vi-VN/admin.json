@@ -207,7 +207,7 @@
       "expiry": "Có hiệu lực trong",
       "expiryHint": "Để trống để dùng thời hạn lời mời của phiên bản.",
       "sendEmail": "Gửi lời mời qua e-mail",
-      "sendEmailHint": "Palmr gửi liên kết đến địa chỉ ở trên.",
+      "sendEmailHint": "Palmyra gửi liên kết đến địa chỉ ở trên.",
       "sendEmailOff": "E-mail chưa được cấu hình, nên bạn sẽ nhận một liên kết để tự chia sẻ.",
       "submit": "Tạo lời mời"
     },
@@ -402,7 +402,7 @@
       "appDescription": "Mô tả",
       "defaultLocale": "Ngôn ngữ mặc định",
       "thumbnailSourceLimit": "Giới hạn nguồn ảnh thu nhỏ",
-      "thumbnailSourceLimitHint": "Ảnh lớn nhất mà Palmr tạo ảnh thu nhỏ.",
+      "thumbnailSourceLimitHint": "Ảnh lớn nhất mà Palmyra tạo ảnh thu nhỏ.",
       "thumbnailLimits": {
         "64MiB": "64 MiB",
         "128MiB": "128 MiB",
@@ -410,8 +410,8 @@
         "512MiB": "512 MiB",
         "unlimited": "Không giới hạn"
       },
-      "showVersion": "Hiển thị số phiên bản Palmr",
-      "poweredByVisible": "Hiển thị “Powered by Palmr”"
+      "showVersion": "Hiển thị số phiên bản Palmyra",
+      "poweredByVisible": "Hiển thị “Powered by Palmyra”"
     },
     "security": {
       "title": "Đăng nhập và phiên",
@@ -449,7 +449,7 @@
         "passwordResetValidityMinutes": "Liên kết đặt lại gửi qua e-mail hoạt động trong bao lâu.",
         "inviteValidityHours": "Dùng khi lời mời không tự đặt thời hạn.",
         "trustedDeviceDurationDays": "Thiết bị tin cậy bỏ qua yếu tố thứ hai trong bao lâu.",
-        "twoFactorRequired": "Tài khoản cục bộ phải thiết lập trước khi có thể dùng Palmr.",
+        "twoFactorRequired": "Tài khoản cục bộ phải thiết lập trước khi có thể dùng Palmyra.",
         "trustedDevicesEnabled": "Cho phép bỏ qua yếu tố thứ hai trên các thiết bị mà họ tin cậy."
       }
     },
@@ -477,7 +477,7 @@
     "pageTitle": "SMTP",
     "pageDescription": "E-mail gửi đi cho lời mời, đặt lại mật khẩu và thông báo.",
     "title": "Máy chủ thư",
-    "description": "Palmr vẫn hoạt động khi không có e-mail. Các tính năng cần e-mail sẽ không khả dụng cho đến khi được cấu hình.",
+    "description": "Palmyra vẫn hoạt động khi không có e-mail. Các tính năng cần e-mail sẽ không khả dụng cho đến khi được cấu hình.",
     "enabledTag": "Đã bật",
     "disabledTag": "Đã tắt",
     "fields": {
@@ -654,7 +654,7 @@
       "slug": "Slug",
       "slugHint": "2–40 chữ thường, chữ số, dấu gạch ngang hoặc gạch dưới. Slug là một phần của URI chuyển hướng và không thể đổi sau này.",
       "issuerUrl": "URL bên phát hành",
-      "issuerHint": "Palmr đọc cài đặt của nhà cung cấp từ địa chỉ này.",
+      "issuerHint": "Palmyra đọc cài đặt của nhà cung cấp từ địa chỉ này.",
       "clientId": "Client ID",
       "clientSecret": "Khóa bí mật client",
       "secretWriteOnly": "Được lưu ở dạng mã hóa và không bao giờ hiển thị lại.",
@@ -744,7 +744,7 @@
       "intro": "Hãy xem các hệ quả này trước khi tiếp tục.",
       "points": {
         "unavailable": "Đăng nhập bằng mật khẩu cục bộ sẽ không còn khả dụng với mọi người, kể cả bạn.",
-        "admission": "Palmr chỉ cho phép điều này khi một nhà cung cấp đã bật được kiểm tra thành công trong 24 giờ qua và được liên kết với một quản trị viên đang hoạt động, bao gồm cả bạn.",
+        "admission": "Palmyra chỉ cho phép điều này khi một nhà cung cấp đã bật được kiểm tra thành công trong 24 giờ qua và được liên kết với một quản trị viên đang hoạt động, bao gồm cả bạn.",
         "standing": "Sau đó, các thay đổi sẽ xóa cách đăng nhập quản trị viên cuối cùng qua nhà cung cấp đều bị từ chối.",
         "recovery": "Nếu bị khóa quyền truy cập, người vận hành có thể khôi phục từ dòng lệnh."
       },

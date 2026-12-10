@@ -45,7 +45,7 @@ const X_REQUEST_ID: HeaderName = HeaderName::from_static("x-request-id");
 const X_FORWARDED_HOST: HeaderName = HeaderName::from_static("x-forwarded-host");
 const SPA_MARKER: &str = "<div id=\"root\"></div>";
 const INDEX: &str = "<!doctype html><html><head><meta charset=\"UTF-8\" />\
-    <base href=\"/\" /><title>Palmr</title><!--palmr:head--></head>\
+    <base href=\"/\" /><title>Palmyra</title><!--palmyra:head--></head>\
     <body><div id=\"root\"></div></body></html>";
 const BODY_CAP: usize = 8 * 1024 * 1024;
 const BROWSER_NAVIGATION: &str = "text/html,application/xhtml+xml,*/*;q=0.8";
@@ -191,7 +191,7 @@ async fn it_openapi_json_served_with_etag_and_revalidation() {
 
     let document: Value = serde_json::from_slice(&fetched.body).unwrap();
     assert_eq!(document["openapi"], "3.1.0");
-    assert_eq!(document["info"]["title"], "Palmr");
+    assert_eq!(document["info"]["title"], "Palmyra");
     assert_eq!(document["info"]["version"], VERSION);
     let parsed: OpenApi = serde_json::from_slice(&fetched.body).unwrap();
     assert!(parsed.paths.paths.contains_key(OPENAPI_PATH));
@@ -275,9 +275,9 @@ async fn it_docs_serves_scalar_against_the_served_document() {
     )));
     assert!(html.contains("<script src=\"/docs/scalar.js\"></script>"));
     assert!(html.contains(&format!(
-        "<script nonce=\"{nonce}\">Scalar.createApiReference(\"#palmr-api-reference\", "
+        "<script nonce=\"{nonce}\">Scalar.createApiReference(\"#palmyra-api-reference\", "
     )));
-    assert!(html.contains("<div id=\"palmr-api-reference\"></div>"));
+    assert!(html.contains("<div id=\"palmyra-api-reference\"></div>"));
     assert!(!html.contains("id=\"api-reference\""));
     assert_eq!(html.matches("<script").count(), 2);
     assert!(!html.contains("http://"));
@@ -297,7 +297,7 @@ async fn it_docs_serves_scalar_against_the_served_document() {
 }
 
 fn scalar_config(html: &str) -> Value {
-    let marker = "\"#palmr-api-reference\", ";
+    let marker = "\"#palmyra-api-reference\", ";
     let start = html.find(marker).unwrap() + marker.len();
     let end = html.rfind(");</script>").unwrap();
     serde_json::from_str(&html[start..end]).unwrap()
@@ -316,7 +316,7 @@ async fn it_docs_nonce_is_fresh_per_response() {
 #[tokio::test]
 async fn it_docs_under_sub_path_use_the_configured_base_path() {
     let dist = built_dist();
-    let vars = [("PALMR_BASE_URL", "https://files.example.com/palmr/")];
+    let vars = [("PALMYRA_BASE_URL", "https://files.example.com/palmyra/")];
     let fetched = send(
         app(&dist, &vars),
         get(
@@ -331,10 +331,10 @@ async fn it_docs_under_sub_path_use_the_configured_base_path() {
 
     assert_eq!(fetched.status, StatusCode::OK);
     let html = fetched.text();
-    assert!(html.contains("<script src=\"/palmr/docs/scalar.js\"></script>"));
+    assert!(html.contains("<script src=\"/palmyra/docs/scalar.js\"></script>"));
     let config = scalar_config(html);
-    assert_eq!(config["url"], "/palmr/openapi.json");
-    assert_eq!(config["servers"], json!([{ "url": "/palmr" }]));
+    assert_eq!(config["url"], "/palmyra/openapi.json");
+    assert_eq!(config["servers"], json!([{ "url": "/palmyra" }]));
     for leaked in ["files.example.com", "attacker.example", "forwarded.example"] {
         assert!(!html.contains(leaked), "{leaked}");
     }
@@ -350,7 +350,7 @@ async fn it_docs_under_sub_path_use_the_configured_base_path() {
 
 #[test]
 fn unit_docs_page_escapes_the_base_path() {
-    let config = config(&[("PALMR_BASE_URL", "https://example.com/a'b&c(d)/")]);
+    let config = config(&[("PALMYRA_BASE_URL", "https://example.com/a'b&c(d)/")]);
     let docs = ApiDocs::new(OpenApi::default(), &config.base_url).unwrap();
     let html = docs.render_page(&crate::infra::http::headers::CspNonce::for_test(
         "0123456789abcdef0123456789abcdef",
@@ -364,7 +364,7 @@ fn unit_docs_page_escapes_the_base_path() {
 
 #[test]
 fn unit_docs_page_is_not_a_template_for_the_base_path() {
-    let config = config(&[("PALMR_BASE_URL", "https://example.com/$spec/")]);
+    let config = config(&[("PALMYRA_BASE_URL", "https://example.com/$spec/")]);
     let docs = ApiDocs::new(OpenApi::default(), &config.base_url).unwrap();
     let html = docs.render_page(&crate::infra::http::headers::CspNonce::for_test(
         "0123456789abcdef0123456789abcdef",
@@ -453,7 +453,7 @@ async fn it_openapi_export_is_the_served_document() {
     let under_sub_path = send(
         app(
             &dist,
-            &[("PALMR_BASE_URL", "https://files.example.com/palmr")],
+            &[("PALMYRA_BASE_URL", "https://files.example.com/palmyra")],
         ),
         get(OPENAPI_PATH, &[]),
     )
@@ -565,14 +565,14 @@ fn unit_openapi_security_schemes_are_cookie_and_header_keys() {
         assert_eq!(schemes[scheme]["name"], name, "{scheme}");
         assert!(schemes[scheme]["description"].is_string(), "{scheme}");
     };
-    expect("palmrSession", "cookie", "palmr_session");
-    expect("palmrCsrfCookie", "cookie", "palmr_csrf");
-    expect("palmrCsrfHeader", "header", "X-Palmr-CSRF");
-    expect("shareGrant", "cookie", "palmr_share_{sharePublicId}");
+    expect("palmyraSession", "cookie", "palmyra_session");
+    expect("palmyraCsrfCookie", "cookie", "palmyra_csrf");
+    expect("palmyraCsrfHeader", "header", "X-Palmyra-CSRF");
+    expect("shareGrant", "cookie", "palmyra_share_{sharePublicId}");
     expect(
         "reverseShareGrant",
         "cookie",
-        "palmr_rs_{reverseSharePublicId}",
+        "palmyra_rs_{reverseSharePublicId}",
     );
 
     for (name, scheme) in schemes {
@@ -629,9 +629,9 @@ fn unit_session_classes_require_the_session_and_csrf_only_when_state_changing() 
         ));
     }
 
-    let session = json!([{ "palmrSession": [] }]);
+    let session = json!([{ "palmyraSession": [] }]);
     let session_and_csrf =
-        json!([{ "palmrSession": [], "palmrCsrfCookie": [], "palmrCsrfHeader": [] }]);
+        json!([{ "palmyraSession": [], "palmyraCsrfCookie": [], "palmyraCsrfHeader": [] }]);
     for (class, read, write) in expectations {
         match class {
             AuthClass::Public | AuthClass::PublicGrant | AuthClass::Setup => {

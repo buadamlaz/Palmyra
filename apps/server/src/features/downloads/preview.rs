@@ -229,7 +229,7 @@ pub fn routes() -> utoipa_axum::router::UtoipaMethodRouter<crate::app::state::Ap
                 ("Accept-Ranges" = String, description = "`bytes`."),
                 ("ETag" = String, description = "Strong validator of the stored object."),
             )),
-        (status = 302, description = "S3 storage only, and only for an image, video, audio or PDF: the caller owns the file, its type is previewable, and `Location` is a presigned `GET` signed against the public S3 endpoint for 300 seconds with `response-content-disposition` (`inline`) and `response-content-type` pinned into the signature. The same conditions as `GET /api/v1/files/{id}/content` decide between this redirect and a Palmr-streamed answer. Text and code are never redirected: their bytes are always relayed by Palmr within the 5 MiB limit, because a presigned URL cannot enforce it.",
+        (status = 302, description = "S3 storage only, and only for an image, video, audio or PDF: the caller owns the file, its type is previewable, and `Location` is a presigned `GET` signed against the public S3 endpoint for 300 seconds with `response-content-disposition` (`inline`) and `response-content-type` pinned into the signature. The same conditions as `GET /api/v1/files/{id}/content` decide between this redirect and a Palmyra-streamed answer. Text and code are never redirected: their bytes are always relayed by Palmyra within the 5 MiB limit, because a presigned URL cannot enforce it.",
             headers(
                 ("Location" = String, description = "The short-lived presigned URL; a capability, never logged or stored."),
                 ("Cache-Control" = String, description = "`no-store`."),

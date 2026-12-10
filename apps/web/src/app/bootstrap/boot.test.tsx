@@ -106,7 +106,7 @@ describe("component_boot_gate_waits_for_bootstrap_and_me", () => {
     const { observations, visited } = renderApp();
 
     expect(screen.getByRole("status").getAttribute("aria-busy")).toBe("true");
-    expect(screen.getByText("Loading Palmr")).toBeDefined();
+    expect(screen.getByText("Loading Palmyra")).toBeDefined();
     expect(screen.queryByTestId("routed")).toBeNull();
 
     expect(await routedPath()).toBe("/overview");
@@ -114,7 +114,7 @@ describe("component_boot_gate_waits_for_bootstrap_and_me", () => {
     expect(observations.every((seen) => seen.signedIn && seen.setupCompleted)).toBe(true);
     expect(visited).not.toContain("/login");
     expect(visited).toEqual(["/", "/overview"]);
-    expect(screen.queryByText("Loading Palmr")).toBeNull();
+    expect(screen.queryByText("Loading Palmyra")).toBeNull();
   });
 
   test("setup incomplete: /me is never requested and routing goes straight to /setup", async () => {
@@ -173,7 +173,7 @@ describe("component_boot_gate_non_auth_me_error_is_not_anonymous", () => {
       const { visited } = renderApp({ queryClient: quietQueryClient() });
 
       const alert = await screen.findByRole("alert");
-      expect(alert.textContent).toContain("Palmr could not start");
+      expect(alert.textContent).toContain("Palmyra could not start");
       expect(alert.textContent).not.toContain(_code);
       if (requestId === null) {
         expect(alert.textContent).not.toContain("Request ID");
@@ -229,7 +229,7 @@ describe("component_boot_gate_non_auth_me_error_is_not_anonymous", () => {
 
     renderApp({ queryClient: quietQueryClient() });
 
-    expect((await screen.findByRole("alert")).textContent).toContain("Palmr could not start");
+    expect((await screen.findByRole("alert")).textContent).toContain("Palmyra could not start");
     expect(screen.queryByTestId("routed")).toBeNull();
   });
 });

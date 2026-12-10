@@ -48,7 +48,7 @@ const USER_FACING_ATTRIBUTES = [
   "emptyText",
 ];
 
-const BRAND_WORDS = ["Palmr"];
+const BRAND_WORDS = ["Palmyra"];
 
 const SERVER_PROSE_TYPES = new Set(["ApiError", "Error"]);
 
@@ -63,7 +63,7 @@ function carriesServerProse(type) {
   return name !== undefined && SERVER_PROSE_TYPES.has(name);
 }
 
-const palmr = {
+const palmyra = {
   rules: {
     "no-api-error-message": {
       meta: {
@@ -204,8 +204,8 @@ export default defineConfig([
 
   {
     files: inRoots("app/**/*.{ts,tsx}", "features/**/*.{ts,tsx}"),
-    plugins: { palmr },
-    rules: { "palmr/no-api-error-message": "error" },
+    plugins: { palmyra },
+    rules: { "palmyra/no-api-error-message": "error" },
   },
 
   {

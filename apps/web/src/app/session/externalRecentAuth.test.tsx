@@ -142,7 +142,7 @@ function popup(index = 0): FakePopup {
   return found;
 }
 
-const SUCCESS = { type: "palmr:external-reauth", status: "success" };
+const SUCCESS = { type: "palmyra:external-reauth", status: "success" };
 
 async function emit(data: unknown, channelId = CHANNEL_ID) {
   await act(async () => {
@@ -210,7 +210,7 @@ describe("component_external_recent_auth_popup_start", () => {
     expect(state.events).toEqual(["action", "reauth"]);
   });
 
-  test("only the server-returned URL is ever loaded into the popup and Palmr TOTP is never asked for", async () => {
+  test("only the server-returned URL is ever loaded into the popup and Palmyra TOTP is never asked for", async () => {
     installServer();
     const { user, dialog } = await startChallenge();
 
@@ -360,7 +360,7 @@ describe("component_external_recent_auth_completion", () => {
     const meCallsBefore = state.meCalls;
 
     await emit({
-      type: "palmr:external-reauth",
+      type: "palmyra:external-reauth",
       status: "error",
       error: "PROVIDER_AUTH_DENIED",
       requestId: "req-cb-42",
@@ -383,7 +383,7 @@ describe("component_external_recent_auth_completion", () => {
     await waitForPopupNavigation(dialog, user);
 
     await emit({
-      type: "palmr:external-reauth",
+      type: "palmyra:external-reauth",
       status: "error",
       error: "AUTH_RECENT_AUTH_REQUIRED",
       requestId: "req-cb-9",
@@ -403,7 +403,7 @@ describe("component_external_recent_auth_completion", () => {
 
     await emit(SUCCESS, OTHER_CHANNEL_ID);
     await emit(
-      { type: "palmr:external-reauth", status: "error", error: "AUTH_LOCKED", requestId: null },
+      { type: "palmyra:external-reauth", status: "error", error: "AUTH_LOCKED", requestId: null },
       OTHER_CHANNEL_ID,
     );
     await settle();
@@ -436,7 +436,7 @@ describe("component_external_recent_auth_completion", () => {
 
     await waitForPopupNavigation(dialog, user);
 
-    expect(names).toEqual([`palmr:external-reauth:${CHANNEL_ID}`]);
+    expect(names).toEqual([`palmyra:external-reauth:${CHANNEL_ID}`]);
     expect(IDP_URL).not.toContain(CHANNEL_ID);
     vi.unstubAllGlobals();
   });
@@ -444,12 +444,12 @@ describe("component_external_recent_auth_completion", () => {
   test.each([
     ["a bare string", "success"],
     ["no type", { status: "success" }],
-    ["an extra key", { type: "palmr:external-reauth", status: "success", token: "x" }],
-    ["an unknown status", { type: "palmr:external-reauth", status: "done" }],
-    ["a loose truthy object", { type: "palmr:external-reauth", status: "success", ok: true }],
+    ["an extra key", { type: "palmyra:external-reauth", status: "success", token: "x" }],
+    ["an unknown status", { type: "palmyra:external-reauth", status: "done" }],
+    ["a loose truthy object", { type: "palmyra:external-reauth", status: "success", ok: true }],
     [
       "an error without its request id key",
-      { type: "palmr:external-reauth", status: "error", error: "AUTH_LOCKED" },
+      { type: "palmyra:external-reauth", status: "error", error: "AUTH_LOCKED" },
     ],
   ])(
     "a malformed message (%s) is ignored and a valid one still works afterwards",

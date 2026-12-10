@@ -333,7 +333,7 @@ async fn it_migrate_oauth_requests_to_reauth_and_extended_path() {
                   created_at, expires_at)
              VALUES (?1, 'corp', ?2, ?3, x'00', zeroblob(24),
                      'nonce-0123456789abcdef',
-                     'https://palmr.example/api/v1/auth/providers/corp/callback',
+                     'https://palmyra.example/api/v1/auth/providers/corp/callback',
                      ?4, ?5, '2026-09-25T12:00:00.000Z', '2026-09-25T12:10:00.000Z')",
         )
         .bind(id)
@@ -389,7 +389,7 @@ async fn it_migrate_oauth_requests_to_reauth_and_extended_path() {
              VALUES ('legacy', 'corp', ?1, ?2, x'00',
                      zeroblob(24),
                      'nonce-0123456789abcdef',
-                     'https://palmr.example/api/v1/auth/providers/corp/callback',
+                     'https://palmyra.example/api/v1/auth/providers/corp/callback',
                      'recent_auth', '2026-09-25T12:00:00.000Z', '2026-09-25T12:10:00.000Z')",
     )
     .bind(format!("{:0<64}", "legacy"))

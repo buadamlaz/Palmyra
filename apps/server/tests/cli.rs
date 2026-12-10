@@ -14,7 +14,7 @@ use sqlx::sqlite::{SqliteConnectOptions, SqliteJournalMode};
 use sqlx::{ConnectOptions, Connection, SqliteConnection};
 use tempfile::{Builder, TempDir};
 
-use support::{read_text, run_palmr, ServerProcess};
+use support::{read_text, run_palmyra, ServerProcess};
 
 const LOCK_FILE: &str = "runtime/instance.lock";
 const DATA_DIR_IN_USE: &str = "STARTUP_DATA_DIR_IN_USE";
@@ -51,12 +51,12 @@ impl DataRoot {
         })
     }
 
-    fn palmr(&self, args: &[&str]) -> Result<Output> {
-        run_palmr(&self.data, self.held.local_addr()?.port(), args)
+    fn palmyra(&self, args: &[&str]) -> Result<Output> {
+        run_palmyra(&self.data, self.held.local_addr()?.port(), args)
     }
 
     fn database(&self) -> PathBuf {
-        self.data.join("palmr.db")
+        self.data.join("palmyra.db")
     }
 
     fn out_text(&self) -> Result<&str> {
@@ -249,7 +249,7 @@ fn directory_entries(path: &Path) -> Result<Vec<String>> {
 
 fn is_backup_name(name: &str) -> bool {
     let Some(stamp) = name
-        .strip_prefix("palmr-")
+        .strip_prefix("palmyra-")
         .and_then(|rest| rest.strip_suffix("Z.db"))
     else {
         return false;
@@ -265,9 +265,9 @@ fn is_backup_name(name: &str) -> bool {
 
 #[tokio::test(flavor = "multi_thread")]
 async fn it_cli_migrate_idempotent() -> Result<()> {
-    let root = DataRoot::new("palmr-cli-migrate-")?;
+    let root = DataRoot::new("palmyra-cli-migrate-")?;
 
-    let first = root.palmr(&["migrate"])?;
+    let first = root.palmyra(&["migrate"])?;
     assert_success(&first);
     let applied = applied_count(&first)?;
     assert!(applied >= 1, "{first:?}");
@@ -281,7 +281,7 @@ async fn it_cli_migrate_idempotent() -> Result<()> {
     assert_eq!(u64::try_from(recorded.len())?, applied);
     assert!(recorded.iter().all(|row| row.4));
 
-    let second = root.palmr(&["migrate"])?;
+    let second = root.palmyra(&["migrate"])?;
     assert_success(&second);
     assert_eq!(applied_count(&second)?, 0);
 
@@ -294,7 +294,7 @@ async fn it_cli_migrate_idempotent() -> Result<()> {
 
 #[tokio::test(flavor = "multi_thread")]
 async fn it_cli_mutating_refuses_while_server_holds_lock() -> Result<()> {
-    let root = DataRoot::new("palmr-cli-lock-")?;
+    let root = DataRoot::new("palmyra-cli-lock-")?;
     let mut server = ServerProcess::spawn(&root.data)?;
     server.wait_ready().await?;
     let lock = read_text(&root.data.join(LOCK_FILE))?;
@@ -306,21 +306,21 @@ async fn it_cli_mutating_refuses_while_server_holds_lock() -> Result<()> {
         rows
     };
 
-    assert_refused_in_use(&root.palmr(&["migrate"])?);
+    assert_refused_in_use(&root.palmyra(&["migrate"])?);
 
-    let jobs = root.palmr(&["jobs", "run-once", "--kind", "tokens.prune"])?;
+    let jobs = root.palmyra(&["jobs", "run-once", "--kind", "tokens.prune"])?;
     assert_refused_in_use(&jobs);
 
-    let backup = root.palmr(&["db", "backup", "--out", root.out_text()?])?;
+    let backup = root.palmyra(&["db", "backup", "--out", root.out_text()?])?;
     assert_refused_in_use(&backup);
     assert!(text(&backup.stderr).contains("--allow-concurrent"));
     assert!(directory_entries(&root.out)?.is_empty());
 
-    let check = root.palmr(&["db", "check"])?;
+    let check = root.palmyra(&["db", "check"])?;
     assert_refused_in_use(&check);
     assert!(text(&check.stderr).contains("--allow-concurrent"));
 
-    let concurrent = root.palmr(&["db", "check", "--allow-concurrent"])?;
+    let concurrent = root.palmyra(&["db", "check", "--allow-concurrent"])?;
     assert_success(&concurrent);
     assert_eq!(text(&concurrent.stdout), "ok\n");
     assert!(concurrent.stderr.is_empty(), "{concurrent:?}");
@@ -333,7 +333,7 @@ async fn it_cli_mutating_refuses_while_server_holds_lock() -> Result<()> {
     assert_eq!(schema(&mut connection).await?, schema_before);
     connection.close().await?;
 
-    let released = root.palmr(&["db", "check"])?;
+    let released = root.palmyra(&["db", "check"])?;
     assert_success(&released);
     assert_eq!(text(&released.stdout), "ok\n");
     Ok(())
@@ -341,10 +341,10 @@ async fn it_cli_mutating_refuses_while_server_holds_lock() -> Result<()> {
 
 #[tokio::test(flavor = "multi_thread")]
 async fn it_cli_jobs_run_once_is_noop_on_empty_queue() -> Result<()> {
-    let root = DataRoot::new("palmr-cli-jobs-")?;
-    assert_success(&root.palmr(&["migrate"])?);
+    let root = DataRoot::new("palmyra-cli-jobs-")?;
+    assert_success(&root.palmyra(&["migrate"])?);
 
-    let first = root.palmr(&["jobs", "run-once", "--kind", "tokens.prune"])?;
+    let first = root.palmyra(&["jobs", "run-once", "--kind", "tokens.prune"])?;
     assert_success(&first);
     assert_eq!(
         text(&first.stdout),
@@ -352,19 +352,19 @@ async fn it_cli_jobs_run_once_is_noop_on_empty_queue() -> Result<()> {
     );
     assert!(first.stderr.is_empty(), "{first:?}");
 
-    let second = root.palmr(&["jobs", "run-once", "--kind", "tokens.prune"])?;
+    let second = root.palmyra(&["jobs", "run-once", "--kind", "tokens.prune"])?;
     assert_success(&second);
     assert_eq!(text(&second.stdout), text(&first.stdout));
 
-    let unknown = root.palmr(&["jobs", "run-once", "--kind", "run"])?;
+    let unknown = root.palmyra(&["jobs", "run-once", "--kind", "run"])?;
     assert_eq!(unknown.status.code(), Some(2), "{unknown:?}");
     Ok(())
 }
 
 #[tokio::test(flavor = "multi_thread")]
 async fn it_cli_db_backup_vacuum_into_consistent() -> Result<()> {
-    let root = DataRoot::new("palmr-cli-backup-")?;
-    assert_success(&root.palmr(&["migrate"])?);
+    let root = DataRoot::new("palmyra-cli-backup-")?;
+    assert_success(&root.palmyra(&["migrate"])?);
     seed_ledger(&root.database()).await?;
 
     let mut server = ServerProcess::spawn(&root.data)?;
@@ -391,7 +391,7 @@ async fn it_cli_db_backup_vacuum_into_consistent() -> Result<()> {
     let port = root.held.local_addr()?.port();
     let out = root.out_text()?.to_owned();
     let output = tokio::task::spawn_blocking(move || {
-        run_palmr(
+        run_palmyra(
             &data,
             port,
             &["db", "backup", "--out", &out, "--allow-concurrent"],
@@ -446,8 +446,8 @@ async fn it_cli_db_backup_vacuum_into_consistent() -> Result<()> {
 
 #[tokio::test(flavor = "multi_thread")]
 async fn it_cli_recovery_refuses_while_server_holds_lock() -> Result<()> {
-    let root = DataRoot::new("palmr-cli-recovery-lock-")?;
-    assert_success(&root.palmr(&["migrate"])?);
+    let root = DataRoot::new("palmyra-cli-recovery-lock-")?;
+    assert_success(&root.palmyra(&["migrate"])?);
     seed_account(&root.database()).await?;
     let before = account(&root.database()).await?;
 
@@ -459,7 +459,7 @@ async fn it_cli_recovery_refuses_while_server_holds_lock() -> Result<()> {
         &["admin", "recover", "sso"][..],
         &["user", "reset-password", TARGET_ID],
     ] {
-        let refused = root.palmr(args)?;
+        let refused = root.palmyra(args)?;
         assert_refused_in_use(&refused);
         assert!(
             !text(&refused.stderr).contains("--allow-concurrent"),
@@ -470,7 +470,7 @@ async fn it_cli_recovery_refuses_while_server_holds_lock() -> Result<()> {
         &["admin", "recover", "sso", "--allow-concurrent"][..],
         &["user", "reset-password", TARGET_ID, "--allow-concurrent"],
     ] {
-        let rejected = root.palmr(args)?;
+        let rejected = root.palmyra(args)?;
         assert_eq!(rejected.status.code(), Some(EX_USAGE), "{rejected:?}");
         assert!(rejected.stdout.is_empty(), "{rejected:?}");
     }
@@ -485,11 +485,11 @@ async fn it_cli_recovery_refuses_while_server_holds_lock() -> Result<()> {
 
 #[tokio::test(flavor = "multi_thread")]
 async fn it_cli_recovery_output_streams() -> Result<()> {
-    let root = DataRoot::new("palmr-cli-recovery-output-")?;
-    assert_success(&root.palmr(&["migrate"])?);
+    let root = DataRoot::new("palmyra-cli-recovery-output-")?;
+    assert_success(&root.palmyra(&["migrate"])?);
     seed_account(&root.database()).await?;
 
-    let reset = root.palmr(&["user", "reset-password", TARGET_ID])?;
+    let reset = root.palmyra(&["user", "reset-password", TARGET_ID])?;
     assert_success(&reset);
     assert!(reset.stderr.is_empty(), "{reset:?}");
     let stdout = text(&reset.stdout);
@@ -523,7 +523,7 @@ async fn it_cli_recovery_output_streams() -> Result<()> {
     assert!(must_change);
     assert_eq!((role.as_str(), active, audited), ("user", true, 1));
 
-    let recover = root.palmr(&["admin", "recover", "SSO@Example.TEST"])?;
+    let recover = root.palmyra(&["admin", "recover", "SSO@Example.TEST"])?;
     assert_success(&recover);
     assert!(recover.stderr.is_empty(), "{recover:?}");
     let summary = text(&recover.stdout);
@@ -535,16 +535,16 @@ async fn it_cli_recovery_output_streams() -> Result<()> {
     assert_eq!((role.as_str(), active, audited), ("admin", true, 2));
 
     assert_refused_with(
-        &root.palmr(&["admin", "recover", "ghost@example.test"])?,
+        &root.palmyra(&["admin", "recover", "ghost@example.test"])?,
         EX_NOUSER,
         "FATAL: CLI_USER_NOT_FOUND: ",
     );
     assert_refused_with(
-        &root.palmr(&["user", "reset-password", MISSING_ID])?,
+        &root.palmyra(&["user", "reset-password", MISSING_ID])?,
         EX_NOUSER,
         "FATAL: CLI_USER_NOT_FOUND: ",
     );
-    let malformed = root.palmr(&["user", "reset-password", "sso@example.test"])?;
+    let malformed = root.palmyra(&["user", "reset-password", "sso@example.test"])?;
     assert_eq!(malformed.status.code(), Some(EX_USAGE), "{malformed:?}");
     assert!(malformed.stdout.is_empty());
 
@@ -558,7 +558,7 @@ async fn it_cli_recovery_output_streams() -> Result<()> {
     .await?;
     connection.close().await?;
     let before = account(&root.database()).await?;
-    let failed = root.palmr(&["user", "reset-password", TARGET_ID])?;
+    let failed = root.palmyra(&["user", "reset-password", TARGET_ID])?;
     assert_refused_with(&failed, 1, "FATAL: CLI_RECOVERY_FAILED: ");
     assert!(text(&failed.stderr).contains("injected reset failure"));
     assert!(!text(&failed.stderr).contains(&temporary));
@@ -573,8 +573,8 @@ async fn it_cli_jobs_run_once_drains_a_folder_deletion_and_erases_its_blobs() ->
     const CHILD: &str = "0192f3a1-0000-7000-8000-0000000000a2";
     const STAMP: &str = "2026-01-01T00:00:00.000Z";
 
-    let root = DataRoot::new("palmr-cli-delete-tree-")?;
-    assert_success(&root.palmr(&["migrate"])?);
+    let root = DataRoot::new("palmyra-cli-delete-tree-")?;
+    assert_success(&root.palmyra(&["migrate"])?);
     let blobs = root.data.join("storage/objects/00/00");
     fs::create_dir_all(&blobs)?;
 
@@ -618,7 +618,7 @@ async fn it_cli_jobs_run_once_drains_a_folder_deletion_and_erases_its_blobs() ->
     }
     connection.close().await?;
 
-    let tree = root.palmr(&["jobs", "run-once", "--kind", "folders.delete_tree"])?;
+    let tree = root.palmyra(&["jobs", "run-once", "--kind", "folders.delete_tree"])?;
     assert_success(&tree);
     assert_eq!(
         text(&tree.stdout),
@@ -642,7 +642,7 @@ async fn it_cli_jobs_run_once_drains_a_folder_deletion_and_erases_its_blobs() ->
         "the folder job never touches bytes"
     );
 
-    let blobs_run = root.palmr(&["jobs", "run-once", "--kind", "storage.delete_blob"])?;
+    let blobs_run = root.palmyra(&["jobs", "run-once", "--kind", "storage.delete_blob"])?;
     assert_success(&blobs_run);
     assert_eq!(
         text(&blobs_run.stdout),

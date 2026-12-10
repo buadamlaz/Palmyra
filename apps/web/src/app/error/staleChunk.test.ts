@@ -11,13 +11,13 @@ import {
 
 const chunkError = () =>
   new TypeError(
-    "Failed to fetch dynamically imported module: https://palmr.test/assets/Files-3f9a.js",
+    "Failed to fetch dynamically imported module: https://palmyra.test/assets/Files-3f9a.js",
   );
 
 describe("stale chunk detection", () => {
   test.each([
-    "Failed to fetch dynamically imported module: https://palmr.test/assets/a-1.js",
-    "error loading dynamically imported module: https://palmr.test/assets/a-1.js",
+    "Failed to fetch dynamically imported module: https://palmyra.test/assets/a-1.js",
+    "error loading dynamically imported module: https://palmyra.test/assets/a-1.js",
     "Importing a module script failed.",
     "Unable to preload CSS for /assets/a-1.css",
   ])("recognises %j", (message) => {

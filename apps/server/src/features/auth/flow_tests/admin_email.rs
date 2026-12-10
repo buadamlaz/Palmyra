@@ -1490,7 +1490,7 @@ async fn it_email_change_token_is_never_stored_logged_or_returned() {
         .header(
             COOKIE,
             format!(
-                "palmr_session={}; palmr_csrf={}",
+                "palmyra_session={}; palmyra_csrf={}",
                 operator.session, operator.csrf
             ),
         )

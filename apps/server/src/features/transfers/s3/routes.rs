@@ -68,7 +68,7 @@ fn ids(id: &str, item_id: &str) -> Option<(TransferSessionId, SessionItemId)> {
         ("itemId" = String, Path, description = "Transfer item UUIDv7")
     ),
     responses(
-        (status = 201, description = "The multipart upload now exists at the storage provider. The part plan was computed from the declared size before any byte moved; `multipartId` is Palmr's handle, never the provider's upload id. No bucket, object key or provider upload id is ever returned. `checksumHeadersRequired` is `true` only when the storage profile demands checksum headers a browser cannot produce: parts then use the server-proxied path and no part URL is issued.", body = CreateMultipartResponse),
+        (status = 201, description = "The multipart upload now exists at the storage provider. The part plan was computed from the declared size before any byte moved; `multipartId` is Palmyra's handle, never the provider's upload id. No bucket, object key or provider upload id is ever returned. `checksumHeadersRequired` is `true` only when the storage profile demands checksum headers a browser cannot produce: parts then use the server-proxied path and no part URL is issued.", body = CreateMultipartResponse),
         (status = 401, description = "Authentication required.", body = ApiErrorBody),
         (status = 403, description = "The CSRF proof or origin is missing or not allowed, the session is restricted, or the account is deactivated (`AUTH_ACCOUNT_INACTIVE`).", body = ApiErrorBody),
         (status = 404, description = "`TRANSFER_SESSION_NOT_FOUND` for an unknown session or item, including another user's; `FOLDER_NOT_FOUND` when the target folder is gone.", body = ApiErrorBody),
@@ -192,7 +192,7 @@ async fn report_parts(
         ("itemId" = String, Path, description = "Transfer item UUIDv7")
     ),
     responses(
-        (status = 200, description = "The storage provider's authoritative view of the upload, read from `ListParts` across every page and written back to Palmr's cache. `uploadedBytes` is the sum of the provider-reported part sizes. Only `missingPartNumbers` need to be signed and uploaded again; a held part of the wrong size is listed in `completedParts` with its real size.", body = PartsResponse),
+        (status = 200, description = "The storage provider's authoritative view of the upload, read from `ListParts` across every page and written back to Palmyra's cache. `uploadedBytes` is the sum of the provider-reported part sizes. Only `missingPartNumbers` need to be signed and uploaded again; a held part of the wrong size is listed in `completedParts` with its real size.", body = PartsResponse),
         (status = 401, description = "Authentication required.", body = ApiErrorBody),
         (status = 403, description = "The session is restricted.", body = ApiErrorBody),
         (status = 404, description = "`MULTIPART_NOT_FOUND`, including another user's upload and an upload the provider no longer holds.", body = ApiErrorBody),
@@ -228,7 +228,7 @@ async fn list_parts(
         ("itemId" = String, Path, description = "Transfer item UUIDv7")
     ),
     responses(
-        (status = 200, description = "The item is committed as a file. The body carries no manifest: Palmr rebuilds it from the provider's `ListParts`, completes the upload in strictly ascending part order, measures the object with `HeadObject` and commits exactly once. A zero-byte item is written by the server with an empty `PutObject` and completed here too. Completing a completed item returns the original file again.", body = CompleteResponse),
+        (status = 200, description = "The item is committed as a file. The body carries no manifest: Palmyra rebuilds it from the provider's `ListParts`, completes the upload in strictly ascending part order, measures the object with `HeadObject` and commits exactly once. A zero-byte item is written by the server with an empty `PutObject` and completed here too. Completing a completed item returns the original file again.", body = CompleteResponse),
         (status = 401, description = "Authentication required.", body = ApiErrorBody),
         (status = 403, description = "The CSRF proof or origin is missing or not allowed, the session is restricted, or the account is deactivated.", body = ApiErrorBody),
         (status = 404, description = "`MULTIPART_NOT_FOUND`, including another user's upload; `FOLDER_NOT_FOUND` when the target folder is gone.", body = ApiErrorBody),

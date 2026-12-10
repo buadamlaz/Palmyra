@@ -316,7 +316,7 @@ mod tests {
     use super::super::actions::{Presence, SettingKey};
 
     const START: time::OffsetDateTime = datetime!(2026-09-24 12:00 UTC);
-    const SENTINEL: &str = "palmr-audit-sentinel-9f2c";
+    const SENTINEL: &str = "palmyra-audit-sentinel-9f2c";
     const ACTOR_ID: &str = "01996fc4-6a33-7c1e-9d2b-4f1a8e3c5b7d";
 
     type AuditRow = (

@@ -62,7 +62,7 @@ impl Federation {
                 .await
                 .unwrap();
         let begun = Begun {
-            binding: fetched.cookie("palmr_oauth"),
+            binding: fetched.cookie("palmyra_oauth"),
             state,
             nonce,
         };
@@ -196,7 +196,7 @@ async fn it_sso_reauth_sets_last_auth_at() {
     assert_eq!(
         f.count("SELECT COUNT(*) FROM login_attempts").await,
         1,
-        "no Palmr credential check is counted (the operator's own login only)"
+        "no Palmyra credential check is counted (the operator's own login only)"
     );
     f.stack.stop().await;
 }
@@ -237,7 +237,7 @@ async fn it_sso_reauth_start_response_and_request_row() {
     let cookie = fetched
         .set_cookies()
         .into_iter()
-        .find(|cookie| cookie.starts_with("palmr_oauth="))
+        .find(|cookie| cookie.starts_with("palmyra_oauth="))
         .unwrap();
     assert!(cookie.contains("HttpOnly") && cookie.contains("SameSite=Lax"));
 
@@ -624,7 +624,7 @@ async fn it_oauth2_reauth_requires_a_fresh_round_trip_and_the_same_subject() {
     assert_eq!(
         f.count("SELECT COUNT(*) FROM login_attempts").await,
         attempts,
-        "no Palmr credential or second factor is counted"
+        "no Palmyra credential or second factor is counted"
     );
     assert_eq!(
         f.count("SELECT COUNT(*) FROM sessions WHERE state = 'mfa_pending'")

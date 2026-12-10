@@ -994,7 +994,7 @@ async fn regression_358_media_preview_mime_behind_proxy() -> Result<()> {
     let behind_proxy = [
         ("x-forwarded-for", "198.51.100.4"),
         ("x-forwarded-proto", "https"),
-        ("x-forwarded-host", "palmr.example.test"),
+        ("x-forwarded-host", "palmyra.example.test"),
         ("via", "1.1 nginx"),
     ];
     for (name, mime, inline_safe) in cases {

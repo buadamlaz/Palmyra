@@ -140,9 +140,9 @@ mod tests {
 
     #[test]
     fn unit_provider_redirect_check_accepts_a_derived_uri() {
-        let https = Url::parse("https://palmr.example.com/").unwrap();
+        let https = Url::parse("https://palmyra.example.com/").unwrap();
         assert_eq!(redirect_is_well_formed(&https, "google"), Ok(()));
-        let sub = Url::parse("https://example.com/palmr").unwrap();
+        let sub = Url::parse("https://example.com/palmyra").unwrap();
         assert_eq!(redirect_is_well_formed(&sub, "a-b"), Ok(()));
         let loopback = Url::parse("http://localhost:5487").unwrap();
         assert_eq!(redirect_is_well_formed(&loopback, "dev"), Ok(()));

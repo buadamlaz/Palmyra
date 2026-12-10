@@ -809,7 +809,7 @@ mod tests {
         assert!(!resolved.via_trusted_proxy());
 
         for value in ["all", "0.0.0.0/0", "::/0"] {
-            let source = EnvironmentSource::from_vars([("PALMR_TRUST_PROXY", value)]);
+            let source = EnvironmentSource::from_vars([("PALMYRA_TRUST_PROXY", value)]);
             assert!(
                 OperatorConfig::load(&source).is_err(),
                 "{value} must be rejected"

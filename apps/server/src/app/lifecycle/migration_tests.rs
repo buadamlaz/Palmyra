@@ -25,9 +25,9 @@ use crate::infra::telemetry::write_startup_failure;
 
 fn config(data_root: &Path, port: u16) -> OperatorConfig {
     OperatorConfig::load(&EnvironmentSource::from_vars([
-        ("PALMR_HOST", "127.0.0.1"),
-        ("PALMR_PORT", port.to_string().as_str()),
-        ("PALMR_DATA_DIR", data_root.to_str().unwrap()),
+        ("PALMYRA_HOST", "127.0.0.1"),
+        ("PALMYRA_PORT", port.to_string().as_str()),
+        ("PALMYRA_DATA_DIR", data_root.to_str().unwrap()),
     ]))
     .unwrap()
     .config
@@ -198,7 +198,7 @@ async fn regression_R093_versioned_migrations_gate_startup() {
     assert!(text.starts_with("DB_SCHEMA_AHEAD_OF_BINARY: "), "{text}");
     assert!(
         text.contains(&format!(
-            "records schema migration {next}, which this Palmr binary does not contain (its latest is {latest})"
+            "records schema migration {next}, which this Palmyra binary does not contain (its latest is {latest})"
         )),
         "{text}"
     );
@@ -235,12 +235,12 @@ async fn it_foreign_database_aborts_with_clean_install_message() {
     assert_eq!(error.code(), Some(STARTUP_MIGRATION_FAILED));
     let line = failure_line(&error);
     assert!(
-        line.starts_with("FATAL: STARTUP_MIGRATION_FAILED: the data directory contains a database Palmr v4 does not recognize ("),
+        line.starts_with("FATAL: STARTUP_MIGRATION_FAILED: the data directory contains a database Palmyra does not recognize ("),
         "{line}"
     );
     assert!(
         line.contains(
-            "Palmr v4 does not upgrade Palmr v3 data; point PALMR_DATA_DIR at an empty directory"
+            "Palmyra does not upgrade Palmr v3 data; point PALMYRA_DATA_DIR at an empty directory"
         ),
         "{line}"
     );

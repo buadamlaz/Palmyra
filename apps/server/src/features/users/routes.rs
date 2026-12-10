@@ -179,7 +179,7 @@ async fn update_preferences(
     responses(
         (
             status = 204,
-            description = "The password is changed and `must_change_password` is cleared; every other session and every trusted device is revoked, and the current session is rotated with fresh `palmr_session` and `palmr_csrf` cookies. The session's restriction is then re-derived from current account state, so a session may move directly to `mfa_enrollment_required`."
+            description = "The password is changed and `must_change_password` is cleared; every other session and every trusted device is revoked, and the current session is rotated with fresh `palmyra_session` and `palmyra_csrf` cookies. The session's restriction is then re-derived from current account state, so a session may move directly to `mfa_enrollment_required`."
         ),
         (status = 400, description = "The body is not parseable JSON.", body = ApiErrorBody),
         (status = 401, description = "Authentication required.", body = ApiErrorBody),

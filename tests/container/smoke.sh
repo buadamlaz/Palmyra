@@ -2,9 +2,9 @@
 set -Eeuo pipefail
 
 ROOT=$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)
-IMAGE=${PALMR_CONTAINER_IMAGE:-palmr-container-smoke:local}
-INSPECTOR_IMAGE=${PALMR_CONTAINER_INSPECTOR_IMAGE:-busybox:1.37.0-musl}
-REQUIRED=${PALMR_CONTAINER_REQUIRED:-0}
+IMAGE=${PALMYRA_CONTAINER_IMAGE:-palmyra-container-smoke:local}
+INSPECTOR_IMAGE=${PALMYRA_CONTAINER_INSPECTOR_IMAGE:-busybox:1.37.0-musl}
+REQUIRED=${PALMYRA_CONTAINER_REQUIRED:-0}
 containers=()
 volumes=()
 temp_dirs=()
@@ -43,7 +43,7 @@ docker build --tag "$IMAGE" "$ROOT"
 docker pull "$INSPECTOR_IMAGE" >/dev/null
 
 new_volume() {
-  NEW_VOLUME="palmr-smoke-$RANDOM-$RANDOM"
+  NEW_VOLUME="palmyra-smoke-$RANDOM-$RANDOM"
   docker volume create "$NEW_VOLUME" >/dev/null
   volumes+=("$NEW_VOLUME")
 }
@@ -94,9 +94,9 @@ container_runs_as_10001() {
   port=$(wait_for_live "$container")
   rows=$(docker top "$container" -eo pid,uid,gid,comm | tail -n +2)
   [[ $(sed '/^[[:space:]]*$/d' <<<"$rows" | wc -l | tr -d ' ') == 1 ]]
-  grep -Eq '^[[:space:]]*[0-9]+[[:space:]]+10001[[:space:]]+10001[[:space:]]+palmr[[:space:]]*$' <<<"$rows"
+  grep -Eq '^[[:space:]]*[0-9]+[[:space:]]+10001[[:space:]]+10001[[:space:]]+palmyra[[:space:]]*$' <<<"$rows"
   [[ $(docker inspect --format '{{.Config.User}}' "$container") == 10001:10001 ]]
-  [[ $(docker inspect --format '{{.Path}}' "$container") == /usr/local/bin/palmr ]]
+  [[ $(docker inspect --format '{{.Path}}' "$container") == /usr/local/bin/palmyra ]]
   [[ -n $port ]]
 }
 
@@ -109,14 +109,14 @@ container_single_process_single_port() {
   port=$(wait_for_live "$container")
   processes=$(docker top "$container" -eo pid,comm | tail -n +2)
   [[ $(sed '/^[[:space:]]*$/d' <<<"$processes" | wc -l | tr -d ' ') == 1 ]]
-  grep -Eq '^[[:space:]]*[0-9]+[[:space:]]+palmr[[:space:]]*$' <<<"$processes"
-  docker run --rm --pid "container:$container" "$INSPECTOR_IMAGE" sh -c 'test "$(tr -d "\000" </proc/1/cmdline)" = /usr/local/bin/palmr' >/dev/null
+  grep -Eq '^[[:space:]]*[0-9]+[[:space:]]+palmyra[[:space:]]*$' <<<"$processes"
+  docker run --rm --pid "container:$container" "$INSPECTOR_IMAGE" sh -c 'test "$(tr -d "\000" </proc/1/cmdline)" = /usr/local/bin/palmyra' >/dev/null
   sockets=$(docker run --rm --network "container:$container" "$INSPECTOR_IMAGE" netstat -lnt)
   [[ $(grep -c LISTEN <<<"$sockets") == 1 ]]
   grep -Eq '(^|[.:])5487[[:space:]].*LISTEN' <<<"$sockets"
   [[ $(docker inspect --format '{{json .Config.ExposedPorts}}' "$container") == '{"5487/tcp":{}}' ]]
   files=$(docker export "$container" | tar -tf -)
-  grep -Eq '^usr/local/bin/palmr$' <<<"$files"
+  grep -Eq '^usr/local/bin/palmyra$' <<<"$files"
   grep -Eq '^etc/ssl/certs/ca-certificates\.crt$' <<<"$files"
   if grep -Eiq '(^|/)(node|npm|pnpm|minio|supervisord|tini|s6)(/|$)' <<<"$files"; then
     return 1
@@ -135,7 +135,7 @@ container_single_process_single_port() {
   curl --fail --silent --show-error --header 'Accept: text/html' --dump-header "$root_headers" --output "$root_body" "http://127.0.0.1:$port/"
   grep -Eiq '^content-type: text/html; charset=utf-8' "$root_headers"
   grep -Eiq '^content-security-policy: ' "$root_headers"
-  grep -q '<title>Palmr</title>' "$root_body"
+  grep -q '<title>Palmyra</title>' "$root_body"
   grep -q '<div id="root"></div>' "$root_body"
   grep -Eq '<script[^>]+src="\./assets/[^\"]+\.js"' "$root_body"
   openapi=$(curl --fail --silent --show-error "http://127.0.0.1:$port/openapi.json")
@@ -174,7 +174,7 @@ it_base_url_default_localhost_with_warning() {
   curl --fail --silent --show-error "http://127.0.0.1:$port/health/live" >/dev/null
   new_volume
   explicit_volume=$NEW_VOLUME
-  start_container "$explicit_volume" --env PALMR_BASE_URL=http://127.0.0.1:5487
+  start_container "$explicit_volume" --env PALMYRA_BASE_URL=http://127.0.0.1:5487
   explicit_container=$STARTED_CONTAINER
   wait_for_live "$explicit_container" >/dev/null
   logs=$(docker logs "$explicit_container" 2>&1)

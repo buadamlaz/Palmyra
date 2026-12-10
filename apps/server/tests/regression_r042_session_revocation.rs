@@ -10,8 +10,8 @@ use std::time::Duration;
 use anyhow::{anyhow, ensure, Context, Result};
 use base64ct::{Base64UrlUnpadded, Encoding};
 use hmac::{Hmac, KeyInit, Mac};
-use palmr_server::lifecycle::Drain;
-use palmr_server::Clock;
+use palmyra_server::lifecycle::Drain;
+use palmyra_server::Clock;
 use reqwest::header::{CONTENT_TYPE, COOKIE, ORIGIN, SET_COOKIE};
 use reqwest::{Client, Method, StatusCode};
 use serde_json::{json, Value};
@@ -26,9 +26,9 @@ use support::TestApplication;
 
 const PASSWORD: &str = "correct horse battery staple";
 const REPLACEMENT: &str = "another correct horse staple";
-const SESSION_COOKIE: &str = "palmr_session";
-const CSRF_COOKIE: &str = "palmr_csrf";
-const CSRF_HEADER: &str = "X-Palmr-CSRF";
+const SESSION_COOKIE: &str = "palmyra_session";
+const CSRF_COOKIE: &str = "palmyra_csrf";
+const CSRF_HEADER: &str = "X-Palmyra-CSRF";
 const TOTP_STEP: u64 = 30;
 const ME: &str = "/api/v1/auth/me";
 const SESSIONS: &str = "/api/v1/sessions";
@@ -53,7 +53,7 @@ const DEACTIVATED: &str = "deactivated";
 const ADMIN_REQUEST: &str = "admin_request";
 const IDENTITY_UNLINKED: &str = "identity_provider_unlinked";
 const IDENTITY_LINKS: &str = "/api/v1/identity-links";
-const DEVICE_COOKIE: &str = "palmr_device";
+const DEVICE_COOKIE: &str = "palmyra_device";
 const ADMIN_USERS: &str = "/api/v1/admin/users";
 
 #[derive(Debug, Clone, Copy)]
@@ -240,7 +240,7 @@ impl Http {
             request = request.header(CSRF_HEADER, &creds.csrf);
         }
         if let Some(device) = device {
-            cookies.push(format!("palmr_device={device}"));
+            cookies.push(format!("palmyra_device={device}"));
         }
         if !cookies.is_empty() {
             request = request.header(COOKIE, cookies.join("; "));
@@ -457,7 +457,7 @@ impl World {
         let app = TestApplication::start(name).await?;
         let http = Http::new(app.url("/")?)?;
         let db = Db {
-            path: app.data_dir().join("palmr.db"),
+            path: app.data_dir().join("palmyra.db"),
         };
         let mut world = Self {
             a: Person {
@@ -484,7 +484,7 @@ impl World {
                 None,
                 None,
                 Some(json!({
-                    "appName": "Palmr",
+                    "appName": "Palmyra",
                     "firstName": "Ada",
                     "lastName": "Lovelace",
                     "username": "ada",

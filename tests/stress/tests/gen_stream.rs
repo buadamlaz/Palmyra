@@ -1,8 +1,8 @@
 use anyhow::{ensure, Result};
-use palmr_stress::gen::{
+use palmyra_stress::gen::{
     generate_bytes, GenError, GeneratedStream, Seed, BLOCK_SIZE, MAX_STREAM_SIZE, STREAM_CHUNK_SIZE,
 };
-use palmr_stress::vectors::ReferenceVectors;
+use palmyra_stress::vectors::ReferenceVectors;
 
 const KIB: u64 = 1024;
 const MIB: u64 = 1024 * KIB;

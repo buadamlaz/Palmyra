@@ -6,7 +6,7 @@ use sqlx::{Connection, SqliteConnection};
 
 use super::TestApplication;
 
-const DATABASE_FILE: &str = "palmr.db";
+const DATABASE_FILE: &str = "palmyra.db";
 const MIGRATIONS_TABLE: &str = "_sqlx_migrations";
 const STORAGE_OBJECTS: &str = "storage_objects";
 const STORAGE_OBJECT_COLUMN: &str = "storage_object_id";

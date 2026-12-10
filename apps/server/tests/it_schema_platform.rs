@@ -7,7 +7,7 @@ use sqlx::{Connection, SqliteConnection};
 use support::schema::{migrated_schema, IndexColumn};
 use support::TestApplication;
 
-const DATABASE_FILE: &str = "palmr.db";
+const DATABASE_FILE: &str = "palmyra.db";
 const NOW: &str = "2026-01-01T00:00:00Z";
 const LATER: &str = "2026-01-01T00:05:00Z";
 const HEX: &str = "0123456789abcdef0123456789abcdef";
@@ -213,7 +213,7 @@ async fn it_schema_storage_object_key_grammar() -> Result<()> {
         object_key("objects/ab/cd/0"),
         "objects/ab/cd/0123456789abcdef0123456789abcde".to_owned(),
         object_key("objects//ab/c/"),
-        object_key("_palmr/probe/"),
+        object_key("_palmyra/probe/"),
         object_key("thumbnails/ab/cd/"),
         object_key("runtime/cache/"),
         object_key("uploads/ab/cd/"),

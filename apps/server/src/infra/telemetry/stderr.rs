@@ -35,23 +35,23 @@ mod tests {
     #[test]
     fn unit_startup_failure_config_error_never_prints_secrets() {
         let error = OperatorConfig::load(&EnvironmentSource::from_vars([
-            ("PALMR_PORT", "0"),
-            ("PALMR_STORAGE_PROVIDER", "s3"),
+            ("PALMYRA_PORT", "0"),
+            ("PALMYRA_STORAGE_PROVIDER", "s3"),
             (
-                "PALMR_S3_ENDPOINT",
+                "PALMYRA_S3_ENDPOINT",
                 "https://AKIA-stderr-access-sentinel:stderr-secret-sentinel-51d0@minio:9000",
             ),
-            ("PALMR_S3_REGION", "us-east-1"),
-            ("PALMR_S3_BUCKET", "palmr"),
-            ("PALMR_S3_ACCESS_KEY", ACCESS_KEY),
-            ("PALMR_S3_SECRET_KEY", SECRET_KEY),
+            ("PALMYRA_S3_REGION", "us-east-1"),
+            ("PALMYRA_S3_BUCKET", "palmyra"),
+            ("PALMYRA_S3_ACCESS_KEY", ACCESS_KEY),
+            ("PALMYRA_S3_SECRET_KEY", SECRET_KEY),
         ]))
         .unwrap_err();
         let line = render(&error);
 
         assert!(line.starts_with("FATAL: STARTUP_CONFIG_INVALID: "));
-        assert!(line.contains("PALMR_PORT=\"0\""));
-        assert!(line.contains("PALMR_S3_ENDPOINT (value withheld)"));
+        assert!(line.contains("PALMYRA_PORT=\"0\""));
+        assert!(line.contains("PALMYRA_S3_ENDPOINT (value withheld)"));
         assert_eq!(line.matches('\n').count(), 1);
         assert!(!line.contains(ACCESS_KEY));
         assert!(!line.contains(SECRET_KEY));

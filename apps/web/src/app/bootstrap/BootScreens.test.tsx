@@ -15,7 +15,7 @@ describe("boot screens", () => {
 
     const status = screen.getByRole("status");
     expect(status.getAttribute("aria-busy")).toBe("true");
-    expect(status.textContent).toBe("Loading Palmr");
+    expect(status.textContent).toBe("Loading Palmyra");
     expect(screen.getByTestId("boot-spinner").style.visibility).toBe("hidden");
 
     act(() => {
@@ -39,7 +39,7 @@ describe("boot screens", () => {
     render(<BootFailure error={failure} onRetry={onRetry} />);
 
     const alert = screen.getByRole("alert");
-    expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("Palmr could not start");
+    expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("Palmyra could not start");
     expect(alert.textContent).toContain("Request ID: req-7");
     expect(alert.textContent).not.toContain("sqlite");
     expect(alert.textContent).not.toContain("INTERNAL_ERROR");

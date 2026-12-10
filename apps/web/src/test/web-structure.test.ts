@@ -9,7 +9,7 @@ const script = resolve(import.meta.dirname, "../../../../scripts/check-web-struc
 const sandboxes: string[] = [];
 
 function sourceTree(directories: string[]): string {
-  const root = mkdtempSync(join(tmpdir(), "palmr-web-structure-"));
+  const root = mkdtempSync(join(tmpdir(), "palmyra-web-structure-"));
   sandboxes.push(root);
   for (const directory of directories) {
     mkdirSync(join(root, directory), { recursive: true });

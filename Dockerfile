@@ -19,14 +19,14 @@ COPY tests/stress tests/stress
 COPY apps/web/src/app/i18n apps/web/src/app/i18n
 COPY apps/web/public/branding apps/web/public/branding
 COPY --from=web-builder /workspace/apps/web/dist apps/web/dist
-RUN cargo build --release --locked --package palmr-server --bin palmr && mkdir /data-root
+RUN cargo build --release --locked --package palmyra-server --bin palmyra && mkdir /data-root
 
 FROM gcr.io/distroless/cc-debian12:nonroot
 
-COPY --from=rust-builder /workspace/target/release/palmr /usr/local/bin/palmr
+COPY --from=rust-builder /workspace/target/release/palmyra /usr/local/bin/palmyra
 COPY --from=rust-builder --chown=10001:10001 /data-root /data
 
 USER 10001:10001
 EXPOSE 5487
 VOLUME ["/data"]
-ENTRYPOINT ["/usr/local/bin/palmr"]
+ENTRYPOINT ["/usr/local/bin/palmyra"]

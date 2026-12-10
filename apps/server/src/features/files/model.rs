@@ -57,7 +57,7 @@ pub struct FileItem {
     #[schema(required = true)]
     pub description: Option<String>,
     pub size_bytes: WireBytes,
-    /// The content type Palmr stored when the file was finalized. It is never the type the browser declared.
+    /// The content type Palmyra stored when the file was finalized. It is never the type the browser declared.
     pub content_type: String,
     /// The folder that holds the file; `null` for My Files root.
     #[schema(required = true)]

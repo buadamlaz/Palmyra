@@ -81,12 +81,12 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-describe("component_setup_form_prefills_palmr", () => {
-  test("appName is pre-filled with exactly Palmr and the form carries only the setup fields", async () => {
+describe("component_setup_form_prefills_palmyra", () => {
+  test("appName is pre-filled with exactly Palmyra and the form carries only the setup fields", async () => {
     serveStatus();
     await renderSetup();
 
-    expect(screen.getByLabelText<HTMLInputElement>("Instance name").value).toBe("Palmr");
+    expect(screen.getByLabelText<HTMLInputElement>("Instance name").value).toBe("Palmyra");
     for (const label of ["Language", "First name", "Last name", "Username", "E-mail", "Password"]) {
       expect(screen.getByLabelText(label)).toBeDefined();
     }
@@ -115,7 +115,7 @@ describe("component_setup_form_prefills_palmr", () => {
     await waitFor(() => {
       expect(onSetupFinished).toHaveBeenCalledTimes(1);
     });
-    expect(bodies).toEqual([{ appName: "Palmr", ...ADMIN, locale: "pt-BR" }]);
+    expect(bodies).toEqual([{ appName: "Palmyra", ...ADMIN, locale: "pt-BR" }]);
   });
 });
 
@@ -160,7 +160,7 @@ describe("component_setup_password_policy_from_setup_status", () => {
     const { user } = await renderSetup();
 
     const alert = await screen.findByRole("alert");
-    expect(alert.textContent).toContain("Palmr couldn't complete this action.");
+    expect(alert.textContent).toContain("Palmyra couldn't complete this action.");
     expect(alert.textContent).toContain("Error code: SETUP_STATUS_FROM_THE_FUTURE");
     expect(alert.textContent).toContain("Request ID: req-status");
     await user.click(screen.getByRole("button", { name: "Try again" }));
@@ -250,7 +250,7 @@ describe("component_setup_maps_error_codes", () => {
     await user.click(await submitButton());
 
     const alert = await screen.findByRole("alert");
-    expect(within(alert).getByText(/Palmr ran into an unexpected problem/)).toBeDefined();
+    expect(within(alert).getByText(/Palmyra ran into an unexpected problem/)).toBeDefined();
     expect(alert.textContent).toContain("Request ID: req-boom");
     expect(document.body.textContent).not.toContain(SERVER_PROSE);
     expect(screen.getByLabelText<HTMLInputElement>("Password").value).toBe(ADMIN.password);
@@ -267,7 +267,7 @@ describe("component_setup_maps_error_codes", () => {
     await waitFor(() => {
       expect(onSetupFinished).toHaveBeenCalledTimes(1);
     });
-    expect(await screen.findByText("This Palmr instance has already been set up.")).toBeDefined();
+    expect(await screen.findByText("This Palmyra instance has already been set up.")).toBeDefined();
     expect(bodies).toHaveLength(1);
   });
 });

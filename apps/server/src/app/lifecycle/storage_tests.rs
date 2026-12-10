@@ -76,20 +76,20 @@ fn s3_config_with(
     let base_url = format!("http://{address}");
     load(
         &[
-            ("PALMR_HOST", "127.0.0.1"),
-            ("PALMR_PORT", &port),
-            ("PALMR_BASE_URL", &base_url),
-            ("PALMR_DATA_DIR", data.to_str().unwrap()),
-            ("PALMR_STORAGE_PROVIDER", "s3"),
-            ("PALMR_S3_ENDPOINT", endpoint),
-            ("PALMR_S3_REGION", "us-east-1"),
-            ("PALMR_S3_BUCKET", BUCKET),
-            ("PALMR_S3_ACCESS_KEY", ACCESS_KEY),
-            ("PALMR_S3_SECRET_KEY", SECRET_KEY),
-            ("PALMR_S3_PROFILE", profile),
+            ("PALMYRA_HOST", "127.0.0.1"),
+            ("PALMYRA_PORT", &port),
+            ("PALMYRA_BASE_URL", &base_url),
+            ("PALMYRA_DATA_DIR", data.to_str().unwrap()),
+            ("PALMYRA_STORAGE_PROVIDER", "s3"),
+            ("PALMYRA_S3_ENDPOINT", endpoint),
+            ("PALMYRA_S3_REGION", "us-east-1"),
+            ("PALMYRA_S3_BUCKET", BUCKET),
+            ("PALMYRA_S3_ACCESS_KEY", ACCESS_KEY),
+            ("PALMYRA_S3_SECRET_KEY", SECRET_KEY),
+            ("PALMYRA_S3_PROFILE", profile),
         ]
         .into_iter()
-        .chain(forced.map(|value| ("PALMR_S3_REQUIRE_PART_CHECKSUMS", value)))
+        .chain(forced.map(|value| ("PALMYRA_S3_REQUIRE_PART_CHECKSUMS", value)))
         .collect::<Vec<_>>(),
     )
 }
@@ -127,7 +127,7 @@ fn keys(value: &Value) -> Vec<&str> {
 async fn it_startup_s3_down_degraded_not_fatal() {
     let output = Capture::default();
     let dispatch = build_dispatch(
-        EnvFilter::new("palmr_server=debug"),
+        EnvFilter::new("palmyra_server=debug"),
         LogFormat::Json,
         output.clone(),
         (),
@@ -175,7 +175,7 @@ async fn it_startup_s3_down_degraded_not_fatal() {
             ACCESS_KEY,
             SECRET_KEY,
             BUCKET,
-            "_palmr",
+            "_palmyra",
             "Dispatch",
             "refused",
             "HeadBucket",
@@ -253,7 +253,7 @@ async fn start_configured(
     output: &Capture,
 ) -> (Application, SocketAddr, FakeS3, TempDir) {
     let dispatch = build_dispatch(
-        EnvFilter::new("palmr_server=debug"),
+        EnvFilter::new("palmyra_server=debug"),
         LogFormat::Json,
         output.clone(),
         (),
@@ -390,7 +390,7 @@ async fn it_startup_honors_an_explicit_checksum_requirement_over_profile_and_sel
     );
     assert!(lines.iter().any(|line| line["message"]
         .as_str()
-        .is_some_and(|message| message.contains("PALMR_S3_REQUIRE_PART_CHECKSUMS is set"))));
+        .is_some_and(|message| message.contains("PALMYRA_S3_REQUIRE_PART_CHECKSUMS is set"))));
 
     let (forced_off, address, _fake, _data) = start_configured(
         ("r2", Some("false")),
@@ -419,9 +419,9 @@ async fn it_startup_installs_local_provider_and_probes_it() {
     let address = listener.local_addr().unwrap();
     let port = address.port().to_string();
     let config = load(&[
-        ("PALMR_HOST", "127.0.0.1"),
-        ("PALMR_PORT", &port),
-        ("PALMR_DATA_DIR", data.path().to_str().unwrap()),
+        ("PALMYRA_HOST", "127.0.0.1"),
+        ("PALMYRA_PORT", &port),
+        ("PALMYRA_DATA_DIR", data.path().to_str().unwrap()),
     ]);
     let (_ticks, schedule) = mpsc::channel(1);
     let application = Application::start_with_schedule(
@@ -440,7 +440,7 @@ async fn it_startup_installs_local_provider_and_probes_it() {
         json(&body).get("dataPlane").is_none(),
         "local storage has no object-store data plane: {body}"
     );
-    let probes = data.path().join("storage").join("_palmr").join("probe");
+    let probes = data.path().join("storage").join("_palmyra").join("probe");
     assert!(probes.is_dir());
     assert_eq!(std::fs::read_dir(&probes).unwrap().count(), 0);
     assert_eq!(
@@ -457,7 +457,7 @@ async fn it_storage_factory_builds_one_real_provider_per_kind() {
     }
     let clock = Arc::new(TestClock::new(datetime!(2026-09-25 12:00 UTC)));
     let local = build_provider(
-        &load(&[("PALMR_DATA_DIR", data.path().to_str().unwrap())]),
+        &load(&[("PALMYRA_DATA_DIR", data.path().to_str().unwrap())]),
         clock.clone(),
     )
     .unwrap();
@@ -486,13 +486,13 @@ async fn it_storage_factory_builds_one_real_provider_per_kind() {
     );
 
     let missing_ca = load(&[
-        ("PALMR_STORAGE_PROVIDER", "s3"),
-        ("PALMR_S3_ENDPOINT", &fake.endpoint()),
-        ("PALMR_S3_REGION", "us-east-1"),
-        ("PALMR_S3_BUCKET", BUCKET),
-        ("PALMR_S3_ACCESS_KEY", ACCESS_KEY),
-        ("PALMR_S3_SECRET_KEY", SECRET_KEY),
-        ("PALMR_S3_CA_FILE", "/nonexistent/palmr-ca.pem"),
+        ("PALMYRA_STORAGE_PROVIDER", "s3"),
+        ("PALMYRA_S3_ENDPOINT", &fake.endpoint()),
+        ("PALMYRA_S3_REGION", "us-east-1"),
+        ("PALMYRA_S3_BUCKET", BUCKET),
+        ("PALMYRA_S3_ACCESS_KEY", ACCESS_KEY),
+        ("PALMYRA_S3_SECRET_KEY", SECRET_KEY),
+        ("PALMYRA_S3_CA_FILE", "/nonexistent/palmyra-ca.pem"),
     ]);
     let error = StartupError::from(
         build_provider(
@@ -509,7 +509,7 @@ async fn it_storage_factory_builds_one_real_provider_per_kind() {
     let empty = TempDir::new().unwrap();
     let error = StartupError::from(
         build_provider(
-            &load(&[("PALMR_DATA_DIR", empty.path().to_str().unwrap())]),
+            &load(&[("PALMYRA_DATA_DIR", empty.path().to_str().unwrap())]),
             Arc::new(TestClock::new(datetime!(2026-09-25 12:00 UTC))),
         )
         .err()

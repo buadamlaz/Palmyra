@@ -33,7 +33,7 @@ pub const RSA2_KID: &str = "test-rsa-2";
 pub const EC1_KID: &str = "test-ec-1";
 
 /// The mock client identifier; any test client may use it as its `client_id`.
-pub const CLIENT_ID: &str = "palmr-client";
+pub const CLIENT_ID: &str = "palmyra-client";
 /// The nonce the default claim set carries and the validator expects.
 pub const NONCE: &str = "expected-nonce";
 /// The fixed wall-clock instant the default claim set is built around.

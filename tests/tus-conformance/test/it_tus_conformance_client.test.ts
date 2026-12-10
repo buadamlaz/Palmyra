@@ -7,27 +7,27 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import * as tus from "tus-js-client";
 import {
   cookieHeader,
-  Palmr,
+  Palmyra,
   type Principal,
   type RawResponse,
-} from "../palmr.ts";
+} from "../palmyra.ts";
 
 const TUS_PATH = "/api/v1/uploads/tus";
 
-let palmr: Palmr;
+let palmyra: Palmyra;
 let alice: Principal;
 let bob: Principal;
 let nextClientId = 0;
 
 beforeAll(async () => {
-  palmr = await Palmr.start();
-  const admin = await palmr.bootstrapAdmin();
+  palmyra = await Palmyra.start();
+  const admin = await palmyra.bootstrapAdmin();
   alice = admin;
-  bob = await palmr.createUser(admin, "bob");
+  bob = await palmyra.createUser(admin, "bob");
 }, 60_000);
 
 afterAll(async () => {
-  await palmr.stop();
+  await palmyra.stop();
 });
 
 function authenticated(
@@ -36,8 +36,8 @@ function authenticated(
 ) {
   return {
     cookie: cookieHeader(principal),
-    origin: palmr.baseUrl,
-    "x-palmr-csrf": principal.csrf,
+    origin: palmyra.baseUrl,
+    "x-palmyra-csrf": principal.csrf,
     "tus-resumable": "1.0.0",
     ...extra,
   };
@@ -49,7 +49,7 @@ async function planned(
   size: number | null,
 ) {
   nextClientId += 1;
-  const { sessionId, itemIds } = await palmr.plan(principal, [
+  const { sessionId, itemIds } = await palmyra.plan(principal, [
     { clientId: `conformance-${nextClientId}`, name, sizeBytes: size },
   ]);
   const itemId = itemIds[0];
@@ -67,7 +67,7 @@ function upload(
 ) {
   return new Promise<tus.Upload>((resolve, reject) => {
     const client = new tus.Upload(body, {
-      endpoint: `${palmr.baseUrl}${TUS_PATH}`,
+      endpoint: `${palmyra.baseUrl}${TUS_PATH}`,
       retryDelays: null,
       uploadDataDuringCreation: true,
       metadata: {
@@ -78,8 +78,8 @@ function upload(
       },
       headers: {
         cookie: cookieHeader(principal),
-        origin: palmr.baseUrl,
-        "x-palmr-csrf": principal.csrf,
+        origin: palmyra.baseUrl,
+        "x-palmyra-csrf": principal.csrf,
       },
       onError: reject,
       onSuccess: () => resolve(client),
@@ -115,7 +115,7 @@ interface SessionView {
 async function completedSession(sessionId: string): Promise<SessionView> {
   let view: SessionView = { state: "unknown", files: [] };
   for (let attempt = 0; attempt < 200; attempt += 1) {
-    const response = await palmr.api(
+    const response = await palmyra.api(
       alice,
       "GET",
       `/api/v1/transfers/sessions/${sessionId}`,
@@ -132,7 +132,7 @@ async function completedSession(sessionId: string): Promise<SessionView> {
 async function storedBlob(url: string | null): Promise<Buffer> {
   const id = uploadId(url);
   for (let attempt = 0; attempt < 200; attempt += 1) {
-    const path = palmr.storedPath(id);
+    const path = palmyra.storedPath(id);
     if (path !== null) {
       return readFileSync(path);
     }
@@ -143,12 +143,12 @@ async function storedBlob(url: string | null): Promise<Buffer> {
 
 function stagedLength(url: string | null): number {
   return statSync(
-    join(palmr.dataDir, "uploads", uploadId(url).replaceAll("-", ""), "blob"),
+    join(palmyra.dataDir, "uploads", uploadId(url).replaceAll("-", ""), "blob"),
   ).size;
 }
 
 async function headOffset(principal: Principal, url: string | null) {
-  const response = await palmr.raw("HEAD", new URL(url ?? "").pathname, {
+  const response = await palmyra.raw("HEAD", new URL(url ?? "").pathname, {
     headers: authenticated(principal),
   });
   expect(response.status).toBe(200);
@@ -175,7 +175,7 @@ async function creation(
   item: { sessionId: string; itemId: string; name: string },
   length: number | null,
 ) {
-  const response = await palmr.raw("POST", TUS_PATH, {
+  const response = await palmyra.raw("POST", TUS_PATH, {
     headers: authenticated(principal, {
       ...(length === null
         ? { "upload-defer-length": "1" }
@@ -198,7 +198,7 @@ function openPatch(
   offset: number,
   extra: Record<string, string> = {},
 ) {
-  const request = http.request(new URL(path, palmr.baseUrl), {
+  const request = http.request(new URL(path, palmyra.baseUrl), {
     method: "PATCH",
     headers: {
       ...authenticated(principal),
@@ -232,7 +232,7 @@ function patchOnce(
   body: Buffer,
   extra: Record<string, string> = {},
 ) {
-  return palmr.raw("PATCH", path, {
+  return palmyra.raw("PATCH", path, {
     headers: {
       ...authenticated(principal),
       "content-type": OCTET,
@@ -244,13 +244,13 @@ function patchOnce(
   });
 }
 
-describe("TUS 1.0 supported surface against a real Palmr process", () => {
+describe("TUS 1.0 supported surface against a real Palmyra process", () => {
   it("advertises exactly the supported extensions on OPTIONS", async () => {
-    const response = await palmr.raw("OPTIONS", TUS_PATH, {
+    const response = await palmyra.raw("OPTIONS", TUS_PATH, {
       headers: {
         cookie: cookieHeader(alice),
-        origin: palmr.baseUrl,
-        "x-palmr-csrf": alice.csrf,
+        origin: palmyra.baseUrl,
+        "x-palmyra-csrf": alice.csrf,
       },
     });
     expect(response.status).toBe(204);
@@ -271,9 +271,9 @@ describe("TUS 1.0 supported surface against a real Palmr process", () => {
 
     const location = client.url;
     expect(location).toMatch(
-      new RegExp(`^${palmr.baseUrl}${TUS_PATH}/[0-9a-f-]{36}$`),
+      new RegExp(`^${palmyra.baseUrl}${TUS_PATH}/[0-9a-f-]{36}$`),
     );
-    const head = await palmr.raw("HEAD", new URL(location ?? "").pathname, {
+    const head = await palmyra.raw("HEAD", new URL(location ?? "").pathname, {
       headers: authenticated(alice),
     });
     expect(head.status).toBe(200);
@@ -304,7 +304,7 @@ describe("TUS 1.0 supported surface against a real Palmr process", () => {
     const payload = randomBytes(2_000);
     const item = await planned(alice, "twice.bin", payload.length);
     const first = await upload(alice, payload, item);
-    const again = await palmr.raw("POST", TUS_PATH, {
+    const again = await palmyra.raw("POST", TUS_PATH, {
       headers: authenticated(alice, {
         "upload-length": String(payload.length),
         "upload-metadata": [
@@ -321,7 +321,7 @@ describe("TUS 1.0 supported surface against a real Palmr process", () => {
 
   it("terminates an upload and never resumes it", async () => {
     const item = await planned(alice, "terminated.bin", 5_000);
-    const created = await palmr.raw("POST", TUS_PATH, {
+    const created = await palmyra.raw("POST", TUS_PATH, {
       headers: authenticated(alice, {
         "upload-length": "5000",
         "upload-metadata": [
@@ -336,15 +336,15 @@ describe("TUS 1.0 supported surface against a real Palmr process", () => {
     await tus.Upload.terminate(url, {
       headers: {
         cookie: cookieHeader(alice),
-        origin: palmr.baseUrl,
-        "x-palmr-csrf": alice.csrf,
+        origin: palmyra.baseUrl,
+        "x-palmyra-csrf": alice.csrf,
       },
     });
-    const head = await palmr.raw("HEAD", new URL(url).pathname, {
+    const head = await palmyra.raw("HEAD", new URL(url).pathname, {
       headers: authenticated(alice),
     });
     expect(head.status).toBe(410);
-    const again = await palmr.raw("DELETE", new URL(url).pathname, {
+    const again = await palmyra.raw("DELETE", new URL(url).pathname, {
       headers: authenticated(alice),
     });
     expect(again.status).toBe(204);
@@ -359,7 +359,7 @@ describe("TUS 1.0 supported surface against a real Palmr process", () => {
       if (version === undefined) {
         delete (headers as Record<string, string | undefined>)["tus-resumable"];
       }
-      const response = await palmr.raw("POST", TUS_PATH, { headers });
+      const response = await palmyra.raw("POST", TUS_PATH, { headers });
       expect(response.status).toBe(412);
       expect(response.headers["tus-version"]).toBe("1.0.0");
       expect(JSON.parse(response.body.toString()).error.code).toBe(
@@ -370,7 +370,7 @@ describe("TUS 1.0 supported surface against a real Palmr process", () => {
 
   it("rejects concatenation with 501", async () => {
     const item = await planned(alice, "concat.bin", 10);
-    const response = await palmr.raw("POST", TUS_PATH, {
+    const response = await palmyra.raw("POST", TUS_PATH, {
       headers: authenticated(alice, {
         "upload-concat": "partial",
         "upload-length": "10",
@@ -393,13 +393,13 @@ describe("TUS 1.0 supported surface against a real Palmr process", () => {
     const client = await upload(alice, payload, item);
     const path = new URL(client.url ?? "").pathname;
     for (const method of ["HEAD", "DELETE"]) {
-      const response = await palmr.raw(method, path, {
+      const response = await palmyra.raw(method, path, {
         headers: authenticated(bob),
       });
       expect(response.status).toBe(404);
       expect(response.headers["tus-resumable"]).toBe("1.0.0");
     }
-    const stillAlices = await palmr.raw("HEAD", path, {
+    const stillAlices = await palmyra.raw("HEAD", path, {
       headers: authenticated(alice),
     });
     expect(stillAlices.status).toBe(200);
@@ -408,7 +408,7 @@ describe("TUS 1.0 supported surface against a real Palmr process", () => {
   it("builds Location only from the configured base URL", async () => {
     const payload = randomBytes(10);
     const item = await planned(alice, "host.bin", payload.length);
-    const response = await palmr.raw("POST", TUS_PATH, {
+    const response = await palmyra.raw("POST", TUS_PATH, {
       headers: authenticated(alice, {
         host: "evil.example",
         "x-forwarded-host": "evil.example",
@@ -423,7 +423,7 @@ describe("TUS 1.0 supported surface against a real Palmr process", () => {
     });
     expect(response.status).toBe(201);
     expect(response.headers.location).toMatch(
-      new RegExp(`^${palmr.baseUrl}${TUS_PATH}/`),
+      new RegExp(`^${palmyra.baseUrl}${TUS_PATH}/`),
     );
   });
 
@@ -448,7 +448,7 @@ describe("TUS 1.0 supported surface against a real Palmr process", () => {
     expect(sha256(await storedBlob(client.url))).toBe(sha256(payload));
   });
 
-  it("turns a completed upload into a real Palmr file", async () => {
+  it("turns a completed upload into a real Palmyra file", async () => {
     const payload = randomBytes(640_000);
     const item = await planned(alice, "becomes-a-file.txt", payload.length);
     const client = await upload(alice, payload, item, {
@@ -463,7 +463,7 @@ describe("TUS 1.0 supported surface against a real Palmr process", () => {
     expect(fileId).toBeTruthy();
     expect(session.files[0]?.state).toBe("completed");
 
-    const file = await palmr.api(alice, "GET", `/api/v1/files/${fileId}`);
+    const file = await palmyra.api(alice, "GET", `/api/v1/files/${fileId}`);
     expect(file.status).toBe(200);
     const body = JSON.parse(file.body.toString()) as {
       name: string;
@@ -476,7 +476,7 @@ describe("TUS 1.0 supported surface against a real Palmr process", () => {
     expect(sha256(await storedBlob(client.url))).toBe(sha256(payload));
     expect(JSON.stringify(session)).not.toMatch(/objects\/|staging/);
 
-    const foreign = await palmr.api(bob, "GET", `/api/v1/files/${fileId}`);
+    const foreign = await palmyra.api(bob, "GET", `/api/v1/files/${fileId}`);
     expect(foreign.status).toBe(404);
   });
 
@@ -507,7 +507,7 @@ describe("TUS 1.0 supported surface against a real Palmr process", () => {
     const client = await new Promise<tus.Upload>((resolve, reject) => {
       const stream = Readable.from([payload]);
       const started = new tus.Upload(stream, {
-        endpoint: `${palmr.baseUrl}${TUS_PATH}`,
+        endpoint: `${palmyra.baseUrl}${TUS_PATH}`,
         retryDelays: null,
         uploadLengthDeferred: true,
         chunkSize: 250_000,
@@ -518,15 +518,15 @@ describe("TUS 1.0 supported surface against a real Palmr process", () => {
         },
         headers: {
           cookie: cookieHeader(alice),
-          origin: palmr.baseUrl,
-          "x-palmr-csrf": alice.csrf,
+          origin: palmyra.baseUrl,
+          "x-palmyra-csrf": alice.csrf,
         },
         onError: reject,
         onSuccess: () => resolve(started),
       });
       started.start();
     });
-    const head = await palmr.raw("HEAD", new URL(client.url ?? "").pathname, {
+    const head = await palmyra.raw("HEAD", new URL(client.url ?? "").pathname, {
       headers: authenticated(alice),
     });
     expect(head.headers["upload-length"]).toBe(String(payload.length));
@@ -598,7 +598,7 @@ describe("TUS 1.0 supported surface against a real Palmr process", () => {
     const item = await planned(alice, "headers-check.bin", 1_000);
     const { path, url } = await creation(alice, item, 1_000);
     const body = randomBytes(100);
-    const version = await palmr.raw("PATCH", path, {
+    const version = await palmyra.raw("PATCH", path, {
       headers: {
         ...authenticated(alice),
         "tus-resumable": "0.2.2",
@@ -609,7 +609,7 @@ describe("TUS 1.0 supported surface against a real Palmr process", () => {
     });
     expect(version.status).toBe(412);
     expect(version.headers["tus-version"]).toBe("1.0.0");
-    const media = await palmr.raw("PATCH", path, {
+    const media = await palmyra.raw("PATCH", path, {
       headers: {
         ...authenticated(alice),
         "content-type": "application/octet-stream",
@@ -618,15 +618,15 @@ describe("TUS 1.0 supported surface against a real Palmr process", () => {
       body,
     });
     expect(media.status).toBe(415);
-    const missing = await palmr.raw("PATCH", path, {
+    const missing = await palmyra.raw("PATCH", path, {
       headers: { ...authenticated(alice), "content-type": OCTET },
       body,
     });
     expect(missing.status).toBe(400);
-    const csrf = await palmr.raw("PATCH", path, {
+    const csrf = await palmyra.raw("PATCH", path, {
       headers: {
         ...authenticated(alice),
-        "x-palmr-csrf": "not-the-token",
+        "x-palmyra-csrf": "not-the-token",
         "content-type": OCTET,
         "upload-offset": "0",
       },
@@ -709,7 +709,7 @@ describe("TUS 1.0 supported surface against a real Palmr process", () => {
     const item = await planned(alice, "override.bin", 2_000);
     const { path, url } = await creation(alice, item, 2_000);
     const body = randomBytes(2_000);
-    const response = await palmr.raw("POST", path, {
+    const response = await palmyra.raw("POST", path, {
       headers: {
         ...authenticated(alice),
         "x-http-method-override": "PATCH",

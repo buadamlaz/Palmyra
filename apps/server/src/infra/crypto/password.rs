@@ -27,7 +27,7 @@ const PARAMS: Params = match Params::new(
     Err(_) => panic!("the Argon2id policy constants are valid parameters"),
 };
 
-const DUMMY_PROBE: &[u8] = b"\0palmr-timing-equalization-probe";
+const DUMMY_PROBE: &[u8] = b"\0palmyra-timing-equalization-probe";
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum PasswordVerification {

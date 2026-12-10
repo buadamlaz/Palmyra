@@ -39,11 +39,11 @@ Verifies that the policy rejects prohibited dependencies. Run it on a scratch co
 
 | Step | Change | Expected `cargo deny check bans` |
 |---|---|---|
-| A | `cargo add -p palmr-server bcrypt` | `error[banned]: crate 'bcrypt …' is explicitly banned`, `bans FAILED` |
-| B | `cargo add -p palmr-server chrono` | `error[banned]: crate 'chrono …'`, `bans FAILED` |
-| C | `cargo add -p palmr-server chrono-tz` (brings in `chrono` transitively), `wrappers` unchanged | `bans FAILED` (the transitive parent has not been reviewed) |
+| A | `cargo add -p palmyra-server bcrypt` | `error[banned]: crate 'bcrypt …' is explicitly banned`, `bans FAILED` |
+| B | `cargo add -p palmyra-server chrono` | `error[banned]: crate 'chrono …'`, `bans FAILED` |
+| C | `cargo add -p palmyra-server chrono-tz` (brings in `chrono` transitively), `wrappers` unchanged | `bans FAILED` (the transitive parent has not been reviewed) |
 | D | as C, with `wrappers = ["chrono-tz"]` for `chrono` | `bans ok` |
-| E | as D, plus `cargo add -p palmr-server chrono` | `bans FAILED` (a workspace crate depends on it directly) |
+| E | as D, plus `cargo add -p palmyra-server chrono` | `bans FAILED` (a workspace crate depends on it directly) |
 
 For the lints, add the following to a non-test module and run `cargo clippy --all-targets -- -D warnings`. It must report `unsafe`, disallowed-method, `unwrap()`, `expect()` and `dbg!` errors:
 

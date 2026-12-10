@@ -34,18 +34,18 @@ export async function waitForLive(baseURL: string) {
     }
     await new Promise((settle) => setTimeout(settle, 100));
   }
-  throw new Error("Palmr did not come back after the operator action");
+  throw new Error("Palmyra did not come back after the operator action");
 }
 
-export async function withPalmrStopped<T>(
+export async function withPalmyraStopped<T>(
   baseURL: string,
   action: () => T,
 ): Promise<T> {
-  compose("stop", "palmr");
+  compose("stop", "palmyra");
   try {
     return action();
   } finally {
-    compose("start", "palmr");
+    compose("start", "palmyra");
     await waitForLive(baseURL);
     compose("restart", "--no-deps", "mock-idp");
     await waitForIdp();
@@ -53,11 +53,11 @@ export async function withPalmrStopped<T>(
 }
 
 export function operatorCommand(...args: string[]): string {
-  return compose("run", "--rm", "--no-deps", "palmr", ...args);
+  return compose("run", "--rm", "--no-deps", "palmyra", ...args);
 }
 
 export async function runJobsOnce(baseURL: string, kind: string) {
-  await withPalmrStopped(baseURL, () =>
+  await withPalmyraStopped(baseURL, () =>
     operatorCommand("jobs", "run-once", "--kind", kind),
   );
 }
@@ -66,7 +66,7 @@ export async function operatorResetPassword(
   baseURL: string,
   userId: string,
 ): Promise<string> {
-  const output = await withPalmrStopped(baseURL, () =>
+  const output = await withPalmyraStopped(baseURL, () =>
     operatorCommand("user", "reset-password", userId),
   );
   const match = /Temporary password: (\S+)/.exec(output);
@@ -77,18 +77,18 @@ export async function operatorResetPassword(
 }
 
 export async function applyInstanceFixture(baseURL: string, ...args: string[]) {
-  const fixture = process.env.PALMR_E2E_FIXTURE_BIN;
+  const fixture = process.env.PALMYRA_E2E_FIXTURE_BIN;
   if (fixture === undefined || fixture === "") {
     throw new Error(
-      "PALMR_E2E_FIXTURE_BIN is not set; run the E2E suite through tests/e2e/run.sh",
+      "PALMYRA_E2E_FIXTURE_BIN is not set; run the E2E suite through tests/e2e/run.sh",
     );
   }
-  await withPalmrStopped(baseURL, () => {
-    const work = mkdtempSync(join(tmpdir(), "palmr-e2e-data-"));
+  await withPalmyraStopped(baseURL, () => {
+    const work = mkdtempSync(join(tmpdir(), "palmyra-e2e-data-"));
     try {
-      compose("cp", "palmr:/data/.", work);
+      compose("cp", "palmyra:/data/.", work);
       execFileSync(fixture, args, {
-        env: { ...process.env, PALMR_DATA_DIR: work },
+        env: { ...process.env, PALMYRA_DATA_DIR: work },
         stdio: "pipe",
       });
       compose(
@@ -121,7 +121,7 @@ export function configureSmtpSink(baseURL: string) {
     "--port",
     "1025",
     "--from-email",
-    "palmr@example.test",
+    "palmyra@example.test",
   );
 }
 

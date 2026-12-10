@@ -96,12 +96,12 @@ fn config(vars: &[(&str, &str)]) -> OperatorConfig {
 
 fn s3_config() -> OperatorConfig {
     config(&[
-        ("PALMR_STORAGE_PROVIDER", "s3"),
-        ("PALMR_S3_ENDPOINT", "http://minio:9000"),
-        ("PALMR_S3_REGION", "us-east-1"),
-        ("PALMR_S3_BUCKET", "palmr"),
-        ("PALMR_S3_ACCESS_KEY", ACCESS_KEY),
-        ("PALMR_S3_SECRET_KEY", SECRET_KEY),
+        ("PALMYRA_STORAGE_PROVIDER", "s3"),
+        ("PALMYRA_S3_ENDPOINT", "http://minio:9000"),
+        ("PALMYRA_S3_REGION", "us-east-1"),
+        ("PALMYRA_S3_BUCKET", "palmyra"),
+        ("PALMYRA_S3_ACCESS_KEY", ACCESS_KEY),
+        ("PALMYRA_S3_SECRET_KEY", SECRET_KEY),
     ])
 }
 
@@ -368,14 +368,14 @@ fn unit_bind_permission_denied_has_hint() {
 
     let text = error.to_string();
     assert!(text.starts_with("STARTUP_BIND_FAILED: cannot listen on 0.0.0.0:80"));
-    assert!(text.contains("PALMR_PORT of 1024 or above"));
+    assert!(text.contains("PALMYRA_PORT of 1024 or above"));
 }
 
 #[tokio::test]
 async fn it_startup_listener_serves_application_stack() {
     let dist = TempDir::new().unwrap();
     std::fs::write(dist.path().join("index.html"), VITE_INDEX).unwrap();
-    let config = config(&[("PALMR_BASE_URL", "https://files.example.test/palmr")]);
+    let config = config(&[("PALMYRA_BASE_URL", "https://files.example.test/palmyra")]);
     let assets =
         StaticAssets::from_source(DistDirectory::at(dist.path()), &config.base_url).unwrap();
     let readiness = Readiness::new();
@@ -431,7 +431,7 @@ async fn it_startup_listener_serves_application_stack() {
     );
     let nodes = scan(&body);
     assert_eq!(meta(&nodes, "name", "csp-nonce"), [nonce]);
-    assert_eq!(base_hrefs(&nodes), ["/palmr/"]);
+    assert_eq!(base_hrefs(&nodes), ["/palmyra/"]);
 
     assert_eq!(
         server.shutdown(Duration::from_secs(10)).await,
@@ -443,7 +443,7 @@ async fn it_startup_listener_serves_application_stack() {
 async fn it_startup_stack_serves_bootstrap_and_default_branding() {
     let dist = TempDir::new().unwrap();
     std::fs::write(dist.path().join("index.html"), VITE_INDEX).unwrap();
-    let config = config(&[("PALMR_BASE_URL", "https://files.example.test")]);
+    let config = config(&[("PALMYRA_BASE_URL", "https://files.example.test")]);
     let assets =
         StaticAssets::from_source(DistDirectory::at(dist.path()), &config.base_url).unwrap();
     let readiness = Readiness::new();
@@ -465,7 +465,7 @@ async fn it_startup_stack_serves_bootstrap_and_default_branding() {
     assert!(head.contains("cache-control: no-store"), "{head}");
     assert_eq!(
         head.lines()
-            .filter(|line| line.starts_with("set-cookie: palmr_csrf="))
+            .filter(|line| line.starts_with("set-cookie: palmyra_csrf="))
             .count(),
         1,
         "{head}"
@@ -635,7 +635,7 @@ fn unit_prepare_data_orders_data_dir_before_instance_key() {
     }
     assert_eq!(key.expose_secret().len(), 32);
     assert!(root.path().join(INSTANCE_KEY_FILE).is_file());
-    assert!(!root.path().join("palmr.db").exists());
+    assert!(!root.path().join("palmyra.db").exists());
 }
 
 #[test]
@@ -713,7 +713,7 @@ fn unit_startup_failure_is_one_line_with_code() {
     write_startup_failure(&mut out, &error).unwrap();
     let line = String::from_utf8(out).unwrap();
 
-    assert!(line.starts_with("FATAL: STARTUP_DATA_DIR_NOT_WRITABLE: Palmr cannot use /data/storage/objects (operation: create;"));
+    assert!(line.starts_with("FATAL: STARTUP_DATA_DIR_NOT_WRITABLE: Palmyra cannot use /data/storage/objects (operation: create;"));
     assert!(line.contains("running as uid=10001 gid=10001"));
     assert!(line.contains("remove `:ro`"));
     assert_eq!(line.matches('\n').count(), 1);
@@ -780,14 +780,14 @@ fn it_startup_exdev_warning_is_logged_as_warning() {
 #[test]
 fn unit_startup_diagnostics_never_print_secrets() {
     let loaded = OperatorConfig::load(&EnvironmentSource::from_vars([
-        ("PALMR_STORAGE_PROVIDER", "s3"),
-        ("PALMR_S3_ENDPOINT", "http://minio:9000"),
-        ("PALMR_S3_REGION", "us-east-1"),
-        ("PALMR_S3_BUCKET", "palmr"),
-        ("PALMR_S3_ACCESS_KEY", ACCESS_KEY),
-        ("PALMR_S3_SECRET_KEY", SECRET_KEY),
-        ("PALMR_S3_REJECT_UNAUTHORIZED", "false"),
-        ("PALMR_S3_SECRETKEY", SECRET_KEY),
+        ("PALMYRA_STORAGE_PROVIDER", "s3"),
+        ("PALMYRA_S3_ENDPOINT", "http://minio:9000"),
+        ("PALMYRA_S3_REGION", "us-east-1"),
+        ("PALMYRA_S3_BUCKET", "palmyra"),
+        ("PALMYRA_S3_ACCESS_KEY", ACCESS_KEY),
+        ("PALMYRA_S3_SECRET_KEY", SECRET_KEY),
+        ("PALMYRA_S3_REJECT_UNAUTHORIZED", "false"),
+        ("PALMYRA_S3_SECRETKEY", SECRET_KEY),
     ]))
     .unwrap();
     let config = s3_config();
@@ -816,13 +816,13 @@ fn unit_startup_diagnostics_never_print_secrets() {
     ));
     assert!(lines
         .iter()
-        .any(|line| line.get("variable") == Some(&Value::from("PALMR_S3_SECRETKEY"))));
+        .any(|line| line.get("variable") == Some(&Value::from("PALMYRA_S3_SECRETKEY"))));
 }
 
 #[test]
 fn unit_startup_error_codes_and_exit_codes() {
     let config_error =
-        OperatorConfig::load(&EnvironmentSource::from_vars([("PALMR_PORT", "0")])).unwrap_err();
+        OperatorConfig::load(&EnvironmentSource::from_vars([("PALMYRA_PORT", "0")])).unwrap_err();
     let config_error = StartupError::from(config_error);
     assert_eq!(config_error.code(), Some("STARTUP_CONFIG_INVALID"));
     assert_eq!(config_error.exit_code(), 1);

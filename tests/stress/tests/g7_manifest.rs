@@ -1,7 +1,7 @@
 use std::path::Path;
 
 use anyhow::{ensure, Context, Result};
-use palmr_stress::manifest::{
+use palmyra_stress::manifest::{
     assert_entry_matches, default_manifest_path, read_bounded, Manifest, ManifestError, G7_MAX_SIZE,
 };
 
@@ -240,7 +240,7 @@ fn unit_manifest_digest_mismatch_is_a_hard_failure() -> Result<()> {
     let mut altered = entry.clone();
     let mut bytes = *altered.sha256.as_bytes();
     bytes[0] ^= 0x01;
-    altered.sha256 = palmr_stress::gen::Sha256Digest::from_bytes(bytes);
+    altered.sha256 = palmyra_stress::gen::Sha256Digest::from_bytes(bytes);
     ensure!(matches!(
         assert_entry_matches(&altered),
         Err(ManifestError::DigestMismatch { .. })

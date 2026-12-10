@@ -86,7 +86,7 @@ describe("invites view", () => {
     });
     const result = await findDialog("Invite link");
     const field = within(result).getByLabelText<HTMLInputElement>("Invite link");
-    expect(field.value).toMatch(/^https:\/\/palmr\.example\.test\/invite\/token-/);
+    expect(field.value).toMatch(/^https:\/\/palmyra\.example\.test\/invite\/token-/);
     expect(within(result).getByText(/will not be shown again/)).toBeDefined();
     const link = field.value;
 
@@ -133,7 +133,7 @@ describe("invites view", () => {
 
     expect(writeText).toHaveBeenCalledTimes(1);
     expect(String(writeText.mock.calls[0]?.[0])).toMatch(
-      /^https:\/\/palmr\.example\.test\/invite\//,
+      /^https:\/\/palmyra\.example\.test\/invite\//,
     );
     expect(await within(result).findByText("Copied to the clipboard.")).toBeDefined();
   });

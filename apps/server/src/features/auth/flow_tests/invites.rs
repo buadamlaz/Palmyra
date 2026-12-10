@@ -21,7 +21,7 @@ const LINK_PREFIX: &str = "https://files.example.test/invite/";
 const INVITEE_PASSWORD: &str = "an invited person's passphrase";
 const KEY: &str = "invite-key-0001-aaaaaaaaaaaaaaaa";
 const HOSTILE: &str = "evil.example";
-const TRUST_PROXY: (&str, &str) = ("PALMR_TRUST_PROXY", "198.51.100.0/24");
+const TRUST_PROXY: (&str, &str) = ("PALMYRA_TRUST_PROXY", "198.51.100.0/24");
 
 type ReplayRow = (
     Option<String>,
@@ -113,7 +113,10 @@ impl Stack {
             .header(CSRF_HEADER, &creds.csrf)
             .header(
                 COOKIE,
-                format!("palmr_session={}; palmr_csrf={}", creds.session, creds.csrf),
+                format!(
+                    "palmyra_session={}; palmyra_csrf={}",
+                    creds.session, creds.csrf
+                ),
             );
         if body.is_some() {
             builder = builder.header(CONTENT_TYPE, "application/json");
@@ -321,7 +324,7 @@ async fn it_invite_url_uses_base_url() {
             .header(
                 COOKIE,
                 format!(
-                    "palmr_session={}; palmr_csrf={}",
+                    "palmyra_session={}; palmyra_csrf={}",
                     admin.creds.session, admin.creds.csrf
                 ),
             )

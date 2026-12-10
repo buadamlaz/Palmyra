@@ -23,7 +23,7 @@ fn root(provider: &LocalProvider) -> PathBuf {
 }
 
 fn probe_dir(root: &Path) -> PathBuf {
-    root.join("storage").join("_palmr").join("probe")
+    root.join("storage").join("_palmyra").join("probe")
 }
 
 fn entries(dir: &Path) -> Vec<String> {
@@ -195,19 +195,19 @@ async fn it_local_put_stream_is_staged_and_finalized() {
     let stat = provider
         .put_stream(
             &key,
-            body(b"palmr-local-put"),
+            body(b"palmyra-local-put"),
             PutHint {
-                declared_len: Some(15),
+                declared_len: Some(17),
                 content_type: None,
             },
         )
         .await
         .unwrap();
-    assert_eq!(stat.size, 15);
+    assert_eq!(stat.size, 17);
     let (_, read) = provider.open_read(&key).await.unwrap();
     let mut text = String::new();
     read.take(64).read_to_string(&mut text).await.unwrap();
-    assert_eq!(text, "palmr-local-put");
+    assert_eq!(text, "palmyra-local-put");
     assert!(provider.exists(&key).await.unwrap());
 
     let short = ObjectKey::allocate(KeyNamespace::Objects);

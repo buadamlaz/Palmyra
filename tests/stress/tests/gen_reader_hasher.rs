@@ -2,7 +2,7 @@ use std::pin::Pin;
 use std::task::{Context, Poll};
 
 use anyhow::{ensure, Result};
-use palmr_stress::gen::{
+use palmyra_stress::gen::{
     generate_bytes, hash_async_reader, hash_generated, hash_generated_range, hash_stream, GenError,
     GenHasher, GenReader, GeneratedStream, Seed, Sha256Digest, STREAM_CHUNK_SIZE,
 };

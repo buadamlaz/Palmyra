@@ -36,7 +36,7 @@ pub struct LoginTotpRequest {
     pub mfa_token: String,
     #[schema(example = "492013")]
     pub code: String,
-    /// Set `palmr_device` on success; refused with `TRUSTED_DEVICE_DISABLED` while the policy disables trusted devices.
+    /// Set `palmyra_device` on success; refused with `TRUSTED_DEVICE_DISABLED` while the policy disables trusted devices.
     #[serde(default)]
     pub remember_device: Option<bool>,
 }
