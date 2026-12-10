@@ -2,33 +2,26 @@
 
 The visual rules of the authenticated shell (`apps/web/src/app/layouts/`) and the page conventions that features rendered inside it follow. Structure and behavior are defined by FRONTEND_ARCHITECTURE §§3, 12 and M09; this document covers only presentation.
 
-Everything is expressed with Ant Design tokens (`theme.useToken()`) and inline styles. There are no global stylesheets beyond `antd/dist/reset.css`, no hard-coded colors, and the global `ThemeConfig` in `app/theme/appearance.ts` stays limited to `algorithm` + `colorPrimary`. Component-level tuning uses a scoped `ConfigProvider` next to the component that needs it.
+Everything is expressed with Ant Design tokens (`theme.useToken()`) and inline styles. There are no global stylesheets beyond `antd/dist/reset.css` and the bundled `@fontsource` font faces. The global `ThemeConfig` in `app/theme/appearance.ts` carries the Palmyra palette (`PALMYRA_TOKENS`, light and dark) plus the brand colour; component-level tuning uses a scoped `ConfigProvider` next to the component that needs it.
 
 ## Layout
 
-| Breakpoint | Navigation | Main area |
-|---|---|---|
-| `≥ lg` | Sticky `Sider` on `colorBgLayout`, 256 px, collapsible to 72 px | Inset panel: `marginXS` gap, `colorBgContainer`, `colorBorderSecondary` hairline, radius `borderRadiusLG + 4`, `boxShadowTertiary` |
-| `< lg` | Header button opens a `Drawer` with the same registry | Full bleed, no inset |
-| `xs` | Additionally a fixed bottom tab bar | Full bleed, bottom spacer of 88 px after the footer |
+The shell follows the Palmr v3 layout: there is no side navigation, drawer or bottom tab bar.
 
-- The header is sticky, 64 px high, translucent (`color-mix` of `colorBgContainer` at 78 %) with `backdrop-filter` blur and a hairline bottom border.
-- The main area background is flat `colorBgContainer`: no gradients or decorative glows.
-- Page content is centred with `max-width: 1280px`, `paddingXL` inline on desktop and `padding` below `lg`.
+- A sticky top bar, 64 px high, translucent (`color-mix` of `colorBgLayout` at 70 %) with an 8 px `backdrop-filter` blur and a hairline bottom border.
+- Inside it, a centred row capped at 1280 px: the brand (logo and instance name, bold, 24 px on desktop and 20 px below `lg`) links to the overview on the start side; the language switcher, the theme toggle and the account menu sit on the end side.
+- Page content is centred in the same 1280 px column, `paddingLG` inline on desktop and `padding` below `lg`.
+- Icons are `@tabler/icons-react` components rendered with `aria-hidden`, `focusable="false"` and `1em` size. Any icon passed as a `Menu`/`Dropdown` item `icon` is wrapped in `<span className="anticon">` so Ant Design's icon spacing applies.
 
-## Navigation
+## Header controls
 
-`NavigationMenu` scopes these `Menu` tokens: item height 40, radius `borderRadius + 2`, no inline margin, transparent background, `colorTextSecondary` at rest, `colorFillTertiary` on hover, `colorPrimaryBg` + `colorText` when selected, 18 px icons.
-
-- The selected label uses `colorText`, not `colorPrimaryText`: primary text on `colorPrimaryBg` falls below 4.5:1 under the dark algorithm.
-- Registry icons are `@tabler/icons-react` components (`import { IconName } from "@tabler/icons-react"`) and rendered with `aria-hidden`, `focusable="false"` and `1em` size. The menu wraps each in `<span className="anticon">` so Ant Design's icon spacing and collapsed centring apply. Do the same for any icon passed as a `Menu`/`Dropdown` item `icon`.
-- Bottom tabs show the icon inside a 56 × 30 pill (`colorPrimaryBg`, icon `colorPrimary`) with the label in `colorText` when selected; every tab is at least 64 px high.
+- Language: a circular text button with the language icon; the dropdown lists the instance's supported locales by their own names and saves the choice to the profile.
+- Theme: a circular text button showing a sun or moon for the resolved mode; the dropdown offers light, dark and system and saves the choice to the profile.
 
 ## Header account menu
 
-- Avatar: initials on a `colorPrimary → colorPrimaryActive` gradient with a `colorPrimaryBorder` ring; an uploaded avatar replaces it.
-- Trigger: name and e-mail at `sm` and above, avatar only at `xs`. The accessible name is always `user.menu.label`.
-- The popup (`popupRender`) prepends a non-interactive account card to the menu. Only actions are `menuitem`s; the sign-out item is `danger`.
+- Trigger: a 36 px avatar with initials on `colorPrimaryBg` in `colorPrimaryText`; an uploaded avatar replaces it. The accessible name is always `user.menu.label`.
+- The popup (`popupRender`) prepends a non-interactive card with the name and e-mail; only actions are `menuitem`s. They are Profile, Appearance and Security; administrators also get Administration and Users; Sign out comes last and is `danger`.
 
 ## Footer
 
@@ -62,7 +55,7 @@ The version is a small monospace chip (`fontFamilyCode`, `colorFillQuaternary`);
 
 ## Visual validation
 
-Component tests cannot see layout. For any change to the shell, run the real backend against a throwaway data directory and capture desktop (1440 × 900), tablet (834 × 1112, drawer open) and phone (390 × 844) in both colour schemes, plus the expanded account menu and the collapsed sider.
+Component tests cannot see layout. For any change to the shell, run the real backend against a throwaway data directory and capture desktop (1440 × 900), tablet (834 × 1112) and phone (390 × 844) in both colour schemes, plus the expanded account, language and theme menus.
 
 While iterating, use the Vite dev server with hot reload. It serves the SPA on `http://localhost:5173` and proxies `/api` to the backend (`PALMYRA_DEV_API`, default `http://127.0.0.1:5487`). `PALMYRA_BASE_URL` must be the Vite origin so the backend accepts the browser's requests:
 
