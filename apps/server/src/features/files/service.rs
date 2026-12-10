@@ -274,11 +274,13 @@ impl FileService {
         let placed = self
             .pools
             .write_tx(self.clock.as_ref(), "files.update", async |tx| {
-                update_in_tx(tx, edit).await
+                let placed = update_in_tx(tx, edit).await?;
+                Ok::<_, FileError>((placed, get_in_tx(tx, owner, id).await?))
             })
             .await?;
+        let (placed, file) = placed;
         Ok(FileResult {
-            file: self.get(owner, id).await?,
+            file,
             renamed_to: placed.and_then(Placed::renamed_to),
         })
     }
@@ -293,11 +295,13 @@ impl FileService {
         let placed = self
             .pools
             .write_tx(self.clock.as_ref(), "files.move", async |tx| {
-                move_one_in_tx(tx, owner, id, destination, at).await
+                let placed = move_one_in_tx(tx, owner, id, destination, at).await?;
+                Ok::<_, FileError>((placed, get_in_tx(tx, owner, id).await?))
             })
             .await?;
+        let (placed, file) = placed;
         Ok(FileResult {
-            file: self.get(owner, id).await?,
+            file,
             renamed_to: placed.renamed_to(),
         })
     }
@@ -565,4 +569,17 @@ fn node_key(node: &Node, field: &'static SortField) -> CursorKey {
             CursorKey::in_group(FILE_GROUP, value, file.id)
         }
     }
+}
+
+/// Reads a file inside the write transaction that just changed it.
+///
+/// Reading through the reader pool after the commit races a concurrent delete
+/// of the destination folder: the move succeeds, the delete hides the subtree,
+/// and the follow-up read reports `FILE_NOT_FOUND` for a change that was
+/// applied. Reading in the same transaction returns the committed state.
+async fn get_in_tx(tx: &mut WriteTx<'_>, owner: UserId, id: FileId) -> Result<FileItem, FileError> {
+    repo::get_record(tx.executor(), owner, id)
+        .await?
+        .map(FileItem::from)
+        .ok_or(FileError::NotFound)
 }

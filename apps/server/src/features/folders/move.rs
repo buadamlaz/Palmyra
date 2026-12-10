@@ -5,7 +5,9 @@ use crate::infra::db::WriteTx;
 use super::error::FolderError;
 use super::model::{FolderId, FolderItem, MAX_FOLDER_DEPTH};
 use super::repo::{self, Relocation};
-use super::service::{resolve_writable_folder, store_unique_name, FolderService, Write};
+use super::service::{
+    item_in_tx, resolve_writable_folder, store_unique_name, FolderService, Write,
+};
 
 const TRANSACTION: &str = "folders.move";
 
@@ -25,10 +27,10 @@ impl FolderService {
         let at = Timestamp::try_from(self.clock.now())?;
         self.pools
             .write_tx(self.clock.as_ref(), TRANSACTION, async |tx| {
-                move_folder_in_tx(tx, owner, id, destination, at).await
+                move_folder_in_tx(tx, owner, id, destination, at).await?;
+                item_in_tx(tx, owner, id).await
             })
-            .await?;
-        self.item(owner, id).await
+            .await
     }
 }
 

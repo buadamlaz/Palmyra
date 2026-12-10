@@ -277,10 +277,10 @@ impl FolderService {
         };
         self.pools
             .write_tx(self.clock.as_ref(), "folders.update", async |tx| {
-                update_in_tx(tx, edit).await
+                update_in_tx(tx, edit).await?;
+                item_in_tx(tx, owner, id).await
             })
-            .await?;
-        self.item(owner, id).await
+            .await
     }
 
     pub(super) async fn item(
@@ -298,6 +298,27 @@ impl FolderService {
             .unwrap_or_default();
         Ok(FolderItem::new(record, totals))
     }
+}
+
+/// Reads a folder inside the write transaction that just changed it.
+///
+/// A write that commits and then reads through the reader pool races a
+/// concurrent delete of an ancestor: the write succeeds, the delete hides the
+/// subtree, and the follow-up read reports `FOLDER_NOT_FOUND` for a change that
+/// was applied. Reading in the same transaction returns the committed state.
+pub(super) async fn item_in_tx(
+    tx: &mut WriteTx<'_>,
+    owner: UserId,
+    id: FolderId,
+) -> Result<FolderItem, FolderError> {
+    let record = repo::get_record(tx.executor(), owner, id)
+        .await?
+        .ok_or(FolderError::NotFound)?;
+    let totals = repo::totals(tx.executor(), owner, vec![id])
+        .await?
+        .remove(&id)
+        .unwrap_or_default();
+    Ok(FolderItem::new(record, totals))
 }
 
 struct Creation {
