@@ -137,10 +137,12 @@ impl Stack {
         .unwrap();
         let mut found = Vec::new();
         for table in tables {
-            let rows = sqlx::query(&format!("SELECT * FROM \"{table}\""))
-                .fetch_all(self.pools.reader().executor())
-                .await
-                .unwrap();
+            let rows = sqlx::query(crate::infra::db::composed_sql(format!(
+                "SELECT * FROM \"{table}\""
+            )))
+            .fetch_all(self.pools.reader().executor())
+            .await
+            .unwrap();
             for row in rows {
                 for index in 0..row.len() {
                     if let Ok(Some(text)) = row.try_get::<Option<String>, _>(index) {

@@ -56,7 +56,9 @@ impl Harness {
     async fn seed(&self, sql: &str) {
         self.pools
             .write_tx(&self.clock, "test.seed", async |tx| {
-                sqlx::raw_sql(sql).execute(tx.executor()).await?;
+                sqlx::raw_sql(sqlx::AssertSqlSafe(sql))
+                    .execute(tx.executor())
+                    .await?;
                 Ok::<_, JobsError>(())
             })
             .await
@@ -64,7 +66,7 @@ impl Harness {
     }
 
     async fn strings(&self, sql: &str) -> Vec<String> {
-        sqlx::query_scalar(sql)
+        sqlx::query_scalar(sqlx::AssertSqlSafe(sql))
             .fetch_all(self.pools.reader().executor())
             .await
             .unwrap()

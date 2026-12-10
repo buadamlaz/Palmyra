@@ -53,7 +53,9 @@ async fn execute_fallible(stack: &Stack, sql: &str) -> Result<(), DbError> {
     stack
         .pools
         .write_tx(&stack.clock, "auth.test_execute_fallible", async |tx| {
-            sqlx::query(sql).execute(tx.executor()).await?;
+            sqlx::query(sqlx::AssertSqlSafe(sql))
+                .execute(tx.executor())
+                .await?;
             Ok::<(), DbError>(())
         })
         .await

@@ -163,7 +163,7 @@ impl Order {
 
     fn push_after(
         self,
-        query: &mut QueryBuilder<'_, Sqlite>,
+        query: &mut QueryBuilder<Sqlite>,
         conjunction: &str,
         after: Option<&CursorKey>,
     ) {
@@ -185,7 +185,7 @@ impl Order {
         query.push(", ").push_bind(after.id().to_owned()).push("))");
     }
 
-    fn push_order(self, query: &mut QueryBuilder<'_, Sqlite>, fetch: i64) {
+    fn push_order(self, query: &mut QueryBuilder<Sqlite>, fetch: i64) {
         let direction = if self.descending { " DESC" } else { " ASC" };
         query
             .push(" ORDER BY ")
@@ -207,7 +207,7 @@ pub(crate) struct Probe<'a> {
     pub fetch: i64,
 }
 
-pub(crate) fn push_indexed(query: &mut QueryBuilder<'_, Sqlite>, probe: &Probe<'_>) {
+pub(crate) fn push_indexed(query: &mut QueryBuilder<Sqlite>, probe: &Probe<'_>) {
     let order = Order::of(INDEXED, probe.sort);
     if order.score {
         query
@@ -244,7 +244,7 @@ pub(crate) fn push_indexed(query: &mut QueryBuilder<'_, Sqlite>, probe: &Probe<'
     order.push_order(query, probe.fetch);
 }
 
-pub(crate) fn push_scanned(query: &mut QueryBuilder<'_, Sqlite>, probe: &Probe<'_>) {
+pub(crate) fn push_scanned(query: &mut QueryBuilder<Sqlite>, probe: &Probe<'_>) {
     let order = Order::of(SCANNED, probe.sort);
     query
         .push("SELECT ")
@@ -270,7 +270,7 @@ struct Hit {
 
 async fn fetch_hits<'e, E>(
     executor: E,
-    mut query: QueryBuilder<'_, Sqlite>,
+    mut query: QueryBuilder<Sqlite>,
     scored: bool,
 ) -> Result<Vec<Hit>, FileError>
 where

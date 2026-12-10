@@ -79,9 +79,9 @@ pub struct UserFilter {
     pub search: Option<SearchPrefix>,
 }
 
-fn push_filters(query: &mut QueryBuilder<'_, Sqlite>, filter: &UserFilter) -> Conjunction {
+fn push_filters(query: &mut QueryBuilder<Sqlite>, filter: &UserFilter) -> Conjunction {
     let mut first = true;
-    let mut next = |query: &mut QueryBuilder<'_, Sqlite>| {
+    let mut next = |query: &mut QueryBuilder<Sqlite>| {
         query.push(if first { " WHERE " } else { " AND " });
         first = false;
     };
@@ -115,18 +115,14 @@ fn push_filters(query: &mut QueryBuilder<'_, Sqlite>, filter: &UserFilter) -> Co
     }
 }
 
-pub(super) fn push_list(
-    query: &mut QueryBuilder<'_, Sqlite>,
-    filter: &UserFilter,
-    page: &PageRequest,
-) {
+pub(super) fn push_list(query: &mut QueryBuilder<Sqlite>, filter: &UserFilter, page: &PageRequest) {
     query.push(LIST_SELECT);
     let conjunction = push_filters(query, filter);
     page.push_keyset(query, conjunction);
     page.push_order_and_limit(query);
 }
 
-pub(super) fn push_count(query: &mut QueryBuilder<'_, Sqlite>, filter: &UserFilter) {
+pub(super) fn push_count(query: &mut QueryBuilder<Sqlite>, filter: &UserFilter) {
     query.push(COUNT_SELECT);
     push_filters(query, filter);
 }
@@ -239,8 +235,8 @@ impl Counted {
     }
 }
 
-pub(super) fn push_grouped_count<'a>(
-    query: &mut QueryBuilder<'a, Sqlite>,
+pub(super) fn push_grouped_count(
+    query: &mut QueryBuilder<Sqlite>,
     counted: Counted,
     ids: &[UserId],
 ) {

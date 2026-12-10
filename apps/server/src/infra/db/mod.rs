@@ -4,6 +4,7 @@ mod migrate;
 mod pool;
 mod pragmas;
 mod snapshot;
+mod sql;
 mod tx;
 
 pub use error::{DbError, DbErrorKind};
@@ -14,6 +15,7 @@ pub use migrate::{
 };
 pub use pool::{DbOpenError, DbPools, DbShutdown, WriterCheck, DATABASE_FILE};
 pub use snapshot::SnapshotReader;
+pub use sql::composed_sql;
 pub use tx::{ReadPool, WriteTx, SLOW_WRITE_TX_THRESHOLD};
 
 #[cfg(test)]

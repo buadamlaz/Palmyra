@@ -54,7 +54,7 @@ async fn pragma<T>(connection: &mut SqliteConnection, name: &str) -> T
 where
     T: for<'r> sqlx::Decode<'r, Sqlite> + sqlx::Type<Sqlite> + Send + Unpin,
 {
-    sqlx::query_scalar(&format!("PRAGMA {name}"))
+    sqlx::query_scalar(crate::infra::db::composed_sql(format!("PRAGMA {name}")))
         .fetch_one(&mut *connection)
         .await
         .unwrap()

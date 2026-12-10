@@ -320,7 +320,7 @@ async fn fetch_page(pools: &DbPools, keys: &KeyRing, raw_query: &str) -> Page<Ra
     let mut query = QueryBuilder::<Sqlite>::new("SELECT id, rank, label FROM ranked");
     request.push_keyset(&mut query, Conjunction::Where);
     request.push_order_and_limit(&mut query);
-    assert!(!query.sql().to_ascii_uppercase().contains("OFFSET"));
+    assert!(!query.sql().as_str().to_ascii_uppercase().contains("OFFSET"));
     let rows = query
         .build_query_as::<RankRow>()
         .fetch_all(pools.reader().executor())

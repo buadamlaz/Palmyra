@@ -284,11 +284,12 @@ async fn it_last_admin_guard_in_tx() {
     );
     assert_eq!(db.active_admins().await, 1);
 
-    let plan: Vec<(i64, i64, i64, String)> =
-        sqlx::query_as(&format!("EXPLAIN QUERY PLAN {}", repo::COUNT_ACTIVE_ADMINS))
-            .fetch_all(db.pools.reader().executor())
-            .await
-            .unwrap();
+    let plan: Vec<(i64, i64, i64, String)> = sqlx::query_as(crate::infra::db::composed_sql(
+        format!("EXPLAIN QUERY PLAN {}", repo::COUNT_ACTIVE_ADMINS),
+    ))
+    .fetch_all(db.pools.reader().executor())
+    .await
+    .unwrap();
     assert!(
         plan.iter()
             .any(|(_, _, _, detail)| detail.contains("ix_users_active_admins")),
@@ -390,12 +391,13 @@ async fn it_user_repository_identity_and_credentials() {
         repo::SELECT_BY_EMAIL_NORMALIZED,
         repo::SELECT_BY_USERNAME_NORMALIZED,
     ] {
-        let plan: Vec<(i64, i64, i64, String)> =
-            sqlx::query_as(&format!("EXPLAIN QUERY PLAN {plan_query}"))
-                .bind("x")
-                .fetch_all(reader.executor())
-                .await
-                .unwrap();
+        let plan: Vec<(i64, i64, i64, String)> = sqlx::query_as(crate::infra::db::composed_sql(
+            format!("EXPLAIN QUERY PLAN {plan_query}"),
+        ))
+        .bind("x")
+        .fetch_all(reader.executor())
+        .await
+        .unwrap();
         assert!(
             plan.iter()
                 .any(|(_, _, _, detail)| detail.contains("ux_users_")),

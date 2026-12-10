@@ -338,7 +338,7 @@ impl Db {
 
     async fn execute(&self, sql: &str) -> Result<()> {
         let mut connection = self.writer().await?;
-        sqlx::query(sql)
+        sqlx::query(sqlx::AssertSqlSafe(sql))
             .execute(&mut connection)
             .await
             .with_context(|| format!("execute {sql}"))?;
@@ -347,7 +347,7 @@ impl Db {
 
     async fn scalar_text(&self, sql: &str, bind: &str) -> Result<String> {
         let mut connection = self.reader().await?;
-        sqlx::query_scalar(sql)
+        sqlx::query_scalar(sqlx::AssertSqlSafe(sql))
             .bind(bind)
             .fetch_one(&mut connection)
             .await
@@ -356,7 +356,7 @@ impl Db {
 
     async fn scalar_count(&self, sql: &str, bind: &str) -> Result<i64> {
         let mut connection = self.reader().await?;
-        sqlx::query_scalar(sql)
+        sqlx::query_scalar(sqlx::AssertSqlSafe(sql))
             .bind(bind)
             .fetch_one(&mut connection)
             .await

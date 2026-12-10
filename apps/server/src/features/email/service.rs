@@ -441,10 +441,12 @@ mod tests {
         }
 
         async fn count(&self, table: &str) -> i64 {
-            sqlx::query_scalar(&format!("SELECT COUNT(*) FROM {table}"))
-                .fetch_one(self.pools.reader().executor())
-                .await
-                .unwrap()
+            sqlx::query_scalar(crate::infra::db::composed_sql(format!(
+                "SELECT COUNT(*) FROM {table}"
+            )))
+            .fetch_one(self.pools.reader().executor())
+            .await
+            .unwrap()
         }
 
         async fn outbox(&self, id: OutboxId) -> OutboxRecord {

@@ -187,8 +187,8 @@ impl Federation {
     }
 
     async fn audit_metadata(&self, action: &str) -> Vec<Value> {
-        let rows: Vec<Option<String>> = sqlx::query_scalar(&format!(
-            "SELECT metadata_json FROM audit_events WHERE action = '{action}' ORDER BY id"
+        let rows: Vec<Option<String>> = sqlx::query_scalar(crate::infra::db::composed_sql(
+            format!("SELECT metadata_json FROM audit_events WHERE action = '{action}' ORDER BY id"),
         ))
         .fetch_all(self.stack.pools.reader().executor())
         .await

@@ -243,7 +243,7 @@ pub async fn scratch_schema(ddl: &str) -> Result<Schema> {
     let mut connection = SqliteConnection::connect("sqlite::memory:")
         .await
         .context("open scratch database")?;
-    sqlx::raw_sql(ddl)
+    sqlx::raw_sql(sqlx::AssertSqlSafe(ddl))
         .execute(&mut connection)
         .await
         .context("apply scratch DDL")?;
@@ -406,9 +406,9 @@ async fn read_migrated(path: &Path) -> Result<Schema> {
         SqliteConnection::connect_with(&SqliteConnectOptions::new().filename(path).read_only(true))
             .await
             .with_context(|| format!("open migrated database {}", path.display()))?;
-    let applied: i64 = sqlx::query_scalar(&format!(
+    let applied: i64 = sqlx::query_scalar(sqlx::AssertSqlSafe(String::from(&format!(
         "SELECT count(*) FROM {MIGRATIONS_TABLE} WHERE success = 1"
-    ))
+    ))))
     .fetch_one(&mut connection)
     .await
     .context("read applied migrations")?;

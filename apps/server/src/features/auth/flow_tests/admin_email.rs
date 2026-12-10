@@ -135,13 +135,14 @@ impl Stack {
         &self,
         action: &str,
     ) -> Vec<(String, Option<String>, Option<String>, Value)> {
-        let rows: Vec<(String, Option<String>, Option<String>, String)> = sqlx::query_as(&format!(
-            "SELECT actor_type, actor_user_id, target_id, metadata_json
+        let rows: Vec<(String, Option<String>, Option<String>, String)> =
+            sqlx::query_as(crate::infra::db::composed_sql(format!(
+                "SELECT actor_type, actor_user_id, target_id, metadata_json
                FROM audit_events WHERE action = '{action}' ORDER BY id"
-        ))
-        .fetch_all(self.pools.reader().executor())
-        .await
-        .unwrap();
+            )))
+            .fetch_all(self.pools.reader().executor())
+            .await
+            .unwrap();
         rows.into_iter()
             .map(|(actor, actor_id, target, metadata)| {
                 (
@@ -205,11 +206,11 @@ impl Stack {
     }
 
     async fn sso_link_rows(&self, user: UserId) -> Vec<String> {
-        sqlx::query_scalar(&format!(
+        sqlx::query_scalar(crate::infra::db::composed_sql(format!(
             "SELECT id || '|' || subject || '|' || COALESCE(email_at_link, '') || '|'
                     || email_verified_at_link || '|' || link_method || '|' || state
                FROM identity_links WHERE user_id = '{user}' ORDER BY id"
-        ))
+        )))
         .fetch_all(self.pools.reader().executor())
         .await
         .unwrap()
@@ -218,7 +219,7 @@ impl Stack {
     async fn try_execute(&self, sql: &str) -> Result<(), DbError> {
         self.pools
             .write_tx(&self.clock, "auth.test_try_execute", async |tx| {
-                sqlx::query(sql)
+                sqlx::query(sqlx::AssertSqlSafe(sql))
                     .execute(tx.executor())
                     .await
                     .map(|_| ())

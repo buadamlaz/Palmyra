@@ -175,9 +175,9 @@ impl World {
 
     async fn column_of(&self, username: &str, column: &str) -> Result<Option<String>> {
         let mut connection = self.db.writer().await?;
-        let value: Option<String> = sqlx::query_scalar(&format!(
-            "SELECT CAST({column} AS TEXT) FROM users WHERE username = ?1"
-        ))
+        let value: Option<String> = sqlx::query_scalar(sqlx::AssertSqlSafe(String::from(
+            &format!("SELECT CAST({column} AS TEXT) FROM users WHERE username = ?1"),
+        )))
         .bind(username)
         .fetch_one(&mut connection)
         .await

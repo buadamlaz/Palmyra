@@ -54,28 +54,24 @@ impl MigratedDatabase {
         })
     }
 
-    async fn run(&mut self, sql: &str, arguments: SqliteArguments<'_>) -> Result<Outcome> {
+    async fn run(&mut self, sql: &str, arguments: SqliteArguments) -> Result<Outcome> {
         outcome(
-            sqlx::query_with(sql, arguments)
+            sqlx::query_with(sqlx::AssertSqlSafe(sql), arguments)
                 .execute(&mut self.connection)
                 .await,
         )
     }
 
-    async fn run_unenforced(
-        &mut self,
-        sql: &str,
-        arguments: SqliteArguments<'_>,
-    ) -> Result<Outcome> {
+    async fn run_unenforced(&mut self, sql: &str, arguments: SqliteArguments) -> Result<Outcome> {
         outcome(
-            sqlx::query_with(sql, arguments)
+            sqlx::query_with(sqlx::AssertSqlSafe(sql), arguments)
                 .execute(&mut self.unenforced)
                 .await,
         )
     }
 
     async fn ids(&mut self, sql: &str) -> Result<Vec<String>> {
-        Ok(sqlx::query_scalar(sql)
+        Ok(sqlx::query_scalar(sqlx::AssertSqlSafe(sql))
             .fetch_all(&mut self.connection)
             .await?)
     }
@@ -494,9 +490,9 @@ async fn it_schema_active_admin_index_covering() -> Result<()> {
     );
     assert_eq!(database.ids(&indexed).await?, ["admin-a", "admin-b"]);
 
-    let plan: Vec<(i64, i64, i64, String)> = sqlx::query_as(&format!(
-        "EXPLAIN QUERY PLAN SELECT count(*) FROM users WHERE {ACTIVE_ADMINS}"
-    ))
+    let plan: Vec<(i64, i64, i64, String)> = sqlx::query_as(sqlx::AssertSqlSafe(String::from(
+        &format!("EXPLAIN QUERY PLAN SELECT count(*) FROM users WHERE {ACTIVE_ADMINS}"),
+    )))
     .fetch_all(&mut database.connection)
     .await?;
     let plan: Vec<String> = plan.into_iter().map(|row| row.3).collect();

@@ -332,7 +332,7 @@ pub async fn insert(
         NameNamespace::FoldersAtRoot
     };
     let sql = format!("{INSERT_COLUMNS} {}", namespace.conflict_clause());
-    let result = sqlx::query(&sql)
+    let result = sqlx::query(crate::infra::db::composed_sql(&sql))
         .bind(row.id.to_string())
         .bind(row.owner.to_string())
         .bind(row.parent.map(|parent| parent.to_string()))
@@ -395,7 +395,7 @@ pub struct Scope<'a> {
     pub search: Option<&'a str>,
 }
 
-fn push_scope(query: &mut QueryBuilder<'_, Sqlite>, scope: &Scope<'_>) {
+fn push_scope(query: &mut QueryBuilder<Sqlite>, scope: &Scope<'_>) {
     query
         .push(" WHERE owner_id = ")
         .push_bind(scope.owner.to_string())
@@ -464,7 +464,7 @@ where
     rows.iter().map(record_from).collect()
 }
 
-fn sized_children_query<'q>(scope: &Scope<'_>) -> QueryBuilder<'q, Sqlite> {
+fn sized_children_query(scope: &Scope<'_>) -> QueryBuilder<Sqlite> {
     let owner = scope.owner.to_string();
     let mut query = QueryBuilder::<Sqlite>::new(
         "WITH RECURSIVE kids(id) AS (SELECT id FROM folders WHERE deleting = 0 AND owner_id = ",
@@ -507,7 +507,7 @@ SELECT id, parent_id, name, name_normalized, description, created_at, updated_at
     query
 }
 
-fn push_parent(query: &mut QueryBuilder<'_, Sqlite>, alias: &str, parent: Option<FolderId>) {
+fn push_parent(query: &mut QueryBuilder<Sqlite>, alias: &str, parent: Option<FolderId>) {
     match parent {
         Some(parent) => query
             .push(format!(" AND {alias}parent_id = "))
@@ -623,7 +623,7 @@ where
         TREE_FROM_ROOT_LEVEL
     });
     let fetch_limit = i64::try_from(TREE_NODE_CAP + 1).map_err(|_| invariant("limit"))?;
-    let mut query = sqlx::query(&sql)
+    let mut query = sqlx::query(crate::infra::db::composed_sql(&sql))
         .bind(owner.to_string())
         .bind(i64::from(depth))
         .bind(fetch_limit);

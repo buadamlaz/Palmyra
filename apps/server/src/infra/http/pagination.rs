@@ -592,13 +592,13 @@ impl PageRequest {
         self.after.as_ref()
     }
 
-    pub fn push_keyset(&self, query: &mut QueryBuilder<'_, Sqlite>, conjunction: Conjunction) {
+    pub fn push_keyset(&self, query: &mut QueryBuilder<Sqlite>, conjunction: Conjunction) {
         self.push_keyset_after(query, conjunction, self.after.as_ref());
     }
 
     pub fn push_keyset_after(
         &self,
-        query: &mut QueryBuilder<'_, Sqlite>,
+        query: &mut QueryBuilder<Sqlite>,
         conjunction: Conjunction,
         after: Option<&CursorKey>,
     ) {
@@ -618,7 +618,7 @@ impl PageRequest {
         query.push(", ").push_bind(after.id.clone()).push("))");
     }
 
-    pub fn push_order_and_limit(&self, query: &mut QueryBuilder<'_, Sqlite>) {
+    pub fn push_order_and_limit(&self, query: &mut QueryBuilder<Sqlite>) {
         self.push_order_and_fetch(query, self.limit.fetch_size());
     }
 
@@ -626,7 +626,7 @@ impl PageRequest {
         self.limit.fetch_size()
     }
 
-    pub fn push_order_and_fetch(&self, query: &mut QueryBuilder<'_, Sqlite>, fetch: i64) {
+    pub fn push_order_and_fetch(&self, query: &mut QueryBuilder<Sqlite>, fetch: i64) {
         let order = self.sort.direction.sql_order();
         query
             .push(" ORDER BY ")

@@ -361,9 +361,9 @@ fn unit_admin_user_search_prefix_is_normalized_and_bounded() {
             search: Some(prefix),
         },
     );
-    assert!(sql.sql().contains("u.username_normalized >="));
-    assert!(sql.sql().contains("u.email_normalized <"));
-    assert!(!sql.sql().to_ascii_lowercase().contains(" like "));
+    assert!(sql.sql().as_str().contains("u.username_normalized >="));
+    assert!(sql.sql().as_str().contains("u.email_normalized <"));
+    assert!(!sql.sql().as_str().to_ascii_lowercase().contains(" like "));
 
     let blank = SearchQuery::parse(Some("   ")).unwrap();
     let error = SearchPrefix::parse(blank.as_ref()).unwrap_err();
@@ -390,7 +390,7 @@ impl Database {
         Self { _root: root, pools }
     }
 
-    async fn plan(&self, build: impl FnOnce(&mut QueryBuilder<'_, Sqlite>)) -> String {
+    async fn plan(&self, build: impl FnOnce(&mut QueryBuilder<Sqlite>)) -> String {
         let mut query = QueryBuilder::<Sqlite>::new("EXPLAIN QUERY PLAN ");
         build(&mut query);
         query
@@ -523,15 +523,17 @@ async fn it_admin_user_resource_counts_are_grouped_indexed_lookups() {
 #[tokio::test]
 async fn it_admin_user_detail_counts_use_the_user_indexes() {
     let database = Database::open().await;
-    let trusted: Vec<String> = sqlx::query(&format!("EXPLAIN QUERY PLAN {COUNT_LISTED}"))
-        .bind("user")
-        .bind(NOW)
-        .fetch_all(database.pools.reader().executor())
-        .await
-        .unwrap()
-        .iter()
-        .map(|row| row.get::<String, _>("detail"))
-        .collect();
+    let trusted: Vec<String> = sqlx::query(crate::infra::db::composed_sql(format!(
+        "EXPLAIN QUERY PLAN {COUNT_LISTED}"
+    )))
+    .bind("user")
+    .bind(NOW)
+    .fetch_all(database.pools.reader().executor())
+    .await
+    .unwrap()
+    .iter()
+    .map(|row| row.get::<String, _>("detail"))
+    .collect();
     let trusted = trusted.join("\n");
     assert!(trusted.contains("ix_trusted_devices_user"), "{trusted}");
     assert!(!trusted.contains("SCAN"), "{trusted}");

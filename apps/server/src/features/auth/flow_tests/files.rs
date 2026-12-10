@@ -1018,7 +1018,7 @@ async fn it_file_name_check_exhaustion_is_a_conflict() {
 
 impl Stack {
     pub(super) async fn scalar_text(&self, sql: &str) -> String {
-        sqlx::query_scalar(sql)
+        sqlx::query_scalar(sqlx::AssertSqlSafe(sql))
             .fetch_one(self.pools.reader().executor())
             .await
             .unwrap()

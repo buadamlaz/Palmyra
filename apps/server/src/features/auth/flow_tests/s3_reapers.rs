@@ -896,11 +896,12 @@ async fn it_s3_reaper_queries_are_served_by_their_indexes() {
         for (position, literal) in literals.iter().enumerate() {
             statement = statement.replace(&format!("?{}", position + 1), literal);
         }
-        let plan: Vec<(i64, i64, i64, String)> =
-            sqlx::query_as(&format!("EXPLAIN QUERY PLAN {statement}"))
-                .fetch_all(stack.pools.reader().executor())
-                .await
-                .unwrap_or_else(|error| panic!("{name}: {error}\n{statement}"));
+        let plan: Vec<(i64, i64, i64, String)> = sqlx::query_as(crate::infra::db::composed_sql(
+            format!("EXPLAIN QUERY PLAN {statement}"),
+        ))
+        .fetch_all(stack.pools.reader().executor())
+        .await
+        .unwrap_or_else(|error| panic!("{name}: {error}\n{statement}"));
         let text: Vec<&str> = plan.iter().map(|row| row.3.as_str()).collect();
         assert!(
             text.iter().any(|line| line.contains(index)),

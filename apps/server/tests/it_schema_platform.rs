@@ -53,8 +53,8 @@ impl MigratedDatabase {
         })
     }
 
-    async fn run(&mut self, sql: &str, arguments: SqliteArguments<'_>) -> Result<Outcome> {
-        match sqlx::query_with(sql, arguments)
+    async fn run(&mut self, sql: &str, arguments: SqliteArguments) -> Result<Outcome> {
+        match sqlx::query_with(sqlx::AssertSqlSafe(sql), arguments)
             .execute(&mut self.connection)
             .await
         {
@@ -68,15 +68,15 @@ impl MigratedDatabase {
         }
     }
 
-    async fn affected(&mut self, sql: &str, arguments: SqliteArguments<'_>) -> Result<u64> {
-        Ok(sqlx::query_with(sql, arguments)
+    async fn affected(&mut self, sql: &str, arguments: SqliteArguments) -> Result<u64> {
+        Ok(sqlx::query_with(sqlx::AssertSqlSafe(sql), arguments)
             .execute(&mut self.connection)
             .await?
             .rows_affected())
     }
 
     async fn count(&mut self, sql: &str) -> Result<i64> {
-        Ok(sqlx::query_scalar(sql)
+        Ok(sqlx::query_scalar(sqlx::AssertSqlSafe(sql))
             .fetch_one(&mut self.connection)
             .await?)
     }

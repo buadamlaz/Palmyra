@@ -600,19 +600,19 @@ async fn it_cli_jobs_run_once_drains_a_folder_deletion_and_erases_its_blobs() ->
                      'folder-del:{TOP}', '{STAMP}', '{STAMP}')"
         ),
     ] {
-        sqlx::query(&statement).execute(&mut connection).await?;
+        sqlx::query(sqlx::AssertSqlSafe(String::from(&statement))).execute(&mut connection).await?;
     }
     for n in 1..=3_u32 {
         let key = format!("{:032x}", 7_000_000 + n);
         fs::write(blobs.join(&key), format!("blob-{n}-0123456789"))?;
         let folder = if n == 1 { TOP } else { CHILD };
-        sqlx::query(&format!(
+        sqlx::query(sqlx::AssertSqlSafe(String::from(&format!(
             "INSERT INTO storage_objects (id, object_key, provider, size_bytes, state, refcount, created_at, updated_at, finalized_at)
              VALUES ('0192f3a1-0000-7000-8000-0000000001{n:02}', 'objects/00/00/{key}', 'local', 10, 'active', 1, '{STAMP}', '{STAMP}', '{STAMP}');
              INSERT INTO files (id, owner_id, folder_id, storage_object_id, name, name_normalized, size_bytes, created_at, updated_at)
              VALUES ('0192f3a1-0000-7000-8000-0000000002{n:02}', '{OWNER}', '{folder}', '0192f3a1-0000-7000-8000-0000000001{n:02}',
                      'f{n}.txt', 'f{n}.txt', 10, '{STAMP}', '{STAMP}')"
-        ))
+        ))))
         .execute(&mut connection)
         .await?;
     }

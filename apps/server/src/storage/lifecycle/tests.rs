@@ -351,7 +351,7 @@ impl Harness {
     }
 
     async fn exec(&self, sql: &str, binds: &[&str]) {
-        let mut query = sqlx::query(sql);
+        let mut query = sqlx::query(sqlx::AssertSqlSafe(sql));
         for bind in binds {
             query = query.bind(*bind);
         }
@@ -359,7 +359,7 @@ impl Harness {
     }
 
     async fn count(&self, sql: &str, bind: &str) -> i64 {
-        sqlx::query_scalar(sql)
+        sqlx::query_scalar(sqlx::AssertSqlSafe(sql))
             .bind(bind)
             .fetch_one(self.pools.reader().executor())
             .await

@@ -189,8 +189,8 @@ impl MigratedDatabase {
         Ok(database)
     }
 
-    async fn run(&mut self, sql: &str, arguments: SqliteArguments<'_>) -> Result<Outcome> {
-        match sqlx::query_with(sql, arguments)
+    async fn run(&mut self, sql: &str, arguments: SqliteArguments) -> Result<Outcome> {
+        match sqlx::query_with(sqlx::AssertSqlSafe(sql), arguments)
             .execute(&mut self.connection)
             .await
         {
@@ -214,7 +214,7 @@ impl MigratedDatabase {
     }
 
     async fn count(&mut self, sql: &str) -> Result<i64> {
-        Ok(sqlx::query_scalar(sql)
+        Ok(sqlx::query_scalar(sqlx::AssertSqlSafe(sql))
             .fetch_one(&mut self.connection)
             .await?)
     }

@@ -70,8 +70,8 @@ impl MigratedDatabase {
         Ok(database)
     }
 
-    async fn run(&mut self, sql: &str, arguments: SqliteArguments<'_>) -> Result<Outcome> {
-        match sqlx::query_with(sql, arguments)
+    async fn run(&mut self, sql: &str, arguments: SqliteArguments) -> Result<Outcome> {
+        match sqlx::query_with(sqlx::AssertSqlSafe(sql), arguments)
             .execute(&mut self.connection)
             .await
         {
@@ -88,8 +88,8 @@ impl MigratedDatabase {
         }
     }
 
-    async fn strings(&mut self, sql: &str, arguments: SqliteArguments<'_>) -> Result<Vec<String>> {
-        Ok(sqlx::query_scalar_with(sql, arguments)
+    async fn strings(&mut self, sql: &str, arguments: SqliteArguments) -> Result<Vec<String>> {
+        Ok(sqlx::query_scalar_with(sqlx::AssertSqlSafe(sql), arguments)
             .fetch_all(&mut self.connection)
             .await?)
     }

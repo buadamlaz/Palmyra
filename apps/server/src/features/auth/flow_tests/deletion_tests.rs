@@ -2665,9 +2665,9 @@ async fn it_folder_delete_keeps_the_original_destination_of_terminal_transfers()
                 .stack
                 .pools
                 .write_tx(&world.stack.clock, "test.rewrite_history", async |tx| {
-                    sqlx::query(&format!(
+                    sqlx::query(crate::infra::db::composed_sql(format!(
                         "UPDATE transfer_sessions SET deleted_target_folder_id = {value} WHERE id = '{session}'"
-                    ))
+                    )))
                     .execute(tx.executor())
                     .await
                     .map_err(crate::infra::db::DbError::from)?;

@@ -141,7 +141,7 @@ impl Harness {
 
     async fn timestamp(&self, id: super::model::SessionId, column: &str) -> String {
         let query = format!("SELECT {column} FROM sessions WHERE id = ?1");
-        sqlx::query_scalar(&query)
+        sqlx::query_scalar(crate::infra::db::composed_sql(&query))
             .bind(id.to_string())
             .fetch_one(self.pools.reader().executor())
             .await
@@ -2005,16 +2005,18 @@ async fn it_session_active_count_uses_the_user_active_index() {
     use sqlx::Row;
 
     let harness = Harness::open().await;
-    let plan: Vec<String> =
-        sqlx::query(&format!("EXPLAIN QUERY PLAN {}", super::repo::COUNT_ACTIVE))
-            .bind("user")
-            .bind("2026-09-25T12:00:00.000Z")
-            .fetch_all(harness.pools.reader().executor())
-            .await
-            .unwrap()
-            .iter()
-            .map(|row| row.get::<String, _>("detail"))
-            .collect();
+    let plan: Vec<String> = sqlx::query(crate::infra::db::composed_sql(format!(
+        "EXPLAIN QUERY PLAN {}",
+        super::repo::COUNT_ACTIVE
+    )))
+    .bind("user")
+    .bind("2026-09-25T12:00:00.000Z")
+    .fetch_all(harness.pools.reader().executor())
+    .await
+    .unwrap()
+    .iter()
+    .map(|row| row.get::<String, _>("detail"))
+    .collect();
     let plan = plan.join("\n");
     assert!(plan.contains("ix_sessions_user_active"), "{plan}");
     assert!(!plan.contains("SCAN"), "{plan}");

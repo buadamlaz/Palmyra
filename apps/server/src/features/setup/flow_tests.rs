@@ -143,7 +143,7 @@ impl Stack {
     }
 
     async fn scalar_i64(&self, sql: &str) -> i64 {
-        sqlx::query_scalar(sql)
+        sqlx::query_scalar(sqlx::AssertSqlSafe(sql))
             .fetch_one(self.pools.reader().executor())
             .await
             .unwrap()
@@ -171,7 +171,9 @@ impl Stack {
     async fn execute(&self, sql: &str) {
         self.pools
             .write_tx(&self.clock, "setup.test_execute", async |tx| {
-                sqlx::query(sql).execute(tx.executor()).await?;
+                sqlx::query(sqlx::AssertSqlSafe(sql))
+                    .execute(tx.executor())
+                    .await?;
                 Ok::<(), crate::infra::db::DbError>(())
             })
             .await

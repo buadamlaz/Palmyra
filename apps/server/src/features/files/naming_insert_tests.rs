@@ -122,7 +122,7 @@ async fn try_insert_folder(
          VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?7) {}",
         folder_namespace(parent).conflict_clause()
     );
-    let result = sqlx::query(&sql)
+    let result = sqlx::query(crate::infra::db::composed_sql(&sql))
         .bind(Uuid::now_v7().to_string())
         .bind(owner)
         .bind(parent)
@@ -149,7 +149,7 @@ async fn try_insert_file(
          VALUES (?1, ?2, ?3, ?4, ?5, ?6, 0, ?7, ?7) {}",
         file_namespace(folder).conflict_clause()
     );
-    let result = sqlx::query(&sql)
+    let result = sqlx::query(crate::infra::db::composed_sql(&sql))
         .bind(Uuid::now_v7().to_string())
         .bind(owner)
         .bind(folder)
@@ -209,9 +209,9 @@ async fn folder_id(harness: &Harness, owner: &str, name: &str) -> String {
 }
 
 async fn names(harness: &Harness, table: &str, owner: &str) -> Vec<(String, String)> {
-    sqlx::query_as(&format!(
+    sqlx::query_as(crate::infra::db::composed_sql(format!(
         "SELECT name, name_normalized FROM {table} WHERE owner_id = ?1 ORDER BY rowid"
-    ))
+    )))
     .bind(owner)
     .fetch_all(harness.pools.reader().executor())
     .await
@@ -851,7 +851,7 @@ async fn it_naming_insert_received_files_share_one_flat_namespace() {
                          VALUES (?1, ?2, 'rs-1', ?3, ?4, ?5, 0, ?6, ?6) {}",
                         NameNamespace::ReceivedFiles.conflict_clause()
                     );
-                    let result = sqlx::query(&sql)
+                    let result = sqlx::query(crate::infra::db::composed_sql(&sql))
                         .bind(Uuid::now_v7().to_string())
                         .bind(ALICE)
                         .bind(&object)

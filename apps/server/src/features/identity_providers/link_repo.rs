@@ -63,9 +63,9 @@ pub async fn find_scoped_in_tx(
     user_id: UserId,
     id: IdentityLinkId,
 ) -> Result<Option<LinkRecord>, ExternalLoginError> {
-    let row = sqlx::query(&format!(
+    let row = sqlx::query(crate::infra::db::composed_sql(format!(
         "SELECT {LINK_COLUMNS}{LINK_FROM} WHERE l.id = ?1 AND l.user_id = ?2"
-    ))
+    )))
     .bind(id.to_string())
     .bind(user_id.to_string())
     .fetch_optional(tx.executor())
@@ -77,10 +77,12 @@ pub async fn find_in_tx(
     tx: &mut WriteTx<'_>,
     id: IdentityLinkId,
 ) -> Result<Option<LinkRecord>, ExternalLoginError> {
-    let row = sqlx::query(&format!("SELECT {LINK_COLUMNS}{LINK_FROM} WHERE l.id = ?1"))
-        .bind(id.to_string())
-        .fetch_optional(tx.executor())
-        .await?;
+    let row = sqlx::query(crate::infra::db::composed_sql(format!(
+        "SELECT {LINK_COLUMNS}{LINK_FROM} WHERE l.id = ?1"
+    )))
+    .bind(id.to_string())
+    .fetch_optional(tx.executor())
+    .await?;
     row.as_ref().map(link_from).transpose()
 }
 
@@ -88,10 +90,10 @@ pub async fn find_for_session(
     reader: &ReadPool,
     session_id: &str,
 ) -> Result<Option<LinkRecord>, ExternalLoginError> {
-    let row = sqlx::query(&format!(
+    let row = sqlx::query(crate::infra::db::composed_sql(format!(
         "SELECT {LINK_COLUMNS}{LINK_FROM} JOIN sessions s ON s.identity_link_id = l.id
          WHERE s.id = ?1"
-    ))
+    )))
     .bind(session_id)
     .fetch_optional(reader.executor())
     .await?;
