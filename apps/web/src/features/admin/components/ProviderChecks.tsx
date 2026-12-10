@@ -1,5 +1,4 @@
-import CircleCheck from "@gravity-ui/icons/CircleCheck";
-import CircleXmark from "@gravity-ui/icons/CircleXmark";
+import { IconCircleCheck, IconCircleX } from "@tabler/icons-react";
 import { Flex, theme, Typography } from "antd";
 import { useTranslation } from "react-i18next";
 
@@ -34,7 +33,7 @@ export function ProviderChecks({ checks, label, testId = "provider-checks" }: Pr
       style={{ margin: 0, padding: 0, listStyle: "none", display: "grid", gap: token.marginXXS }}
     >
       {checks.map((check) => {
-        const Icon = check.ok ? CircleCheck : CircleXmark;
+        const Icon = check.ok ? IconCircleCheck : IconCircleX;
         return (
           <li key={check.name} data-check={check.name} data-ok={check.ok ? "true" : "false"}>
             <Flex gap={token.marginXS} align="center" wrap>

@@ -299,7 +299,7 @@ describe("component_boot_state_drives_presentation_preferences", () => {
 
     expect(bootPresentation(state, ["fr-FR"])).toEqual({
       locale: "ko-KR",
-      appearance: { preference: "system", accent: "default", primaryColor: "#1668dc" },
+      appearance: { preference: "system", accent: "default", primaryColor: "#22812a" },
     });
   });
 });

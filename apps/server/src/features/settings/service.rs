@@ -300,7 +300,7 @@ mod tests {
             ThumbnailSourceLimit::MiB64
         );
 
-        assert_eq!(settings.branding.primary_color, "#1668dc");
+        assert_eq!(settings.branding.primary_color, "#22812a");
         assert_eq!(settings.branding.logo_mode, AssetMode::Default);
         assert_eq!(settings.branding.favicon_mode, AssetMode::Default);
         assert_eq!(settings.branding.login_background_mode, AssetMode::Default);

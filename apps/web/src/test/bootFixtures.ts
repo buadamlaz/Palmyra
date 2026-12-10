@@ -12,7 +12,7 @@ export function bootstrapFixture(overrides: Partial<Bootstrap> = {}): Bootstrap 
     appDescription: "Self-hosted file transfer",
     logoUrl: null,
     faviconUrl: null,
-    primaryColor: "#1668dc",
+    primaryColor: "#22812a",
     defaultLocale: "en-US",
     supportedLocales: [...SUPPORTED_LOCALES],
     passwordLoginEnabled: true,

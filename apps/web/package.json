@@ -17,8 +17,10 @@
     "i18n:pseudo": "node scripts/generate-pseudolocale.mjs"
   },
   "dependencies": {
-    "@gravity-ui/icons": "^2.24.1",
+    "@fontsource/noto-sans-arabic": "^5.3.1",
+    "@fontsource/outfit": "^5.3.1",
     "@hookform/resolvers": "^5.9.2",
+    "@tabler/icons-react": "^3.56.0",
     "@tanstack/react-query": "^5.108.7",
     "antd": "^6.7.3",
     "dayjs": "^1.11.23",

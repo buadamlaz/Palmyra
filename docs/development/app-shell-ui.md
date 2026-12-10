@@ -21,7 +21,7 @@ Everything is expressed with Ant Design tokens (`theme.useToken()`) and inline s
 `NavigationMenu` scopes these `Menu` tokens: item height 40, radius `borderRadius + 2`, no inline margin, transparent background, `colorTextSecondary` at rest, `colorFillTertiary` on hover, `colorPrimaryBg` + `colorText` when selected, 18 px icons.
 
 - The selected label uses `colorText`, not `colorPrimaryText`: primary text on `colorPrimaryBg` falls below 4.5:1 under the dark algorithm.
-- Registry icons are `@gravity-ui/icons` components imported per icon (`import Name from "@gravity-ui/icons/Name"`) and rendered with `aria-hidden`, `focusable="false"` and `1em` size. The menu wraps each in `<span className="anticon">` so Ant Design's icon spacing and collapsed centring apply. Do the same for any icon passed as a `Menu`/`Dropdown` item `icon`.
+- Registry icons are `@tabler/icons-react` components (`import { IconName } from "@tabler/icons-react"`) and rendered with `aria-hidden`, `focusable="false"` and `1em` size. The menu wraps each in `<span className="anticon">` so Ant Design's icon spacing and collapsed centring apply. Do the same for any icon passed as a `Menu`/`Dropdown` item `icon`.
 - Bottom tabs show the icon inside a 56 × 30 pill (`colorPrimaryBg`, icon `colorPrimary`) with the label in `colorText` when selected; every tab is at least 64 px high.
 
 ## Header account menu

@@ -1,5 +1,5 @@
 import { Alert, Button, Flex, Popconfirm, Skeleton, Tag, theme, Typography } from "antd";
-import ShieldCheck from "@gravity-ui/icons/ShieldCheck";
+import { IconShieldCheck } from "@tabler/icons-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ErrorAlert, presentError } from "../../../shared/errors";
@@ -73,7 +73,7 @@ function DeviceRow({ device, revoking, onRevoke }: DeviceRowProps) {
             background: token.colorFillTertiary,
           }}
         >
-          <ShieldCheck aria-hidden="true" focusable="false" width="1em" height="1em" />
+          <IconShieldCheck aria-hidden="true" focusable="false" width="1em" height="1em" />
         </span>
         <Flex vertical gap={token.marginXXS} style={{ flex: "1 1 240px", minWidth: 0 }}>
           <Flex align="center" gap={token.marginXS} wrap>
