@@ -2,7 +2,7 @@
 
 ## Freeze
 
-The v4.0.0 schema is frozen.
+The initial schema (migration 0001) is frozen.
 
 | | |
 |---|---|

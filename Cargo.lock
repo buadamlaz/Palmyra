@@ -2506,7 +2506,7 @@ checksum = "1a80800c0488c3a21695ea981a54918fbb37abf04f4d0720c453632255e2ff0e"
 
 [[package]]
 name = "palmyra-server"
-version = "4.0.0-dev"
+version = "0.1.0-dev"
 dependencies = [
  "anyhow",
  "arc-swap",
@@ -2583,7 +2583,7 @@ dependencies = [
 
 [[package]]
 name = "palmyra-stress"
-version = "4.0.0-dev"
+version = "0.1.0-dev"
 dependencies = [
  "anyhow",
  "chacha20 0.9.1",

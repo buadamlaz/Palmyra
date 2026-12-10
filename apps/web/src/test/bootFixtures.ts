@@ -18,7 +18,7 @@ export function bootstrapFixture(overrides: Partial<Bootstrap> = {}): Bootstrap 
     passwordLoginEnabled: true,
     providers: [],
     poweredByVisible: true,
-    version: "4.0.0",
+    version: "0.1.0",
     ...overrides,
   };
 }
