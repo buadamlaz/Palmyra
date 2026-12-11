@@ -13,7 +13,13 @@
   },
   "nav": {
     "overview": "概览",
-    "settings": "设置"
+    "settings": "设置",
+    "label": "主导航",
+    "open": "打开导航",
+    "more": "更多",
+    "collapse": "收起导航",
+    "expand": "展开导航",
+    "admin": "管理"
   },
   "header": {
     "language": "语言",

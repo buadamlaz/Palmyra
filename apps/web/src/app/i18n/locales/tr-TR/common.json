@@ -13,7 +13,13 @@
   },
   "nav": {
     "overview": "Genel Bakış",
-    "settings": "Ayarlar"
+    "settings": "Ayarlar",
+    "label": "Ana gezinme",
+    "open": "Gezinmeyi aç",
+    "more": "Daha fazla",
+    "collapse": "Gezinmeyi daralt",
+    "expand": "Gezinmeyi genişlet",
+    "admin": "Yönetim"
   },
   "header": {
     "language": "Dil",

@@ -1,5 +1,5 @@
 import { Avatar, Button, Dropdown, Flex, theme, Typography, type MenuProps } from "antd";
-import { IconLogout, IconPalette, IconSettings, IconUser, IconUsers } from "@tabler/icons-react";
+import { IconChevronDown, IconLogout, IconPalette, IconUser } from "@tabler/icons-react";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router";
@@ -27,6 +27,8 @@ export function userInitials(user: Me["user"]): string {
 export interface UserMenuProps {
   user: Me["user"];
   isAdmin: boolean;
+  /** Narrow screens show only the avatar. */
+  compact?: boolean;
   onSignOut: () => void;
   signingOut: boolean;
 }
@@ -58,12 +60,12 @@ function icon(node: ReactNode) {
 const ICON = { "aria-hidden": true, focusable: "false", width: "1em", height: "1em" } as const;
 
 /**
- * The Palmr v3 account menu: the avatar opens name and e-mail, the personal
- * pages, the administration pages for admins, and sign out. The role is
- * presentation only; it comes from `/auth/me` and the server checks every
- * request.
+ * The account menu of the design package: the avatar (with name and role on
+ * wide screens) opens name and e-mail, the personal pages and sign out. The
+ * administration pages live in the side menu. The role is presentation only;
+ * it comes from `/auth/me` and the server checks every request.
  */
-export function UserMenu({ user, isAdmin, onSignOut, signingOut }: UserMenuProps) {
+export function UserMenu({ user, isAdmin, compact = false, onSignOut, signingOut }: UserMenuProps) {
   const { t } = useTranslation(["common", "settings", "admin"]);
   const { token } = theme.useToken();
   const navigate = useNavigate();
@@ -79,21 +81,6 @@ export function UserMenu({ user, isAdmin, onSignOut, signingOut }: UserMenuProps
       label: t("settings:sections.appearance"),
       icon: icon(<IconPalette {...ICON} />),
     },
-    ...(isAdmin
-      ? [
-          { type: "divider" as const },
-          {
-            key: PATHS.adminSettings,
-            label: t("common:nav.settings"),
-            icon: icon(<IconSettings {...ICON} />),
-          },
-          {
-            key: PATHS.adminUsers,
-            label: t("admin:sections.users"),
-            icon: icon(<IconUsers {...ICON} />),
-          },
-        ]
-      : []),
     { type: "divider" as const },
     {
       key: SIGN_OUT,
@@ -146,15 +133,37 @@ export function UserMenu({ user, isAdmin, onSignOut, signingOut }: UserMenuProps
         </div>
       )}
     >
-      <Button
-        type="text"
-        shape="circle"
-        aria-label={t("common:user.menu.label")}
-        loading={signingOut}
-        style={{ width: 40, height: 40, padding: 0 }}
-      >
-        <UserAvatar user={user} size={36} />
-      </Button>
+      {compact ? (
+        <Button
+          type="text"
+          shape="circle"
+          aria-label={t("common:user.menu.label")}
+          loading={signingOut}
+          style={{ width: 40, height: 40, padding: 0 }}
+        >
+          <UserAvatar user={user} size={36} />
+        </Button>
+      ) : (
+        <Button
+          type="text"
+          aria-label={t("common:user.menu.label")}
+          loading={signingOut}
+          style={{ height: 44, paddingInline: token.paddingXXS, borderRadius: 24 }}
+        >
+          <Flex align="center" gap={token.marginSM}>
+            <UserAvatar user={user} size={36} />
+            <Flex vertical align="start" style={{ lineHeight: 1.25, minWidth: 0, maxWidth: 180 }}>
+              <Typography.Text strong ellipsis style={{ fontSize: token.fontSizeSM }}>
+                {name}
+              </Typography.Text>
+              <Typography.Text type="secondary" style={{ fontSize: token.fontSizeSM - 1 }}>
+                {t(isAdmin ? "admin:roles.admin" : "admin:roles.user")}
+              </Typography.Text>
+            </Flex>
+            <IconChevronDown {...ICON} style={{ color: token.colorTextTertiary }} />
+          </Flex>
+        </Button>
+      )}
     </Dropdown>
   );
 }

@@ -62,26 +62,81 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-test.each([1280, 768, 375])(
-  "component_appshell_is_a_v3_top_bar_without_side_navigation_at_%ipx",
-  async (width) => {
-    stubViewportWidth(width);
-    await renderRouter(shellRoutes(), { state: bootState("user"), initialEntries: ["/overview"] });
+test("component_appshell_desktop_has_the_side_menu_with_a_home_logo", async () => {
+  stubViewportWidth(1280);
+  await renderRouter(shellRoutes(), { state: bootState("user"), initialEntries: ["/overview"] });
 
-    const header = await screen.findByTestId("app-header");
-    const home = within(header).getByTestId("app-home");
-    expect(home.getAttribute("href")).toBe("/overview");
-    expect(home.textContent).toContain("Palmyra");
-    expect(within(header).getByRole("button", { name: "Language" })).toBeDefined();
-    expect(within(header).getByRole("button", { name: "Theme" })).toBeDefined();
-    expect(within(header).getByRole("button", { name: "Account menu" })).toBeDefined();
-    expect(screen.getByTestId("app-main")).toBeDefined();
-    expect(document.querySelector("[data-transfer-dock]")).not.toBeNull();
-    expect(screen.queryByRole("navigation")).toBeNull();
-    expect(screen.queryByTestId("app-sider")).toBeNull();
-    expect(screen.queryByTestId("bottom-tabs")).toBeNull();
-  },
-);
+  const sider = await screen.findByTestId("app-sider");
+  const home = within(sider).getByTestId("app-home");
+  expect(home.getAttribute("href")).toBe("/overview");
+  expect(home.textContent).toContain("Palmyra");
+  const nav = within(sider).getByRole("navigation", { name: "Primary navigation" });
+  expect(within(nav).getByRole("link", { name: "Overview" }).getAttribute("href")).toBe(
+    "/overview",
+  );
+  expect(within(nav).getByRole("link", { name: "My Files" }).getAttribute("href")).toBe("/files");
+  expect(within(nav).queryByRole("link", { name: "Users" })).toBeNull();
+  const header = screen.getByTestId("app-header");
+  expect(within(header).getByRole("button", { name: "Language" })).toBeDefined();
+  expect(within(header).getByRole("button", { name: "Theme" })).toBeDefined();
+  expect(within(header).getByRole("button", { name: "Account menu" })).toBeDefined();
+  expect(screen.getByTestId("app-main")).toBeDefined();
+  expect(document.querySelector("[data-transfer-dock]")).not.toBeNull();
+  expect(screen.queryByTestId("bottom-tabs")).toBeNull();
+});
+
+test("component_appshell_side_menu_adds_management_for_an_admin", async () => {
+  stubViewportWidth(1280);
+  const { router } = await renderRouter([...shellRoutes(), { path: "/admin/*", element: null }], {
+    state: bootState("admin"),
+    initialEntries: ["/overview"],
+  });
+
+  const nav = within(await screen.findByTestId("app-sider")).getByRole("navigation");
+  expect(within(nav).getByText("Admin")).toBeDefined();
+  expect(within(nav).getByRole("link", { name: "Settings" }).getAttribute("href")).toBe(
+    "/admin/settings",
+  );
+  await userEvent.click(within(nav).getByRole("link", { name: "Users" }));
+  await waitFor(() => {
+    expect(router.state.location.pathname).toBe("/admin/users");
+  });
+});
+
+test("component_appshell_side_menu_collapses", async () => {
+  stubViewportWidth(1280);
+  await renderRouter(shellRoutes(), { state: bootState("user"), initialEntries: ["/overview"] });
+
+  const toggle = await screen.findByRole("button", { name: "Collapse navigation" });
+  await userEvent.click(toggle);
+
+  expect(
+    screen.getByRole("button", { name: "Expand navigation" }).getAttribute("aria-expanded"),
+  ).toBe("false");
+});
+
+test("component_appshell_tablet_opens_the_menu_in_a_drawer", async () => {
+  stubViewportWidth(800);
+  await renderRouter(shellRoutes(), { state: bootState("user"), initialEntries: ["/overview"] });
+
+  const header = await screen.findByTestId("app-header");
+  expect(screen.queryByTestId("app-sider")).toBeNull();
+  expect(within(header).getByTestId("app-home").getAttribute("href")).toBe("/overview");
+  await userEvent.click(within(header).getByRole("button", { name: "Open navigation" }));
+
+  const drawer = await screen.findByRole("dialog");
+  expect(within(drawer).getByRole("link", { name: "My Files" })).toBeDefined();
+  expect(screen.queryByTestId("bottom-tabs")).toBeNull();
+});
+
+test("component_appshell_phone_has_bottom_tabs", async () => {
+  stubViewportWidth(375);
+  await renderRouter(shellRoutes(), { state: bootState("user"), initialEntries: ["/overview"] });
+
+  const tabs = await screen.findByTestId("bottom-tabs");
+  expect(within(tabs).getByRole("link", { name: "Overview" })).toBeDefined();
+  expect(within(tabs).getByRole("link", { name: "My Files" })).toBeDefined();
+});
 
 test("component_user_menu_lists_personal_pages_for_a_user", async () => {
   stubViewportWidth(1280);
@@ -101,21 +156,15 @@ test("component_user_menu_lists_personal_pages_for_a_user", async () => {
   });
 });
 
-test("component_user_menu_adds_administration_for_an_admin", async () => {
+test("component_user_menu_shows_name_and_role_and_keeps_administration_in_the_side_menu", async () => {
   stubViewportWidth(1280);
-  const { router } = await renderRouter([...shellRoutes(), { path: "/admin/*", element: null }], {
-    state: bootState("admin"),
-    initialEntries: ["/overview"],
-  });
+  await renderRouter(shellRoutes(), { state: bootState("admin"), initialEntries: ["/overview"] });
 
+  const button = await screen.findByRole("button", { name: "Account menu" });
+  expect(button.textContent).toContain("Admin");
   const menu = await openAccountMenu();
   const labels = menu.getAllByRole("menuitem").map((item) => item.textContent);
-  expect(labels).toEqual(["Profile", "Appearance", "Settings", "Users", "Sign out"]);
-
-  await userEvent.click(menu.getByRole("menuitem", { name: "Users" }));
-  await waitFor(() => {
-    expect(router.state.location.pathname).toBe("/admin/users");
-  });
+  expect(labels).toEqual(["Profile", "Appearance", "Sign out"]);
 });
 
 test("component_role_comes_from_auth_me_never_bootstrap", async () => {
@@ -128,9 +177,9 @@ test("component_role_comes_from_auth_me_never_bootstrap", async () => {
     initialEntries: ["/overview"],
   });
 
-  const menu = await openAccountMenu();
-  expect(menu.queryByRole("menuitem", { name: "Settings" })).toBeNull();
-  expect(menu.queryByRole("menuitem", { name: "Users" })).toBeNull();
+  const nav = within(await screen.findByTestId("app-sider")).getByRole("navigation");
+  expect(within(nav).queryByRole("link", { name: "Settings" })).toBeNull();
+  expect(within(nav).queryByRole("link", { name: "Users" })).toBeNull();
 });
 
 test("component_header_theme_toggle_saves_the_preference", async () => {
@@ -145,9 +194,13 @@ test("component_header_theme_toggle_saves_the_preference", async () => {
   await renderRouter(shellRoutes(), { state: bootState("user"), initialEntries: ["/overview"] });
 
   await userEvent.click(await screen.findByRole("button", { name: "Theme" }));
-  const options = (await screen.findAllByRole("menuitem")).map((item) => item.textContent);
-  expect(options).toHaveLength(3);
-  await userEvent.click(screen.getByRole("menuitem", { name: /dark/i }));
+  const dark = await screen.findByRole("menuitem", { name: /dark/i });
+  const menu = dark.closest('[role="menu"]');
+  if (!(menu instanceof HTMLElement)) {
+    throw new Error("theme menu not rendered");
+  }
+  expect(within(menu).getAllByRole("menuitem")).toHaveLength(3);
+  await userEvent.click(dark);
 
   await waitFor(() => {
     expect(bodies).toEqual([{ theme: "dark" }]);
@@ -170,7 +223,14 @@ test("component_header_language_switcher_lists_instance_locales_and_saves", asyn
   });
 
   await userEvent.click(await screen.findByRole("button", { name: "Language" }));
-  const items = await screen.findAllByRole("menuitem");
+  await waitFor(() => {
+    expect(document.querySelector('[role="menu"] [lang="de-DE"]')).not.toBeNull();
+  });
+  const menu = document.querySelector('[role="menu"] [lang="de-DE"]')?.closest('[role="menu"]');
+  if (!(menu instanceof HTMLElement)) {
+    throw new Error("language menu not rendered");
+  }
+  const items = within(menu).getAllByRole("menuitem");
   expect(items).toHaveLength(bootstrap.supportedLocales.length);
   const german = items.find((item) => item.querySelector('[lang="de-DE"]') !== null);
   if (german === undefined) {

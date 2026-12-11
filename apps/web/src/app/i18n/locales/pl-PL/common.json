@@ -13,7 +13,13 @@
   },
   "nav": {
     "overview": "Przegląd",
-    "settings": "Ustawienia"
+    "settings": "Ustawienia",
+    "label": "Nawigacja główna",
+    "open": "Otwórz nawigację",
+    "more": "Więcej",
+    "collapse": "Zwiń nawigację",
+    "expand": "Rozwiń nawigację",
+    "admin": "Administracja"
   },
   "header": {
     "language": "Język",
