@@ -589,6 +589,24 @@ CREATE TABLE reverse_share_assets (
     FOREIGN KEY (created_by)        REFERENCES users(id)           ON DELETE SET NULL
 );
 
+-- table reverse_share_invites
+CREATE TABLE reverse_share_invites (
+    id               TEXT    NOT NULL PRIMARY KEY,
+    reverse_share_id TEXT    NOT NULL,
+    email            TEXT    NOT NULL CHECK (length(email) BETWEEN 3 AND 254),
+    email_normalized TEXT    NOT NULL,
+    invited_at       TEXT    NOT NULL,
+    last_sent_at     TEXT    NULL,
+    send_count       INTEGER NOT NULL DEFAULT 0 CHECK (send_count >= 0),
+    last_send_state  TEXT    NULL CHECK (last_send_state IS NULL OR
+                                         last_send_state IN ('pending','sent','failed','skipped_no_smtp')),
+    -- The outbox row of the last queued mail; its state tells whether that
+    -- mail went out. Not a foreign key: outbox rows may be pruned.
+    last_outbox_id   TEXT    NULL,
+
+    FOREIGN KEY (reverse_share_id) REFERENCES reverse_shares(id) ON DELETE CASCADE
+);
+
 -- table reverse_share_password_failures
 CREATE TABLE reverse_share_password_failures (
     id               TEXT NOT NULL PRIMARY KEY,
@@ -833,7 +851,7 @@ CREATE TABLE share_recipients (
     last_notified_at   TEXT    NULL,
     notify_count       INTEGER NOT NULL DEFAULT 0 CHECK (notify_count >= 0),
     last_notify_state  TEXT    NULL CHECK (last_notify_state IS NULL OR
-                                           last_notify_state IN ('pending','sent','failed','skipped_no_smtp')),
+                                           last_notify_state IN ('pending','sent','failed','skipped_no_smtp')), last_outbox_id TEXT NULL,
 
     FOREIGN KEY (share_id) REFERENCES shares(id) ON DELETE CASCADE
 );
@@ -1286,6 +1304,10 @@ CREATE INDEX ix_received_owner_size    ON received_files(owner_id, size_bytes DE
 -- index ix_received_share
 CREATE INDEX ix_received_share         ON received_files(reverse_share_id, received_at DESC);
 
+-- index ix_reverse_share_invites_share
+CREATE INDEX ix_reverse_share_invites_share
+    ON reverse_share_invites(reverse_share_id, invited_at);
+
 -- index ix_reverse_shares_expiry
 CREATE INDEX ix_reverse_shares_expiry    ON reverse_shares(expires_at) WHERE expires_at IS NOT NULL;
 
@@ -1533,6 +1555,10 @@ CREATE UNIQUE INDEX ux_received_files_name    ON received_files(reverse_share_id
 
 -- index ux_received_storage_object
 CREATE UNIQUE INDEX ux_received_storage_object ON received_files(storage_object_id);
+
+-- index ux_reverse_share_invites_email
+CREATE UNIQUE INDEX ux_reverse_share_invites_email
+    ON reverse_share_invites(reverse_share_id, email_normalized);
 
 -- index ux_reverse_shares_alias
 CREATE UNIQUE INDEX ux_reverse_shares_alias     ON reverse_shares(alias);

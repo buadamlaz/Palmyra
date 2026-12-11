@@ -30,5 +30,31 @@
       "label": "Menu konta",
       "signOut": "Wyloguj się"
     }
+  },
+  "linkMail": {
+    "titleShare": "Wysłano e-mailem",
+    "titleInvite": "Zaproszono e-mailem",
+    "noSmtp": "Na tym serwerze nie skonfigurowano poczty e-mail, więc nie można wysyłać linków e-mailem. Administrator może skonfigurować SMTP w Ustawieniach.",
+    "passwordNote": "Hasło do linku nigdy nie jest umieszczane w wiadomości. Przekaż je odbiorcom inną drogą.",
+    "add": "Adresy e-mail",
+    "placeholder": "imie@example.com, inny@example.com",
+    "send": "Wyślij",
+    "required": "Podaj co najmniej jeden adres e-mail.",
+    "invalid": "Co najmniej jeden adres jest nieprawidłowy (zaznaczono na czerwono).",
+    "tooMany": "Link można wysłać na maksymalnie {{n}} adresów.",
+    "empty": "Nikomu jeszcze nie wysłano.",
+    "notSent": "Nie wysłano",
+    "sentAt": "Ostatnio wysłano {{date}} (łącznie {{count}})",
+    "resend": "Wyślij ponownie",
+    "remove": "Usuń",
+    "cancel": "Anuluj",
+    "removeLabel": "Usuń {{email}}",
+    "removeConfirm": "Usunąć {{email}} z listy? Wysłanych już wiadomości nie można wycofać.",
+    "state": {
+      "pending": "W kolejce",
+      "sent": "Wysłano",
+      "failed": "Niepowodzenie",
+      "skipped_no_smtp": "Nie wysłano (brak SMTP)"
+    }
   }
 }

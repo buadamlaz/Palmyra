@@ -605,6 +605,7 @@ async fn it_schema_sharing_roots_recipients_and_capabilities() -> Result<()> {
             "last_notified_at",
             "notify_count",
             "last_notify_state",
+            "last_outbox_id",
         ]
     );
     for table in ["share_grants", "embed_grants"] {

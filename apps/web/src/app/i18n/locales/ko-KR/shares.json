@@ -83,7 +83,10 @@
     "protect": "비밀번호 보호",
     "passwordRequired": "비밀번호를 입력하거나 생성하세요.",
     "passwordKeep": "현재 비밀번호를 유지하려면 비워 두세요.",
-    "advanced": "고급 옵션"
+    "advanced": "고급 옵션",
+    "recipients": "이메일로 보내기",
+    "recipientsHelp": "공유가 만들어지는 즉시 각 주소로 링크가 전송됩니다. 비밀번호는 포함되지 않습니다.",
+    "recipientsNoSmtp": "이 서버에는 이메일이 설정되어 있지 않습니다."
   },
   "created": {
     "title": "공유 링크",

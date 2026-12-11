@@ -30,5 +30,31 @@
       "label": "Kontomeny",
       "signOut": "Logga ut"
     }
+  },
+  "linkMail": {
+    "titleShare": "Skickat via e-post",
+    "titleInvite": "Inbjudna via e-post",
+    "noSmtp": "E-post är inte konfigurerad på den här servern, så länkar kan inte skickas via e-post. En administratör kan konfigurera SMTP under Inställningar.",
+    "passwordNote": "Länkens lösenord skrivs aldrig in i e-postmeddelandet. Ge mottagarna lösenordet på annat sätt.",
+    "add": "E-postadresser",
+    "placeholder": "namn@example.com, annan@example.com",
+    "send": "Skicka",
+    "required": "Ange minst en e-postadress.",
+    "invalid": "En eller flera adresser är ogiltiga (markerade i rött).",
+    "tooMany": "En länk kan skickas till högst {{n}} adresser.",
+    "empty": "Inte skickat till någon ännu.",
+    "notSent": "Ej skickat",
+    "sentAt": "Senast skickat {{date}} (totalt {{count}})",
+    "resend": "Skicka igen",
+    "remove": "Ta bort",
+    "cancel": "Avbryt",
+    "removeLabel": "Ta bort {{email}}",
+    "removeConfirm": "Ta bort {{email}} från listan? E-postmeddelanden som redan skickats kan inte återkallas.",
+    "state": {
+      "pending": "I kö",
+      "sent": "Skickat",
+      "failed": "Misslyckades",
+      "skipped_no_smtp": "Ej skickat (ingen SMTP)"
+    }
   }
 }

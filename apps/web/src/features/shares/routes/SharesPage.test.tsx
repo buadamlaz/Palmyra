@@ -43,7 +43,7 @@ function sharesServer() {
     ),
     http.patch("*/api/v1/shares/:id", async ({ params, request }) => {
       writes.push(`patch ${String(params.id)} ${JSON.stringify(await request.json())}`);
-      return HttpResponse.json({ ...shares[0], items: [] });
+      return HttpResponse.json({ ...shares[0], items: [], recipients: [] });
     }),
     http.delete("*/api/v1/shares/:id", ({ params }) => {
       writes.push(`delete ${String(params.id)}`);

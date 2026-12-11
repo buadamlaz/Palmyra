@@ -14,6 +14,11 @@
   "password_reset.body": "We received a request to reset the password for your {{ app_name }} account.",
   "password_reset.expiry": "This link expires in {{ expiry_minutes }} minutes.",
   "password_reset.subject": "Reset your {{ app_name }} password",
+  "reverse_share_invite.action": "Upload files",
+  "reverse_share_invite.body": "{{ sender_name }} invited you to upload files to “{{ link_name }}”.",
+  "reverse_share_invite.expiry": "This link expires on {{ expires_at }}.",
+  "reverse_share_invite.password": "This upload page is protected with a password. Ask the sender for it; passwords are never sent by e-mail.",
+  "reverse_share_invite.subject": "{{ sender_name }} invited you to upload files on {{ app_name }}",
   "reverse_share_owner_notify.action": "Review uploads",
   "reverse_share_owner_notify.body": "{{ uploader_name }} uploaded files to your reverse share “{{ link_name }}”.",
   "reverse_share_owner_notify.files": "{{ file_count }} file(s): {{ file_names }}",
@@ -27,5 +32,6 @@
   "share_recipient_notify.action": "Open shared files",
   "share_recipient_notify.body": "{{ sender_name }} shared “{{ share_name }}” with you.",
   "share_recipient_notify.files": "{{ file_count }} file(s): {{ file_names }}",
+  "share_recipient_notify.password": "This link is protected with a password. Ask the sender for it; passwords are never sent by e-mail.",
   "share_recipient_notify.subject": "{{ sender_name }} shared files with you on {{ app_name }}"
 }

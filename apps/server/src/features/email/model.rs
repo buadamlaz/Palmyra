@@ -31,16 +31,18 @@ pub enum MailKind {
     ShareRecipientNotify,
     ReverseShareOwnerNotify,
     SecurityNotification,
+    ReverseShareInvite,
 }
 
 impl MailKind {
-    pub const ALL: [Self; 6] = [
+    pub const ALL: [Self; 7] = [
         Self::PasswordReset,
         Self::EmailVerification,
         Self::Invite,
         Self::ShareRecipientNotify,
         Self::ReverseShareOwnerNotify,
         Self::SecurityNotification,
+        Self::ReverseShareInvite,
     ];
 
     pub const fn as_str(self) -> &'static str {
@@ -51,6 +53,7 @@ impl MailKind {
             Self::ShareRecipientNotify => "share_recipient_notify",
             Self::ReverseShareOwnerNotify => "reverse_share_owner_notify",
             Self::SecurityNotification => "security_notification",
+            Self::ReverseShareInvite => "reverse_share_invite",
         }
     }
 
@@ -317,6 +320,10 @@ pub enum MailParams {
         share_name: DisplayText,
         share_alias: DisplayText,
         file_names: FileNames,
+        /// The mail says a password is needed and to ask the sender for it;
+        /// the password itself is never part of a mail.
+        #[serde(default)]
+        password_protected: bool,
     },
     ReverseShareOwnerNotify {
         uploader_name: DisplayText,
@@ -325,6 +332,16 @@ pub enum MailParams {
     },
     SecurityNotification {
         event: SecurityEvent,
+    },
+    ReverseShareInvite {
+        sender_name: DisplayText,
+        link_name: DisplayText,
+        link_alias: DisplayText,
+        #[serde(default)]
+        password_protected: bool,
+        /// The link's expiry as a canonical UTC timestamp.
+        #[serde(default)]
+        expires_at: Option<DisplayText>,
     },
 }
 
@@ -337,6 +354,7 @@ impl MailParams {
             Self::ShareRecipientNotify { .. } => MailKind::ShareRecipientNotify,
             Self::ReverseShareOwnerNotify { .. } => MailKind::ReverseShareOwnerNotify,
             Self::SecurityNotification { .. } => MailKind::SecurityNotification,
+            Self::ReverseShareInvite { .. } => MailKind::ReverseShareInvite,
         }
     }
 
@@ -431,6 +449,7 @@ pub enum MailLink {
     EmailVerification,
     Invite,
     Share(Alias),
+    ReverseShare(Alias),
     ReverseShares,
     Security,
 }
@@ -449,6 +468,7 @@ impl MailLink {
             Self::EmailVerification => "/verify-email".to_owned(),
             Self::Invite => "/invite".to_owned(),
             Self::Share(alias) => format!("/s/{}", alias.as_str()),
+            Self::ReverseShare(alias) => format!("/r/{}", alias.as_str()),
             Self::ReverseShares => "/reverse-shares".to_owned(),
             Self::Security => "/settings/security".to_owned(),
         }
@@ -472,6 +492,11 @@ pub fn link_from(kind: MailKind, params: &MailParams) -> Result<MailLink, LinkEr
         }
         (MailKind::SecurityNotification, MailParams::SecurityNotification { .. }) => {
             Ok(MailLink::Security)
+        }
+        (MailKind::ReverseShareInvite, MailParams::ReverseShareInvite { link_alias, .. }) => {
+            Alias::parse(link_alias.as_str())
+                .map(MailLink::ReverseShare)
+                .map_err(|_| LinkError::InvalidAlias)
         }
         _ => Err(LinkError::KindMismatch),
     }
@@ -580,6 +605,7 @@ mod tests {
                 "share_recipient_notify",
                 "reverse_share_owner_notify",
                 "security_notification",
+                "reverse_share_invite",
             ]
         );
         for kind in MailKind::ALL {
@@ -640,6 +666,7 @@ mod tests {
             share_name: DisplayText::new("Docs"),
             share_alias: DisplayText::new("abc123"),
             file_names: FileNames::new(["a.txt", "b.txt"]),
+            password_protected: true,
         };
         let json = serde_json::to_string(&params).unwrap();
         assert!(json.contains("\"template\":\"share_recipient_notify\""));
@@ -656,6 +683,50 @@ mod tests {
             event
         );
         assert!(serde_json::from_str::<SecurityEvent>("\"unknown\"").is_err());
+    }
+
+    #[test]
+    fn unit_link_mail_params_parse_rows_queued_before_the_password_flag() {
+        let queued = r#"{"template":"share_recipient_notify","sender_name":"Ada","share_name":"Docs","share_alias":"abc123","file_names":["a.txt"]}"#;
+        let parsed = MailParams::from_json(MailKind::ShareRecipientNotify, queued).unwrap();
+        assert!(matches!(
+            parsed,
+            MailParams::ShareRecipientNotify {
+                password_protected: false,
+                ..
+            }
+        ));
+
+        let invite = MailParams::ReverseShareInvite {
+            sender_name: DisplayText::new("Ada"),
+            link_name: DisplayText::new("Tax forms"),
+            link_alias: DisplayText::new("tax-2026"),
+            password_protected: true,
+            expires_at: Some(DisplayText::new("2026-12-31T12:00:00.000Z")),
+        };
+        let json = serde_json::to_string(&invite).unwrap();
+        assert!(json.contains("\"template\":\"reverse_share_invite\""));
+        assert_eq!(
+            MailParams::from_json(MailKind::ReverseShareInvite, &json).unwrap(),
+            invite
+        );
+        assert_eq!(
+            link_from(MailKind::ReverseShareInvite, &invite)
+                .unwrap()
+                .path(),
+            "/r/tax-2026"
+        );
+        let bad = MailParams::ReverseShareInvite {
+            sender_name: DisplayText::new("Ada"),
+            link_name: DisplayText::new("x"),
+            link_alias: DisplayText::new("../admin"),
+            password_protected: false,
+            expires_at: None,
+        };
+        assert_eq!(
+            link_from(MailKind::ReverseShareInvite, &bad),
+            Err(LinkError::InvalidAlias)
+        );
     }
 
     #[test]

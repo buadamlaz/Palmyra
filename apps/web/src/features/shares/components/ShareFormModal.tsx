@@ -6,6 +6,7 @@ import {
   IconEye,
   IconLink,
   IconLock,
+  IconMail,
   IconShare,
 } from "@tabler/icons-react";
 import {
@@ -27,6 +28,11 @@ import dayjs, { type Dayjs } from "dayjs";
 import { type ReactNode, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ErrorAlert } from "../../../shared/errors";
+import {
+  EmailTagsInput,
+  emailListRule,
+  MAX_LINK_RECIPIENTS,
+} from "../../../shared/ui/EmailTagsInput";
 import { formatDateTime } from "../../../shared/format/dateTime";
 import {
   type ShareDetail,
@@ -58,6 +64,7 @@ interface Values {
   password: string;
   alias: string;
   showOwner: boolean;
+  recipients: string[];
 }
 
 type Props =
@@ -95,6 +102,7 @@ export function ShareFormModal(props: Props) {
   const failure = create.error ?? update.error ?? password.error;
   const busy = create.isPending || update.isPending || password.isPending;
   const limited = maxDays > 0;
+  const smtp = policy.data?.smtpConfigured ?? false;
 
   const initial: Values = editing
     ? {
@@ -107,6 +115,7 @@ export function ShareFormModal(props: Props) {
         password: "",
         alias: props.share.alias,
         showOwner: props.share.showOwner,
+        recipients: [],
       }
     : {
         name: props.items.length === 1 ? (props.items[0]?.name ?? "") : "",
@@ -118,6 +127,7 @@ export function ShareFormModal(props: Props) {
         password: "",
         alias: "",
         showOwner: false,
+        recipients: [],
       };
 
   const submit = async (values: Values) => {
@@ -137,6 +147,7 @@ export function ShareFormModal(props: Props) {
         ...(description === "" ? {} : { description }),
         ...(values.protect ? { password: values.password } : {}),
         ...(alias === "" ? {} : { alias }),
+        ...(smtp && values.recipients.length > 0 ? { recipients: values.recipients } : {}),
       });
       setCreated(share);
       return;
@@ -226,6 +237,11 @@ export function ShareFormModal(props: Props) {
             ) : null}
             {created.maxDownloads === null ? null : (
               <Tag>{t("created.downloads", { n: created.maxDownloads })}</Tag>
+            )}
+            {created.recipients.length === 0 ? null : (
+              <Tag color="processing" icon={<IconMail {...ICON} width={12} height={12} />}>
+                {`${t("common:linkMail.titleShare")} · ${String(created.recipients.length)}`}
+              </Tag>
             )}
           </Flex>
         </Flex>
@@ -388,6 +404,27 @@ export function ShareFormModal(props: Props) {
             </Flex>
           </Form.Item>
         ) : null}
+
+        {editing ? null : (
+          <Form.Item
+            name="recipients"
+            label={<Label icon={<IconMail {...ICON} />}>{t("form.recipients")}</Label>}
+            extra={smtp ? t("form.recipientsHelp") : t("form.recipientsNoSmtp")}
+            rules={[
+              emailListRule({
+                invalid: t("common:linkMail.invalid"),
+                tooMany: t("common:linkMail.tooMany", { n: MAX_LINK_RECIPIENTS }),
+              }),
+            ]}
+            style={{ marginTop: token.margin, marginBottom: 0 }}
+          >
+            <EmailTagsInput
+              ariaLabel={t("form.recipients")}
+              placeholder={t("common:linkMail.placeholder")}
+              disabled={!smtp}
+            />
+          </Form.Item>
+        )}
 
         <Button
           type="link"

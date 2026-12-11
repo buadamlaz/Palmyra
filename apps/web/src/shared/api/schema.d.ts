@@ -1572,6 +1572,54 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/reverse-shares/{id}/invites": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["list_reverse_share_invites"];
+        put?: never;
+        post: operations["invite_to_reverse_share"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/reverse-shares/{id}/invites/{inviteId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete: operations["delete_reverse_share_invite"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/reverse-shares/{id}/invites/{inviteId}/resend": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["resend_reverse_share_invite"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/reverse-shares/{id}/password": {
         parameters: {
             query?: never;
@@ -1743,6 +1791,54 @@ export interface paths {
         put: operations["set_share_password"];
         post?: never;
         delete: operations["remove_share_password"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/shares/{id}/recipients": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["add_share_recipients"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/shares/{id}/recipients/{recipientId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete: operations["remove_share_recipient"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/shares/{id}/recipients/{recipientId}/notify": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["notify_share_recipient"];
+        delete?: never;
         options?: never;
         head?: never;
         patch?: never;
@@ -2091,6 +2187,15 @@ export interface components {
         AddShareItemsRequest: {
             fileIds?: string[] | null;
             folderIds?: string[] | null;
+        };
+        AddShareRecipientsRequest: {
+            /**
+             * @description E-mail addresses; duplicates and addresses already on the share are
+             *     merged. A share holds at most 20 recipients.
+             */
+            emails: string[];
+            /** @description Mail the newly added addresses. Default `true`. */
+            notify?: boolean | null;
         };
         AdminIdentityLink: {
             createdAt: string;
@@ -2543,6 +2648,12 @@ export interface components {
             name?: string | null;
             /** @description 8 to 256 characters. Stored only as an Argon2id hash. */
             password?: string | null;
+            /**
+             * @description Up to 20 e-mail addresses to send the link to; duplicates are merged.
+             *     Each is mailed when a mail server is configured, otherwise stored as
+             *     `skipped_no_smtp`.
+             */
+            recipients?: string[] | null;
             /** @description Show the owner's display name on the public page. Default `false`. */
             showOwner?: boolean | null;
         };
@@ -2931,10 +3042,24 @@ export interface components {
         };
         /** @enum {string} */
         InviteStatus: "pending" | "accepted" | "revoked" | "expired";
+        InviteToReverseShareRequest: {
+            /**
+             * @description E-mail addresses to invite; duplicates are merged. A link holds at
+             *     most 20 invited addresses.
+             */
+            emails: string[];
+        };
         ItemFailureDetail: {
             code: components["schemas"]["ErrorCode"];
             id: string;
         };
+        /**
+         * @description The last mail to one address: `pending` once queued, then `sent` or
+         *     `failed` as the outbox settles it; `skipped_no_smtp` when no mail server
+         *     was configured at the time.
+         * @enum {string}
+         */
+        LinkMailState: "pending" | "sent" | "failed" | "skipped_no_smtp";
         LoginRequest: {
             /** @example ada@example.com */
             identifier: string;
@@ -3744,6 +3869,17 @@ export interface components {
         };
         /** @enum {string} */
         RestrictionName: "must_change_password" | "mfa_enrollment_required";
+        /** @description An address the owner invited to upload through the link. */
+        ReverseShareInviteView: {
+            email: string;
+            id: string;
+            invitedAt: string;
+            lastSendState: null | components["schemas"]["LinkMailState"];
+            /** @description When the last invitation mail was queued; `null` when none was. */
+            lastSentAt: string | null;
+            /** Format: int64 */
+            sendCount: number;
+        };
         /** @enum {string} */
         ReverseShareLayout: "standard" | "hero";
         /**
@@ -3926,6 +4062,8 @@ export interface components {
              *     being deleted are left out.
              */
             items: components["schemas"]["ShareItem"][];
+            /** @description Addresses the link was sent to, oldest first. */
+            recipients: components["schemas"]["ShareRecipientView"][];
         };
         ShareItem: {
             addedAt: string;
@@ -3943,6 +4081,17 @@ export interface components {
         };
         /** @enum {string} */
         ShareItemKind: "file" | "folder";
+        /** @description An address the owner sent the link to. */
+        ShareRecipientView: {
+            addedAt: string;
+            email: string;
+            id: string;
+            /** @description When the last mail was queued; `null` when none was. */
+            lastNotifiedAt: string | null;
+            lastNotifyState: null | components["schemas"]["LinkMailState"];
+            /** Format: int64 */
+            notifyCount: number;
+        };
         /**
          * @description Lifecycle state seen by the owner. Anonymous visitors never see it: for
          *     them anything but `active` is the same "not available" answer.
@@ -13686,6 +13835,312 @@ export interface operations {
             };
         };
     };
+    list_reverse_share_invites: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Reverse share UUIDv7 */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The invited addresses, oldest first, each with its last invitation mail. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReverseShareInviteView"][];
+                };
+            };
+            /** @description Authentication required. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description The session is restricted. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description `REVERSE_SHARE_NOT_FOUND`, including another user's link. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description Rate limited. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+        };
+    };
+    invite_to_reverse_share: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Reverse share UUIDv7 */
+                id: string;
+            };
+            cookie?: never;
+        };
+        /** @description New addresses are stored and mailed. An address already invited is mailed again only when its last mail is more than 15 minutes old; otherwise it is left as it is, without an error. Without a configured mail server the addresses are stored as `skipped_no_smtp`. The mail names the link and its expiry and says whether a password is needed; it never holds the password or a message from the sender. */
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["InviteToReverseShareRequest"];
+            };
+        };
+        responses: {
+            /** @description Every invited address of the link after the call. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReverseShareInviteView"][];
+                };
+            };
+            /** @description The body is not parseable JSON. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description Authentication required. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description The CSRF proof or origin is missing or not allowed, or the session is restricted. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description `REVERSE_SHARE_NOT_FOUND`. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description `REVERSE_SHARE_LIMIT_REACHED` with `details.limit` when the link takes no more files or bytes. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description `REVERSE_SHARE_INACTIVE` (turned off or suspended) or `REVERSE_SHARE_EXPIRED`: the link takes no uploads, so nobody is mailed. */
+            410: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description The request is not JSON. */
+            415: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description `VALIDATION_ERROR` on `emails`: empty, an invalid address, or more than 20 invited addresses on the link. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description Rate limited. `RATE_LIMITED` with `details.scope` `link_mail.user_hourly` and a `Retry-After` header when the mails would exceed 50 link mails in an hour; nothing is stored. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+        };
+    };
+    delete_reverse_share_invite: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Reverse share UUIDv7 */
+                id: string;
+                /** @description Invite id, from the invite list */
+                inviteId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The address is removed; a mail to it that is still queued is not sent. The link itself keeps working. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Authentication required. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description The CSRF proof or origin is missing or not allowed, or the session is restricted. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description `REVERSE_SHARE_NOT_FOUND`, or `NOT_FOUND` when the address is not invited to this link. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description Rate limited. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+        };
+    };
+    resend_reverse_share_invite: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Reverse share UUIDv7 */
+                id: string;
+                /** @description Invite id, from the invite list */
+                inviteId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The invitation is queued again (`lastSendState` `pending`), or recorded as `skipped_no_smtp` when no mail server is configured. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReverseShareInviteView"];
+                };
+            };
+            /** @description Authentication required. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description The CSRF proof or origin is missing or not allowed, or the session is restricted. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description `REVERSE_SHARE_NOT_FOUND`, or `NOT_FOUND` when the address is not invited to this link. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description `REVERSE_SHARE_LIMIT_REACHED` with `details.limit`. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description `REVERSE_SHARE_INACTIVE` or `REVERSE_SHARE_EXPIRED`. */
+            410: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description `RATE_LIMITED` with a `Retry-After` header: `details.scope` is `link_mail.recipient_cooldown` when this address was mailed less than 15 minutes ago, `link_mail.user_hourly` when the caller already queued 50 link mails in the last hour. Also the general rate limit. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+        };
+    };
     set_reverse_share_password: {
         parameters: {
             query?: never;
@@ -14222,7 +14677,7 @@ export interface operations {
                     "application/json": components["schemas"]["ApiErrorBody"];
                 };
             };
-            /** @description `VALIDATION_ERROR` (for example a past `expiresAt`, an expiry beyond the configured maximum public link lifetime, a password shorter than the configured minimum (at least 8 characters) or without both a letter and a digit, or no items) or `BATCH_TOO_LARGE`. */
+            /** @description `VALIDATION_ERROR` (for example a past `expiresAt`, an expiry beyond the configured maximum public link lifetime, a password shorter than the configured minimum (at least 8 characters) or without both a letter and a digit, no items, or `recipients` with an invalid address or more than 20 addresses) or `BATCH_TOO_LARGE`. */
             422: {
                 headers: {
                     [name: string]: unknown;
@@ -14231,7 +14686,7 @@ export interface operations {
                     "application/json": components["schemas"]["ApiErrorBody"];
                 };
             };
-            /** @description Rate limited. */
+            /** @description Rate limited. `RATE_LIMITED` with `details.scope` `link_mail.user_hourly` and a `Retry-After` header when mailing the recipients would exceed 50 link mails in an hour; nothing is created. */
             429: {
                 headers: {
                     [name: string]: unknown;
@@ -14756,6 +15211,217 @@ export interface operations {
                 };
             };
             /** @description Rate limited. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+        };
+    };
+    add_share_recipients: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Share UUIDv7 */
+                id: string;
+            };
+            cookie?: never;
+        };
+        /** @description Addresses already on the share are not added twice. With `notify` (the default) only the newly added addresses are mailed, and only while the share is active. Without a configured mail server the addresses are stored as `skipped_no_smtp`. The mail names the share, its files and whether a password is needed; it never holds the password or a message from the sender. */
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AddShareRecipientsRequest"];
+            };
+        };
+        responses: {
+            /** @description The share with its recipients. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ShareDetail"];
+                };
+            };
+            /** @description The body is not parseable JSON. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description Authentication required. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description The CSRF proof or origin is missing or not allowed, or the session is restricted. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description `SHARE_NOT_FOUND`, or `SHARE_NOT_AVAILABLE` with `details.state` when mail was asked for and the share is inactive, expired, exhausted or suspended. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description The request is not JSON. */
+            415: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description `VALIDATION_ERROR` on `emails`: empty, an invalid address, or more than 20 recipients on the share. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description Rate limited. `RATE_LIMITED` with `details.scope` `link_mail.user_hourly` and a `Retry-After` header when the mails would exceed 50 link mails in an hour. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+        };
+    };
+    remove_share_recipient: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Share UUIDv7 */
+                id: string;
+                /** @description Recipient id, from the share detail */
+                recipientId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The address is removed from the share; a mail to it that is still queued is not sent. The link itself keeps working. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Authentication required. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description The CSRF proof or origin is missing or not allowed, or the session is restricted. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description `SHARE_NOT_FOUND`, or `NOT_FOUND` when the address is not a recipient of this share. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description Rate limited. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+        };
+    };
+    notify_share_recipient: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Share UUIDv7 */
+                id: string;
+                /** @description Recipient id, from the share detail */
+                recipientId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The mail is queued again (`lastNotifyState` `pending`), or recorded as `skipped_no_smtp` when no mail server is configured. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ShareRecipientView"];
+                };
+            };
+            /** @description Authentication required. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description The CSRF proof or origin is missing or not allowed, or the session is restricted. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description `SHARE_NOT_FOUND`; `NOT_FOUND` when the address is not a recipient of this share; `SHARE_NOT_AVAILABLE` with `details.state` when the share is inactive, expired, exhausted or suspended. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description `RATE_LIMITED` with a `Retry-After` header: `details.scope` is `link_mail.recipient_cooldown` when this address was mailed less than 15 minutes ago, `link_mail.user_hourly` when the caller already queued 50 link mails in the last hour. Also the general rate limit. */
             429: {
                 headers: {
                     [name: string]: unknown;

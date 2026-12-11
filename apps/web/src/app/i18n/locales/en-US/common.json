@@ -30,5 +30,31 @@
       "label": "Account menu",
       "signOut": "Sign out"
     }
+  },
+  "linkMail": {
+    "titleShare": "Sent by email",
+    "titleInvite": "Invited by email",
+    "noSmtp": "Email is not set up on this server, so links cannot be sent by email. An administrator can set up SMTP in Settings.",
+    "passwordNote": "The link's password is never put in the email. Tell recipients the password another way.",
+    "add": "Email addresses",
+    "placeholder": "name@example.com, another@example.com",
+    "send": "Send",
+    "required": "Enter at least one email address.",
+    "invalid": "One or more addresses are not valid (shown in red).",
+    "tooMany": "A link can be sent to at most {{n}} addresses.",
+    "empty": "Not sent to anyone yet.",
+    "notSent": "Not sent",
+    "sentAt": "Last sent {{date}} (total {{count}})",
+    "resend": "Send again",
+    "remove": "Remove",
+    "cancel": "Cancel",
+    "removeLabel": "Remove {{email}}",
+    "removeConfirm": "Remove {{email}} from the list? Emails already sent are not recalled.",
+    "state": {
+      "pending": "Queued",
+      "sent": "Sent",
+      "failed": "Failed",
+      "skipped_no_smtp": "Not sent (no SMTP)"
+    }
   }
 }

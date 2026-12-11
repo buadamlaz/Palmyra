@@ -3356,7 +3356,35 @@ fn it_openapi_public_share_contract_exposes_no_internal_identity() {
     }
 }
 
-const REVERSE_SHARE_ROUTES: [(&str, Method, AuthClass, RateLimitClass, bool); 23] = [
+const REVERSE_SHARE_ROUTES: [(&str, Method, AuthClass, RateLimitClass, bool); 27] = [
+    (
+        "/api/v1/reverse-shares/{id}/invites",
+        Method::GET,
+        AuthClass::Authenticated,
+        RateLimitClass::Read,
+        false,
+    ),
+    (
+        "/api/v1/reverse-shares/{id}/invites",
+        Method::POST,
+        AuthClass::Authenticated,
+        RateLimitClass::Write,
+        false,
+    ),
+    (
+        "/api/v1/reverse-shares/{id}/invites/{inviteId}/resend",
+        Method::POST,
+        AuthClass::Authenticated,
+        RateLimitClass::Write,
+        false,
+    ),
+    (
+        "/api/v1/reverse-shares/{id}/invites/{inviteId}",
+        Method::DELETE,
+        AuthClass::Authenticated,
+        RateLimitClass::Write,
+        false,
+    ),
     (
         "/api/v1/reverse-shares",
         Method::GET,
@@ -3519,6 +3547,92 @@ const REVERSE_SHARE_ROUTES: [(&str, Method, AuthClass, RateLimitClass, bool); 23
         false,
     ),
 ];
+
+const SHARE_RECIPIENT_ROUTES: [(&str, Method); 3] = [
+    ("/api/v1/shares/{id}/recipients", Method::POST),
+    (
+        "/api/v1/shares/{id}/recipients/{recipientId}",
+        Method::DELETE,
+    ),
+    (
+        "/api/v1/shares/{id}/recipients/{recipientId}/notify",
+        Method::POST,
+    ),
+];
+
+#[test]
+fn unit_share_recipient_routes_are_authenticated_writes_without_replay() {
+    let inventory = application_inventory();
+    for (path, method) in SHARE_RECIPIENT_ROUTES {
+        let Some(entry) = inventory.get(&method, path) else {
+            panic!("{method} {path} is missing");
+        };
+        let policy = entry.policy();
+        assert_eq!(policy.auth(), AuthClass::Authenticated, "{method} {path}");
+        assert_eq!(
+            policy.rate_limit(),
+            RateLimitClass::Write,
+            "{method} {path}"
+        );
+        assert_eq!(
+            policy.idempotency(),
+            IdempotencyMode::None,
+            "{method} {path}"
+        );
+    }
+    let declared = inventory
+        .entries()
+        .iter()
+        .filter(|entry| entry.path().starts_with("/api/v1/shares/{id}/recipients"))
+        .count();
+    assert_eq!(declared, SHARE_RECIPIENT_ROUTES.len());
+}
+
+#[test]
+fn it_openapi_link_mail_contract_names() {
+    let document = application_document();
+    let schemas = &document["components"]["schemas"];
+    for (name, fields) in [
+        (
+            "ShareRecipientView",
+            &[
+                "id",
+                "email",
+                "addedAt",
+                "lastNotifiedAt",
+                "notifyCount",
+                "lastNotifyState",
+            ][..],
+        ),
+        (
+            "ReverseShareInviteView",
+            &[
+                "id",
+                "email",
+                "invitedAt",
+                "lastSentAt",
+                "sendCount",
+                "lastSendState",
+            ][..],
+        ),
+    ] {
+        let properties: BTreeSet<&str> = schemas[name]["properties"]
+            .as_object()
+            .unwrap_or_else(|| panic!("{name} is not in the document"))
+            .keys()
+            .map(String::as_str)
+            .collect();
+        assert_eq!(properties, fields.iter().copied().collect(), "{name}");
+    }
+    assert!(schemas["ShareDetail"].to_string().contains("recipients"));
+    assert!(schemas["CreateShareRequest"]["properties"]["recipients"].is_object());
+    assert!(schemas["AddShareRecipientsRequest"]["properties"]["emails"].is_object());
+    assert!(schemas["InviteToReverseShareRequest"]["properties"]["emails"].is_object());
+    assert_eq!(
+        schemas["LinkMailState"]["enum"],
+        serde_json::json!(["pending", "sent", "failed", "skipped_no_smtp"])
+    );
+}
 
 #[test]
 fn unit_reverse_share_routes_are_declared_with_their_classes() {

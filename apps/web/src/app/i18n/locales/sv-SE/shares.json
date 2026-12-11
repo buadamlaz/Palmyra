@@ -83,7 +83,10 @@
     "protect": "Lösenordsskydd",
     "passwordRequired": "Ange ett lösenord eller skapa ett.",
     "passwordKeep": "Lämna tomt för att behålla nuvarande lösenord.",
-    "advanced": "Avancerade alternativ"
+    "advanced": "Avancerade alternativ",
+    "recipients": "Skicka via e-post",
+    "recipientsHelp": "Varje adress får länken så fort delningen skapas. Lösenordet skickas aldrig med.",
+    "recipientsNoSmtp": "E-post är inte konfigurerad på den här servern."
   },
   "created": {
     "title": "Delningslänk",

@@ -5,4 +5,5 @@
 <p>{% include "frag." ~ locale ~ ".share_recipient_notify.body" %}</p>
 <p>{% if file_names %}{% include "frag." ~ locale ~ ".share_recipient_notify.files" %}{% endif %}</p>
 <p><a href="{{ action_url }}">{% include "frag." ~ locale ~ ".share_recipient_notify.action" %}</a></p>
+<p>{% if password_protected %}{% include "frag." ~ locale ~ ".share_recipient_notify.password" %}{% endif %}</p>
 {% endblock %}

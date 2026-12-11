@@ -14,6 +14,11 @@
   "password_reset.body": "تلقّينا طلبًا لإعادة تعيين كلمة المرور لحسابك في {{ app_name }}.",
   "password_reset.expiry": "تنتهي صلاحية هذا الرابط خلال {{ expiry_minutes }} دقيقة.",
   "password_reset.subject": "أعِد تعيين كلمة مرور {{ app_name }}",
+  "reverse_share_invite.action": "رفع الملفات",
+  "reverse_share_invite.body": "دعاك {{ sender_name }} إلى رفع ملفات إلى «{{ link_name }}».",
+  "reverse_share_invite.expiry": "تنتهي صلاحية هذا الرابط في {{ expires_at }}.",
+  "reverse_share_invite.password": "صفحة الرفع هذه محمية بكلمة مرور. اطلبها من المُرسِل؛ لا تُرسَل كلمات المرور عبر البريد الإلكتروني أبدًا.",
+  "reverse_share_invite.subject": "دعاك {{ sender_name }} إلى رفع ملفات على {{ app_name }}",
   "reverse_share_owner_notify.action": "مراجعة الملفات المرفوعة",
   "reverse_share_owner_notify.body": "رفع {{ uploader_name }} ملفات إلى مشاركتك العكسية «{{ link_name }}».",
   "reverse_share_owner_notify.files": "{{ file_count }} ملف/ملفات: {{ file_names }}",
@@ -27,5 +32,6 @@
   "share_recipient_notify.action": "فتح الملفات المشاركة",
   "share_recipient_notify.body": "شارك {{ sender_name }} «{{ share_name }}» معك.",
   "share_recipient_notify.files": "{{ file_count }} ملف/ملفات: {{ file_names }}",
+  "share_recipient_notify.password": "هذا الرابط محمي بكلمة مرور. اطلبها من المُرسِل؛ لا تُرسَل كلمات المرور عبر البريد الإلكتروني أبدًا.",
   "share_recipient_notify.subject": "شارك {{ sender_name }} ملفات معك على {{ app_name }}"
 }

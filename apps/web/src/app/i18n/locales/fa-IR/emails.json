@@ -14,6 +14,11 @@
   "password_reset.body": "درخواستی برای بازنشانی گذرواژه حساب {{ app_name }} شما دریافت کردیم.",
   "password_reset.expiry": "این پیوند تا {{ expiry_minutes }} دقیقه دیگر منقضی می‌شود.",
   "password_reset.subject": "گذرواژه {{ app_name }} خود را بازنشانی کنید",
+  "reverse_share_invite.action": "بارگذاری فایل‌ها",
+  "reverse_share_invite.body": "{{ sender_name }} شما را به بارگذاری فایل در «{{ link_name }}» دعوت کرد.",
+  "reverse_share_invite.expiry": "این پیوند در {{ expires_at }} منقضی می‌شود.",
+  "reverse_share_invite.password": "این صفحهٔ بارگذاری با گذرواژه محافظت می‌شود. آن را از فرستنده بخواهید؛ گذرواژه‌ها هرگز با ایمیل فرستاده نمی‌شوند.",
+  "reverse_share_invite.subject": "{{ sender_name }} شما را به بارگذاری فایل در {{ app_name }} دعوت کرد",
   "reverse_share_owner_notify.action": "بررسی بارگذاری‌ها",
   "reverse_share_owner_notify.body": "{{ uploader_name }} پرونده‌هایی را در اشتراک معکوس «{{ link_name }}» شما بارگذاری کرد.",
   "reverse_share_owner_notify.files": "{{ file_count }} پرونده: {{ file_names }}",
@@ -27,5 +32,6 @@
   "share_recipient_notify.action": "باز کردن پرونده‌های اشتراکی",
   "share_recipient_notify.body": "{{ sender_name }} «{{ share_name }}» را با شما به اشتراک گذاشت.",
   "share_recipient_notify.files": "{{ file_count }} پرونده: {{ file_names }}",
+  "share_recipient_notify.password": "این پیوند با گذرواژه محافظت می‌شود. آن را از فرستنده بخواهید؛ گذرواژه‌ها هرگز با ایمیل فرستاده نمی‌شوند.",
   "share_recipient_notify.subject": "{{ sender_name }} پرونده‌هایی را با شما در {{ app_name }} به اشتراک گذاشت"
 }

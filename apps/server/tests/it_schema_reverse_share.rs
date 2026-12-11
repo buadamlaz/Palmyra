@@ -1104,6 +1104,7 @@ async fn it_schema_rs_upload_session_capability_and_locale() -> Result<()> {
         [
             "embed_grants",
             "reverse_share_assets",
+            "reverse_share_invites",
             "reverse_share_password_failures",
             "reverse_share_upload_sessions",
             "reverse_shares",

@@ -1,0 +1,11 @@
+{% if recipient_name %}{% include "frag." ~ locale ~ ".common.greeting" %}
+
+{% endif %}{% include "frag." ~ locale ~ ".reverse_share_invite.body" %}
+
+{% include "frag." ~ locale ~ ".reverse_share_invite.action" %}: {{ action_url }}
+
+{% if password_protected %}{% include "frag." ~ locale ~ ".reverse_share_invite.password" %}
+
+{% endif %}{% if expires_at %}{% include "frag." ~ locale ~ ".reverse_share_invite.expiry" %}
+
+{% endif %}{% include "frag." ~ locale ~ ".common.footer" %}

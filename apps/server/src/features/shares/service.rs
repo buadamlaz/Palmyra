@@ -7,6 +7,7 @@ use utoipa::openapi::path::Parameter;
 
 use crate::domain::alias::Alias;
 use crate::domain::clock::Clock;
+use crate::domain::email::Email;
 use crate::domain::secret::Secret;
 use crate::domain::time::Timestamp;
 use crate::features::audit::actions::{self, ShareFacts};
@@ -14,6 +15,11 @@ use crate::features::audit::model::{
     Actor, AuditEvent, ClientMetadata, Outcome, Target, TargetType,
 };
 use crate::features::audit::service::AuditService;
+use crate::features::email::link_mail::{
+    cooldown, hourly_room, sender_name, LinkMail, MAX_LINK_ADDRESSES, SHARE_RECIPIENTS,
+};
+use crate::features::email::model::{DisplayText, FileNames, MailParams, MAX_FILE_NAMES};
+use crate::features::email::EmailService;
 use crate::features::folders::{resolve_writable_folder, FolderError};
 use crate::features::settings::snapshot::SettingsHandle;
 use crate::features::users::model::UserId;
@@ -30,7 +36,8 @@ use crate::infra::http::pagination::{
 use super::error::ShareError;
 use super::model::{
     check_password, ItemSelection, NewShare, ShareChange, ShareDetail, ShareId, ShareItem,
-    ShareItemId, ShareRecord, ShareSummary, MAX_ITEMS, PUBLIC_ID_LEN,
+    ShareItemId, ShareRecipientId, ShareRecipientView, ShareRecord, ShareState, ShareSummary,
+    MAX_ITEMS, PUBLIC_ID_LEN,
 };
 use super::repo::{self, InsertShare, NewItem, StoredShare};
 
@@ -66,6 +73,7 @@ pub struct ShareService {
     settings: SettingsHandle,
     audit: AuditService,
     idempotency: IdempotencyService,
+    email: EmailService,
 }
 
 pub struct ListQuery {
@@ -79,6 +87,7 @@ impl ShareService {
         keys: Arc<KeyRing>,
         settings: SettingsHandle,
         audit: AuditService,
+        email: EmailService,
     ) -> Self {
         let idempotency =
             IdempotencyService::new(pools.clone(), Arc::clone(&clock), Arc::clone(&keys));
@@ -89,6 +98,7 @@ impl ShareService {
             settings,
             audit,
             idempotency,
+            email,
         }
     }
 
@@ -147,7 +157,8 @@ impl ShareService {
             .await?
             .ok_or(ShareError::NotFound)?;
         let items = repo::items(reader, owner, id).await?;
-        Ok(detail_of(record, items, now))
+        let recipients = SHARE_RECIPIENTS.list(reader, &id.to_string()).await?;
+        Ok(detail_of(record, items, recipients, now))
     }
 
     pub async fn create(
@@ -194,6 +205,17 @@ impl ShareService {
                 let added = self
                     .add_items_in_tx(tx, caller.owner, id, &new.items, now)
                     .await?;
+                let (recipients, mailed) = self
+                    .add_recipients_in_tx(
+                        tx,
+                        caller.owner,
+                        id,
+                        &new.recipients,
+                        true,
+                        "recipients",
+                        now,
+                    )
+                    .await?;
                 let detail = self
                     .detail_in_tx(tx.executor(), caller.owner, id, now)
                     .await?;
@@ -210,6 +232,15 @@ impl ShareService {
                     now,
                 );
                 self.audit.record_in_tx(tx, &event).await?;
+                if recipients > 0 {
+                    let event = self.event(
+                        caller,
+                        actions::share_recipients_changed(recipients, 0, mailed),
+                        id,
+                        now,
+                    );
+                    self.audit.record_in_tx(tx, &event).await?;
+                }
                 let body = serde_json::to_value(&detail)
                     .map_err(|_| ShareError::RepositoryInvariant { column: "response" })?;
                 self.idempotency
@@ -392,6 +423,7 @@ impl ShareService {
                 let current = repo::find_owned(tx.executor(), caller.owner, id)
                     .await?
                     .ok_or(ShareError::NotFound)?;
+                self.cancel_queued_mail(tx, id).await?;
                 if !repo::delete(tx.executor(), caller.owner, id).await? {
                     return Err(ShareError::NotFound);
                 }
@@ -405,6 +437,245 @@ impl ShareService {
                 Ok::<_, ShareError>(())
             })
             .await
+    }
+
+    /// Adds addresses to the share; with `notify` the newly added ones are
+    /// mailed. Addresses already on the share are left alone.
+    pub async fn add_recipients(
+        &self,
+        caller: &ShareCaller,
+        id: ShareId,
+        emails: Vec<Email>,
+        notify: bool,
+    ) -> Result<ShareDetail, ShareError> {
+        let now = self.now()?;
+        self.pools
+            .write_tx(self.clock.as_ref(), "shares.add_recipients", async |tx| {
+                repo::find_owned(tx.executor(), caller.owner, id)
+                    .await?
+                    .ok_or(ShareError::NotFound)?;
+                let (added, mailed) = self
+                    .add_recipients_in_tx(tx, caller.owner, id, &emails, notify, "emails", now)
+                    .await?;
+                if added > 0 {
+                    let event = self.event(
+                        caller,
+                        actions::share_recipients_changed(added, 0, mailed),
+                        id,
+                        now,
+                    );
+                    self.audit.record_in_tx(tx, &event).await?;
+                }
+                self.detail_in_tx(tx.executor(), caller.owner, id, now)
+                    .await
+            })
+            .await
+    }
+
+    pub async fn remove_recipient(
+        &self,
+        caller: &ShareCaller,
+        id: ShareId,
+        recipient: ShareRecipientId,
+    ) -> Result<(), ShareError> {
+        let now = self.now()?;
+        self.pools
+            .write_tx(self.clock.as_ref(), "shares.remove_recipient", async |tx| {
+                repo::find_owned(tx.executor(), caller.owner, id)
+                    .await?
+                    .ok_or(ShareError::NotFound)?;
+                let parent = id.to_string();
+                let row = SHARE_RECIPIENTS
+                    .find(tx.executor(), &parent, &recipient.to_string())
+                    .await?
+                    .ok_or(ShareError::RecipientNotFound)?;
+                if let Some(outbox) = row.outbox_id.as_deref().and_then(|id| id.parse().ok()) {
+                    self.email.cancel_in_tx(tx, outbox).await?;
+                }
+                if !SHARE_RECIPIENTS
+                    .delete(tx.executor(), &parent, &row.id)
+                    .await?
+                {
+                    return Err(ShareError::RecipientNotFound);
+                }
+                let event = self.event(caller, actions::share_recipients_changed(0, 1, 0), id, now);
+                self.audit.record_in_tx(tx, &event).await?;
+                Ok::<_, ShareError>(())
+            })
+            .await
+    }
+
+    /// Mails one recipient again, at most once per cooldown and within the
+    /// owner's hourly budget.
+    pub async fn notify_recipient(
+        &self,
+        caller: &ShareCaller,
+        id: ShareId,
+        recipient: ShareRecipientId,
+    ) -> Result<ShareRecipientView, ShareError> {
+        let now = self.now()?;
+        self.pools
+            .write_tx(self.clock.as_ref(), "shares.notify_recipient", async |tx| {
+                let record = repo::find_owned(tx.executor(), caller.owner, id)
+                    .await?
+                    .ok_or(ShareError::NotFound)?;
+                let parent = id.to_string();
+                let row = SHARE_RECIPIENTS
+                    .find(tx.executor(), &parent, &recipient.to_string())
+                    .await?
+                    .ok_or(ShareError::RecipientNotFound)?;
+                ensure_mailable(&record, now)?;
+                let smtp = self.settings.load().smtp.is_available();
+                if smtp {
+                    if let Some(limit) = cooldown(row.last_mailed_at, now) {
+                        return Err(ShareError::MailLimited(limit));
+                    }
+                    if let Some(limit) = hourly_room(tx.executor(), caller.owner, now, 1).await? {
+                        return Err(ShareError::MailLimited(limit));
+                    }
+                }
+                let email = Email::parse(&row.email)
+                    .map_err(|_| ShareError::RepositoryInvariant { column: "email" })?;
+                let params = self.mail_params(tx, caller.owner, &record).await?;
+                let mail = LinkMail {
+                    owner: caller.owner,
+                    params: &params,
+                    smtp,
+                    now,
+                };
+                let mailed = SHARE_RECIPIENTS
+                    .send(&self.email, tx, &mail, &row.id, email)
+                    .await?;
+                let event = self.event(
+                    caller,
+                    actions::share_recipients_changed(0, 0, u64::from(mailed)),
+                    id,
+                    now,
+                );
+                self.audit.record_in_tx(tx, &event).await?;
+                SHARE_RECIPIENTS
+                    .find(tx.executor(), &parent, &row.id)
+                    .await?
+                    .map(ShareRecipientView::from)
+                    .ok_or(ShareError::RecipientNotFound)
+            })
+            .await
+    }
+
+    /// Stores the addresses not yet on the share and, with `notify`, mails
+    /// them. Returns how many were added and how many mails were queued.
+    #[expect(
+        clippy::too_many_arguments,
+        reason = "the transaction, the share and the request parts travel together"
+    )]
+    async fn add_recipients_in_tx(
+        &self,
+        tx: &mut WriteTx<'_>,
+        owner: UserId,
+        id: ShareId,
+        emails: &[Email],
+        notify: bool,
+        field: &'static str,
+        now: Timestamp,
+    ) -> Result<(u64, u64), ShareError> {
+        if emails.is_empty() {
+            return Ok((0, 0));
+        }
+        let parent = id.to_string();
+        let existing = SHARE_RECIPIENTS.list(tx.executor(), &parent).await?;
+        let fresh: Vec<&Email> = emails
+            .iter()
+            .filter(|email| {
+                !existing
+                    .iter()
+                    .any(|row| row.email_normalized == email.normalized())
+            })
+            .collect();
+        if existing.len() + fresh.len() > MAX_LINK_ADDRESSES {
+            return Err(ShareError::invalid(&[field]));
+        }
+        if fresh.is_empty() {
+            return Ok((0, 0));
+        }
+        let smtp = notify && self.settings.load().smtp.is_available();
+        let params = if notify {
+            let record = repo::find_owned(tx.executor(), owner, id)
+                .await?
+                .ok_or(ShareError::NotFound)?;
+            ensure_mailable(&record, now)?;
+            if smtp {
+                if let Some(limit) = hourly_room(tx.executor(), owner, now, fresh.len()).await? {
+                    return Err(ShareError::MailLimited(limit));
+                }
+            }
+            Some(self.mail_params(tx, owner, &record).await?)
+        } else {
+            None
+        };
+        let (mut added, mut mailed) = (0_u64, 0_u64);
+        for email in fresh {
+            let row = ShareRecipientId::generate(self.clock.as_ref()).to_string();
+            if !SHARE_RECIPIENTS
+                .insert(tx.executor(), &row, &parent, email, now)
+                .await?
+            {
+                continue;
+            }
+            added += 1;
+            if let Some(params) = &params {
+                let mail = LinkMail {
+                    owner,
+                    params,
+                    smtp,
+                    now,
+                };
+                if SHARE_RECIPIENTS
+                    .send(&self.email, tx, &mail, &row, email.clone())
+                    .await?
+                {
+                    mailed += 1;
+                }
+            }
+        }
+        Ok((added, mailed))
+    }
+
+    /// The mail every recipient of this share receives. It names the share,
+    /// its files and whether a password is needed, never the password.
+    async fn mail_params(
+        &self,
+        tx: &mut WriteTx<'_>,
+        owner: UserId,
+        record: &ShareRecord,
+    ) -> Result<MailParams, ShareError> {
+        let sender = sender_name(tx.executor(), owner).await?;
+        let items = repo::items(tx.executor(), owner, record.id).await?;
+        let names = items
+            .iter()
+            .take(MAX_FILE_NAMES)
+            .map(|item| item.name.as_str());
+        Ok(MailParams::ShareRecipientNotify {
+            sender_name: DisplayText::new(&sender),
+            share_name: DisplayText::new(record.name.as_deref().unwrap_or(&record.alias)),
+            share_alias: DisplayText::new(&record.alias),
+            file_names: FileNames::new(names),
+            password_protected: record.password_protected,
+        })
+    }
+
+    /// Mails still queued for a share that is going away are not sent.
+    async fn cancel_queued_mail(
+        &self,
+        tx: &mut WriteTx<'_>,
+        id: ShareId,
+    ) -> Result<(), ShareError> {
+        let queued = SHARE_RECIPIENTS
+            .outbox_ids(tx.executor(), &id.to_string())
+            .await?;
+        for outbox in queued {
+            self.email.cancel_in_tx(tx, outbox).await?;
+        }
+        Ok(())
     }
 
     /// `expires_at` is `Some(None)` when the caller asks for no expiry and
@@ -500,7 +771,10 @@ impl ShareService {
             .await?
             .ok_or(ShareError::NotFound)?;
         let items = repo::items(&mut *connection, owner, id).await?;
-        Ok(detail_of(record, items, now))
+        let recipients = SHARE_RECIPIENTS
+            .list(&mut *connection, &id.to_string())
+            .await?;
+        Ok(detail_of(record, items, recipients, now))
     }
 
     fn event(
@@ -519,11 +793,24 @@ impl ShareService {
 fn detail_of(
     record: ShareRecord,
     items: Vec<super::model::ShareItemRecord>,
+    recipients: Vec<crate::features::email::link_mail::AddressRow>,
     now: Timestamp,
 ) -> ShareDetail {
     ShareDetail {
         share: ShareSummary::new(record, now),
         items: items.into_iter().map(ShareItem::from).collect(),
+        recipients: recipients
+            .into_iter()
+            .map(ShareRecipientView::from)
+            .collect(),
+    }
+}
+
+/// Mail goes out only for a link a visitor can open right now.
+fn ensure_mailable(record: &ShareRecord, now: Timestamp) -> Result<(), ShareError> {
+    match record.state(now) {
+        ShareState::Active => Ok(()),
+        state => Err(ShareError::NotAvailable { state }),
     }
 }
 

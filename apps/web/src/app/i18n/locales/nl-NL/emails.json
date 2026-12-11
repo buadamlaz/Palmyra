@@ -14,6 +14,11 @@
   "password_reset.body": "We hebben een verzoek ontvangen om het wachtwoord van je {{ app_name }}-account opnieuw in te stellen.",
   "password_reset.expiry": "Deze link verloopt over {{ expiry_minutes }} minuten.",
   "password_reset.subject": "Stel je {{ app_name }}-wachtwoord opnieuw in",
+  "reverse_share_invite.action": "Bestanden uploaden",
+  "reverse_share_invite.body": "{{ sender_name }} nodigt je uit om bestanden te uploaden naar ‘{{ link_name }}’.",
+  "reverse_share_invite.expiry": "Deze link verloopt op {{ expires_at }}.",
+  "reverse_share_invite.password": "Deze uploadpagina is beveiligd met een wachtwoord. Vraag het aan de afzender; wachtwoorden worden nooit per e-mail verstuurd.",
+  "reverse_share_invite.subject": "{{ sender_name }} nodigt je uit om bestanden te uploaden op {{ app_name }}",
   "reverse_share_owner_notify.action": "Uploads bekijken",
   "reverse_share_owner_notify.body": "{{ uploader_name }} heeft bestanden geüpload naar je omgekeerde share ‘{{ link_name }}’.",
   "reverse_share_owner_notify.files": "{{ file_count }} bestand(en): {{ file_names }}",
@@ -27,5 +32,6 @@
   "share_recipient_notify.action": "Gedeelde bestanden openen",
   "share_recipient_notify.body": "{{ sender_name }} heeft ‘{{ share_name }}’ met je gedeeld.",
   "share_recipient_notify.files": "{{ file_count }} bestand(en): {{ file_names }}",
+  "share_recipient_notify.password": "Deze link is beveiligd met een wachtwoord. Vraag het aan de afzender; wachtwoorden worden nooit per e-mail verstuurd.",
   "share_recipient_notify.subject": "{{ sender_name }} heeft bestanden met je gedeeld op {{ app_name }}"
 }

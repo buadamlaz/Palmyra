@@ -83,7 +83,10 @@
     "protect": "パスワード保護",
     "passwordRequired": "パスワードを入力するか生成してください。",
     "passwordKeep": "現在のパスワードを維持する場合は空欄のままにします。",
-    "advanced": "詳細オプション"
+    "advanced": "詳細オプション",
+    "recipients": "メールで送信",
+    "recipientsHelp": "共有の作成後すぐに、各アドレスへリンクが送られます。パスワードは含まれません。",
+    "recipientsNoSmtp": "このサーバーではメールが設定されていません。"
   },
   "created": {
     "title": "共有リンク",

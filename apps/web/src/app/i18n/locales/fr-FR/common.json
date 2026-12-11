@@ -30,5 +30,31 @@
       "label": "Menu du compte",
       "signOut": "Se déconnecter"
     }
+  },
+  "linkMail": {
+    "titleShare": "Envoyé par e-mail",
+    "titleInvite": "Invité par e-mail",
+    "noSmtp": "L'e-mail n'est pas configuré sur ce serveur, les liens ne peuvent donc pas être envoyés par e-mail. Un administrateur peut configurer SMTP dans les paramètres.",
+    "passwordNote": "Le mot de passe du lien n'est jamais inclus dans l'e-mail. Communiquez-le aux destinataires par un autre moyen.",
+    "add": "Adresses e-mail",
+    "placeholder": "nom@example.com, autre@example.com",
+    "send": "Envoyer",
+    "required": "Saisissez au moins une adresse e-mail.",
+    "invalid": "Une ou plusieurs adresses ne sont pas valides (affichées en rouge).",
+    "tooMany": "Un lien peut être envoyé à {{n}} adresses au maximum.",
+    "empty": "Pas encore envoyé à personne.",
+    "notSent": "Non envoyé",
+    "sentAt": "Dernier envoi {{date}} (total {{count}})",
+    "resend": "Renvoyer",
+    "remove": "Retirer",
+    "cancel": "Annuler",
+    "removeLabel": "Retirer {{email}}",
+    "removeConfirm": "Retirer {{email}} de la liste ? Les e-mails déjà envoyés ne sont pas rappelés.",
+    "state": {
+      "pending": "En attente",
+      "sent": "Envoyé",
+      "failed": "Échec",
+      "skipped_no_smtp": "Non envoyé (pas de SMTP)"
+    }
   }
 }

@@ -30,5 +30,31 @@
       "label": "Kontomenü",
       "signOut": "Abmelden"
     }
+  },
+  "linkMail": {
+    "titleShare": "Per E-Mail gesendet",
+    "titleInvite": "Per E-Mail eingeladen",
+    "noSmtp": "Auf diesem Server ist keine E-Mail eingerichtet, daher können Links nicht per E-Mail gesendet werden. Ein Administrator kann SMTP in den Einstellungen einrichten.",
+    "passwordNote": "Das Passwort des Links wird nie in die E-Mail geschrieben. Teilen Sie es den Empfängern auf anderem Weg mit.",
+    "add": "E-Mail-Adressen",
+    "placeholder": "name@example.com, weitere@example.com",
+    "send": "Senden",
+    "required": "Geben Sie mindestens eine E-Mail-Adresse ein.",
+    "invalid": "Eine oder mehrere Adressen sind ungültig (rot markiert).",
+    "tooMany": "Ein Link kann an höchstens {{n}} Adressen gesendet werden.",
+    "empty": "Noch an niemanden gesendet.",
+    "notSent": "Nicht gesendet",
+    "sentAt": "Zuletzt gesendet {{date}} (insgesamt {{count}})",
+    "resend": "Erneut senden",
+    "remove": "Entfernen",
+    "cancel": "Abbrechen",
+    "removeLabel": "{{email}} entfernen",
+    "removeConfirm": "{{email}} aus der Liste entfernen? Bereits gesendete E-Mails werden nicht zurückgerufen.",
+    "state": {
+      "pending": "In Warteschlange",
+      "sent": "Gesendet",
+      "failed": "Fehlgeschlagen",
+      "skipped_no_smtp": "Nicht gesendet (kein SMTP)"
+    }
   }
 }

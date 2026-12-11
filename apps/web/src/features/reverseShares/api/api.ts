@@ -165,3 +165,47 @@ export function useCopyReceivedFile() {
       ]),
   });
 }
+
+export type ReverseShareInviteView = components["schemas"]["ReverseShareInviteView"];
+
+export function useReverseShareInvites(id: string | null) {
+  return useQuery({
+    queryKey: qk.reverseShares.invites(id ?? ""),
+    queryFn: ({ signal }) =>
+      apiFetch("get", "/reverse-shares/{id}/invites", { path: { id: id ?? "" }, signal }),
+    enabled: id !== null,
+  });
+}
+
+function refreshInvites(client: QueryClient, id: string) {
+  return client.invalidateQueries({ queryKey: qk.reverseShares.invites(id) });
+}
+
+export function useInviteToReverseShare() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, emails }: { id: string; emails: string[] }) =>
+      apiFetch("post", "/reverse-shares/{id}/invites", { path: { id }, body: { emails } }),
+    onSuccess: (_data, { id }) => refreshInvites(client, id),
+  });
+}
+
+export function useResendReverseShareInvite() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, inviteId }: { id: string; inviteId: string }) =>
+      apiFetch("post", "/reverse-shares/{id}/invites/{inviteId}/resend", {
+        path: { id, inviteId },
+      }),
+    onSuccess: (_data, { id }) => refreshInvites(client, id),
+  });
+}
+
+export function useDeleteReverseShareInvite() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, inviteId }: { id: string; inviteId: string }) =>
+      apiFetch("delete", "/reverse-shares/{id}/invites/{inviteId}", { path: { id, inviteId } }),
+    onSuccess: (_data, { id }) => refreshInvites(client, id),
+  });
+}

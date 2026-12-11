@@ -14,6 +14,11 @@
   "password_reset.body": "Recebemos uma solicitação para redefinir a senha da sua conta {{ app_name }}.",
   "password_reset.expiry": "Este link expira em {{ expiry_minutes }} minutos.",
   "password_reset.subject": "Redefina sua senha do {{ app_name }}",
+  "reverse_share_invite.action": "Enviar arquivos",
+  "reverse_share_invite.body": "{{ sender_name }} convidou você para enviar arquivos para “{{ link_name }}”.",
+  "reverse_share_invite.expiry": "Este link expira em {{ expires_at }}.",
+  "reverse_share_invite.password": "Esta página de envio é protegida por senha. Peça a senha a quem enviou; senhas nunca são enviadas por e-mail.",
+  "reverse_share_invite.subject": "{{ sender_name }} convidou você para enviar arquivos no {{ app_name }}",
   "reverse_share_owner_notify.action": "Revisar envios",
   "reverse_share_owner_notify.body": "{{ uploader_name }} enviou arquivos para o seu compartilhamento reverso “{{ link_name }}”.",
   "reverse_share_owner_notify.files": "{{ file_count }} arquivo(s): {{ file_names }}",
@@ -27,5 +32,6 @@
   "share_recipient_notify.action": "Abrir arquivos compartilhados",
   "share_recipient_notify.body": "{{ sender_name }} compartilhou “{{ share_name }}” com você.",
   "share_recipient_notify.files": "{{ file_count }} arquivo(s): {{ file_names }}",
+  "share_recipient_notify.password": "Este link é protegido por senha. Peça a senha a quem enviou; senhas nunca são enviadas por e-mail.",
   "share_recipient_notify.subject": "{{ sender_name }} compartilhou arquivos com você no {{ app_name }}"
 }

@@ -47,7 +47,7 @@ function TabFace({ icon, label, selected }: { icon: ReactNode; label: string; se
 }
 
 export function BottomTabs({ entries, selectedKey }: BottomTabsProps) {
-  const { t } = useTranslation(["common", "files", "shares", "admin"]);
+  const { t } = useTranslation(["common", "files", "shares", "reverseShares", "admin"]);
   const { token } = theme.useToken();
   const direction = useTextDirection();
   const [moreOpen, setMoreOpen] = useState(false);

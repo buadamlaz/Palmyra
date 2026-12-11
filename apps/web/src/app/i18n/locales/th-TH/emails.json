@@ -14,6 +14,11 @@
   "password_reset.body": "เราได้รับคำขอรีเซ็ตรหัสผ่านสำหรับบัญชี {{ app_name }} ของคุณ",
   "password_reset.expiry": "ลิงก์นี้จะหมดอายุใน {{ expiry_minutes }} นาที",
   "password_reset.subject": "รีเซ็ตรหัสผ่าน {{ app_name }} ของคุณ",
+  "reverse_share_invite.action": "อัปโหลดไฟล์",
+  "reverse_share_invite.body": "{{ sender_name }} เชิญคุณอัปโหลดไฟล์ไปยัง “{{ link_name }}”",
+  "reverse_share_invite.expiry": "ลิงก์นี้จะหมดอายุในวันที่ {{ expires_at }}",
+  "reverse_share_invite.password": "หน้าอัปโหลดนี้ป้องกันด้วยรหัสผ่าน โปรดขอรหัสผ่านจากผู้ส่ง ระบบจะไม่ส่งรหัสผ่านทางอีเมลเด็ดขาด",
+  "reverse_share_invite.subject": "{{ sender_name }} เชิญคุณอัปโหลดไฟล์บน {{ app_name }}",
   "reverse_share_owner_notify.action": "ตรวจสอบไฟล์ที่อัปโหลด",
   "reverse_share_owner_notify.body": "{{ uploader_name }} อัปโหลดไฟล์ไปยังการแชร์ย้อนกลับ “{{ link_name }}” ของคุณ",
   "reverse_share_owner_notify.files": "{{ file_count }} ไฟล์: {{ file_names }}",
@@ -27,5 +32,6 @@
   "share_recipient_notify.action": "เปิดไฟล์ที่แชร์",
   "share_recipient_notify.body": "{{ sender_name }} แชร์ “{{ share_name }}” กับคุณ",
   "share_recipient_notify.files": "{{ file_count }} ไฟล์: {{ file_names }}",
+  "share_recipient_notify.password": "ลิงก์นี้ป้องกันด้วยรหัสผ่าน โปรดขอรหัสผ่านจากผู้ส่ง ระบบจะไม่ส่งรหัสผ่านทางอีเมลเด็ดขาด",
   "share_recipient_notify.subject": "{{ sender_name }} แชร์ไฟล์กับคุณบน {{ app_name }}"
 }

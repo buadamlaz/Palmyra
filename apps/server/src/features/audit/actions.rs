@@ -1203,6 +1203,16 @@ pub fn share_items_changed(added: u64, removed: u64) -> ActionSpec {
     ActionSpec::new(AuditAction::ShareItemsChanged, metadata)
 }
 
+/// Counts only: the addresses never reach the audit trail.
+pub fn share_recipients_changed(added: u64, removed: u64, mailed: u64) -> ActionSpec {
+    let metadata = Metadata::json(&[
+        ("added", Value::from(added)),
+        ("removed", Value::from(removed)),
+        ("mailed", Value::from(mailed)),
+    ]);
+    ActionSpec::new(AuditAction::ShareRecipientsChanged, metadata)
+}
+
 pub fn share_deleted(views: i64, downloads: i64) -> ActionSpec {
     let metadata = Metadata::json(&[
         ("views", Value::from(views)),
@@ -1275,6 +1285,16 @@ pub fn reverse_share_upload_completed(files: u64, bytes: u64, notified: bool) ->
         ("owner_notified", Value::from(notified)),
     ]);
     ActionSpec::new(AuditAction::ReverseShareUploadCompleted, metadata)
+}
+
+/// Counts only: the addresses never reach the audit trail.
+pub fn reverse_share_invites_changed(added: u64, removed: u64, mailed: u64) -> ActionSpec {
+    let metadata = Metadata::json(&[
+        ("added", Value::from(added)),
+        ("removed", Value::from(removed)),
+        ("mailed", Value::from(mailed)),
+    ]);
+    ActionSpec::new(AuditAction::ReverseShareInvitesChanged, metadata)
 }
 
 pub fn received_file_uploaded(facts: &FileUploadedFacts<'_>) -> ActionSpec {

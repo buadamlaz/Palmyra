@@ -83,7 +83,10 @@
     "protect": "Password protection",
     "passwordRequired": "Enter a password or generate one.",
     "passwordKeep": "Leave empty to keep the current password.",
-    "advanced": "Advanced options"
+    "advanced": "Advanced options",
+    "recipients": "Send by email",
+    "recipientsHelp": "Each address gets the link as soon as the share is created. The password is never included.",
+    "recipientsNoSmtp": "Email is not set up on this server."
   },
   "created": {
     "title": "Share link",

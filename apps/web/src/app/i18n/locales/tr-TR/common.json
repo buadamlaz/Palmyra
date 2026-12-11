@@ -30,5 +30,31 @@
       "label": "Hesap menüsü",
       "signOut": "Oturumu kapat"
     }
+  },
+  "linkMail": {
+    "titleShare": "E-postayla gönderilenler",
+    "titleInvite": "E-postayla davet edilenler",
+    "noSmtp": "Bu sunucuda e-posta ayarlı değil, bu yüzden link e-postayla gönderilemez. Yönetici Ayarlar bölümünden SMTP ayarlayabilir.",
+    "passwordNote": "Linkin şifresi e-postaya asla yazılmaz. Şifreyi alıcılara başka bir yolla iletin.",
+    "add": "E-posta adresleri",
+    "placeholder": "ad@ornek.com, diger@ornek.com",
+    "send": "Gönder",
+    "required": "En az bir e-posta adresi girin.",
+    "invalid": "Bir veya daha fazla adres geçersiz (kırmızıyla gösterilenler).",
+    "tooMany": "Bir link en fazla {{n}} adrese gönderilebilir.",
+    "empty": "Henüz kimseye gönderilmedi.",
+    "notSent": "Gönderilmedi",
+    "sentAt": "Son gönderim {{date}} (toplam {{count}})",
+    "resend": "Tekrar gönder",
+    "remove": "Kaldır",
+    "cancel": "Vazgeç",
+    "removeLabel": "{{email}} adresini kaldır",
+    "removeConfirm": "{{email}} listeden kaldırılsın mı? Gönderilmiş e-postalar geri alınmaz.",
+    "state": {
+      "pending": "Sırada",
+      "sent": "Gönderildi",
+      "failed": "Gönderilemedi",
+      "skipped_no_smtp": "Gönderilmedi (SMTP yok)"
+    }
   }
 }

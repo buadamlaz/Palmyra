@@ -17,7 +17,7 @@ export function NavigationMenu({
   collapsed = false,
   onNavigate,
 }: NavigationMenuProps) {
-  const { t } = useTranslation(["common", "files", "shares", "admin"]);
+  const { t } = useTranslation(["common", "files", "shares", "reverseShares", "admin"]);
   const { token } = theme.useToken();
   const item = (entry: NavigationEntry) => ({
     key: entry.key,

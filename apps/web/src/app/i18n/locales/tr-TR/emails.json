@@ -14,6 +14,11 @@
   "password_reset.body": "{{ app_name }} hesabınızın parolasını sıfırlama isteği aldık.",
   "password_reset.expiry": "Bu bağlantı {{ expiry_minutes }} dakika içinde sona erer.",
   "password_reset.subject": "{{ app_name }} parolanızı sıfırlayın",
+  "reverse_share_invite.action": "Dosya yükle",
+  "reverse_share_invite.body": "{{ sender_name }} sizi “{{ link_name }}” bağlantısına dosya yüklemeye davet etti.",
+  "reverse_share_invite.expiry": "Bu bağlantının süresi {{ expires_at }} tarihinde doluyor.",
+  "reverse_share_invite.password": "Bu yükleme sayfası parola ile korunuyor. Parolayı gönderen kişiden isteyin; parolalar hiçbir zaman e-postayla gönderilmez.",
+  "reverse_share_invite.subject": "{{ sender_name }} sizi {{ app_name }} üzerinde dosya yüklemeye davet etti",
   "reverse_share_owner_notify.action": "Yüklemeleri incele",
   "reverse_share_owner_notify.body": "{{ uploader_name }}, “{{ link_name }}” ters paylaşımınıza dosya yükledi.",
   "reverse_share_owner_notify.files": "{{ file_count }} dosya: {{ file_names }}",
@@ -27,5 +32,6 @@
   "share_recipient_notify.action": "Paylaşılan dosyaları aç",
   "share_recipient_notify.body": "{{ sender_name }} sizinle “{{ share_name }}” paylaştı.",
   "share_recipient_notify.files": "{{ file_count }} dosya: {{ file_names }}",
+  "share_recipient_notify.password": "Bu bağlantı parola ile korunuyor. Parolayı gönderen kişiden isteyin; parolalar hiçbir zaman e-postayla gönderilmez.",
   "share_recipient_notify.subject": "{{ sender_name }} {{ app_name }} üzerinde sizinle dosya paylaştı"
 }

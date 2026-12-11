@@ -83,7 +83,10 @@
     "protect": "Şifre koruması",
     "passwordRequired": "Bir şifre girin veya oluşturun.",
     "passwordKeep": "Mevcut şifreyi korumak için boş bırakın.",
-    "advanced": "Gelişmiş seçenekler"
+    "advanced": "Gelişmiş seçenekler",
+    "recipients": "E-postayla gönder",
+    "recipientsHelp": "Paylaşım oluşturulur oluşturulmaz her adrese link gider. Şifre e-postaya yazılmaz.",
+    "recipientsNoSmtp": "Bu sunucuda e-posta ayarlı değil."
   },
   "created": {
     "title": "Bağlantı oluşturuldu",

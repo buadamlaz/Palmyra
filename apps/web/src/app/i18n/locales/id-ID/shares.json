@@ -83,7 +83,10 @@
     "protect": "Perlindungan kata sandi",
     "passwordRequired": "Masukkan kata sandi atau buat satu.",
     "passwordKeep": "Kosongkan untuk mempertahankan kata sandi saat ini.",
-    "advanced": "Opsi lanjutan"
+    "advanced": "Opsi lanjutan",
+    "recipients": "Kirim lewat email",
+    "recipientsHelp": "Setiap alamat menerima tautan segera setelah berbagi dibuat. Kata sandi tidak pernah disertakan.",
+    "recipientsNoSmtp": "Email belum diatur di server ini."
   },
   "created": {
     "title": "Tautan berbagi",

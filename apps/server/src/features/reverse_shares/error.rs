@@ -4,6 +4,7 @@ use crate::domain::error_code::ErrorCode;
 use crate::domain::time::InvalidTimestamp;
 use crate::features::audit::error::AuditError;
 use crate::features::email::error::EmailError;
+use crate::features::email::link_mail::LinkMailLimit;
 use crate::features::quota::error::QuotaError;
 use crate::features::transfers::error::TransferError;
 use crate::infra::crypto::CryptoError;
@@ -40,6 +41,8 @@ pub enum ReverseShareError {
         limit: u64,
     },
     ReceivedNotFound,
+    InviteNotFound,
+    MailLimited(LinkMailLimit),
     FolderNotFound,
     StorageUnavailable,
     ProviderUnsupported,
@@ -99,6 +102,8 @@ impl ReverseShareError {
             Self::LimitReached { .. } => "reverse_share_limit_reached",
             Self::FileTooLarge { .. } => "reverse_share_file_too_large",
             Self::ReceivedNotFound => "received_file_not_found",
+            Self::InviteNotFound => "reverse_share_invite_not_found",
+            Self::MailLimited(_) => "reverse_share_mail_limited",
             Self::FolderNotFound => "reverse_share_folder_not_found",
             Self::StorageUnavailable => "reverse_share_storage_unavailable",
             Self::ProviderUnsupported => "reverse_share_provider_unsupported",
@@ -135,6 +140,10 @@ impl ReverseShareError {
             Self::FileTooLarge { limit } => ApiError::new(ErrorCode::FileTooLarge)
                 .with_detail("maxSizeBytes", i64::try_from(*limit).unwrap_or(i64::MAX)),
             Self::ReceivedNotFound => ApiError::new(ErrorCode::FileNotFound),
+            Self::InviteNotFound => ApiError::new(ErrorCode::NotFound),
+            Self::MailLimited(limit) => {
+                ApiError::new(ErrorCode::RateLimited).with_detail("scope", limit.scope)
+            }
             Self::FolderNotFound => ApiError::new(ErrorCode::FolderNotFound),
             Self::StorageUnavailable | Self::ProviderUnsupported => {
                 ApiError::new(ErrorCode::StorageUnavailable)
@@ -177,6 +186,8 @@ impl fmt::Display for ReverseShareError {
             }
             Self::FileTooLarge { limit } => write!(f, "the file exceeds the {limit}-byte limit"),
             Self::ReceivedNotFound => f.write_str("the received file does not exist"),
+            Self::InviteNotFound => f.write_str("the address is not invited to this link"),
+            Self::MailLimited(limit) => write!(f, "invitation mail refused: {limit}"),
             Self::FolderNotFound => f.write_str("the target folder does not exist"),
             Self::StorageUnavailable => f.write_str("the storage backend is unavailable"),
             Self::ProviderUnsupported => {
@@ -220,8 +231,16 @@ from_error!(
     QuotaError => Quota,
     LifecycleError => Lifecycle,
     StorageError => Storage,
-    EmailError => Email,
 );
+
+impl From<EmailError> for ReverseShareError {
+    fn from(error: EmailError) -> Self {
+        match error {
+            EmailError::Database(error) => Self::Db(error),
+            other => Self::Email(other),
+        }
+    }
+}
 
 impl From<sqlx::Error> for ReverseShareError {
     fn from(error: sqlx::Error) -> Self {
