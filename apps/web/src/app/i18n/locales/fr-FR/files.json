@@ -1,1 +1,74 @@
-{}
+{
+  "pageTitle": "Mes fichiers",
+  "title": "Mes fichiers",
+  "actions": {
+    "createFolder": "Créer un dossier",
+    "preview": "Aperçu",
+    "download": "Télécharger",
+    "rename": "Renommer",
+    "move": "Déplacer",
+    "delete": "Supprimer",
+    "more": "Plus d'actions pour {{name}}",
+    "cancel": "Annuler",
+    "close": "Fermer",
+    "retry": "Réessayer",
+    "loadMore": "Charger plus"
+  },
+  "columns": {
+    "name": "Nom",
+    "size": "Taille",
+    "updated": "Dernière modification",
+    "actions": "Actions"
+  },
+  "breadcrumb": {
+    "label": "Chemin du dossier",
+    "root": "Mes fichiers"
+  },
+  "search": {
+    "label": "Rechercher des fichiers",
+    "placeholder": "Rechercher des fichiers…",
+    "results": "Résultats pour \"{{query}}\""
+  },
+  "view": {
+    "label": "Affichage",
+    "table": "Tableau",
+    "grid": "Grille"
+  },
+  "empty": {
+    "folder": "Ce dossier est vide.",
+    "search": "Aucun fichier ne correspond à \"{{query}}\"."
+  },
+  "selection": {
+    "count": "Sélectionnés : {{count}}",
+    "clear": "Effacer la sélection"
+  },
+  "name": {
+    "label": "Nom",
+    "required": "Saisissez un nom."
+  },
+  "create": {
+    "title": "Créer un dossier",
+    "submit": "Créer"
+  },
+  "rename": {
+    "title": "Renommer",
+    "submit": "Enregistrer"
+  },
+  "move": {
+    "title": "Déplacer les éléments",
+    "target": "Dossier de destination",
+    "placeholder": "Choisir un dossier",
+    "submit": "Déplacer"
+  },
+  "delete": {
+    "title": "Supprimer les éléments",
+    "summary": "{{files}} fichier(s) et {{folders}} dossier(s) seront supprimés, {{size}} au total.",
+    "permanent": "Les éléments supprimés ne peuvent pas être restaurés.",
+    "sharesWarning": "Ces partages perdront des éléments :",
+    "partial": "Certains éléments n'ont pas pu être supprimés. La liste a été actualisée.",
+    "submit": "Supprimer"
+  },
+  "preview": {
+    "unavailable": "Ce type de fichier ne peut pas être prévisualisé. Téléchargez-le pour l'ouvrir."
+  }
+}

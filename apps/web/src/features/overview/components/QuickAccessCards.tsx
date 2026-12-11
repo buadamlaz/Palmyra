@@ -13,7 +13,7 @@ interface QuickAccessItem {
 // A card links somewhere only once that page exists; until then it is shown
 // as "coming soon" so the dashboard keeps the Palmr v3 shape.
 const ITEMS: readonly QuickAccessItem[] = [
-  { key: "files", icon: IconFolders, path: null },
+  { key: "files", icon: IconFolders, path: "/files" },
   { key: "shares", icon: IconShare2, path: null },
   { key: "receive", icon: IconDeviceDesktopDown, path: null },
 ];

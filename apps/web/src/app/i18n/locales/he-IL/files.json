@@ -1,1 +1,74 @@
-{}
+{
+  "pageTitle": "הקבצים שלי",
+  "title": "הקבצים שלי",
+  "actions": {
+    "createFolder": "יצירת תיקייה",
+    "preview": "תצוגה מקדימה",
+    "download": "הורדה",
+    "rename": "שינוי שם",
+    "move": "העברה",
+    "delete": "מחיקה",
+    "more": "פעולות נוספות עבור {{name}}",
+    "cancel": "ביטול",
+    "close": "סגירה",
+    "retry": "נסה שוב",
+    "loadMore": "טען עוד"
+  },
+  "columns": {
+    "name": "שם",
+    "size": "גודל",
+    "updated": "שונה לאחרונה",
+    "actions": "פעולות"
+  },
+  "breadcrumb": {
+    "label": "נתיב התיקייה",
+    "root": "הקבצים שלי"
+  },
+  "search": {
+    "label": "חיפוש קבצים",
+    "placeholder": "חיפוש קבצים…",
+    "results": "תוצאות עבור \"{{query}}\""
+  },
+  "view": {
+    "label": "תצוגה",
+    "table": "טבלה",
+    "grid": "רשת"
+  },
+  "empty": {
+    "folder": "התיקייה הזו ריקה.",
+    "search": "אין קבצים התואמים ל-\"{{query}}\"."
+  },
+  "selection": {
+    "count": "נבחרו: {{count}}",
+    "clear": "נקה בחירה"
+  },
+  "name": {
+    "label": "שם",
+    "required": "הזן שם."
+  },
+  "create": {
+    "title": "יצירת תיקייה",
+    "submit": "יצירה"
+  },
+  "rename": {
+    "title": "שינוי שם",
+    "submit": "שמירה"
+  },
+  "move": {
+    "title": "העברת פריטים",
+    "target": "תיקיית יעד",
+    "placeholder": "בחר תיקייה",
+    "submit": "העברה"
+  },
+  "delete": {
+    "title": "מחיקת פריטים",
+    "summary": "פעולה זו תמחק {{files}} קבצים ו-{{folders}} תיקיות, בסך הכול {{size}}.",
+    "permanent": "לא ניתן לשחזר פריטים שנמחקו.",
+    "sharesWarning": "בשיתופים האלה יחסרו פריטים:",
+    "partial": "לא ניתן היה למחוק חלק מהפריטים. הרשימה רועננה.",
+    "submit": "מחיקה"
+  },
+  "preview": {
+    "unavailable": "לא ניתן להציג תצוגה מקדימה של סוג קובץ זה. הורד אותו כדי לפתוח."
+  }
+}

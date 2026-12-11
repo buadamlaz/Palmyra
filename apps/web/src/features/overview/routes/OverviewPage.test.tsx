@@ -1,6 +1,7 @@
 import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { http, HttpResponse } from "msw";
+import { MemoryRouter } from "react-router";
 import { describe, expect, test } from "vitest";
 import { renderFeature } from "../../../test/renderFeature";
 import { server } from "../../../test/server";
@@ -24,7 +25,11 @@ function usage(usedBytes: number, quotaBytes: number | null) {
 describe("component_overview_dashboard", () => {
   test("shows the v3 title, storage against the quota and the quick-access row", async () => {
     server.use(http.get(USAGE_URL, () => HttpResponse.json(usage(2.5 * GIB, 10 * GIB))));
-    await renderFeature(<OverviewPage />);
+    await renderFeature(
+      <MemoryRouter>
+        <OverviewPage />
+      </MemoryRouter>,
+    );
 
     expect(await screen.findByRole("heading", { level: 1, name: "Overview" })).toBeDefined();
     const card = screen.getByTestId("storage-card");
@@ -37,7 +42,11 @@ describe("component_overview_dashboard", () => {
 
   test("an unlimited quota shows no bar and no available space", async () => {
     server.use(http.get(USAGE_URL, () => HttpResponse.json(usage(3 * GIB, null))));
-    await renderFeature(<OverviewPage />);
+    await renderFeature(
+      <MemoryRouter>
+        <OverviewPage />
+      </MemoryRouter>,
+    );
 
     const card = await screen.findByTestId("storage-card");
     expect(await within(card).findByText("Total: Unlimited")).toBeDefined();
@@ -60,7 +69,11 @@ describe("component_overview_dashboard", () => {
           : HttpResponse.json(usage(1 * GIB, 4 * GIB)),
       ),
     );
-    await renderFeature(<OverviewPage />);
+    await renderFeature(
+      <MemoryRouter>
+        <OverviewPage />
+      </MemoryRouter>,
+    );
 
     const retry = await screen.findByRole("button", { name: /Try again/ });
     fail = false;
@@ -71,13 +84,20 @@ describe("component_overview_dashboard", () => {
     });
   });
 
-  test("quick-access cards stay inert until their pages exist", async () => {
+  test("My files links to its page; the others stay inert until their pages exist", async () => {
     server.use(http.get(USAGE_URL, () => HttpResponse.json(usage(0, null))));
-    const { view } = await renderFeature(<OverviewPage />);
+    const { view } = await renderFeature(
+      <MemoryRouter>
+        <OverviewPage />
+      </MemoryRouter>,
+    );
 
     const row = await screen.findByTestId("quick-access");
+    const files = within(row).getByTestId("quick-access-files");
+    expect(within(files).getByText("My files")).toBeDefined();
+    expect(within(files).queryByText("Coming soon")).toBeNull();
+    expect(files.closest("a")?.getAttribute("href")).toBe("/files");
     for (const [key, title] of [
-      ["files", "My files"],
       ["shares", "My shares"],
       ["receive", "Receive links"],
     ] as const) {
@@ -86,6 +106,6 @@ describe("component_overview_dashboard", () => {
       expect(within(card).getByText("Coming soon")).toBeDefined();
       expect(card.getAttribute("aria-disabled")).toBe("true");
     }
-    expect(view.container.querySelectorAll("a")).toHaveLength(0);
+    expect(view.container.querySelectorAll("a")).toHaveLength(1);
   });
 });

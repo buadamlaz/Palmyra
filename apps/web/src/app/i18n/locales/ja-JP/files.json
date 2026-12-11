@@ -1,1 +1,74 @@
-{}
+{
+  "pageTitle": "マイファイル",
+  "title": "マイファイル",
+  "actions": {
+    "createFolder": "フォルダを作成",
+    "preview": "プレビュー",
+    "download": "ダウンロード",
+    "rename": "名前を変更",
+    "move": "移動",
+    "delete": "削除",
+    "more": "{{name}} のその他の操作",
+    "cancel": "キャンセル",
+    "close": "閉じる",
+    "retry": "再試行",
+    "loadMore": "さらに読み込む"
+  },
+  "columns": {
+    "name": "名前",
+    "size": "サイズ",
+    "updated": "最終更新",
+    "actions": "操作"
+  },
+  "breadcrumb": {
+    "label": "フォルダのパス",
+    "root": "マイファイル"
+  },
+  "search": {
+    "label": "ファイルを検索",
+    "placeholder": "ファイルを検索…",
+    "results": "「{{query}}」の検索結果"
+  },
+  "view": {
+    "label": "表示",
+    "table": "テーブル",
+    "grid": "グリッド"
+  },
+  "empty": {
+    "folder": "このフォルダは空です。",
+    "search": "「{{query}}」に一致するファイルはありません。"
+  },
+  "selection": {
+    "count": "選択中: {{count}}",
+    "clear": "選択を解除"
+  },
+  "name": {
+    "label": "名前",
+    "required": "名前を入力してください。"
+  },
+  "create": {
+    "title": "フォルダを作成",
+    "submit": "作成"
+  },
+  "rename": {
+    "title": "名前を変更",
+    "submit": "保存"
+  },
+  "move": {
+    "title": "項目を移動",
+    "target": "移動先フォルダ",
+    "placeholder": "フォルダを選択",
+    "submit": "移動"
+  },
+  "delete": {
+    "title": "項目を削除",
+    "summary": "{{files}} 個のファイルと {{folders}} 個のフォルダ(合計 {{size}})を削除します。",
+    "permanent": "削除した項目は復元できません。",
+    "sharesWarning": "次の共有から項目が失われます:",
+    "partial": "一部の項目を削除できませんでした。リストを更新しました。",
+    "submit": "削除"
+  },
+  "preview": {
+    "unavailable": "このファイル形式はプレビューできません。ダウンロードして開いてください。"
+  }
+}

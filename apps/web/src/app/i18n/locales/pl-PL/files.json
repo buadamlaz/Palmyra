@@ -1,1 +1,74 @@
-{}
+{
+  "pageTitle": "Moje pliki",
+  "title": "Moje pliki",
+  "actions": {
+    "createFolder": "Utwórz folder",
+    "preview": "Podgląd",
+    "download": "Pobierz",
+    "rename": "Zmień nazwę",
+    "move": "Przenieś",
+    "delete": "Usuń",
+    "more": "Więcej działań dla: {{name}}",
+    "cancel": "Anuluj",
+    "close": "Zamknij",
+    "retry": "Spróbuj ponownie",
+    "loadMore": "Załaduj więcej"
+  },
+  "columns": {
+    "name": "Nazwa",
+    "size": "Rozmiar",
+    "updated": "Ostatnia modyfikacja",
+    "actions": "Działania"
+  },
+  "breadcrumb": {
+    "label": "Ścieżka folderu",
+    "root": "Moje pliki"
+  },
+  "search": {
+    "label": "Szukaj plików",
+    "placeholder": "Szukaj plików…",
+    "results": "Wyniki dla \"{{query}}\""
+  },
+  "view": {
+    "label": "Widok",
+    "table": "Tabela",
+    "grid": "Siatka"
+  },
+  "empty": {
+    "folder": "Ten folder jest pusty.",
+    "search": "Brak plików pasujących do \"{{query}}\"."
+  },
+  "selection": {
+    "count": "Zaznaczono: {{count}}",
+    "clear": "Wyczyść zaznaczenie"
+  },
+  "name": {
+    "label": "Nazwa",
+    "required": "Wpisz nazwę."
+  },
+  "create": {
+    "title": "Utwórz folder",
+    "submit": "Utwórz"
+  },
+  "rename": {
+    "title": "Zmień nazwę",
+    "submit": "Zapisz"
+  },
+  "move": {
+    "title": "Przenieś elementy",
+    "target": "Folder docelowy",
+    "placeholder": "Wybierz folder",
+    "submit": "Przenieś"
+  },
+  "delete": {
+    "title": "Usuń elementy",
+    "summary": "Zostanie usuniętych plików: {{files}}, folderów: {{folders}}, łącznie {{size}}.",
+    "permanent": "Usuniętych elementów nie można przywrócić.",
+    "sharesWarning": "Z tych udostępnień znikną elementy:",
+    "partial": "Nie udało się usunąć niektórych elementów. Lista została odświeżona.",
+    "submit": "Usuń"
+  },
+  "preview": {
+    "unavailable": "Podgląd tego typu pliku jest niedostępny. Pobierz go, aby otworzyć."
+  }
+}

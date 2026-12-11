@@ -1,1 +1,74 @@
-{}
+{
+  "pageTitle": "Meine Dateien",
+  "title": "Meine Dateien",
+  "actions": {
+    "createFolder": "Ordner erstellen",
+    "preview": "Vorschau",
+    "download": "Herunterladen",
+    "rename": "Umbenennen",
+    "move": "Verschieben",
+    "delete": "Löschen",
+    "more": "Weitere Aktionen für {{name}}",
+    "cancel": "Abbrechen",
+    "close": "Schließen",
+    "retry": "Erneut versuchen",
+    "loadMore": "Mehr laden"
+  },
+  "columns": {
+    "name": "Name",
+    "size": "Größe",
+    "updated": "Zuletzt geändert",
+    "actions": "Aktionen"
+  },
+  "breadcrumb": {
+    "label": "Ordnerpfad",
+    "root": "Meine Dateien"
+  },
+  "search": {
+    "label": "Dateien durchsuchen",
+    "placeholder": "Dateien durchsuchen…",
+    "results": "Ergebnisse für \"{{query}}\""
+  },
+  "view": {
+    "label": "Ansicht",
+    "table": "Tabelle",
+    "grid": "Raster"
+  },
+  "empty": {
+    "folder": "Dieser Ordner ist leer.",
+    "search": "Keine Dateien entsprechen \"{{query}}\"."
+  },
+  "selection": {
+    "count": "Ausgewählt: {{count}}",
+    "clear": "Auswahl aufheben"
+  },
+  "name": {
+    "label": "Name",
+    "required": "Geben Sie einen Namen ein."
+  },
+  "create": {
+    "title": "Ordner erstellen",
+    "submit": "Erstellen"
+  },
+  "rename": {
+    "title": "Umbenennen",
+    "submit": "Speichern"
+  },
+  "move": {
+    "title": "Elemente verschieben",
+    "target": "Zielordner",
+    "placeholder": "Ordner auswählen",
+    "submit": "Verschieben"
+  },
+  "delete": {
+    "title": "Elemente löschen",
+    "summary": "Dabei werden {{files}} Datei(en) und {{folders}} Ordner gelöscht, insgesamt {{size}}.",
+    "permanent": "Gelöschte Elemente können nicht wiederhergestellt werden.",
+    "sharesWarning": "Diese Freigaben verlieren Elemente:",
+    "partial": "Einige Elemente konnten nicht gelöscht werden. Die Liste wurde aktualisiert.",
+    "submit": "Löschen"
+  },
+  "preview": {
+    "unavailable": "Dieser Dateityp kann nicht in der Vorschau angezeigt werden. Laden Sie die Datei herunter, um sie zu öffnen."
+  }
+}

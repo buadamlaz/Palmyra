@@ -1,1 +1,74 @@
-{}
+{
+  "pageTitle": "Mina filer",
+  "title": "Mina filer",
+  "actions": {
+    "createFolder": "Skapa mapp",
+    "preview": "Förhandsgranska",
+    "download": "Ladda ned",
+    "rename": "Byt namn",
+    "move": "Flytta",
+    "delete": "Ta bort",
+    "more": "Fler åtgärder för {{name}}",
+    "cancel": "Avbryt",
+    "close": "Stäng",
+    "retry": "Försök igen",
+    "loadMore": "Ladda fler"
+  },
+  "columns": {
+    "name": "Namn",
+    "size": "Storlek",
+    "updated": "Senast ändrad",
+    "actions": "Åtgärder"
+  },
+  "breadcrumb": {
+    "label": "Mappsökväg",
+    "root": "Mina filer"
+  },
+  "search": {
+    "label": "Sök filer",
+    "placeholder": "Sök filer…",
+    "results": "Resultat för \"{{query}}\""
+  },
+  "view": {
+    "label": "Vy",
+    "table": "Tabell",
+    "grid": "Rutnät"
+  },
+  "empty": {
+    "folder": "Den här mappen är tom.",
+    "search": "Inga filer matchar \"{{query}}\"."
+  },
+  "selection": {
+    "count": "Markerade: {{count}}",
+    "clear": "Avmarkera"
+  },
+  "name": {
+    "label": "Namn",
+    "required": "Ange ett namn."
+  },
+  "create": {
+    "title": "Skapa mapp",
+    "submit": "Skapa"
+  },
+  "rename": {
+    "title": "Byt namn",
+    "submit": "Spara"
+  },
+  "move": {
+    "title": "Flytta objekt",
+    "target": "Målmapp",
+    "placeholder": "Välj en mapp",
+    "submit": "Flytta"
+  },
+  "delete": {
+    "title": "Ta bort objekt",
+    "summary": "Detta tar bort {{files}} fil(er) och {{folders}} mapp(ar), totalt {{size}}.",
+    "permanent": "Borttagna objekt kan inte återställas.",
+    "sharesWarning": "Dessa delningar kommer att förlora objekt:",
+    "partial": "Vissa objekt kunde inte tas bort. Listan har uppdaterats.",
+    "submit": "Ta bort"
+  },
+  "preview": {
+    "unavailable": "Den här filtypen kan inte förhandsgranskas. Ladda ned den för att öppna den."
+  }
+}
