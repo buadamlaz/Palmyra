@@ -1,1 +1,120 @@
-{}
+{
+  "pageTitle": "Meus compartilhamentos",
+  "actions": {
+    "create": "Criar compartilhamento",
+    "share": "Compartilhar",
+    "copy": "Copiar link",
+    "copied": "Link copiado",
+    "open": "Detalhes",
+    "edit": "Editar",
+    "disable": "Desativar",
+    "enable": "Ativar",
+    "delete": "Excluir",
+    "more": "Ações de {{name}}",
+    "retry": "Tentar novamente",
+    "loadMore": "Carregar mais"
+  },
+  "columns": {
+    "name": "Nome",
+    "state": "Status",
+    "security": "Segurança",
+    "files": "Arquivos",
+    "views": "Visualizações",
+    "downloads": "Downloads",
+    "actions": "Ações"
+  },
+  "search": {
+    "label": "Pesquisar compartilhamentos"
+  },
+  "filter": {
+    "label": "Mostrar",
+    "all": "Todos",
+    "active": "Ativos",
+    "ended": "Encerrados"
+  },
+  "state": {
+    "active": "Ativo",
+    "inactive": "Desativado",
+    "expired": "Expirado",
+    "exhausted": "Limite atingido",
+    "suspended": "Suspenso"
+  },
+  "expiry": {
+    "never": "Sem expiração",
+    "left": "Restam {{time}}"
+  },
+  "security": {
+    "password": "Senha",
+    "open": "Público"
+  },
+  "empty": {
+    "title": "Nenhum compartilhamento ainda",
+    "text": "Escolha algo em Meus arquivos e selecione “Compartilhar”; você define o link, a validade e a senha.",
+    "filtered": "Nenhum compartilhamento encontrado"
+  },
+  "notice": {
+    "publicPending": "A página pública de compartilhamento chega na próxima etapa; até lá, o link não abre para os visitantes."
+  },
+  "form": {
+    "title": "Criar compartilhamento",
+    "editTitle": "Editar compartilhamento",
+    "name": "Nome do compartilhamento",
+    "nameRequired": "O nome do compartilhamento é obrigatório.",
+    "selected": "{{n}} item(ns) selecionado(s)",
+    "expiry": "Expira",
+    "presets": {
+      "keep": "Manter",
+      "h1": "1 hora",
+      "h3": "3 horas",
+      "d1": "1 dia",
+      "d3": "3 dias",
+      "d7": "7 dias",
+      "d30": "30 dias",
+      "never": "Sem expiração"
+    },
+    "endsAt": "Termina em {{date}}.",
+    "endsNever": "O link continua aberto até você desativá-lo ou excluí-lo.",
+    "maxLifetime": "Seu administrador limita os links a {{days}} dias.",
+    "password": "Senha",
+    "passwordHelp": "Os visitantes digitam esta senha antes de ver os arquivos. Opcional.",
+    "passwordMin": "Pelo menos {{n}} caracteres.",
+    "passwordSet": "Uma senha está definida.",
+    "passwordNone": "Sem senha: qualquer pessoa com o link pode abri-lo.",
+    "passwordAdd": "Adicionar senha",
+    "passwordChange": "Alterar senha",
+    "passwordRemove": "Remover senha",
+    "generate": "Gerar",
+    "maxViews": "Limite de visualizações",
+    "maxDownloads": "Limite de downloads",
+    "limitsHelp": "Deixe vazio para não ter limite.",
+    "limitMin": "Deve ser 1 ou mais.",
+    "alias": "Link",
+    "aliasHelp": "Opcional: 3 a 64 letras, dígitos, _ ou -. Se ficar vazio, um link aleatório é criado.",
+    "aliasHelpEdit": "Alterar faz o link antigo parar de funcionar.",
+    "aliasInvalid": "Use 3 a 64 letras, dígitos, _ ou -.",
+    "description": "Descrição",
+    "showOwner": "Mostrar meu nome na página de compartilhamento",
+    "cancel": "Cancelar",
+    "submit": "Criar compartilhamento",
+    "save": "Salvar",
+    "optional": "(opcional)"
+  },
+  "created": {
+    "title": "Compartilhamento pronto",
+    "done": "Concluir",
+    "downloads": "{{n}} downloads"
+  },
+  "detail": {
+    "title": "Detalhes do compartilhamento",
+    "created": "Criado",
+    "lastAccess": "Último acesso",
+    "never": "Nunca",
+    "items": "Arquivos",
+    "remove": "Remover {{name}} do compartilhamento"
+  },
+  "delete": {
+    "title": "Excluir este compartilhamento?",
+    "text": "O link para de funcionar imediatamente. Seus arquivos e pastas não são afetados.",
+    "confirm": "Excluir"
+  }
+}

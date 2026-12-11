@@ -1,1 +1,120 @@
-{}
+{
+  "pageTitle": "Moje udostępnienia",
+  "actions": {
+    "create": "Utwórz udostępnienie",
+    "share": "Udostępnij",
+    "copy": "Kopiuj link",
+    "copied": "Skopiowano link",
+    "open": "Szczegóły",
+    "edit": "Edytuj",
+    "disable": "Wyłącz",
+    "enable": "Włącz",
+    "delete": "Usuń",
+    "more": "Akcje dla: {{name}}",
+    "retry": "Spróbuj ponownie",
+    "loadMore": "Wczytaj więcej"
+  },
+  "columns": {
+    "name": "Nazwa",
+    "state": "Status",
+    "security": "Zabezpieczenia",
+    "files": "Pliki",
+    "views": "Wyświetlenia",
+    "downloads": "Pobrania",
+    "actions": "Akcje"
+  },
+  "search": {
+    "label": "Szukaj udostępnień"
+  },
+  "filter": {
+    "label": "Pokaż",
+    "all": "Wszystkie",
+    "active": "Aktywne",
+    "ended": "Zakończone"
+  },
+  "state": {
+    "active": "Aktywne",
+    "inactive": "Wyłączone",
+    "expired": "Wygasło",
+    "exhausted": "Osiągnięto limit",
+    "suspended": "Zawieszone"
+  },
+  "expiry": {
+    "never": "Bez wygaśnięcia",
+    "left": "Zostało {{time}}"
+  },
+  "security": {
+    "password": "Hasło",
+    "open": "Publiczne"
+  },
+  "empty": {
+    "title": "Brak udostępnień",
+    "text": "Wybierz coś w Moich plikach i kliknij „Udostępnij”; link, ważność i hasło ustawiasz sam.",
+    "filtered": "Brak pasujących udostępnień"
+  },
+  "notice": {
+    "publicPending": "Publiczna strona udostępnienia pojawi się w następnym kroku; do tego czasu link nie otworzy się dla odwiedzających."
+  },
+  "form": {
+    "title": "Utwórz udostępnienie",
+    "editTitle": "Edytuj udostępnienie",
+    "name": "Nazwa udostępnienia",
+    "nameRequired": "Nazwa udostępnienia jest wymagana.",
+    "selected": "Wybrano elementów: {{n}}",
+    "expiry": "Wygasa",
+    "presets": {
+      "keep": "Bez zmian",
+      "h1": "1 godzina",
+      "h3": "3 godziny",
+      "d1": "1 dzień",
+      "d3": "3 dni",
+      "d7": "7 dni",
+      "d30": "30 dni",
+      "never": "Bez wygaśnięcia"
+    },
+    "endsAt": "Kończy się {{date}}.",
+    "endsNever": "Link pozostaje otwarty, dopóki go nie wyłączysz lub nie usuniesz.",
+    "maxLifetime": "Administrator ogranicza ważność linków do {{days}} dni.",
+    "password": "Hasło",
+    "passwordHelp": "Odwiedzający podają to hasło, zanim zobaczą pliki. Opcjonalne.",
+    "passwordMin": "Co najmniej znaków: {{n}}.",
+    "passwordSet": "Hasło jest ustawione.",
+    "passwordNone": "Brak hasła: każdy, kto ma link, może go otworzyć.",
+    "passwordAdd": "Dodaj hasło",
+    "passwordChange": "Zmień hasło",
+    "passwordRemove": "Usuń hasło",
+    "generate": "Generuj",
+    "maxViews": "Limit wyświetleń",
+    "maxDownloads": "Limit pobrań",
+    "limitsHelp": "Zostaw puste, aby nie ograniczać.",
+    "limitMin": "Musi być co najmniej 1.",
+    "alias": "Link",
+    "aliasHelp": "Opcjonalnie: 3–64 liter, cyfr, _ lub -. Puste pole oznacza losowy link.",
+    "aliasHelpEdit": "Zmiana sprawi, że stary link przestanie działać.",
+    "aliasInvalid": "Użyj 3–64 liter, cyfr, _ lub -.",
+    "description": "Opis",
+    "showOwner": "Pokaż moją nazwę na stronie udostępnienia",
+    "cancel": "Anuluj",
+    "submit": "Utwórz udostępnienie",
+    "save": "Zapisz",
+    "optional": "(opcjonalnie)"
+  },
+  "created": {
+    "title": "Udostępnienie gotowe",
+    "done": "Gotowe",
+    "downloads": "Pobrania: {{n}}"
+  },
+  "detail": {
+    "title": "Szczegóły udostępnienia",
+    "created": "Utworzono",
+    "lastAccess": "Ostatnio otwarto",
+    "never": "Nigdy",
+    "items": "Pliki",
+    "remove": "Usuń {{name}} z udostępnienia"
+  },
+  "delete": {
+    "title": "Usunąć to udostępnienie?",
+    "text": "Link natychmiast przestanie działać. Twoje pliki i foldery pozostaną nietknięte.",
+    "confirm": "Usuń"
+  }
+}

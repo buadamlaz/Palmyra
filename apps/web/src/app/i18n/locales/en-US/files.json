@@ -13,7 +13,8 @@
     "close": "Close",
     "retry": "Try again",
     "loadMore": "Load more",
-    "upload": "Upload files"
+    "upload": "Upload files",
+    "share": "Share"
   },
   "columns": {
     "name": "Name",

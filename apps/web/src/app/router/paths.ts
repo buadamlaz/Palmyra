@@ -12,6 +12,7 @@ export const PATHS = {
   verifyEmailMissing: "/verify-email",
   overview: "/overview",
   files: "/files",
+  shares: "/shares",
   admin: "/admin",
   adminUsers: "/admin/users",
   adminUser: "/admin/users/:userId",

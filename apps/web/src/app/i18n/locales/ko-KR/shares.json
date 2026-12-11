@@ -1,1 +1,120 @@
-{}
+{
+  "pageTitle": "내 공유",
+  "actions": {
+    "create": "공유 만들기",
+    "share": "공유",
+    "copy": "링크 복사",
+    "copied": "링크를 복사했습니다",
+    "open": "상세 정보",
+    "edit": "편집",
+    "disable": "비활성화",
+    "enable": "활성화",
+    "delete": "삭제",
+    "more": "{{name}} 작업",
+    "retry": "다시 시도",
+    "loadMore": "더 보기"
+  },
+  "columns": {
+    "name": "이름",
+    "state": "상태",
+    "security": "보안",
+    "files": "파일",
+    "views": "조회",
+    "downloads": "다운로드",
+    "actions": "작업"
+  },
+  "search": {
+    "label": "공유 검색"
+  },
+  "filter": {
+    "label": "보기",
+    "all": "전체",
+    "active": "활성",
+    "ended": "종료됨"
+  },
+  "state": {
+    "active": "활성",
+    "inactive": "비활성",
+    "expired": "만료됨",
+    "exhausted": "한도 도달",
+    "suspended": "일시 중지됨"
+  },
+  "expiry": {
+    "never": "만료 없음",
+    "left": "{{time}} 남음"
+  },
+  "security": {
+    "password": "비밀번호",
+    "open": "공개"
+  },
+  "empty": {
+    "title": "아직 공유가 없습니다",
+    "text": "내 파일에서 항목을 선택하고 “공유”를 누르세요. 링크, 만료 기간, 비밀번호를 직접 정할 수 있습니다.",
+    "filtered": "일치하는 공유가 없습니다"
+  },
+  "notice": {
+    "publicPending": "공개 공유 페이지는 다음 단계에서 제공됩니다. 그때까지 링크는 방문자에게 열리지 않습니다."
+  },
+  "form": {
+    "title": "공유 만들기",
+    "editTitle": "공유 편집",
+    "name": "공유 이름",
+    "nameRequired": "공유 이름을 입력해 주세요.",
+    "selected": "{{n}}개 항목 선택됨",
+    "expiry": "만료",
+    "presets": {
+      "keep": "유지",
+      "h1": "1시간",
+      "h3": "3시간",
+      "d1": "1일",
+      "d3": "3일",
+      "d7": "7일",
+      "d30": "30일",
+      "never": "만료 없음"
+    },
+    "endsAt": "{{date}}에 종료됩니다.",
+    "endsNever": "비활성화하거나 삭제할 때까지 링크가 열려 있습니다.",
+    "maxLifetime": "관리자가 링크를 최대 {{days}}일로 제한했습니다.",
+    "password": "비밀번호",
+    "passwordHelp": "방문자는 파일을 보기 전에 이 비밀번호를 입력합니다. 선택 사항입니다.",
+    "passwordMin": "{{n}}자 이상이어야 합니다.",
+    "passwordSet": "비밀번호가 설정되어 있습니다.",
+    "passwordNone": "비밀번호 없음: 링크가 있으면 누구나 열 수 있습니다.",
+    "passwordAdd": "비밀번호 추가",
+    "passwordChange": "비밀번호 변경",
+    "passwordRemove": "비밀번호 제거",
+    "generate": "생성",
+    "maxViews": "조회 한도",
+    "maxDownloads": "다운로드 한도",
+    "limitsHelp": "비워 두면 제한이 없습니다.",
+    "limitMin": "1 이상이어야 합니다.",
+    "alias": "링크",
+    "aliasHelp": "선택 사항: 영문, 숫자, _ 또는 - 3~64자. 비워 두면 임의의 링크가 만들어집니다.",
+    "aliasHelpEdit": "변경하면 이전 링크는 더 이상 작동하지 않습니다.",
+    "aliasInvalid": "영문, 숫자, _ 또는 - 3~64자로 입력하세요.",
+    "description": "설명",
+    "showOwner": "공유 페이지에 내 이름 표시",
+    "cancel": "취소",
+    "submit": "공유 만들기",
+    "save": "저장",
+    "optional": "(선택)"
+  },
+  "created": {
+    "title": "공유 준비 완료",
+    "done": "완료",
+    "downloads": "다운로드 {{n}}회"
+  },
+  "detail": {
+    "title": "공유 상세 정보",
+    "created": "생성일",
+    "lastAccess": "마지막 열람",
+    "never": "없음",
+    "items": "파일",
+    "remove": "공유에서 {{name}} 제거"
+  },
+  "delete": {
+    "title": "이 공유를 삭제할까요?",
+    "text": "링크가 즉시 작동하지 않게 됩니다. 파일과 폴더는 그대로 유지됩니다.",
+    "confirm": "삭제"
+  }
+}

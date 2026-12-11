@@ -1,4 +1,10 @@
-import { IconFolder, IconLayoutDashboard, IconSettings, IconUsers } from "@tabler/icons-react";
+import {
+  IconFolder,
+  IconLayoutDashboard,
+  IconSettings,
+  IconShare,
+  IconUsers,
+} from "@tabler/icons-react";
 import type { ReactNode } from "react";
 import { PATHS } from "../../router/paths";
 
@@ -38,6 +44,15 @@ export const NAV_ENTRIES: readonly NavigationEntry[] = [
     labelKey: "files:pageTitle",
     icon: <IconFolder {...ICON} />,
     order: 20,
+    section: "main",
+    bottomBar: true,
+  },
+  {
+    key: "shares",
+    path: PATHS.shares,
+    labelKey: "shares:pageTitle",
+    icon: <IconShare {...ICON} />,
+    order: 30,
     section: "main",
     bottomBar: true,
   },

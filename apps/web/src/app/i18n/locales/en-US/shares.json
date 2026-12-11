@@ -1,1 +1,120 @@
-{}
+{
+  "pageTitle": "My Shares",
+  "actions": {
+    "create": "Create share",
+    "share": "Share",
+    "copy": "Copy link",
+    "copied": "Link copied",
+    "open": "Details",
+    "edit": "Edit",
+    "disable": "Disable",
+    "enable": "Enable",
+    "delete": "Delete",
+    "more": "Actions for {{name}}",
+    "retry": "Try again",
+    "loadMore": "Load more"
+  },
+  "columns": {
+    "name": "Name",
+    "state": "Status",
+    "security": "Security",
+    "files": "Files",
+    "views": "Views",
+    "downloads": "Downloads",
+    "actions": "Actions"
+  },
+  "search": {
+    "label": "Search shares"
+  },
+  "filter": {
+    "label": "Show",
+    "all": "All",
+    "active": "Active",
+    "ended": "Ended"
+  },
+  "state": {
+    "active": "Active",
+    "inactive": "Disabled",
+    "expired": "Expired",
+    "exhausted": "Limit reached",
+    "suspended": "Suspended"
+  },
+  "expiry": {
+    "never": "No expiry",
+    "left": "{{time}} left"
+  },
+  "security": {
+    "password": "Password",
+    "open": "Public"
+  },
+  "empty": {
+    "title": "No shares yet",
+    "text": "Pick something in My Files and choose “Share”; you set the link, the expiry and the password.",
+    "filtered": "No share matches"
+  },
+  "notice": {
+    "publicPending": "The public share page arrives in the next step; until then a link does not open for visitors."
+  },
+  "form": {
+    "title": "Create share",
+    "editTitle": "Edit share",
+    "name": "Share name",
+    "nameRequired": "A share name is required.",
+    "selected": "{{n}} item(s) selected",
+    "expiry": "Expires",
+    "presets": {
+      "keep": "Keep",
+      "h1": "1 hour",
+      "h3": "3 hours",
+      "d1": "1 day",
+      "d3": "3 days",
+      "d7": "7 days",
+      "d30": "30 days",
+      "never": "No expiry"
+    },
+    "endsAt": "Ends on {{date}}.",
+    "endsNever": "The link stays open until you disable or delete it.",
+    "maxLifetime": "Your administrator limits links to {{days}} days.",
+    "password": "Password",
+    "passwordHelp": "Visitors enter this password before they see the files. Optional.",
+    "passwordMin": "At least {{n}} characters.",
+    "passwordSet": "A password is set.",
+    "passwordNone": "No password: anyone with the link can open it.",
+    "passwordAdd": "Add password",
+    "passwordChange": "Change password",
+    "passwordRemove": "Remove password",
+    "generate": "Generate",
+    "maxViews": "View limit",
+    "maxDownloads": "Download limit",
+    "limitsHelp": "Leave empty for no limit.",
+    "limitMin": "Must be 1 or more.",
+    "alias": "Link",
+    "aliasHelp": "Optional: 3–64 letters, digits, _ or -. Left empty, a random link is made.",
+    "aliasHelpEdit": "Changing it stops the old link from working.",
+    "aliasInvalid": "Use 3–64 letters, digits, _ or -.",
+    "description": "Description",
+    "showOwner": "Show my name on the share page",
+    "cancel": "Cancel",
+    "submit": "Create share",
+    "save": "Save",
+    "optional": "(optional)"
+  },
+  "created": {
+    "title": "Share ready",
+    "done": "Done",
+    "downloads": "{{n}} downloads"
+  },
+  "detail": {
+    "title": "Share details",
+    "created": "Created",
+    "lastAccess": "Last opened",
+    "never": "Never",
+    "items": "Files",
+    "remove": "Remove {{name}} from the share"
+  },
+  "delete": {
+    "title": "Delete this share?",
+    "text": "The link stops working at once. Your files and folders are not touched.",
+    "confirm": "Delete"
+  }
+}

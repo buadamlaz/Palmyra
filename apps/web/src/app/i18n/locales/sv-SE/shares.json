@@ -1,1 +1,120 @@
-{}
+{
+  "pageTitle": "Mina delningar",
+  "actions": {
+    "create": "Skapa delning",
+    "share": "Dela",
+    "copy": "Kopiera länk",
+    "copied": "Länk kopierad",
+    "open": "Detaljer",
+    "edit": "Redigera",
+    "disable": "Inaktivera",
+    "enable": "Aktivera",
+    "delete": "Ta bort",
+    "more": "Åtgärder för {{name}}",
+    "retry": "Försök igen",
+    "loadMore": "Ladda fler"
+  },
+  "columns": {
+    "name": "Namn",
+    "state": "Status",
+    "security": "Säkerhet",
+    "files": "Filer",
+    "views": "Visningar",
+    "downloads": "Nedladdningar",
+    "actions": "Åtgärder"
+  },
+  "search": {
+    "label": "Sök delningar"
+  },
+  "filter": {
+    "label": "Visa",
+    "all": "Alla",
+    "active": "Aktiva",
+    "ended": "Avslutade"
+  },
+  "state": {
+    "active": "Aktiv",
+    "inactive": "Inaktiverad",
+    "expired": "Utgången",
+    "exhausted": "Gräns nådd",
+    "suspended": "Pausad"
+  },
+  "expiry": {
+    "never": "Ingen utgång",
+    "left": "{{time}} kvar"
+  },
+  "security": {
+    "password": "Lösenord",
+    "open": "Offentlig"
+  },
+  "empty": {
+    "title": "Inga delningar ännu",
+    "text": "Välj något i Mina filer och välj ”Dela”; du bestämmer länk, utgångstid och lösenord.",
+    "filtered": "Ingen delning matchar"
+  },
+  "notice": {
+    "publicPending": "Den offentliga delningssidan kommer i nästa steg; tills dess öppnas inte länken för besökare."
+  },
+  "form": {
+    "title": "Skapa delning",
+    "editTitle": "Redigera delning",
+    "name": "Delningens namn",
+    "nameRequired": "Ett namn på delningen krävs.",
+    "selected": "{{n}} objekt valda",
+    "expiry": "Går ut",
+    "presets": {
+      "keep": "Behåll",
+      "h1": "1 timme",
+      "h3": "3 timmar",
+      "d1": "1 dag",
+      "d3": "3 dagar",
+      "d7": "7 dagar",
+      "d30": "30 dagar",
+      "never": "Ingen utgång"
+    },
+    "endsAt": "Slutar den {{date}}.",
+    "endsNever": "Länken förblir öppen tills du inaktiverar eller tar bort den.",
+    "maxLifetime": "Din administratör begränsar länkar till {{days}} dagar.",
+    "password": "Lösenord",
+    "passwordHelp": "Besökare anger detta lösenord innan de ser filerna. Valfritt.",
+    "passwordMin": "Minst {{n}} tecken.",
+    "passwordSet": "Ett lösenord är satt.",
+    "passwordNone": "Inget lösenord: alla med länken kan öppna den.",
+    "passwordAdd": "Lägg till lösenord",
+    "passwordChange": "Ändra lösenord",
+    "passwordRemove": "Ta bort lösenord",
+    "generate": "Generera",
+    "maxViews": "Visningsgräns",
+    "maxDownloads": "Nedladdningsgräns",
+    "limitsHelp": "Lämna tomt för ingen gräns.",
+    "limitMin": "Måste vara 1 eller mer.",
+    "alias": "Länk",
+    "aliasHelp": "Valfritt: 3–64 bokstäver, siffror, _ eller -. Om fältet lämnas tomt skapas en slumpmässig länk.",
+    "aliasHelpEdit": "Om du ändrar den slutar den gamla länken fungera.",
+    "aliasInvalid": "Använd 3–64 bokstäver, siffror, _ eller -.",
+    "description": "Beskrivning",
+    "showOwner": "Visa mitt namn på delningssidan",
+    "cancel": "Avbryt",
+    "submit": "Skapa delning",
+    "save": "Spara",
+    "optional": "(valfritt)"
+  },
+  "created": {
+    "title": "Delningen är klar",
+    "done": "Klar",
+    "downloads": "{{n}} nedladdningar"
+  },
+  "detail": {
+    "title": "Delningsdetaljer",
+    "created": "Skapad",
+    "lastAccess": "Senast öppnad",
+    "never": "Aldrig",
+    "items": "Filer",
+    "remove": "Ta bort {{name}} från delningen"
+  },
+  "delete": {
+    "title": "Ta bort den här delningen?",
+    "text": "Länken slutar fungera direkt. Dina filer och mappar påverkas inte.",
+    "confirm": "Ta bort"
+  }
+}

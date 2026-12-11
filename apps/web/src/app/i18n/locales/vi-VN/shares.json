@@ -1,1 +1,120 @@
-{}
+{
+  "pageTitle": "Chia sẻ của tôi",
+  "actions": {
+    "create": "Tạo chia sẻ",
+    "share": "Chia sẻ",
+    "copy": "Sao chép liên kết",
+    "copied": "Đã sao chép liên kết",
+    "open": "Chi tiết",
+    "edit": "Sửa",
+    "disable": "Vô hiệu hóa",
+    "enable": "Bật",
+    "delete": "Xóa",
+    "more": "Thao tác cho {{name}}",
+    "retry": "Thử lại",
+    "loadMore": "Tải thêm"
+  },
+  "columns": {
+    "name": "Tên",
+    "state": "Trạng thái",
+    "security": "Bảo mật",
+    "files": "Tệp",
+    "views": "Lượt xem",
+    "downloads": "Lượt tải",
+    "actions": "Thao tác"
+  },
+  "search": {
+    "label": "Tìm chia sẻ"
+  },
+  "filter": {
+    "label": "Hiển thị",
+    "all": "Tất cả",
+    "active": "Đang hoạt động",
+    "ended": "Đã kết thúc"
+  },
+  "state": {
+    "active": "Hoạt động",
+    "inactive": "Đã tắt",
+    "expired": "Hết hạn",
+    "exhausted": "Đạt giới hạn",
+    "suspended": "Tạm ngưng"
+  },
+  "expiry": {
+    "never": "Không hết hạn",
+    "left": "Còn {{time}}"
+  },
+  "security": {
+    "password": "Mật khẩu",
+    "open": "Công khai"
+  },
+  "empty": {
+    "title": "Chưa có chia sẻ nào",
+    "text": "Chọn mục trong Tệp của tôi rồi chọn “Chia sẻ”; bạn tự đặt liên kết, hạn dùng và mật khẩu.",
+    "filtered": "Không có chia sẻ phù hợp"
+  },
+  "notice": {
+    "publicPending": "Trang chia sẻ công khai sẽ có ở bước tiếp theo; đến lúc đó liên kết mới mở được cho khách truy cập."
+  },
+  "form": {
+    "title": "Tạo chia sẻ",
+    "editTitle": "Sửa chia sẻ",
+    "name": "Tên chia sẻ",
+    "nameRequired": "Cần nhập tên chia sẻ.",
+    "selected": "Đã chọn {{n}} mục",
+    "expiry": "Hết hạn",
+    "presets": {
+      "keep": "Giữ nguyên",
+      "h1": "1 giờ",
+      "h3": "3 giờ",
+      "d1": "1 ngày",
+      "d3": "3 ngày",
+      "d7": "7 ngày",
+      "d30": "30 ngày",
+      "never": "Không hết hạn"
+    },
+    "endsAt": "Kết thúc vào {{date}}.",
+    "endsNever": "Liên kết luôn mở cho đến khi bạn tắt hoặc xóa nó.",
+    "maxLifetime": "Quản trị viên giới hạn liên kết tối đa {{days}} ngày.",
+    "password": "Mật khẩu",
+    "passwordHelp": "Khách nhập mật khẩu này trước khi xem tệp. Không bắt buộc.",
+    "passwordMin": "Ít nhất {{n}} ký tự.",
+    "passwordSet": "Đã đặt mật khẩu.",
+    "passwordNone": "Không mật khẩu: ai có liên kết đều mở được.",
+    "passwordAdd": "Thêm mật khẩu",
+    "passwordChange": "Đổi mật khẩu",
+    "passwordRemove": "Xóa mật khẩu",
+    "generate": "Tạo ngẫu nhiên",
+    "maxViews": "Giới hạn lượt xem",
+    "maxDownloads": "Giới hạn lượt tải",
+    "limitsHelp": "Để trống nếu không giới hạn.",
+    "limitMin": "Phải từ 1 trở lên.",
+    "alias": "Liên kết",
+    "aliasHelp": "Tùy chọn: 3–64 chữ cái, chữ số, _ hoặc -. Để trống sẽ tạo liên kết ngẫu nhiên.",
+    "aliasHelpEdit": "Đổi sẽ làm liên kết cũ ngừng hoạt động.",
+    "aliasInvalid": "Dùng 3–64 chữ cái, chữ số, _ hoặc -.",
+    "description": "Mô tả",
+    "showOwner": "Hiện tên tôi trên trang chia sẻ",
+    "cancel": "Hủy",
+    "submit": "Tạo chia sẻ",
+    "save": "Lưu",
+    "optional": "(tùy chọn)"
+  },
+  "created": {
+    "title": "Chia sẻ đã sẵn sàng",
+    "done": "Xong",
+    "downloads": "{{n}} lượt tải"
+  },
+  "detail": {
+    "title": "Chi tiết chia sẻ",
+    "created": "Đã tạo",
+    "lastAccess": "Mở gần nhất",
+    "never": "Chưa bao giờ",
+    "items": "Tệp",
+    "remove": "Gỡ {{name}} khỏi chia sẻ"
+  },
+  "delete": {
+    "title": "Xóa chia sẻ này?",
+    "text": "Liên kết ngừng hoạt động ngay. Tệp và thư mục của bạn không bị ảnh hưởng.",
+    "confirm": "Xóa"
+  }
+}

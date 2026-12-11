@@ -1,1 +1,120 @@
-{}
+{
+  "pageTitle": "Meine Freigaben",
+  "actions": {
+    "create": "Freigabe erstellen",
+    "share": "Teilen",
+    "copy": "Link kopieren",
+    "copied": "Link kopiert",
+    "open": "Details",
+    "edit": "Bearbeiten",
+    "disable": "Deaktivieren",
+    "enable": "Aktivieren",
+    "delete": "Löschen",
+    "more": "Aktionen für {{name}}",
+    "retry": "Erneut versuchen",
+    "loadMore": "Mehr laden"
+  },
+  "columns": {
+    "name": "Name",
+    "state": "Status",
+    "security": "Sicherheit",
+    "files": "Dateien",
+    "views": "Aufrufe",
+    "downloads": "Downloads",
+    "actions": "Aktionen"
+  },
+  "search": {
+    "label": "Freigaben suchen"
+  },
+  "filter": {
+    "label": "Anzeigen",
+    "all": "Alle",
+    "active": "Aktiv",
+    "ended": "Beendet"
+  },
+  "state": {
+    "active": "Aktiv",
+    "inactive": "Deaktiviert",
+    "expired": "Abgelaufen",
+    "exhausted": "Limit erreicht",
+    "suspended": "Gesperrt"
+  },
+  "expiry": {
+    "never": "Unbegrenzt",
+    "left": "Noch {{time}}"
+  },
+  "security": {
+    "password": "Passwort",
+    "open": "Öffentlich"
+  },
+  "empty": {
+    "title": "Noch keine Freigaben",
+    "text": "Wähle in „Meine Dateien“ etwas aus und klicke auf „Teilen“; Link, Ablauf und Passwort legst du fest.",
+    "filtered": "Keine passende Freigabe"
+  },
+  "notice": {
+    "publicPending": "Die öffentliche Freigabeseite folgt im nächsten Schritt; bis dahin lässt sich ein Link für Besucher nicht öffnen."
+  },
+  "form": {
+    "title": "Freigabe erstellen",
+    "editTitle": "Freigabe bearbeiten",
+    "name": "Name der Freigabe",
+    "nameRequired": "Ein Name für die Freigabe ist erforderlich.",
+    "selected": "{{n}} Element(e) ausgewählt",
+    "expiry": "Läuft ab",
+    "presets": {
+      "keep": "Beibehalten",
+      "h1": "1 Stunde",
+      "h3": "3 Stunden",
+      "d1": "1 Tag",
+      "d3": "3 Tage",
+      "d7": "7 Tage",
+      "d30": "30 Tage",
+      "never": "Unbegrenzt"
+    },
+    "endsAt": "Endet am {{date}}.",
+    "endsNever": "Der Link bleibt offen, bis du ihn deaktivierst oder löschst.",
+    "maxLifetime": "Dein Administrator begrenzt Links auf {{days}} Tage.",
+    "password": "Passwort",
+    "passwordHelp": "Besucher geben dieses Passwort ein, bevor sie die Dateien sehen. Optional.",
+    "passwordMin": "Mindestens {{n}} Zeichen.",
+    "passwordSet": "Ein Passwort ist gesetzt.",
+    "passwordNone": "Kein Passwort: Jeder mit dem Link kann ihn öffnen.",
+    "passwordAdd": "Passwort hinzufügen",
+    "passwordChange": "Passwort ändern",
+    "passwordRemove": "Passwort entfernen",
+    "generate": "Generieren",
+    "maxViews": "Aufruflimit",
+    "maxDownloads": "Download-Limit",
+    "limitsHelp": "Leer lassen für kein Limit.",
+    "limitMin": "Muss mindestens 1 sein.",
+    "alias": "Link",
+    "aliasHelp": "Optional: 3–64 Buchstaben, Ziffern, _ oder -. Leer gelassen wird ein zufälliger Link erzeugt.",
+    "aliasHelpEdit": "Wenn du ihn änderst, funktioniert der alte Link nicht mehr.",
+    "aliasInvalid": "Verwende 3–64 Buchstaben, Ziffern, _ oder -.",
+    "description": "Beschreibung",
+    "showOwner": "Meinen Namen auf der Freigabeseite anzeigen",
+    "cancel": "Abbrechen",
+    "submit": "Freigabe erstellen",
+    "save": "Speichern",
+    "optional": "(optional)"
+  },
+  "created": {
+    "title": "Freigabe bereit",
+    "done": "Fertig",
+    "downloads": "{{n}} Downloads"
+  },
+  "detail": {
+    "title": "Freigabedetails",
+    "created": "Erstellt",
+    "lastAccess": "Zuletzt geöffnet",
+    "never": "Nie",
+    "items": "Dateien",
+    "remove": "{{name}} aus der Freigabe entfernen"
+  },
+  "delete": {
+    "title": "Diese Freigabe löschen?",
+    "text": "Der Link funktioniert sofort nicht mehr. Deine Dateien und Ordner bleiben unberührt.",
+    "confirm": "Löschen"
+  }
+}

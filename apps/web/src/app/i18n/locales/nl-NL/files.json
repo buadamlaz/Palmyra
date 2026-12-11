@@ -13,7 +13,8 @@
     "close": "Sluiten",
     "retry": "Opnieuw proberen",
     "loadMore": "Meer laden",
-    "upload": "Bestanden uploaden"
+    "upload": "Bestanden uploaden",
+    "share": "Delen"
   },
   "columns": {
     "name": "Naam",

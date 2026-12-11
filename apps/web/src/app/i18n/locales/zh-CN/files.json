@@ -13,7 +13,8 @@
     "close": "关闭",
     "retry": "重试",
     "loadMore": "加载更多",
-    "upload": "上传文件"
+    "upload": "上传文件",
+    "share": "分享"
   },
   "columns": {
     "name": "名称",

@@ -1,1 +1,120 @@
-{}
+{
+  "pageTitle": "共有リンク",
+  "actions": {
+    "create": "共有を作成",
+    "share": "共有",
+    "copy": "リンクをコピー",
+    "copied": "リンクをコピーしました",
+    "open": "詳細",
+    "edit": "編集",
+    "disable": "無効にする",
+    "enable": "有効にする",
+    "delete": "削除",
+    "more": "{{name}} の操作",
+    "retry": "再試行",
+    "loadMore": "さらに読み込む"
+  },
+  "columns": {
+    "name": "名前",
+    "state": "状態",
+    "security": "セキュリティ",
+    "files": "ファイル",
+    "views": "閲覧",
+    "downloads": "ダウンロード",
+    "actions": "操作"
+  },
+  "search": {
+    "label": "共有を検索"
+  },
+  "filter": {
+    "label": "表示",
+    "all": "すべて",
+    "active": "有効",
+    "ended": "終了"
+  },
+  "state": {
+    "active": "有効",
+    "inactive": "無効",
+    "expired": "期限切れ",
+    "exhausted": "上限に到達",
+    "suspended": "停止中"
+  },
+  "expiry": {
+    "never": "期限なし",
+    "left": "残り{{time}}"
+  },
+  "security": {
+    "password": "パスワード",
+    "open": "公開"
+  },
+  "empty": {
+    "title": "共有はまだありません",
+    "text": "「マイファイル」で項目を選び、「共有」を選択してください。リンク・有効期限・パスワードを設定できます。",
+    "filtered": "一致する共有はありません"
+  },
+  "notice": {
+    "publicPending": "公開共有ページは次のステップで追加されます。それまでリンクは訪問者には開きません。"
+  },
+  "form": {
+    "title": "共有を作成",
+    "editTitle": "共有を編集",
+    "name": "共有名",
+    "nameRequired": "共有名を入力してください。",
+    "selected": "{{n}}件を選択中",
+    "expiry": "有効期限",
+    "presets": {
+      "keep": "変更しない",
+      "h1": "1時間",
+      "h3": "3時間",
+      "d1": "1日",
+      "d3": "3日",
+      "d7": "7日",
+      "d30": "30日",
+      "never": "期限なし"
+    },
+    "endsAt": "{{date}}に終了します。",
+    "endsNever": "無効にするか削除するまで、リンクは開いたままです。",
+    "maxLifetime": "管理者によりリンクは最大{{days}}日に制限されています。",
+    "password": "パスワード",
+    "passwordHelp": "訪問者はファイルを見る前にこのパスワードを入力します。任意です。",
+    "passwordMin": "{{n}}文字以上で入力してください。",
+    "passwordSet": "パスワードが設定されています。",
+    "passwordNone": "パスワードなし：リンクを知っていれば誰でも開けます。",
+    "passwordAdd": "パスワードを追加",
+    "passwordChange": "パスワードを変更",
+    "passwordRemove": "パスワードを削除",
+    "generate": "自動生成",
+    "maxViews": "閲覧回数の上限",
+    "maxDownloads": "ダウンロード回数の上限",
+    "limitsHelp": "空欄の場合は無制限です。",
+    "limitMin": "1以上にしてください。",
+    "alias": "リンク",
+    "aliasHelp": "任意：3〜64文字の英数字、_ または -。空欄の場合はランダムなリンクが作られます。",
+    "aliasHelpEdit": "変更すると、古いリンクは使えなくなります。",
+    "aliasInvalid": "3〜64文字の英数字、_ または - を使用してください。",
+    "description": "説明",
+    "showOwner": "共有ページに自分の名前を表示",
+    "cancel": "キャンセル",
+    "submit": "共有を作成",
+    "save": "保存",
+    "optional": "(任意)"
+  },
+  "created": {
+    "title": "共有の準備ができました",
+    "done": "完了",
+    "downloads": "{{n}}回ダウンロード"
+  },
+  "detail": {
+    "title": "共有の詳細",
+    "created": "作成日",
+    "lastAccess": "最終アクセス",
+    "never": "なし",
+    "items": "ファイル",
+    "remove": "{{name}} を共有から削除"
+  },
+  "delete": {
+    "title": "この共有を削除しますか？",
+    "text": "リンクはすぐに使えなくなります。ファイルとフォルダーには影響しません。",
+    "confirm": "削除"
+  }
+}

@@ -13,7 +13,8 @@
     "close": "Fechar",
     "retry": "Tentar novamente",
     "loadMore": "Carregar mais",
-    "upload": "Enviar arquivos"
+    "upload": "Enviar arquivos",
+    "share": "Compartilhar"
   },
   "columns": {
     "name": "Nome",

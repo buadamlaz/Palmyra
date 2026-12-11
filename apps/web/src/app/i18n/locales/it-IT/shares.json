@@ -1,1 +1,120 @@
-{}
+{
+  "pageTitle": "Le mie condivisioni",
+  "actions": {
+    "create": "Crea condivisione",
+    "share": "Condividi",
+    "copy": "Copia link",
+    "copied": "Link copiato",
+    "open": "Dettagli",
+    "edit": "Modifica",
+    "disable": "Disattiva",
+    "enable": "Attiva",
+    "delete": "Elimina",
+    "more": "Azioni per {{name}}",
+    "retry": "Riprova",
+    "loadMore": "Carica altro"
+  },
+  "columns": {
+    "name": "Nome",
+    "state": "Stato",
+    "security": "Sicurezza",
+    "files": "File",
+    "views": "Visualizzazioni",
+    "downloads": "Download",
+    "actions": "Azioni"
+  },
+  "search": {
+    "label": "Cerca condivisioni"
+  },
+  "filter": {
+    "label": "Mostra",
+    "all": "Tutte",
+    "active": "Attive",
+    "ended": "Terminate"
+  },
+  "state": {
+    "active": "Attiva",
+    "inactive": "Disattivata",
+    "expired": "Scaduta",
+    "exhausted": "Limite raggiunto",
+    "suspended": "Sospesa"
+  },
+  "expiry": {
+    "never": "Nessuna scadenza",
+    "left": "Restano {{time}}"
+  },
+  "security": {
+    "password": "Password",
+    "open": "Pubblica"
+  },
+  "empty": {
+    "title": "Ancora nessuna condivisione",
+    "text": "Seleziona qualcosa in I miei file e scegli “Condividi”; link, scadenza e password li decidi tu.",
+    "filtered": "Nessuna condivisione corrisponde"
+  },
+  "notice": {
+    "publicPending": "La pagina pubblica di condivisione arriverà nel prossimo passaggio; fino ad allora il link non si apre per i visitatori."
+  },
+  "form": {
+    "title": "Crea condivisione",
+    "editTitle": "Modifica condivisione",
+    "name": "Nome della condivisione",
+    "nameRequired": "Il nome della condivisione è obbligatorio.",
+    "selected": "{{n}} elemento/i selezionato/i",
+    "expiry": "Scade",
+    "presets": {
+      "keep": "Mantieni",
+      "h1": "1 ora",
+      "h3": "3 ore",
+      "d1": "1 giorno",
+      "d3": "3 giorni",
+      "d7": "7 giorni",
+      "d30": "30 giorni",
+      "never": "Nessuna scadenza"
+    },
+    "endsAt": "Termina il {{date}}.",
+    "endsNever": "Il link resta aperto finché non lo disattivi o lo elimini.",
+    "maxLifetime": "L’amministratore limita i link a {{days}} giorni.",
+    "password": "Password",
+    "passwordHelp": "I visitatori inseriscono questa password prima di vedere i file. Facoltativa.",
+    "passwordMin": "Almeno {{n}} caratteri.",
+    "passwordSet": "Una password è impostata.",
+    "passwordNone": "Nessuna password: chiunque abbia il link può aprirlo.",
+    "passwordAdd": "Aggiungi password",
+    "passwordChange": "Cambia password",
+    "passwordRemove": "Rimuovi password",
+    "generate": "Genera",
+    "maxViews": "Limite di visualizzazioni",
+    "maxDownloads": "Limite di download",
+    "limitsHelp": "Lascia vuoto per nessun limite.",
+    "limitMin": "Deve essere 1 o più.",
+    "alias": "Link",
+    "aliasHelp": "Facoltativo: 3–64 lettere, cifre, _ o -. Se vuoto, viene creato un link casuale.",
+    "aliasHelpEdit": "Se lo cambi, il vecchio link smette di funzionare.",
+    "aliasInvalid": "Usa 3–64 lettere, cifre, _ o -.",
+    "description": "Descrizione",
+    "showOwner": "Mostra il mio nome nella pagina di condivisione",
+    "cancel": "Annulla",
+    "submit": "Crea condivisione",
+    "save": "Salva",
+    "optional": "(facoltativo)"
+  },
+  "created": {
+    "title": "Condivisione pronta",
+    "done": "Fine",
+    "downloads": "{{n}} download"
+  },
+  "detail": {
+    "title": "Dettagli della condivisione",
+    "created": "Creata",
+    "lastAccess": "Ultima apertura",
+    "never": "Mai",
+    "items": "File",
+    "remove": "Rimuovi {{name}} dalla condivisione"
+  },
+  "delete": {
+    "title": "Eliminare questa condivisione?",
+    "text": "Il link smette subito di funzionare. I tuoi file e le tue cartelle non vengono toccati.",
+    "confirm": "Elimina"
+  }
+}

@@ -13,7 +13,8 @@
     "close": "Tutup",
     "retry": "Coba lagi",
     "loadMore": "Muat lebih banyak",
-    "upload": "Unggah file"
+    "upload": "Unggah file",
+    "share": "Bagikan"
   },
   "columns": {
     "name": "Nama",
