@@ -12,6 +12,7 @@ import {
 import {
   Button,
   Card,
+  ConfigProvider,
   Dropdown,
   Empty,
   Flex,
@@ -25,7 +26,7 @@ import {
   Typography,
   theme,
 } from "antd";
-import { type ReactNode, useMemo, useState } from "react";
+import { type ReactNode, type ThHTMLAttributes, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useSearchParams } from "react-router";
 import { ErrorAlert } from "../../../shared/errors";
@@ -328,26 +329,63 @@ export function FilesPage({ header }: FilesPageProps) {
         </div>
       );
     }
+    // Palmr v3's file table: its own rounded frame, a muted header, no rules
+    // between rows or columns, and a tinted row under the pointer.
+    const headerCell = {
+      fontSize: token.fontSizeSM,
+      fontWeight: 600,
+      color: token.colorTextSecondary,
+      borderBottom: `${String(token.lineWidth)}px ${token.lineType} ${token.colorBorderSecondary}`,
+    };
+    // Every header cell, the selection column's included, gets the same face.
+    const HeaderCell = (props: ThHTMLAttributes<HTMLTableCellElement>) => (
+      <th {...props} style={{ ...props.style, ...headerCell }} />
+    );
     return (
-      <Table<ListItem>
-        data-testid="files-table"
-        rowKey={itemKey}
-        columns={columns}
-        dataSource={items}
-        pagination={false}
-        size="middle"
-        rowSelection={{
-          selectedRowKeys: selected,
-          onChange: (keys) => {
-            setSelected(keys.map(String));
-          },
+      <div
+        data-testid="files-table-frame"
+        style={{
+          border: `${String(token.lineWidth)}px ${token.lineType} ${token.colorBorderSecondary}`,
+          borderRadius: token.borderRadiusLG,
+          boxShadow: token.boxShadowTertiary,
+          overflow: "hidden",
         }}
-        onRow={(item) => ({
-          onDoubleClick: () => {
-            open(item);
-          },
-        })}
-      />
+      >
+        <ConfigProvider
+          theme={{
+            components: {
+              Table: {
+                headerBg: token.colorFillQuaternary,
+                headerSplitColor: "transparent",
+                borderColor: "transparent",
+                rowHoverBg: token.colorFillTertiary,
+                headerBorderRadius: 0,
+              },
+            },
+          }}
+        >
+          <Table<ListItem>
+            data-testid="files-table"
+            rowKey={itemKey}
+            columns={columns}
+            components={{ header: { cell: HeaderCell } }}
+            dataSource={items}
+            pagination={false}
+            size="middle"
+            rowSelection={{
+              selectedRowKeys: selected,
+              onChange: (keys) => {
+                setSelected(keys.map(String));
+              },
+            }}
+            onRow={(item) => ({
+              onDoubleClick: () => {
+                open(item);
+              },
+            })}
+          />
+        </ConfigProvider>
+      </div>
     );
   };
 
