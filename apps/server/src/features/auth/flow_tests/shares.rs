@@ -5,7 +5,7 @@ use super::*;
 const SHARES: &str = "/api/v1/shares";
 
 impl Stack {
-    async fn seed_owned_file(
+    pub(super) async fn seed_owned_file(
         &self,
         owner: UserId,
         folder: Option<&str>,
@@ -31,13 +31,13 @@ impl Stack {
         self.api(Method::POST, SHARES, member, Some(body)).await
     }
 
-    async fn make_share(&self, member: &Member, body: &Value) -> Value {
+    pub(super) async fn make_share(&self, member: &Member, body: &Value) -> Value {
         let created = self.share(member, body).await;
         assert_eq!(created.status, StatusCode::CREATED, "{}", created.text());
         created.json()
     }
 
-    async fn share_column(&self, id: &str, column: &str) -> Option<String> {
+    pub(super) async fn share_column(&self, id: &str, column: &str) -> Option<String> {
         sqlx::query_scalar(sqlx::AssertSqlSafe(format!(
             "SELECT CAST({column} AS TEXT) FROM shares WHERE id = '{id}'"
         )))
@@ -57,7 +57,7 @@ impl Stack {
         .await;
     }
 
-    async fn live_grants(&self, share: &str) -> i64 {
+    pub(super) async fn live_grants(&self, share: &str) -> i64 {
         self.scalar_i64(&format!(
             "SELECT COUNT(*) FROM share_grants WHERE share_id = '{share}' AND revoked_at IS NULL"
         ))

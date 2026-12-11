@@ -1,1 +1,37 @@
-{}
+{
+  "untitled": "Freigegebene Dateien",
+  "sharedBy": "Freigegeben von {{name}}",
+  "itemCount": "Elemente: {{count}}",
+  "expires": "Läuft {{time}} ab",
+  "folder": "Ordner",
+  "grantLost": "Dein Zugriff auf diese Freigabe ist beendet. Öffne sie erneut, um fortzufahren.",
+  "actions": {
+    "download": "Herunterladen",
+    "downloadNamed": "{{name}} herunterladen",
+    "preview": "Vorschau von {{name}}",
+    "open": "Öffnen",
+    "close": "Schließen",
+    "reopen": "Erneut öffnen"
+  },
+  "preview": {
+    "unavailable": "Diese Datei kann hier nicht angezeigt werden. Lade sie stattdessen herunter."
+  },
+  "empty": {
+    "title": "Diese Freigabe enthält keine Dateien",
+    "text": "Die Person, die sie geteilt hat, hat sie möglicherweise entfernt."
+  },
+  "password": {
+    "title": "Diese Freigabe ist passwortgeschützt",
+    "text": "Gib das Passwort ein, um „{{name}}“ zu sehen.",
+    "textUnnamed": "Gib das Passwort ein, um die freigegebenen Dateien zu sehen.",
+    "label": "Passwort",
+    "required": "Gib das Passwort ein.",
+    "wrong": "Falsches Passwort. Bitte versuche es erneut.",
+    "submit": "Entsperren"
+  },
+  "unavailable": {
+    "title": "Dieser Link ist nicht verfügbar",
+    "text": "Die Freigabe ist möglicherweise abgelaufen, hat ihr Download-Limit erreicht oder wurde vom Besitzer entfernt. Wenn du die Dateien weiterhin brauchst, bitte die Person, die sie geteilt hat, um einen neuen Link.",
+    "home": "Zur Startseite"
+  }
+}

@@ -1,1 +1,37 @@
-{}
+{
+  "untitled": "共享文件",
+  "sharedBy": "由 {{name}} 共享",
+  "itemCount": "项目数：{{count}}",
+  "expires": "{{time}}过期",
+  "folder": "文件夹",
+  "grantLost": "你对此共享的访问已结束。请重新打开以继续。",
+  "actions": {
+    "download": "下载",
+    "downloadNamed": "下载 {{name}}",
+    "preview": "预览 {{name}}",
+    "open": "打开",
+    "close": "关闭",
+    "reopen": "重新打开"
+  },
+  "preview": {
+    "unavailable": "此文件无法在此处显示，请下载查看。"
+  },
+  "empty": {
+    "title": "此共享中没有文件",
+    "text": "共享者可能已将文件删除。"
+  },
+  "password": {
+    "title": "此共享受密码保护",
+    "text": "输入密码以查看“{{name}}”。",
+    "textUnnamed": "输入密码以查看共享文件。",
+    "label": "密码",
+    "required": "请输入密码。",
+    "wrong": "密码错误，请重试。",
+    "submit": "解锁"
+  },
+  "unavailable": {
+    "title": "此链接不可用",
+    "text": "共享可能已过期、已达到下载上限，或已被所有者删除。如果你仍需要这些文件，请向共享者索取新链接。",
+    "home": "前往首页"
+  }
+}

@@ -17,4 +17,7 @@ pub mod zip;
 #[cfg(test)]
 mod tests;
 
+pub(crate) use error::DownloadError;
+pub(crate) use model::parse_disposition;
 pub use service::DownloadService;
+pub(crate) use service::{Delivery, DownloadRequest};

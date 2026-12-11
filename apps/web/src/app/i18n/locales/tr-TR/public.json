@@ -1,1 +1,37 @@
-{}
+{
+  "untitled": "Paylaşılan dosyalar",
+  "sharedBy": "{{name}} paylaştı",
+  "itemCount": "{{count}} öğe",
+  "expires": "{{time}} sona erer",
+  "folder": "Klasör",
+  "grantLost": "Bu paylaşıma erişiminiz sona erdi. Devam etmek için yeniden açın.",
+  "actions": {
+    "download": "İndir",
+    "downloadNamed": "{{name}} dosyasını indir",
+    "preview": "{{name}} önizle",
+    "open": "Aç",
+    "close": "Kapat",
+    "reopen": "Yeniden aç"
+  },
+  "preview": {
+    "unavailable": "Bu dosya burada gösterilemiyor. Bunun yerine indirin."
+  },
+  "empty": {
+    "title": "Bu paylaşımda dosya yok",
+    "text": "Paylaşan kişi dosyaları kaldırmış olabilir."
+  },
+  "password": {
+    "title": "Bu paylaşım şifre korumalı",
+    "text": "“{{name}}” içeriğini görmek için şifreyi girin.",
+    "textUnnamed": "Paylaşılan dosyaları görmek için şifreyi girin.",
+    "label": "Şifre",
+    "required": "Şifreyi girin.",
+    "wrong": "Şifre yanlış. Lütfen tekrar deneyin.",
+    "submit": "Kilidi aç"
+  },
+  "unavailable": {
+    "title": "Bu link kullanılamıyor",
+    "text": "Paylaşımın süresi dolmuş, indirme sınırına ulaşılmış ya da sahibi tarafından kaldırılmış olabilir. Dosyalara hâlâ ihtiyacınız varsa paylaşan kişiden yeni bir link isteyin.",
+    "home": "Ana sayfaya dön"
+  }
+}

@@ -1,1 +1,37 @@
-{}
+{
+  "untitled": "Gedeelde bestanden",
+  "sharedBy": "Gedeeld door {{name}}",
+  "itemCount": "Items: {{count}}",
+  "expires": "Verloopt {{time}}",
+  "folder": "Map",
+  "grantLost": "Je toegang tot deze share is beëindigd. Open hem opnieuw om door te gaan.",
+  "actions": {
+    "download": "Downloaden",
+    "downloadNamed": "{{name}} downloaden",
+    "preview": "Voorbeeld van {{name}}",
+    "open": "Openen",
+    "close": "Sluiten",
+    "reopen": "Opnieuw openen"
+  },
+  "preview": {
+    "unavailable": "Dit bestand kan hier niet worden getoond. Download het in plaats daarvan."
+  },
+  "empty": {
+    "title": "Deze share bevat geen bestanden",
+    "text": "De persoon die hem deelde, heeft ze mogelijk verwijderd."
+  },
+  "password": {
+    "title": "Deze share is beveiligd met een wachtwoord",
+    "text": "Voer het wachtwoord in om “{{name}}” te bekijken.",
+    "textUnnamed": "Voer het wachtwoord in om de gedeelde bestanden te bekijken.",
+    "label": "Wachtwoord",
+    "required": "Voer het wachtwoord in.",
+    "wrong": "Onjuist wachtwoord. Probeer het opnieuw.",
+    "submit": "Ontgrendelen"
+  },
+  "unavailable": {
+    "title": "Deze link is niet beschikbaar",
+    "text": "De share is mogelijk verlopen, heeft de downloadlimiet bereikt of is door de eigenaar verwijderd. Heb je de bestanden nog nodig, vraag dan de persoon die ze deelde om een nieuwe link.",
+    "home": "Naar de startpagina"
+  }
+}

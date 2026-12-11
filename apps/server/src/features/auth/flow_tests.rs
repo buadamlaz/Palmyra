@@ -308,6 +308,21 @@ impl Stack {
             settings.handle(),
             audit.clone(),
         );
+        let downloads = {
+            for dir in ["storage/objects", "uploads", "branding"] {
+                std::fs::create_dir_all(root.join(dir)).unwrap();
+            }
+            let provider: Arc<dyn crate::storage::provider::StorageProvider> =
+                Arc::new(crate::storage::local::LocalProvider::open(root, 262_144).unwrap());
+            crate::features::downloads::DownloadService::new(pools.clone(), provider)
+        };
+        let public_shares = crate::features::public_shares::PublicShareService::new(
+            pools.clone(),
+            Arc::new(clock.clone()),
+            downloads.clone(),
+            crate::infra::http::cookies::CookiePolicy::from_base_url(&config.base_url),
+        )
+        .unwrap();
         let storage_down = Arc::new(std::sync::atomic::AtomicBool::new(false));
         let transfer_storage = transfer_storage.unwrap_or_else(|| {
             let down = Arc::clone(&storage_down);
@@ -442,6 +457,8 @@ impl Stack {
             .layer(Extension(admin_users.clone()))
             .layer(Extension(folders.clone()))
             .layer(Extension(shares.clone()))
+            .layer(Extension(downloads))
+            .layer(Extension(public_shares))
             .layer(Extension(transfers.clone()))
             .layer(Extension(tus.clone()))
             .layer(Extension(files.clone()))
@@ -2036,6 +2053,7 @@ mod mfa;
 mod operator_cli;
 mod password_reset;
 mod profile;
+mod public_shares;
 mod rate_limit;
 mod recent_auth;
 mod s3_multipart;

@@ -3247,3 +3247,99 @@ fn it_openapi_transfer_session_contract_exposes_no_storage_identity() {
         json!(["tus", "s3-multipart", "s3-single"])
     );
 }
+
+const PUBLIC_SHARE_ROUTES: [(&str, &str, AuthClass, RateLimitClass); 5] = [
+    (
+        "GET",
+        "/api/v1/public/shares/{alias}",
+        AuthClass::Public,
+        RateLimitClass::PublicRead,
+    ),
+    (
+        "POST",
+        "/api/v1/public/shares/{alias}/authorize",
+        AuthClass::Public,
+        RateLimitClass::PublicPassword,
+    ),
+    (
+        "GET",
+        "/api/v1/public/shares/{alias}/items",
+        AuthClass::PublicGrant,
+        RateLimitClass::PublicRead,
+    ),
+    (
+        "GET",
+        "/api/v1/public/shares/{alias}/files/{fileId}/content",
+        AuthClass::PublicGrant,
+        RateLimitClass::TransferData,
+    ),
+    (
+        "GET",
+        "/api/v1/public/shares/{alias}/files/{fileId}/preview",
+        AuthClass::PublicGrant,
+        RateLimitClass::TransferData,
+    ),
+];
+
+#[test]
+fn unit_public_share_routes_are_declared_with_their_classes() {
+    let inventory = application_inventory();
+    for (method, path, auth, rate_limit) in PUBLIC_SHARE_ROUTES {
+        let method: Method = method.parse().unwrap();
+        let policy = inventory.get(&method, path).unwrap().policy();
+        assert_eq!(policy.auth(), auth, "{method} {path}");
+        assert_eq!(policy.rate_limit(), rate_limit, "{method} {path}");
+        assert_eq!(
+            policy.transport().is_byte_path(),
+            path.ends_with("/content") || path.ends_with("/preview"),
+            "{method} {path}"
+        );
+    }
+    let declared = inventory
+        .entries()
+        .iter()
+        .filter(|entry| entry.path().starts_with("/api/v1/public/shares"))
+        .count();
+    assert_eq!(declared, PUBLIC_SHARE_ROUTES.len());
+}
+
+#[test]
+fn it_openapi_public_share_contract_exposes_no_internal_identity() {
+    let document = application_document();
+    let schemas = &document["components"]["schemas"];
+    for (name, fields) in [
+        (
+            "PublicShare",
+            &[
+                "alias",
+                "name",
+                "description",
+                "ownerName",
+                "passwordRequired",
+                "granted",
+                "expiresAt",
+                "itemCount",
+            ][..],
+        ),
+        ("PublicShareListing", &["folder", "path", "items"][..]),
+        (
+            "PublicShareEntry",
+            &["kind", "id", "name", "sizeBytes", "mimeType", "updatedAt"][..],
+        ),
+    ] {
+        let properties: BTreeSet<&str> = schemas[name]["properties"]
+            .as_object()
+            .unwrap_or_else(|| panic!("{name} is not in the document"))
+            .keys()
+            .map(String::as_str)
+            .collect();
+        assert_eq!(properties, fields.iter().copied().collect(), "{name}");
+        let required: BTreeSet<&str> = schemas[name]["required"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|field| field.as_str().unwrap())
+            .collect();
+        assert_eq!(required, properties, "{name}");
+    }
+}

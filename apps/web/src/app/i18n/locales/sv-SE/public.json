@@ -1,1 +1,37 @@
-{}
+{
+  "untitled": "Delade filer",
+  "sharedBy": "Delad av {{name}}",
+  "itemCount": "Objekt: {{count}}",
+  "expires": "Upphör {{time}}",
+  "folder": "Mapp",
+  "grantLost": "Din åtkomst till den här delningen har upphört. Öppna den igen för att fortsätta.",
+  "actions": {
+    "download": "Ladda ned",
+    "downloadNamed": "Ladda ned {{name}}",
+    "preview": "Förhandsgranska {{name}}",
+    "open": "Öppna",
+    "close": "Stäng",
+    "reopen": "Öppna igen"
+  },
+  "preview": {
+    "unavailable": "Den här filen kan inte visas här. Ladda ned den i stället."
+  },
+  "empty": {
+    "title": "Den här delningen har inga filer",
+    "text": "Personen som delade den kan ha tagit bort dem."
+  },
+  "password": {
+    "title": "Den här delningen är lösenordsskyddad",
+    "text": "Ange lösenordet för att se ”{{name}}”.",
+    "textUnnamed": "Ange lösenordet för att se de delade filerna.",
+    "label": "Lösenord",
+    "required": "Ange lösenordet.",
+    "wrong": "Fel lösenord. Försök igen.",
+    "submit": "Lås upp"
+  },
+  "unavailable": {
+    "title": "Den här länken är inte tillgänglig",
+    "text": "Delningen kan ha upphört, nått sin nedladdningsgräns eller tagits bort av ägaren. Om du fortfarande behöver filerna kan du be personen som delade dem om en ny länk.",
+    "home": "Gå till startsidan"
+  }
+}

@@ -1,1 +1,37 @@
-{}
+{
+  "untitled": "Udostępnione pliki",
+  "sharedBy": "Udostępnia: {{name}}",
+  "itemCount": "Elementy: {{count}}",
+  "expires": "Wygasa {{time}}",
+  "folder": "Folder",
+  "grantLost": "Twój dostęp do tego udziału wygasł. Otwórz go ponownie, aby kontynuować.",
+  "actions": {
+    "download": "Pobierz",
+    "downloadNamed": "Pobierz {{name}}",
+    "preview": "Podgląd: {{name}}",
+    "open": "Otwórz",
+    "close": "Zamknij",
+    "reopen": "Otwórz ponownie"
+  },
+  "preview": {
+    "unavailable": "Tego pliku nie można tu wyświetlić. Pobierz go zamiast tego."
+  },
+  "empty": {
+    "title": "Ten udział nie zawiera plików",
+    "text": "Osoba, która go udostępniła, mogła je usunąć."
+  },
+  "password": {
+    "title": "Ten udział jest chroniony hasłem",
+    "text": "Wpisz hasło, aby zobaczyć „{{name}}”.",
+    "textUnnamed": "Wpisz hasło, aby zobaczyć udostępnione pliki.",
+    "label": "Hasło",
+    "required": "Wpisz hasło.",
+    "wrong": "Nieprawidłowe hasło. Spróbuj ponownie.",
+    "submit": "Odblokuj"
+  },
+  "unavailable": {
+    "title": "Ten link jest niedostępny",
+    "text": "Udział mógł wygasnąć, osiągnąć limit pobrań lub zostać usunięty przez właściciela. Jeśli nadal potrzebujesz plików, poproś osobę, która je udostępniła, o nowy link.",
+    "home": "Przejdź do strony głównej"
+  }
+}

@@ -30,7 +30,7 @@ use super::service::{Content, Delivery, DownloadRequest, DownloadService, Repres
 #[derive(utoipa::ToSchema)]
 #[schema(value_type = String, format = Binary)]
 #[allow(dead_code, reason = "the type only names the binary response schema")]
-pub(super) struct FileBytes(Vec<u8>);
+pub(crate) struct FileBytes(Vec<u8>);
 
 const CONTENT_ROUTE: RoutePolicy = RoutePolicy::new(
     AuthClass::Authenticated,
@@ -47,7 +47,7 @@ const PRIVATE_NO_CACHE: HeaderValue = HeaderValue::from_static("private, no-cach
 const NO_STORE: HeaderValue = HeaderValue::from_static("no-store");
 const NOSNIFF: HeaderValue = HeaderValue::from_static("nosniff");
 
-fn disposition_parameters() -> Vec<Parameter> {
+pub(crate) fn disposition_parameters() -> Vec<Parameter> {
     vec![ParameterBuilder::new()
         .name(DISPOSITION_PARAM)
         .parameter_in(ParameterIn::Query)
@@ -144,7 +144,7 @@ async fn download_content(
     respond(delivery, request_id.as_ref())
 }
 
-pub(super) fn respond(
+pub(crate) fn respond(
     delivery: Result<Delivery, DownloadError>,
     request_id: Option<&RequestId>,
 ) -> Response {

@@ -458,8 +458,23 @@ source: apps/server/src/domain/error_code.rs
     "retryable": false
   },
   {
+    "code": "SHARE_GRANT_REQUIRED",
+    "status": 401,
+    "retryable": false
+  },
+  {
+    "code": "SHARE_NOT_AVAILABLE",
+    "status": 404,
+    "retryable": false
+  },
+  {
     "code": "SHARE_NOT_FOUND",
     "status": 404,
+    "retryable": false
+  },
+  {
+    "code": "SHARE_PASSWORD_INVALID",
+    "status": 401,
     "retryable": false
   },
   {

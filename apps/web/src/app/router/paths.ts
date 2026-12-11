@@ -13,6 +13,7 @@ export const PATHS = {
   overview: "/overview",
   files: "/files",
   shares: "/shares",
+  publicShare: "/s/:alias",
   admin: "/admin",
   adminUsers: "/admin/users",
   adminUser: "/admin/users/:userId",
