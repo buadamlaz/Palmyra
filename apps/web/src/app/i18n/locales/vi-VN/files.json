@@ -1,1 +1,74 @@
-{}
+{
+  "pageTitle": "Tệp của tôi",
+  "title": "Tệp của tôi",
+  "actions": {
+    "createFolder": "Tạo thư mục",
+    "preview": "Xem trước",
+    "download": "Tải xuống",
+    "rename": "Đổi tên",
+    "move": "Di chuyển",
+    "delete": "Xóa",
+    "more": "Thêm thao tác cho {{name}}",
+    "cancel": "Hủy",
+    "close": "Đóng",
+    "retry": "Thử lại",
+    "loadMore": "Tải thêm"
+  },
+  "columns": {
+    "name": "Tên",
+    "size": "Kích thước",
+    "updated": "Sửa đổi lần cuối",
+    "actions": "Thao tác"
+  },
+  "breadcrumb": {
+    "label": "Đường dẫn thư mục",
+    "root": "Tệp của tôi"
+  },
+  "search": {
+    "label": "Tìm tệp",
+    "placeholder": "Tìm tệp…",
+    "results": "Kết quả cho \"{{query}}\""
+  },
+  "view": {
+    "label": "Chế độ xem",
+    "table": "Bảng",
+    "grid": "Lưới"
+  },
+  "empty": {
+    "folder": "Thư mục này trống.",
+    "search": "Không có tệp nào khớp với \"{{query}}\"."
+  },
+  "selection": {
+    "count": "Đã chọn: {{count}}",
+    "clear": "Bỏ chọn"
+  },
+  "name": {
+    "label": "Tên",
+    "required": "Hãy nhập tên."
+  },
+  "create": {
+    "title": "Tạo thư mục",
+    "submit": "Tạo"
+  },
+  "rename": {
+    "title": "Đổi tên",
+    "submit": "Lưu"
+  },
+  "move": {
+    "title": "Di chuyển mục",
+    "target": "Thư mục đích",
+    "placeholder": "Chọn một thư mục",
+    "submit": "Di chuyển"
+  },
+  "delete": {
+    "title": "Xóa mục",
+    "summary": "Thao tác này sẽ xóa {{files}} tệp và {{folders}} thư mục, tổng cộng {{size}}.",
+    "permanent": "Các mục đã xóa không thể khôi phục.",
+    "sharesWarning": "Các lượt chia sẻ này sẽ mất một số mục:",
+    "partial": "Không thể xóa một số mục. Danh sách đã được làm mới.",
+    "submit": "Xóa"
+  },
+  "preview": {
+    "unavailable": "Không thể xem trước loại tệp này. Hãy tải xuống để mở."
+  }
+}

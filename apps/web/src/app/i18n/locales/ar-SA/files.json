@@ -1,1 +1,74 @@
-{}
+{
+  "pageTitle": "ملفاتي",
+  "title": "ملفاتي",
+  "actions": {
+    "createFolder": "إنشاء مجلد",
+    "preview": "معاينة",
+    "download": "تنزيل",
+    "rename": "إعادة تسمية",
+    "move": "نقل",
+    "delete": "حذف",
+    "more": "المزيد من الإجراءات لـ {{name}}",
+    "cancel": "إلغاء",
+    "close": "إغلاق",
+    "retry": "إعادة المحاولة",
+    "loadMore": "تحميل المزيد"
+  },
+  "columns": {
+    "name": "الاسم",
+    "size": "الحجم",
+    "updated": "آخر تعديل",
+    "actions": "الإجراءات"
+  },
+  "breadcrumb": {
+    "label": "مسار المجلد",
+    "root": "ملفاتي"
+  },
+  "search": {
+    "label": "البحث في الملفات",
+    "placeholder": "البحث في الملفات…",
+    "results": "نتائج \"{{query}}\""
+  },
+  "view": {
+    "label": "العرض",
+    "table": "جدول",
+    "grid": "شبكة"
+  },
+  "empty": {
+    "folder": "هذا المجلد فارغ.",
+    "search": "لا توجد ملفات تطابق \"{{query}}\"."
+  },
+  "selection": {
+    "count": "المحدد: {{count}}",
+    "clear": "إلغاء التحديد"
+  },
+  "name": {
+    "label": "الاسم",
+    "required": "أدخل اسمًا."
+  },
+  "create": {
+    "title": "إنشاء مجلد",
+    "submit": "إنشاء"
+  },
+  "rename": {
+    "title": "إعادة تسمية",
+    "submit": "حفظ"
+  },
+  "move": {
+    "title": "نقل العناصر",
+    "target": "المجلد الوجهة",
+    "placeholder": "اختر مجلدًا",
+    "submit": "نقل"
+  },
+  "delete": {
+    "title": "حذف العناصر",
+    "summary": "سيتم حذف {{files}} ملف و{{folders}} مجلد، بإجمالي {{size}}.",
+    "permanent": "لا يمكن استعادة العناصر المحذوفة.",
+    "sharesWarning": "ستفقد هذه المشاركات عناصر:",
+    "partial": "تعذر حذف بعض العناصر. تم تحديث القائمة.",
+    "submit": "حذف"
+  },
+  "preview": {
+    "unavailable": "لا يمكن معاينة هذا النوع من الملفات. نزّله لفتحه."
+  }
+}

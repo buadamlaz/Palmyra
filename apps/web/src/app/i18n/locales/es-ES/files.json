@@ -1,1 +1,74 @@
-{}
+{
+  "pageTitle": "Mis archivos",
+  "title": "Mis archivos",
+  "actions": {
+    "createFolder": "Crear carpeta",
+    "preview": "Vista previa",
+    "download": "Descargar",
+    "rename": "Cambiar nombre",
+    "move": "Mover",
+    "delete": "Eliminar",
+    "more": "Más acciones para {{name}}",
+    "cancel": "Cancelar",
+    "close": "Cerrar",
+    "retry": "Reintentar",
+    "loadMore": "Cargar más"
+  },
+  "columns": {
+    "name": "Nombre",
+    "size": "Tamaño",
+    "updated": "Última modificación",
+    "actions": "Acciones"
+  },
+  "breadcrumb": {
+    "label": "Ruta de la carpeta",
+    "root": "Mis archivos"
+  },
+  "search": {
+    "label": "Buscar archivos",
+    "placeholder": "Buscar archivos…",
+    "results": "Resultados para \"{{query}}\""
+  },
+  "view": {
+    "label": "Vista",
+    "table": "Tabla",
+    "grid": "Cuadrícula"
+  },
+  "empty": {
+    "folder": "Esta carpeta está vacía.",
+    "search": "Ningún archivo coincide con \"{{query}}\"."
+  },
+  "selection": {
+    "count": "Seleccionados: {{count}}",
+    "clear": "Borrar selección"
+  },
+  "name": {
+    "label": "Nombre",
+    "required": "Introduce un nombre."
+  },
+  "create": {
+    "title": "Crear carpeta",
+    "submit": "Crear"
+  },
+  "rename": {
+    "title": "Cambiar nombre",
+    "submit": "Guardar"
+  },
+  "move": {
+    "title": "Mover elementos",
+    "target": "Carpeta de destino",
+    "placeholder": "Elige una carpeta",
+    "submit": "Mover"
+  },
+  "delete": {
+    "title": "Eliminar elementos",
+    "summary": "Se eliminarán {{files}} archivo(s) y {{folders}} carpeta(s), {{size}} en total.",
+    "permanent": "Los elementos eliminados no se pueden restaurar.",
+    "sharesWarning": "Estos recursos compartidos perderán elementos:",
+    "partial": "No se pudieron eliminar algunos elementos. La lista se ha actualizado.",
+    "submit": "Eliminar"
+  },
+  "preview": {
+    "unavailable": "No se puede previsualizar este tipo de archivo. Descárgalo para abrirlo."
+  }
+}

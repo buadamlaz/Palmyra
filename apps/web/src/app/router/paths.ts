@@ -11,6 +11,7 @@ export const PATHS = {
   verifyEmail: "/verify-email/:token",
   verifyEmailMissing: "/verify-email",
   overview: "/overview",
+  files: "/files",
   admin: "/admin",
   adminUsers: "/admin/users",
   adminUser: "/admin/users/:userId",

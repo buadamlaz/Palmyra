@@ -13,7 +13,13 @@
   },
   "nav": {
     "overview": "概要",
-    "settings": "設定"
+    "settings": "設定",
+    "label": "メインナビゲーション",
+    "open": "ナビゲーションを開く",
+    "more": "その他",
+    "collapse": "ナビゲーションを折りたたむ",
+    "expand": "ナビゲーションを展開する",
+    "admin": "管理"
   },
   "header": {
     "language": "言語",

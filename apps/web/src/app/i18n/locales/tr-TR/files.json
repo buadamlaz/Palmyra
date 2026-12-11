@@ -1,1 +1,74 @@
-{}
+{
+  "pageTitle": "Dosyalarım",
+  "title": "Dosyalarım",
+  "actions": {
+    "createFolder": "Klasör oluştur",
+    "preview": "Önizle",
+    "download": "İndir",
+    "rename": "Yeniden adlandır",
+    "move": "Taşı",
+    "delete": "Sil",
+    "more": "{{name}} için diğer işlemler",
+    "cancel": "İptal",
+    "close": "Kapat",
+    "retry": "Tekrar dene",
+    "loadMore": "Daha fazla yükle"
+  },
+  "columns": {
+    "name": "Ad",
+    "size": "Boyut",
+    "updated": "Son değişiklik",
+    "actions": "İşlemler"
+  },
+  "breadcrumb": {
+    "label": "Klasör yolu",
+    "root": "Dosyalarım"
+  },
+  "search": {
+    "label": "Dosyalarda ara",
+    "placeholder": "Dosyalarda ara…",
+    "results": "\"{{query}}\" için sonuçlar"
+  },
+  "view": {
+    "label": "Görünüm",
+    "table": "Tablo",
+    "grid": "Izgara"
+  },
+  "empty": {
+    "folder": "Bu klasör boş.",
+    "search": "\"{{query}}\" ile eşleşen dosya yok."
+  },
+  "selection": {
+    "count": "Seçili: {{count}}",
+    "clear": "Seçimi temizle"
+  },
+  "name": {
+    "label": "Ad",
+    "required": "Bir ad girin."
+  },
+  "create": {
+    "title": "Klasör oluştur",
+    "submit": "Oluştur"
+  },
+  "rename": {
+    "title": "Yeniden adlandır",
+    "submit": "Kaydet"
+  },
+  "move": {
+    "title": "Öğeleri taşı",
+    "target": "Hedef klasör",
+    "placeholder": "Bir klasör seçin",
+    "submit": "Taşı"
+  },
+  "delete": {
+    "title": "Öğeleri sil",
+    "summary": "{{files}} dosya ve {{folders}} klasör silinecek, toplam {{size}}.",
+    "permanent": "Silinen öğeler geri getirilemez.",
+    "sharesWarning": "Şu paylaşımlar öğe kaybedecek:",
+    "partial": "Bazı öğeler silinemedi. Liste yenilendi.",
+    "submit": "Sil"
+  },
+  "preview": {
+    "unavailable": "Bu dosya türü önizlenemiyor. Açmak için indirin."
+  }
+}

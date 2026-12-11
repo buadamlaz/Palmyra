@@ -1,1 +1,74 @@
-{}
+{
+  "pageTitle": "내 파일",
+  "title": "내 파일",
+  "actions": {
+    "createFolder": "폴더 만들기",
+    "preview": "미리 보기",
+    "download": "다운로드",
+    "rename": "이름 바꾸기",
+    "move": "이동",
+    "delete": "삭제",
+    "more": "{{name}}에 대한 추가 작업",
+    "cancel": "취소",
+    "close": "닫기",
+    "retry": "다시 시도",
+    "loadMore": "더 보기"
+  },
+  "columns": {
+    "name": "이름",
+    "size": "크기",
+    "updated": "마지막 수정",
+    "actions": "작업"
+  },
+  "breadcrumb": {
+    "label": "폴더 경로",
+    "root": "내 파일"
+  },
+  "search": {
+    "label": "파일 검색",
+    "placeholder": "파일 검색…",
+    "results": "\"{{query}}\" 검색 결과"
+  },
+  "view": {
+    "label": "보기",
+    "table": "표",
+    "grid": "그리드"
+  },
+  "empty": {
+    "folder": "이 폴더는 비어 있습니다.",
+    "search": "\"{{query}}\"와(과) 일치하는 파일이 없습니다."
+  },
+  "selection": {
+    "count": "선택됨: {{count}}",
+    "clear": "선택 해제"
+  },
+  "name": {
+    "label": "이름",
+    "required": "이름을 입력하세요."
+  },
+  "create": {
+    "title": "폴더 만들기",
+    "submit": "만들기"
+  },
+  "rename": {
+    "title": "이름 바꾸기",
+    "submit": "저장"
+  },
+  "move": {
+    "title": "항목 이동",
+    "target": "대상 폴더",
+    "placeholder": "폴더를 선택하세요",
+    "submit": "이동"
+  },
+  "delete": {
+    "title": "항목 삭제",
+    "summary": "파일 {{files}}개와 폴더 {{folders}}개, 총 {{size}}이(가) 삭제됩니다.",
+    "permanent": "삭제한 항목은 복원할 수 없습니다.",
+    "sharesWarning": "다음 공유에서 항목이 사라집니다:",
+    "partial": "일부 항목을 삭제하지 못했습니다. 목록을 새로 고쳤습니다.",
+    "submit": "삭제"
+  },
+  "preview": {
+    "unavailable": "이 파일 형식은 미리 볼 수 없습니다. 다운로드하여 여세요."
+  }
+}

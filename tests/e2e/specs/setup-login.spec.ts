@@ -1049,8 +1049,10 @@ test("e2e_admin_create_user_and_forced_change", async ({ browser }) => {
   const adminErrors = collectPageErrors(adminPage);
   await signIn(adminPage, ADMIN.username, NEW_PASSWORD);
 
-  await adminPage.getByRole("button", { name: "Account menu" }).click();
-  await adminPage.getByRole("menuitem", { name: "Users" }).click();
+  await adminPage
+    .getByRole("navigation", { name: "Primary navigation" })
+    .getByRole("link", { name: "Users" })
+    .click();
   await expect(adminPage).toHaveURL(/\/admin\/users$/);
   await expect(
     adminPage.getByRole("heading", { level: 1, name: "Users" }),
@@ -1166,9 +1168,20 @@ test("e2e_admin_create_user_and_forced_change", async ({ browser }) => {
   });
   expect((await page.request.get("/api/v1/profile")).status()).toBe(200);
   expect((await page.request.get("/api/v1/admin/users")).status()).toBe(403);
+  const primaryNavigation = page.getByRole("navigation", {
+    name: "Primary navigation",
+  });
+  await expect(
+    primaryNavigation.getByRole("link", { name: "My Files" }),
+  ).toBeVisible();
+  await expect(
+    primaryNavigation.getByRole("link", { name: "Settings" }),
+  ).toHaveCount(0);
+  await expect(
+    primaryNavigation.getByRole("link", { name: "Users" }),
+  ).toHaveCount(0);
   await page.getByRole("button", { name: "Account menu" }).click();
   await expect(page.getByRole("menuitem", { name: "Sign out" })).toBeVisible();
-  await expect(page.getByRole("menuitem", { name: "Settings" })).toHaveCount(0);
   await page.keyboard.press("Escape");
   await page.goto("/admin/users");
   await expect(

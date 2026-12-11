@@ -1,1 +1,74 @@
-{}
+{
+  "pageTitle": "I miei file",
+  "title": "I miei file",
+  "actions": {
+    "createFolder": "Crea cartella",
+    "preview": "Anteprima",
+    "download": "Scarica",
+    "rename": "Rinomina",
+    "move": "Sposta",
+    "delete": "Elimina",
+    "more": "Altre azioni per {{name}}",
+    "cancel": "Annulla",
+    "close": "Chiudi",
+    "retry": "Riprova",
+    "loadMore": "Carica altro"
+  },
+  "columns": {
+    "name": "Nome",
+    "size": "Dimensione",
+    "updated": "Ultima modifica",
+    "actions": "Azioni"
+  },
+  "breadcrumb": {
+    "label": "Percorso cartella",
+    "root": "I miei file"
+  },
+  "search": {
+    "label": "Cerca file",
+    "placeholder": "Cerca file…",
+    "results": "Risultati per \"{{query}}\""
+  },
+  "view": {
+    "label": "Visualizzazione",
+    "table": "Tabella",
+    "grid": "Griglia"
+  },
+  "empty": {
+    "folder": "Questa cartella è vuota.",
+    "search": "Nessun file corrisponde a \"{{query}}\"."
+  },
+  "selection": {
+    "count": "Selezionati: {{count}}",
+    "clear": "Cancella selezione"
+  },
+  "name": {
+    "label": "Nome",
+    "required": "Inserisci un nome."
+  },
+  "create": {
+    "title": "Crea cartella",
+    "submit": "Crea"
+  },
+  "rename": {
+    "title": "Rinomina",
+    "submit": "Salva"
+  },
+  "move": {
+    "title": "Sposta elementi",
+    "target": "Cartella di destinazione",
+    "placeholder": "Scegli una cartella",
+    "submit": "Sposta"
+  },
+  "delete": {
+    "title": "Elimina elementi",
+    "summary": "Verranno eliminati {{files}} file e {{folders}} cartelle, {{size}} in totale.",
+    "permanent": "Gli elementi eliminati non possono essere ripristinati.",
+    "sharesWarning": "Queste condivisioni perderanno degli elementi:",
+    "partial": "Non è stato possibile eliminare alcuni elementi. L'elenco è stato aggiornato.",
+    "submit": "Elimina"
+  },
+  "preview": {
+    "unavailable": "Non è possibile visualizzare l'anteprima di questo tipo di file. Scaricalo per aprirlo."
+  }
+}

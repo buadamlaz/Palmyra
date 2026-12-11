@@ -35,6 +35,16 @@ export const qk = {
     passwordLogin: () => ["admin", "password-login"] as const,
   },
 
+  files: {
+    all: () => ["files"] as const,
+    browse: (folderId: string | null) => ["files", "browse", folderId ?? "root"] as const,
+    search: (query: string) => ["files", "search", query] as const,
+    folder: (id: string) => ["files", "folder", id] as const,
+    tree: () => ["files", "tree"] as const,
+    impact: (fileIds: readonly string[], folderIds: readonly string[]) =>
+      ["files", "impact", [...fileIds], [...folderIds]] as const,
+  },
+
   public: {
     all: () => ["public"] as const,
     invite: (instance: string) => ["public", "invite", instance] as const,

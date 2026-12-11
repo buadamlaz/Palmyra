@@ -1,5 +1,4 @@
 import { act, screen, waitFor, within } from "@testing-library/react";
-import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { GRACE_ID } from "../../test/adminServer";
 import { meFixture } from "../../test/bootFixtures";
@@ -148,15 +147,17 @@ describe("AdminLayout", () => {
     }
   });
 
-  test("the account menu offers Settings and Users to administrators", async () => {
+  test("the side menu offers Settings and Users to administrators", async () => {
     stubViewportWidth(1280);
     renderAdmin("/admin/users");
     await screen.findByTestId("admin-page");
 
-    const header = await screen.findByTestId("app-header");
-    await userEvent.click(within(header).getByRole("button", { name: "Account menu" }));
-    expect(await screen.findByRole("menuitem", { name: "Settings" })).toBeDefined();
-    expect(screen.getByRole("menuitem", { name: "Users" })).toBeDefined();
+    const nav = within(await screen.findByTestId("app-sider")).getByRole("navigation");
+    expect(within(nav).getByRole("link", { name: "Settings" }).getAttribute("href")).toBe(
+      "/admin/settings",
+    );
+    const users = within(nav).getByRole("link", { name: "Users" });
+    expect(users.closest("li")?.className).toContain("ant-menu-item-selected");
   });
 
   test.each(["/admin/storage", "/admin/branding", "/admin/audit", "/admin/invites"])(

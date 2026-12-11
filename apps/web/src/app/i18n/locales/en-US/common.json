@@ -13,7 +13,13 @@
   },
   "nav": {
     "overview": "Overview",
-    "settings": "Settings"
+    "settings": "Settings",
+    "label": "Primary navigation",
+    "open": "Open navigation",
+    "more": "More",
+    "collapse": "Collapse navigation",
+    "expand": "Expand navigation",
+    "admin": "Admin"
   },
   "header": {
     "language": "Language",

@@ -1,1 +1,74 @@
-{}
+{
+  "pageTitle": "我的文件",
+  "title": "我的文件",
+  "actions": {
+    "createFolder": "新建文件夹",
+    "preview": "预览",
+    "download": "下载",
+    "rename": "重命名",
+    "move": "移动",
+    "delete": "删除",
+    "more": "{{name}} 的更多操作",
+    "cancel": "取消",
+    "close": "关闭",
+    "retry": "重试",
+    "loadMore": "加载更多"
+  },
+  "columns": {
+    "name": "名称",
+    "size": "大小",
+    "updated": "最后修改",
+    "actions": "操作"
+  },
+  "breadcrumb": {
+    "label": "文件夹路径",
+    "root": "我的文件"
+  },
+  "search": {
+    "label": "搜索文件",
+    "placeholder": "搜索文件…",
+    "results": "\"{{query}}\" 的搜索结果"
+  },
+  "view": {
+    "label": "视图",
+    "table": "表格",
+    "grid": "网格"
+  },
+  "empty": {
+    "folder": "此文件夹为空。",
+    "search": "没有与 \"{{query}}\" 匹配的文件。"
+  },
+  "selection": {
+    "count": "已选择:{{count}}",
+    "clear": "清除选择"
+  },
+  "name": {
+    "label": "名称",
+    "required": "请输入名称。"
+  },
+  "create": {
+    "title": "新建文件夹",
+    "submit": "创建"
+  },
+  "rename": {
+    "title": "重命名",
+    "submit": "保存"
+  },
+  "move": {
+    "title": "移动项目",
+    "target": "目标文件夹",
+    "placeholder": "选择文件夹",
+    "submit": "移动"
+  },
+  "delete": {
+    "title": "删除项目",
+    "summary": "这将删除 {{files}} 个文件和 {{folders}} 个文件夹,共 {{size}}。",
+    "permanent": "已删除的项目无法恢复。",
+    "sharesWarning": "这些共享将丢失项目:",
+    "partial": "部分项目无法删除。列表已刷新。",
+    "submit": "删除"
+  },
+  "preview": {
+    "unavailable": "无法预览此文件类型。请下载后打开。"
+  }
+}
