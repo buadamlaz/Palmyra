@@ -48,7 +48,7 @@ describe("admin security page", () => {
   test("renders the four implemented groups as separate panels with every accepted security field", async () => {
     await openSecurity();
 
-    expect(screen.getByRole("heading", { level: 2, name: "Security and policy" })).toBeDefined();
+    expect(screen.getByRole("heading", { level: 1, name: "Settings" })).toBeDefined();
     for (const heading of ["Sign-in and sessions", "Quotas", "Public links", "General"]) {
       expect(screen.getByRole("heading", { level: 3, name: heading })).toBeDefined();
     }

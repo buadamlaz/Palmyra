@@ -9,6 +9,7 @@ interface SettingsSectionProps {
   testId?: string;
 }
 
+/** A Palmr v3 settings card: a bordered panel with a title, a line of help and its content. */
 export function SettingsSection({
   title,
   description,
@@ -19,7 +20,17 @@ export function SettingsSection({
   const { token } = theme.useToken();
   const titleId = useId();
   return (
-    <section aria-labelledby={titleId} data-testid={testId}>
+    <section
+      aria-labelledby={titleId}
+      data-testid={testId}
+      style={{
+        background: token.colorBgContainer,
+        border: `${String(token.lineWidth)}px ${token.lineType} ${token.colorBorderSecondary}`,
+        borderRadius: token.borderRadiusLG,
+        padding: token.paddingLG,
+        minWidth: 0,
+      }}
+    >
       <Flex
         justify="space-between"
         align="flex-start"
@@ -33,8 +44,8 @@ export function SettingsSection({
             id={titleId}
             style={{
               margin: 0,
-              fontSize: token.fontSizeHeading4,
-              lineHeight: token.lineHeightHeading4,
+              fontSize: token.fontSizeLG,
+              lineHeight: token.lineHeightLG,
               fontWeight: 600,
             }}
           >

@@ -1,3 +1,26 @@
 {
-  "title": "Przegląd"
+  "title": "Przegląd",
+  "storage": {
+    "title": "Wykorzystanie miejsca",
+    "total": "Łącznie: {{size}}",
+    "unlimited": "Bez limitu",
+    "used": "Użyto {{size}}",
+    "available": "Dostępne: {{size}}",
+    "retry": "Spróbuj ponownie"
+  },
+  "quick": {
+    "soon": "Wkrótce",
+    "files": {
+      "title": "Moje pliki",
+      "description": "Przesyłaj, porządkuj i zarządzaj plikami"
+    },
+    "shares": {
+      "title": "Moje udostępnienia",
+      "description": "Twórz udostępnienia plików i zarządzaj nimi"
+    },
+    "receive": {
+      "title": "Linki odbiorcze",
+      "description": "Twórz linki, przez które inni mogą wysłać Ci pliki"
+    }
+  }
 }

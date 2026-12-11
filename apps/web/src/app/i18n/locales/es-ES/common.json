@@ -12,14 +12,12 @@
     }
   },
   "nav": {
-    "label": "Navegación principal",
     "overview": "Resumen",
-    "settings": "Ajustes",
-    "open": "Abrir navegación",
-    "more": "Más",
-    "collapse": "Contraer navegación",
-    "expand": "Expandir navegación",
-    "admin": "Administración"
+    "settings": "Ajustes"
+  },
+  "header": {
+    "language": "Idioma",
+    "theme": "Tema"
   },
   "user": {
     "menu": {

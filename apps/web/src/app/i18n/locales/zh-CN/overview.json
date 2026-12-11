@@ -1,3 +1,26 @@
 {
-  "title": "概览"
+  "title": "概览",
+  "storage": {
+    "title": "存储用量",
+    "total": "总计：{{size}}",
+    "unlimited": "无限制",
+    "used": "已用 {{size}}",
+    "available": "可用 {{size}}",
+    "retry": "重试"
+  },
+  "quick": {
+    "soon": "即将推出",
+    "files": {
+      "title": "我的文件",
+      "description": "上传、整理和管理您的文件"
+    },
+    "shares": {
+      "title": "我的共享",
+      "description": "创建并管理文件共享"
+    },
+    "receive": {
+      "title": "接收链接",
+      "description": "创建链接，让他人向您发送文件"
+    }
+  }
 }

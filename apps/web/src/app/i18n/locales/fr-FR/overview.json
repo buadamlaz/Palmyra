@@ -1,3 +1,26 @@
 {
-  "title": "Vue d’ensemble"
+  "title": "Vue d’ensemble",
+  "storage": {
+    "title": "Utilisation du stockage",
+    "total": "Total : {{size}}",
+    "unlimited": "Illimité",
+    "used": "{{size}} utilisés",
+    "available": "{{size}} disponibles",
+    "retry": "Réessayer"
+  },
+  "quick": {
+    "soon": "Bientôt",
+    "files": {
+      "title": "Mes fichiers",
+      "description": "Envoyez, organisez et gérez vos fichiers"
+    },
+    "shares": {
+      "title": "Mes partages",
+      "description": "Créez et gérez vos partages de fichiers"
+    },
+    "receive": {
+      "title": "Liens de réception",
+      "description": "Créez des liens pour que d’autres vous envoient des fichiers"
+    }
+  }
 }

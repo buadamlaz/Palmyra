@@ -1,3 +1,26 @@
 {
-  "title": "Visão geral"
+  "title": "Visão geral",
+  "storage": {
+    "title": "Uso do armazenamento",
+    "total": "Total: {{size}}",
+    "unlimited": "Ilimitado",
+    "used": "{{size}} usados",
+    "available": "{{size}} disponíveis",
+    "retry": "Tentar novamente"
+  },
+  "quick": {
+    "soon": "Em breve",
+    "files": {
+      "title": "Meus arquivos",
+      "description": "Envie, organize e gerencie seus arquivos"
+    },
+    "shares": {
+      "title": "Meus compartilhamentos",
+      "description": "Crie e gerencie compartilhamentos de arquivos"
+    },
+    "receive": {
+      "title": "Links de recebimento",
+      "description": "Crie links para que outras pessoas enviem arquivos para você"
+    }
+  }
 }

@@ -1,5 +1,4 @@
-import { Divider } from "antd";
-import { Children, Fragment, type ReactNode } from "react";
+import type { ReactNode } from "react";
 import { useEffectiveSettings } from "../api/queries";
 import { PasswordSection } from "../components/PasswordForm";
 
@@ -9,6 +8,7 @@ export interface SecurityPageProps {
   children?: ReactNode;
 }
 
+/** The password card followed by the other sign-in cards, each its own card. */
 export function SecurityPage({ canChangePassword, hasLocalPassword, children }: SecurityPageProps) {
   const settings = useEffectiveSettings();
   return (
@@ -18,12 +18,7 @@ export function SecurityPage({ canChangePassword, hasLocalPassword, children }: 
         hasLocalPassword={hasLocalPassword}
         passwordMinLength={settings.data?.passwordMinLength}
       />
-      {Children.toArray(children).map((section, index) => (
-        <Fragment key={index}>
-          <Divider style={{ marginBlock: 40 }} />
-          {section}
-        </Fragment>
-      ))}
+      {children}
     </>
   );
 }

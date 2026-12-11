@@ -9,12 +9,11 @@ import { renderSession, resetSessionHarness } from "../../test/renderSession";
 import { server } from "../../test/server";
 import type { BootState } from "../bootstrap/bootState";
 import { authenticatedRoutes } from "../guards/chain";
-import { AppShell, type AppShellProps } from "./AppShell";
+import { AppShell } from "./AppShell";
 import { PALMYRA_REPOSITORY_URL, POWERED_BY_TEXT } from "./ShellFooter";
 
 const LOGOUT_URL = "*/api/v1/auth/logout";
-
-const FORBIDDEN_LABELS = ["Files", "Shared", "Received", "Transfers", "Admin"];
+const PREFERENCES_URL = "*/api/v1/profile/preferences";
 
 function stubViewportWidth(width: number) {
   vi.stubGlobal("matchMedia", (query: string) => {
@@ -35,10 +34,10 @@ function stubViewportWidth(width: number) {
   });
 }
 
-function shellRoutes(props: Partial<AppShellProps> = {}): RouteObject[] {
+function shellRoutes(): RouteObject[] {
   return authenticatedRoutes([
     {
-      element: <AppShell {...props} />,
+      element: <AppShell />,
       children: [{ path: "/overview", element: null }],
     },
   ]);
@@ -48,99 +47,75 @@ function bootState(role: "admin" | "user", bootstrap = bootstrapFixture()): Boot
   return { bootstrap, me: meFixture({ role }) };
 }
 
+async function openAccountMenu() {
+  await userEvent.click(await screen.findByRole("button", { name: "Account menu" }));
+  const signOut = await screen.findByRole("menuitem", { name: "Sign out" });
+  const menu = signOut.closest('[role="menu"]');
+  if (!(menu instanceof HTMLElement)) {
+    throw new Error("account menu not rendered");
+  }
+  return within(menu);
+}
+
 afterEach(() => {
   resetSessionHarness();
   vi.unstubAllGlobals();
 });
 
-test("component_appshell_desktop_navigation_uses_the_registry", async () => {
+test.each([1280, 768, 375])(
+  "component_appshell_is_a_v3_top_bar_without_side_navigation_at_%ipx",
+  async (width) => {
+    stubViewportWidth(width);
+    await renderRouter(shellRoutes(), { state: bootState("user"), initialEntries: ["/overview"] });
+
+    const header = await screen.findByTestId("app-header");
+    const home = within(header).getByTestId("app-home");
+    expect(home.getAttribute("href")).toBe("/overview");
+    expect(home.textContent).toContain("Palmyra");
+    expect(within(header).getByRole("button", { name: "Language" })).toBeDefined();
+    expect(within(header).getByRole("button", { name: "Theme" })).toBeDefined();
+    expect(within(header).getByRole("button", { name: "Account menu" })).toBeDefined();
+    expect(screen.getByTestId("app-main")).toBeDefined();
+    expect(document.querySelector("[data-transfer-dock]")).not.toBeNull();
+    expect(screen.queryByRole("navigation")).toBeNull();
+    expect(screen.queryByTestId("app-sider")).toBeNull();
+    expect(screen.queryByTestId("bottom-tabs")).toBeNull();
+  },
+);
+
+test("component_user_menu_lists_personal_pages_for_a_user", async () => {
   stubViewportWidth(1280);
-  await renderRouter(shellRoutes(), { state: bootState("user"), initialEntries: ["/overview"] });
+  const { router } = await renderRouter(
+    [...shellRoutes(), { path: "/settings/*", element: null }],
+    { state: bootState("user"), initialEntries: ["/overview"] },
+  );
 
-  const sider = await screen.findByTestId("app-sider");
-  const navigation = within(sider).getByRole("navigation", { name: "Primary navigation" });
-  const link = within(navigation).getByRole("link", { name: "Overview" });
-  expect(link.getAttribute("href")).toBe("/overview");
-  expect(link.getAttribute("aria-current")).toBe("page");
-  const settings = within(navigation).getByRole("link", { name: "Settings" });
-  expect(settings.getAttribute("href")).toBe("/settings");
-  expect(settings.getAttribute("aria-current")).toBeNull();
-  expect(screen.getByTestId("app-main")).toBeDefined();
-  expect(document.querySelector("[data-transfer-dock]")).not.toBeNull();
-  expect(screen.queryByRole("button", { name: "Open navigation" })).toBeNull();
-  expect(screen.queryByTestId("bottom-tabs")).toBeNull();
-  for (const label of FORBIDDEN_LABELS) {
-    expect(screen.queryByRole("link", { name: label })).toBeNull();
-  }
-});
+  const menu = await openAccountMenu();
+  const labels = menu.getAllByRole("menuitem").map((item) => item.textContent);
+  expect(labels).toEqual(["Profile", "Appearance", "Sign out"]);
+  expect(screen.getByText("ada@example.test")).toBeDefined();
 
-test("component_appshell_desktop_sider_collapses_accessibly", async () => {
-  stubViewportWidth(1280);
-  await renderRouter(shellRoutes(), { state: bootState("user"), initialEntries: ["/overview"] });
-  await screen.findByTestId("app-sider");
-
-  const collapse = screen.getByRole("button", { name: "Collapse navigation" });
-  expect(collapse.getAttribute("aria-expanded")).toBe("true");
-
-  await userEvent.click(collapse);
-
-  const expand = await screen.findByRole("button", { name: "Expand navigation" });
-  expect(expand.getAttribute("aria-expanded")).toBe("false");
-  expect(screen.getByTestId("app-sider")).toBeDefined();
-});
-
-test("component_appshell_below_lg_navigation_uses_a_drawer_with_the_same_registry", async () => {
-  stubViewportWidth(768);
-  const { router } = await renderRouter(shellRoutes(), {
-    state: bootState("user"),
-    initialEntries: ["/overview"],
+  await userEvent.click(menu.getByRole("menuitem", { name: "Profile" }));
+  await waitFor(() => {
+    expect(router.state.location.pathname).toBe("/settings/profile");
   });
-  await screen.findByTestId("app-shell");
-  expect(screen.queryByTestId("app-sider")).toBeNull();
-  expect(screen.queryByTestId("bottom-tabs")).toBeNull();
-  expect(screen.queryByRole("link", { name: "Overview" })).toBeNull();
-
-  await userEvent.click(screen.getByRole("button", { name: "Open navigation" }));
-
-  const link = await screen.findByRole("link", { name: "Overview" });
-  expect(link.getAttribute("href")).toBe("/overview");
-  expect(link.getAttribute("aria-current")).toBe("page");
-  expect(router.state.location.pathname).toBe("/overview");
 });
 
-test("component_appshell_xs_bottom_tabs_use_the_same_registry", async () => {
-  stubViewportWidth(375);
-  await renderRouter(shellRoutes(), { state: bootState("user"), initialEntries: ["/overview"] });
-
-  const tabs = await screen.findByTestId("bottom-tabs");
-  const link = within(tabs).getByRole("link", { name: "Overview" });
-  expect(link.getAttribute("href")).toBe("/overview");
-  expect(link.getAttribute("aria-current")).toBe("page");
-  expect(within(tabs).queryByRole("link", { name: "Settings" })).toBeNull();
-  expect(screen.queryByTestId("app-sider")).toBeNull();
-
-  await userEvent.click(within(tabs).getByRole("button", { name: "More" }));
-
-  const settings = await screen.findByRole("link", { name: "Settings" });
-  expect(settings.getAttribute("href")).toBe("/settings");
-});
-
-test("component_nav_admin_only_for_admin", async () => {
+test("component_user_menu_adds_administration_for_an_admin", async () => {
   stubViewportWidth(1280);
-  const asUser = await renderRouter(shellRoutes(), {
-    state: bootState("user"),
-    initialEntries: ["/overview"],
-  });
-  await screen.findByTestId("app-sider");
-  expect(screen.queryByRole("link", { name: "Admin" })).toBeNull();
-  asUser.view.unmount();
-
-  await renderRouter(shellRoutes(), {
+  const { router } = await renderRouter([...shellRoutes(), { path: "/admin/*", element: null }], {
     state: bootState("admin"),
     initialEntries: ["/overview"],
   });
-  const sider = await screen.findByTestId("app-sider");
-  expect(within(sider).getByRole("link", { name: "Admin" }).getAttribute("href")).toBe("/admin");
+
+  const menu = await openAccountMenu();
+  const labels = menu.getAllByRole("menuitem").map((item) => item.textContent);
+  expect(labels).toEqual(["Profile", "Appearance", "Settings", "Users", "Sign out"]);
+
+  await userEvent.click(menu.getByRole("menuitem", { name: "Users" }));
+  await waitFor(() => {
+    expect(router.state.location.pathname).toBe("/admin/users");
+  });
 });
 
 test("component_role_comes_from_auth_me_never_bootstrap", async () => {
@@ -153,8 +128,59 @@ test("component_role_comes_from_auth_me_never_bootstrap", async () => {
     initialEntries: ["/overview"],
   });
 
-  await screen.findByTestId("app-sider");
-  expect(screen.queryByRole("link", { name: "Admin" })).toBeNull();
+  const menu = await openAccountMenu();
+  expect(menu.queryByRole("menuitem", { name: "Settings" })).toBeNull();
+  expect(menu.queryByRole("menuitem", { name: "Users" })).toBeNull();
+});
+
+test("component_header_theme_toggle_saves_the_preference", async () => {
+  stubViewportWidth(1280);
+  const bodies: unknown[] = [];
+  server.use(
+    http.patch(PREFERENCES_URL, async ({ request }) => {
+      bodies.push(await request.json());
+      return HttpResponse.json({ locale: "en-US", theme: "dark", accent: "default" });
+    }),
+  );
+  await renderRouter(shellRoutes(), { state: bootState("user"), initialEntries: ["/overview"] });
+
+  await userEvent.click(await screen.findByRole("button", { name: "Theme" }));
+  const options = (await screen.findAllByRole("menuitem")).map((item) => item.textContent);
+  expect(options).toHaveLength(3);
+  await userEvent.click(screen.getByRole("menuitem", { name: /dark/i }));
+
+  await waitFor(() => {
+    expect(bodies).toEqual([{ theme: "dark" }]);
+  });
+});
+
+test("component_header_language_switcher_lists_instance_locales_and_saves", async () => {
+  stubViewportWidth(1280);
+  const bodies: unknown[] = [];
+  server.use(
+    http.patch(PREFERENCES_URL, async ({ request }) => {
+      bodies.push(await request.json());
+      return HttpResponse.json({ locale: "de-DE", theme: "system", accent: "default" });
+    }),
+  );
+  const bootstrap = bootstrapFixture();
+  await renderRouter(shellRoutes(), {
+    state: bootState("user", bootstrap),
+    initialEntries: ["/overview"],
+  });
+
+  await userEvent.click(await screen.findByRole("button", { name: "Language" }));
+  const items = await screen.findAllByRole("menuitem");
+  expect(items).toHaveLength(bootstrap.supportedLocales.length);
+  const german = items.find((item) => item.querySelector('[lang="de-DE"]') !== null);
+  if (german === undefined) {
+    throw new Error("de-DE missing from the language menu");
+  }
+  await userEvent.click(german);
+
+  await waitFor(() => {
+    expect(bodies).toEqual([{ locale: "de-DE" }]);
+  });
 });
 
 test("component_footer_version_and_powered_by_toggles", async () => {
@@ -230,12 +256,10 @@ test("component_user_menu_sign_out_delegates_to_the_accepted_logout", async () =
   const routes: RouteObject[] = [...shellRoutes(), { path: "/login", element: null }];
   const { router } = renderSession({ routes, initialEntries: ["/overview"] });
   const user = userEvent.setup();
-  await screen.findByTestId("app-sider");
+  await screen.findByTestId("app-header");
 
   await user.click(screen.getByRole("button", { name: "Account menu" }));
   const signOut = await screen.findByRole("menuitem", { name: "Sign out" });
-  const menu = signOut.closest('[role="menu"]');
-  expect(menu?.querySelectorAll('[role="menuitem"]')).toHaveLength(1);
   await user.click(signOut);
 
   await waitFor(() => {

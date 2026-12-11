@@ -1,15 +1,14 @@
 import type { QueryClient } from "@tanstack/react-query";
 import { useMemo } from "react";
 import { type LoaderFunction, Navigate, type Params, type RouteObject } from "react-router";
+import { IconSettings, IconUsers } from "@tabler/icons-react";
+import { Flex, theme } from "antd";
+import { useTranslation } from "react-i18next";
 import {
   AdminLayout,
-  AdminSecurityPage,
-  primeProviders,
-  primeSettings,
+  AdminSettingsPage,
   primeUser,
   primeUsers,
-  ProvidersPage,
-  SmtpPage,
   UserDetailPage,
   UsersPage,
 } from "../../features/admin";
@@ -19,6 +18,7 @@ import type { Me } from "../bootstrap/queries";
 import { adminRoutes } from "../guards/chain";
 import { ADMIN_ROLE } from "../guards/RequireAdmin";
 import { isLocaleCode } from "../i18n/catalog";
+import { AppPageHeader } from "../layouts/AppPageHeader";
 import { AppShell } from "../layouts/AppShell";
 import { PATHS } from "./paths";
 import { queryClientContext } from "./routeContext";
@@ -53,12 +53,38 @@ function useSupportedLocales(): readonly string[] {
   );
 }
 
+const ICON = { "aria-hidden": true, focusable: "false", width: 20, height: 20 } as const;
+
 function UsersRoute() {
-  return <UsersPage locales={useSupportedLocales()} />;
+  const { t } = useTranslation("admin");
+  return (
+    <UsersPage
+      locales={useSupportedLocales()}
+      header={(actions) => (
+        <AppPageHeader
+          icon={<IconUsers {...ICON} />}
+          title={t("sections.users")}
+          actions={actions}
+        />
+      )}
+    />
+  );
 }
 
-function SecurityRoute() {
-  return <AdminSecurityPage locales={useSupportedLocales()} />;
+function SettingsRoute() {
+  const { t } = useTranslation("common");
+  const { token } = theme.useToken();
+  return (
+    <Flex vertical gap={token.marginLG}>
+      <AppPageHeader icon={<IconSettings {...ICON} />} title={t("nav.settings")} />
+      <AdminSettingsPage locales={useSupportedLocales()} />
+    </Flex>
+  );
+}
+
+/** The old split pages open the settings page with their groups expanded. */
+function toSettings(groups: string): RouteObject["element"] {
+  return <Navigate to={{ pathname: PATHS.adminSettings, hash: groups }} replace />;
 }
 
 const adminChildren: RouteObject[] = [
@@ -75,21 +101,10 @@ const adminChildren: RouteObject[] = [
       params.userId === undefined ? Promise.resolve() : primeUser(client, params.userId),
     ),
   },
-  {
-    path: "security",
-    element: <SecurityRoute />,
-    loader: primeAdminQueries((client) => primeSettings(client, "security")),
-  },
-  {
-    path: "smtp",
-    element: <SmtpPage />,
-    loader: primeAdminQueries((client) => primeSettings(client, "smtp")),
-  },
-  {
-    path: "providers",
-    element: <ProvidersPage />,
-    loader: primeAdminQueries((client) => primeProviders(client)),
-  },
+  { path: "settings", element: <SettingsRoute /> },
+  { path: "security", element: toSettings("general,security,storage") },
+  { path: "smtp", element: toSettings("email") },
+  { path: "providers", element: toSettings("providers") },
 ];
 
 export const adminAreaRoutes: RouteObject[] = adminRoutes([

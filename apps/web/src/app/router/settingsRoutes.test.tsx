@@ -40,34 +40,30 @@ afterEach(() => {
 });
 
 describe("settings routing", () => {
-  test("/settings lands on the profile section inside the AppShell with local section navigation", async () => {
+  test("/settings lands on the v3 profile page inside the AppShell, with a breadcrumb home", async () => {
     const { router } = renderSettings("/settings");
 
-    expect(await screen.findByRole("heading", { level: 1, name: "Settings" })).toBeDefined();
+    expect(await screen.findByRole("heading", { level: 1, name: "Profile" })).toBeDefined();
     await waitFor(() => {
       expect(router.state.location.pathname).toBe("/settings/profile");
     });
     expect(screen.getByTestId("app-shell")).toBeDefined();
-    const sections = screen.getByRole("navigation", { name: "Settings sections" });
-    expect(
-      within(sections)
-        .getAllByRole("link")
-        .map((link) => [link.textContent, link.getAttribute("href")]),
-    ).toEqual([
-      ["Profile", "/settings/profile"],
-      ["Appearance", "/settings/appearance"],
-      ["Security", "/settings/security"],
-      ["Sessions", "/settings/sessions"],
-    ]);
-    await waitFor(() => {
-      expect(
-        within(sections)
-          .getAllByRole("link")
-          .filter((link) => link.getAttribute("aria-current") === "page")
-          .map((link) => link.textContent),
-      ).toEqual(["Profile"]);
-    });
+    const header = screen.getByTestId("page-header");
+    expect(within(header).getByRole("link", { name: "Overview" }).getAttribute("href")).toBe(
+      "/overview",
+    );
+    expect(screen.queryByRole("navigation", { name: "Settings sections" })).toBeNull();
     expect(screen.getAllByRole("heading", { level: 1 })).toHaveLength(1);
+  });
+
+  test("the old security and sessions addresses open the profile page and keep their query", async () => {
+    const { router } = renderSettings("/settings/sessions?from=mail");
+
+    expect(await screen.findByRole("heading", { level: 1, name: "Profile" })).toBeDefined();
+    await waitFor(() => {
+      expect(router.state.location.pathname).toBe("/settings/profile");
+    });
+    expect(router.state.location.search).toBe("?from=mail");
   });
 
   test("anonymous visitors are sent to /login by the guards with the settings path preserved", async () => {
@@ -87,7 +83,7 @@ describe("profile reconciliation", () => {
     const { state, user, queryClient } = renderSettings("/settings/profile");
     const firstName = await screen.findByLabelText("First name");
     const account = screen.getByRole("button", { name: "Account menu" });
-    expect(within(account).getByText("Ada Lovelace")).toBeDefined();
+    expect(within(account).getByText("AL")).toBeDefined();
     const meCalls = state.calls.me;
 
     await user.clear(firstName);
@@ -95,7 +91,7 @@ describe("profile reconciliation", () => {
     await user.click(screen.getByRole("button", { name: "Save changes" }));
 
     await waitFor(() => {
-      expect(within(account).getByText("Grace Lovelace")).toBeDefined();
+      expect(within(account).getByText("GL")).toBeDefined();
     });
     expect(state.profileBodies).toEqual([{ firstName: "Grace", lastName: "Lovelace" }]);
     expect(state.calls.me).toBeGreaterThan(meCalls);
@@ -185,7 +181,7 @@ describe("appearance preferences", () => {
     await user.type(screen.getByRole("combobox"), "Deutsch");
     await user.click(await screen.findByTitle("Deutsch (Deutschland)"));
 
-    expect(await screen.findByRole("heading", { level: 1, name: "Einstellungen" })).toBeDefined();
+    expect(await screen.findByRole("heading", { level: 1, name: "Darstellung" })).toBeDefined();
     expect(state.preferenceBodies).toEqual([{ locale: "de-DE" }]);
     expect(document.documentElement.lang).toBe("de-DE");
   });

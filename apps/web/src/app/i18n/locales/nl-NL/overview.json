@@ -1,3 +1,26 @@
 {
-  "title": "Overzicht"
+  "title": "Overzicht",
+  "storage": {
+    "title": "Opslaggebruik",
+    "total": "Totaal: {{size}}",
+    "unlimited": "Onbeperkt",
+    "used": "{{size}} gebruikt",
+    "available": "{{size}} beschikbaar",
+    "retry": "Opnieuw proberen"
+  },
+  "quick": {
+    "soon": "Binnenkort",
+    "files": {
+      "title": "Mijn bestanden",
+      "description": "Upload, orden en beheer je bestanden"
+    },
+    "shares": {
+      "title": "Mijn gedeelde links",
+      "description": "Maak en beheer gedeelde bestanden"
+    },
+    "receive": {
+      "title": "Ontvangstlinks",
+      "description": "Maak links waarmee anderen je bestanden kunnen sturen"
+    }
+  }
 }

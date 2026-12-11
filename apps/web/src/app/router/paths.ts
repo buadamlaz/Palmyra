@@ -14,6 +14,7 @@ export const PATHS = {
   admin: "/admin",
   adminUsers: "/admin/users",
   adminUser: "/admin/users/:userId",
+  adminSettings: "/admin/settings",
   adminSecurity: "/admin/security",
   adminSmtp: "/admin/smtp",
   adminProviders: "/admin/providers",
