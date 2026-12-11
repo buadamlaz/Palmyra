@@ -18,7 +18,8 @@
     "name": "Nazwa",
     "size": "Rozmiar",
     "updated": "Ostatnia modyfikacja",
-    "actions": "Działania"
+    "actions": "Działania",
+    "description": "Opis"
   },
   "breadcrumb": {
     "label": "Ścieżka folderu",
@@ -70,5 +71,18 @@
   },
   "preview": {
     "unavailable": "Podgląd tego typu pliku jest niedostępny. Pobierz go, aby otworzyć."
+  },
+  "description": {
+    "label": "Opis: {{name}}",
+    "edit": "Edytuj opis: {{name}}"
+  },
+  "sort": {
+    "label": "Sortuj według",
+    "nameAsc": "Nazwa (A–Z)",
+    "nameDesc": "Nazwa (Z–A)",
+    "updatedDesc": "Zmodyfikowano (najnowsze)",
+    "updatedAsc": "Zmodyfikowano (najstarsze)",
+    "sizeDesc": "Rozmiar (największe)",
+    "sizeAsc": "Rozmiar (najmniejsze)"
   }
 }

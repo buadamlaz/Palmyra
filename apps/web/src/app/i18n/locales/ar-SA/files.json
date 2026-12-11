@@ -18,7 +18,8 @@
     "name": "الاسم",
     "size": "الحجم",
     "updated": "آخر تعديل",
-    "actions": "الإجراءات"
+    "actions": "الإجراءات",
+    "description": "الوصف"
   },
   "breadcrumb": {
     "label": "مسار المجلد",
@@ -70,5 +71,18 @@
   },
   "preview": {
     "unavailable": "لا يمكن معاينة هذا النوع من الملفات. نزّله لفتحه."
+  },
+  "description": {
+    "label": "وصف {{name}}",
+    "edit": "تعديل وصف {{name}}"
+  },
+  "sort": {
+    "label": "ترتيب حسب",
+    "nameAsc": "الاسم (أ–ي)",
+    "nameDesc": "الاسم (ي–أ)",
+    "updatedDesc": "تاريخ التعديل (الأحدث)",
+    "updatedAsc": "تاريخ التعديل (الأقدم)",
+    "sizeDesc": "الحجم (الأكبر)",
+    "sizeAsc": "الحجم (الأصغر)"
   }
 }

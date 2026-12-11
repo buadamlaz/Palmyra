@@ -37,8 +37,9 @@ export const qk = {
 
   files: {
     all: () => ["files"] as const,
-    browse: (folderId: string | null) => ["files", "browse", folderId ?? "root"] as const,
-    search: (query: string) => ["files", "search", query] as const,
+    browse: (folderId: string | null, sort: string) =>
+      ["files", "browse", folderId ?? "root", sort] as const,
+    search: (query: string, sort: string) => ["files", "search", query, sort] as const,
     folder: (id: string) => ["files", "folder", id] as const,
     tree: () => ["files", "tree"] as const,
     impact: (fileIds: readonly string[], folderIds: readonly string[]) =>

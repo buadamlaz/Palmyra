@@ -18,7 +18,8 @@
     "name": "Ad",
     "size": "Boyut",
     "updated": "Son değişiklik",
-    "actions": "İşlemler"
+    "actions": "İşlemler",
+    "description": "Açıklama"
   },
   "breadcrumb": {
     "label": "Klasör yolu",
@@ -70,5 +71,18 @@
   },
   "preview": {
     "unavailable": "Bu dosya türü önizlenemiyor. Açmak için indirin."
+  },
+  "description": {
+    "label": "{{name}} açıklaması",
+    "edit": "{{name}} açıklamasını düzenle"
+  },
+  "sort": {
+    "label": "Sırala",
+    "nameAsc": "Ad (A–Z)",
+    "nameDesc": "Ad (Z–A)",
+    "updatedDesc": "Değiştirilme (yeni)",
+    "updatedAsc": "Değiştirilme (eski)",
+    "sizeDesc": "Boyut (büyük)",
+    "sizeAsc": "Boyut (küçük)"
   }
 }

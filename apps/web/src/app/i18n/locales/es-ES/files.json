@@ -18,7 +18,8 @@
     "name": "Nombre",
     "size": "Tamaño",
     "updated": "Última modificación",
-    "actions": "Acciones"
+    "actions": "Acciones",
+    "description": "Descripción"
   },
   "breadcrumb": {
     "label": "Ruta de la carpeta",
@@ -70,5 +71,18 @@
   },
   "preview": {
     "unavailable": "No se puede previsualizar este tipo de archivo. Descárgalo para abrirlo."
+  },
+  "description": {
+    "label": "Descripción de {{name}}",
+    "edit": "Editar descripción de {{name}}"
+  },
+  "sort": {
+    "label": "Ordenar por",
+    "nameAsc": "Nombre (A–Z)",
+    "nameDesc": "Nombre (Z–A)",
+    "updatedDesc": "Modificado (más reciente)",
+    "updatedAsc": "Modificado (más antiguo)",
+    "sizeDesc": "Tamaño (mayor)",
+    "sizeAsc": "Tamaño (menor)"
   }
 }

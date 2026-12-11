@@ -18,7 +18,8 @@
     "name": "名称",
     "size": "大小",
     "updated": "最后修改",
-    "actions": "操作"
+    "actions": "操作",
+    "description": "描述"
   },
   "breadcrumb": {
     "label": "文件夹路径",
@@ -70,5 +71,18 @@
   },
   "preview": {
     "unavailable": "无法预览此文件类型。请下载后打开。"
+  },
+  "description": {
+    "label": "{{name}}的描述",
+    "edit": "编辑{{name}}的描述"
+  },
+  "sort": {
+    "label": "排序方式",
+    "nameAsc": "名称 (A–Z)",
+    "nameDesc": "名称 (Z–A)",
+    "updatedDesc": "修改时间 (最新)",
+    "updatedAsc": "修改时间 (最早)",
+    "sizeDesc": "大小 (最大)",
+    "sizeAsc": "大小 (最小)"
   }
 }

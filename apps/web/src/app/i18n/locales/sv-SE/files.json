@@ -18,7 +18,8 @@
     "name": "Namn",
     "size": "Storlek",
     "updated": "Senast ändrad",
-    "actions": "Åtgärder"
+    "actions": "Åtgärder",
+    "description": "Beskrivning"
   },
   "breadcrumb": {
     "label": "Mappsökväg",
@@ -70,5 +71,18 @@
   },
   "preview": {
     "unavailable": "Den här filtypen kan inte förhandsgranskas. Ladda ned den för att öppna den."
+  },
+  "description": {
+    "label": "Beskrivning av {{name}}",
+    "edit": "Redigera beskrivning av {{name}}"
+  },
+  "sort": {
+    "label": "Sortera efter",
+    "nameAsc": "Namn (A–Ö)",
+    "nameDesc": "Namn (Ö–A)",
+    "updatedDesc": "Ändrad (nyast)",
+    "updatedAsc": "Ändrad (äldst)",
+    "sizeDesc": "Storlek (störst)",
+    "sizeAsc": "Storlek (minst)"
   }
 }

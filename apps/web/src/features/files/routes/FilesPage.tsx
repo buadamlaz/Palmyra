@@ -18,6 +18,7 @@ import {
   Input,
   type MenuProps,
   Segmented,
+  Select,
   Skeleton,
   Table,
   type TableColumnsType,
@@ -32,7 +33,15 @@ import { formatBytes } from "../../../shared/format/bytes";
 import { formatDateTime } from "../../../shared/format/dateTime";
 import type { PageCrumb } from "../../../shared/ui/PageHeader";
 import { useCreateFolder, useRename } from "../api/mutations";
-import { useBrowse, useFolder, useSearch } from "../api/queries";
+import {
+  isSortOrder,
+  type SortOrder,
+  SORT_ORDERS,
+  useBrowse,
+  useFolder,
+  useSearch,
+} from "../api/queries";
+import { DescriptionCell } from "../components/DescriptionCell";
 import { DeleteModal } from "../components/DeleteModal";
 import { ItemIcon, startDownload } from "../components/fileKinds";
 import { MoveModal } from "../components/MoveModal";
@@ -42,6 +51,16 @@ import { type FileItem, itemKey, type ListItem, type Selection, selectionOf } fr
 
 const ICON = { "aria-hidden": true, focusable: "false", width: 16, height: 16 } as const;
 const VIEW_KEY = "files-view-mode";
+const SORT_KEY = "files-sort";
+// i18next reads ":" as a namespace separator, so the orders map to plain keys.
+const SORT_LABELS: Record<SortOrder, string> = {
+  "name:asc": "nameAsc",
+  "name:desc": "nameDesc",
+  "updatedAt:desc": "updatedDesc",
+  "updatedAt:asc": "updatedAsc",
+  "size:desc": "sizeDesc",
+  "size:asc": "sizeAsc",
+};
 type ViewMode = "table" | "grid";
 
 function readViewMode(): ViewMode {
@@ -49,6 +68,23 @@ function readViewMode(): ViewMode {
     return window.localStorage.getItem(VIEW_KEY) === "grid" ? "grid" : "table";
   } catch {
     return "table";
+  }
+}
+
+function readSort(): SortOrder {
+  try {
+    const stored = window.localStorage.getItem(SORT_KEY);
+    return isSortOrder(stored) ? stored : "name:asc";
+  } catch {
+    return "name:asc";
+  }
+}
+
+function remember(key: string, value: string) {
+  try {
+    window.localStorage.setItem(key, value);
+  } catch {
+    // Private browsing: the choice lasts until reload.
   }
 }
 
@@ -74,6 +110,7 @@ export function FilesPage({ header }: FilesPageProps) {
   const searching = query.length > 0;
   const [draft, setDraft] = useState(query);
   const [view, setView] = useState<ViewMode>(readViewMode);
+  const [sort, setSort] = useState<SortOrder>(readSort);
   const [selected, setSelected] = useState<string[]>([]);
   const [dialog, setDialog] = useState<Dialog | null>(null);
   const [seenLocation, setSeenLocation] = useState(`${folderId ?? ""}|${query}`);
@@ -86,8 +123,8 @@ export function FilesPage({ header }: FilesPageProps) {
     setDraft(query);
   }
 
-  const browse = useBrowse(folderId, !searching);
-  const search = useSearch(query, searching);
+  const browse = useBrowse(folderId, sort, !searching);
+  const search = useSearch(query, sort, searching);
   const listing = searching ? search : browse;
   const folder = useFolder(searching ? null : folderId);
   const createFolder = useCreateFolder();
@@ -167,15 +204,7 @@ export function FilesPage({ header }: FilesPageProps) {
 
   const nameCell = (item: ListItem) => (
     <Flex align="center" gap={10} style={{ minWidth: 0 }}>
-      <span
-        style={{
-          color: item.kind === "folder" ? token.colorPrimary : token.colorTextSecondary,
-          fontSize: 20,
-          display: "inline-flex",
-        }}
-      >
-        <ItemIcon item={item} />
-      </span>
+      <ItemIcon item={item} />
       <Flex vertical style={{ minWidth: 0 }}>
         <Typography.Link
           ellipsis
@@ -183,7 +212,7 @@ export function FilesPage({ header }: FilesPageProps) {
             event.stopPropagation();
             open(item);
           }}
-          style={{ color: token.colorText }}
+          style={{ color: token.colorText, fontWeight: 500 }}
         >
           {item.name}
         </Typography.Link>
@@ -198,6 +227,12 @@ export function FilesPage({ header }: FilesPageProps) {
 
   const columns: TableColumnsType<ListItem> = [
     { key: "name", title: t("columns.name"), render: (_, item) => nameCell(item) },
+    {
+      key: "description",
+      title: t("columns.description"),
+      ellipsis: true,
+      render: (_, item) => <DescriptionCell item={item} />,
+    },
     { key: "size", title: t("columns.size"), width: 120, render: (_, item) => sizeOf(item) },
     {
       key: "updated",
@@ -279,15 +314,7 @@ export function FilesPage({ header }: FilesPageProps) {
               styles={{ body: { padding: token.paddingSM } }}
             >
               <Flex justify="space-between" align="start">
-                <span
-                  style={{
-                    fontSize: 36,
-                    color: item.kind === "folder" ? token.colorPrimary : token.colorTextSecondary,
-                    display: "inline-flex",
-                  }}
-                >
-                  <ItemIcon item={item} />
-                </span>
+                <ItemIcon item={item} size={44} />
                 {actionsButton(item)}
               </Flex>
               <Typography.Text strong ellipsis style={{ display: "block", marginTop: 8 }}>
@@ -389,22 +416,34 @@ export function FilesPage({ header }: FilesPageProps) {
               }}
               style={{ flex: "1 1 220px", maxWidth: 360 }}
             />
-            <Segmented<ViewMode>
-              aria-label={t("view.label")}
-              value={view}
-              onChange={(value) => {
-                setView(value);
-                try {
-                  window.localStorage.setItem(VIEW_KEY, value);
-                } catch {
-                  // Private browsing: the choice lasts until reload.
-                }
-              }}
-              options={[
-                { value: "table", icon: <IconTable {...ICON} />, title: t("view.table") },
-                { value: "grid", icon: <IconLayoutGrid {...ICON} />, title: t("view.grid") },
-              ]}
-            />
+            <Flex gap={token.marginXS} align="center">
+              <Select<SortOrder>
+                aria-label={t("sort.label")}
+                value={sort}
+                onChange={(value) => {
+                  setSort(value);
+                  remember(SORT_KEY, value);
+                }}
+                options={SORT_ORDERS.map((order) => ({
+                  value: order,
+                  label: t(`sort.${SORT_LABELS[order]}`),
+                }))}
+                popupMatchSelectWidth={false}
+                style={{ minWidth: 190 }}
+              />
+              <Segmented<ViewMode>
+                aria-label={t("view.label")}
+                value={view}
+                onChange={(value) => {
+                  setView(value);
+                  remember(VIEW_KEY, value);
+                }}
+                options={[
+                  { value: "table", icon: <IconTable {...ICON} />, title: t("view.table") },
+                  { value: "grid", icon: <IconLayoutGrid {...ICON} />, title: t("view.grid") },
+                ]}
+              />
+            </Flex>
           </Flex>
           {folder.isError && !searching ? <ErrorAlert error={folder.error} /> : null}
           {selectedItems.length > 0 ? (
@@ -414,9 +453,11 @@ export function FilesPage({ header }: FilesPageProps) {
               wrap
               data-testid="files-selection"
               style={{
-                padding: token.paddingXS,
+                paddingBlock: token.paddingXS,
+                paddingInline: token.paddingSM,
                 background: token.colorPrimaryBg,
-                borderRadius: token.borderRadius,
+                border: `${String(token.lineWidth)}px ${token.lineType} ${token.colorPrimaryBorder}`,
+                borderRadius: token.borderRadiusLG,
               }}
             >
               <Typography.Text strong>

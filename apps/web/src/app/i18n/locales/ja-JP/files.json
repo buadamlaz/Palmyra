@@ -18,7 +18,8 @@
     "name": "名前",
     "size": "サイズ",
     "updated": "最終更新",
-    "actions": "操作"
+    "actions": "操作",
+    "description": "説明"
   },
   "breadcrumb": {
     "label": "フォルダのパス",
@@ -70,5 +71,18 @@
   },
   "preview": {
     "unavailable": "このファイル形式はプレビューできません。ダウンロードして開いてください。"
+  },
+  "description": {
+    "label": "{{name}}の説明",
+    "edit": "{{name}}の説明を編集"
+  },
+  "sort": {
+    "label": "並べ替え",
+    "nameAsc": "名前 (A–Z)",
+    "nameDesc": "名前 (Z–A)",
+    "updatedDesc": "更新日時 (新しい順)",
+    "updatedAsc": "更新日時 (古い順)",
+    "sizeDesc": "サイズ (大きい順)",
+    "sizeAsc": "サイズ (小さい順)"
   }
 }

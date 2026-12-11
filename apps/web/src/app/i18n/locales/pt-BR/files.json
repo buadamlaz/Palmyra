@@ -18,7 +18,8 @@
     "name": "Nome",
     "size": "Tamanho",
     "updated": "Última modificação",
-    "actions": "Ações"
+    "actions": "Ações",
+    "description": "Descrição"
   },
   "breadcrumb": {
     "label": "Caminho da pasta",
@@ -70,5 +71,18 @@
   },
   "preview": {
     "unavailable": "Este tipo de arquivo não pode ser visualizado. Baixe-o para abrir."
+  },
+  "description": {
+    "label": "Descrição de {{name}}",
+    "edit": "Editar descrição de {{name}}"
+  },
+  "sort": {
+    "label": "Ordenar por",
+    "nameAsc": "Nome (A–Z)",
+    "nameDesc": "Nome (Z–A)",
+    "updatedDesc": "Modificado (mais recente)",
+    "updatedAsc": "Modificado (mais antigo)",
+    "sizeDesc": "Tamanho (maior)",
+    "sizeAsc": "Tamanho (menor)"
   }
 }

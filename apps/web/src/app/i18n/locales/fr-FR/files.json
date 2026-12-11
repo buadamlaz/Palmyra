@@ -18,7 +18,8 @@
     "name": "Nom",
     "size": "Taille",
     "updated": "Dernière modification",
-    "actions": "Actions"
+    "actions": "Actions",
+    "description": "Description"
   },
   "breadcrumb": {
     "label": "Chemin du dossier",
@@ -70,5 +71,18 @@
   },
   "preview": {
     "unavailable": "Ce type de fichier ne peut pas être prévisualisé. Téléchargez-le pour l'ouvrir."
+  },
+  "description": {
+    "label": "Description de {{name}}",
+    "edit": "Modifier la description de {{name}}"
+  },
+  "sort": {
+    "label": "Trier par",
+    "nameAsc": "Nom (A–Z)",
+    "nameDesc": "Nom (Z–A)",
+    "updatedDesc": "Modifié (plus récent)",
+    "updatedAsc": "Modifié (plus ancien)",
+    "sizeDesc": "Taille (plus grande)",
+    "sizeAsc": "Taille (plus petite)"
   }
 }
