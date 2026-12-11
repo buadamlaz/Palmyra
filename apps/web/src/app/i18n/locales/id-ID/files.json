@@ -12,7 +12,8 @@
     "cancel": "Batal",
     "close": "Tutup",
     "retry": "Coba lagi",
-    "loadMore": "Muat lebih banyak"
+    "loadMore": "Muat lebih banyak",
+    "upload": "Unggah file"
   },
   "columns": {
     "name": "Nama",
@@ -84,5 +85,41 @@
     "updatedAsc": "Diubah (terlama)",
     "sizeDesc": "Ukuran (terbesar)",
     "sizeAsc": "Ukuran (terkecil)"
+  },
+  "upload": {
+    "title": "Unggah file",
+    "target": "Tujuan: {{path}}",
+    "drop": "Tambahkan file atau seret ke sini",
+    "dropPage": "Lepas file di sini untuk mengunggah",
+    "limit": "Maksimal {{size}} per file",
+    "resumable": "File besar diunggah per bagian dan dilanjutkan setelah koneksi terputus",
+    "summary": "{{done}} / {{total}} selesai",
+    "speed": "{{size}}/d",
+    "eta": "Sisa {{time}}",
+    "unsupported": "Penyimpanan ini belum menerima unggahan dari browser",
+    "pauseAll": "Jeda semua",
+    "resumeAll": "Lanjutkan semua",
+    "background": "Lanjutkan di latar belakang",
+    "done": "Selesai",
+    "pause": "Jeda {{name}}",
+    "resume": "Lanjutkan {{name}}",
+    "retry": "Coba lagi {{name}}",
+    "cancel": "Batalkan {{name}}",
+    "state": {
+      "preparing": "Menyiapkan",
+      "queued": "Antre",
+      "retrying": "Koneksi terputus. Mencoba lagi.",
+      "paused": "Dijeda",
+      "done": "Tuntas",
+      "canceled": "Dibatalkan"
+    },
+    "dock": {
+      "active": "Mengunggah file: {{n}} · {{percent}}",
+      "eta": "Sekitar {{time}} lagi",
+      "done": "File terunggah: {{n}}",
+      "failed": "Gagal: {{n}}",
+      "open": "Tampilkan",
+      "close": "Tutup"
+    }
   }
 }

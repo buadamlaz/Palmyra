@@ -12,7 +12,8 @@
     "cancel": "キャンセル",
     "close": "閉じる",
     "retry": "再試行",
-    "loadMore": "さらに読み込む"
+    "loadMore": "さらに読み込む",
+    "upload": "ファイルをアップロード"
   },
   "columns": {
     "name": "名前",
@@ -84,5 +85,41 @@
     "updatedAsc": "更新日時 (古い順)",
     "sizeDesc": "サイズ (大きい順)",
     "sizeAsc": "サイズ (小さい順)"
+  },
+  "upload": {
+    "title": "ファイルをアップロード",
+    "target": "保存先: {{path}}",
+    "drop": "ファイルを追加、またはここにドラッグ",
+    "dropPage": "ここにファイルをドロップしてアップロード",
+    "limit": "1ファイルあたり最大{{size}}",
+    "resumable": "大きなファイルは分割してアップロードされ、接続が切れても再開できます",
+    "summary": "{{done}} / {{total}} 完了",
+    "speed": "{{size}}/秒",
+    "eta": "残り{{time}}",
+    "unsupported": "このストレージはブラウザからのアップロードにまだ対応していません",
+    "pauseAll": "すべて一時停止",
+    "resumeAll": "すべて再開",
+    "background": "バックグラウンドで続行",
+    "done": "完了",
+    "pause": "{{name}}を一時停止",
+    "resume": "{{name}}を再開",
+    "retry": "{{name}}を再試行",
+    "cancel": "{{name}}をキャンセル",
+    "state": {
+      "preparing": "準備中",
+      "queued": "待機中",
+      "retrying": "接続が切れました。再試行しています。",
+      "paused": "一時停止中",
+      "done": "完了しました",
+      "canceled": "キャンセルしました"
+    },
+    "dock": {
+      "active": "{{n}}個のファイルをアップロード中 · {{percent}}",
+      "eta": "残り約{{time}}",
+      "done": "{{n}}個のファイルをアップロードしました",
+      "failed": "{{n}}件失敗",
+      "open": "表示",
+      "close": "閉じる"
+    }
   }
 }

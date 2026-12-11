@@ -99,3 +99,11 @@ export function useDeletionImpact(selection: Selection | null) {
     staleTime: 0,
   });
 }
+
+/** The caller's usage and limits; the drop zone shows the per-file maximum. */
+export function useUsageLimits() {
+  return useQuery({
+    queryKey: qk.me.usage(),
+    queryFn: ({ signal }) => apiFetch("get", "/profile/usage", { signal }),
+  });
+}

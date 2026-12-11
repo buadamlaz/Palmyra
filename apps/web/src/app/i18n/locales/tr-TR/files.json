@@ -12,7 +12,8 @@
     "cancel": "İptal",
     "close": "Kapat",
     "retry": "Tekrar dene",
-    "loadMore": "Daha fazla yükle"
+    "loadMore": "Daha fazla yükle",
+    "upload": "Dosya yükle"
   },
   "columns": {
     "name": "Ad",
@@ -84,5 +85,41 @@
     "updatedAsc": "Değiştirilme (eski)",
     "sizeDesc": "Boyut (büyük)",
     "sizeAsc": "Boyut (küçük)"
+  },
+  "upload": {
+    "title": "Dosya yükle",
+    "target": "Hedef klasör: {{path}}",
+    "drop": "Dosya ekleyin veya buraya sürükleyin",
+    "dropPage": "Buraya yüklemek için dosyaları bırakın",
+    "limit": "Dosya başına en fazla {{size}}",
+    "resumable": "Büyük dosyalar parça parça yüklenir, bağlantı koparsa kaldığı yerden sürer",
+    "summary": "{{done}} / {{total}} tamamlandı",
+    "speed": "{{size}}/sn",
+    "eta": "{{time}} kaldı",
+    "unsupported": "Bu depolama henüz tarayıcıdan yüklemeyi desteklemiyor",
+    "pauseAll": "Tümünü duraklat",
+    "resumeAll": "Tümünü sürdür",
+    "background": "Arka planda sürdür",
+    "done": "Bitti",
+    "pause": "{{name}} yüklemesini duraklat",
+    "resume": "{{name}} yüklemesini sürdür",
+    "retry": "{{name}} yüklemesini yeniden dene",
+    "cancel": "{{name}} yüklemesini iptal et",
+    "state": {
+      "preparing": "Hazırlanıyor",
+      "queued": "Sırada",
+      "retrying": "Bağlantı kesildi. Tekrar denenecek.",
+      "paused": "Duraklatıldı",
+      "done": "Tamamlandı",
+      "canceled": "İptal edildi"
+    },
+    "dock": {
+      "active": "{{n}} dosya yükleniyor · {{percent}}",
+      "eta": "Yaklaşık {{time}} kaldı",
+      "done": "{{n}} dosya yüklendi",
+      "failed": "{{n}} başarısız",
+      "open": "Göster",
+      "close": "Kapat"
+    }
   }
 }

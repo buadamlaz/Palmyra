@@ -12,7 +12,8 @@
     "cancel": "Annuler",
     "close": "Fermer",
     "retry": "Réessayer",
-    "loadMore": "Charger plus"
+    "loadMore": "Charger plus",
+    "upload": "Téléverser des fichiers"
   },
   "columns": {
     "name": "Nom",
@@ -84,5 +85,41 @@
     "updatedAsc": "Modifié (plus ancien)",
     "sizeDesc": "Taille (plus grande)",
     "sizeAsc": "Taille (plus petite)"
+  },
+  "upload": {
+    "title": "Téléverser des fichiers",
+    "target": "Destination : {{path}}",
+    "drop": "Ajoutez des fichiers ou glissez-les ici",
+    "dropPage": "Déposez les fichiers ici pour les téléverser",
+    "limit": "Jusqu’à {{size}} par fichier",
+    "resumable": "Les gros fichiers sont envoyés par morceaux et reprennent après une coupure de connexion",
+    "summary": "{{done}} / {{total}} terminés",
+    "speed": "{{size}}/s",
+    "eta": "Encore {{time}}",
+    "unsupported": "Ce stockage n’accepte pas encore les envois depuis le navigateur",
+    "pauseAll": "Tout mettre en pause",
+    "resumeAll": "Tout reprendre",
+    "background": "Continuer en arrière-plan",
+    "done": "Terminé",
+    "pause": "Mettre {{name}} en pause",
+    "resume": "Reprendre {{name}}",
+    "retry": "Réessayer {{name}}",
+    "cancel": "Annuler {{name}}",
+    "state": {
+      "preparing": "Préparation",
+      "queued": "En attente",
+      "retrying": "Connexion perdue. Nouvelle tentative.",
+      "paused": "En pause",
+      "done": "Terminé",
+      "canceled": "Annulé"
+    },
+    "dock": {
+      "active": "Téléversement de fichiers : {{n}} · {{percent}}",
+      "eta": "Encore environ {{time}}",
+      "done": "Fichiers téléversés : {{n}}",
+      "failed": "Échecs : {{n}}",
+      "open": "Afficher",
+      "close": "Fermer"
+    }
   }
 }

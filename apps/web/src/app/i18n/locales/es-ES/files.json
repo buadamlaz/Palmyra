@@ -12,7 +12,8 @@
     "cancel": "Cancelar",
     "close": "Cerrar",
     "retry": "Reintentar",
-    "loadMore": "Cargar más"
+    "loadMore": "Cargar más",
+    "upload": "Subir archivos"
   },
   "columns": {
     "name": "Nombre",
@@ -84,5 +85,41 @@
     "updatedAsc": "Modificado (más antiguo)",
     "sizeDesc": "Tamaño (mayor)",
     "sizeAsc": "Tamaño (menor)"
+  },
+  "upload": {
+    "title": "Subir archivos",
+    "target": "Destino: {{path}}",
+    "drop": "Añade archivos o arrástralos aquí",
+    "dropPage": "Suelta los archivos aquí para subirlos",
+    "limit": "Hasta {{size}} por archivo",
+    "resumable": "Los archivos grandes se suben por partes y se reanudan tras un corte de conexión",
+    "summary": "{{done}} / {{total}} completados",
+    "speed": "{{size}}/s",
+    "eta": "Faltan {{time}}",
+    "unsupported": "Este almacenamiento aún no admite subidas desde el navegador",
+    "pauseAll": "Pausar todo",
+    "resumeAll": "Reanudar todo",
+    "background": "Continuar en segundo plano",
+    "done": "Listo",
+    "pause": "Pausar {{name}}",
+    "resume": "Reanudar {{name}}",
+    "retry": "Reintentar {{name}}",
+    "cancel": "Cancelar {{name}}",
+    "state": {
+      "preparing": "Preparando",
+      "queued": "En cola",
+      "retrying": "Conexión perdida. Reintentando.",
+      "paused": "En pausa",
+      "done": "Completado",
+      "canceled": "Cancelado"
+    },
+    "dock": {
+      "active": "Subiendo archivos: {{n}} · {{percent}}",
+      "eta": "Faltan unos {{time}}",
+      "done": "Archivos subidos: {{n}}",
+      "failed": "Fallidos: {{n}}",
+      "open": "Mostrar",
+      "close": "Cerrar"
+    }
   }
 }

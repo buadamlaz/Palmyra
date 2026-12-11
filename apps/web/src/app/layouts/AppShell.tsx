@@ -19,6 +19,7 @@ import {
   visibleNavigation,
 } from "./navigation/registry";
 import { ShellFooter } from "./ShellFooter";
+import { UploadCenter } from "../../features/files";
 import { SiderStorage } from "./SiderStorage";
 import { UserMenu } from "./UserMenu";
 
@@ -238,6 +239,7 @@ export function AppShell({ entries = NAV_ENTRIES }: AppShellProps) {
         </ConfigProvider>
       )}
       {phone ? <BottomTabs entries={visible} selectedKey={selectedKey} /> : null}
+      <UploadCenter />
       {/* Transfer Center dock: the future Transfer Center mounts here and is empty until then. */}
       <div data-transfer-dock="" />
     </Layout>

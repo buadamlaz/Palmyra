@@ -12,7 +12,8 @@
     "cancel": "Annuleren",
     "close": "Sluiten",
     "retry": "Opnieuw proberen",
-    "loadMore": "Meer laden"
+    "loadMore": "Meer laden",
+    "upload": "Bestanden uploaden"
   },
   "columns": {
     "name": "Naam",
@@ -84,5 +85,41 @@
     "updatedAsc": "Gewijzigd (oudste)",
     "sizeDesc": "Grootte (grootste)",
     "sizeAsc": "Grootte (kleinste)"
+  },
+  "upload": {
+    "title": "Bestanden uploaden",
+    "target": "Bestemming: {{path}}",
+    "drop": "Voeg bestanden toe of sleep ze hierheen",
+    "dropPage": "Zet bestanden hier neer om ze te uploaden",
+    "limit": "Maximaal {{size}} per bestand",
+    "resumable": "Grote bestanden worden in delen geüpload en hervat na een verbroken verbinding",
+    "summary": "{{done}} / {{total}} klaar",
+    "speed": "{{size}}/s",
+    "eta": "Nog {{time}}",
+    "unsupported": "Deze opslag accepteert nog geen uploads vanuit de browser",
+    "pauseAll": "Alles pauzeren",
+    "resumeAll": "Alles hervatten",
+    "background": "Doorgaan op de achtergrond",
+    "done": "Klaar",
+    "pause": "{{name}} pauzeren",
+    "resume": "{{name}} hervatten",
+    "retry": "{{name}} opnieuw proberen",
+    "cancel": "{{name}} annuleren",
+    "state": {
+      "preparing": "Voorbereiden",
+      "queued": "In de wachtrij",
+      "retrying": "Verbinding verbroken. Opnieuw proberen.",
+      "paused": "Gepauzeerd",
+      "done": "Voltooid",
+      "canceled": "Geannuleerd"
+    },
+    "dock": {
+      "active": "Bestanden uploaden: {{n}} · {{percent}}",
+      "eta": "Nog ongeveer {{time}}",
+      "done": "Geüploade bestanden: {{n}}",
+      "failed": "Mislukt: {{n}}",
+      "open": "Tonen",
+      "close": "Sluiten"
+    }
   }
 }

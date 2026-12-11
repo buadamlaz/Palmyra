@@ -8,6 +8,7 @@ import {
   IconPencil,
   IconTable,
   IconTrash,
+  IconUpload,
 } from "@tabler/icons-react";
 import {
   Button,
@@ -26,7 +27,7 @@ import {
   Typography,
   theme,
 } from "antd";
-import { type ReactNode, type ThHTMLAttributes, useMemo, useState } from "react";
+import { type DragEvent, type ReactNode, type ThHTMLAttributes, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useSearchParams } from "react-router";
 import { ErrorAlert } from "../../../shared/errors";
@@ -48,6 +49,7 @@ import { ItemIcon, startDownload } from "../components/fileKinds";
 import { MoveModal } from "../components/MoveModal";
 import { NameModal } from "../components/NameModal";
 import { PreviewModal } from "../components/PreviewModal";
+import { uploads, type UploadTarget } from "../upload/manager";
 import { type FileItem, itemKey, type ListItem, type Selection, selectionOf } from "../types";
 
 const ICON = { "aria-hidden": true, focusable: "false", width: 16, height: 16 } as const;
@@ -114,6 +116,7 @@ export function FilesPage({ header }: FilesPageProps) {
   const [sort, setSort] = useState<SortOrder>(readSort);
   const [selected, setSelected] = useState<string[]>([]);
   const [dialog, setDialog] = useState<Dialog | null>(null);
+  const [dragging, setDragging] = useState(false);
   const [seenLocation, setSeenLocation] = useState(`${folderId ?? ""}|${query}`);
 
   // A new folder or search starts with nothing selected.
@@ -275,6 +278,15 @@ export function FilesPage({ header }: FilesPageProps) {
           })),
         ];
 
+  const uploadTarget: UploadTarget = {
+    folderId: searching ? null : folderId,
+    label:
+      searching || folderId === null
+        ? t("breadcrumb.root")
+        : [t("breadcrumb.root"), ...(folder.data?.path ?? []).map((step) => step.name)].join(" / "),
+  };
+  const hasFiles = (event: DragEvent) => event.dataTransfer.types.includes("Files");
+
   const emptyText = searching ? t("empty.search", { query }) : t("empty.folder");
 
   const body = () => {
@@ -425,17 +437,73 @@ export function FilesPage({ header }: FilesPageProps) {
   return (
     <>
       {header(
-        <Button
-          icon={<IconFolderPlus {...ICON} />}
-          onClick={() => {
-            setDialog({ kind: "create" });
-          }}
-        >
-          {t("actions.createFolder")}
-        </Button>,
+        <Flex gap={token.marginXS} wrap>
+          <Button
+            icon={<IconFolderPlus {...ICON} />}
+            onClick={() => {
+              setDialog({ kind: "create" });
+            }}
+          >
+            {t("actions.createFolder")}
+          </Button>
+          <Button
+            type="primary"
+            icon={<IconUpload {...ICON} />}
+            onClick={() => {
+              uploads.openPanel(uploadTarget);
+            }}
+          >
+            {t("actions.upload")}
+          </Button>
+        </Flex>,
         crumbs,
       )}
-      <Card data-testid="files-page">
+      <Card
+        data-testid="files-page"
+        onDragOver={(event) => {
+          if (hasFiles(event)) {
+            event.preventDefault();
+            setDragging(true);
+          }
+        }}
+        onDragLeave={(event) => {
+          if (!event.currentTarget.contains(event.relatedTarget as Node | null)) {
+            setDragging(false);
+          }
+        }}
+        onDrop={(event) => {
+          if (!hasFiles(event)) {
+            return;
+          }
+          event.preventDefault();
+          setDragging(false);
+          const files = [...event.dataTransfer.files];
+          uploads.openPanel(uploadTarget);
+          void uploads.add(files, uploadTarget);
+        }}
+        style={{
+          position: "relative",
+          ...(dragging ? { outline: `2px dashed ${token.colorPrimary}`, outlineOffset: -2 } : {}),
+        }}
+      >
+        {dragging ? (
+          <Flex
+            align="center"
+            justify="center"
+            style={{
+              position: "absolute",
+              inset: 0,
+              zIndex: 2,
+              borderRadius: token.borderRadiusLG,
+              background: `color-mix(in srgb, ${token.colorPrimaryBg} 85%, transparent)`,
+              pointerEvents: "none",
+            }}
+          >
+            <Typography.Text strong style={{ color: token.colorPrimaryText }}>
+              {t("upload.dropPage")}
+            </Typography.Text>
+          </Flex>
+        ) : null}
         <Flex vertical gap={token.marginMD}>
           <Flex justify="space-between" align="center" gap={token.marginSM} wrap>
             <Input.Search

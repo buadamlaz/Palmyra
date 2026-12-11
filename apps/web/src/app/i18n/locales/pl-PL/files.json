@@ -12,7 +12,8 @@
     "cancel": "Anuluj",
     "close": "Zamknij",
     "retry": "Spróbuj ponownie",
-    "loadMore": "Załaduj więcej"
+    "loadMore": "Załaduj więcej",
+    "upload": "Prześlij pliki"
   },
   "columns": {
     "name": "Nazwa",
@@ -84,5 +85,41 @@
     "updatedAsc": "Zmodyfikowano (najstarsze)",
     "sizeDesc": "Rozmiar (największe)",
     "sizeAsc": "Rozmiar (najmniejsze)"
+  },
+  "upload": {
+    "title": "Prześlij pliki",
+    "target": "Miejsce docelowe: {{path}}",
+    "drop": "Dodaj pliki lub przeciągnij je tutaj",
+    "dropPage": "Upuść pliki tutaj, aby je przesłać",
+    "limit": "Do {{size}} na plik",
+    "resumable": "Duże pliki są przesyłane w częściach i wznawiane po zerwaniu połączenia",
+    "summary": "Ukończono {{done}} z {{total}}",
+    "speed": "{{size}}/s",
+    "eta": "Pozostało {{time}}",
+    "unsupported": "Ten magazyn nie obsługuje jeszcze przesyłania z przeglądarki",
+    "pauseAll": "Wstrzymaj wszystko",
+    "resumeAll": "Wznów wszystko",
+    "background": "Kontynuuj w tle",
+    "done": "Gotowe",
+    "pause": "Wstrzymaj: {{name}}",
+    "resume": "Wznów: {{name}}",
+    "retry": "Ponów: {{name}}",
+    "cancel": "Anuluj: {{name}}",
+    "state": {
+      "preparing": "Przygotowywanie",
+      "queued": "W kolejce",
+      "retrying": "Utracono połączenie. Ponawianie.",
+      "paused": "Wstrzymano",
+      "done": "Ukończono",
+      "canceled": "Anulowano"
+    },
+    "dock": {
+      "active": "Przesyłanie plików: {{n}} · {{percent}}",
+      "eta": "Pozostało ok. {{time}}",
+      "done": "Przesłane pliki: {{n}}",
+      "failed": "Niepowodzenia: {{n}}",
+      "open": "Pokaż",
+      "close": "Zamknij"
+    }
   }
 }

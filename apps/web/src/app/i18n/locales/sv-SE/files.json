@@ -12,7 +12,8 @@
     "cancel": "Avbryt",
     "close": "Stäng",
     "retry": "Försök igen",
-    "loadMore": "Ladda fler"
+    "loadMore": "Ladda fler",
+    "upload": "Ladda upp filer"
   },
   "columns": {
     "name": "Namn",
@@ -84,5 +85,41 @@
     "updatedAsc": "Ändrad (äldst)",
     "sizeDesc": "Storlek (störst)",
     "sizeAsc": "Storlek (minst)"
+  },
+  "upload": {
+    "title": "Ladda upp filer",
+    "target": "Mål: {{path}}",
+    "drop": "Lägg till filer eller dra dem hit",
+    "dropPage": "Släpp filer här för att ladda upp dem",
+    "limit": "Upp till {{size}} per fil",
+    "resumable": "Stora filer laddas upp i delar och återupptas efter ett avbrott",
+    "summary": "{{done}} / {{total}} klara",
+    "speed": "{{size}}/s",
+    "eta": "{{time}} kvar",
+    "unsupported": "Den här lagringen tar inte emot uppladdningar från webbläsaren ännu",
+    "pauseAll": "Pausa alla",
+    "resumeAll": "Återuppta alla",
+    "background": "Fortsätt i bakgrunden",
+    "done": "Klart",
+    "pause": "Pausa {{name}}",
+    "resume": "Återuppta {{name}}",
+    "retry": "Försök igen med {{name}}",
+    "cancel": "Avbryt {{name}}",
+    "state": {
+      "preparing": "Förbereder",
+      "queued": "I kö",
+      "retrying": "Anslutningen bröts. Försöker igen.",
+      "paused": "Pausad",
+      "done": "Slutförd",
+      "canceled": "Avbruten"
+    },
+    "dock": {
+      "active": "Laddar upp filer: {{n}} · {{percent}}",
+      "eta": "Cirka {{time}} kvar",
+      "done": "Uppladdade filer: {{n}}",
+      "failed": "Misslyckade: {{n}}",
+      "open": "Visa",
+      "close": "Stäng"
+    }
   }
 }

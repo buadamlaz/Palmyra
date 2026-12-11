@@ -12,7 +12,8 @@
     "cancel": "Cancelar",
     "close": "Fechar",
     "retry": "Tentar novamente",
-    "loadMore": "Carregar mais"
+    "loadMore": "Carregar mais",
+    "upload": "Enviar arquivos"
   },
   "columns": {
     "name": "Nome",
@@ -84,5 +85,41 @@
     "updatedAsc": "Modificado (mais antigo)",
     "sizeDesc": "Tamanho (maior)",
     "sizeAsc": "Tamanho (menor)"
+  },
+  "upload": {
+    "title": "Enviar arquivos",
+    "target": "Destino: {{path}}",
+    "drop": "Adicione arquivos ou arraste-os para cá",
+    "dropPage": "Solte os arquivos aqui para enviá-los",
+    "limit": "Até {{size}} por arquivo",
+    "resumable": "Arquivos grandes são enviados em partes e continuam após uma queda de conexão",
+    "summary": "{{done}} / {{total}} concluídos",
+    "speed": "{{size}}/s",
+    "eta": "Faltam {{time}}",
+    "unsupported": "Este armazenamento ainda não aceita envios pelo navegador",
+    "pauseAll": "Pausar tudo",
+    "resumeAll": "Retomar tudo",
+    "background": "Continuar em segundo plano",
+    "done": "Pronto",
+    "pause": "Pausar {{name}}",
+    "resume": "Retomar {{name}}",
+    "retry": "Tentar novamente {{name}}",
+    "cancel": "Cancelar {{name}}",
+    "state": {
+      "preparing": "Preparando",
+      "queued": "Na fila",
+      "retrying": "Conexão perdida. Tentando novamente.",
+      "paused": "Pausado",
+      "done": "Concluído",
+      "canceled": "Cancelado"
+    },
+    "dock": {
+      "active": "Enviando arquivos: {{n}} · {{percent}}",
+      "eta": "Faltam cerca de {{time}}",
+      "done": "Arquivos enviados: {{n}}",
+      "failed": "Falhas: {{n}}",
+      "open": "Mostrar",
+      "close": "Fechar"
+    }
   }
 }

@@ -12,7 +12,8 @@
     "cancel": "취소",
     "close": "닫기",
     "retry": "다시 시도",
-    "loadMore": "더 보기"
+    "loadMore": "더 보기",
+    "upload": "파일 업로드"
   },
   "columns": {
     "name": "이름",
@@ -84,5 +85,41 @@
     "updatedAsc": "수정일 (오래된순)",
     "sizeDesc": "크기 (큰 순)",
     "sizeAsc": "크기 (작은 순)"
+  },
+  "upload": {
+    "title": "파일 업로드",
+    "target": "대상 위치: {{path}}",
+    "drop": "파일을 추가하거나 여기로 끌어다 놓으세요",
+    "dropPage": "여기에 파일을 놓아 업로드하세요",
+    "limit": "파일당 최대 {{size}}",
+    "resumable": "큰 파일은 나눠서 업로드되며 연결이 끊겨도 이어서 진행됩니다",
+    "summary": "{{done}} / {{total}} 완료",
+    "speed": "{{size}}/초",
+    "eta": "{{time}} 남음",
+    "unsupported": "이 저장소는 아직 브라우저 업로드를 지원하지 않습니다",
+    "pauseAll": "모두 일시중지",
+    "resumeAll": "모두 다시 시작",
+    "background": "백그라운드에서 계속",
+    "done": "완료",
+    "pause": "{{name}} 일시중지",
+    "resume": "{{name}} 다시 시작",
+    "retry": "{{name}} 다시 시도",
+    "cancel": "{{name}} 취소",
+    "state": {
+      "preparing": "준비 중",
+      "queued": "대기 중",
+      "retrying": "연결이 끊겼습니다. 다시 시도하는 중입니다.",
+      "paused": "일시중지됨",
+      "done": "완료됨",
+      "canceled": "취소됨"
+    },
+    "dock": {
+      "active": "파일 {{n}}개 업로드 중 · {{percent}}",
+      "eta": "약 {{time}} 남음",
+      "done": "파일 {{n}}개 업로드됨",
+      "failed": "{{n}}개 실패",
+      "open": "보기",
+      "close": "닫기"
+    }
   }
 }

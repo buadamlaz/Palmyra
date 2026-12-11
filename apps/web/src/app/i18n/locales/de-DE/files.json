@@ -12,7 +12,8 @@
     "cancel": "Abbrechen",
     "close": "Schließen",
     "retry": "Erneut versuchen",
-    "loadMore": "Mehr laden"
+    "loadMore": "Mehr laden",
+    "upload": "Dateien hochladen"
   },
   "columns": {
     "name": "Name",
@@ -84,5 +85,41 @@
     "updatedAsc": "Geändert (älteste)",
     "sizeDesc": "Größe (größte)",
     "sizeAsc": "Größe (kleinste)"
+  },
+  "upload": {
+    "title": "Dateien hochladen",
+    "target": "Ziel: {{path}}",
+    "drop": "Dateien hinzufügen oder hierher ziehen",
+    "dropPage": "Dateien hier ablegen, um sie hochzuladen",
+    "limit": "Bis zu {{size}} pro Datei",
+    "resumable": "Große Dateien werden in Teilen hochgeladen und nach einem Verbindungsabbruch fortgesetzt",
+    "summary": "{{done}} / {{total}} fertig",
+    "speed": "{{size}}/s",
+    "eta": "Noch {{time}}",
+    "unsupported": "Dieser Speicher akzeptiert noch keine Uploads aus dem Browser",
+    "pauseAll": "Alle pausieren",
+    "resumeAll": "Alle fortsetzen",
+    "background": "Im Hintergrund fortsetzen",
+    "done": "Fertig",
+    "pause": "{{name}} pausieren",
+    "resume": "{{name}} fortsetzen",
+    "retry": "{{name}} erneut versuchen",
+    "cancel": "{{name}} abbrechen",
+    "state": {
+      "preparing": "Wird vorbereitet",
+      "queued": "In Warteschlange",
+      "retrying": "Verbindung verloren. Neuer Versuch.",
+      "paused": "Pausiert",
+      "done": "Abgeschlossen",
+      "canceled": "Abgebrochen"
+    },
+    "dock": {
+      "active": "Dateien werden hochgeladen: {{n}} · {{percent}}",
+      "eta": "Noch etwa {{time}}",
+      "done": "Hochgeladene Dateien: {{n}}",
+      "failed": "Fehlgeschlagen: {{n}}",
+      "open": "Anzeigen",
+      "close": "Schließen"
+    }
   }
 }
