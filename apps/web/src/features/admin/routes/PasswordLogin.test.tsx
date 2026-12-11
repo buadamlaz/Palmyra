@@ -356,7 +356,7 @@ describe("component_password_login_external_recent_auth", () => {
           .getAttribute("data-enabled"),
       ).toBe("false");
     });
-    expect(router.state.location.pathname).toBe("/admin/providers");
+    expect(router.state.location.pathname).toBe("/admin/settings");
     expect(recentAuthStore.getState().challenge).toBeNull();
     popups.restore();
   });

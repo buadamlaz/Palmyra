@@ -57,6 +57,7 @@ describe("production route table", () => {
       "/admin",
       "users",
       "users/:userId",
+      "settings",
       "security",
       "smtp",
       "providers",

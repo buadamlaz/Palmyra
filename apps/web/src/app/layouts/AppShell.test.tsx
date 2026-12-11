@@ -110,7 +110,7 @@ test("component_user_menu_adds_administration_for_an_admin", async () => {
 
   const menu = await openAccountMenu();
   const labels = menu.getAllByRole("menuitem").map((item) => item.textContent);
-  expect(labels).toEqual(["Profile", "Appearance", "Administration", "Users", "Sign out"]);
+  expect(labels).toEqual(["Profile", "Appearance", "Settings", "Users", "Sign out"]);
 
   await userEvent.click(menu.getByRole("menuitem", { name: "Users" }));
   await waitFor(() => {
@@ -129,7 +129,7 @@ test("component_role_comes_from_auth_me_never_bootstrap", async () => {
   });
 
   const menu = await openAccountMenu();
-  expect(menu.queryByRole("menuitem", { name: "Administration" })).toBeNull();
+  expect(menu.queryByRole("menuitem", { name: "Settings" })).toBeNull();
   expect(menu.queryByRole("menuitem", { name: "Users" })).toBeNull();
 });
 

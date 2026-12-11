@@ -1,7 +1,9 @@
 export { primeProviders, primeSettings, primeUser, primeUsers } from "./api/prime";
-export { ADMIN_SECTIONS, AdminLayout } from "./components/AdminLayout";
-export { AdminSecurityPage, type AdminSecurityPageProps } from "./routes/SecurityPage";
-export { ProvidersPage } from "./routes/ProvidersPage";
-export { SmtpPage } from "./routes/SmtpPage";
+export { AdminLayout } from "./components/AdminLayout";
+export {
+  AdminSettingsPage,
+  type AdminSettingsPageProps,
+  SETTINGS_GROUPS,
+} from "./routes/SettingsPage";
 export { UserDetailPage } from "./routes/UserDetailPage";
 export { UsersPage } from "./routes/UsersPage";

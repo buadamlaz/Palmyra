@@ -71,12 +71,14 @@ async function confirmRecentAuth(user: ReturnType<typeof renderProviders>["user"
 }
 
 describe("component_admin_providers_list", () => {
-  test("the route is registered, primes the provider queries and lists providers in server order", async () => {
+  test("the route opens the providers group and lists providers in server order", async () => {
     const { providers, queryClient } = renderProviders();
 
-    expect(await screen.findByTestId("admin-providers-page")).toBeDefined();
+    expect(await screen.findByTestId("settings-group-providers")).toBeDefined();
     expect(screen.getByTestId("app-shell")).toBeDefined();
-    expect(queryClient.getQueryState(qk.admin.providers())).toBeDefined();
+    await waitFor(() => {
+      expect(queryClient.getQueryState(qk.admin.providers())).toBeDefined();
+    });
     const names = (await rows()).map((row) => row.getAttribute("data-provider-slug"));
     expect(names).toEqual(["google", "authentik", "github"]);
     expect(providers.calls.providers).toBe(1);
