@@ -1,21 +1,33 @@
-import { IconLink, IconLock } from "@tabler/icons-react";
+import {
+  IconCalendar,
+  IconChevronDown,
+  IconChevronRight,
+  IconDownload,
+  IconEye,
+  IconLink,
+  IconLock,
+  IconShare,
+} from "@tabler/icons-react";
 import {
   Alert,
   Button,
   Checkbox,
+  DatePicker,
   Flex,
   Form,
   Input,
   InputNumber,
   Modal,
+  Switch,
   Tag,
   theme,
   Typography,
 } from "antd";
-import { useState } from "react";
+import dayjs, { type Dayjs } from "dayjs";
+import { type ReactNode, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ErrorAlert } from "../../../shared/errors";
-import { formatBytes } from "../../../shared/format/bytes";
+import { formatDateTime } from "../../../shared/format/dateTime";
 import {
   type ShareDetail,
   shareUrl,
@@ -24,14 +36,7 @@ import {
   useSetSharePassword,
   useUpdateShare,
 } from "../api/api";
-import {
-  allowedPresets,
-  CopyLinkButton,
-  ExpiryPicker,
-  type ExpiryPreset,
-  expiryFor,
-  randomPassword,
-} from "./parts";
+import { CopyLinkButton, randomPassword } from "./parts";
 
 const ICON = { "aria-hidden": true, focusable: "false", width: 16, height: 16 } as const;
 
@@ -45,10 +50,12 @@ export interface ShareableItem {
 
 interface Values {
   name: string;
-  password: string;
+  description: string;
+  expiresAt: Dayjs | null;
   maxViews: number | null;
   maxDownloads: number | null;
-  description: string;
+  protect: boolean;
+  password: string;
   alias: string;
   showOwner: boolean;
 }
@@ -57,7 +64,16 @@ type Props =
   | { mode: "create"; items: readonly ShareableItem[]; onClose: () => void }
   | { mode: "edit"; share: ShareDetail; onClose: () => void };
 
-/** The share dialog of the design package, for a new share or an existing one. */
+function Label({ icon, children }: { icon: ReactNode; children: ReactNode }) {
+  return (
+    <Flex align="center" gap={6}>
+      {icon}
+      {children}
+    </Flex>
+  );
+}
+
+/** The share dialog, laid out like Palmr v3's: compact, optional parts folded away. */
 export function ShareFormModal(props: Props) {
   const { t, i18n } = useTranslation("shares");
   const { token } = theme.useToken();
@@ -67,32 +83,38 @@ export function ShareFormModal(props: Props) {
   const update = useUpdateShare();
   const password = useSetSharePassword();
   const editing = props.mode === "edit";
-  const maxDays = policy.data?.maxPublicLinkLifetimeDays;
+  const hadPassword = editing && props.share.passwordProtected;
+  const maxDays = policy.data?.maxPublicLinkLifetimeDays ?? 0;
   const minPassword = Math.max(8, policy.data?.publicLinkPasswordMinLength ?? 8);
-  const [expiry, setExpiry] = useState<ExpiryPreset | "keep">(() =>
-    editing ? "keep" : allowedPresets(maxDays).includes("d7") ? "d7" : "d1",
-  );
-  const [changePassword, setChangePassword] = useState(!editing);
+  const [advanced, setAdvanced] = useState(false);
   const [created, setCreated] = useState<ShareDetail | null>(null);
+  // Undefined until the form mounts; the initial value is the share's own.
+  const watched = Form.useWatch("protect", form) as boolean | undefined;
+  const protect = watched ?? hadPassword;
   const failure = create.error ?? update.error ?? password.error;
   const busy = create.isPending || update.isPending || password.isPending;
+  const limited = maxDays > 0;
 
   const initial: Values = editing
     ? {
         name: props.share.name ?? "",
-        password: "",
+        description: props.share.description ?? "",
+        expiresAt: props.share.expiresAt === null ? null : dayjs(props.share.expiresAt),
         maxViews: props.share.maxViews,
         maxDownloads: props.share.maxDownloads,
-        description: props.share.description ?? "",
+        protect: props.share.passwordProtected,
+        password: "",
         alias: props.share.alias,
         showOwner: props.share.showOwner,
       }
     : {
         name: props.items.length === 1 ? (props.items[0]?.name ?? "") : "",
-        password: "",
+        description: "",
+        expiresAt: limited ? dayjs().add(maxDays, "day").startOf("minute") : null,
         maxViews: null,
         maxDownloads: null,
-        description: "",
+        protect: false,
+        password: "",
         alias: "",
         showOwner: false,
       };
@@ -100,19 +122,20 @@ export function ShareFormModal(props: Props) {
   const submit = async (values: Values) => {
     const name = values.name.trim();
     const description = values.description.trim();
-    const secret = values.password;
+    const expiresAt = values.expiresAt === null ? null : values.expiresAt.toISOString();
+    const alias = values.alias.trim();
     if (props.mode === "create") {
       const share = await create.mutateAsync({
         name,
         fileIds: props.items.filter((item) => item.kind === "file").map((item) => item.id),
         folderIds: props.items.filter((item) => item.kind === "folder").map((item) => item.id),
-        expiresAt: expiry === "keep" ? null : expiryFor(expiry),
+        expiresAt,
         maxViews: values.maxViews,
         maxDownloads: values.maxDownloads,
         showOwner: values.showOwner,
         ...(description === "" ? {} : { description }),
-        ...(secret === "" ? {} : { password: secret }),
-        ...(values.alias.trim() === "" ? {} : { alias: values.alias.trim() }),
+        ...(values.protect ? { password: values.password } : {}),
+        ...(alias === "" ? {} : { alias }),
       });
       setCreated(share);
       return;
@@ -123,26 +146,33 @@ export function ShareFormModal(props: Props) {
       body: {
         name: name === "" ? null : name,
         description: description === "" ? null : description,
+        expiresAt,
         maxViews: values.maxViews,
         maxDownloads: values.maxDownloads,
         showOwner: values.showOwner,
-        ...(expiry === "keep" ? {} : { expiresAt: expiryFor(expiry) }),
-        ...(values.alias.trim() !== "" && values.alias.trim().toLowerCase() !== share.alias
-          ? { alias: values.alias.trim() }
-          : {}),
+        ...(alias !== "" && alias.toLowerCase() !== share.alias ? { alias } : {}),
       },
     });
-    if (changePassword && secret !== "") {
-      await password.mutateAsync({ id: share.id, password: secret });
+    if (!values.protect && share.passwordProtected) {
+      await password.mutateAsync({ id: share.id, password: null });
+    } else if (values.protect && values.password !== "") {
+      await password.mutateAsync({ id: share.id, password: values.password });
     }
     props.onClose();
   };
+
+  const title = (text: string) => (
+    <Flex align="center" gap={token.marginXS}>
+      <IconShare aria-hidden="true" width={20} height={20} />
+      {text}
+    </Flex>
+  );
 
   if (created !== null) {
     return (
       <Modal
         open
-        title={t("created.title")}
+        title={title(t("created.title"))}
         onCancel={props.onClose}
         footer={
           <Button type="primary" onClick={props.onClose}>
@@ -164,7 +194,7 @@ export function ShareFormModal(props: Props) {
             <Tag>
               {created.expiresAt === null
                 ? t("expiry.never")
-                : t(`form.presets.${expiry === "keep" ? "never" : expiry}`)}
+                : t("created.until", { date: formatDateTime(created.expiresAt, i18n.language) })}
             </Tag>
             {created.passwordProtected ? (
               <Tag color="success" icon={<IconLock {...ICON} width={12} height={12} />}>
@@ -181,134 +211,143 @@ export function ShareFormModal(props: Props) {
     );
   }
 
-  const totalBytes =
-    props.mode === "create" ? props.items.reduce((sum, item) => sum + item.sizeBytes, 0) : 0;
-
   return (
     <Modal
       open
-      title={editing ? t("form.editTitle") : t("form.title")}
+      title={title(editing ? t("form.editTitle") : t("form.title"))}
       onCancel={props.onClose}
-      width={560}
+      width={520}
+      centered
       okText={editing ? t("form.save") : t("form.submit")}
       cancelText={t("form.cancel")}
       okButtonProps={{ loading: busy, htmlType: "submit", form: "share-form" }}
+      styles={{ body: { maxHeight: "calc(100vh - 180px)", overflowY: "auto" } }}
       destroyOnHidden
     >
       <Form<Values>
         name="share-form"
         form={form}
         layout="vertical"
-        requiredMark={(label, { required }) =>
-          required ? (
-            <>
-              {label}
-              <span aria-hidden="true" style={{ color: token.colorError, marginInlineStart: 4 }}>
-                *
-              </span>
-            </>
-          ) : label === t("form.expiry") ? (
-            label
-          ) : (
-            <>
-              {label}
-              <Typography.Text type="secondary" style={{ marginInlineStart: 4, fontWeight: 400 }}>
-                {t("form.optional")}
-              </Typography.Text>
-            </>
-          )
-        }
         initialValues={initial}
         onFinish={(values) => {
           void submit(values).catch(() => undefined);
         }}
-        style={{ marginTop: token.margin }}
+        onFinishFailed={({ errorFields }) => {
+          if (errorFields.some((field) => field.name[0] === "alias")) {
+            setAdvanced(true);
+          }
+        }}
+        style={{ marginTop: token.marginSM }}
       >
         <Form.Item
           name="name"
           label={t("form.name")}
           rules={[{ required: true, whitespace: true, message: t("form.nameRequired") }]}
         >
-          <Input maxLength={255} />
+          <Input maxLength={255} autoComplete="off" />
         </Form.Item>
 
-        {props.mode === "create" ? (
-          <Flex
-            align="center"
-            gap={token.marginXS}
-            style={{
-              marginBottom: token.marginLG,
-              padding: `${String(token.paddingXS)}px ${String(token.paddingSM)}px`,
-              borderRadius: token.borderRadius,
-              background: token.colorFillQuaternary,
-            }}
-          >
-            <Typography.Text strong>
-              {t("form.selected", { n: props.items.length })}
-            </Typography.Text>
-            <Typography.Text type="secondary">
-              {`· ${formatBytes(totalBytes, i18n.language)}`}
-            </Typography.Text>
-          </Flex>
-        ) : null}
-
-        <Form.Item label={t("form.expiry")}>
-          <ExpiryPicker
-            value={expiry}
-            onChange={setExpiry}
-            maxDays={maxDays}
-            {...(editing ? { extra: t("form.presets.keep") } : {})}
+        <Form.Item name="description" label={t("form.description")}>
+          <Input.TextArea
+            maxLength={2000}
+            autoSize={{ minRows: 1, maxRows: 4 }}
+            placeholder={t("form.descriptionPlaceholder")}
           />
-          {maxDays != null && maxDays > 0 ? (
-            <Typography.Text type="secondary" style={{ fontSize: token.fontSizeSM }}>
-              {t("form.maxLifetime", { days: maxDays })}
-            </Typography.Text>
-          ) : null}
         </Form.Item>
 
-        {editing && !changePassword ? (
-          <Form.Item label={t("form.password")}>
-            <Flex gap={token.marginXS} align="center" wrap>
-              <Typography.Text>
-                {props.share.passwordProtected ? t("form.passwordSet") : t("form.passwordNone")}
-              </Typography.Text>
-              <Button
-                size="small"
-                onClick={() => {
-                  setChangePassword(true);
-                }}
-              >
-                {props.share.passwordProtected ? t("form.passwordChange") : t("form.passwordAdd")}
-              </Button>
-              {props.share.passwordProtected ? (
-                <Button
-                  size="small"
-                  danger
-                  loading={password.isPending}
-                  onClick={() => {
-                    password.mutate({ id: props.share.id, password: null });
-                  }}
-                >
-                  {t("form.passwordRemove")}
-                </Button>
-              ) : null}
-            </Flex>
+        <Form.Item
+          name="expiresAt"
+          label={<Label icon={<IconCalendar {...ICON} />}>{t("form.expiry")}</Label>}
+          {...(limited ? { extra: t("form.maxLifetime", { days: maxDays }) } : {})}
+          rules={[
+            ...(limited ? [{ required: true, message: t("form.expiryRequired") }] : []),
+            {
+              validator: async (_, value: Dayjs | null | undefined) => {
+                await Promise.resolve();
+                if (value?.isBefore(dayjs()) === true) {
+                  throw new Error(t("form.expiryPast"));
+                }
+              },
+            },
+          ]}
+        >
+          <DatePicker
+            showTime={{ format: "HH:mm" }}
+            format="L HH:mm"
+            style={{ width: "100%" }}
+            placeholder={t("form.expiryPlaceholder")}
+            disabledDate={(day) =>
+              day.isBefore(dayjs(), "day") ||
+              (limited && day.isAfter(dayjs().add(maxDays, "day"), "day"))
+            }
+          />
+        </Form.Item>
+
+        <Flex gap={token.margin}>
+          <Form.Item
+            name="maxViews"
+            label={<Label icon={<IconEye {...ICON} />}>{t("form.maxViews")}</Label>}
+            style={{ flex: 1 }}
+          >
+            <InputNumber
+              min={1}
+              precision={0}
+              style={{ width: "100%" }}
+              placeholder={t("form.unlimited")}
+            />
           </Form.Item>
-        ) : (
-          <Form.Item label={t("form.password")} extra={t("form.passwordHelp")}>
+          <Form.Item
+            name="maxDownloads"
+            label={<Label icon={<IconDownload {...ICON} />}>{t("form.maxDownloads")}</Label>}
+            style={{ flex: 1 }}
+          >
+            <InputNumber
+              min={1}
+              precision={0}
+              style={{ width: "100%" }}
+              placeholder={t("form.unlimited")}
+            />
+          </Form.Item>
+        </Flex>
+
+        <Flex align="center" gap={token.marginXS}>
+          <Form.Item name="protect" valuePropName="checked" noStyle>
+            <Switch
+              aria-label={t("form.protect")}
+              onChange={(on) => {
+                if (!on) {
+                  form.setFieldValue("password", "");
+                }
+              }}
+            />
+          </Form.Item>
+          <Label icon={<IconLock {...ICON} />}>
+            <Typography.Text strong>{t("form.protect")}</Typography.Text>
+          </Label>
+        </Flex>
+
+        {protect ? (
+          <Form.Item
+            label={t("form.password")}
+            extra={hadPassword ? t("form.passwordKeep") : t("form.passwordHelp")}
+            required={!hadPassword}
+            style={{ marginTop: token.marginSM, marginBottom: 0 }}
+          >
             <Flex gap={token.marginXS}>
               <Form.Item
                 name="password"
                 noStyle
                 rules={[
-                  {
-                    min: minPassword,
-                    message: t("form.passwordMin", { n: minPassword }),
-                  },
+                  ...(hadPassword ? [] : [{ required: true, message: t("form.passwordRequired") }]),
+                  { min: minPassword, message: t("form.passwordMin", { n: minPassword }) },
                   { max: 256 },
                 ]}
               >
-                <Input.Password autoComplete="new-password" aria-label={t("form.password")} />
+                <Input.Password
+                  autoComplete="new-password"
+                  aria-label={t("form.password")}
+                  placeholder={t("form.password")}
+                />
               </Form.Item>
               <Button
                 onClick={() => {
@@ -320,49 +359,33 @@ export function ShareFormModal(props: Props) {
               </Button>
             </Flex>
           </Form.Item>
-        )}
+        ) : null}
 
-        <Flex gap={token.margin}>
-          <Form.Item
-            name="maxViews"
-            label={t("form.maxViews")}
-            style={{ flex: 1 }}
-            rules={[{ type: "number", min: 1, message: t("form.limitMin") }]}
-          >
-            <InputNumber min={1} precision={0} style={{ width: "100%" }} />
-          </Form.Item>
-          <Form.Item
-            name="maxDownloads"
-            label={t("form.maxDownloads")}
-            style={{ flex: 1 }}
-            rules={[{ type: "number", min: 1, message: t("form.limitMin") }]}
-          >
-            <InputNumber min={1} precision={0} style={{ width: "100%" }} />
-          </Form.Item>
-        </Flex>
-        <Typography.Text
-          type="secondary"
-          style={{ display: "block", marginTop: -token.marginSM, marginBottom: token.margin }}
+        <Button
+          type="link"
+          size="small"
+          icon={advanced ? <IconChevronDown {...ICON} /> : <IconChevronRight {...ICON} />}
+          aria-expanded={advanced}
+          onClick={() => {
+            setAdvanced(!advanced);
+          }}
+          style={{ paddingInline: 0, marginTop: token.margin }}
         >
-          {t("form.limitsHelp")}
-        </Typography.Text>
-
-        <Form.Item
-          name="alias"
-          label={t("form.alias")}
-          extra={editing ? t("form.aliasHelpEdit") : t("form.aliasHelp")}
-          rules={[{ pattern: /^[A-Za-z0-9_-]{3,64}$/, message: t("form.aliasInvalid") }]}
-        >
-          <Input prefix="/s/" maxLength={64} />
-        </Form.Item>
-
-        <Form.Item name="description" label={t("form.description")}>
-          <Input.TextArea maxLength={2000} autoSize={{ minRows: 2, maxRows: 5 }} />
-        </Form.Item>
-
-        <Form.Item name="showOwner" valuePropName="checked" style={{ marginBottom: 0 }}>
-          <Checkbox>{t("form.showOwner")}</Checkbox>
-        </Form.Item>
+          {t("form.advanced")}
+        </Button>
+        <div hidden={!advanced} style={{ marginTop: token.marginSM }}>
+          <Form.Item
+            name="alias"
+            label={t("form.alias")}
+            extra={editing ? t("form.aliasHelpEdit") : t("form.aliasHelp")}
+            rules={[{ pattern: /^[A-Za-z0-9_-]{3,64}$/, message: t("form.aliasInvalid") }]}
+          >
+            <Input prefix="/s/" maxLength={64} autoComplete="off" />
+          </Form.Item>
+          <Form.Item name="showOwner" valuePropName="checked" style={{ marginBottom: 0 }}>
+            <Checkbox>{t("form.showOwner")}</Checkbox>
+          </Form.Item>
+        </div>
 
         {failure ? (
           <div style={{ marginTop: token.margin }}>

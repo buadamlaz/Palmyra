@@ -1,77 +1,10 @@
 import { IconCheck, IconCopy, IconLock, IconWorld } from "@tabler/icons-react";
-import { Button, Segmented, Tag, theme, Tooltip, Typography } from "antd";
+import { Button, Tag, Tooltip } from "antd";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { formatDateTime } from "../../../shared/format/dateTime";
 import { type ShareState, shareUrl } from "../api/api";
 
 const ICON = { "aria-hidden": true, focusable: "false", width: 14, height: 14 } as const;
-
-/** Presets of the design package, in hours; `null` is no expiry. */
-export const EXPIRY_PRESETS = [
-  ["h1", 1],
-  ["h3", 3],
-  ["d1", 24],
-  ["d3", 72],
-  ["d7", 168],
-  ["d30", 720],
-  ["never", null],
-] as const;
-export type ExpiryPreset = (typeof EXPIRY_PRESETS)[number][0];
-
-export function expiryFor(preset: ExpiryPreset, now = Date.now()): string | null {
-  const hours = EXPIRY_PRESETS.find(([key]) => key === preset)?.[1] ?? null;
-  return hours === null ? null : new Date(now + hours * 3_600_000).toISOString();
-}
-
-/** The presets an administrator's maximum link lifetime still allows. */
-export function allowedPresets(maxDays: number | null | undefined): ExpiryPreset[] {
-  return EXPIRY_PRESETS.filter(([, hours]) =>
-    maxDays == null || maxDays === 0 ? true : hours !== null && hours <= maxDays * 24,
-  ).map(([key]) => key);
-}
-
-export function ExpiryPicker({
-  value,
-  onChange,
-  maxDays,
-  extra,
-}: {
-  value: ExpiryPreset | "keep";
-  onChange: (value: ExpiryPreset | "keep") => void;
-  maxDays: number | null | undefined;
-  /** A leading "keep the current expiry" option when editing. */
-  extra?: string;
-}) {
-  const { t, i18n } = useTranslation("shares");
-  const { token } = theme.useToken();
-  const allowed = allowedPresets(maxDays);
-  const ends = value === "keep" ? undefined : expiryFor(value);
-  return (
-    <>
-      <Segmented<ExpiryPreset | "keep">
-        block
-        value={value}
-        onChange={onChange}
-        options={[
-          ...(extra === undefined ? [] : [{ value: "keep" as const, label: extra }]),
-          ...allowed.map((key) => ({ value: key, label: t(`form.presets.${key}`) })),
-        ]}
-        style={{ flexWrap: "wrap" }}
-      />
-      {ends === undefined ? null : (
-        <Typography.Text
-          type="secondary"
-          style={{ display: "block", marginTop: token.marginXXS, fontSize: token.fontSizeSM }}
-        >
-          {ends === null
-            ? t("form.endsNever")
-            : t("form.endsAt", { date: formatDateTime(ends, i18n.language) })}
-        </Typography.Text>
-      )}
-    </>
-  );
-}
 
 export function CopyLinkButton({ alias, label }: { alias: string; label?: boolean }) {
   const { t } = useTranslation("shares");
