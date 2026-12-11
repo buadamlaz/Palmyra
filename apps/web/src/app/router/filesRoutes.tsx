@@ -11,10 +11,11 @@ function FilesRoute() {
   const { t } = useTranslation("files");
   return (
     <FilesPage
-      header={(actions) => (
+      header={(actions, crumbs) => (
         <AppPageHeader
           icon={<IconFolderOpen {...ICON} />}
           title={t("pageTitle")}
+          crumbs={crumbs}
           actions={actions}
         />
       )}

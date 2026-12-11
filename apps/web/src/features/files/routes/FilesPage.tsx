@@ -4,14 +4,12 @@ import {
   IconEye,
   IconFolderPlus,
   IconFolderSymlink,
-  IconHome,
   IconLayoutGrid,
   IconPencil,
   IconTable,
   IconTrash,
 } from "@tabler/icons-react";
 import {
-  Breadcrumb,
   Button,
   Card,
   Dropdown,
@@ -32,6 +30,7 @@ import { useSearchParams } from "react-router";
 import { ErrorAlert } from "../../../shared/errors";
 import { formatBytes } from "../../../shared/format/bytes";
 import { formatDateTime } from "../../../shared/format/dateTime";
+import type { PageCrumb } from "../../../shared/ui/PageHeader";
 import { useCreateFolder, useRename } from "../api/mutations";
 import { useBrowse, useFolder, useSearch } from "../api/queries";
 import { DeleteModal } from "../components/DeleteModal";
@@ -61,8 +60,8 @@ type Dialog =
   | { kind: "preview"; file: FileItem };
 
 export interface FilesPageProps {
-  /** The page header, given the page's own actions. */
-  header: (actions: ReactNode) => ReactNode;
+  /** The page header, given the page's own actions and the breadcrumb steps after the dashboard. */
+  header: (actions: ReactNode, crumbs: readonly PageCrumb[]) => ReactNode;
 }
 
 /** My Files: browse folders, search, and manage files, laid out like Palmr v3. */
@@ -216,44 +215,29 @@ export function FilesPage({ header }: FilesPageProps) {
     },
   ];
 
-  const crumbs = [
-    {
-      key: "root",
-      title: (
-        <a
-          href="?"
-          onClick={(event) => {
-            event.preventDefault();
-            navigate({ folder: null, q: null });
-          }}
-        >
-          <Flex align="center" gap={4} component="span">
-            <IconHome {...ICON} />
-            {t("breadcrumb.root")}
-          </Flex>
-        </a>
-      ),
+  const rootCrumb: PageCrumb = {
+    key: "root",
+    label: t("breadcrumb.root"),
+    to: "?",
+    onOpen: () => {
+      navigate({ folder: null, q: null });
     },
-    ...(searching
-      ? [{ key: "search", title: t("search.results", { query }) }]
-      : (folder.data?.path ?? []).map((step, index, path) => ({
-          key: step.id,
-          title:
-            index === path.length - 1 ? (
-              <span aria-current="page">{step.name}</span>
-            ) : (
-              <a
-                href={`?folder=${encodeURIComponent(step.id)}`}
-                onClick={(event) => {
-                  event.preventDefault();
-                  navigate({ folder: step.id, q: null });
-                }}
-              >
-                {step.name}
-              </a>
-            ),
-        }))),
-  ];
+  };
+  const crumbs: PageCrumb[] = searching
+    ? [rootCrumb, { key: "search", label: t("search.results", { query }) }]
+    : folderId === null
+      ? [{ key: "root", label: t("breadcrumb.root") }]
+      : [
+          rootCrumb,
+          ...(folder.data?.path ?? []).map((step) => ({
+            key: step.id,
+            label: step.name,
+            to: `?folder=${encodeURIComponent(step.id)}`,
+            onOpen: () => {
+              navigate({ folder: step.id, q: null });
+            },
+          })),
+        ];
 
   const emptyText = searching ? t("empty.search", { query }) : t("empty.folder");
 
@@ -384,49 +368,44 @@ export function FilesPage({ header }: FilesPageProps) {
         >
           {t("actions.createFolder")}
         </Button>,
+        crumbs,
       )}
       <Card data-testid="files-page">
         <Flex vertical gap={token.marginMD}>
           <Flex justify="space-between" align="center" gap={token.marginSM} wrap>
-            <Typography.Title level={2} style={{ margin: 0, fontSize: token.fontSizeHeading4 }}>
-              {t("title")}
-            </Typography.Title>
-            <Flex gap={token.marginSM} align="center" wrap>
-              <Input.Search
-                allowClear
-                aria-label={t("search.label")}
-                placeholder={t("search.placeholder")}
-                value={draft}
-                onChange={(event) => {
-                  setDraft(event.target.value);
-                  if (event.target.value === "" && searching) {
-                    navigate({ q: null });
-                  }
-                }}
-                onSearch={(value) => {
-                  navigate({ q: value.trim().length > 0 ? value : null });
-                }}
-                style={{ width: 260 }}
-              />
-              <Segmented<ViewMode>
-                aria-label={t("view.label")}
-                value={view}
-                onChange={(value) => {
-                  setView(value);
-                  try {
-                    window.localStorage.setItem(VIEW_KEY, value);
-                  } catch {
-                    // Private browsing: the choice lasts until reload.
-                  }
-                }}
-                options={[
-                  { value: "table", icon: <IconTable {...ICON} />, title: t("view.table") },
-                  { value: "grid", icon: <IconLayoutGrid {...ICON} />, title: t("view.grid") },
-                ]}
-              />
-            </Flex>
+            <Input.Search
+              allowClear
+              aria-label={t("search.label")}
+              placeholder={t("search.placeholder")}
+              value={draft}
+              onChange={(event) => {
+                setDraft(event.target.value);
+                if (event.target.value === "" && searching) {
+                  navigate({ q: null });
+                }
+              }}
+              onSearch={(value) => {
+                navigate({ q: value.trim().length > 0 ? value : null });
+              }}
+              style={{ flex: "1 1 220px", maxWidth: 360 }}
+            />
+            <Segmented<ViewMode>
+              aria-label={t("view.label")}
+              value={view}
+              onChange={(value) => {
+                setView(value);
+                try {
+                  window.localStorage.setItem(VIEW_KEY, value);
+                } catch {
+                  // Private browsing: the choice lasts until reload.
+                }
+              }}
+              options={[
+                { value: "table", icon: <IconTable {...ICON} />, title: t("view.table") },
+                { value: "grid", icon: <IconLayoutGrid {...ICON} />, title: t("view.grid") },
+              ]}
+            />
           </Flex>
-          <Breadcrumb aria-label={t("breadcrumb.label")} items={crumbs} />
           {folder.isError && !searching ? <ErrorAlert error={folder.error} /> : null}
           {selectedItems.length > 0 ? (
             <Flex

@@ -5,6 +5,7 @@ import { MemoryRouter } from "react-router";
 import { describe, expect, test } from "vitest";
 import { renderFeature } from "../../../test/renderFeature";
 import { server } from "../../../test/server";
+import { PageHeader } from "../../../shared/ui/PageHeader";
 import { FilesPage } from "./FilesPage";
 
 const STAMP = "2026-12-01T10:00:00Z";
@@ -68,7 +69,19 @@ function listing() {
 function renderPage(entry = "/files") {
   return renderFeature(
     <MemoryRouter initialEntries={[entry]}>
-      <FilesPage header={(actions) => <div data-testid="header">{actions}</div>} />
+      <FilesPage
+        header={(actions, crumbs) => (
+          <div data-testid="header">
+            <PageHeader
+              icon={null}
+              title="My Files"
+              home={{ label: "Overview", icon: null, to: "/overview" }}
+              crumbs={crumbs}
+              actions={actions}
+            />
+          </div>
+        )}
+      />
     </MemoryRouter>,
   );
 }
@@ -87,10 +100,11 @@ describe("component_files_browser", () => {
 
     expect(await screen.findByText("plan.pdf")).toBeDefined();
     expect(seen.some((params) => params.get("folderId") === "d1")).toBe(true);
-    const crumbs = screen.getByRole("navigation", { name: "Folder path" });
+    const crumbs = screen.getByTestId("page-header");
     await waitFor(() => {
-      expect(within(crumbs).getByText("Projects").getAttribute("aria-current")).toBe("page");
+      expect(within(crumbs).getByText("Projects").closest("[aria-current]")).not.toBeNull();
     });
+    expect(within(crumbs).getByRole("link", { name: "My Files" })).toBeDefined();
   });
 
   test("search lists matching files with their folder path", async () => {
@@ -102,6 +116,9 @@ describe("component_files_browser", () => {
 
     expect(await screen.findByText("report.pdf")).toBeDefined();
     expect(screen.getByText("My Files / Projects")).toBeDefined();
+    expect(
+      within(screen.getByTestId("page-header")).getByText('Results for "report"'),
+    ).toBeDefined();
     expect(seen.some((params) => params.get("q") === "report")).toBe(true);
   });
 
