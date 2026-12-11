@@ -76,8 +76,15 @@ function aborted(signal: AbortSignal): boolean {
   return signal.aborted;
 }
 
+/**
+ * A random key. `crypto.randomUUID` exists only in secure contexts (HTTPS or
+ * localhost), so an instance reached over plain HTTP on a LAN address would
+ * fail; `getRandomValues` works everywhere.
+ */
 function newKey(): string {
-  return crypto.randomUUID();
+  const bytes = new Uint8Array(16);
+  crypto.getRandomValues(bytes);
+  return Array.from(bytes, (byte) => byte.toString(16).padStart(2, "0")).join("");
 }
 
 /**
