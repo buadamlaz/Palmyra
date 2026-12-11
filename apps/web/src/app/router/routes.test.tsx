@@ -48,8 +48,10 @@ describe("production route table", () => {
       "/auth/reauth-complete",
       "/login/forced-password-change",
       "/login/enroll-2fa",
+      "/s/:alias",
       "/overview",
       "/files",
+      "/shares",
       "/settings",
       "profile",
       "appearance",
@@ -66,12 +68,11 @@ describe("production route table", () => {
     ]);
   });
 
-  test("never declares /e, public Share, registration, or unbuilt product routes", () => {
+  test("never declares /e, registration, or unbuilt product routes", () => {
     const paths = collectPaths(appRoutes).filter((path) => path !== undefined);
     expect(paths).not.toContain("trusted-devices");
     for (const forbidden of [
       "/e",
-      "/s",
       "/r",
       "/register",
       "/signup",

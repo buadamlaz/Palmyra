@@ -89,6 +89,24 @@ impl CookiePolicy {
         )
     }
 
+    /// The grant of one share, named `palmyra_share_{publicId}`.
+    pub fn append_share_grant(
+        self,
+        headers: &mut HeaderMap,
+        name: &str,
+        grant: &Secret<String>,
+        max_age_seconds: u64,
+    ) -> Result<(), CookieError> {
+        append_cookie(
+            headers,
+            name,
+            grant.expose_secret(),
+            true,
+            self.secure,
+            Some(max_age_seconds),
+        )
+    }
+
     pub fn append_oauth_binding(
         self,
         headers: &mut HeaderMap,
@@ -359,6 +377,37 @@ mod tests {
                 "palmyra_oauth=binding; Path=/api/v1/auth/providers; SameSite=Lax; Max-Age=600; HttpOnly",
                 "palmyra_oauth=; Path=/api/v1/auth/providers; SameSite=Lax; Max-Age=0; HttpOnly",
             ]
+        );
+    }
+
+    #[test]
+    fn unit_share_grant_cookie_attributes_follow_base_url() {
+        let mut https = HeaderMap::new();
+        policy("https://files.example.test")
+            .append_share_grant(
+                &mut https,
+                "palmyra_share_abc",
+                &Secret::new("grant".to_owned()),
+                3600,
+            )
+            .unwrap();
+        assert_eq!(
+            https.get(SET_COOKIE).unwrap(),
+            "palmyra_share_abc=grant; Path=/; SameSite=Lax; Max-Age=3600; Secure; HttpOnly"
+        );
+
+        let mut http = HeaderMap::new();
+        policy("http://localhost:5487")
+            .append_share_grant(
+                &mut http,
+                "palmyra_share_abc",
+                &Secret::new("grant".to_owned()),
+                60,
+            )
+            .unwrap();
+        assert_eq!(
+            http.get(SET_COOKIE).unwrap(),
+            "palmyra_share_abc=grant; Path=/; SameSite=Lax; Max-Age=60; HttpOnly"
         );
     }
 

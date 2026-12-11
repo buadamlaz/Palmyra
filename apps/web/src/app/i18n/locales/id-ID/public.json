@@ -1,1 +1,37 @@
-{}
+{
+  "untitled": "File yang dibagikan",
+  "sharedBy": "Dibagikan oleh {{name}}",
+  "itemCount": "Item: {{count}}",
+  "expires": "Kedaluwarsa {{time}}",
+  "folder": "Folder",
+  "grantLost": "Akses Anda ke berbagi ini telah berakhir. Buka lagi untuk melanjutkan.",
+  "actions": {
+    "download": "Unduh",
+    "downloadNamed": "Unduh {{name}}",
+    "preview": "Pratinjau {{name}}",
+    "open": "Buka",
+    "close": "Tutup",
+    "reopen": "Buka lagi"
+  },
+  "preview": {
+    "unavailable": "File ini tidak dapat ditampilkan di sini. Unduh saja."
+  },
+  "empty": {
+    "title": "Berbagi ini tidak memiliki file",
+    "text": "Orang yang membagikannya mungkin telah menghapusnya."
+  },
+  "password": {
+    "title": "Berbagi ini dilindungi kata sandi",
+    "text": "Masukkan kata sandi untuk melihat “{{name}}”.",
+    "textUnnamed": "Masukkan kata sandi untuk melihat file yang dibagikan.",
+    "label": "Kata sandi",
+    "required": "Masukkan kata sandi.",
+    "wrong": "Kata sandi salah. Silakan coba lagi.",
+    "submit": "Buka kunci"
+  },
+  "unavailable": {
+    "title": "Tautan ini tidak tersedia",
+    "text": "Berbagi ini mungkin sudah kedaluwarsa, mencapai batas unduhan, atau dihapus oleh pemiliknya. Jika Anda masih membutuhkan file tersebut, minta tautan baru dari orang yang membagikannya.",
+    "home": "Ke beranda"
+  }
+}

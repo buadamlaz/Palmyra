@@ -32,6 +32,7 @@ pub mod folders;
     reason = "the provider domain model, presets and test primitives are consumed as the external login flow and Admin providers page are wired"
 )]
 pub mod identity_providers;
+pub mod public_shares;
 #[cfg_attr(
     not(test),
     expect(

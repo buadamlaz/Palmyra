@@ -186,6 +186,12 @@ error_catalog! {
         "The share was not found";
     ShareAliasTaken = "SHARE_ALIAS_TAKEN", CONFLICT, retryable: false,
         "The share link is already in use";
+    ShareNotAvailable = "SHARE_NOT_AVAILABLE", NOT_FOUND, retryable: false,
+        "This link is not available";
+    ShareGrantRequired = "SHARE_GRANT_REQUIRED", UNAUTHORIZED, retryable: false,
+        "Open the share page first";
+    SharePasswordInvalid = "SHARE_PASSWORD_INVALID", UNAUTHORIZED, retryable: false,
+        "The password is not correct";
     NameInvalid = "NAME_INVALID", UNPROCESSABLE_ENTITY, retryable: false,
         "The name is not valid";
     RangeNotSatisfiable = "RANGE_NOT_SATISFIABLE", RANGE_NOT_SATISFIABLE, retryable: false,

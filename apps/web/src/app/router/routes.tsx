@@ -10,6 +10,7 @@ import { authRoutes } from "./authRoutes";
 import { filesRoutes } from "./filesRoutes";
 import { resolveBasename } from "./basename";
 import { PATHS } from "./paths";
+import { publicRoutes } from "./publicRoutes";
 import { RootRedirect } from "./RootRedirect";
 import { routerContextFor } from "./routeContext";
 import { settingsRoutes } from "./settingsRoutes";
@@ -31,6 +32,7 @@ export const appRoutes: RouteObject[] = [
     children: [
       { path: PATHS.root, element: <RootRedirect /> },
       ...authRoutes,
+      ...publicRoutes,
       ...authenticatedRoutes([
         {
           element: <AppShell />,

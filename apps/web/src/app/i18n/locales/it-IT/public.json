@@ -1,1 +1,37 @@
-{}
+{
+  "untitled": "File condivisi",
+  "sharedBy": "Condiviso da {{name}}",
+  "itemCount": "Elementi: {{count}}",
+  "expires": "Scade {{time}}",
+  "folder": "Cartella",
+  "grantLost": "Il tuo accesso a questa condivisione è terminato. Aprila di nuovo per continuare.",
+  "actions": {
+    "download": "Scarica",
+    "downloadNamed": "Scarica {{name}}",
+    "preview": "Anteprima di {{name}}",
+    "open": "Apri",
+    "close": "Chiudi",
+    "reopen": "Apri di nuovo"
+  },
+  "preview": {
+    "unavailable": "Questo file non può essere mostrato qui. Scaricalo invece."
+  },
+  "empty": {
+    "title": "Questa condivisione non contiene file",
+    "text": "La persona che l’ha condivisa potrebbe averli rimossi."
+  },
+  "password": {
+    "title": "Questa condivisione è protetta da password",
+    "text": "Inserisci la password per vedere «{{name}}».",
+    "textUnnamed": "Inserisci la password per vedere i file condivisi.",
+    "label": "Password",
+    "required": "Inserisci la password.",
+    "wrong": "Password errata. Riprova.",
+    "submit": "Sblocca"
+  },
+  "unavailable": {
+    "title": "Questo link non è disponibile",
+    "text": "La condivisione potrebbe essere scaduta, aver raggiunto il limite di download o essere stata rimossa dal proprietario. Se hai ancora bisogno dei file, chiedi un nuovo link a chi li ha condivisi.",
+    "home": "Vai alla home page"
+  }
+}

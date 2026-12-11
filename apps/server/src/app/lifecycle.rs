@@ -56,6 +56,7 @@ use crate::features::identity_providers::callback::ExternalLoginService;
 use crate::features::identity_providers::{
     IdentityProviderService, PasswordLoginService, ProviderHttpClient,
 };
+use crate::features::public_shares::PublicShareService;
 use crate::features::quota::reconcile::{self as quota_reconcile, QuotaReconcileContext};
 use crate::features::settings::{
     AdminSettingsService, EffectiveSettingsService, OperatorPolicy, SettingsError, SettingsHandle,
@@ -86,6 +87,7 @@ use crate::infra::crypto::CryptoError;
 use crate::infra::db::{
     DbOpenError, InstanceLock, InstanceLockError, LockOrigin, MigrationError, MIGRATOR,
 };
+use crate::infra::http::cookies::CookiePolicy;
 use crate::infra::http::csrf::CsrfGuard;
 use crate::infra::http::headers::SecurityHeaders;
 use crate::infra::http::proxy::TrustedProxies;
@@ -880,6 +882,22 @@ async fn initialize(
         audit_service.clone(),
     );
     let downloads = DownloadService::new(database.pools().clone(), Arc::clone(&provider));
+    let public_shares = match tokio::task::block_in_place(|| {
+        PublicShareService::new(
+            database.pools().clone(),
+            Arc::clone(&clock),
+            downloads.clone(),
+            CookiePolicy::from_base_url(&config.base_url),
+        )
+    }) {
+        Ok(public_shares) => public_shares,
+        Err(error) => {
+            storage_health.stop().await;
+            return Err(
+                abandon_startup(database, instance, StartupError::Credentials(error)).await,
+            );
+        }
+    };
     let uploads_stop = CancellationToken::new();
     let finalizer = Finalizer::new(FinalizerParts {
         pools: database.pools().clone(),
@@ -1002,6 +1020,7 @@ async fn initialize(
         shares,
         files,
         downloads,
+        public_shares,
         transfers,
         s3,
         tus,
@@ -1360,6 +1379,7 @@ struct RequestServices {
     shares: ShareService,
     files: FileService,
     downloads: DownloadService,
+    public_shares: PublicShareService,
     transfers: TransferService,
     s3: S3Service,
     tus: TusService,
@@ -1406,6 +1426,7 @@ fn composed_router(
             .layer(axum::Extension(services.shares))
             .layer(axum::Extension(services.files))
             .layer(axum::Extension(services.downloads))
+            .layer(axum::Extension(services.public_shares))
             .layer(axum::Extension(services.transfers))
             .layer(axum::Extension(services.s3))
             .layer(axum::Extension(services.tus))
