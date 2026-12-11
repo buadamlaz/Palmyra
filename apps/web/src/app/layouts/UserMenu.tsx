@@ -139,6 +139,7 @@ export function UserMenu({ user, isAdmin, onSignOut, signingOut }: UserMenuProps
         >
           <Flex
             vertical
+            data-testid="user-menu-card"
             style={{
               paddingInline: token.padding,
               paddingBlock: token.paddingSM,
