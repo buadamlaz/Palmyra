@@ -1,4 +1,4 @@
-import { Button, Dropdown, Empty, Flex, Table, Tag, theme, Typography } from "antd";
+import { Avatar, Button, Dropdown, Empty, Flex, Table, Tag, theme, Typography } from "antd";
 import type { ColumnsType } from "antd/es/table";
 import { IconDots } from "@tabler/icons-react";
 import { type CSSProperties, useState } from "react";
@@ -23,6 +23,11 @@ const VISUALLY_HIDDEN: CSSProperties = {
 
 export function fullName(user: Pick<UserRow, "firstName" | "lastName">): string {
   return `${user.firstName} ${user.lastName}`.trim();
+}
+
+function initials(user: Pick<UserRow, "firstName" | "lastName" | "username">): string {
+  const letters = `${user.firstName.trim().slice(0, 1)}${user.lastName.trim().slice(0, 1)}`;
+  return (letters === "" ? user.username.slice(0, 1) : letters).toUpperCase();
 }
 
 export function userPath(userId: string): string {
@@ -178,25 +183,39 @@ export function UsersTable({
       key: "user",
       title: t("users.columns.user"),
       render: (_value, user) => (
-        <Flex vertical gap={2} style={{ minWidth: 200 }}>
-          <Link to={userPath(user.id)} style={{ fontWeight: 600 }} data-testid="user-link">
-            {fullName(user) === "" ? user.username : fullName(user)}
-          </Link>
-          <Typography.Text type="secondary" style={{ fontSize: token.fontSizeSM }}>
-            {t("users.usernameLine", { username: user.username })}
-          </Typography.Text>
-          <Typography.Text type="secondary" style={{ fontSize: token.fontSizeSM }}>
-            {user.email}
-          </Typography.Text>
-          {user.pendingEmail === null ? null : (
-            <Typography.Text
-              type="warning"
-              style={{ fontSize: token.fontSizeSM }}
-              data-testid="pending-email"
-            >
-              {t("users.pendingEmail", { email: user.pendingEmail })}
+        <Flex align="center" gap={token.marginSM} style={{ minWidth: 240 }}>
+          <Avatar
+            aria-hidden="true"
+            size={40}
+            style={{
+              flex: "none",
+              background: token.colorPrimaryBg,
+              color: token.colorPrimary,
+              fontWeight: 700,
+            }}
+          >
+            {initials(user)}
+          </Avatar>
+          <Flex vertical gap={2} style={{ minWidth: 0 }}>
+            <Link to={userPath(user.id)} style={{ fontWeight: 600 }} data-testid="user-link">
+              {fullName(user) === "" ? user.username : fullName(user)}
+            </Link>
+            <Typography.Text type="secondary" style={{ fontSize: token.fontSizeSM }}>
+              {t("users.usernameLine", { username: user.username })}
             </Typography.Text>
-          )}
+            <Typography.Text type="secondary" style={{ fontSize: token.fontSizeSM }}>
+              {user.email}
+            </Typography.Text>
+            {user.pendingEmail === null ? null : (
+              <Typography.Text
+                type="warning"
+                style={{ fontSize: token.fontSizeSM }}
+                data-testid="pending-email"
+              >
+                {t("users.pendingEmail", { email: user.pendingEmail })}
+              </Typography.Text>
+            )}
+          </Flex>
         </Flex>
       ),
     },

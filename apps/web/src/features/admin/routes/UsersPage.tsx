@@ -1,5 +1,6 @@
 import { Alert, Button, Card, Flex, Segmented, Skeleton, theme } from "antd";
-import { useMemo, useState } from "react";
+import { IconLink, IconUserPlus } from "@tabler/icons-react";
+import { type ReactNode, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, useLocation, useSearchParams } from "react-router";
 import { ApiError, ErrorAlert } from "../../../shared/errors";
@@ -19,18 +20,21 @@ import { CreateUserModal } from "../components/CreateUserModal";
 import { CursorPager } from "../components/CursorPager";
 import { InvitesPanel } from "../components/InvitesPanel";
 import { OneTimeSecretModal } from "../components/OneTimeSecretModal";
-import { PageHeader } from "../components/PageHeader";
 import { fullName, userPath, UsersTable } from "../components/UsersTable";
 import { UsersToolbar } from "../components/UsersToolbar";
 import type { CreatedInvite, InviteStatus, UserRow } from "../types";
 
+const ICON = { "aria-hidden": true, focusable: "false", width: 18, height: 18 } as const;
+
 interface UsersPageProps {
   locales: readonly string[];
+  /** Renders the page header around the page actions (the v3 header lives in the app shell). */
+  header: (actions: ReactNode) => ReactNode;
 }
 
 type RowNotice = "activated" | "deactivated" | "unlocked";
 
-export function UsersPage({ locales }: UsersPageProps) {
+export function UsersPage({ locales, header }: UsersPageProps) {
   const { t } = useTranslation("admin");
   const { token } = theme.useToken();
   const [search, setSearch] = useSearchParams();
@@ -49,16 +53,34 @@ export function UsersPage({ locales }: UsersPageProps) {
     setInviteUrl(invite.inviteUrl);
   };
 
+  // Palmr v3 puts both actions in the page header: an invite link and a new user.
+  const actions = (
+    <>
+      <Button
+        icon={<IconLink {...ICON} />}
+        onClick={() => {
+          setCreatingInvite(true);
+        }}
+      >
+        {t("invites.create.open")}
+      </Button>
+      <Button
+        type="primary"
+        icon={<IconUserPlus {...ICON} />}
+        onClick={() => {
+          setCreatedUser(null);
+          setCreatingUser(true);
+        }}
+      >
+        {t("users.create.open")}
+      </Button>
+    </>
+  );
+
   return (
     <section data-testid="admin-users-page">
-      <PageHeader title={t("users.title")} description={t("users.description")} />
-      <Flex
-        justify="space-between"
-        align="center"
-        gap={token.marginSM}
-        wrap
-        style={{ marginBottom: token.margin }}
-      >
+      <div style={{ marginBottom: token.marginLG }}>{header(actions)}</div>
+      <Flex align="center" gap={token.marginSM} wrap style={{ marginBottom: token.margin }}>
         <Segmented<AdminView>
           aria-label={t("users.views.label")}
           value={view}
@@ -68,26 +90,6 @@ export function UsersPage({ locales }: UsersPageProps) {
           ]}
           onChange={selectView}
         />
-        {view === "users" ? (
-          <Button
-            type="primary"
-            onClick={() => {
-              setCreatedUser(null);
-              setCreatingUser(true);
-            }}
-          >
-            {t("users.create.open")}
-          </Button>
-        ) : (
-          <Button
-            type="primary"
-            onClick={() => {
-              setCreatingInvite(true);
-            }}
-          >
-            {t("invites.create.open")}
-          </Button>
-        )}
       </Flex>
       {createdUser === null ? null : (
         <Alert

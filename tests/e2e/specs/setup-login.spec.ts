@@ -249,7 +249,9 @@ test("e2e_settings_appearance_profile_sessions_password", async ({
     .getByTitle("English (United States)", { exact: true })
     .filter({ visible: true })
     .click();
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Settings");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(
+    "Appearance",
+  );
   await page
     .getByRole("radiogroup", { name: "Theme" })
     .locator("label", { hasText: "Dark" })
@@ -273,8 +275,9 @@ test("e2e_settings_appearance_profile_sessions_password", async ({
   await expect(page.getByRole("radio", { name: "Dark" })).toBeChecked();
 
   await page.goto("/settings/profile");
-  await expect(page.getByRole("textbox")).toHaveCount(2);
-  await expect(page.getByLabel(/e-?mail|username|role/i)).toHaveCount(0);
+  const profileCard = page.getByRole("region", { name: "Profile" });
+  await expect(profileCard.getByRole("textbox")).toHaveCount(2);
+  await expect(profileCard.getByLabel(/e-?mail|username|role/i)).toHaveCount(0);
   await page.getByLabel("First name").fill("Augusta");
   await page.getByRole("button", { name: "Save changes" }).click();
   await expect(page.getByText("Profile saved.")).toBeVisible();
@@ -1050,17 +1053,13 @@ test("e2e_admin_create_user_and_forced_change", async ({ browser }) => {
   await adminPage.getByRole("menuitem", { name: "Users" }).click();
   await expect(adminPage).toHaveURL(/\/admin\/users$/);
   await expect(
-    adminPage.getByRole("heading", { level: 1, name: "Administration" }),
+    adminPage.getByRole("heading", { level: 1, name: "Users" }),
   ).toBeVisible();
-  const sections = adminPage.getByRole("navigation", {
-    name: "Administration sections",
-  });
-  await expect(sections.getByRole("link")).toHaveText([
-    "Users",
-    "Security",
-    "SMTP",
-    "Providers",
-  ]);
+  await expect(
+    adminPage
+      .getByTestId("page-header")
+      .getByRole("link", { name: "Overview" }),
+  ).toBeVisible();
 
   await adminPage.getByRole("button", { name: "Create user" }).click();
   const dialog = adminPage
@@ -1169,9 +1168,7 @@ test("e2e_admin_create_user_and_forced_change", async ({ browser }) => {
   expect((await page.request.get("/api/v1/admin/users")).status()).toBe(403);
   await page.getByRole("button", { name: "Account menu" }).click();
   await expect(page.getByRole("menuitem", { name: "Sign out" })).toBeVisible();
-  await expect(
-    page.getByRole("menuitem", { name: "Administration" }),
-  ).toHaveCount(0);
+  await expect(page.getByRole("menuitem", { name: "Settings" })).toHaveCount(0);
   await page.keyboard.press("Escape");
   await page.goto("/admin/users");
   await expect(
@@ -1916,7 +1913,7 @@ test.describe("external identity", () => {
       .getByTestId("settings-identity-links")
       .getByTestId("identity-link-row");
     await expect(linked).toHaveCount(1, { timeout: 30_000 });
-    await expect(page).toHaveURL(/\/settings\/security$/);
+    await expect(page).toHaveURL(/\/settings\/profile$/);
     await expect(linked).toContainText("Mock IdP");
     await expect(linked).toContainText(`Linked as ${ADA_AT_IDP.email}`);
     expect(linkRequests).toEqual([403, 200]);
@@ -2080,7 +2077,7 @@ test.describe("external identity", () => {
     await expect(section.getByTestId("identity-link-row")).toHaveCount(2, {
       timeout: 30_000,
     });
-    await expect(page).toHaveURL(/\/settings\/security$/);
+    await expect(page).toHaveURL(/\/settings\/profile$/);
     await expect(
       section
         .getByTestId("identity-link-row")

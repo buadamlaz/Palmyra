@@ -57,12 +57,17 @@ const ICON = { "aria-hidden": true, focusable: "false", width: 20, height: 20 } 
 
 function UsersRoute() {
   const { t } = useTranslation("admin");
-  const { token } = theme.useToken();
   return (
-    <Flex vertical gap={token.marginLG}>
-      <AppPageHeader icon={<IconUsers {...ICON} />} title={t("sections.users")} />
-      <UsersPage locales={useSupportedLocales()} />
-    </Flex>
+    <UsersPage
+      locales={useSupportedLocales()}
+      header={(actions) => (
+        <AppPageHeader
+          icon={<IconUsers {...ICON} />}
+          title={t("sections.users")}
+          actions={actions}
+        />
+      )}
+    />
   );
 }
 
