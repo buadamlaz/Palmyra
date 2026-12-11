@@ -6,7 +6,9 @@
     "unlimited": "Sınırsız",
     "used": "{{size}} kullanıldı",
     "available": "{{size}} boş",
-    "retry": "Yeniden dene"
+    "retry": "Yeniden dene",
+    "short": "Depolama",
+    "usedOf": "{{used}} / {{total}} kullanıldı"
   },
   "quick": {
     "soon": "Yakında",

@@ -6,7 +6,9 @@
     "unlimited": "Obegränsat",
     "used": "{{size}} använt",
     "available": "{{size}} ledigt",
-    "retry": "Försök igen"
+    "retry": "Försök igen",
+    "short": "Lagring",
+    "usedOf": "{{used}} / {{total}} använt"
   },
   "quick": {
     "soon": "Kommer snart",

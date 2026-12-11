@@ -8,3 +8,17 @@ export function useUsage() {
     queryFn: ({ signal }) => apiFetch("get", "/profile/usage", { signal }),
   });
 }
+
+/**
+ * The server disk behind the instance, as Palmr v3's dashboard showed it.
+ * Only administrators may read it; for anyone else the query stays off.
+ */
+export function useServerDisk(enabled: boolean) {
+  return useQuery({
+    queryKey: qk.admin.storage(),
+    queryFn: ({ signal }) => apiFetch("get", "/admin/storage", { signal }),
+    enabled,
+    staleTime: 60_000,
+    refetchInterval: enabled ? 5 * 60_000 : false,
+  });
+}

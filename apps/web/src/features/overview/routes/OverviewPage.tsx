@@ -5,7 +5,7 @@ import { QuickAccessCards } from "../components/QuickAccessCards";
 import { StorageCard } from "../components/StorageCard";
 
 /** The dashboard, laid out like Palmr v3: title, storage usage, quick access. */
-export function OverviewPage() {
+export function OverviewPage({ isAdmin = false }: { isAdmin?: boolean }) {
   const { t } = useTranslation("overview");
   const { token } = theme.useToken();
   return (
@@ -30,7 +30,7 @@ export function OverviewPage() {
           />
           {t("title")}
         </Typography.Title>
-        <StorageCard />
+        <StorageCard isAdmin={isAdmin} />
         <QuickAccessCards />
       </Flex>
     </section>

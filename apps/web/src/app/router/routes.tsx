@@ -1,6 +1,7 @@
 import type { QueryClient } from "@tanstack/react-query";
 import { createBrowserRouter, type RouteObject, useRouteError } from "react-router";
 import { OverviewPage } from "../../features/overview";
+import { useBootState } from "../bootstrap/bootState";
 import { RouteErrorView } from "../error/RouteErrorBoundary";
 import { authenticatedRoutes } from "../guards/chain";
 import { AppShell } from "../layouts/AppShell";
@@ -13,6 +14,11 @@ import { RootRedirect } from "./RootRedirect";
 import { routerContextFor } from "./routeContext";
 import { settingsRoutes } from "./settingsRoutes";
 import { NotFoundPanel } from "./StatusPanel";
+
+function OverviewRoute() {
+  const { me } = useBootState();
+  return <OverviewPage isAdmin={me?.user.role === "admin"} />;
+}
 
 function RouteErrorElement() {
   return <RouteErrorView error={useRouteError()} />;
@@ -28,7 +34,7 @@ export const appRoutes: RouteObject[] = [
         {
           element: <AppShell />,
           children: [
-            { path: PATHS.overview, element: <OverviewPage /> },
+            { path: PATHS.overview, element: <OverviewRoute /> },
             ...filesRoutes,
             ...settingsRoutes,
           ],

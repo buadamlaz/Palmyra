@@ -6,7 +6,9 @@
     "unlimited": "Tanpa batas",
     "used": "{{size}} terpakai",
     "available": "{{size}} tersedia",
-    "retry": "Coba lagi"
+    "retry": "Coba lagi",
+    "short": "Penyimpanan",
+    "usedOf": "{{used}} / {{total}} terpakai"
   },
   "quick": {
     "soon": "Segera hadir",

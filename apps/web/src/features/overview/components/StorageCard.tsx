@@ -3,22 +3,53 @@ import { IconDatabaseCog, IconRefresh } from "@tabler/icons-react";
 import { useTranslation } from "react-i18next";
 import { ErrorAlert } from "../../../shared/errors";
 import { formatBytes } from "../../../shared/format/bytes";
-import { useUsage } from "../api/queries";
+import { useServerDisk, useUsage } from "../api/queries";
 
 const ICON = { "aria-hidden": true, focusable: "false", width: "1em", height: "1em" } as const;
 
-/** Palmr v3's storage card: total, a usage bar, then used and available space. */
-export function StorageCard() {
+interface Figures {
+  used: number;
+  /** `null` is Unlimited. */
+  total: number | null;
+}
+
+/**
+ * Palmr v3's storage card: total, a usage bar, then used and available space.
+ * Administrators see the server disk, as in v3; everyone else their quota.
+ */
+export function StorageCard({ isAdmin = false }: { isAdmin?: boolean }) {
   const { t, i18n } = useTranslation("overview");
   const { token } = theme.useToken();
   const usage = useUsage();
+  const disk = useServerDisk(isAdmin);
   const bytes = (value: number) => formatBytes(value, i18n.language);
-  const quota = usage.data?.quotaBytes ?? null;
+
+  const capacity = disk.data;
+  const fromDisk = capacity?.totalBytes != null && capacity.usedBytes != null;
+  const waitingForDisk = isAdmin && disk.isPending;
+  const figures: Figures | null =
+    fromDisk && capacity.totalBytes != null && capacity.usedBytes != null
+      ? { used: capacity.usedBytes, total: capacity.totalBytes }
+      : usage.data === undefined || waitingForDisk
+        ? null
+        : { used: usage.data.usedBytes, total: usage.data.quotaBytes };
+  const failed = !fromDisk && usage.isError;
+
   const total =
-    usage.data === undefined ? "--" : quota === null ? t("storage.unlimited") : bytes(quota);
+    figures === null
+      ? "--"
+      : figures.total === null
+        ? t("storage.unlimited")
+        : bytes(figures.total);
+  const percent =
+    figures?.total == null
+      ? null
+      : figures.total === 0
+        ? 100
+        : Math.min(100, (figures.used / figures.total) * 100);
 
   return (
-    <Card data-testid="storage-card">
+    <Card data-testid="storage-card" data-source={fromDisk ? "disk" : "quota"}>
       <Flex vertical gap={token.margin}>
         <Flex align="center" justify="space-between" gap={token.marginSM} wrap>
           <Typography.Title
@@ -38,7 +69,7 @@ export function StorageCard() {
           </Typography.Title>
           <Typography.Text type="secondary">{t("storage.total", { size: total })}</Typography.Text>
         </Flex>
-        {usage.isError ? (
+        {failed ? (
           <Flex vertical gap={token.marginSM} align="flex-start">
             <ErrorAlert error={usage.error} />
             <Button
@@ -50,26 +81,31 @@ export function StorageCard() {
               {t("storage.retry")}
             </Button>
           </Flex>
-        ) : usage.data === undefined ? (
+        ) : figures === null ? (
           <Skeleton active title={false} paragraph={{ rows: 2 }} />
         ) : (
           <Flex vertical gap={token.marginXS}>
-            {quota === null ? null : (
+            {percent === null ? null : (
               <Progress
-                percent={quota === 0 ? 100 : Math.min(100, (usage.data.usedBytes / quota) * 100)}
+                percent={percent}
                 showInfo={false}
                 aria-label={t("storage.title")}
-                strokeColor={usage.data.usedBytes > quota ? token.colorWarning : token.colorPrimary}
+                railColor={token.colorPrimaryBg}
+                strokeColor={percent >= 90 ? token.colorWarning : token.colorPrimary}
               />
             )}
             <Flex justify="space-between" gap={token.marginSM} wrap>
-              <Typography.Text type="secondary" data-testid="storage-used">
-                {t("storage.used", { size: bytes(usage.data.usedBytes) })}
+              <Typography.Text data-testid="storage-used">
+                {t("storage.used", { size: bytes(figures.used) })}
               </Typography.Text>
-              {quota === null ? null : (
-                <Typography.Text type="secondary" data-testid="storage-available">
+              {figures.total === null ? null : (
+                <Typography.Text data-testid="storage-available">
                   {t("storage.available", {
-                    size: bytes(Math.max(0, quota - usage.data.usedBytes)),
+                    size: bytes(
+                      fromDisk && capacity.availableBytes != null
+                        ? capacity.availableBytes
+                        : Math.max(0, figures.total - figures.used),
+                    ),
                   })}
                 </Typography.Text>
               )}

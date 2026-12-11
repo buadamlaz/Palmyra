@@ -276,6 +276,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/storage": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["get_storage"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/users": {
         parameters: {
             query?: never;
@@ -3393,6 +3409,27 @@ export interface components {
             security: components["schemas"]["SmtpSecurity"];
             username?: string | null;
         };
+        /** @description How full the storage behind the instance is, for administrators only. */
+        StorageCapacity: {
+            /**
+             * Format: int64
+             * @description Bytes still free to an unprivileged process.
+             */
+            availableBytes: number | null;
+            /** @description `local` or `s3`. */
+            provider: string;
+            /**
+             * Format: int64
+             * @description The size of the filesystem holding the local storage root; `null` for S3,
+             *     whose buckets have no fixed size, or when the filesystem did not answer.
+             */
+            totalBytes: number | null;
+            /**
+             * Format: int64
+             * @description Bytes in use on that filesystem, by Palmyra and everything else on it.
+             */
+            usedBytes: number | null;
+        };
         /** @enum {string} */
         StorageHealthStatus: "ok" | "degraded" | "down";
         /** @enum {string} */
@@ -5515,6 +5552,53 @@ export interface operations {
             };
             /** @description `SMTP_TEST_FAILED`: `details.stage` is one of `connect`, `starttls`, `auth` or `send`, and the message is a fixed sanitized description that never echoes credentials or server text. */
             502: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+        };
+    };
+    get_storage: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The capacity of the storage behind the instance, read from the filesystem on every request. Regular users never see it: their own usage and quota are on `/api/v1/profile/usage`. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StorageCapacity"];
+                };
+            };
+            /** @description Authentication required. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description Administrator role required. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description Rate limited. */
+            429: {
                 headers: {
                     [name: string]: unknown;
                 };

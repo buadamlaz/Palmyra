@@ -6,7 +6,9 @@
     "unlimited": "無制限",
     "used": "{{size}} 使用中",
     "available": "{{size}} 空き",
-    "retry": "再試行"
+    "retry": "再試行",
+    "short": "ストレージ",
+    "usedOf": "{{used}} / {{total}} 使用中"
   },
   "quick": {
     "soon": "近日公開",

@@ -6,7 +6,9 @@
     "unlimited": "ללא הגבלה",
     "used": "{{size}} בשימוש",
     "available": "{{size}} פנויים",
-    "retry": "לנסות שוב"
+    "retry": "לנסות שוב",
+    "short": "אחסון",
+    "usedOf": "{{used}} / {{total}} בשימוש"
   },
   "quick": {
     "soon": "בקרוב",

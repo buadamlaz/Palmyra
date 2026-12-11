@@ -6,7 +6,9 @@
     "unlimited": "Illimité",
     "used": "{{size}} utilisés",
     "available": "{{size}} disponibles",
-    "retry": "Réessayer"
+    "retry": "Réessayer",
+    "short": "Stockage",
+    "usedOf": "{{used}} / {{total}} utilisés"
   },
   "quick": {
     "soon": "Bientôt",

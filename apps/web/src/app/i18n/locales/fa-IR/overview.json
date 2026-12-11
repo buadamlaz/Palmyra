@@ -6,7 +6,9 @@
     "unlimited": "نامحدود",
     "used": "{{size}} استفاده‌شده",
     "available": "{{size}} آزاد",
-    "retry": "تلاش دوباره"
+    "retry": "تلاش دوباره",
+    "short": "فضای ذخیره‌سازی",
+    "usedOf": "{{used}} / {{total}} استفاده‌شده"
   },
   "quick": {
     "soon": "به‌زودی",

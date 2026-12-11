@@ -6,7 +6,9 @@
     "unlimited": "Unbegrenzt",
     "used": "{{size}} belegt",
     "available": "{{size}} frei",
-    "retry": "Erneut versuchen"
+    "retry": "Erneut versuchen",
+    "short": "Speicher",
+    "usedOf": "{{used}} / {{total}} belegt"
   },
   "quick": {
     "soon": "Demnächst",

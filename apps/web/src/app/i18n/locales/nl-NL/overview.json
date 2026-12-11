@@ -6,7 +6,9 @@
     "unlimited": "Onbeperkt",
     "used": "{{size}} gebruikt",
     "available": "{{size}} beschikbaar",
-    "retry": "Opnieuw proberen"
+    "retry": "Opnieuw proberen",
+    "short": "Opslag",
+    "usedOf": "{{used}} / {{total}} gebruikt"
   },
   "quick": {
     "soon": "Binnenkort",
