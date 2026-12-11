@@ -327,3 +327,53 @@ test("component_user_menu_sign_out_delegates_to_the_accepted_logout", async () =
   });
   expect(calls.logout).toBe(1);
 });
+
+test("component_sider_storage_shows_the_server_disk_to_an_admin", async () => {
+  stubViewportWidth(1280);
+  server.use(
+    http.get("*/api/v1/admin/storage", () =>
+      HttpResponse.json({
+        provider: "local",
+        totalBytes: 200 * 1024 ** 3,
+        usedBytes: 50 * 1024 ** 3,
+        availableBytes: 150 * 1024 ** 3,
+      }),
+    ),
+  );
+  await renderRouter(shellRoutes(), { state: bootState("admin"), initialEntries: ["/overview"] });
+
+  const box = await screen.findByTestId("sider-storage");
+  await waitFor(() => {
+    expect(box.getAttribute("data-source")).toBe("disk");
+  });
+  expect(box.textContent).toContain("25%");
+  expect(box.textContent).toContain("200");
+  expect(within(box).getByRole("progressbar")).toBeDefined();
+});
+
+test("component_sider_storage_never_asks_a_user_for_the_server_disk", async () => {
+  stubViewportWidth(1280);
+  let asked = false;
+  server.use(
+    http.get("*/api/v1/admin/storage", () => {
+      asked = true;
+      return HttpResponse.json({}, { status: 403 });
+    }),
+    http.get("*/api/v1/profile/usage", () =>
+      HttpResponse.json({
+        usedBytes: 1024,
+        quotaBytes: null,
+        usedBytesExact: true,
+        myFilesBytes: 1024,
+        receivedBytes: 0,
+        reservedBytes: 0,
+        effectiveMaxFileSizeBytes: null,
+      }),
+    ),
+  );
+  await renderRouter(shellRoutes(), { state: bootState("user"), initialEntries: ["/overview"] });
+
+  const box = await screen.findByTestId("sider-storage");
+  expect(box.getAttribute("data-source")).toBe("quota");
+  expect(asked).toBe(false);
+});

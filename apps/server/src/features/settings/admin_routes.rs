@@ -1,8 +1,9 @@
-use axum::extract::{Extension, Request};
+use axum::extract::{Extension, Request, State};
 use axum::response::{IntoResponse, Response};
 use http::header::{CACHE_CONTROL, CONTENT_TYPE};
 use http::{HeaderValue, StatusCode};
 use serde::Serialize;
+use utoipa::ToSchema;
 use utoipa_axum::routes;
 
 use super::admin::{AdminSettings, AdminSettingsError, AdminSettingsService};
@@ -23,6 +24,7 @@ use crate::infra::http::error::{ApiError, ApiErrorBody, JSON_CONTENT_TYPE};
 use crate::infra::http::extractors::Admin;
 use crate::infra::http::json;
 use crate::infra::http::request_id::{tag_error, RequestId};
+use crate::storage::provider::CapacityReport;
 
 pub const READ_ROUTE: RoutePolicy = RoutePolicy::new(
     AuthClass::Admin,
@@ -64,6 +66,59 @@ pub fn routes() -> Routes<AppState> {
         .route(READ_ROUTE, routes!(get_smtp))
         .route(SECURITY_WRITE_ROUTE, routes!(patch_smtp))
         .route(SMTP_TEST_ROUTE, routes!(post_smtp_test))
+        .route(READ_ROUTE, routes!(get_storage))
+}
+
+/// How full the storage behind the instance is, for administrators only.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, ToSchema)]
+#[serde(rename_all = "camelCase")]
+pub struct StorageCapacity {
+    /// `local` or `s3`.
+    pub provider: String,
+    /// The size of the filesystem holding the local storage root; `null` for S3,
+    /// whose buckets have no fixed size, or when the filesystem did not answer.
+    #[schema(required = true, minimum = 0, maximum = 9_007_199_254_740_991_u64)]
+    pub total_bytes: Option<u64>,
+    /// Bytes in use on that filesystem, by Palmyra and everything else on it.
+    #[schema(required = true, minimum = 0, maximum = 9_007_199_254_740_991_u64)]
+    pub used_bytes: Option<u64>,
+    /// Bytes still free to an unprivileged process.
+    #[schema(required = true, minimum = 0, maximum = 9_007_199_254_740_991_u64)]
+    pub available_bytes: Option<u64>,
+}
+
+#[utoipa::path(
+    get,
+    path = "/api/v1/admin/storage",
+    tag = "admin-settings",
+    responses(
+        (status = 200, description = "The capacity of the storage behind the instance, read from the filesystem on every request. Regular users never see it: their own usage and quota are on `/api/v1/profile/usage`.", body = StorageCapacity),
+        (status = 401, description = "Authentication required.", body = ApiErrorBody),
+        (status = 403, description = "Administrator role required.", body = ApiErrorBody),
+        (status = 429, description = "Rate limited.", body = ApiErrorBody),
+    )
+)]
+async fn get_storage(
+    State(state): State<AppState>,
+    Admin(_admin): Admin,
+    request: Request,
+) -> Response {
+    let request_id = RequestId::of(&request);
+    let storage = state.storage().clone();
+    let Ok(descriptor) = tokio::task::spawn_blocking(move || storage.describe()).await else {
+        return tag_error(ApiError::internal(), request_id.as_ref()).into_response();
+    };
+    let capacity = match descriptor.local.map(|local| local.capacity) {
+        Some(CapacityReport::Available(capacity)) => Some(capacity),
+        _ => None,
+    };
+    let body = StorageCapacity {
+        provider: descriptor.provider.as_str().to_owned(),
+        total_bytes: capacity.map(|c| c.total_bytes),
+        used_bytes: capacity.map(|c| c.total_bytes.saturating_sub(c.available_bytes)),
+        available_bytes: capacity.map(|c| c.available_bytes),
+    };
+    json_ok(&body, request_id.as_ref())
 }
 
 #[utoipa::path(

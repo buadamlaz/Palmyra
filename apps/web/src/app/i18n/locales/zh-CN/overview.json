@@ -6,7 +6,9 @@
     "unlimited": "无限制",
     "used": "已用 {{size}}",
     "available": "可用 {{size}}",
-    "retry": "重试"
+    "retry": "重试",
+    "short": "存储",
+    "usedOf": "已用 {{used}} / {{total}}"
   },
   "quick": {
     "soon": "即将推出",

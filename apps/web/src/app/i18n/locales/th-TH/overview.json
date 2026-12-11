@@ -6,7 +6,9 @@
     "unlimited": "ไม่จำกัด",
     "used": "ใช้ไป {{size}}",
     "available": "ว่าง {{size}}",
-    "retry": "ลองอีกครั้ง"
+    "retry": "ลองอีกครั้ง",
+    "short": "พื้นที่จัดเก็บ",
+    "usedOf": "ใช้ไป {{used}} / {{total}}"
   },
   "quick": {
     "soon": "เร็วๆ นี้",

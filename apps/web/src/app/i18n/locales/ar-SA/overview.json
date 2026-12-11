@@ -6,7 +6,9 @@
     "unlimited": "غير محدود",
     "used": "المستخدم: {{size}}",
     "available": "المتاح: {{size}}",
-    "retry": "إعادة المحاولة"
+    "retry": "إعادة المحاولة",
+    "short": "التخزين",
+    "usedOf": "المستخدم: {{used}} / {{total}}"
   },
   "quick": {
     "soon": "قريبًا",

@@ -6,7 +6,9 @@
     "unlimited": "Không giới hạn",
     "used": "Đã dùng {{size}}",
     "available": "Còn trống {{size}}",
-    "retry": "Thử lại"
+    "retry": "Thử lại",
+    "short": "Dung lượng",
+    "usedOf": "Đã dùng {{used}} / {{total}}"
   },
   "quick": {
     "soon": "Sắp ra mắt",

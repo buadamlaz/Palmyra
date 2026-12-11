@@ -122,7 +122,7 @@ export function AppShell({ entries = NAV_ENTRIES }: AppShellProps) {
             <div style={{ marginTop: token.marginXS, flex: 1, minHeight: 0, overflowY: "auto" }}>
               {navigation()}
             </div>
-            {collapsed ? null : <SiderStorage />}
+            {collapsed ? null : <SiderStorage isAdmin={me?.user.role === "admin"} />}
           </Flex>
         </Layout.Sider>
       ) : null}
@@ -232,7 +232,7 @@ export function AppShell({ entries = NAV_ENTRIES }: AppShellProps) {
                   setDrawerOpen(false);
                 })}
               </div>
-              <SiderStorage />
+              <SiderStorage isAdmin={me?.user.role === "admin"} />
             </Flex>
           </Drawer>
         </ConfigProvider>

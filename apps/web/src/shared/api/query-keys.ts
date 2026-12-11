@@ -33,6 +33,7 @@ export const qk = {
     providers: () => ["admin", "providers"] as const,
     providerPresets: () => ["admin", "provider-presets"] as const,
     passwordLogin: () => ["admin", "password-login"] as const,
+    storage: () => ["admin", "storage"] as const,
   },
 
   files: {
