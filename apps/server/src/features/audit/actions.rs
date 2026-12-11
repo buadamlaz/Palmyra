@@ -1210,3 +1210,95 @@ pub fn share_deleted(views: i64, downloads: i64) -> ActionSpec {
     ]);
     ActionSpec::new(AuditAction::ShareDeleted, metadata)
 }
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ReverseShareFacts {
+    pub password: bool,
+    pub expires: bool,
+    pub max_files: Option<i64>,
+    pub max_file_size_bytes: Option<i64>,
+    pub extensions: usize,
+}
+
+/// Never records the password, the alias or uploader details.
+pub fn reverse_share_created(facts: &ReverseShareFacts) -> ActionSpec {
+    let metadata = Metadata::json(&[
+        ("password", Value::from(facts.password)),
+        ("expires", Value::from(facts.expires)),
+        (
+            "max_files",
+            facts.max_files.map_or(Value::Null, Value::from),
+        ),
+        (
+            "max_file_size_bytes",
+            facts.max_file_size_bytes.map_or(Value::Null, Value::from),
+        ),
+        ("extensions", Value::from(facts.extensions)),
+    ]);
+    ActionSpec::new(AuditAction::ReverseShareCreated, metadata)
+}
+
+pub fn reverse_share_updated(
+    fields: &[&'static str],
+    alias_changed: bool,
+    sessions_invalidated: u64,
+) -> ActionSpec {
+    let metadata = Metadata::json(&[
+        ("fields", Value::from(fields.to_vec())),
+        ("alias_changed", Value::from(alias_changed)),
+        ("sessions_invalidated", Value::from(sessions_invalidated)),
+    ]);
+    ActionSpec::new(AuditAction::ReverseShareUpdated, metadata)
+}
+
+pub fn reverse_share_password_changed(password_set: bool, sessions_invalidated: u64) -> ActionSpec {
+    let metadata = Metadata::json(&[
+        ("password", Value::from(password_set)),
+        ("sessions_invalidated", Value::from(sessions_invalidated)),
+    ]);
+    ActionSpec::new(AuditAction::ReverseSharePasswordChanged, metadata)
+}
+
+pub fn reverse_share_deleted(files: u64, bytes_released: u64, purged: bool) -> ActionSpec {
+    let metadata = Metadata::json(&[
+        ("files", Value::from(files)),
+        ("bytes_released", Value::from(bytes_released)),
+        ("purged", Value::from(purged)),
+    ]);
+    ActionSpec::new(AuditAction::ReverseShareDeleted, metadata)
+}
+
+pub fn reverse_share_upload_completed(files: u64, bytes: u64, notified: bool) -> ActionSpec {
+    let metadata = Metadata::json(&[
+        ("files", Value::from(files)),
+        ("bytes", Value::from(bytes)),
+        ("owner_notified", Value::from(notified)),
+    ]);
+    ActionSpec::new(AuditAction::ReverseShareUploadCompleted, metadata)
+}
+
+pub fn received_file_uploaded(facts: &FileUploadedFacts<'_>) -> ActionSpec {
+    let metadata = Metadata::json(&[
+        ("size_bytes", Value::from(facts.size_bytes)),
+        ("mime_type", Value::from(facts.mime_type)),
+        (
+            "transfer_session_id",
+            Value::from(facts.transfer_session_id),
+        ),
+        ("provider", Value::from(facts.provider)),
+    ]);
+    ActionSpec::new(AuditAction::ReceivedFileUploaded, metadata)
+}
+
+pub fn received_file_deleted(bytes_released: u64) -> ActionSpec {
+    let metadata = Metadata::json(&[("bytes_released", Value::from(bytes_released))]);
+    ActionSpec::new(AuditAction::ReceivedFileDeleted, metadata)
+}
+
+pub fn received_file_copied(file_id: &str, size_bytes: u64) -> ActionSpec {
+    let metadata = Metadata::json(&[
+        ("file_id", Value::from(file_id)),
+        ("size_bytes", Value::from(size_bytes)),
+    ]);
+    ActionSpec::new(AuditAction::ReceivedFileCopied, metadata)
+}

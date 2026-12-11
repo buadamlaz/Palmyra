@@ -1,1 +1,169 @@
-{}
+{
+  "pageTitle": "Mottagarlänkar",
+  "actions": {
+    "create": "Skapa mottagarlänk",
+    "copy": "Kopiera länk",
+    "copied": "Länk kopierad",
+    "open": "Detaljer",
+    "openPage": "Öppna uppladdningssidan",
+    "edit": "Redigera",
+    "disable": "Inaktivera",
+    "enable": "Aktivera",
+    "delete": "Ta bort",
+    "more": "Åtgärder för {{name}}",
+    "retry": "Försök igen",
+    "loadMore": "Ladda fler"
+  },
+  "columns": {
+    "name": "Namn",
+    "state": "Status",
+    "security": "Säkerhet",
+    "files": "Filer",
+    "size": "Storlek",
+    "actions": "Åtgärder"
+  },
+  "search": {
+    "label": "Sök mottagarlänkar"
+  },
+  "filter": {
+    "label": "Visa",
+    "all": "Alla",
+    "active": "Aktiva",
+    "ended": "Avslutade"
+  },
+  "state": {
+    "active": "Aktiv",
+    "inactive": "Inaktiverad",
+    "expired": "Utgången",
+    "suspended": "Avstängd"
+  },
+  "expiry": {
+    "never": "Ingen utgång",
+    "left": "{{time}} kvar"
+  },
+  "security": {
+    "password": "Lösenord",
+    "open": "Offentlig"
+  },
+  "empty": {
+    "title": "Inga mottagarlänkar ännu",
+    "text": "Skapa en länk och skicka den till vem som helst: de laddar upp filer till dig utan konto.",
+    "filtered": "Ingen mottagarlänk matchar"
+  },
+  "sections": {
+    "layout": "Sidlayout",
+    "expiry": "Utgång",
+    "password": "Lösenordsskydd",
+    "limits": "Begränsningar",
+    "types": "Tillåtna filtyper",
+    "fields": "Uppgifter om avsändaren",
+    "notify": "E-postavisering"
+  },
+  "layout": {
+    "standard": "Standardlayout",
+    "standardHelp": "Ett enkelt uppladdningskort.",
+    "hero": "WeTransfer-stil",
+    "heroHelp": "En helsidesbakgrund med uppladdningskortet ovanpå."
+  },
+  "summary": {
+    "never": "Ingen utgång",
+    "on": "På",
+    "off": "Av",
+    "unlimited": "Obegränsat",
+    "allTypes": "Alla typer"
+  },
+  "form": {
+    "title": "Skapa mottagarlänk",
+    "editTitle": "Redigera mottagarlänk",
+    "name": "Länknamn",
+    "namePlaceholder": "Till exempel: Projektdokument, Bröllopsbilder",
+    "nameRequired": "Ett länknamn krävs.",
+    "description": "Beskrivning",
+    "descriptionPlaceholder": "Valfritt: visas för avsändare",
+    "expiryHelp": "Lämna tomt så går länken aldrig ut.",
+    "expiryPlaceholder": "Ingen utgång",
+    "expiryRequired": "Din administratör kräver ett utgångsdatum.",
+    "expiryPast": "Välj en tidpunkt i framtiden.",
+    "maxLifetime": "Din administratör begränsar länkar till {{days}} dagar.",
+    "protect": "Be avsändare om lösenord",
+    "password": "Lösenord",
+    "passwordHelp": "Avsändare anger det här lösenordet innan de kan skicka filer.",
+    "passwordKeep": "Lämna tomt för att behålla nuvarande lösenord.",
+    "passwordRequired": "Ange ett lösenord eller generera ett.",
+    "passwordMin": "Minst {{n}} tecken.",
+    "passwordMix": "Använd minst en bokstav och en siffra.",
+    "generate": "Generera",
+    "maxFiles": "Max antal filer",
+    "maxFileSize": "Max storlek per fil",
+    "maxTotal": "Total uppladdningsgräns",
+    "maxTotalHelp": "Allt som laddas upp via den här länken tillsammans. Mottagna filer räknas mot din lagring.",
+    "unit": "Enhet",
+    "unlimited": "Obegränsat",
+    "notify": "Mejla mig när filer kommer in",
+    "notifyHelp": "Du får ett mejl när en avsändare är klar.",
+    "notifyNoSmtp": "E-post är inte konfigurerat på den här servern, så aviseringar är av.",
+    "openWarning": "Alla med länken kan ladda upp utan lösenord och utan total gräns. Överväg ett lösenord eller en gräns.",
+    "cancel": "Avbryt",
+    "submit": "Skapa länk",
+    "save": "Spara"
+  },
+  "types": {
+    "help": "Lämna alla rutor tomma för att acceptera alla filtyper.",
+    "document": "Dokument",
+    "documentHelp": "PDF, Word, Excel, PowerPoint, text, ZIP, RAR, 7z",
+    "media": "Media",
+    "mediaHelp": "Foton, videor och ljud",
+    "other": "Övrigt",
+    "otherHelp": "Ange filändelser utan punkt, åtskilda av mellanslag, kommatecken, bindestreck eller lodräta streck.",
+    "otherPlaceholder": "t.ex. dwg, psd, ai",
+    "otherRequired": "Ange minst en filändelse.",
+    "otherInvalid": "Endast bokstäver och siffror, högst 16 vardera.",
+    "tooMany": "Högst {{n}} filändelser totalt."
+  },
+  "fields": {
+    "help": "Vad uppladdningssidan frågar efter.",
+    "name": "Namn",
+    "email": "E-post",
+    "note": "Anteckning"
+  },
+  "policy": {
+    "hidden": "Dold",
+    "optional": "Valfri",
+    "required": "Obligatorisk"
+  },
+  "created": {
+    "title": "Mottagarlänk",
+    "ready": "Din mottagarlänk är klar:",
+    "until": "Till {{date}}",
+    "total": "Upp till {{size}}",
+    "close": "Stäng",
+    "downloadQr": "Ladda ned QR-kod",
+    "qr": "QR-kod för mottagarlänken"
+  },
+  "detail": {
+    "title": "Detaljer om mottagarlänk",
+    "created": "Skapad",
+    "files": "Mottagna filer",
+    "from": "Från",
+    "anonymous": "Anonym",
+    "receivedAt": "Mottagen",
+    "noFiles": "Inget mottaget ännu",
+    "preview": "Öppna",
+    "previewNamed": "Öppna {{name}}",
+    "download": "Ladda ned",
+    "downloadNamed": "Ladda ned {{name}}",
+    "downloadAll": "Ladda ned alla (ZIP)",
+    "copyToFiles": "Kopiera till Mina filer",
+    "copyNamed": "Kopiera {{name}} till Mina filer",
+    "copied": "{{name}} finns nu i Mina filer.",
+    "deleteFile": "Ta bort",
+    "deleteNamed": "Ta bort {{name}}",
+    "deleteFileTitle": "Ta bort den här filen?",
+    "deleteFileText": "{{name}} tas bort för gott och räknas inte längre mot din lagring."
+  },
+  "delete": {
+    "title": "Ta bort den här mottagarlänken?",
+    "text": "Länken slutar fungera direkt och filerna som tagits emot via den tas bort. Kopior i Mina filer behålls.",
+    "confirm": "Ta bort"
+  }
+}

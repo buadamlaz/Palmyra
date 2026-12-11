@@ -51,5 +51,50 @@
     "title": "Tautan ini tidak tersedia",
     "text": "Berbagi ini mungkin sudah kedaluwarsa, mencapai batas unduhan, atau dihapus oleh pemiliknya. Jika Anda masih membutuhkan file tersebut, minta tautan baru dari orang yang membagikannya.",
     "home": "Ke beranda"
+  },
+  "receive": {
+    "untitled": "Kirim file",
+    "rules": {
+      "types": "Diterima: {{list}}",
+      "size": "Hingga {{size}} per file",
+      "files": "{{n}} file lagi",
+      "total": "Sisa {{size}}",
+      "expires": "Terbuka hingga {{date}}"
+    },
+    "drop": {
+      "title": "Letakkan file di sini atau klik untuk memilih",
+      "text": "File Anda langsung dikirim ke orang yang memberi Anda tautan ini."
+    },
+    "remove": "Hapus {{name}}",
+    "fields": {
+      "name": "Nama Anda",
+      "email": "Email Anda",
+      "note": "Catatan",
+      "password": "Kata sandi",
+      "required": "Kolom ini wajib diisi.",
+      "emailInvalid": "Masukkan alamat email yang valid."
+    },
+    "problem": {
+      "type": "Jenis file ini tidak diterima.",
+      "size": "Lebih besar dari {{size}}.",
+      "empty": "File kosong tidak dapat dikirim.",
+      "files": "Tautan ini hanya menerima {{n}} file lagi.",
+      "total": "Pilihan lebih besar dari {{size}} yang masih diterima tautan ini."
+    },
+    "send": "Kirim",
+    "sendCount": "Kirim {{n}} file",
+    "progress": {
+      "title": "Mengunggah: {{sent}} dari {{total}}"
+    },
+    "done": {
+      "title": "File terkirim",
+      "partial": "Beberapa file tidak dapat dikirim",
+      "text": "{{n}} file telah terkirim.",
+      "again": "Kirim file lainnya"
+    },
+    "unavailable": {
+      "title": "Tautan unggah ini tidak tersedia",
+      "text": "Mungkin sudah kedaluwarsa, mencapai batasnya, atau dinonaktifkan oleh pemiliknya. Minta tautan baru kepada orang yang mengirimkannya."
+    }
   }
 }

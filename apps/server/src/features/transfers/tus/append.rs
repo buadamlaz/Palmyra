@@ -12,13 +12,12 @@ use crate::domain::clock::Clock;
 use crate::domain::time::Timestamp;
 use crate::features::quota::error::QuotaError;
 use crate::features::quota::service::QuotaService;
-use crate::features::users::model::UserId;
 use crate::infra::db::DbPools;
 use crate::storage::staging::StagingAppend;
 
 use super::super::classify::WriteFault;
 use super::super::error::TransferError;
-use super::super::model::{SessionItemId, TransferSessionId};
+use super::super::model::{SessionItemId, TransferOwner, TransferSessionId};
 use super::error::TusError;
 use super::headers::CHECKSUM_DIGEST_LEN;
 use super::repo::{self, OffsetWrite, TusState, TusUploadId};
@@ -67,7 +66,7 @@ impl TusLimits {
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct StreamPlan {
     pub upload: TusUploadId,
-    pub owner: UserId,
+    pub owner: TransferOwner,
     pub session: TransferSessionId,
     pub item: SessionItemId,
     pub start: u64,
@@ -545,7 +544,7 @@ impl Streamer {
             .map_err(crate::infra::db::DbError::from)?;
         let headroom = self
             .quota
-            .running_headroom(&mut connection, plan.owner, plan.session)
+            .running_headroom(&mut connection, plan.owner.user(), plan.session)
             .await?;
         let others = repo::other_running_bytes(&mut connection, plan.session, plan.upload).await?;
         Ok(headroom.map(|headroom| headroom.get().saturating_sub(others.get())))
@@ -562,7 +561,7 @@ impl Streamer {
         };
         match self
             .quota
-            .running_check(&mut connection, plan.owner, plan.session, requested)
+            .running_check(&mut connection, plan.owner.user(), plan.session, requested)
             .await
         {
             Err(error) => error,

@@ -4,10 +4,10 @@ use axum::body::Body;
 
 use crate::domain::bytes::ByteSize;
 use crate::domain::time::Timestamp;
-use crate::features::users::model::UserId;
 use crate::storage::staging::StagingStorage;
 
 use super::super::error::TransferError;
+use super::super::model::TransferOwner;
 use super::append::{StreamEnd, StreamPlan};
 use super::error::TusError;
 use super::headers::CHECKSUM_DIGEST_LEN;
@@ -40,7 +40,7 @@ struct Held {
 impl TusService {
     pub async fn patch(
         &self,
-        owner: UserId,
+        owner: TransferOwner,
         id: TusUploadId,
         input: PatchInput,
     ) -> Result<Patched, TusError> {
@@ -66,7 +66,7 @@ impl TusService {
     async fn patch_task(
         &self,
         staging: Arc<dyn StagingStorage>,
-        owner: UserId,
+        owner: TransferOwner,
         id: TusUploadId,
         input: PatchInput,
     ) -> Result<Patched, TusError> {
@@ -91,7 +91,7 @@ impl TusService {
 
     async fn acquire_lease(
         &self,
-        owner: UserId,
+        owner: TransferOwner,
         id: TusUploadId,
     ) -> Result<Box<LeasedUpload>, TusError> {
         let now = self.now()?;
@@ -128,7 +128,7 @@ impl TusService {
     async fn patch_leased(
         &self,
         staging: &Arc<dyn StagingStorage>,
-        owner: UserId,
+        owner: TransferOwner,
         id: TusUploadId,
         leased: LeasedUpload,
         input: PatchInput,
@@ -208,7 +208,7 @@ impl TusService {
         })
     }
 
-    async fn after_lost(&self, owner: UserId, id: TusUploadId) -> TusError {
+    async fn after_lost(&self, owner: TransferOwner, id: TusUploadId) -> TusError {
         let now = match self.now() {
             Ok(now) => now,
             Err(error) => return error,

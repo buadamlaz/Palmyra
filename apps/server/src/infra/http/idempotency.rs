@@ -117,24 +117,32 @@ const fn supported_with_limit(
     }
 }
 
-pub const SUPPORTED_ROUTES: [SupportedRoute; 12] = [
+pub const SUPPORTED_ROUTES: [SupportedRoute; 11] = [
     supported_with_limit(
         "/api/v1/transfers/sessions",
         IdempotencyMode::Plaintext,
         TRANSFER_SESSION_ENVELOPE_BYTES,
     ),
-    supported(
-        "/api/v1/public/reverse-shares/{alias}/sessions",
-        IdempotencyMode::Sealed,
-    ),
     supported("/api/v1/folders/ensure-path", IdempotencyMode::Plaintext),
     supported("/api/v1/shares", IdempotencyMode::Plaintext),
     supported("/api/v1/shares/{id}/notify", IdempotencyMode::Plaintext),
     supported("/api/v1/reverse-shares", IdempotencyMode::Plaintext),
-    supported("/api/v1/received/{id}/copy", IdempotencyMode::Plaintext),
-    supported("/api/v1/received/batch/copy", IdempotencyMode::Plaintext),
-    supported("/api/v1/received/{id}/move", IdempotencyMode::Plaintext),
-    supported("/api/v1/received/batch/move", IdempotencyMode::Plaintext),
+    supported(
+        "/api/v1/received-files/{id}/copy",
+        IdempotencyMode::Plaintext,
+    ),
+    supported(
+        "/api/v1/received-files/batch/copy",
+        IdempotencyMode::Plaintext,
+    ),
+    supported(
+        "/api/v1/received-files/{id}/move",
+        IdempotencyMode::Plaintext,
+    ),
+    supported(
+        "/api/v1/received-files/batch/move",
+        IdempotencyMode::Plaintext,
+    ),
     supported("/api/v1/admin/users", IdempotencyMode::Plaintext),
     supported("/api/v1/admin/invites", IdempotencyMode::Sealed),
 ];
@@ -1197,11 +1205,6 @@ mod tests {
                 ),
                 (
                     Method::POST,
-                    "/api/v1/public/reverse-shares/{alias}/sessions",
-                    IdempotencyMode::Sealed
-                ),
-                (
-                    Method::POST,
                     "/api/v1/folders/ensure-path",
                     IdempotencyMode::Plaintext
                 ),
@@ -1218,22 +1221,22 @@ mod tests {
                 ),
                 (
                     Method::POST,
-                    "/api/v1/received/{id}/copy",
+                    "/api/v1/received-files/{id}/copy",
                     IdempotencyMode::Plaintext
                 ),
                 (
                     Method::POST,
-                    "/api/v1/received/batch/copy",
+                    "/api/v1/received-files/batch/copy",
                     IdempotencyMode::Plaintext
                 ),
                 (
                     Method::POST,
-                    "/api/v1/received/{id}/move",
+                    "/api/v1/received-files/{id}/move",
                     IdempotencyMode::Plaintext
                 ),
                 (
                     Method::POST,
-                    "/api/v1/received/batch/move",
+                    "/api/v1/received-files/batch/move",
                     IdempotencyMode::Plaintext
                 ),
                 (

@@ -1,1 +1,169 @@
-{}
+{
+  "pageTitle": "受け取りリンク",
+  "actions": {
+    "create": "受け取りリンクを作成",
+    "copy": "リンクをコピー",
+    "copied": "リンクをコピーしました",
+    "open": "詳細",
+    "openPage": "アップロードページを開く",
+    "edit": "編集",
+    "disable": "無効にする",
+    "enable": "有効にする",
+    "delete": "削除",
+    "more": "{{name}} の操作",
+    "retry": "再試行",
+    "loadMore": "さらに読み込む"
+  },
+  "columns": {
+    "name": "名前",
+    "state": "状態",
+    "security": "セキュリティ",
+    "files": "ファイル",
+    "size": "サイズ",
+    "actions": "操作"
+  },
+  "search": {
+    "label": "受け取りリンクを検索"
+  },
+  "filter": {
+    "label": "表示",
+    "all": "すべて",
+    "active": "有効",
+    "ended": "終了"
+  },
+  "state": {
+    "active": "有効",
+    "inactive": "無効",
+    "expired": "期限切れ",
+    "suspended": "停止中"
+  },
+  "expiry": {
+    "never": "期限なし",
+    "left": "残り{{time}}"
+  },
+  "security": {
+    "password": "パスワード",
+    "open": "公開"
+  },
+  "empty": {
+    "title": "受け取りリンクはまだありません",
+    "text": "リンクを作成して誰かに送ると、アカウントなしでファイルをアップロードしてもらえます。",
+    "filtered": "一致する受け取りリンクはありません"
+  },
+  "sections": {
+    "layout": "ページのレイアウト",
+    "expiry": "有効期限",
+    "password": "パスワード保護",
+    "limits": "制限",
+    "types": "許可するファイル形式",
+    "fields": "アップロードする人の情報",
+    "notify": "メール通知"
+  },
+  "layout": {
+    "standard": "標準レイアウト",
+    "standardHelp": "シンプルなアップロードカードです。",
+    "hero": "WeTransfer 風",
+    "heroHelp": "全面の背景の上にアップロードカードを表示します。"
+  },
+  "summary": {
+    "never": "期限なし",
+    "on": "オン",
+    "off": "オフ",
+    "unlimited": "無制限",
+    "allTypes": "すべての形式"
+  },
+  "form": {
+    "title": "受け取りリンクを作成",
+    "editTitle": "受け取りリンクを編集",
+    "name": "リンク名",
+    "namePlaceholder": "例: プロジェクト資料、結婚式の写真",
+    "nameRequired": "リンク名は必須です。",
+    "description": "説明",
+    "descriptionPlaceholder": "任意: アップロードする人に表示されます",
+    "expiryHelp": "空欄にすると、リンクは無期限になります。",
+    "expiryPlaceholder": "期限なし",
+    "expiryRequired": "管理者により有効期限の設定が必須になっています。",
+    "expiryPast": "未来の日時を選択してください。",
+    "maxLifetime": "管理者によりリンクの有効期間は {{days}} 日までに制限されています。",
+    "protect": "アップロードする人にパスワードを求める",
+    "password": "パスワード",
+    "passwordHelp": "アップロードする人は、ファイルを送る前にこのパスワードを入力します。",
+    "passwordKeep": "空欄のままにすると現在のパスワードを維持します。",
+    "passwordRequired": "パスワードを入力するか、生成してください。",
+    "passwordMin": "{{n}} 文字以上で入力してください。",
+    "passwordMix": "英字と数字をそれぞれ 1 文字以上使用してください。",
+    "generate": "生成",
+    "maxFiles": "最大ファイル数",
+    "maxFileSize": "1 ファイルあたりの最大サイズ",
+    "maxTotal": "アップロード合計の上限",
+    "maxTotalHelp": "このリンクからアップロードされるすべてのファイルの合計です。受け取ったファイルはストレージ容量に含まれます。",
+    "unit": "単位",
+    "unlimited": "無制限",
+    "notify": "ファイルが届いたらメールで通知",
+    "notifyHelp": "アップロードが完了すると、メールが 1 通届きます。",
+    "notifyNoSmtp": "このサーバーではメールが設定されていないため、通知はオフです。",
+    "openWarning": "リンクを知っている人は誰でも、パスワードなし・合計上限なしでアップロードできます。パスワードか上限の設定をおすすめします。",
+    "cancel": "キャンセル",
+    "submit": "リンクを作成",
+    "save": "保存"
+  },
+  "types": {
+    "help": "すべてチェックを外すと、すべての形式を受け付けます。",
+    "document": "ドキュメント",
+    "documentHelp": "PDF、Word、Excel、PowerPoint、テキスト、ZIP、RAR、7z",
+    "media": "メディア",
+    "mediaHelp": "写真、動画、音声",
+    "other": "その他",
+    "otherHelp": "拡張子はドットなしで、スペース、カンマ、ハイフン、縦棒のいずれかで区切って入力してください。",
+    "otherPlaceholder": "例: dwg, psd, ai",
+    "otherRequired": "拡張子を 1 つ以上入力してください。",
+    "otherInvalid": "英数字のみ、各 16 文字までです。",
+    "tooMany": "拡張子は合計 {{n}} 個までです。"
+  },
+  "fields": {
+    "help": "アップロードページで入力を求める項目です。",
+    "name": "名前",
+    "email": "メール",
+    "note": "メモ"
+  },
+  "policy": {
+    "hidden": "非表示",
+    "optional": "任意",
+    "required": "必須"
+  },
+  "created": {
+    "title": "受け取りリンク",
+    "ready": "受け取りリンクを作成しました:",
+    "until": "{{date}} まで",
+    "total": "最大 {{size}}",
+    "close": "閉じる",
+    "downloadQr": "QR コードをダウンロード",
+    "qr": "受け取りリンクの QR コード"
+  },
+  "detail": {
+    "title": "受け取りリンクの詳細",
+    "created": "作成日",
+    "files": "受信したファイル",
+    "from": "送信者",
+    "anonymous": "匿名",
+    "receivedAt": "受信日時",
+    "noFiles": "まだ何も届いていません",
+    "preview": "開く",
+    "previewNamed": "{{name}} を開く",
+    "download": "ダウンロード",
+    "downloadNamed": "{{name}} をダウンロード",
+    "downloadAll": "すべてダウンロード (ZIP)",
+    "copyToFiles": "マイファイルにコピー",
+    "copyNamed": "{{name}} をマイファイルにコピー",
+    "copied": "{{name}} をマイファイルに追加しました。",
+    "deleteFile": "削除",
+    "deleteNamed": "{{name}} を削除",
+    "deleteFileTitle": "このファイルを削除しますか?",
+    "deleteFileText": "{{name}} は完全に削除され、ストレージ容量にも含まれなくなります。"
+  },
+  "delete": {
+    "title": "この受け取りリンクを削除しますか?",
+    "text": "リンクはすぐに使えなくなり、このリンクで受け取ったファイルも削除されます。マイファイルにコピーしたものは残ります。",
+    "confirm": "削除"
+  }
+}

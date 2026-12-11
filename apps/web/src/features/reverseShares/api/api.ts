@@ -1,0 +1,167 @@
+import {
+  type QueryClient,
+  useInfiniteQuery,
+  useMutation,
+  useQuery,
+  useQueryClient,
+} from "@tanstack/react-query";
+import { apiFetch } from "../../../shared/api/apiFetch";
+import { API_PREFIX, resolveApiUrl, resolveBasename } from "../../../shared/api/basePath";
+import { qk } from "../../../shared/api/query-keys";
+import type { components } from "../../../shared/api/schema";
+
+export type ReverseShare = components["schemas"]["ReverseShareView"];
+export type ReverseShareState = components["schemas"]["ReverseShareState"];
+export type FieldPolicy = components["schemas"]["FieldPolicy"];
+export type ReverseShareLayout = components["schemas"]["ReverseShareLayout"];
+export type ReceivedFile = components["schemas"]["ReceivedFileView"];
+export type CreateReverseShareRequest = components["schemas"]["CreateReverseShareRequest"];
+export type UpdateReverseShareRequest = components["schemas"]["UpdateReverseShareRequest"];
+
+const PAGE_SIZE = 200;
+
+/** The public upload address of a link: `/r/{alias}` under the app's base path. */
+export function receiveUrl(alias: string): string {
+  const base = resolveBasename();
+  return `${window.location.origin}${base === "/" ? "" : base}/r/${encodeURIComponent(alias)}`;
+}
+
+/** Where a received file is downloaded (`attachment`) or opened (`inline`). */
+export function receivedContentUrl(id: string, disposition: "attachment" | "inline"): string {
+  return resolveApiUrl(
+    `${API_PREFIX}/received-files/${encodeURIComponent(id)}/content?disposition=${disposition}`,
+  );
+}
+
+export function receivedPreviewUrl(id: string): string {
+  return resolveApiUrl(`${API_PREFIX}/received-files/${encodeURIComponent(id)}/preview`);
+}
+
+/** Every file of a link as one ZIP, streamed by the server. */
+export function receivedArchiveUrl(id: string): string {
+  return resolveApiUrl(`${API_PREFIX}/reverse-shares/${encodeURIComponent(id)}/archive`);
+}
+
+/** Starts a download through a temporary anchor, so the browser streams it to disk. */
+export function startDownload(url: string) {
+  const link = document.createElement("a");
+  link.href = url;
+  link.rel = "noopener";
+  document.body.append(link);
+  link.click();
+  link.remove();
+}
+
+export function useReverseShares() {
+  return useInfiniteQuery({
+    queryKey: qk.reverseShares.list(),
+    queryFn: ({ pageParam, signal }) =>
+      apiFetch("get", "/reverse-shares", {
+        query: {
+          sort: "createdAt:desc",
+          limit: PAGE_SIZE,
+          ...(pageParam === null ? {} : { cursor: pageParam }),
+        },
+        signal,
+      }),
+    initialPageParam: null as string | null,
+    getNextPageParam: (page) => page.nextCursor,
+  });
+}
+
+export function useReverseShare(id: string | null) {
+  return useQuery({
+    queryKey: qk.reverseShares.detail(id ?? ""),
+    queryFn: ({ signal }) =>
+      apiFetch("get", "/reverse-shares/{id}", { path: { id: id ?? "" }, signal }),
+    enabled: id !== null,
+  });
+}
+
+export function useReceivedFiles(id: string | null) {
+  return useQuery({
+    queryKey: qk.reverseShares.files(id ?? ""),
+    queryFn: ({ signal }) =>
+      apiFetch("get", "/reverse-shares/{id}/files", { path: { id: id ?? "" }, signal }),
+    enabled: id !== null,
+  });
+}
+
+/** What the server enforces: password length, link lifetime, defaults, SMTP. */
+export function useLinkPolicy() {
+  return useQuery({
+    queryKey: qk.me.effectiveSettings(),
+    queryFn: ({ signal }) => apiFetch("get", "/settings/effective", { signal }),
+    refetchOnWindowFocus: false,
+  });
+}
+
+function refresh(client: QueryClient) {
+  return client.invalidateQueries({ queryKey: qk.reverseShares.all() });
+}
+
+export function useCreateReverseShare() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (body: CreateReverseShareRequest) =>
+      apiFetch("post", "/reverse-shares", {
+        headers: { "Idempotency-Key": crypto.randomUUID() },
+        body,
+      }),
+    onSuccess: () => refresh(client),
+  });
+}
+
+export function useUpdateReverseShare() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, body }: { id: string; body: UpdateReverseShareRequest }) =>
+      apiFetch("patch", "/reverse-shares/{id}", { path: { id }, body }),
+    onSuccess: () => refresh(client),
+  });
+}
+
+export function useSetReverseSharePassword() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, password }: { id: string; password: string | null }) =>
+      password === null
+        ? apiFetch("delete", "/reverse-shares/{id}/password", { path: { id } })
+        : apiFetch("put", "/reverse-shares/{id}/password", { path: { id }, body: { password } }),
+    onSuccess: () => refresh(client),
+  });
+}
+
+export function useDeleteReverseShare() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (id: string) => apiFetch("delete", "/reverse-shares/{id}", { path: { id } }),
+    onSuccess: () => refresh(client),
+  });
+}
+
+export function useDeleteReceivedFile() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (id: string) => apiFetch("delete", "/received-files/{id}", { path: { id } }),
+    onSuccess: () => refresh(client),
+  });
+}
+
+export function useCopyReceivedFile() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (id: string) =>
+      apiFetch("post", "/received-files/{id}/copy", {
+        path: { id },
+        headers: { "Idempotency-Key": crypto.randomUUID() },
+        body: { folderId: null },
+      }),
+    onSuccess: () =>
+      Promise.all([
+        refresh(client),
+        client.invalidateQueries({ queryKey: qk.files.all() }),
+        client.invalidateQueries({ queryKey: qk.me.usage() }),
+      ]),
+  });
+}

@@ -62,6 +62,7 @@
     "password": "Lösenord",
     "passwordHelp": "Besökare anger lösenordet innan de ser filerna.",
     "passwordMin": "Minst {{n}} tecken.",
+    "passwordMix": "Lösenordet måste innehålla minst en bokstav och en siffra.",
     "generate": "Generera",
     "maxViews": "Visningsgräns",
     "maxDownloads": "Nedladdningsgräns",

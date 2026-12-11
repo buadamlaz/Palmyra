@@ -22,6 +22,9 @@ pub struct EffectiveSettings {
     pub quota_bytes: Option<u64>,
     #[schema(required = true)]
     pub max_public_link_lifetime_days: Option<u32>,
+    /// Prefill for a new upload link's total size; `null` is unlimited.
+    #[schema(required = true)]
+    pub reverse_share_default_max_total_bytes: Option<u64>,
     pub two_factor_required: bool,
     pub trusted_devices_enabled: bool,
     pub trusted_device_duration_days: u32,
@@ -85,6 +88,10 @@ impl EffectiveSettings {
             max_file_size_bytes: settings.quotas.max_file_size_bytes.map(ByteSize::get),
             quota_bytes: quota.map(ByteSize::get),
             max_public_link_lifetime_days: settings.public_links.max_public_link_lifetime_days,
+            reverse_share_default_max_total_bytes: settings
+                .public_links
+                .reverse_share_default_max_total_bytes
+                .map(ByteSize::get),
             two_factor_required: security.two_factor_required,
             trusted_devices_enabled: security.trusted_devices_enabled,
             trusted_device_duration_days: security.trusted_device_duration_days,

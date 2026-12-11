@@ -55,7 +55,10 @@ impl RetryClass {
             | ErrorCode::TransferSessionExpired
             | ErrorCode::UploadSessionExpired
             | ErrorCode::MultipartNotFound
-            | ErrorCode::MultipartAlreadyCompleted => Self::Terminal,
+            | ErrorCode::MultipartAlreadyCompleted
+            | ErrorCode::ReverseShareNotFound
+            | ErrorCode::ReverseShareInactive
+            | ErrorCode::ReverseShareExpired => Self::Terminal,
             ErrorCode::UploadLocked
             | ErrorCode::TransferIdleTimeout
             | ErrorCode::TransferBackpressure
@@ -1250,6 +1253,10 @@ mod tests {
             RejectCause::FolderDeleting,
             RejectCause::NameExhausted,
             RejectCause::MultipartLost,
+            RejectCause::ReverseShareInactive,
+            RejectCause::ReverseShareExpired,
+            RejectCause::FileTypeNotAllowed,
+            RejectCause::LimitReached,
         ] {
             all.push((format!("{cause:?}"), Classification::of(cause.code())));
         }

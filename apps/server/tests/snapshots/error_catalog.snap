@@ -428,6 +428,36 @@ source: apps/server/src/domain/error_code.rs
     "retryable": false
   },
   {
+    "code": "REVERSE_SHARE_EXPIRED",
+    "status": 410,
+    "retryable": false
+  },
+  {
+    "code": "REVERSE_SHARE_FILE_TYPE_NOT_ALLOWED",
+    "status": 415,
+    "retryable": false
+  },
+  {
+    "code": "REVERSE_SHARE_INACTIVE",
+    "status": 410,
+    "retryable": false
+  },
+  {
+    "code": "REVERSE_SHARE_LIMIT_REACHED",
+    "status": 409,
+    "retryable": false
+  },
+  {
+    "code": "REVERSE_SHARE_NOT_FOUND",
+    "status": 404,
+    "retryable": false
+  },
+  {
+    "code": "REVERSE_SHARE_SESSION_REQUIRED",
+    "status": 401,
+    "retryable": false
+  },
+  {
     "code": "SERVICE_UNAVAILABLE",
     "status": 503,
     "retryable": true

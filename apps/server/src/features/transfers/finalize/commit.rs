@@ -43,6 +43,10 @@ pub enum RejectCause {
     FolderDeleting,
     NameExhausted,
     MultipartLost,
+    ReverseShareInactive,
+    ReverseShareExpired,
+    FileTypeNotAllowed,
+    LimitReached,
 }
 
 impl RejectCause {
@@ -57,6 +61,10 @@ impl RejectCause {
             Self::FolderDeleting => ErrorCode::FolderDeleting,
             Self::NameExhausted => ErrorCode::FileNameConflict,
             Self::MultipartLost => ErrorCode::MultipartNotFound,
+            Self::ReverseShareInactive => ErrorCode::ReverseShareInactive,
+            Self::ReverseShareExpired => ErrorCode::ReverseShareExpired,
+            Self::FileTypeNotAllowed => ErrorCode::ReverseShareFileTypeNotAllowed,
+            Self::LimitReached => ErrorCode::ReverseShareLimitReached,
         }
     }
 
@@ -70,7 +78,11 @@ impl RejectCause {
             | Self::FolderNotFound
             | Self::FolderDeleting
             | Self::NameExhausted
-            | Self::MultipartLost => DeletionReason::UploadRejected,
+            | Self::MultipartLost
+            | Self::ReverseShareInactive
+            | Self::ReverseShareExpired
+            | Self::FileTypeNotAllowed
+            | Self::LimitReached => DeletionReason::UploadRejected,
         }
     }
 }
@@ -96,8 +108,15 @@ pub struct FinalizationProof {
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Committed {
-    Created { file_id: FileId, size: ByteSize },
-    Existing { file_id: String },
+    /// `file_id` names a My Files file or, for a reverse-share upload, a
+    /// received file.
+    Created {
+        file_id: String,
+        size: ByteSize,
+    },
+    Existing {
+        file_id: String,
+    },
 }
 
 #[derive(Debug)]
@@ -272,14 +291,24 @@ impl Committer {
         if has_expired(now, ctx.session_expires_at) {
             return Err(Stop::Reject(RejectCause::SessionExpired));
         }
-        if transfer_repo::owner_is_active(tx.executor(), proof.owner).await? != Some(true) {
+        if ctx.upload_session.is_none()
+            && transfer_repo::owner_is_active(tx.executor(), proof.owner).await? != Some(true)
+        {
             return Err(Stop::Reject(RejectCause::AccountInactive));
         }
         self.check_size(&ctx, proof)?;
-        let folder = self.destination(tx, &ctx, proof.owner).await?;
-
-        insert_object(tx, proof, now).await?;
-        let (file_id, name) = self.insert_file(tx, &ctx, proof, folder, now).await?;
+        let (file_id, name) = match ctx.upload_session {
+            Some(upload_session) => {
+                self.insert_received(tx, &ctx, proof, upload_session, now)
+                    .await?
+            }
+            None => {
+                let folder = self.destination(tx, &ctx, proof.owner).await?;
+                insert_object(tx, proof, now).await?;
+                let (file_id, name) = self.insert_file(tx, &ctx, proof, folder, now).await?;
+                (file_id.to_string(), name)
+            }
+        };
 
         let coverage = if ctx.running_quota() {
             SizeCoverage::RunningCheck
@@ -298,10 +327,10 @@ impl Committer {
             )
             .await?;
 
-        complete_item(tx, proof.item, file_id, now).await?;
+        complete_item(tx, proof.item, &file_id, ctx.upload_session.is_some(), now).await?;
         complete_upload(tx, proof, now).await?;
         self.advance_session(tx, &ctx, proof.size, now).await?;
-        self.record_upload(tx, &ctx, proof, file_id, &name, client, now)
+        self.record_upload(tx, &ctx, proof, &file_id, &name, client, now)
             .await?;
         Ok(Committed::Created {
             file_id,
@@ -386,6 +415,81 @@ impl Committer {
         }
     }
 
+    /// The reverse-share branch of a commit: the link is checked again inside
+    /// this transaction, then the received-file row takes the object.
+    async fn insert_received(
+        &self,
+        tx: &mut WriteTx<'_>,
+        ctx: &ItemContext,
+        proof: &FinalizationProof,
+        upload_session: crate::features::transfers::model::UploadSessionId,
+        now: Timestamp,
+    ) -> Result<(String, String), Stop> {
+        use crate::features::reverse_shares::{intake, repo as rs_repo, ReverseShareError};
+        let link = ctx
+            .reverse_share
+            .as_deref()
+            .ok_or_else(|| invariant("reverse_share"))?;
+        let refused = |error: ReverseShareError| match error {
+            ReverseShareError::Inactive | ReverseShareError::NotFound => {
+                Stop::Reject(RejectCause::ReverseShareInactive)
+            }
+            ReverseShareError::Expired => Stop::Reject(RejectCause::ReverseShareExpired),
+            ReverseShareError::FileTypeNotAllowed => Stop::Reject(RejectCause::FileTypeNotAllowed),
+            ReverseShareError::LimitReached { .. } => Stop::Reject(RejectCause::LimitReached),
+            ReverseShareError::FileTooLarge { .. } => Stop::Reject(RejectCause::FileTooLarge),
+            ReverseShareError::Invalid { .. } => Stop::Reject(RejectCause::NameExhausted),
+            ReverseShareError::Db(error) => Stop::Error(TransferError::Db(error)),
+            _ => invariant("reverse_share_intake"),
+        };
+        let (record, owner_active) = rs_repo::find_by_id(tx.executor(), link)
+            .await
+            .map_err(refused)?
+            .ok_or(Stop::Reject(RejectCause::ReverseShareInactive))?;
+        intake::ensure_open(&record, owner_active, now).map_err(refused)?;
+        let session = rs_repo::find_session_by_id(tx.executor(), upload_session)
+            .await
+            .map_err(refused)?
+            .ok_or_else(|| invariant("upload_session"))?;
+        if session.state != "active" {
+            return Err(Stop::Reject(RejectCause::ReverseShareInactive));
+        }
+        let settings = self.settings.load();
+        let limit = intake::effective_max_size(&record, settings.quotas.max_file_size_bytes);
+        intake::check_size(limit, proof.size.get()).map_err(refused)?;
+        // Only what was already received counts here: this upload and its
+        // in-flight siblings were admitted against the same ceilings.
+        let received = rs_repo::received_totals(tx.executor(), record.id)
+            .await
+            .map_err(refused)?;
+        intake::check_room(&record, received, 1, proof.size.to_i64()).map_err(refused)?;
+        let retention_days = settings.retention.received_retention_days;
+        drop(settings);
+        insert_object(tx, proof, now).await?;
+        let (id, name) = intake::insert_received(
+            tx,
+            self.clock.as_ref(),
+            &intake::ReceivedInsert {
+                owner: proof.owner,
+                record: &record,
+                upload_session,
+                object: proof.final_object_id,
+                requested_name: &ctx.name,
+                size: proof.size,
+                mime: &proof.mime,
+                uploader_name: session.uploader_name.as_deref(),
+                uploader_email: session.uploader_email.as_deref(),
+                uploader_ip: session.ip.as_deref(),
+                description: session.description.as_deref(),
+                retention_days,
+                now,
+            },
+        )
+        .await
+        .map_err(refused)?;
+        Ok((id.to_string(), name))
+    }
+
     async fn advance_session(
         &self,
         tx: &mut WriteTx<'_>,
@@ -417,7 +521,7 @@ impl Committer {
         if live > 0 {
             return Ok(());
         }
-        let owner = ctx.owner.ok_or_else(|| invariant("owner"))?;
+        let owner = ctx.transfer_owner().ok_or_else(|| invariant("owner"))?;
         if failed > 0 {
             if let Ok(Moved::Moved(to)) = session_transition(ctx.session_state, Trigger::Failed) {
                 let moved = transfer_repo::move_session(
@@ -471,7 +575,7 @@ impl Committer {
         tx: &mut WriteTx<'_>,
         ctx: &ItemContext,
         proof: &FinalizationProof,
-        file_id: FileId,
+        file_id: &str,
         name: &str,
         client: &ClientMetadata,
         now: Timestamp,
@@ -479,23 +583,28 @@ impl Committer {
         let session = ctx.session.to_string();
         let owner = proof.owner.to_string();
         let label = ctx.owner_label.as_deref().unwrap_or_default();
-        let event = AuditEvent::new(
-            actions::file_uploaded(&FileUploadedFacts {
-                size_bytes: proof.size.get(),
-                mime_type: proof.mime.essence(),
-                transfer_session_id: &session,
-                provider: proof.provider.as_str(),
-            }),
-            Actor::user(&owner, label),
-            Outcome::Success,
-            now,
-        )
-        .with_target(
-            Target::new(TargetType::File)
-                .id(&file_id.to_string())
-                .label(name),
-        )
-        .with_client(client.clone());
+        let facts = FileUploadedFacts {
+            size_bytes: proof.size.get(),
+            mime_type: proof.mime.essence(),
+            transfer_session_id: &session,
+            provider: proof.provider.as_str(),
+        };
+        let (spec, actor, target) = if ctx.upload_session.is_some() {
+            (
+                actions::received_file_uploaded(&facts),
+                Actor::anonymous("reverse_share_uploader"),
+                TargetType::ReceivedFile,
+            )
+        } else {
+            (
+                actions::file_uploaded(&facts),
+                Actor::user(&owner, label),
+                TargetType::File,
+            )
+        };
+        let event = AuditEvent::new(spec, actor, Outcome::Success, now)
+            .with_target(Target::new(target).id(file_id).label(name))
+            .with_client(client.clone());
         self.audit.record_in_tx(tx, &event).await.map_err(|error| {
             tracing::error!(kind = %error, "the upload audit event could not be recorded");
             invariant("audit_event")
@@ -559,7 +668,7 @@ impl Committer {
                 return Err(Stop::Error(TransferError::StateInvalid))
             }
         }
-        let owner = ctx.owner.ok_or_else(|| invariant("owner"))?;
+        let owner = ctx.transfer_owner().ok_or_else(|| invariant("owner"))?;
         let kept_share = match disposition {
             Disposition::Retryable => ctx.reserved,
             Disposition::Terminal(cause) => {
@@ -648,7 +757,7 @@ impl Committer {
         &self,
         tx: &mut WriteTx<'_>,
         ctx: &ItemContext,
-        owner: UserId,
+        owner: crate::features::transfers::model::TransferOwner,
         failure: &ErrorParts,
         now: Timestamp,
     ) -> Result<(), Stop> {
@@ -725,21 +834,28 @@ async fn insert_object(
 async fn complete_item(
     tx: &mut WriteTx<'_>,
     item: SessionItemId,
-    file_id: FileId,
+    file_id: &str,
+    received: bool,
     now: Timestamp,
 ) -> Result<(), Stop> {
-    let moved = sqlx::query(
+    let sql = if received {
+        "UPDATE transfer_session_files
+            SET state = 'completed', finalize_stage = 'committed',
+                resulting_received_file_id = ?2, completed_at = ?3, updated_at = ?3
+          WHERE id = ?1 AND state = 'finalizing' AND finalize_stage = 'placing'"
+    } else {
         "UPDATE transfer_session_files
             SET state = 'completed', finalize_stage = 'committed', resulting_file_id = ?2,
                 completed_at = ?3, updated_at = ?3
-          WHERE id = ?1 AND state = 'finalizing' AND finalize_stage = 'placing'",
-    )
-    .bind(item.to_string())
-    .bind(file_id.to_string())
-    .bind(now.to_string())
-    .execute(tx.executor())
-    .await?
-    .rows_affected();
+          WHERE id = ?1 AND state = 'finalizing' AND finalize_stage = 'placing'"
+    };
+    let moved = sqlx::query(sql)
+        .bind(item.to_string())
+        .bind(file_id)
+        .bind(now.to_string())
+        .execute(tx.executor())
+        .await?
+        .rows_affected();
     if moved == 1 {
         Ok(())
     } else {

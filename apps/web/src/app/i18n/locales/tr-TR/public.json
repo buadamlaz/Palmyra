@@ -51,5 +51,50 @@
     "title": "Bu link kullanılamıyor",
     "text": "Paylaşımın süresi dolmuş, indirme sınırına ulaşılmış ya da sahibi tarafından kaldırılmış olabilir. Dosyalara hâlâ ihtiyacınız varsa paylaşan kişiden yeni bir link isteyin.",
     "home": "Ana sayfaya dön"
+  },
+  "receive": {
+    "untitled": "Dosya gönder",
+    "rules": {
+      "types": "Kabul edilenler: {{list}}",
+      "size": "Dosya başına en fazla {{size}}",
+      "files": "{{n}} dosya daha",
+      "total": "{{size}} yer kaldı",
+      "expires": "{{date}} tarihine kadar açık"
+    },
+    "drop": {
+      "title": "Dosyaları buraya bırakın veya seçmek için tıklayın",
+      "text": "Dosyalarınız doğrudan size bu bağlantıyı gönderen kişiye gider."
+    },
+    "remove": "{{name}} dosyasını kaldır",
+    "fields": {
+      "name": "Adınız",
+      "email": "E-posta adresiniz",
+      "note": "Not",
+      "password": "Şifre",
+      "required": "Bu alan zorunludur.",
+      "emailInvalid": "Geçerli bir e-posta adresi girin."
+    },
+    "problem": {
+      "type": "Bu dosya türü kabul edilmiyor.",
+      "size": "{{size}} sınırından büyük.",
+      "empty": "Boş dosyalar gönderilemez.",
+      "files": "Bu bağlantı yalnızca {{n}} dosya daha kabul ediyor.",
+      "total": "Seçim, bu bağlantının hâlâ kabul ettiği {{size}} sınırından büyük."
+    },
+    "send": "Gönder",
+    "sendCount": "{{n}} dosyayı gönder",
+    "progress": {
+      "title": "Yükleniyor: {{sent}} / {{total}}"
+    },
+    "done": {
+      "title": "Dosyalar gönderildi",
+      "partial": "Bazı dosyalar gönderilemedi",
+      "text": "{{n}} dosya teslim edildi.",
+      "again": "Daha fazla dosya gönder"
+    },
+    "unavailable": {
+      "title": "Bu yükleme bağlantısı kullanılamıyor",
+      "text": "Süresi dolmuş, sınırına ulaşmış veya sahibi tarafından kapatılmış olabilir. Size gönderen kişiden yeni bir bağlantı isteyin."
+    }
   }
 }

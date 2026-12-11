@@ -1,1 +1,169 @@
-{}
+{
+  "pageTitle": "Upload-Links",
+  "actions": {
+    "create": "Upload-Link erstellen",
+    "copy": "Link kopieren",
+    "copied": "Link kopiert",
+    "open": "Details",
+    "openPage": "Upload-Seite öffnen",
+    "edit": "Bearbeiten",
+    "disable": "Deaktivieren",
+    "enable": "Aktivieren",
+    "delete": "Löschen",
+    "more": "Aktionen für {{name}}",
+    "retry": "Erneut versuchen",
+    "loadMore": "Mehr laden"
+  },
+  "columns": {
+    "name": "Name",
+    "state": "Status",
+    "security": "Sicherheit",
+    "files": "Dateien",
+    "size": "Größe",
+    "actions": "Aktionen"
+  },
+  "search": {
+    "label": "Upload-Links durchsuchen"
+  },
+  "filter": {
+    "label": "Anzeigen",
+    "all": "Alle",
+    "active": "Aktiv",
+    "ended": "Beendet"
+  },
+  "state": {
+    "active": "Aktiv",
+    "inactive": "Deaktiviert",
+    "expired": "Abgelaufen",
+    "suspended": "Gesperrt"
+  },
+  "expiry": {
+    "never": "Unbegrenzt",
+    "left": "Noch {{time}}"
+  },
+  "security": {
+    "password": "Passwort",
+    "open": "Öffentlich"
+  },
+  "empty": {
+    "title": "Noch keine Upload-Links",
+    "text": "Erstellen Sie einen Link und senden Sie ihn an beliebige Personen: Sie laden Dateien ohne Konto zu Ihnen hoch.",
+    "filtered": "Kein Upload-Link gefunden"
+  },
+  "sections": {
+    "layout": "Seitenlayout",
+    "expiry": "Ablauf",
+    "password": "Passwortschutz",
+    "limits": "Limits",
+    "types": "Erlaubte Dateitypen",
+    "fields": "Angaben des Absenders",
+    "notify": "E-Mail-Benachrichtigung"
+  },
+  "layout": {
+    "standard": "Standardlayout",
+    "standardHelp": "Eine einfache Upload-Karte.",
+    "hero": "Im WeTransfer-Stil",
+    "heroHelp": "Ein ganzseitiger Hintergrund mit der Upload-Karte darüber."
+  },
+  "summary": {
+    "never": "Kein Ablauf",
+    "on": "An",
+    "off": "Aus",
+    "unlimited": "Unbegrenzt",
+    "allTypes": "Alle Typen"
+  },
+  "form": {
+    "title": "Upload-Link erstellen",
+    "editTitle": "Upload-Link bearbeiten",
+    "name": "Linkname",
+    "namePlaceholder": "Zum Beispiel: Projektunterlagen, Hochzeitsfotos",
+    "nameRequired": "Ein Linkname ist erforderlich.",
+    "description": "Beschreibung",
+    "descriptionPlaceholder": "Optional: wird den Absendern angezeigt",
+    "expiryHelp": "Leer lassen, dann läuft der Link nie ab.",
+    "expiryPlaceholder": "Kein Ablauf",
+    "expiryRequired": "Ihr Administrator verlangt ein Ablaufdatum.",
+    "expiryPast": "Wählen Sie einen Zeitpunkt in der Zukunft.",
+    "maxLifetime": "Ihr Administrator begrenzt Links auf {{days}} Tage.",
+    "protect": "Absender nach einem Passwort fragen",
+    "password": "Passwort",
+    "passwordHelp": "Absender geben dieses Passwort ein, bevor sie Dateien senden können.",
+    "passwordKeep": "Leer lassen, um das aktuelle Passwort zu behalten.",
+    "passwordRequired": "Geben Sie ein Passwort ein oder erzeugen Sie eines.",
+    "passwordMin": "Mindestens {{n}} Zeichen.",
+    "passwordMix": "Verwenden Sie mindestens einen Buchstaben und eine Ziffer.",
+    "generate": "Erzeugen",
+    "maxFiles": "Maximale Anzahl Dateien",
+    "maxFileSize": "Maximale Größe pro Datei",
+    "maxTotal": "Gesamtlimit für Uploads",
+    "maxTotalHelp": "Alles zusammen, was über diesen Link hochgeladen wird. Empfangene Dateien zählen auf Ihren Speicherplatz.",
+    "unit": "Einheit",
+    "unlimited": "Unbegrenzt",
+    "notify": "E-Mail senden, wenn Dateien eintreffen",
+    "notifyHelp": "Sie erhalten eine E-Mail, sobald ein Absender fertig ist.",
+    "notifyNoSmtp": "E-Mail ist auf diesem Server nicht eingerichtet, daher sind Benachrichtigungen aus.",
+    "openWarning": "Jeder mit dem Link kann ohne Passwort und ohne Gesamtlimit hochladen. Erwägen Sie ein Passwort oder ein Limit.",
+    "cancel": "Abbrechen",
+    "submit": "Link erstellen",
+    "save": "Speichern"
+  },
+  "types": {
+    "help": "Nichts ankreuzen, um alle Dateitypen zu akzeptieren.",
+    "document": "Dokumente",
+    "documentHelp": "PDF, Word, Excel, PowerPoint, Text, ZIP, RAR, 7z",
+    "media": "Medien",
+    "mediaHelp": "Fotos, Videos und Audio",
+    "other": "Andere",
+    "otherHelp": "Erweiterungen ohne Punkt eingeben, getrennt durch Leerzeichen, Kommas, Bindestriche oder senkrechte Striche.",
+    "otherPlaceholder": "z. B. dwg, psd, ai",
+    "otherRequired": "Geben Sie mindestens eine Erweiterung ein.",
+    "otherInvalid": "Nur Buchstaben und Ziffern, jeweils bis zu 16.",
+    "tooMany": "Insgesamt höchstens {{n}} Erweiterungen."
+  },
+  "fields": {
+    "help": "Was die Upload-Seite abfragt.",
+    "name": "Name",
+    "email": "E-Mail",
+    "note": "Notiz"
+  },
+  "policy": {
+    "hidden": "Ausgeblendet",
+    "optional": "Optional",
+    "required": "Erforderlich"
+  },
+  "created": {
+    "title": "Upload-Link",
+    "ready": "Ihr Upload-Link ist bereit:",
+    "until": "Bis {{date}}",
+    "total": "Bis zu {{size}}",
+    "close": "Schließen",
+    "downloadQr": "QR-Code herunterladen",
+    "qr": "QR-Code des Upload-Links"
+  },
+  "detail": {
+    "title": "Details zum Upload-Link",
+    "created": "Erstellt",
+    "files": "Empfangene Dateien",
+    "from": "Von",
+    "anonymous": "Anonym",
+    "receivedAt": "Empfangen",
+    "noFiles": "Noch nichts empfangen",
+    "preview": "Öffnen",
+    "previewNamed": "{{name}} öffnen",
+    "download": "Herunterladen",
+    "downloadNamed": "{{name}} herunterladen",
+    "downloadAll": "Alle herunterladen (ZIP)",
+    "copyToFiles": "In Meine Dateien kopieren",
+    "copyNamed": "{{name}} in Meine Dateien kopieren",
+    "copied": "{{name}} ist jetzt in Meine Dateien.",
+    "deleteFile": "Löschen",
+    "deleteNamed": "{{name}} löschen",
+    "deleteFileTitle": "Diese Datei löschen?",
+    "deleteFileText": "{{name}} wird endgültig gelöscht und zählt nicht mehr auf Ihren Speicherplatz."
+  },
+  "delete": {
+    "title": "Diesen Upload-Link löschen?",
+    "text": "Der Link funktioniert sofort nicht mehr und die darüber empfangenen Dateien werden gelöscht. Kopien in Meine Dateien bleiben erhalten.",
+    "confirm": "Löschen"
+  }
+}

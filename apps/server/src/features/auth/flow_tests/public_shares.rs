@@ -341,7 +341,7 @@ async fn it_public_share_password_flow_and_grant_binding() {
     let protected = stack
         .make_share(
             &alice,
-            &json!({ "fileIds": [file], "password": "open sesame" }),
+            &json!({ "fileIds": [file], "password": "open sesame 7" }),
         )
         .await;
     let other = stack
@@ -374,13 +374,13 @@ async fn it_public_share_password_flow_and_grant_binding() {
             &format!("{PUBLIC}/{alias}/authorize"),
             None,
             &[],
-            Some(&json!({ "password": "open sesame", "remember": true })),
+            Some(&json!({ "password": "open sesame 7", "remember": true })),
             HOST_VISITOR,
         )
         .await;
     assert_eq!(unknown_member.status, StatusCode::UNPROCESSABLE_ENTITY);
 
-    let cookie = stack.granted(&alias, Some("open sesame")).await;
+    let cookie = stack.granted(&alias, Some("open sesame 7")).await;
     assert_eq!(stack.events(&id, "password_ok").await, 1);
     let listing = stack.items(&alias, None, Some(&cookie)).await;
     assert_eq!(listing.status, StatusCode::OK, "{}", listing.text());
@@ -417,7 +417,7 @@ async fn it_public_share_password_flow_and_grant_binding() {
             Method::PUT,
             &format!("/api/v1/shares/{id}/password"),
             &alice,
-            Some(&json!({ "password": "new secret" })),
+            Some(&json!({ "password": "new secret 7" })),
         )
         .await;
     assert_eq!(changed.status, StatusCode::OK, "{}", changed.text());
@@ -428,14 +428,14 @@ async fn it_public_share_password_flow_and_grant_binding() {
     );
     assert_code(
         &stack
-            .authorize(&alias, Some("open sesame"), HOST_VISITOR)
+            .authorize(&alias, Some("open sesame 7"), HOST_VISITOR)
             .await,
         StatusCode::UNAUTHORIZED,
         "SHARE_PASSWORD_INVALID",
     );
 
     // Deactivating revokes too, and reactivating does not bring grants back.
-    let cookie = stack.granted(&alias, Some("new secret")).await;
+    let cookie = stack.granted(&alias, Some("new secret 7")).await;
     owner_patch(&stack, &alice, &id, &json!({ "isActive": false })).await;
     owner_patch(&stack, &alice, &id, &json!({ "isActive": true })).await;
     assert_code(
@@ -445,7 +445,7 @@ async fn it_public_share_password_flow_and_grant_binding() {
     );
 
     // An expired grant is refused.
-    let cookie = stack.granted(&alias, Some("new secret")).await;
+    let cookie = stack.granted(&alias, Some("new secret 7")).await;
     stack.clock.advance(Duration::from_secs(12 * 3600 + 1));
     assert_code(
         &stack.items(&alias, None, Some(&cookie)).await,
@@ -463,7 +463,7 @@ async fn it_public_share_password_failure_budget_is_per_share() {
     let share = stack
         .make_share(
             &alice,
-            &json!({ "fileIds": [file], "password": "open sesame" }),
+            &json!({ "fileIds": [file], "password": "open sesame 7" }),
         )
         .await;
     let id = share_id(&share);
@@ -477,15 +477,53 @@ async fn it_public_share_password_failure_budget_is_per_share() {
             .await;
     }
     let refused = stack
-        .authorize(&alias_of(&share), Some("open sesame"), HOST_OTHER_VISITOR)
+        .authorize(&alias_of(&share), Some("open sesame 7"), HOST_OTHER_VISITOR)
         .await;
     assert_code(&refused, StatusCode::TOO_MANY_REQUESTS, "RATE_LIMITED");
     assert_eq!(refused.retry_after(), Some(1800));
     stack.clock.advance(Duration::from_secs(1801));
     let fetched = stack
-        .authorize(&alias_of(&share), Some("open sesame"), HOST_OTHER_VISITOR)
+        .authorize(&alias_of(&share), Some("open sesame 7"), HOST_OTHER_VISITOR)
         .await;
     assert_eq!(fetched.status, StatusCode::NO_CONTENT, "{}", fetched.text());
+}
+
+#[tokio::test]
+async fn it_public_share_password_failures_lock_out_one_client() {
+    let root = TempDir::new().unwrap();
+    let stack = Stack::start(root.path(), &TestClock::new(START)).await;
+    let alice = stack.member("alice", HOST_A).await;
+    let file = stack.stored_file(alice.id, None, "a.txt", 1).await;
+    let share = stack
+        .make_share(
+            &alice,
+            &json!({ "fileIds": [file], "password": "open sesame 7" }),
+        )
+        .await;
+    let alias = alias_of(&share);
+    for _ in 0..5 {
+        let wrong = stack
+            .authorize(&alias, Some("wrong guess"), HOST_VISITOR)
+            .await;
+        assert_code(&wrong, StatusCode::UNAUTHORIZED, "SHARE_PASSWORD_INVALID");
+    }
+    // The sixth attempt is refused even with the right password.
+    let refused = stack
+        .authorize(&alias, Some("open sesame 7"), HOST_VISITOR)
+        .await;
+    assert_code(&refused, StatusCode::TOO_MANY_REQUESTS, "RATE_LIMITED");
+    assert_eq!(refused.retry_after(), Some(900));
+    // Another client is not affected.
+    let other = stack
+        .authorize(&alias, Some("open sesame 7"), HOST_OTHER_VISITOR)
+        .await;
+    assert_eq!(other.status, StatusCode::NO_CONTENT, "{}", other.text());
+    // The lockout ends with the window.
+    stack.clock.advance(Duration::from_secs(901));
+    let later = stack
+        .authorize(&alias, Some("open sesame 7"), HOST_VISITOR)
+        .await;
+    assert_eq!(later.status, StatusCode::NO_CONTENT, "{}", later.text());
 }
 
 #[tokio::test]
@@ -1044,7 +1082,7 @@ async fn it_public_share_archive_scope_grant_and_query() {
     let protected = stack
         .make_share(
             &alice,
-            &json!({ "folderIds": [shared], "password": "open sesame" }),
+            &json!({ "folderIds": [shared], "password": "open sesame 7" }),
         )
         .await;
     let protected_alias = alias_of(&protected);
@@ -1059,7 +1097,7 @@ async fn it_public_share_archive_scope_grant_and_query() {
         StatusCode::UNAUTHORIZED,
         "SHARE_GRANT_REQUIRED",
     );
-    let granted = stack.granted(&protected_alias, Some("open sesame")).await;
+    let granted = stack.granted(&protected_alias, Some("open sesame 7")).await;
     let entries = unzipped(&stack.archive(&protected_alias, "", Some(&granted)).await);
     assert_eq!(
         entries.keys().map(String::as_str).collect::<Vec<_>>(),

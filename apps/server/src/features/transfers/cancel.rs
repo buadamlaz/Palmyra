@@ -7,7 +7,6 @@ use crate::features::audit::model::{
 use crate::features::audit::service::AuditService;
 use crate::features::quota::model::ReleaseReason;
 use crate::features::quota::service::QuotaService;
-use crate::features::users::model::UserId;
 use crate::infra::db::WriteTx;
 use crate::storage::key::ObjectKey;
 use crate::storage::lifecycle::{
@@ -15,7 +14,7 @@ use crate::storage::lifecycle::{
 };
 
 use super::error::TransferError;
-use super::model::{TransferProvider, TransferSessionId};
+use super::model::{TransferOwner, TransferProvider, TransferSessionId};
 use super::repo::{self, FinalizeStage, LiveItem, SessionRow};
 use super::state::{
     session_transition, ItemState, Outcome as Moved, TransferSessionState, Trigger,
@@ -165,9 +164,20 @@ pub async fn settle_expired_item(
 
 #[derive(Debug, Clone)]
 pub struct TransferCaller {
-    pub owner: UserId,
+    pub owner: TransferOwner,
     pub username: String,
     pub client: ClientMetadata,
+}
+
+impl TransferCaller {
+    /// The signed-in owner, or the anonymous visitor of a reverse share.
+    pub fn actor(&self) -> Actor {
+        if self.owner.is_reverse_share() {
+            Actor::anonymous(&self.username)
+        } else {
+            Actor::user(&self.owner.user().to_string(), &self.username)
+        }
+    }
 }
 
 pub struct Ended<'a> {
@@ -196,14 +206,9 @@ pub async fn record_canceled(
         session_closed: ended.session_closed,
         owner_id: None,
     });
-    let event = AuditEvent::new(
-        spec,
-        Actor::user(&caller.owner.to_string(), &caller.username),
-        Outcome::Success,
-        at,
-    )
-    .with_target(Target::new(TargetType::Session).id(&session_id))
-    .with_client(caller.client.clone());
+    let event = AuditEvent::new(spec, caller.actor(), Outcome::Success, at)
+        .with_target(Target::new(TargetType::Session).id(&session_id))
+        .with_client(caller.client.clone());
     audit.record_in_tx(tx, &event).await.map_err(|error| {
         tracing::error!(kind = %error, "the transfer cancellation audit event could not be recorded");
         TransferError::Invariant { what: "audit_event" }

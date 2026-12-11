@@ -1,1 +1,169 @@
-{}
+{
+  "pageTitle": "Receive links",
+  "actions": {
+    "create": "Create receive link",
+    "copy": "Copy link",
+    "copied": "Link copied",
+    "open": "Details",
+    "openPage": "Open upload page",
+    "edit": "Edit",
+    "disable": "Disable",
+    "enable": "Enable",
+    "delete": "Delete",
+    "more": "Actions for {{name}}",
+    "retry": "Try again",
+    "loadMore": "Load more"
+  },
+  "columns": {
+    "name": "Name",
+    "state": "Status",
+    "security": "Security",
+    "files": "Files",
+    "size": "Size",
+    "actions": "Actions"
+  },
+  "search": {
+    "label": "Search receive links"
+  },
+  "filter": {
+    "label": "Show",
+    "all": "All",
+    "active": "Active",
+    "ended": "Ended"
+  },
+  "state": {
+    "active": "Active",
+    "inactive": "Disabled",
+    "expired": "Expired",
+    "suspended": "Suspended"
+  },
+  "expiry": {
+    "never": "No expiry",
+    "left": "{{time}} left"
+  },
+  "security": {
+    "password": "Password",
+    "open": "Public"
+  },
+  "empty": {
+    "title": "No receive links yet",
+    "text": "Create a link and send it to anyone: they upload files to you without an account.",
+    "filtered": "No receive link matches"
+  },
+  "sections": {
+    "layout": "Page layout",
+    "expiry": "Expiry",
+    "password": "Password protection",
+    "limits": "Limits",
+    "types": "Allowed file types",
+    "fields": "Uploader details",
+    "notify": "Email notification"
+  },
+  "layout": {
+    "standard": "Default layout",
+    "standardHelp": "A plain upload card.",
+    "hero": "WeTransfer style",
+    "heroHelp": "A full-page background with the upload card on top."
+  },
+  "summary": {
+    "never": "No expiry",
+    "on": "On",
+    "off": "Off",
+    "unlimited": "Unlimited",
+    "allTypes": "All types"
+  },
+  "form": {
+    "title": "Create receive link",
+    "editTitle": "Edit receive link",
+    "name": "Link name",
+    "namePlaceholder": "For example: Project documents, Wedding photos",
+    "nameRequired": "A link name is required.",
+    "description": "Description",
+    "descriptionPlaceholder": "Optional: shown to uploaders",
+    "expiryHelp": "Leave empty and the link never expires.",
+    "expiryPlaceholder": "No expiry",
+    "expiryRequired": "Your administrator requires an expiry date.",
+    "expiryPast": "Pick a time in the future.",
+    "maxLifetime": "Your administrator limits links to {{days}} days.",
+    "protect": "Ask uploaders for a password",
+    "password": "Password",
+    "passwordHelp": "Uploaders enter this password before they can send files.",
+    "passwordKeep": "Leave empty to keep the current password.",
+    "passwordRequired": "Enter a password or generate one.",
+    "passwordMin": "At least {{n}} characters.",
+    "passwordMix": "Use at least one letter and one digit.",
+    "generate": "Generate",
+    "maxFiles": "Maximum number of files",
+    "maxFileSize": "Maximum size per file",
+    "maxTotal": "Total upload limit",
+    "maxTotalHelp": "Everything uploaded through this link together. Received files count against your storage.",
+    "unit": "Unit",
+    "unlimited": "Unlimited",
+    "notify": "Email me when files arrive",
+    "notifyHelp": "You get one email when an uploader finishes.",
+    "notifyNoSmtp": "Email is not set up on this server, so notifications are off.",
+    "openWarning": "Anyone with the link can upload without a password and without a total limit. Consider a password or a limit.",
+    "cancel": "Cancel",
+    "submit": "Create link",
+    "save": "Save"
+  },
+  "types": {
+    "help": "Leave everything unchecked to accept every file type.",
+    "document": "Documents",
+    "documentHelp": "PDF, Word, Excel, PowerPoint, text, ZIP, RAR, 7z",
+    "media": "Media",
+    "mediaHelp": "Photos, videos and audio",
+    "other": "Other",
+    "otherHelp": "Enter extensions without the dot, separated by spaces, commas, dashes or vertical bars.",
+    "otherPlaceholder": "e.g. dwg, psd, ai",
+    "otherRequired": "Enter at least one extension.",
+    "otherInvalid": "Use letters and digits only, up to 16 each.",
+    "tooMany": "At most {{n}} extensions in total."
+  },
+  "fields": {
+    "help": "What the upload page asks for.",
+    "name": "Name",
+    "email": "Email",
+    "note": "Note"
+  },
+  "policy": {
+    "hidden": "Hidden",
+    "optional": "Optional",
+    "required": "Required"
+  },
+  "created": {
+    "title": "Receive link",
+    "ready": "Your receive link is ready:",
+    "until": "Until {{date}}",
+    "total": "Up to {{size}}",
+    "close": "Close",
+    "downloadQr": "Download QR code",
+    "qr": "QR code of the receive link"
+  },
+  "detail": {
+    "title": "Receive link details",
+    "created": "Created",
+    "files": "Received files",
+    "from": "From",
+    "anonymous": "Anonymous",
+    "receivedAt": "Received",
+    "noFiles": "Nothing received yet",
+    "preview": "Open",
+    "previewNamed": "Open {{name}}",
+    "download": "Download",
+    "downloadNamed": "Download {{name}}",
+    "downloadAll": "Download all (ZIP)",
+    "copyToFiles": "Copy to My Files",
+    "copyNamed": "Copy {{name}} to My Files",
+    "copied": "{{name}} is now in My Files.",
+    "deleteFile": "Delete",
+    "deleteNamed": "Delete {{name}}",
+    "deleteFileTitle": "Delete this file?",
+    "deleteFileText": "{{name}} is deleted for good and stops counting against your storage."
+  },
+  "delete": {
+    "title": "Delete this receive link?",
+    "text": "The link stops working at once and the files received through it are deleted. Copies in My Files are kept.",
+    "confirm": "Delete"
+  }
+}

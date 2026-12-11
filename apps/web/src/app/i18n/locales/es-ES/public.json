@@ -51,5 +51,50 @@
     "title": "Este enlace no está disponible",
     "text": "Puede que el recurso compartido haya caducado, alcanzado su límite de descargas o que su propietario lo haya eliminado. Si todavía necesitas los archivos, pide un enlace nuevo a quien los compartió.",
     "home": "Ir a la página de inicio"
+  },
+  "receive": {
+    "untitled": "Enviar archivos",
+    "rules": {
+      "types": "Se aceptan: {{list}}",
+      "size": "Hasta {{size}} por archivo",
+      "files": "{{n}} archivos más",
+      "total": "Quedan {{size}}",
+      "expires": "Abierto hasta el {{date}}"
+    },
+    "drop": {
+      "title": "Suelta los archivos aquí o haz clic para elegirlos",
+      "text": "Tus archivos van directamente a la persona que te envió este enlace."
+    },
+    "remove": "Quitar {{name}}",
+    "fields": {
+      "name": "Tu nombre",
+      "email": "Tu correo",
+      "note": "Nota",
+      "password": "Contraseña",
+      "required": "Este campo es obligatorio.",
+      "emailInvalid": "Introduce un correo electrónico válido."
+    },
+    "problem": {
+      "type": "Este tipo de archivo no se acepta.",
+      "size": "Supera {{size}}.",
+      "empty": "No se pueden enviar archivos vacíos.",
+      "files": "Este enlace solo acepta {{n}} archivos más.",
+      "total": "La selección supera los {{size}} que este enlace aún acepta."
+    },
+    "send": "Enviar",
+    "sendCount": "Enviar {{n}} archivos",
+    "progress": {
+      "title": "Subiendo: {{sent}} de {{total}}"
+    },
+    "done": {
+      "title": "Archivos enviados",
+      "partial": "No se pudieron enviar algunos archivos",
+      "text": "Se entregaron {{n}} archivos.",
+      "again": "Enviar más archivos"
+    },
+    "unavailable": {
+      "title": "Este enlace de subida no está disponible",
+      "text": "Puede que haya caducado, alcanzado su límite o que su propietario lo haya desactivado. Pide un enlace nuevo a quien te lo envió."
+    }
   }
 }

@@ -95,7 +95,7 @@ async fn it_share_create_detail_list_roundtrip() {
                 "name": "  Q4 report  ",
                 "description": "For the board",
                 "expiresAt": "2026-10-02T15:00:00+03:00",
-                "password": "correct horse",
+                "password": "correct horse 7",
                 "maxViews": 10,
                 "fileIds": [file, file],
                 "folderIds": [folder]
@@ -151,7 +151,7 @@ async fn it_share_create_detail_list_roundtrip() {
     let (actor, target, metadata) = &rows[0];
     assert_eq!(actor, "alice");
     assert_eq!(target.as_deref(), Some(id.as_str()));
-    assert!(!metadata.contains("correct horse"));
+    assert!(!metadata.contains("correct horse 7"));
     assert!(!metadata.contains(alias));
     let metadata: Value = serde_json::from_str(metadata).unwrap();
     assert_eq!(metadata["items"], 2);
@@ -183,7 +183,7 @@ async fn it_share_ownership_404() {
         (
             Method::PUT,
             format!("{SHARES}/{id}/password"),
-            Some(json!({ "password": "12345678" })),
+            Some(json!({ "password": "abcd1234" })),
         ),
         (Method::DELETE, format!("{SHARES}/{id}/password"), None),
         (
@@ -595,7 +595,7 @@ async fn it_share_create_is_idempotent() {
     let stack = Stack::start(root.path(), &TestClock::new(START)).await;
     let alice = stack.member("alice", HOST_A).await;
     let file = stack.seed_owned_file(alice.id, None, "a.txt", 10).await;
-    let body = json!({ "fileIds": [file], "password": "do-not-store-me" });
+    let body = json!({ "fileIds": [file], "password": "do-not-store-me-7" });
 
     let send = || {
         let creds = &alice.creds;

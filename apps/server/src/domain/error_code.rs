@@ -192,6 +192,18 @@ error_catalog! {
         "Open the share page first";
     SharePasswordInvalid = "SHARE_PASSWORD_INVALID", UNAUTHORIZED, retryable: false,
         "The password is not correct";
+    ReverseShareNotFound = "REVERSE_SHARE_NOT_FOUND", NOT_FOUND, retryable: false,
+        "The upload link was not found";
+    ReverseShareInactive = "REVERSE_SHARE_INACTIVE", GONE, retryable: false,
+        "This upload link is not accepting files";
+    ReverseShareExpired = "REVERSE_SHARE_EXPIRED", GONE, retryable: false,
+        "This upload link has expired";
+    ReverseShareFileTypeNotAllowed = "REVERSE_SHARE_FILE_TYPE_NOT_ALLOWED", UNSUPPORTED_MEDIA_TYPE, retryable: false,
+        "This file type is not accepted by the upload link";
+    ReverseShareLimitReached = "REVERSE_SHARE_LIMIT_REACHED", CONFLICT, retryable: false,
+        "The upload link does not accept more files";
+    ReverseShareSessionRequired = "REVERSE_SHARE_SESSION_REQUIRED", UNAUTHORIZED, retryable: false,
+        "Open the upload page first";
     NameInvalid = "NAME_INVALID", UNPROCESSABLE_ENTITY, retryable: false,
         "The name is not valid";
     RangeNotSatisfiable = "RANGE_NOT_SATISFIABLE", RANGE_NOT_SATISFIABLE, retryable: false,

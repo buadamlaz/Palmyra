@@ -14,6 +14,7 @@ import { publicRoutes } from "./publicRoutes";
 import { RootRedirect } from "./RootRedirect";
 import { routerContextFor } from "./routeContext";
 import { settingsRoutes } from "./settingsRoutes";
+import { reverseSharesRoutes } from "./reverseSharesRoutes";
 import { sharesRoutes } from "./sharesRoutes";
 import { NotFoundPanel } from "./StatusPanel";
 
@@ -40,6 +41,7 @@ export const appRoutes: RouteObject[] = [
             { path: PATHS.overview, element: <OverviewRoute /> },
             ...filesRoutes,
             ...sharesRoutes,
+            ...reverseSharesRoutes,
             ...settingsRoutes,
           ],
         },

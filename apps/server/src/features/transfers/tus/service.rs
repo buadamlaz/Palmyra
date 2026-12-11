@@ -11,7 +11,6 @@ use crate::domain::time::Timestamp;
 use crate::features::folders::resolve_writable_folder;
 use crate::features::quota::service::QuotaService;
 use crate::features::settings::SettingsHandle;
-use crate::features::users::model::UserId;
 use crate::infra::db::{DbError, DbPools, WriteTx};
 use crate::storage::error::StorageError;
 use crate::storage::staging::{StagingStorage, UploadId};
@@ -19,7 +18,7 @@ use crate::storage::staging::{StagingStorage, UploadId};
 use super::super::admission::TransferStorage;
 use super::super::cancel::TransferCaller;
 use super::super::error::TransferError;
-use super::super::model::{SessionItemId, TransferProvider, UploadKind};
+use super::super::model::{SessionItemId, TransferOwner, TransferProvider, UploadKind};
 use super::super::repo::{self as transfer_repo, ErrorParts, SessionMove};
 use super::super::service::TransferService;
 use super::super::state::{
@@ -67,6 +66,9 @@ pub struct TusServiceParts {
 }
 
 pub struct CreateInput {
+    /// The path the upload is addressed under, when it is not the signed-in
+    /// TUS mount (a reverse share's public mount).
+    pub mount: Option<String>,
     pub metadata: UploadMetadata,
     pub length: DeclaredLength,
     pub body: Option<Body>,
@@ -339,12 +341,17 @@ impl TusService {
         })
     }
 
-    pub async fn create(&self, owner: UserId, input: CreateInput) -> Result<Created, TusError> {
+    pub async fn create(
+        &self,
+        owner: TransferOwner,
+        input: CreateInput,
+    ) -> Result<Created, TusError> {
         let staging = self.local_staging()?;
         if !self.storage.is_available() {
             return Err(TusError::Transfer(TransferError::StorageUnavailable));
         }
         let CreateInput {
+            mount,
             metadata,
             length,
             body,
@@ -358,7 +365,13 @@ impl TusService {
 
         if let Some(existing) = self.precheck(owner, &metadata, length, &ctx).await? {
             return self
-                .resume(&staging, owner, metadata.item_id, existing)
+                .resume(
+                    &staging,
+                    owner,
+                    metadata.item_id,
+                    existing,
+                    mount.as_deref(),
+                )
                 .await;
         }
         let streaming = body.is_some();
@@ -372,7 +385,13 @@ impl TusService {
         let fresh = match committed {
             Committed::Existing(existing) => {
                 return self
-                    .resume(&staging, owner, metadata.item_id, existing)
+                    .resume(
+                        &staging,
+                        owner,
+                        metadata.item_id,
+                        existing,
+                        mount.as_deref(),
+                    )
                     .await
             }
             Committed::New(fresh) => fresh,
@@ -387,7 +406,7 @@ impl TusService {
             );
         }
         self.confirm_live(&staging, owner, fresh.id, &hex).await?;
-        let location = upload_location(self.base_url.url(), &fresh.id.to_string());
+        let location = self.location(mount.as_deref(), fresh.id);
         let created = |offset: u64| Created {
             id: fresh.id,
             offset,
@@ -425,7 +444,7 @@ impl TusService {
 
     async fn precheck(
         &self,
-        owner: UserId,
+        owner: TransferOwner,
         metadata: &UploadMetadata,
         length: DeclaredLength,
         ctx: &DecideContext,
@@ -454,13 +473,13 @@ impl TusService {
     async fn create_in_tx(
         &self,
         tx: &mut WriteTx<'_>,
-        owner: UserId,
+        owner: TransferOwner,
         metadata: &UploadMetadata,
         length: DeclaredLength,
         streaming: bool,
         ctx: &DecideContext,
     ) -> Result<Committed, TusError> {
-        if transfer_repo::owner_is_active(tx.executor(), owner).await? != Some(true) {
+        if transfer_repo::owner_is_active(tx.executor(), owner.user()).await? != Some(true) {
             return Err(TusError::Transfer(TransferError::AccountInactive));
         }
         let binding = repo::find_binding(
@@ -480,7 +499,7 @@ impl TusService {
             } => (length, expires_at, session_next),
         };
         if let Some(folder) = binding.target_folder {
-            resolve_writable_folder(tx.executor(), owner, folder).await?;
+            resolve_writable_folder(tx.executor(), owner.user(), folder).await?;
         }
 
         let id = TusUploadId::generate(self.clock.as_ref());
@@ -571,16 +590,17 @@ impl TusService {
     async fn resume(
         &self,
         staging: &Arc<dyn StagingStorage>,
-        owner: UserId,
+        owner: TransferOwner,
         item: SessionItemId,
         existing: ExistingUpload,
+        mount: Option<&str>,
     ) -> Result<Created, TusError> {
         if is_finalized(&existing) {
             return Ok(Created {
                 id: existing.id,
                 offset: existing.offset.get(),
                 expires_at: existing.expires_at,
-                location: upload_location(self.base_url.url(), &existing.id.to_string()),
+                location: self.location(mount, existing.id),
             });
         }
         let hex = upload_hex(existing.id)?;
@@ -594,14 +614,24 @@ impl TusService {
             id: existing.id,
             offset,
             expires_at: existing.expires_at,
-            location: upload_location(self.base_url.url(), &existing.id.to_string()),
+            location: self.location(mount, existing.id),
         })
+    }
+
+    fn location(&self, mount: Option<&str>, id: TusUploadId) -> String {
+        match mount {
+            None => upload_location(self.base_url.url(), &id.to_string()),
+            Some(mount) => format!(
+                "{}{mount}/{id}",
+                self.base_url.url().as_str().trim_end_matches('/')
+            ),
+        }
     }
 
     pub(super) async fn confirm_live(
         &self,
         staging: &Arc<dyn StagingStorage>,
-        owner: UserId,
+        owner: TransferOwner,
         id: TusUploadId,
         hex: &UploadId,
     ) -> Result<(), TusError> {
@@ -626,7 +656,7 @@ impl TusService {
 
     pub(super) async fn conclude(
         &self,
-        owner: UserId,
+        owner: TransferOwner,
         plan: &StreamPlan,
         end: StreamEnd,
         request_id: Option<String>,
@@ -666,7 +696,7 @@ impl TusService {
 
     async fn record_failure(
         &self,
-        owner: UserId,
+        owner: TransferOwner,
         plan: &StreamPlan,
         code: ErrorCode,
         request_id: Option<String>,
@@ -684,7 +714,7 @@ impl TusService {
         }
     }
 
-    pub async fn head(&self, owner: UserId, id: TusUploadId) -> Result<Head, TusError> {
+    pub async fn head(&self, owner: TransferOwner, id: TusUploadId) -> Result<Head, TusError> {
         let staging = self.local_staging()?;
         let now = self.now()?;
         let row = self.live_row(owner, id, now).await?;
@@ -703,7 +733,7 @@ impl TusService {
         })
     }
 
-    async fn read_row(&self, owner: UserId, id: TusUploadId) -> Result<UploadRow, TusError> {
+    async fn read_row(&self, owner: TransferOwner, id: TusUploadId) -> Result<UploadRow, TusError> {
         let mut connection = self
             .pools
             .reader()
@@ -718,7 +748,7 @@ impl TusService {
 
     pub(super) async fn live_row(
         &self,
-        owner: UserId,
+        owner: TransferOwner,
         id: TusUploadId,
         now: Timestamp,
     ) -> Result<UploadRow, TusError> {
@@ -792,7 +822,7 @@ pub(super) fn upload_hex(id: TusUploadId) -> Result<UploadId, TusError> {
 fn staging_hint(
     id: TusUploadId,
     metadata: &UploadMetadata,
-    owner: UserId,
+    owner: TransferOwner,
     now: Timestamp,
 ) -> String {
     serde_json::json!({
@@ -800,7 +830,7 @@ fn staging_hint(
         "uploadId": id.to_string(),
         "transferSessionId": metadata.transfer_session_id.to_string(),
         "itemId": metadata.item_id.to_string(),
-        "ownerId": owner.to_string(),
+        "ownerId": owner.scope(),
         "createdAt": now.to_string(),
     })
     .to_string()

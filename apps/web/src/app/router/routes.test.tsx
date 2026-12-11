@@ -49,9 +49,11 @@ describe("production route table", () => {
       "/login/forced-password-change",
       "/login/enroll-2fa",
       "/s/:alias",
+      "/r/:alias",
       "/overview",
       "/files",
       "/shares",
+      "/reverse-shares",
       "/settings",
       "profile",
       "appearance",
@@ -73,7 +75,6 @@ describe("production route table", () => {
     expect(paths).not.toContain("trusted-devices");
     for (const forbidden of [
       "/e",
-      "/r",
       "/register",
       "/signup",
       "/admin/storage",
@@ -83,7 +84,6 @@ describe("production route table", () => {
       "/shared",
       "/received",
       "/transfers",
-      "/reverse-shares",
     ]) {
       for (const path of paths) {
         expect(path === forbidden || path.startsWith(`${forbidden}/`)).toBe(false);

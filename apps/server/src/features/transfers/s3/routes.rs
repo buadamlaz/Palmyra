@@ -290,7 +290,7 @@ async fn abort_multipart(
         return transfer_error(&TransferError::MultipartNotFound, request_id.as_ref());
     };
     let caller = TransferCaller {
-        owner: principal.user_id,
+        owner: principal.user_id.into(),
         username: principal.username.clone(),
         client: client_metadata(&request),
     };

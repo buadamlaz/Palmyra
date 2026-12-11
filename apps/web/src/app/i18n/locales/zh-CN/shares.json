@@ -62,6 +62,7 @@
     "password": "密码",
     "passwordHelp": "访问者需输入此密码才能查看文件。",
     "passwordMin": "至少 {{n}} 个字符。",
+    "passwordMix": "密码必须至少包含一个字母和一个数字。",
     "generate": "随机生成",
     "maxViews": "浏览次数上限",
     "maxDownloads": "下载次数上限",

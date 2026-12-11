@@ -1,1 +1,169 @@
-{}
+{
+  "pageTitle": "Linki do odbioru",
+  "actions": {
+    "create": "Utwórz link do odbioru",
+    "copy": "Kopiuj link",
+    "copied": "Skopiowano link",
+    "open": "Szczegóły",
+    "openPage": "Otwórz stronę przesyłania",
+    "edit": "Edytuj",
+    "disable": "Wyłącz",
+    "enable": "Włącz",
+    "delete": "Usuń",
+    "more": "Akcje dla: {{name}}",
+    "retry": "Spróbuj ponownie",
+    "loadMore": "Wczytaj więcej"
+  },
+  "columns": {
+    "name": "Nazwa",
+    "state": "Stan",
+    "security": "Zabezpieczenia",
+    "files": "Pliki",
+    "size": "Rozmiar",
+    "actions": "Akcje"
+  },
+  "search": {
+    "label": "Szukaj linków do odbioru"
+  },
+  "filter": {
+    "label": "Pokaż",
+    "all": "Wszystkie",
+    "active": "Aktywne",
+    "ended": "Zakończone"
+  },
+  "state": {
+    "active": "Aktywny",
+    "inactive": "Wyłączony",
+    "expired": "Wygasły",
+    "suspended": "Zawieszony"
+  },
+  "expiry": {
+    "never": "Bez wygaśnięcia",
+    "left": "Zostało {{time}}"
+  },
+  "security": {
+    "password": "Hasło",
+    "open": "Publiczny"
+  },
+  "empty": {
+    "title": "Brak linków do odbioru",
+    "text": "Utwórz link i wyślij go komukolwiek: prześle ci pliki bez konta.",
+    "filtered": "Żaden link do odbioru nie pasuje"
+  },
+  "sections": {
+    "layout": "Układ strony",
+    "expiry": "Wygaśnięcie",
+    "password": "Ochrona hasłem",
+    "limits": "Limity",
+    "types": "Dozwolone typy plików",
+    "fields": "Dane przesyłającego",
+    "notify": "Powiadomienie e-mail"
+  },
+  "layout": {
+    "standard": "Układ domyślny",
+    "standardHelp": "Prosta karta przesyłania.",
+    "hero": "Styl WeTransfer",
+    "heroHelp": "Tło na całą stronę z kartą przesyłania na wierzchu."
+  },
+  "summary": {
+    "never": "Bez wygaśnięcia",
+    "on": "Wł.",
+    "off": "Wył.",
+    "unlimited": "Bez limitu",
+    "allTypes": "Wszystkie typy"
+  },
+  "form": {
+    "title": "Utwórz link do odbioru",
+    "editTitle": "Edytuj link do odbioru",
+    "name": "Nazwa linku",
+    "namePlaceholder": "Na przykład: Dokumenty projektu, Zdjęcia ze ślubu",
+    "nameRequired": "Nazwa linku jest wymagana.",
+    "description": "Opis",
+    "descriptionPlaceholder": "Opcjonalnie: widoczny dla przesyłających",
+    "expiryHelp": "Zostaw puste, a link nigdy nie wygaśnie.",
+    "expiryPlaceholder": "Bez wygaśnięcia",
+    "expiryRequired": "Administrator wymaga daty wygaśnięcia.",
+    "expiryPast": "Wybierz moment w przyszłości.",
+    "maxLifetime": "Administrator ogranicza linki do {{days}} dni.",
+    "protect": "Wymagaj hasła od przesyłających",
+    "password": "Hasło",
+    "passwordHelp": "Przesyłający podają to hasło, zanim będą mogli wysłać pliki.",
+    "passwordKeep": "Zostaw puste, aby zachować obecne hasło.",
+    "passwordRequired": "Wpisz hasło lub wygeneruj je.",
+    "passwordMin": "Co najmniej {{n}} znaków.",
+    "passwordMix": "Użyj co najmniej jednej litery i jednej cyfry.",
+    "generate": "Generuj",
+    "maxFiles": "Maksymalna liczba plików",
+    "maxFileSize": "Maksymalny rozmiar pliku",
+    "maxTotal": "Łączny limit przesyłania",
+    "maxTotalHelp": "Wszystko, co zostanie przesłane tym linkiem, łącznie. Odebrane pliki wliczają się do twojego miejsca.",
+    "unit": "Jednostka",
+    "unlimited": "Bez limitu",
+    "notify": "Powiadom mnie e-mailem, gdy nadejdą pliki",
+    "notifyHelp": "Dostajesz jeden e-mail, gdy przesyłający skończy.",
+    "notifyNoSmtp": "Poczta nie jest skonfigurowana na tym serwerze, więc powiadomienia są wyłączone.",
+    "openWarning": "Każdy, kto ma link, może przesyłać pliki bez hasła i bez łącznego limitu. Rozważ hasło lub limit.",
+    "cancel": "Anuluj",
+    "submit": "Utwórz link",
+    "save": "Zapisz"
+  },
+  "types": {
+    "help": "Zostaw wszystko niezaznaczone, aby przyjmować każdy typ pliku.",
+    "document": "Dokumenty",
+    "documentHelp": "PDF, Word, Excel, PowerPoint, tekst, ZIP, RAR, 7z",
+    "media": "Multimedia",
+    "mediaHelp": "Zdjęcia, filmy i dźwięk",
+    "other": "Inne",
+    "otherHelp": "Wpisz rozszerzenia bez kropki, oddzielone spacjami, przecinkami, myślnikami lub kreskami pionowymi.",
+    "otherPlaceholder": "np. dwg, psd, ai",
+    "otherRequired": "Wpisz co najmniej jedno rozszerzenie.",
+    "otherInvalid": "Tylko litery i cyfry, do 16 znaków każde.",
+    "tooMany": "Łącznie najwyżej {{n}} rozszerzeń."
+  },
+  "fields": {
+    "help": "O co pyta strona przesyłania.",
+    "name": "Imię",
+    "email": "E-mail",
+    "note": "Notatka"
+  },
+  "policy": {
+    "hidden": "Ukryte",
+    "optional": "Opcjonalne",
+    "required": "Wymagane"
+  },
+  "created": {
+    "title": "Link do odbioru",
+    "ready": "Twój link do odbioru jest gotowy:",
+    "until": "Do {{date}}",
+    "total": "Do {{size}}",
+    "close": "Zamknij",
+    "downloadQr": "Pobierz kod QR",
+    "qr": "Kod QR linku do odbioru"
+  },
+  "detail": {
+    "title": "Szczegóły linku do odbioru",
+    "created": "Utworzono",
+    "files": "Odebrane pliki",
+    "from": "Od",
+    "anonymous": "Anonim",
+    "receivedAt": "Odebrano",
+    "noFiles": "Nic jeszcze nie odebrano",
+    "preview": "Otwórz",
+    "previewNamed": "Otwórz {{name}}",
+    "download": "Pobierz",
+    "downloadNamed": "Pobierz {{name}}",
+    "downloadAll": "Pobierz wszystko (ZIP)",
+    "copyToFiles": "Skopiuj do Moich plików",
+    "copyNamed": "Skopiuj {{name}} do Moich plików",
+    "copied": "{{name}} jest teraz w Moich plikach.",
+    "deleteFile": "Usuń",
+    "deleteNamed": "Usuń {{name}}",
+    "deleteFileTitle": "Usunąć ten plik?",
+    "deleteFileText": "{{name}} zostanie trwale usunięty i przestanie liczyć się do twojego miejsca."
+  },
+  "delete": {
+    "title": "Usunąć ten link do odbioru?",
+    "text": "Link natychmiast przestaje działać, a pliki odebrane za jego pomocą są usuwane. Kopie w Moich plikach zostają.",
+    "confirm": "Usuń"
+  }
+}

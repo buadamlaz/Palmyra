@@ -589,6 +589,16 @@ CREATE TABLE reverse_share_assets (
     FOREIGN KEY (created_by)        REFERENCES users(id)           ON DELETE SET NULL
 );
 
+-- table reverse_share_password_failures
+CREATE TABLE reverse_share_password_failures (
+    id               TEXT NOT NULL PRIMARY KEY,
+    reverse_share_id TEXT NOT NULL,
+    occurred_at      TEXT NOT NULL,
+    ip               TEXT NULL CHECK (ip IS NULL OR length(ip) <= 45),
+
+    FOREIGN KEY (reverse_share_id) REFERENCES reverse_shares(id) ON DELETE CASCADE
+);
+
 -- table reverse_share_upload_sessions
 CREATE TABLE reverse_share_upload_sessions (
     id                     TEXT    NOT NULL PRIMARY KEY,
@@ -655,7 +665,8 @@ CREATE TABLE reverse_shares (
     file_count             INTEGER NOT NULL DEFAULT 0 CHECK (file_count >= 0),
     total_bytes            INTEGER NOT NULL DEFAULT 0 CHECK (total_bytes >= 0),
     created_at             TEXT    NOT NULL,
-    updated_at             TEXT    NOT NULL,
+    updated_at             TEXT    NOT NULL, max_total_bytes INTEGER NULL
+        CHECK (max_total_bytes IS NULL OR max_total_bytes > 0),
 
     CHECK ( (suspended_at IS NULL AND suspended_reason IS NULL)
          OR (suspended_at IS NOT NULL AND suspended_reason IS NOT NULL) ),
@@ -1283,6 +1294,10 @@ CREATE INDEX ix_reverse_shares_owner     ON reverse_shares(owner_id, created_at 
 
 -- index ix_rs_assets_share
 CREATE INDEX ix_rs_assets_share          ON reverse_share_assets(reverse_share_id, created_at DESC);
+
+-- index ix_rs_password_failures_share
+CREATE INDEX ix_rs_password_failures_share
+    ON reverse_share_password_failures(reverse_share_id, occurred_at);
 
 -- index ix_rs_upload_sessions_batch
 CREATE INDEX ix_rs_upload_sessions_batch

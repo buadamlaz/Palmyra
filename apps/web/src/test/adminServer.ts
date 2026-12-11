@@ -159,7 +159,10 @@ export function defaultSettings() {
     authProvidersEnabled: true,
   };
   const quotas: Quotas = { defaultUserQuotaBytes: 10 * GIB, maxFileSizeBytes: null };
-  const publicLinks: PublicLinks = { maxPublicLinkLifetimeDays: null };
+  const publicLinks: PublicLinks = {
+    maxPublicLinkLifetimeDays: null,
+    reverseShareDefaultMaxTotalBytes: GIB,
+  };
   const smtp: Smtp = {
     enabled: true,
     host: "smtp.example.test",

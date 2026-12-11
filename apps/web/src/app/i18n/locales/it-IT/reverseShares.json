@@ -1,1 +1,169 @@
-{}
+{
+  "pageTitle": "Link di ricezione",
+  "actions": {
+    "create": "Crea link di ricezione",
+    "copy": "Copia link",
+    "copied": "Link copiato",
+    "open": "Dettagli",
+    "openPage": "Apri pagina di caricamento",
+    "edit": "Modifica",
+    "disable": "Disattiva",
+    "enable": "Attiva",
+    "delete": "Elimina",
+    "more": "Azioni per {{name}}",
+    "retry": "Riprova",
+    "loadMore": "Carica altro"
+  },
+  "columns": {
+    "name": "Nome",
+    "state": "Stato",
+    "security": "Sicurezza",
+    "files": "File",
+    "size": "Dimensione",
+    "actions": "Azioni"
+  },
+  "search": {
+    "label": "Cerca link di ricezione"
+  },
+  "filter": {
+    "label": "Mostra",
+    "all": "Tutti",
+    "active": "Attivi",
+    "ended": "Terminati"
+  },
+  "state": {
+    "active": "Attivo",
+    "inactive": "Disattivato",
+    "expired": "Scaduto",
+    "suspended": "Sospeso"
+  },
+  "expiry": {
+    "never": "Nessuna scadenza",
+    "left": "Restano {{time}}"
+  },
+  "security": {
+    "password": "Password",
+    "open": "Pubblico"
+  },
+  "empty": {
+    "title": "Ancora nessun link di ricezione",
+    "text": "Crea un link e invialo a chiunque: caricheranno file per te senza un account.",
+    "filtered": "Nessun link di ricezione corrisponde"
+  },
+  "sections": {
+    "layout": "Layout della pagina",
+    "expiry": "Scadenza",
+    "password": "Protezione con password",
+    "limits": "Limiti",
+    "types": "Tipi di file consentiti",
+    "fields": "Dati di chi carica",
+    "notify": "Notifica via email"
+  },
+  "layout": {
+    "standard": "Layout predefinito",
+    "standardHelp": "Una semplice scheda di caricamento.",
+    "hero": "Stile WeTransfer",
+    "heroHelp": "Uno sfondo a pagina intera con la scheda di caricamento sopra."
+  },
+  "summary": {
+    "never": "Nessuna scadenza",
+    "on": "Sì",
+    "off": "No",
+    "unlimited": "Illimitato",
+    "allTypes": "Tutti i tipi"
+  },
+  "form": {
+    "title": "Crea link di ricezione",
+    "editTitle": "Modifica link di ricezione",
+    "name": "Nome del link",
+    "namePlaceholder": "Ad esempio: Documenti del progetto, Foto del matrimonio",
+    "nameRequired": "Il nome del link è obbligatorio.",
+    "description": "Descrizione",
+    "descriptionPlaceholder": "Facoltativo: mostrata a chi carica",
+    "expiryHelp": "Lascia vuoto e il link non scade mai.",
+    "expiryPlaceholder": "Nessuna scadenza",
+    "expiryRequired": "Il tuo amministratore richiede una data di scadenza.",
+    "expiryPast": "Scegli un momento futuro.",
+    "maxLifetime": "Il tuo amministratore limita i link a {{days}} giorni.",
+    "protect": "Chiedi una password a chi carica",
+    "password": "Password",
+    "passwordHelp": "Chi carica inserisce questa password prima di poter inviare file.",
+    "passwordKeep": "Lascia vuoto per mantenere la password attuale.",
+    "passwordRequired": "Inserisci una password o generane una.",
+    "passwordMin": "Almeno {{n}} caratteri.",
+    "passwordMix": "Usa almeno una lettera e una cifra.",
+    "generate": "Genera",
+    "maxFiles": "Numero massimo di file",
+    "maxFileSize": "Dimensione massima per file",
+    "maxTotal": "Limite totale di caricamento",
+    "maxTotalHelp": "Tutto ciò che viene caricato tramite questo link, in totale. I file ricevuti contano sul tuo spazio.",
+    "unit": "Unità",
+    "unlimited": "Illimitato",
+    "notify": "Avvisami via email quando arrivano file",
+    "notifyHelp": "Ricevi un'email quando chi carica ha finito.",
+    "notifyNoSmtp": "L'email non è configurata su questo server, quindi le notifiche sono disattivate.",
+    "openWarning": "Chiunque abbia il link può caricare senza password e senza limite totale. Valuta una password o un limite.",
+    "cancel": "Annulla",
+    "submit": "Crea link",
+    "save": "Salva"
+  },
+  "types": {
+    "help": "Lascia tutto deselezionato per accettare ogni tipo di file.",
+    "document": "Documenti",
+    "documentHelp": "PDF, Word, Excel, PowerPoint, testo, ZIP, RAR, 7z",
+    "media": "Media",
+    "mediaHelp": "Foto, video e audio",
+    "other": "Altro",
+    "otherHelp": "Inserisci le estensioni senza il punto, separate da spazi, virgole, trattini o barre verticali.",
+    "otherPlaceholder": "es. dwg, psd, ai",
+    "otherRequired": "Inserisci almeno un'estensione.",
+    "otherInvalid": "Solo lettere e cifre, fino a 16 ciascuna.",
+    "tooMany": "Al massimo {{n}} estensioni in totale."
+  },
+  "fields": {
+    "help": "Cosa chiede la pagina di caricamento.",
+    "name": "Nome",
+    "email": "Email",
+    "note": "Nota"
+  },
+  "policy": {
+    "hidden": "Nascosto",
+    "optional": "Facoltativo",
+    "required": "Obbligatorio"
+  },
+  "created": {
+    "title": "Link di ricezione",
+    "ready": "Il tuo link di ricezione è pronto:",
+    "until": "Fino al {{date}}",
+    "total": "Fino a {{size}}",
+    "close": "Chiudi",
+    "downloadQr": "Scarica codice QR",
+    "qr": "Codice QR del link di ricezione"
+  },
+  "detail": {
+    "title": "Dettagli del link di ricezione",
+    "created": "Creato",
+    "files": "File ricevuti",
+    "from": "Da",
+    "anonymous": "Anonimo",
+    "receivedAt": "Ricevuto",
+    "noFiles": "Ancora nulla ricevuto",
+    "preview": "Apri",
+    "previewNamed": "Apri {{name}}",
+    "download": "Scarica",
+    "downloadNamed": "Scarica {{name}}",
+    "downloadAll": "Scarica tutto (ZIP)",
+    "copyToFiles": "Copia in I miei file",
+    "copyNamed": "Copia {{name}} in I miei file",
+    "copied": "{{name}} è ora in I miei file.",
+    "deleteFile": "Elimina",
+    "deleteNamed": "Elimina {{name}}",
+    "deleteFileTitle": "Eliminare questo file?",
+    "deleteFileText": "{{name}} viene eliminato definitivamente e non conta più sul tuo spazio."
+  },
+  "delete": {
+    "title": "Eliminare questo link di ricezione?",
+    "text": "Il link smette subito di funzionare e i file ricevuti tramite esso vengono eliminati. Le copie in I miei file restano.",
+    "confirm": "Elimina"
+  }
+}

@@ -19,6 +19,7 @@ use crate::infra::http::extractors::Authenticated;
 use crate::infra::http::request_id::{tag_error, RequestId};
 
 use super::super::cancel::TransferCaller;
+use super::super::model::TransferOwner;
 use super::error::TusError;
 use super::headers::{
     self, imf_fixdate, method_override, no_store, number_header, protocol_header, text_header,
@@ -90,7 +91,7 @@ pub async fn protocol_headers(request: Request, next: Next) -> Response {
     response
 }
 
-fn failure(error: &TusError, request_id: Option<&RequestId>) -> Response {
+pub(crate) fn failure(error: &TusError, request_id: Option<&RequestId>) -> Response {
     let api_error = error.api_error();
     if api_error.status().is_server_error() {
         tracing::error!(kind = error.kind(), "upload request failed");
@@ -217,6 +218,17 @@ async fn create_upload(
     Authenticated(principal): Authenticated,
     request: Request,
 ) -> Response {
+    create_response(&service, principal.user_id.into(), None, request).await
+}
+
+/// Creates an upload for `owner`; `mount` is the path the upload is
+/// addressed under when it is not the signed-in TUS mount.
+pub(crate) async fn create_response(
+    service: &TusService,
+    owner: TransferOwner,
+    mount: Option<String>,
+    request: Request,
+) -> Response {
     let request_id = RequestId::of(&request);
     let (parts, body) = request.into_parts();
     let outcome = async {
@@ -228,8 +240,9 @@ async fn create_upload(
         let body = carries_body(&parts.headers).then_some(body);
         service
             .create(
-                principal.user_id,
+                owner,
                 CreateInput {
+                    mount,
                     metadata,
                     length,
                     body,
@@ -255,16 +268,14 @@ async fn create_upload(
     }
 }
 
-async fn head(
+pub(crate) async fn head(
     service: &TusService,
-    principal: &Authenticated,
+    owner: TransferOwner,
     raw_id: &str,
     request_headers: &HeaderMap,
 ) -> Result<Response, TusError> {
     headers::require_version(request_headers)?;
-    let head = service
-        .head(principal.0.user_id, upload_id(raw_id)?)
-        .await?;
+    let head = service.head(owner, upload_id(raw_id)?).await?;
     let mut response = StatusCode::OK.into_response();
     let headers = response.headers_mut();
     headers.insert(UPLOAD_OFFSET, number_header(head.offset));
@@ -280,9 +291,9 @@ async fn head(
     Ok(response)
 }
 
-async fn patch(
+pub(crate) async fn patch(
     service: &TusService,
-    principal: &Authenticated,
+    owner: TransferOwner,
     raw_id: &str,
     request_headers: &HeaderMap,
     body: axum::body::Body,
@@ -297,7 +308,7 @@ async fn patch(
     let length = headers::patch_length(request_headers)?;
     let patched = service
         .patch(
-            principal.0.user_id,
+            owner,
             id,
             PatchInput {
                 client_offset,
@@ -319,20 +330,14 @@ async fn patch(
     Ok(response)
 }
 
-async fn terminate(
+pub(crate) async fn terminate(
     service: &TusService,
-    principal: &Authenticated,
+    caller: &TransferCaller,
     raw_id: &str,
     request_headers: &HeaderMap,
-    client: ClientMetadata,
 ) -> Result<Response, TusError> {
     headers::require_version(request_headers)?;
-    let caller = TransferCaller {
-        owner: principal.0.user_id,
-        username: principal.0.username.clone(),
-        client,
-    };
-    service.terminate(&caller, upload_id(raw_id)?).await?;
+    service.terminate(caller, upload_id(raw_id)?).await?;
     Ok(StatusCode::NO_CONTENT.into_response())
 }
 
@@ -369,7 +374,7 @@ async fn head_upload(
     request: Request,
 ) -> Response {
     let request_id = RequestId::of(&request);
-    match head(&service, &principal, &id, request.headers()).await {
+    match head(&service, principal.0.user_id.into(), &id, request.headers()).await {
         Ok(response) => response,
         Err(error) => failure(&error, request_id.as_ref()),
     }
@@ -428,7 +433,7 @@ async fn patch_upload(
     let (parts, body) = request.into_parts();
     match patch(
         &service,
-        &principal,
+        principal.0.user_id.into(),
         &id,
         &parts.headers,
         body,
@@ -467,8 +472,8 @@ async fn terminate_upload(
     request: Request,
 ) -> Response {
     let request_id = RequestId::of(&request);
-    let client = client_metadata(&request);
-    match terminate(&service, &principal, &id, request.headers(), client).await {
+    let caller = signed_in_caller(&principal, client_metadata(&request));
+    match terminate(&service, &caller, &id, request.headers()).await {
         Ok(response) => response,
         Err(error) => failure(&error, request_id.as_ref()),
     }
@@ -510,22 +515,46 @@ async fn override_upload(
     Path(id): Path<String>,
     request: Request,
 ) -> Response {
+    let owner = principal.0.user_id.into();
+    override_response(&service, owner, &id, request, |client| {
+        signed_in_caller(&principal, client)
+    })
+    .await
+}
+
+fn signed_in_caller(principal: &Authenticated, client: ClientMetadata) -> TransferCaller {
+    TransferCaller {
+        owner: principal.0.user_id.into(),
+        username: principal.0.username.clone(),
+        client,
+    }
+}
+
+/// `X-HTTP-Method-Override` dispatch shared by the signed-in and the
+/// reverse-share mounts.
+pub(crate) async fn override_response(
+    service: &TusService,
+    owner: TransferOwner,
+    id: &str,
+    request: Request,
+    caller: impl FnOnce(ClientMetadata) -> TransferCaller,
+) -> Response {
     let request_id = RequestId::of(&request);
     let (parts, body) = request.into_parts();
     let outcome = async {
         headers::require_version(&parts.headers)?;
         match method_override(&parts.headers)? {
-            Some(MethodOverride::Head) => head(&service, &principal, &id, &parts.headers).await,
+            Some(MethodOverride::Head) => head(service, owner, id, &parts.headers).await,
             Some(MethodOverride::Delete) => {
                 let client =
                     client_metadata_from(&parts.headers, &parts.extensions, request_id.as_ref());
-                terminate(&service, &principal, &id, &parts.headers, client).await
+                terminate(service, &caller(client), id, &parts.headers).await
             }
             Some(MethodOverride::Patch) => {
                 patch(
-                    &service,
-                    &principal,
-                    &id,
+                    service,
+                    owner,
+                    id,
                     &parts.headers,
                     body,
                     request_id.as_ref(),

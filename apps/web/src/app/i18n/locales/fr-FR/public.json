@@ -51,5 +51,50 @@
     "title": "Ce lien n’est pas disponible",
     "text": "Le partage a peut-être expiré, atteint sa limite de téléchargements ou été supprimé par son propriétaire. Si vous avez encore besoin des fichiers, demandez un nouveau lien à la personne qui les a partagés.",
     "home": "Aller à la page d’accueil"
+  },
+  "receive": {
+    "untitled": "Envoyer des fichiers",
+    "rules": {
+      "types": "Acceptés : {{list}}",
+      "size": "Jusqu'à {{size}} par fichier",
+      "files": "{{n}} fichiers de plus",
+      "total": "{{size}} restants",
+      "expires": "Ouvert jusqu'au {{date}}"
+    },
+    "drop": {
+      "title": "Déposez des fichiers ici ou cliquez pour choisir",
+      "text": "Vos fichiers vont directement à la personne qui vous a envoyé ce lien."
+    },
+    "remove": "Retirer {{name}}",
+    "fields": {
+      "name": "Votre nom",
+      "email": "Votre e-mail",
+      "note": "Note",
+      "password": "Mot de passe",
+      "required": "Ce champ est obligatoire.",
+      "emailInvalid": "Saisissez une adresse e-mail valide."
+    },
+    "problem": {
+      "type": "Ce type de fichier n'est pas accepté.",
+      "size": "Supérieur à {{size}}.",
+      "empty": "Les fichiers vides ne peuvent pas être envoyés.",
+      "files": "Ce lien n'accepte plus que {{n}} fichiers.",
+      "total": "La sélection dépasse les {{size}} que ce lien accepte encore."
+    },
+    "send": "Envoyer",
+    "sendCount": "Envoyer {{n}} fichiers",
+    "progress": {
+      "title": "Envoi : {{sent}} sur {{total}}"
+    },
+    "done": {
+      "title": "Fichiers envoyés",
+      "partial": "Certains fichiers n'ont pas pu être envoyés",
+      "text": "{{n}} fichiers ont été remis.",
+      "again": "Envoyer d'autres fichiers"
+    },
+    "unavailable": {
+      "title": "Ce lien d'envoi n'est pas disponible",
+      "text": "Il a peut-être expiré, atteint sa limite ou été désactivé par son propriétaire. Demandez un nouveau lien à la personne qui vous l'a envoyé."
+    }
   }
 }

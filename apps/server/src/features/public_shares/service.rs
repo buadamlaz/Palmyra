@@ -35,8 +35,12 @@ pub const GRANT_LIFETIME: Duration = Duration::hours(12);
 /// revoked when a new one is issued.
 pub const MAX_GRANTS_PER_CLIENT: i64 = 20;
 /// Failed password attempts per share, across all clients, per window.
-pub const PASSWORD_FAILURE_BUDGET: i64 = 50;
+/// Wrong passwords a share accepts from all clients together per window.
+pub const PASSWORD_FAILURE_BUDGET: i64 = 20;
 pub const PASSWORD_FAILURE_WINDOW: Duration = Duration::hours(1);
+/// Wrong passwords one client address may send to one share per window.
+pub const CLIENT_FAILURE_BUDGET: i64 = 5;
+pub const CLIENT_FAILURE_WINDOW: Duration = Duration::minutes(15);
 /// One grant counts at most one view per window.
 pub const VIEW_WINDOW: Duration = Duration::minutes(30);
 
@@ -199,7 +203,7 @@ impl PublicShareService {
             .await?
             .filter(|share| share.open(now) && !share.exhausted());
         if let Some(share) = share.as_ref().filter(|share| share.password_hash.is_some()) {
-            self.check_failure_budget(share, now).await?;
+            self.check_failure_budget(share, client, now).await?;
         }
         let stored = share.as_ref().and_then(|share| share.password_hash.clone());
         let verified = self.verify(password, stored).await?;
@@ -216,8 +220,20 @@ impl PublicShareService {
     async fn check_failure_budget(
         &self,
         share: &ShareRow,
+        client: &ClientMetadata,
         now: Timestamp,
     ) -> Result<(), PublicShareError> {
+        if let Some(ip) = client.client_ip() {
+            let since = Self::before(now, CLIENT_FAILURE_WINDOW)?;
+            let (failures, oldest) =
+                repo::password_failures_from(self.pools.reader().executor(), &share.id, ip, since)
+                    .await?;
+            if failures >= CLIENT_FAILURE_BUDGET {
+                return Err(PublicShareError::FailureBudget {
+                    retry_after: retry_after(oldest, CLIENT_FAILURE_WINDOW, now),
+                });
+            }
+        }
         let since = Self::before(now, PASSWORD_FAILURE_WINDOW)?;
         let (failures, oldest) =
             repo::password_failures(self.pools.reader().executor(), &share.id, since).await?;
@@ -489,7 +505,7 @@ impl PublicShareService {
                 self.downloads
                     .deliver(DownloadRequest {
                         owner: share.owner,
-                        file,
+                        file: file.into(),
                         disposition,
                         headers,
                     })
@@ -848,6 +864,15 @@ fn shared_path(chain: &[ChainLink]) -> Option<Vec<PublicShareFolder>> {
             })
             .collect(),
     )
+}
+
+/// Seconds until the oldest failure in the window leaves it.
+fn retry_after(oldest: Option<Timestamp>, window: Duration, now: Timestamp) -> u64 {
+    let seconds = oldest
+        .map(|oldest| (oldest.get() + window - now.get()).whole_seconds())
+        .unwrap_or(1)
+        .max(1);
+    u64::try_from(seconds).unwrap_or(1)
 }
 
 #[cfg(test)]

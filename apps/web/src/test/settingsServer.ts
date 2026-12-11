@@ -87,6 +87,7 @@ function effectiveSettings(): EffectiveSettings {
     maxConcurrentTransfers: 3,
     maxFileSizeBytes: null,
     maxPublicLinkLifetimeDays: null,
+    reverseShareDefaultMaxTotalBytes: 1024 * 1024 * 1024,
     passwordMinLength: 8,
     publicLinkPasswordMinLength: 8,
     quotaBytes: null,

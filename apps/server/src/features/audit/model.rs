@@ -320,6 +320,14 @@ pub enum AuditAction {
     SharePasswordChanged,
     ShareItemsChanged,
     ShareDeleted,
+    ReverseShareCreated,
+    ReverseShareUpdated,
+    ReverseSharePasswordChanged,
+    ReverseShareDeleted,
+    ReverseShareUploadCompleted,
+    ReceivedFileUploaded,
+    ReceivedFileDeleted,
+    ReceivedFileCopied,
 }
 
 impl AuditAction {
@@ -376,6 +384,14 @@ impl AuditAction {
         Self::SharePasswordChanged,
         Self::ShareItemsChanged,
         Self::ShareDeleted,
+        Self::ReverseShareCreated,
+        Self::ReverseShareUpdated,
+        Self::ReverseSharePasswordChanged,
+        Self::ReverseShareDeleted,
+        Self::ReverseShareUploadCompleted,
+        Self::ReceivedFileUploaded,
+        Self::ReceivedFileDeleted,
+        Self::ReceivedFileCopied,
     ];
 
     pub const fn as_str(self) -> &'static str {
@@ -432,6 +448,14 @@ impl AuditAction {
             Self::SharePasswordChanged => "SHARE_PASSWORD_CHANGED",
             Self::ShareItemsChanged => "SHARE_ITEMS_CHANGED",
             Self::ShareDeleted => "SHARE_DELETED",
+            Self::ReverseShareCreated => "REVERSE_SHARE_CREATED",
+            Self::ReverseShareUpdated => "REVERSE_SHARE_UPDATED",
+            Self::ReverseSharePasswordChanged => "REVERSE_SHARE_PASSWORD_CHANGED",
+            Self::ReverseShareDeleted => "REVERSE_SHARE_DELETED",
+            Self::ReverseShareUploadCompleted => "REVERSE_SHARE_UPLOAD_COMPLETED",
+            Self::ReceivedFileUploaded => "RECEIVED_FILE_UPLOADED",
+            Self::ReceivedFileDeleted => "RECEIVED_FILE_DELETED",
+            Self::ReceivedFileCopied => "RECEIVED_FILE_COPIED",
         }
     }
 
@@ -488,7 +512,15 @@ impl AuditAction {
             | Self::ShareUpdated
             | Self::SharePasswordChanged
             | Self::ShareItemsChanged
-            | Self::ShareDeleted => WritePath::InTransaction,
+            | Self::ShareDeleted
+            | Self::ReverseShareCreated
+            | Self::ReverseShareUpdated
+            | Self::ReverseSharePasswordChanged
+            | Self::ReverseShareDeleted
+            | Self::ReverseShareUploadCompleted
+            | Self::ReceivedFileUploaded
+            | Self::ReceivedFileDeleted
+            | Self::ReceivedFileCopied => WritePath::InTransaction,
         }
     }
 }

@@ -1,6 +1,6 @@
-import { resolveApiUrl } from "../../../shared/api/basePath";
-import { CSRF_COOKIE, CSRF_HEADER, readCookie } from "../../../shared/api/csrf";
-import { ApiError, type ErrorCode } from "../../../shared/errors";
+import { resolveApiUrl } from "../api/basePath";
+import { CSRF_COOKIE, CSRF_HEADER, readCookie } from "../api/csrf";
+import { ApiError, type ErrorCode } from "../errors";
 
 /**
  * A small TUS 1.0 client for the server's `/uploads/tus` endpoints: create,
@@ -18,6 +18,8 @@ export interface TusTarget {
   name: string;
   contentType: string;
   size: number;
+  /** Further metadata pairs a backend needs, e.g. a reverse share session. */
+  extra?: readonly (readonly [string, string])[];
 }
 
 export interface Created {
@@ -41,6 +43,9 @@ function metadata(target: TusTarget): string {
   ];
   if (target.contentType !== "") {
     pairs.push(["filetype", target.contentType]);
+  }
+  for (const [key, value] of target.extra ?? []) {
+    pairs.push([key, value]);
   }
   return pairs.map(([key, value]) => `${key} ${base64(value)}`).join(",");
 }

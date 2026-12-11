@@ -5,10 +5,9 @@ use crate::domain::bytes::ByteSize;
 use crate::domain::id::Id;
 use crate::domain::time::Timestamp;
 use crate::features::folders::FolderId;
-use crate::features::users::model::UserId;
 
 use super::super::error::TransferError;
-use super::super::model::{SessionItemId, TransferSessionId, UploadKind};
+use super::super::model::{SessionItemId, TransferOwner, TransferSessionId, UploadKind};
 use super::super::repo::{bytes, column, invariant, optional_bytes, optional_parsed, parsed};
 use super::super::state::{ItemState, TransferSessionState};
 
@@ -37,7 +36,8 @@ const SELECT_BINDING: &str = "SELECT ts.state AS session_state, ts.target_folder
       FROM transfer_sessions ts
       JOIN transfer_session_files t ON t.transfer_session_id = ts.id
       LEFT JOIN tus_uploads tu ON tu.transfer_session_file_id = t.id
-     WHERE ts.id = ?1 AND ts.user_id = ?2 AND t.id = ?3";
+     WHERE ts.id = ?1 AND (ts.user_id = ?2 OR ts.reverse_share_upload_session_id = ?2)
+       AND t.id = ?3";
 
 const SELECT_UPLOAD: &str = "SELECT tu.id, tu.transfer_session_file_id, t.transfer_session_id,
         t.state AS item_state,
@@ -45,13 +45,17 @@ const SELECT_UPLOAD: &str = "SELECT tu.id, tu.transfer_session_file_id, t.transf
       FROM tus_uploads tu
       JOIN transfer_session_files t ON t.id = tu.transfer_session_file_id
       JOIN transfer_sessions ts ON ts.id = t.transfer_session_id
-     WHERE tu.id = ?1 AND ts.user_id = ?2 AND tu.owner_user_id = ?2";
+     WHERE tu.id = ?1
+       AND ((ts.user_id = ?2 AND tu.owner_user_id = ?2)
+            OR (ts.reverse_share_upload_session_id = ?2
+                AND tu.reverse_share_upload_session_id = ?2))";
 
 const INSERT_UPLOAD: &str = "INSERT INTO tus_uploads
-        (id, transfer_session_file_id, owner_user_id, upload_length, upload_defer_length,
-         upload_offset, staging_path, metadata_json, state, locked_by, lock_expires_at,
-         created_at, updated_at, expires_at)
-      VALUES (?1, ?2, ?3, ?4, ?5, 0, ?6, ?7, 'created', ?8, ?9, ?10, ?10, ?11)";
+        (id, transfer_session_file_id, owner_user_id, reverse_share_upload_session_id,
+         upload_length, upload_defer_length, upload_offset, staging_path, metadata_json, state,
+         locked_by, lock_expires_at, created_at, updated_at, expires_at)
+      VALUES (?1, ?2, CASE WHEN ?12 IS NULL THEN ?3 END, ?12, ?4, ?5, 0, ?6, ?7, 'created', ?8,
+              ?9, ?10, ?10, ?11)";
 
 const START_ITEM: &str = "UPDATE transfer_session_files
       SET state = 'uploading', updated_at = ?3
@@ -78,14 +82,14 @@ const ACQUIRE_LEASE: &str = concat!(
           expires_at = ",
     extended_expiry!("?5"),
     "
-    WHERE id = ?1 AND owner_user_id = ?6
+    WHERE id = ?1 AND (owner_user_id = ?6 OR reverse_share_upload_session_id = ?6)
       AND state IN ('created', 'in_progress') AND expires_at > ?2
       AND (locked_by IS NULL OR lock_expires_at <= ?2)
       AND EXISTS (SELECT 1
                     FROM transfer_session_files t
                     JOIN transfer_sessions ts ON ts.id = t.transfer_session_id
                    WHERE t.id = tus_uploads.transfer_session_file_id
-                     AND ts.user_id = ?6
+                     AND (ts.user_id = ?6 OR ts.reverse_share_upload_session_id = ?6)
                      AND t.state = 'uploading'
                      AND ts.state IN ('created', 'uploading')
                      AND ts.expires_at > ?2
@@ -106,7 +110,8 @@ const SELECT_DENIAL: &str = "SELECT tu.state AS tus_state, tu.expires_at, tu.loc
       FROM tus_uploads tu
       JOIN transfer_session_files t ON t.id = tu.transfer_session_file_id
       JOIN transfer_sessions ts ON ts.id = t.transfer_session_id
-     WHERE tu.id = ?1 AND tu.owner_user_id = ?2";
+     WHERE tu.id = ?1
+       AND (tu.owner_user_id = ?2 OR tu.reverse_share_upload_session_id = ?2)";
 
 const RELEASE_LEASE: &str = "UPDATE tus_uploads
       SET locked_by = NULL, lock_expires_at = NULL, updated_at = ?3
@@ -193,7 +198,7 @@ pub struct UploadRow {
 pub struct NewUpload<'a> {
     pub id: TusUploadId,
     pub item: SessionItemId,
-    pub owner: UserId,
+    pub owner: TransferOwner,
     pub length: Option<ByteSize>,
     pub staging_path: &'a str,
     pub metadata_json: &'a str,
@@ -264,13 +269,13 @@ fn upload_from(row: &SqliteRow) -> Result<UploadRow, TransferError> {
 
 pub async fn find_binding(
     connection: &mut SqliteConnection,
-    owner: UserId,
+    owner: TransferOwner,
     session: TransferSessionId,
     item: SessionItemId,
 ) -> Result<Option<CreateBinding>, TransferError> {
     let row = sqlx::query(SELECT_BINDING)
         .bind(session.to_string())
-        .bind(owner.to_string())
+        .bind(owner.scope())
         .bind(item.to_string())
         .fetch_optional(connection)
         .await?;
@@ -279,12 +284,12 @@ pub async fn find_binding(
 
 pub async fn find_upload(
     connection: &mut SqliteConnection,
-    owner: UserId,
+    owner: TransferOwner,
     id: TusUploadId,
 ) -> Result<Option<UploadRow>, TransferError> {
     let row = sqlx::query(SELECT_UPLOAD)
         .bind(id.to_string())
-        .bind(owner.to_string())
+        .bind(owner.scope())
         .fetch_optional(connection)
         .await?;
     row.as_ref().map(upload_from).transpose()
@@ -297,7 +302,7 @@ pub async fn insert_upload(
     sqlx::query(INSERT_UPLOAD)
         .bind(upload.id.to_string())
         .bind(upload.item.to_string())
-        .bind(upload.owner.to_string())
+        .bind(upload.owner.user().to_string())
         .bind(upload.length.map(ByteSize::to_i64))
         .bind(i64::from(upload.length.is_none()))
         .bind(upload.staging_path)
@@ -306,6 +311,7 @@ pub async fn insert_upload(
         .bind(upload.lease.map(|(_, until)| until.to_string()))
         .bind(upload.now.to_string())
         .bind(upload.expires_at.to_string())
+        .bind(upload.owner.upload_session().map(|id| id.to_string()))
         .execute(connection)
         .await?;
     Ok(())
@@ -358,7 +364,7 @@ pub async fn persist_offset(
 }
 
 pub struct LeaseGrant<'a> {
-    pub owner: UserId,
+    pub owner: TransferOwner,
     pub id: TusUploadId,
     pub holder: &'a str,
     pub now: Timestamp,
@@ -396,7 +402,7 @@ pub async fn acquire_lease(
         .bind(grant.holder)
         .bind(grant.until.to_string())
         .bind(grant.extend_to.to_string())
-        .bind(grant.owner.to_string())
+        .bind(grant.owner.scope())
         .execute(&mut *connection)
         .await?
         .rows_affected();
@@ -414,7 +420,7 @@ pub async fn acquire_lease(
     }
     let row = sqlx::query(SELECT_DENIAL)
         .bind(grant.id.to_string())
-        .bind(grant.owner.to_string())
+        .bind(grant.owner.scope())
         .fetch_optional(&mut *connection)
         .await?;
     let Some(row) = row else {

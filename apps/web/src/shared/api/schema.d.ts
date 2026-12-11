@@ -1236,6 +1236,118 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/public/reverse-shares/{alias}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["public_reverse_share"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/public/reverse-shares/{alias}/sessions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["start_upload_session"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/public/reverse-shares/{alias}/sessions/current/complete": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["finish_upload_session"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/public/reverse-shares/{alias}/transfers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["create_reverse_share_transfer"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/public/reverse-shares/{alias}/transfers/{id}/complete": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["complete_reverse_share_transfer"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/public/reverse-shares/{alias}/uploads/tus": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["create_reverse_share_upload"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/public/reverse-shares/{alias}/uploads/tus/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["override_reverse_share_upload"];
+        delete: operations["terminate_reverse_share_upload"];
+        options?: never;
+        head: operations["head_reverse_share_upload"];
+        patch: operations["patch_reverse_share_upload"];
+        trace?: never;
+    };
     "/api/v1/public/shares/{alias}": {
         parameters: {
             query?: never;
@@ -1327,6 +1439,150 @@ export interface paths {
         put?: never;
         post?: never;
         delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/received-files/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete: operations["delete_received_file"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/received-files/{id}/content": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["received_content"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/received-files/{id}/copy": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["copy_received_file"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/received-files/{id}/preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["received_preview"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/reverse-shares": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["list_reverse_shares"];
+        put?: never;
+        post: operations["create_reverse_share"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/reverse-shares/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["get_reverse_share"];
+        put?: never;
+        post?: never;
+        delete: operations["delete_reverse_share"];
+        options?: never;
+        head?: never;
+        patch: operations["update_reverse_share"];
+        trace?: never;
+    };
+    "/api/v1/reverse-shares/{id}/archive": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["received_archive"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/reverse-shares/{id}/files": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["list_received_files"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/reverse-shares/{id}/password": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["set_reverse_share_password"];
+        post?: never;
+        delete: operations["remove_reverse_share_password"];
         options?: never;
         head?: never;
         patch?: never;
@@ -2105,6 +2361,21 @@ export interface components {
         };
         /** @enum {string} */
         CompletedState: "completed";
+        /** @description The My Files file a received file was copied to. */
+        CopiedFileView: {
+            fileId: string;
+            /** @description `null` for the My Files root. */
+            folderId: string | null;
+            name: string;
+            /** @description The stored name when a sibling already had the received name; otherwise `null`. */
+            renamedTo: string | null;
+            /** Format: int64 */
+            sizeBytes: number;
+        };
+        CopyReceivedFileRequest: {
+            /** @description The My Files folder the copy lands in; `null` or absent is the My Files root. */
+            folderId?: string | null;
+        };
         CreateFolderRequest: {
             description?: string | null;
             /** @example 2026 */
@@ -2206,6 +2477,49 @@ export interface components {
              */
             sortOrder?: number | null;
             tokenAuthMethod?: null | components["schemas"]["TokenAuthMethod"];
+        };
+        CreateReverseShareRequest: {
+            /** @description Custom link segment, 3 to 64 of `A-Z a-z 0-9 _ -`, stored lowercase. */
+            alias?: string | null;
+            /** @description Up to 50 extensions such as `pdf` or `.JPG`; stored lowercase without the dot. */
+            allowedExtensions?: string[] | null;
+            description?: string | null;
+            descriptionField?: null | components["schemas"]["FieldPolicy"];
+            emailField?: null | components["schemas"]["FieldPolicy"];
+            /**
+             * @description Absent or `null`: the administrator's default lifetime, if any.
+             * @example 2026-12-17T12:00:00.000Z
+             */
+            expiresAt?: string | null;
+            /** @description Default `true`. */
+            isActive?: boolean | null;
+            layout?: null | components["schemas"]["ReverseShareLayout"];
+            /**
+             * Format: int64
+             * @description Absent uses the administrator's default.
+             */
+            maxFileSizeBytes?: number | null;
+            /**
+             * Format: int32
+             * @description Absent uses the administrator's default.
+             */
+            maxFiles?: number | null;
+            /**
+             * Format: int64
+             * @description Bytes the link accepts in total. Absent uses the administrator's
+             *     default (`reverseShareDefaultMaxTotalBytes`); `null` means no limit.
+             */
+            maxTotalBytes?: number | null;
+            name?: string | null;
+            nameField?: null | components["schemas"]["FieldPolicy"];
+            /** @description Email the owner when an uploader finishes. Absent uses the administrator's default. */
+            notifyOwner?: boolean | null;
+            /** @description 8 to 256 characters. Stored only as an Argon2id hash. */
+            password?: string | null;
+        };
+        CreateReverseShareTransferRequest: {
+            /** @description One to 2 000 files, each with a known `sizeBytes`. `relativePath` is not accepted. */
+            files: components["schemas"]["TransferFileRequest"][];
         };
         CreateShareRequest: {
             /**
@@ -2316,6 +2630,11 @@ export interface components {
             quotaBytes: number | null;
             /** Format: int32 */
             receivedRetentionMaxDays: number | null;
+            /**
+             * Format: int64
+             * @description Prefill for a new upload link's total size; `null` is unlimited.
+             */
+            reverseShareDefaultMaxTotalBytes: number | null;
             smtpConfigured: boolean;
             /** @example local */
             storageProvider: string;
@@ -2394,7 +2713,7 @@ export interface components {
             leafFolderId: string;
         };
         /** @enum {string} */
-        ErrorCode: "VALIDATION_ERROR" | "INVALID_JSON" | "NOT_FOUND" | "METHOD_NOT_ALLOWED" | "FORBIDDEN" | "UNSUPPORTED_MEDIA_TYPE" | "REQUEST_BODY_TOO_LARGE" | "REQUEST_TIMEOUT" | "INTERNAL_ERROR" | "SERVICE_UNAVAILABLE" | "CURSOR_INVALID" | "RATE_LIMITED" | "CSRF_TOKEN_MISSING" | "CSRF_TOKEN_INVALID" | "ORIGIN_NOT_ALLOWED" | "IDEMPOTENCY_KEY_CONFLICT" | "IDEMPOTENCY_REQUEST_IN_PROGRESS" | "BATCH_TOO_LARGE" | "BATCH_DELETE_FAILED" | "FEATURE_UNAVAILABLE_SMTP" | "SETUP_ALREADY_COMPLETED" | "AUTH_REQUIRED" | "AUTH_INVALID_CREDENTIALS" | "AUTH_LOCKED" | "AUTH_PASSWORD_LOGIN_DISABLED" | "AUTH_RECENT_AUTH_REQUIRED" | "AUTH_PASSWORD_CHANGE_REQUIRED" | "AUTH_2FA_ENROLLMENT_REQUIRED" | "AUTH_2FA_REQUIRED" | "AUTH_2FA_INVALID" | "AUTH_2FA_CHALLENGE_EXPIRED" | "BACKUP_CODE_INVALID" | "TOTP_CODE_REPLAYED" | "TOTP_ALREADY_ENABLED" | "TOTP_NOT_ENROLLED" | "TOTP_REQUIRED_BY_POLICY" | "TOTP_ENROLLMENT_PENDING_MISSING" | "SESSION_NOT_FOUND" | "TRUSTED_DEVICE_DISABLED" | "TRUSTED_DEVICE_NOT_FOUND" | "PASSWORD_CURRENT_INVALID" | "PASSWORD_POLICY_VIOLATION" | "RESET_TOKEN_INVALID" | "RESET_TOKEN_EXPIRED" | "RESET_TOKEN_USED" | "EMAIL_VERIFICATION_TOKEN_INVALID" | "EMAIL_VERIFICATION_TOKEN_EXPIRED" | "EMAIL_VERIFICATION_NOT_PENDING" | "INVITE_NOT_FOUND" | "INVITE_EXPIRED" | "INVITE_ALREADY_USED" | "INVITE_REVOKED" | "USER_NOT_FOUND" | "USER_EMAIL_TAKEN" | "USER_USERNAME_TAKEN" | "LAST_ADMIN_PROTECTED" | "USER_HAS_NO_LOCAL_AUTH" | "DATABASE_BUSY" | "FILE_NOT_FOUND" | "FILE_NAME_CONFLICT" | "FOLDER_NOT_FOUND" | "FOLDER_DEPTH_EXCEEDED" | "FOLDER_CYCLE" | "FOLDER_DELETING" | "SHARE_NOT_FOUND" | "SHARE_ALIAS_TAKEN" | "SHARE_NOT_AVAILABLE" | "SHARE_GRANT_REQUIRED" | "SHARE_PASSWORD_INVALID" | "NAME_INVALID" | "RANGE_NOT_SATISFIABLE" | "PREVIEW_TOO_LARGE" | "PREVIEW_UNSUPPORTED" | "ARCHIVE_TOO_LARGE" | "STORAGE_UNAVAILABLE" | "QUOTA_EXCEEDED" | "STORAGE_FULL" | "FILE_TOO_LARGE" | "TRANSFER_SESSION_NOT_FOUND" | "TRANSFER_SESSION_STATE_INVALID" | "TRANSFER_SESSION_EXPIRED" | "TUS_VERSION_UNSUPPORTED" | "TUS_EXTENSION_UNSUPPORTED" | "UPLOAD_METADATA_INVALID" | "UPLOAD_SESSION_EXPIRED" | "UPLOAD_LENGTH_MISMATCH" | "UPLOAD_OFFSET_MISMATCH" | "UPLOAD_LOCKED" | "UPLOAD_CHECKSUM_MISMATCH" | "TRANSFER_BACKPRESSURE" | "MULTIPART_NOT_FOUND" | "MULTIPART_ALREADY_CREATED" | "MULTIPART_ALREADY_COMPLETED" | "MULTIPART_INCOMPLETE" | "MULTIPART_PART_INVALID" | "MULTIPART_PART_REJECTED" | "PRESIGN_BATCH_TOO_LARGE" | "STORAGE_UPSTREAM_ERROR" | "STORAGE_WRITE_FAILED" | "TRANSFER_IDLE_TIMEOUT" | "STORAGE_PROVIDER_MISMATCH" | "STORAGE_PERMISSION_DENIED" | "STORAGE_SIZE_MISMATCH" | "STORAGE_OBJECT_MISSING" | "SETTING_UNKNOWN" | "SETTING_VALUE_INVALID" | "SETTING_BELOW_FLOOR" | "BRANDING_ASSET_UNKNOWN" | "SMTP_TEST_FAILED" | "PROVIDER_NOT_FOUND" | "PROVIDER_DISABLED" | "PROVIDER_SLUG_TAKEN" | "PROVIDER_DISCOVERY_FAILED" | "PROVIDER_VALIDATION_FAILED" | "PROVIDER_HAS_LINKS" | "PROVIDER_ID_TOKEN_INVALID" | "PROVIDER_USERINFO_FAILED" | "PROVIDER_SUBJECT_MISSING" | "PROVIDER_STATE_INVALID" | "PROVIDER_AUTH_DENIED" | "PROVIDER_CODE_EXCHANGE_FAILED" | "PROVIDER_EMAIL_UNVERIFIED" | "PROVIDER_AUTO_PROVISION_DISABLED" | "PROVIDER_IDENTITY_ALREADY_LINKED" | "PROVIDER_LINK_NOT_FOUND" | "IDENTITY_LINK_LAST_LOGIN_PATH" | "PASSWORD_LOGIN_DISABLE_UNSAFE" | "NO_VALIDATED_PROVIDER" | "AUTH_ACCOUNT_INACTIVE" | "AUTH_EXTERNAL_AMBIGUOUS_IDENTITY" | "AUTH_EXTERNAL_USERNAME_UNAVAILABLE";
+        ErrorCode: "VALIDATION_ERROR" | "INVALID_JSON" | "NOT_FOUND" | "METHOD_NOT_ALLOWED" | "FORBIDDEN" | "UNSUPPORTED_MEDIA_TYPE" | "REQUEST_BODY_TOO_LARGE" | "REQUEST_TIMEOUT" | "INTERNAL_ERROR" | "SERVICE_UNAVAILABLE" | "CURSOR_INVALID" | "RATE_LIMITED" | "CSRF_TOKEN_MISSING" | "CSRF_TOKEN_INVALID" | "ORIGIN_NOT_ALLOWED" | "IDEMPOTENCY_KEY_CONFLICT" | "IDEMPOTENCY_REQUEST_IN_PROGRESS" | "BATCH_TOO_LARGE" | "BATCH_DELETE_FAILED" | "FEATURE_UNAVAILABLE_SMTP" | "SETUP_ALREADY_COMPLETED" | "AUTH_REQUIRED" | "AUTH_INVALID_CREDENTIALS" | "AUTH_LOCKED" | "AUTH_PASSWORD_LOGIN_DISABLED" | "AUTH_RECENT_AUTH_REQUIRED" | "AUTH_PASSWORD_CHANGE_REQUIRED" | "AUTH_2FA_ENROLLMENT_REQUIRED" | "AUTH_2FA_REQUIRED" | "AUTH_2FA_INVALID" | "AUTH_2FA_CHALLENGE_EXPIRED" | "BACKUP_CODE_INVALID" | "TOTP_CODE_REPLAYED" | "TOTP_ALREADY_ENABLED" | "TOTP_NOT_ENROLLED" | "TOTP_REQUIRED_BY_POLICY" | "TOTP_ENROLLMENT_PENDING_MISSING" | "SESSION_NOT_FOUND" | "TRUSTED_DEVICE_DISABLED" | "TRUSTED_DEVICE_NOT_FOUND" | "PASSWORD_CURRENT_INVALID" | "PASSWORD_POLICY_VIOLATION" | "RESET_TOKEN_INVALID" | "RESET_TOKEN_EXPIRED" | "RESET_TOKEN_USED" | "EMAIL_VERIFICATION_TOKEN_INVALID" | "EMAIL_VERIFICATION_TOKEN_EXPIRED" | "EMAIL_VERIFICATION_NOT_PENDING" | "INVITE_NOT_FOUND" | "INVITE_EXPIRED" | "INVITE_ALREADY_USED" | "INVITE_REVOKED" | "USER_NOT_FOUND" | "USER_EMAIL_TAKEN" | "USER_USERNAME_TAKEN" | "LAST_ADMIN_PROTECTED" | "USER_HAS_NO_LOCAL_AUTH" | "DATABASE_BUSY" | "FILE_NOT_FOUND" | "FILE_NAME_CONFLICT" | "FOLDER_NOT_FOUND" | "FOLDER_DEPTH_EXCEEDED" | "FOLDER_CYCLE" | "FOLDER_DELETING" | "SHARE_NOT_FOUND" | "SHARE_ALIAS_TAKEN" | "SHARE_NOT_AVAILABLE" | "SHARE_GRANT_REQUIRED" | "SHARE_PASSWORD_INVALID" | "REVERSE_SHARE_NOT_FOUND" | "REVERSE_SHARE_INACTIVE" | "REVERSE_SHARE_EXPIRED" | "REVERSE_SHARE_FILE_TYPE_NOT_ALLOWED" | "REVERSE_SHARE_LIMIT_REACHED" | "REVERSE_SHARE_SESSION_REQUIRED" | "NAME_INVALID" | "RANGE_NOT_SATISFIABLE" | "PREVIEW_TOO_LARGE" | "PREVIEW_UNSUPPORTED" | "ARCHIVE_TOO_LARGE" | "STORAGE_UNAVAILABLE" | "QUOTA_EXCEEDED" | "STORAGE_FULL" | "FILE_TOO_LARGE" | "TRANSFER_SESSION_NOT_FOUND" | "TRANSFER_SESSION_STATE_INVALID" | "TRANSFER_SESSION_EXPIRED" | "TUS_VERSION_UNSUPPORTED" | "TUS_EXTENSION_UNSUPPORTED" | "UPLOAD_METADATA_INVALID" | "UPLOAD_SESSION_EXPIRED" | "UPLOAD_LENGTH_MISMATCH" | "UPLOAD_OFFSET_MISMATCH" | "UPLOAD_LOCKED" | "UPLOAD_CHECKSUM_MISMATCH" | "TRANSFER_BACKPRESSURE" | "MULTIPART_NOT_FOUND" | "MULTIPART_ALREADY_CREATED" | "MULTIPART_ALREADY_COMPLETED" | "MULTIPART_INCOMPLETE" | "MULTIPART_PART_INVALID" | "MULTIPART_PART_REJECTED" | "PRESIGN_BATCH_TOO_LARGE" | "STORAGE_UPSTREAM_ERROR" | "STORAGE_WRITE_FAILED" | "TRANSFER_IDLE_TIMEOUT" | "STORAGE_PROVIDER_MISMATCH" | "STORAGE_PERMISSION_DENIED" | "STORAGE_SIZE_MISMATCH" | "STORAGE_OBJECT_MISSING" | "SETTING_UNKNOWN" | "SETTING_VALUE_INVALID" | "SETTING_BELOW_FLOOR" | "BRANDING_ASSET_UNKNOWN" | "SMTP_TEST_FAILED" | "PROVIDER_NOT_FOUND" | "PROVIDER_DISABLED" | "PROVIDER_SLUG_TAKEN" | "PROVIDER_DISCOVERY_FAILED" | "PROVIDER_VALIDATION_FAILED" | "PROVIDER_HAS_LINKS" | "PROVIDER_ID_TOKEN_INVALID" | "PROVIDER_USERINFO_FAILED" | "PROVIDER_SUBJECT_MISSING" | "PROVIDER_STATE_INVALID" | "PROVIDER_AUTH_DENIED" | "PROVIDER_CODE_EXCHANGE_FAILED" | "PROVIDER_EMAIL_UNVERIFIED" | "PROVIDER_AUTO_PROVISION_DISABLED" | "PROVIDER_IDENTITY_ALREADY_LINKED" | "PROVIDER_LINK_NOT_FOUND" | "IDENTITY_LINK_LAST_LOGIN_PATH" | "PASSWORD_LOGIN_DISABLE_UNSAFE" | "NO_VALIDATED_PROVIDER" | "AUTH_ACCOUNT_INACTIVE" | "AUTH_EXTERNAL_AMBIGUOUS_IDENTITY" | "AUTH_EXTERNAL_USERNAME_UNAVAILABLE";
         ExternalReauthResponse: {
             accepted: boolean;
             /**
@@ -2406,6 +2725,11 @@ export interface components {
             externalReauthChannel: string;
             externalReauthUrl: string;
         };
+        /**
+         * @description Whether an uploader field is asked for on the public page.
+         * @enum {string}
+         */
+        FieldPolicy: "hidden" | "optional" | "required";
         /** Format: binary */
         FileBytes: string;
         FileItem: {
@@ -2897,6 +3221,58 @@ export interface components {
              */
             totalCount: number | null;
         };
+        Page_ReverseShareView: {
+            items: {
+                /** @description The link segment: `/r/{alias}`. */
+                alias: string;
+                /** @description Accepted extensions, lowercase and without the dot; `null` accepts every type. */
+                allowedExtensions: string[] | null;
+                createdAt: string;
+                description: string | null;
+                descriptionField: components["schemas"]["FieldPolicy"];
+                emailField: components["schemas"]["FieldPolicy"];
+                expiresAt: string | null;
+                /**
+                 * Format: int64
+                 * @description Files received through the link and still kept.
+                 */
+                fileCount: number;
+                id: string;
+                isActive: boolean;
+                layout: components["schemas"]["ReverseShareLayout"];
+                /**
+                 * Format: int64
+                 * @description Largest accepted file in bytes; `null` uses only the instance limit.
+                 */
+                maxFileSizeBytes: number | null;
+                /**
+                 * Format: int64
+                 * @description Files the link accepts in total; `null` for no limit.
+                 */
+                maxFiles: number | null;
+                /**
+                 * Format: int64
+                 * @description Bytes the link accepts in total, counting files still uploading;
+                 *     `null` for no limit.
+                 */
+                maxTotalBytes: number | null;
+                name: string | null;
+                nameField: components["schemas"]["FieldPolicy"];
+                notifyOwner: boolean;
+                passwordProtected: boolean;
+                state: components["schemas"]["ReverseShareState"];
+                /** Format: int64 */
+                totalBytes: number;
+                updatedAt: string;
+            }[];
+            /** @description Opaque cursor for the next page; `null` on the last page. */
+            nextCursor: string | null;
+            /**
+             * Format: int64
+             * @description Matching items overall; `null` where counting would require a scan.
+             */
+            totalCount: number | null;
+        };
         Page_SearchFileItem: {
             items: (components["schemas"]["FileItem"] & {
                 /** @description The folders that contain the file, from the root-level ancestor down to the containing folder. Empty for a file at the My Files root. The file itself is not part of the path. */
@@ -3134,6 +3510,11 @@ export interface components {
              * @description Absent leaves the value unchanged; explicit `null` removes the maximum.
              */
             maxPublicLinkLifetimeDays?: number | null;
+            /**
+             * Format: int64
+             * @description Absent leaves the value unchanged; explicit `null` stores unlimited.
+             */
+            reverseShareDefaultMaxTotalBytes?: number | null;
         };
         PublicLinkSettings: {
             /**
@@ -3141,6 +3522,12 @@ export interface components {
              * @description `null` means no maximum.
              */
             maxPublicLinkLifetimeDays: number | null;
+            /**
+             * Format: int64
+             * @description The total size a new upload link starts with; owners may change or
+             *     clear it per link. `null` means unlimited.
+             */
+            reverseShareDefaultMaxTotalBytes: number | null;
         };
         /**
          * @description The public, non-sensitive view of an enabled provider. It deliberately has
@@ -3154,6 +3541,47 @@ export interface components {
         };
         PublicProviderList: {
             providers: components["schemas"]["PublicProvider"][];
+        };
+        /**
+         * @description What the public upload page shows. Never carries internal ids, the owner
+         *     or anything about files already received.
+         */
+        PublicReverseShare: {
+            alias: string;
+            allowedExtensions: string[] | null;
+            description: string | null;
+            descriptionField: components["schemas"]["FieldPolicy"];
+            emailField: components["schemas"]["FieldPolicy"];
+            expiresAt: string | null;
+            layout: components["schemas"]["ReverseShareLayout"];
+            /**
+             * Format: int64
+             * @description Largest accepted file: the lower of the link's limit and the instance limit.
+             */
+            maxFileSizeBytes: number | null;
+            /** Format: int64 */
+            maxFiles: number | null;
+            /**
+             * Format: int64
+             * @description Bytes the link accepts in total; `null` for no limit.
+             */
+            maxTotalBytes: number | null;
+            name: string | null;
+            nameField: components["schemas"]["FieldPolicy"];
+            passwordRequired: boolean;
+            /**
+             * Format: int64
+             * @description Bytes the link still accepts, counting uploads in progress; `null`
+             *     for no limit.
+             */
+            remainingBytes: number | null;
+            /**
+             * Format: int64
+             * @description Files the link still accepts; `null` for no limit.
+             */
+            remainingFiles: number | null;
+            /** @description Whether the request already holds an open upload session for this link. */
+            sessionActive: boolean;
         };
         PublicShare: {
             /** @description The link segment: `/s/{alias}`. */
@@ -3256,6 +3684,19 @@ export interface components {
             /** @example 492013 */
             totpCode?: string | null;
         };
+        ReceivedFileView: {
+            /** @description The content type Palmyra detected when the file was stored. */
+            contentType: string;
+            /** @description The note the uploader left with the submission. */
+            description: string | null;
+            id: string;
+            name: string;
+            receivedAt: string;
+            /** Format: int64 */
+            sizeBytes: number;
+            uploaderEmail: string | null;
+            uploaderName: string | null;
+        };
         ReportPartsRequest: {
             /** @description One to 1 000 parts the storage provider acknowledged. A hint only: reconciliation against the provider decides what exists. */
             parts: components["schemas"]["ReportedPart"][];
@@ -3303,6 +3744,56 @@ export interface components {
         };
         /** @enum {string} */
         RestrictionName: "must_change_password" | "mfa_enrollment_required";
+        /** @enum {string} */
+        ReverseShareLayout: "standard" | "hero";
+        /**
+         * @description Lifecycle state seen by the owner.
+         * @enum {string}
+         */
+        ReverseShareState: "active" | "inactive" | "expired" | "suspended";
+        ReverseShareView: {
+            /** @description The link segment: `/r/{alias}`. */
+            alias: string;
+            /** @description Accepted extensions, lowercase and without the dot; `null` accepts every type. */
+            allowedExtensions: string[] | null;
+            createdAt: string;
+            description: string | null;
+            descriptionField: components["schemas"]["FieldPolicy"];
+            emailField: components["schemas"]["FieldPolicy"];
+            expiresAt: string | null;
+            /**
+             * Format: int64
+             * @description Files received through the link and still kept.
+             */
+            fileCount: number;
+            id: string;
+            isActive: boolean;
+            layout: components["schemas"]["ReverseShareLayout"];
+            /**
+             * Format: int64
+             * @description Largest accepted file in bytes; `null` uses only the instance limit.
+             */
+            maxFileSizeBytes: number | null;
+            /**
+             * Format: int64
+             * @description Files the link accepts in total; `null` for no limit.
+             */
+            maxFiles: number | null;
+            /**
+             * Format: int64
+             * @description Bytes the link accepts in total, counting files still uploading;
+             *     `null` for no limit.
+             */
+            maxTotalBytes: number | null;
+            name: string | null;
+            nameField: components["schemas"]["FieldPolicy"];
+            notifyOwner: boolean;
+            passwordProtected: boolean;
+            state: components["schemas"]["ReverseShareState"];
+            /** Format: int64 */
+            totalBytes: number;
+            updatedAt: string;
+        };
         SafeAdminPath: {
             providerSlug: string;
             providerValidated: boolean;
@@ -3392,6 +3883,10 @@ export interface components {
         };
         /** @enum {string} */
         SessionOrigin: "password" | "external";
+        SetReverseSharePasswordRequest: {
+            /** @description 8 to 256 characters. Replacing the password ends every open upload session. */
+            password: string;
+        };
         SetSharePasswordRequest: {
             /** @description 8 to 256 characters. Replacing the password revokes every visitor grant. */
             password: string;
@@ -3564,6 +4059,21 @@ export interface components {
             port: number;
             security: components["schemas"]["SmtpSecurity"];
             username?: string | null;
+        };
+        StartUploadSessionRequest: {
+            /** @description Up to 2 000 characters; governed by the link's `descriptionField`. */
+            description?: string | null;
+            /**
+             * @description The uploader's language, for example `tr-TR`. Default `en-US`.
+             * @example en-US
+             */
+            locale?: string | null;
+            /** @description Required when the link has a password. */
+            password?: string | null;
+            /** @description Governed by the link's `emailField`. */
+            uploaderEmail?: string | null;
+            /** @description Up to 100 characters; required, optional or refused by the link's `nameField`. */
+            uploaderName?: string | null;
         };
         /** @description How full the storage behind the instance is, for administrators only. */
         StorageCapacity: {
@@ -3806,6 +4316,42 @@ export interface components {
             sortOrder?: number;
             tokenAuthMethod?: components["schemas"]["TokenAuthMethod"];
         };
+        UpdateReverseShareRequest: {
+            /**
+             * @description A new link segment; the old link stops working and every open upload
+             *     session ends. `null` is not valid.
+             */
+            alias?: string;
+            /** @description `null` accepts every type. */
+            allowedExtensions?: string[] | null;
+            description?: string | null;
+            descriptionField?: components["schemas"]["FieldPolicy"];
+            emailField?: components["schemas"]["FieldPolicy"];
+            /** @description `null` removes the expiry. */
+            expiresAt?: string | null;
+            /** @description Turning a link off ends every open upload session at once. */
+            isActive?: boolean;
+            layout?: components["schemas"]["ReverseShareLayout"];
+            /**
+             * Format: int64
+             * @description `null` removes the link's own limit.
+             */
+            maxFileSizeBytes?: number | null;
+            /**
+             * Format: int32
+             * @description `null` removes the limit.
+             */
+            maxFiles?: number | null;
+            /**
+             * Format: int64
+             * @description `null` removes the total size limit.
+             */
+            maxTotalBytes?: number | null;
+            /** @description Absent leaves it unchanged; `null` clears it. */
+            name?: string | null;
+            nameField?: components["schemas"]["FieldPolicy"];
+            notifyOwner?: boolean;
+        };
         UpdateShareRequest: {
             /**
              * @description A new link segment; the old link stops working and every visitor
@@ -3842,6 +4388,15 @@ export interface components {
             lastName?: string | null;
             /** @example ghopper */
             username?: string | null;
+        };
+        UploadSessionView: {
+            /** Format: int64 */
+            bytesUploaded: number;
+            completed: boolean;
+            /** @description When the session ends unless it is used; each upload request extends it. */
+            expiresAt: string;
+            /** Format: int64 */
+            filesUploaded: number;
         };
         UsageResponse: {
             /** Format: int64 */
@@ -10831,6 +11386,858 @@ export interface operations {
             };
         };
     };
+    public_reverse_share: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The link segment, matched case-insensitively */
+                alias: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description What the upload page shows. Never includes the owner, internal ids or anything already received. Also issues the anonymous `palmyra_csrf` cookie when the request has none. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PublicReverseShare"];
+                };
+            };
+            /** @description `REVERSE_SHARE_NOT_FOUND`. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description `REVERSE_SHARE_INACTIVE` (turned off, suspended or its owner deactivated) or `REVERSE_SHARE_EXPIRED`. */
+            410: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description Rate limited. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+        };
+    };
+    start_upload_session: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The link segment, matched case-insensitively */
+                alias: string;
+            };
+            cookie?: never;
+        };
+        /** @description The password, when the link has one, is checked here once. `uploaderName`, `uploaderEmail` and `description` must follow the link's field rules: a hidden field must be absent, a required one present. An empty body is an empty object. */
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StartUploadSessionRequest"];
+            };
+        };
+        responses: {
+            /** @description An upload session is open for this link only. */
+            201: {
+                headers: {
+                    /** @description `palmyra_rs_<publicId>`: HttpOnly, SameSite=Strict, Path=/api/v1/public/reverse-shares, Secure on an HTTPS deployment, about 24 hours and extended by use. */
+                    "Set-Cookie"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UploadSessionView"];
+                };
+            };
+            /** @description The body is not parseable JSON. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description `SHARE_PASSWORD_INVALID`: the password is missing or wrong. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description The origin is not allowed. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description `REVERSE_SHARE_NOT_FOUND`. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description `REVERSE_SHARE_INACTIVE` or `REVERSE_SHARE_EXPIRED`. */
+            410: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description The request is not JSON. */
+            415: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description `VALIDATION_ERROR` naming the field that breaks the link's rules or an invalid email or locale. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description Rate limited, or `RATE_LIMITED` with `details.scope = reverse_share.password.failures` when the link has had too many recent wrong passwords. */
+            429: {
+                headers: {
+                    /** @description Seconds to wait. */
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+        };
+    };
+    finish_upload_session: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The link segment */
+                alias: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The upload session is finished and its cookie is cleared. When the link asks for it and at least one file arrived, the owner is emailed. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UploadSessionView"];
+                };
+            };
+            /** @description `REVERSE_SHARE_SESSION_REQUIRED`: no open upload session for this link. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description The CSRF proof or origin is missing or not allowed. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description `REVERSE_SHARE_NOT_FOUND`. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description `TRANSFER_SESSION_STATE_INVALID`: a file is still uploading. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description `REVERSE_SHARE_INACTIVE` or `REVERSE_SHARE_EXPIRED`. */
+            410: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description Rate limited. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+        };
+    };
+    create_reverse_share_transfer: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The link segment */
+                alias: string;
+            };
+            cookie?: never;
+        };
+        /** @description Plans a batch like `POST /api/v1/transfers/sessions`, for the link instead of My Files. Every file needs a known `sizeBytes`; folders (`relativePath`) are not accepted. The link's file count (counting files still uploading), size and type limits and the owner's quota are checked now and again when each file is stored. */
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateReverseShareTransferRequest"];
+            };
+        };
+        responses: {
+            /** @description The planned transfer. Each file's `tus.createUrl` is this link's own TUS endpoint; `fileId` stays `null`. */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TransferSessionView"];
+                };
+            };
+            /** @description `REVERSE_SHARE_SESSION_REQUIRED`. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description The CSRF proof or origin is missing or not allowed. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description `REVERSE_SHARE_NOT_FOUND`. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description `REVERSE_SHARE_LIMIT_REACHED`: the batch would exceed the link's file limit. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description `REVERSE_SHARE_INACTIVE` or `REVERSE_SHARE_EXPIRED`. */
+            410: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description `FILE_TOO_LARGE`. */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description `REVERSE_SHARE_FILE_TYPE_NOT_ALLOWED`, or the request is not JSON. */
+            415: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description `VALIDATION_ERROR` or `BATCH_TOO_LARGE`. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description Rate limited. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description `STORAGE_UNAVAILABLE`, including a storage provider that does not take anonymous uploads. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description `QUOTA_EXCEEDED`: the owner's quota cannot hold the batch. */
+            507: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+        };
+    };
+    complete_reverse_share_transfer: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The link segment */
+                alias: string;
+                /** @description Transfer session UUIDv7 */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The transfer is closed once every file is stored, as for `POST /api/v1/transfers/sessions/{id}/complete`. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TransferSessionView"];
+                };
+            };
+            /** @description `REVERSE_SHARE_SESSION_REQUIRED`. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description The CSRF proof or origin is missing or not allowed. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description `REVERSE_SHARE_NOT_FOUND` or `TRANSFER_SESSION_NOT_FOUND`. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description `TRANSFER_SESSION_STATE_INVALID`. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description `REVERSE_SHARE_INACTIVE`, `REVERSE_SHARE_EXPIRED` or `TRANSFER_SESSION_EXPIRED`. */
+            410: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description Rate limited. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+        };
+    };
+    create_reverse_share_upload: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Must be `1.0.0`. */
+                "Tus-Resumable": string;
+                /** @description The total size in bytes; it must equal the planned size. */
+                "Upload-Length": number;
+                /** @description As for `POST /api/v1/uploads/tus`: `filename`, `transferSessionId` and `itemId` are required. `reverseShareSessionId` is refused; the upload session cookie authorizes the upload. */
+                "Upload-Metadata": string;
+            };
+            path: {
+                /** @description The link segment */
+                alias: string;
+            };
+            cookie?: never;
+        };
+        /** @description Optional initial bytes. */
+        requestBody?: {
+            content: {
+                "application/offset+octet-stream": unknown;
+            };
+        };
+        responses: {
+            /** @description The upload exists; `Location` is under this link's TUS endpoint. */
+            201: {
+                headers: {
+                    /** @description Absolute URL of the upload. */
+                    Location?: string;
+                    /** @description RFC 7231 IMF-fixdate. */
+                    "Upload-Expires"?: string;
+                    /** @description Bytes durably persisted. */
+                    "Upload-Offset"?: number;
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description `UPLOAD_METADATA_INVALID`. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description `REVERSE_SHARE_SESSION_REQUIRED`. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description The CSRF proof or origin is missing or not allowed. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description `REVERSE_SHARE_NOT_FOUND` or `TRANSFER_SESSION_NOT_FOUND`. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description `REVERSE_SHARE_INACTIVE`, `REVERSE_SHARE_EXPIRED` or an expired transfer. */
+            410: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description `TUS_VERSION_UNSUPPORTED`. */
+            412: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description `FILE_TOO_LARGE`. */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description Rate limited. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description `QUOTA_EXCEEDED`. */
+            507: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+        };
+    };
+    override_reverse_share_upload: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description `PATCH`, `HEAD` or `DELETE`, for clients that cannot send them. */
+                "X-HTTP-Method-Override": string;
+            };
+            path: {
+                /** @description The link segment */
+                alias: string;
+                /** @description Opaque upload id */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The overridden `HEAD`. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The overridden `PATCH` or `DELETE`. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description `REVERSE_SHARE_SESSION_REQUIRED`. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description `NOT_FOUND`. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description No or an unknown override. */
+            405: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description Rate limited. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+        };
+    };
+    terminate_reverse_share_upload: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Must be `1.0.0`. */
+                "Tus-Resumable": string;
+            };
+            path: {
+                /** @description The link segment */
+                alias: string;
+                /** @description Opaque upload id */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The upload is terminated and its item canceled. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description `REVERSE_SHARE_SESSION_REQUIRED`. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description The CSRF proof or origin is missing or not allowed. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description `NOT_FOUND`. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description Rate limited. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+        };
+    };
+    head_reverse_share_upload: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Must be `1.0.0`. */
+                "Tus-Resumable": string;
+            };
+            path: {
+                /** @description The link segment */
+                alias: string;
+                /** @description Opaque upload id */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The authoritative offset, as for `HEAD /api/v1/uploads/tus/{id}`. */
+            200: {
+                headers: {
+                    /** @description Authoritative offset in bytes. */
+                    "Upload-Offset"?: number;
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description `REVERSE_SHARE_SESSION_REQUIRED`. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description `NOT_FOUND`: unknown, or created by another upload session. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description `UPLOAD_SESSION_EXPIRED`, `REVERSE_SHARE_INACTIVE` or `REVERSE_SHARE_EXPIRED`. */
+            410: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description Rate limited. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+        };
+    };
+    patch_reverse_share_upload: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Must be `1.0.0`. */
+                "Tus-Resumable": string;
+                /** @description The offset the body continues from. */
+                "Upload-Offset": number;
+                /** @description `sha256 <base64 digest>` of the body. */
+                "Upload-Checksum"?: string | null;
+            };
+            path: {
+                /** @description The link segment */
+                alias: string;
+                /** @description Opaque upload id */
+                id: string;
+            };
+            cookie?: never;
+        };
+        /** @description The bytes, streamed. */
+        requestBody?: {
+            content: {
+                "application/offset+octet-stream": unknown;
+            };
+        };
+        responses: {
+            /** @description The bytes are persisted, as for `PATCH /api/v1/uploads/tus/{id}`. The last byte stores the file in the link: the link is checked again then, and a refusal fails the item with its code. */
+            204: {
+                headers: {
+                    /** @description Durable offset in bytes. */
+                    "Upload-Offset"?: number;
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description `REVERSE_SHARE_SESSION_REQUIRED`. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description `NOT_FOUND`. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description `UPLOAD_OFFSET_MISMATCH`, `UPLOAD_LOCKED` or `REVERSE_SHARE_LIMIT_REACHED`. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description `UPLOAD_SESSION_EXPIRED`, `REVERSE_SHARE_INACTIVE` or `REVERSE_SHARE_EXPIRED`. */
+            410: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description `REVERSE_SHARE_FILE_TYPE_NOT_ALLOWED`, or the body is not `application/offset+octet-stream`. */
+            415: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description Rate limited. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description `QUOTA_EXCEEDED` or `STORAGE_WRITE_FAILED`. */
+            507: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+        };
+    };
     public_share: {
         parameters: {
             query?: never;
@@ -11380,6 +12787,1054 @@ export interface operations {
             };
         };
     };
+    delete_received_file: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Received file UUIDv7 */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The file is deleted and its bytes are released from the owner's quota. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Authentication required. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description The CSRF proof or origin is missing or not allowed, or the session is restricted. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description `FILE_NOT_FOUND`. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description Rate limited. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+        };
+    };
+    received_content: {
+        parameters: {
+            query?: {
+                /** @description `attachment` (default) or `inline`. A type that cannot be rendered safely on the application origin is always served as an attachment, whatever is requested. */
+                disposition?: "attachment" | "inline";
+            };
+            header?: never;
+            path: {
+                /** @description Received file UUIDv7 */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The whole file, with the same headers and rules as `GET /api/v1/files/{id}/content`. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/octet-stream": components["schemas"]["FileBytes"];
+                };
+            };
+            /** @description The first satisfiable byte range. */
+            206: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/octet-stream": components["schemas"]["FileBytes"];
+                };
+            };
+            /** @description S3 storage only: a presigned `GET`, as for My Files. */
+            302: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description `If-None-Match` matched. */
+            304: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Authentication required. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description The session is restricted. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description `FILE_NOT_FOUND`: unknown, deleted, or received through another user's link. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description `RANGE_NOT_SATISFIABLE`. */
+            416: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description `VALIDATION_ERROR` for an unknown `disposition`. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description Rate limited. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description `STORAGE_UNAVAILABLE` or `TRANSFER_BACKPRESSURE`. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+        };
+    };
+    copy_received_file: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Received file UUIDv7 */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CopyReceivedFileRequest"];
+            };
+        };
+        responses: {
+            /** @description An independent copy now exists in My Files; it is charged to the owner's quota. A sibling with the same name gives the copy a numbered name. */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CopiedFileView"];
+                };
+            };
+            /** @description The body is not parseable JSON. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description Authentication required. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description The CSRF proof or origin is missing or not allowed, or the session is restricted. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description `FILE_NOT_FOUND` or `FOLDER_NOT_FOUND`. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description `FILE_NAME_CONFLICT`, `IDEMPOTENCY_KEY_CONFLICT` or `IDEMPOTENCY_REQUEST_IN_PROGRESS`. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description The request is not JSON. */
+            415: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description Rate limited. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description `STORAGE_UNAVAILABLE`. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description `QUOTA_EXCEEDED`. */
+            507: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+        };
+    };
+    received_preview: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Received file UUIDv7 */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The file inline, with the same rules as `GET /api/v1/files/{id}/preview`. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/octet-stream": components["schemas"]["FileBytes"];
+                };
+            };
+            /** @description The first satisfiable byte range. */
+            206: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/octet-stream": components["schemas"]["FileBytes"];
+                };
+            };
+            /** @description S3 storage only: a presigned inline `GET` for media and PDF. */
+            302: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description `If-None-Match` matched. */
+            304: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Authentication required. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description The session is restricted. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description `FILE_NOT_FOUND`. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description `PREVIEW_UNSUPPORTED`. */
+            415: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description `RANGE_NOT_SATISFIABLE`. */
+            416: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description Rate limited. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description `STORAGE_UNAVAILABLE` or `TRANSFER_BACKPRESSURE`. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+        };
+    };
+    list_reverse_shares: {
+        parameters: {
+            query?: {
+                sort?: "createdAt:asc" | "createdAt:desc" | "updatedAt:asc" | "updatedAt:desc";
+                cursor?: string;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The caller's reverse shares, newest first by default. `state` is computed at read time. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Page_ReverseShareView"];
+                };
+            };
+            /** @description `CURSOR_INVALID`. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description Authentication required. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description The session is restricted. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description `VALIDATION_ERROR` for an invalid `sort` or `limit`. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description Rate limited. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+        };
+    };
+    create_reverse_share: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Every member is optional. Absent limits, field rules, expiry and notification take the administrator's defaults. */
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateReverseShareRequest"];
+            };
+        };
+        responses: {
+            /** @description The created reverse share. The password is never returned. */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReverseShareView"];
+                };
+            };
+            /** @description The body is not parseable JSON. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description Authentication required. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description The CSRF proof or origin is missing or not allowed, or the session is restricted. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description `SHARE_ALIAS_TAKEN`, `IDEMPOTENCY_KEY_CONFLICT` or `IDEMPOTENCY_REQUEST_IN_PROGRESS`. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description The request is not JSON. */
+            415: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description `VALIDATION_ERROR`, for example a past `expiresAt`, an expiry beyond the maximum public link lifetime, or a password shorter than the configured minimum (at least 8 characters) or without both a letter and a digit. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description Rate limited. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+        };
+    };
+    get_reverse_share: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Reverse share UUIDv7 */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The reverse share. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReverseShareView"];
+                };
+            };
+            /** @description Authentication required. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description The session is restricted. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description `REVERSE_SHARE_NOT_FOUND`, including another user's link. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description Rate limited. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+        };
+    };
+    delete_reverse_share: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Reverse share UUIDv7 */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The link stops working at once; its open upload sessions and unfinished uploads end, and every file received through it is deleted and released from the owner's quota. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Authentication required. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description The CSRF proof or origin is missing or not allowed, or the session is restricted. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description `REVERSE_SHARE_NOT_FOUND`. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description Rate limited. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+        };
+    };
+    update_reverse_share: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Reverse share UUIDv7 */
+                id: string;
+            };
+            cookie?: never;
+        };
+        /** @description Only the members present are changed. Changing `alias` or setting `isActive` to `false` ends every open upload session at once. */
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateReverseShareRequest"];
+            };
+        };
+        responses: {
+            /** @description The updated reverse share. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReverseShareView"];
+                };
+            };
+            /** @description The body is not parseable JSON. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description Authentication required. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description The CSRF proof or origin is missing or not allowed, or the session is restricted. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description `REVERSE_SHARE_NOT_FOUND`. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description `SHARE_ALIAS_TAKEN`. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description The request is not JSON. */
+            415: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description `VALIDATION_ERROR`. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description Rate limited. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+        };
+    };
+    received_archive: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Reverse share UUIDv7 */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Every received file as one ZIP archive (stored, not compressed), streamed with an exact `Content-Length`. */
+            200: {
+                headers: {
+                    /** @description `attachment` named after the link. */
+                    "Content-Disposition"?: string;
+                    /** @description The exact archive size. */
+                    "Content-Length"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/zip": components["schemas"]["FileBytes"];
+                };
+            };
+            /** @description Authentication required. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description The session is restricted. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description `REVERSE_SHARE_NOT_FOUND`, or `FILE_NOT_FOUND` when the link holds no files. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description `ARCHIVE_TOO_LARGE`: more files than the archive entry limit. */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description Rate limited. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description `STORAGE_UNAVAILABLE` or `TRANSFER_BACKPRESSURE`. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+        };
+    };
+    list_received_files: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Reverse share UUIDv7 */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Every file received through the link, newest first. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReceivedFileView"][];
+                };
+            };
+            /** @description Authentication required. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description The session is restricted. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description `REVERSE_SHARE_NOT_FOUND`. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description Rate limited. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+        };
+    };
+    set_reverse_share_password: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Reverse share UUIDv7 */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SetReverseSharePasswordRequest"];
+            };
+        };
+        responses: {
+            /** @description The password is set; every open upload session ends. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReverseShareView"];
+                };
+            };
+            /** @description The body is not parseable JSON. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description Authentication required. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description The CSRF proof or origin is missing or not allowed, or the session is restricted. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description `REVERSE_SHARE_NOT_FOUND`. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description The request is not JSON. */
+            415: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description `VALIDATION_ERROR`. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description Rate limited. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+        };
+    };
+    remove_reverse_share_password: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Reverse share UUIDv7 */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The password is removed; every open upload session ends. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReverseShareView"];
+                };
+            };
+            /** @description Authentication required. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description The CSRF proof or origin is missing or not allowed, or the session is restricted. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description `REVERSE_SHARE_NOT_FOUND`. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description Rate limited. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+        };
+    };
     list_sessions: {
         parameters: {
             query?: {
@@ -11767,7 +14222,7 @@ export interface operations {
                     "application/json": components["schemas"]["ApiErrorBody"];
                 };
             };
-            /** @description `VALIDATION_ERROR` (for example a past `expiresAt`, an expiry beyond the configured maximum public link lifetime, a password shorter than 8 characters, or no items) or `BATCH_TOO_LARGE`. */
+            /** @description `VALIDATION_ERROR` (for example a past `expiresAt`, an expiry beyond the configured maximum public link lifetime, a password shorter than the configured minimum (at least 8 characters) or without both a letter and a digit, or no items) or `BATCH_TOO_LARGE`. */
             422: {
                 headers: {
                     [name: string]: unknown;
@@ -12232,7 +14687,7 @@ export interface operations {
                     "application/json": components["schemas"]["ApiErrorBody"];
                 };
             };
-            /** @description `VALIDATION_ERROR`: the password is shorter than 8 characters, longer than 256 bytes or holds a control character. */
+            /** @description `VALIDATION_ERROR`: the password is shorter than the configured minimum (at least 8 characters), lacks a letter or a digit, is longer than 256 bytes or holds a control character. */
             422: {
                 headers: {
                     [name: string]: unknown;

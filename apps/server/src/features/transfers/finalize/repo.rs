@@ -8,7 +8,9 @@ use crate::features::users::model::UserId;
 use crate::storage::lifecycle::StorageObjectId;
 
 use super::super::error::TransferError;
-use super::super::model::{SessionItemId, TransferProvider, TransferSessionId, UploadKind};
+use super::super::model::{
+    SessionItemId, TransferOwner, TransferProvider, TransferSessionId, UploadKind, UploadSessionId,
+};
 use super::super::repo::{
     bytes, column, invariant, optional_bytes, optional_parsed, parsed, FinalizeStage,
 };
@@ -19,8 +21,10 @@ use super::super::tus::repo::{TusState, TusUploadId};
 const LOAD_CONTEXT: &str = "SELECT t.id, t.transfer_session_id, t.state AS item_state,
         t.finalize_stage, t.upload_kind, t.client_file_key, t.display_name, t.relative_path,
         t.declared_size_bytes, t.reserved_bytes, t.final_object_id, t.final_object_key,
-        t.resulting_file_id, t.error_code,
-        ts.context, ts.user_id, ts.provider, ts.state AS session_state, ts.cancel_requested,
+        COALESCE(t.resulting_file_id, t.resulting_received_file_id) AS resulting_file_id,
+        t.error_code,
+        ts.context, COALESCE(ts.user_id, rs.owner_id) AS user_id,
+        ts.reverse_share_upload_session_id, rsus.reverse_share_id, ts.provider, ts.state AS session_state, ts.cancel_requested,
         ts.expires_at AS session_expires_at, ts.target_folder_id,
         ts.completed_file_count, ts.completed_bytes,
         u.username AS owner_label,
@@ -31,7 +35,9 @@ const LOAD_CONTEXT: &str = "SELECT t.id, t.transfer_session_id, t.state AS item_
         s3.part_count AS s3_part_count, s3.state AS s3_state
       FROM transfer_session_files t
       JOIN transfer_sessions ts ON ts.id = t.transfer_session_id
-      LEFT JOIN users u ON u.id = ts.user_id
+      LEFT JOIN reverse_share_upload_sessions rsus ON rsus.id = ts.reverse_share_upload_session_id
+      LEFT JOIN reverse_shares rs ON rs.id = rsus.reverse_share_id
+      LEFT JOIN users u ON u.id = COALESCE(ts.user_id, rs.owner_id)
       LEFT JOIN tus_uploads tu ON tu.transfer_session_file_id = t.id
       LEFT JOIN s3_multipart_uploads s3 ON s3.transfer_session_file_id = t.id
      WHERE t.id = ?1";
@@ -127,8 +133,13 @@ pub struct TusRef {
 pub struct ItemContext {
     pub item: SessionItemId,
     pub session: TransferSessionId,
+    /// The account charged for the item: the signed-in owner, or the owner
+    /// of the reverse share an anonymous visitor uploads through.
     pub owner: Option<UserId>,
     pub owner_label: Option<String>,
+    /// Set when the item is uploaded through a reverse share.
+    pub upload_session: Option<UploadSessionId>,
+    pub reverse_share: Option<String>,
     pub context: String,
     pub provider: TransferProvider,
     pub kind: UploadKind,
@@ -154,6 +165,15 @@ pub struct ItemContext {
 }
 
 impl ItemContext {
+    /// The owner the transfer rows are scoped by.
+    pub fn transfer_owner(&self) -> Option<TransferOwner> {
+        let account = self.owner?;
+        Some(match self.upload_session {
+            Some(upload_session) => TransferOwner::reverse_share(account, upload_session),
+            None => TransferOwner::account(account),
+        })
+    }
+
     pub fn running_quota(&self) -> bool {
         self.declared.is_none() && self.reserved == ByteSize::ZERO
     }
@@ -212,6 +232,8 @@ fn context_from(row: &SqliteRow) -> Result<ItemContext, TransferError> {
         session: parsed(row, "transfer_session_id")?,
         owner: optional_parsed(row, "user_id")?,
         owner_label: column(row, "owner_label")?,
+        upload_session: optional_parsed(row, "reverse_share_upload_session_id")?,
+        reverse_share: column(row, "reverse_share_id")?,
         context: column(row, "context")?,
         provider: TransferProvider::parse(&provider).ok_or_else(|| invariant("provider"))?,
         kind: UploadKind::parse(&kind).ok_or_else(|| invariant("upload_kind"))?,

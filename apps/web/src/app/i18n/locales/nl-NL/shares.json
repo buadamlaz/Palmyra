@@ -62,6 +62,7 @@
     "password": "Wachtwoord",
     "passwordHelp": "Bezoekers voeren dit wachtwoord in voordat ze de bestanden zien.",
     "passwordMin": "Minstens {{n}} tekens.",
+    "passwordMix": "Het wachtwoord moet minstens één letter en één cijfer bevatten.",
     "generate": "Genereren",
     "maxViews": "Weergavelimiet",
     "maxDownloads": "Downloadlimiet",

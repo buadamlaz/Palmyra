@@ -1,1 +1,169 @@
-{}
+{
+  "pageTitle": "Tautan penerimaan",
+  "actions": {
+    "create": "Buat tautan penerimaan",
+    "copy": "Salin tautan",
+    "copied": "Tautan disalin",
+    "open": "Detail",
+    "openPage": "Buka halaman unggah",
+    "edit": "Edit",
+    "disable": "Nonaktifkan",
+    "enable": "Aktifkan",
+    "delete": "Hapus",
+    "more": "Tindakan untuk {{name}}",
+    "retry": "Coba lagi",
+    "loadMore": "Muat lebih banyak"
+  },
+  "columns": {
+    "name": "Nama",
+    "state": "Status",
+    "security": "Keamanan",
+    "files": "File",
+    "size": "Ukuran",
+    "actions": "Tindakan"
+  },
+  "search": {
+    "label": "Cari tautan penerimaan"
+  },
+  "filter": {
+    "label": "Tampilkan",
+    "all": "Semua",
+    "active": "Aktif",
+    "ended": "Berakhir"
+  },
+  "state": {
+    "active": "Aktif",
+    "inactive": "Nonaktif",
+    "expired": "Kedaluwarsa",
+    "suspended": "Ditangguhkan"
+  },
+  "expiry": {
+    "never": "Tanpa kedaluwarsa",
+    "left": "Sisa {{time}}"
+  },
+  "security": {
+    "password": "Kata sandi",
+    "open": "Publik"
+  },
+  "empty": {
+    "title": "Belum ada tautan penerimaan",
+    "text": "Buat tautan dan kirim ke siapa saja: mereka mengunggah file kepada Anda tanpa akun.",
+    "filtered": "Tidak ada tautan penerimaan yang cocok"
+  },
+  "sections": {
+    "layout": "Tata letak halaman",
+    "expiry": "Kedaluwarsa",
+    "password": "Perlindungan kata sandi",
+    "limits": "Batasan",
+    "types": "Jenis file yang diizinkan",
+    "fields": "Detail pengunggah",
+    "notify": "Notifikasi email"
+  },
+  "layout": {
+    "standard": "Tata letak default",
+    "standardHelp": "Kartu unggah sederhana.",
+    "hero": "Gaya WeTransfer",
+    "heroHelp": "Latar belakang layar penuh dengan kartu unggah di atasnya."
+  },
+  "summary": {
+    "never": "Tanpa kedaluwarsa",
+    "on": "Aktif",
+    "off": "Nonaktif",
+    "unlimited": "Tanpa batas",
+    "allTypes": "Semua jenis"
+  },
+  "form": {
+    "title": "Buat tautan penerimaan",
+    "editTitle": "Edit tautan penerimaan",
+    "name": "Nama tautan",
+    "namePlaceholder": "Contoh: Dokumen proyek, Foto pernikahan",
+    "nameRequired": "Nama tautan wajib diisi.",
+    "description": "Deskripsi",
+    "descriptionPlaceholder": "Opsional: ditampilkan kepada pengunggah",
+    "expiryHelp": "Biarkan kosong agar tautan tidak pernah kedaluwarsa.",
+    "expiryPlaceholder": "Tanpa kedaluwarsa",
+    "expiryRequired": "Administrator Anda mewajibkan tanggal kedaluwarsa.",
+    "expiryPast": "Pilih waktu di masa depan.",
+    "maxLifetime": "Administrator Anda membatasi tautan hingga {{days}} hari.",
+    "protect": "Minta kata sandi dari pengunggah",
+    "password": "Kata sandi",
+    "passwordHelp": "Pengunggah memasukkan kata sandi ini sebelum dapat mengirim file.",
+    "passwordKeep": "Biarkan kosong untuk mempertahankan kata sandi saat ini.",
+    "passwordRequired": "Masukkan kata sandi atau buat otomatis.",
+    "passwordMin": "Minimal {{n}} karakter.",
+    "passwordMix": "Gunakan setidaknya satu huruf dan satu angka.",
+    "generate": "Buat otomatis",
+    "maxFiles": "Jumlah file maksimum",
+    "maxFileSize": "Ukuran maksimum per file",
+    "maxTotal": "Batas total unggahan",
+    "maxTotalHelp": "Semua yang diunggah melalui tautan ini secara total. File yang diterima dihitung ke penyimpanan Anda.",
+    "unit": "Satuan",
+    "unlimited": "Tanpa batas",
+    "notify": "Kirim email saat file masuk",
+    "notifyHelp": "Anda mendapat satu email saat pengunggah selesai.",
+    "notifyNoSmtp": "Email belum diatur di server ini, jadi notifikasi nonaktif.",
+    "openWarning": "Siapa pun yang memiliki tautan dapat mengunggah tanpa kata sandi dan tanpa batas total. Pertimbangkan kata sandi atau batas.",
+    "cancel": "Batal",
+    "submit": "Buat tautan",
+    "save": "Simpan"
+  },
+  "types": {
+    "help": "Biarkan semua tidak dicentang untuk menerima semua jenis file.",
+    "document": "Dokumen",
+    "documentHelp": "PDF, Word, Excel, PowerPoint, teks, ZIP, RAR, 7z",
+    "media": "Media",
+    "mediaHelp": "Foto, video, dan audio",
+    "other": "Lainnya",
+    "otherHelp": "Masukkan ekstensi tanpa titik, dipisahkan spasi, koma, tanda hubung, atau garis tegak.",
+    "otherPlaceholder": "mis. dwg, psd, ai",
+    "otherRequired": "Masukkan setidaknya satu ekstensi.",
+    "otherInvalid": "Hanya huruf dan angka, maksimal 16 untuk masing-masing.",
+    "tooMany": "Maksimal {{n}} ekstensi secara total."
+  },
+  "fields": {
+    "help": "Apa yang diminta halaman unggah.",
+    "name": "Nama",
+    "email": "Email",
+    "note": "Catatan"
+  },
+  "policy": {
+    "hidden": "Disembunyikan",
+    "optional": "Opsional",
+    "required": "Wajib"
+  },
+  "created": {
+    "title": "Tautan penerimaan",
+    "ready": "Tautan penerimaan Anda sudah siap:",
+    "until": "Hingga {{date}}",
+    "total": "Hingga {{size}}",
+    "close": "Tutup",
+    "downloadQr": "Unduh kode QR",
+    "qr": "Kode QR tautan penerimaan"
+  },
+  "detail": {
+    "title": "Detail tautan penerimaan",
+    "created": "Dibuat",
+    "files": "File yang diterima",
+    "from": "Dari",
+    "anonymous": "Anonim",
+    "receivedAt": "Diterima",
+    "noFiles": "Belum ada yang diterima",
+    "preview": "Buka",
+    "previewNamed": "Buka {{name}}",
+    "download": "Unduh",
+    "downloadNamed": "Unduh {{name}}",
+    "downloadAll": "Unduh semua (ZIP)",
+    "copyToFiles": "Salin ke File Saya",
+    "copyNamed": "Salin {{name}} ke File Saya",
+    "copied": "{{name}} kini ada di File Saya.",
+    "deleteFile": "Hapus",
+    "deleteNamed": "Hapus {{name}}",
+    "deleteFileTitle": "Hapus file ini?",
+    "deleteFileText": "{{name}} dihapus permanen dan tidak lagi dihitung ke penyimpanan Anda."
+  },
+  "delete": {
+    "title": "Hapus tautan penerimaan ini?",
+    "text": "Tautan langsung berhenti berfungsi dan file yang diterima melaluinya dihapus. Salinan di File Saya tetap disimpan.",
+    "confirm": "Hapus"
+  }
+}

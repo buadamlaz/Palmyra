@@ -36,7 +36,7 @@ import {
   useSetSharePassword,
   useUpdateShare,
 } from "../api/api";
-import { CopyLinkButton, downloadQr, randomPassword } from "./parts";
+import { CopyLinkButton, downloadQr, hasLetterAndDigit, randomPassword } from "./parts";
 
 const ICON = { "aria-hidden": true, focusable: "false", width: 16, height: 16 } as const;
 
@@ -363,6 +363,12 @@ export function ShareFormModal(props: Props) {
                   ...(hadPassword ? [] : [{ required: true, message: t("form.passwordRequired") }]),
                   { min: minPassword, message: t("form.passwordMin", { n: minPassword }) },
                   { max: 256 },
+                  {
+                    validator: (_rule, value: unknown) =>
+                      typeof value !== "string" || value === "" || hasLetterAndDigit(value)
+                        ? Promise.resolve()
+                        : Promise.reject(new Error(t("form.passwordMix"))),
+                  },
                 ]}
               >
                 <Input.Password
@@ -373,7 +379,7 @@ export function ShareFormModal(props: Props) {
               </Form.Item>
               <Button
                 onClick={() => {
-                  form.setFieldValue("password", randomPassword());
+                  form.setFieldValue("password", randomPassword(Math.max(14, minPassword)));
                   void form.validateFields(["password"]);
                 }}
               >

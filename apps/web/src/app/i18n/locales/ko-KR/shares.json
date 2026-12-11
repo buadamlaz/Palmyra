@@ -62,6 +62,7 @@
     "password": "비밀번호",
     "passwordHelp": "방문자는 파일을 보기 전에 이 비밀번호를 입력합니다.",
     "passwordMin": "{{n}}자 이상이어야 합니다.",
+    "passwordMix": "비밀번호에는 문자와 숫자가 각각 하나 이상 있어야 합니다.",
     "generate": "생성",
     "maxViews": "조회 한도",
     "maxDownloads": "다운로드 한도",

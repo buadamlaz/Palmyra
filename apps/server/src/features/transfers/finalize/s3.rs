@@ -516,7 +516,7 @@ impl Finalizer {
                 self.reached(Point::AfterCommit).await?;
                 Ok(match committed {
                     Committed::Created { file_id, .. } => FinalizeOutcome::Committed {
-                        file_id: file_id.to_string(),
+                        file_id,
                         created: true,
                     },
                     Committed::Existing { file_id } => FinalizeOutcome::Committed {
@@ -628,7 +628,7 @@ impl Finalizer {
                     .await?
                     .ok_or(TransferError::SessionNotFound)?;
                 let owner = fresh
-                    .owner
+                    .transfer_owner()
                     .ok_or(TransferError::Invariant { what: "owner" })?;
                 if matches!(
                     fresh.item_state,

@@ -1,1 +1,169 @@
-{}
+{
+  "pageTitle": "Links de recebimento",
+  "actions": {
+    "create": "Criar link de recebimento",
+    "copy": "Copiar link",
+    "copied": "Link copiado",
+    "open": "Detalhes",
+    "openPage": "Abrir página de envio",
+    "edit": "Editar",
+    "disable": "Desativar",
+    "enable": "Ativar",
+    "delete": "Excluir",
+    "more": "Ações para {{name}}",
+    "retry": "Tentar novamente",
+    "loadMore": "Carregar mais"
+  },
+  "columns": {
+    "name": "Nome",
+    "state": "Status",
+    "security": "Segurança",
+    "files": "Arquivos",
+    "size": "Tamanho",
+    "actions": "Ações"
+  },
+  "search": {
+    "label": "Pesquisar links de recebimento"
+  },
+  "filter": {
+    "label": "Mostrar",
+    "all": "Todos",
+    "active": "Ativos",
+    "ended": "Encerrados"
+  },
+  "state": {
+    "active": "Ativo",
+    "inactive": "Desativado",
+    "expired": "Expirado",
+    "suspended": "Suspenso"
+  },
+  "expiry": {
+    "never": "Sem expiração",
+    "left": "Restam {{time}}"
+  },
+  "security": {
+    "password": "Senha",
+    "open": "Público"
+  },
+  "empty": {
+    "title": "Nenhum link de recebimento ainda",
+    "text": "Crie um link e envie para qualquer pessoa: ela envia arquivos para você sem precisar de conta.",
+    "filtered": "Nenhum link de recebimento encontrado"
+  },
+  "sections": {
+    "layout": "Layout da página",
+    "expiry": "Expiração",
+    "password": "Proteção por senha",
+    "limits": "Limites",
+    "types": "Tipos de arquivo permitidos",
+    "fields": "Dados de quem envia",
+    "notify": "Notificação por e-mail"
+  },
+  "layout": {
+    "standard": "Layout padrão",
+    "standardHelp": "Um cartão de envio simples.",
+    "hero": "Estilo WeTransfer",
+    "heroHelp": "Um plano de fundo em tela cheia com o cartão de envio por cima."
+  },
+  "summary": {
+    "never": "Sem expiração",
+    "on": "Ativado",
+    "off": "Desativado",
+    "unlimited": "Ilimitado",
+    "allTypes": "Todos os tipos"
+  },
+  "form": {
+    "title": "Criar link de recebimento",
+    "editTitle": "Editar link de recebimento",
+    "name": "Nome do link",
+    "namePlaceholder": "Por exemplo: Documentos do projeto, Fotos do casamento",
+    "nameRequired": "O nome do link é obrigatório.",
+    "description": "Descrição",
+    "descriptionPlaceholder": "Opcional: exibida para quem envia",
+    "expiryHelp": "Deixe vazio e o link nunca expira.",
+    "expiryPlaceholder": "Sem expiração",
+    "expiryRequired": "Seu administrador exige uma data de expiração.",
+    "expiryPast": "Escolha um horário no futuro.",
+    "maxLifetime": "Seu administrador limita os links a {{days}} dias.",
+    "protect": "Pedir senha a quem envia",
+    "password": "Senha",
+    "passwordHelp": "Quem envia digita esta senha antes de poder enviar arquivos.",
+    "passwordKeep": "Deixe vazio para manter a senha atual.",
+    "passwordRequired": "Digite uma senha ou gere uma.",
+    "passwordMin": "Pelo menos {{n}} caracteres.",
+    "passwordMix": "Use pelo menos uma letra e um dígito.",
+    "generate": "Gerar",
+    "maxFiles": "Número máximo de arquivos",
+    "maxFileSize": "Tamanho máximo por arquivo",
+    "maxTotal": "Limite total de envio",
+    "maxTotalHelp": "Tudo o que for enviado por este link, somado. Os arquivos recebidos contam no seu armazenamento.",
+    "unit": "Unidade",
+    "unlimited": "Ilimitado",
+    "notify": "Avisar por e-mail quando chegarem arquivos",
+    "notifyHelp": "Você recebe um e-mail quando quem envia terminar.",
+    "notifyNoSmtp": "O e-mail não está configurado neste servidor, então as notificações estão desativadas.",
+    "openWarning": "Qualquer pessoa com o link pode enviar sem senha e sem limite total. Considere uma senha ou um limite.",
+    "cancel": "Cancelar",
+    "submit": "Criar link",
+    "save": "Salvar"
+  },
+  "types": {
+    "help": "Deixe tudo desmarcado para aceitar qualquer tipo de arquivo.",
+    "document": "Documentos",
+    "documentHelp": "PDF, Word, Excel, PowerPoint, texto, ZIP, RAR, 7z",
+    "media": "Mídia",
+    "mediaHelp": "Fotos, vídeos e áudio",
+    "other": "Outros",
+    "otherHelp": "Digite as extensões sem o ponto, separadas por espaços, vírgulas, hifens ou barras verticais.",
+    "otherPlaceholder": "ex.: dwg, psd, ai",
+    "otherRequired": "Digite pelo menos uma extensão.",
+    "otherInvalid": "Use apenas letras e dígitos, até 16 cada.",
+    "tooMany": "No máximo {{n}} extensões no total."
+  },
+  "fields": {
+    "help": "O que a página de envio pede.",
+    "name": "Nome",
+    "email": "E-mail",
+    "note": "Observação"
+  },
+  "policy": {
+    "hidden": "Oculto",
+    "optional": "Opcional",
+    "required": "Obrigatório"
+  },
+  "created": {
+    "title": "Link de recebimento",
+    "ready": "Seu link de recebimento está pronto:",
+    "until": "Até {{date}}",
+    "total": "Até {{size}}",
+    "close": "Fechar",
+    "downloadQr": "Baixar código QR",
+    "qr": "Código QR do link de recebimento"
+  },
+  "detail": {
+    "title": "Detalhes do link de recebimento",
+    "created": "Criado",
+    "files": "Arquivos recebidos",
+    "from": "De",
+    "anonymous": "Anônimo",
+    "receivedAt": "Recebido",
+    "noFiles": "Nada recebido ainda",
+    "preview": "Abrir",
+    "previewNamed": "Abrir {{name}}",
+    "download": "Baixar",
+    "downloadNamed": "Baixar {{name}}",
+    "downloadAll": "Baixar tudo (ZIP)",
+    "copyToFiles": "Copiar para Meus arquivos",
+    "copyNamed": "Copiar {{name}} para Meus arquivos",
+    "copied": "{{name}} agora está em Meus arquivos.",
+    "deleteFile": "Excluir",
+    "deleteNamed": "Excluir {{name}}",
+    "deleteFileTitle": "Excluir este arquivo?",
+    "deleteFileText": "{{name}} é excluído definitivamente e deixa de contar no seu armazenamento."
+  },
+  "delete": {
+    "title": "Excluir este link de recebimento?",
+    "text": "O link para de funcionar imediatamente e os arquivos recebidos por ele são excluídos. As cópias em Meus arquivos são mantidas.",
+    "confirm": "Excluir"
+  }
+}

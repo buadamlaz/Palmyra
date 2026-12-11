@@ -1,1 +1,169 @@
-{}
+{
+  "pageTitle": "Enlaces de recepción",
+  "actions": {
+    "create": "Crear enlace de recepción",
+    "copy": "Copiar enlace",
+    "copied": "Enlace copiado",
+    "open": "Detalles",
+    "openPage": "Abrir página de subida",
+    "edit": "Editar",
+    "disable": "Desactivar",
+    "enable": "Activar",
+    "delete": "Eliminar",
+    "more": "Acciones para {{name}}",
+    "retry": "Reintentar",
+    "loadMore": "Cargar más"
+  },
+  "columns": {
+    "name": "Nombre",
+    "state": "Estado",
+    "security": "Seguridad",
+    "files": "Archivos",
+    "size": "Tamaño",
+    "actions": "Acciones"
+  },
+  "search": {
+    "label": "Buscar enlaces de recepción"
+  },
+  "filter": {
+    "label": "Mostrar",
+    "all": "Todos",
+    "active": "Activos",
+    "ended": "Finalizados"
+  },
+  "state": {
+    "active": "Activo",
+    "inactive": "Desactivado",
+    "expired": "Caducado",
+    "suspended": "Suspendido"
+  },
+  "expiry": {
+    "never": "Sin caducidad",
+    "left": "Quedan {{time}}"
+  },
+  "security": {
+    "password": "Contraseña",
+    "open": "Público"
+  },
+  "empty": {
+    "title": "Aún no hay enlaces de recepción",
+    "text": "Crea un enlace y envíaselo a quien quieras: te subirán archivos sin necesidad de cuenta.",
+    "filtered": "Ningún enlace de recepción coincide"
+  },
+  "sections": {
+    "layout": "Diseño de la página",
+    "expiry": "Caducidad",
+    "password": "Protección con contraseña",
+    "limits": "Límites",
+    "types": "Tipos de archivo permitidos",
+    "fields": "Datos de quien sube",
+    "notify": "Notificación por correo"
+  },
+  "layout": {
+    "standard": "Diseño predeterminado",
+    "standardHelp": "Una tarjeta de subida sencilla.",
+    "hero": "Estilo WeTransfer",
+    "heroHelp": "Un fondo a pantalla completa con la tarjeta de subida encima."
+  },
+  "summary": {
+    "never": "Sin caducidad",
+    "on": "Sí",
+    "off": "No",
+    "unlimited": "Ilimitado",
+    "allTypes": "Todos los tipos"
+  },
+  "form": {
+    "title": "Crear enlace de recepción",
+    "editTitle": "Editar enlace de recepción",
+    "name": "Nombre del enlace",
+    "namePlaceholder": "Por ejemplo: Documentos del proyecto, Fotos de la boda",
+    "nameRequired": "El nombre del enlace es obligatorio.",
+    "description": "Descripción",
+    "descriptionPlaceholder": "Opcional: se muestra a quien sube archivos",
+    "expiryHelp": "Déjalo vacío y el enlace no caducará nunca.",
+    "expiryPlaceholder": "Sin caducidad",
+    "expiryRequired": "Tu administrador exige una fecha de caducidad.",
+    "expiryPast": "Elige una hora futura.",
+    "maxLifetime": "Tu administrador limita los enlaces a {{days}} días.",
+    "protect": "Pedir contraseña a quien sube archivos",
+    "password": "Contraseña",
+    "passwordHelp": "Quien sube archivos introduce esta contraseña antes de poder enviarlos.",
+    "passwordKeep": "Déjalo vacío para mantener la contraseña actual.",
+    "passwordRequired": "Introduce una contraseña o genera una.",
+    "passwordMin": "Al menos {{n}} caracteres.",
+    "passwordMix": "Usa al menos una letra y un dígito.",
+    "generate": "Generar",
+    "maxFiles": "Número máximo de archivos",
+    "maxFileSize": "Tamaño máximo por archivo",
+    "maxTotal": "Límite total de subida",
+    "maxTotalHelp": "Todo lo subido con este enlace en conjunto. Los archivos recibidos cuentan en tu almacenamiento.",
+    "unit": "Unidad",
+    "unlimited": "Ilimitado",
+    "notify": "Avisarme por correo cuando lleguen archivos",
+    "notifyHelp": "Recibes un correo cuando alguien termina de subir.",
+    "notifyNoSmtp": "El correo no está configurado en este servidor, así que las notificaciones están desactivadas.",
+    "openWarning": "Cualquiera con el enlace puede subir archivos sin contraseña y sin límite total. Considera usar una contraseña o un límite.",
+    "cancel": "Cancelar",
+    "submit": "Crear enlace",
+    "save": "Guardar"
+  },
+  "types": {
+    "help": "Deja todo sin marcar para aceptar cualquier tipo de archivo.",
+    "document": "Documentos",
+    "documentHelp": "PDF, Word, Excel, PowerPoint, texto, ZIP, RAR, 7z",
+    "media": "Multimedia",
+    "mediaHelp": "Fotos, vídeos y audio",
+    "other": "Otros",
+    "otherHelp": "Introduce las extensiones sin el punto, separadas por espacios, comas, guiones o barras verticales.",
+    "otherPlaceholder": "p. ej. dwg, psd, ai",
+    "otherRequired": "Introduce al menos una extensión.",
+    "otherInvalid": "Solo letras y dígitos, hasta 16 cada una.",
+    "tooMany": "Como máximo {{n}} extensiones en total."
+  },
+  "fields": {
+    "help": "Lo que pide la página de subida.",
+    "name": "Nombre",
+    "email": "Correo",
+    "note": "Nota"
+  },
+  "policy": {
+    "hidden": "Oculto",
+    "optional": "Opcional",
+    "required": "Obligatorio"
+  },
+  "created": {
+    "title": "Enlace de recepción",
+    "ready": "Tu enlace de recepción está listo:",
+    "until": "Hasta el {{date}}",
+    "total": "Hasta {{size}}",
+    "close": "Cerrar",
+    "downloadQr": "Descargar código QR",
+    "qr": "Código QR del enlace de recepción"
+  },
+  "detail": {
+    "title": "Detalles del enlace de recepción",
+    "created": "Creado",
+    "files": "Archivos recibidos",
+    "from": "De",
+    "anonymous": "Anónimo",
+    "receivedAt": "Recibido",
+    "noFiles": "Aún no se ha recibido nada",
+    "preview": "Abrir",
+    "previewNamed": "Abrir {{name}}",
+    "download": "Descargar",
+    "downloadNamed": "Descargar {{name}}",
+    "downloadAll": "Descargar todo (ZIP)",
+    "copyToFiles": "Copiar en Mis archivos",
+    "copyNamed": "Copiar {{name}} en Mis archivos",
+    "copied": "{{name}} ya está en Mis archivos.",
+    "deleteFile": "Eliminar",
+    "deleteNamed": "Eliminar {{name}}",
+    "deleteFileTitle": "¿Eliminar este archivo?",
+    "deleteFileText": "{{name}} se elimina definitivamente y deja de contar en tu almacenamiento."
+  },
+  "delete": {
+    "title": "¿Eliminar este enlace de recepción?",
+    "text": "El enlace deja de funcionar de inmediato y se eliminan los archivos recibidos a través de él. Las copias en Mis archivos se conservan.",
+    "confirm": "Eliminar"
+  }
+}

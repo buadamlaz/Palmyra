@@ -42,6 +42,13 @@ export const qk = {
     detail: (id: string) => ["shares", "detail", id] as const,
   },
 
+  reverseShares: {
+    all: () => ["reverse-shares"] as const,
+    list: () => ["reverse-shares", "list"] as const,
+    detail: (id: string) => ["reverse-shares", "detail", id] as const,
+    files: (id: string) => ["reverse-shares", "files", id] as const,
+  },
+
   files: {
     all: () => ["files"] as const,
     browse: (folderId: string | null, sort: string) =>

@@ -2,7 +2,7 @@ import { http, HttpResponse } from "msw";
 import { describe, expect, test, vi } from "vitest";
 import { errorEnvelope } from "../../../test/bootFixtures";
 import { server } from "../../../test/server";
-import { UploadManager } from "./manager";
+import { myFilesBackend, UploadManager } from "./manager";
 
 const SESSION = "019a0000-0000-7000-8000-00000000a001";
 const TARGET = { folderId: "d1", label: "My Files / Invoices" };
@@ -105,7 +105,7 @@ function onlyEntry(manager: UploadManager) {
 describe("UploadManager", () => {
   test("unit_upload_plans_creates_sends_and_completes_one_file", async () => {
     const seen = transferServer();
-    const manager = new UploadManager();
+    const manager = new UploadManager(myFilesBackend);
     const landed = vi.fn();
     manager.onFilesLanded(landed);
     const file = new File(["hello palmyra"], "Rapor ğüş.txt", { type: "text/plain" });
@@ -156,7 +156,7 @@ describe("UploadManager", () => {
             )
           : undefined,
     });
-    const manager = new UploadManager();
+    const manager = new UploadManager(myFilesBackend);
     await manager.add([new File(["0123456789"], "digits.bin")], TARGET);
     await vi.waitFor(() => {
       expect(onlyEntry(manager).state).toBe("done");
@@ -169,7 +169,7 @@ describe("UploadManager", () => {
 
   test("unit_upload_a_refused_file_fails_and_its_empty_batch_is_canceled_on_the_server", async () => {
     const seen = transferServer({ createStatus: 507 });
-    const manager = new UploadManager();
+    const manager = new UploadManager(myFilesBackend);
     await manager.add([new File(["x"], "big.iso")], TARGET);
     await vi.waitFor(() => {
       expect(onlyEntry(manager).state).toBe("error");
@@ -187,13 +187,13 @@ describe("UploadManager", () => {
         errorEnvelope("QUOTA_EXCEEDED", 507, "req-plan"),
       ),
     );
-    const manager = new UploadManager();
+    const manager = new UploadManager(myFilesBackend);
     await manager.add([new File(["a"], "a.txt"), new File(["b"], "b.txt")], TARGET);
     expect(manager.getSnapshot().entries.map((entry) => entry.state)).toEqual(["error", "error"]);
   });
 
   test("unit_upload_panel_opens_with_the_target_folder", () => {
-    const manager = new UploadManager();
+    const manager = new UploadManager(myFilesBackend);
     manager.openPanel(TARGET);
     expect(manager.getSnapshot()).toMatchObject({ open: true, target: TARGET });
     manager.closePanel();

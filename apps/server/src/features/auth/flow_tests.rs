@@ -308,13 +308,19 @@ impl Stack {
             settings.handle(),
             audit.clone(),
         );
-        let downloads = {
+        let (downloads, local_provider) = {
             for dir in ["storage/objects", "uploads", "branding"] {
                 std::fs::create_dir_all(root.join(dir)).unwrap();
             }
             let provider: Arc<dyn crate::storage::provider::StorageProvider> =
                 Arc::new(crate::storage::local::LocalProvider::open(root, 262_144).unwrap());
-            crate::features::downloads::DownloadService::new(pools.clone(), provider)
+            (
+                crate::features::downloads::DownloadService::new(
+                    pools.clone(),
+                    Arc::clone(&provider),
+                ),
+                provider,
+            )
         };
         let public_shares = crate::features::public_shares::PublicShareService::new(
             pools.clone(),
@@ -423,6 +429,34 @@ impl Stack {
         let admin_settings =
             AdminSettingsService::new(settings.clone(), Arc::new(clock.clone()), audit.clone());
         let audit_handle = audit.clone();
+        let reverse_shares = crate::features::reverse_shares::ReverseShareService::new(
+            crate::features::reverse_shares::ReverseShareServiceParts {
+                pools: pools.clone(),
+                clock: Arc::new(clock.clone()),
+                keys: settings.keys(),
+                settings: settings.handle(),
+                audit: audit.clone(),
+                downloads: downloads.clone(),
+                storage: Arc::clone(&local_provider),
+                zip_max_entries: config.zip_max_entries,
+            },
+        );
+        let public_reverse_shares =
+            crate::features::reverse_shares::PublicReverseShareService::new(
+                crate::features::reverse_shares::PublicReverseShareParts {
+                    pools: pools.clone(),
+                    clock: Arc::new(clock.clone()),
+                    settings: settings.handle(),
+                    audit: audit.clone(),
+                    transfers: transfers.clone(),
+                    email: email.clone(),
+                    storage: local_provider,
+                    cookies: crate::infra::http::cookies::CookiePolicy::from_base_url(
+                        &config.base_url,
+                    ),
+                },
+            )
+            .unwrap();
         let invites = InviteService::new(InviteServiceParts {
             pools: pools.clone(),
             clock: Arc::new(clock.clone()),
@@ -460,6 +494,8 @@ impl Stack {
             .layer(Extension(shares.clone()))
             .layer(Extension(downloads))
             .layer(Extension(public_shares))
+            .layer(Extension(reverse_shares))
+            .layer(Extension(public_reverse_shares))
             .layer(Extension(transfers.clone()))
             .layer(Extension(tus.clone()))
             .layer(Extension(files.clone()))
@@ -2057,6 +2093,7 @@ mod profile;
 mod public_shares;
 mod rate_limit;
 mod recent_auth;
+mod reverse_shares;
 mod s3_multipart;
 mod s3_multipart_faults;
 mod s3_proxied;
