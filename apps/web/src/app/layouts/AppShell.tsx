@@ -25,7 +25,6 @@ import { UserMenu } from "./UserMenu";
 const SIDER_WIDTH = 240;
 const COLLAPSED_SIDER_WIDTH = 72;
 const HEADER_HEIGHT = 64;
-const CONTENT_MAX_WIDTH = 1232;
 const BOTTOM_TABS_CLEARANCE = 72;
 const ICON = { "aria-hidden": true, focusable: "false", width: "1em", height: "1em" } as const;
 
@@ -207,12 +206,11 @@ export function AppShell({ entries = NAV_ENTRIES }: AppShellProps) {
           style={{
             paddingInline: gutter,
             paddingTop: desktop ? token.paddingXL - 4 : token.paddingLG,
+            width: "100%",
             paddingBottom: token.paddingXL,
           }}
         >
-          <div style={{ maxWidth: CONTENT_MAX_WIDTH, marginInline: "auto" }}>
-            <Outlet />
-          </div>
+          <Outlet />
         </Layout.Content>
         <ShellFooter style={{ paddingInline: gutter }} />
         {phone ? <div aria-hidden="true" style={{ height: BOTTOM_TABS_CLEARANCE }} /> : null}
