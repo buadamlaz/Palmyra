@@ -18,7 +18,8 @@
     "name": "Name",
     "size": "Size",
     "updated": "Last modified",
-    "actions": "Actions"
+    "actions": "Actions",
+    "description": "Description"
   },
   "breadcrumb": {
     "label": "Folder path",
@@ -70,5 +71,18 @@
   },
   "preview": {
     "unavailable": "This file type cannot be previewed. Download it to open it."
+  },
+  "description": {
+    "label": "Description of {{name}}",
+    "edit": "Edit description of {{name}}"
+  },
+  "sort": {
+    "label": "Sort by",
+    "nameAsc": "Name (A–Z)",
+    "nameDesc": "Name (Z–A)",
+    "updatedDesc": "Modified (newest)",
+    "updatedAsc": "Modified (oldest)",
+    "sizeDesc": "Size (largest)",
+    "sizeAsc": "Size (smallest)"
   }
 }

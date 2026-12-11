@@ -18,7 +18,8 @@
     "name": "שם",
     "size": "גודל",
     "updated": "שונה לאחרונה",
-    "actions": "פעולות"
+    "actions": "פעולות",
+    "description": "תיאור"
   },
   "breadcrumb": {
     "label": "נתיב התיקייה",
@@ -70,5 +71,18 @@
   },
   "preview": {
     "unavailable": "לא ניתן להציג תצוגה מקדימה של סוג קובץ זה. הורד אותו כדי לפתוח."
+  },
+  "description": {
+    "label": "תיאור של {{name}}",
+    "edit": "עריכת התיאור של {{name}}"
+  },
+  "sort": {
+    "label": "מיון לפי",
+    "nameAsc": "שם (א–ת)",
+    "nameDesc": "שם (ת–א)",
+    "updatedDesc": "שונה (החדש ביותר)",
+    "updatedAsc": "שונה (הישן ביותר)",
+    "sizeDesc": "גודל (הגדול ביותר)",
+    "sizeAsc": "גודל (הקטן ביותר)"
   }
 }

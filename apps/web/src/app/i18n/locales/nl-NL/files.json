@@ -18,7 +18,8 @@
     "name": "Naam",
     "size": "Grootte",
     "updated": "Laatst gewijzigd",
-    "actions": "Acties"
+    "actions": "Acties",
+    "description": "Beschrijving"
   },
   "breadcrumb": {
     "label": "Mappad",
@@ -70,5 +71,18 @@
   },
   "preview": {
     "unavailable": "Dit bestandstype kan niet worden bekeken. Download het om het te openen."
+  },
+  "description": {
+    "label": "Beschrijving van {{name}}",
+    "edit": "Beschrijving van {{name}} bewerken"
+  },
+  "sort": {
+    "label": "Sorteren op",
+    "nameAsc": "Naam (A–Z)",
+    "nameDesc": "Naam (Z–A)",
+    "updatedDesc": "Gewijzigd (nieuwste)",
+    "updatedAsc": "Gewijzigd (oudste)",
+    "sizeDesc": "Grootte (grootste)",
+    "sizeAsc": "Grootte (kleinste)"
   }
 }

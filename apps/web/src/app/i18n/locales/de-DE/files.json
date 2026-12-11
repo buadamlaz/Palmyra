@@ -18,7 +18,8 @@
     "name": "Name",
     "size": "Größe",
     "updated": "Zuletzt geändert",
-    "actions": "Aktionen"
+    "actions": "Aktionen",
+    "description": "Beschreibung"
   },
   "breadcrumb": {
     "label": "Ordnerpfad",
@@ -70,5 +71,18 @@
   },
   "preview": {
     "unavailable": "Dieser Dateityp kann nicht in der Vorschau angezeigt werden. Laden Sie die Datei herunter, um sie zu öffnen."
+  },
+  "description": {
+    "label": "Beschreibung von {{name}}",
+    "edit": "Beschreibung von {{name}} bearbeiten"
+  },
+  "sort": {
+    "label": "Sortieren nach",
+    "nameAsc": "Name (A–Z)",
+    "nameDesc": "Name (Z–A)",
+    "updatedDesc": "Geändert (neueste)",
+    "updatedAsc": "Geändert (älteste)",
+    "sizeDesc": "Größe (größte)",
+    "sizeAsc": "Größe (kleinste)"
   }
 }

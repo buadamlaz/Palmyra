@@ -34,6 +34,21 @@ export function useRename() {
   });
 }
 
+/** Sets or clears (`null`) the description of a file or folder. */
+export function useUpdateDescription() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: async ({ item, description }: { item: ListItem; description: string | null }) => {
+      if (item.kind === "file") {
+        await apiFetch("patch", "/files/{id}", { path: { id: item.id }, body: { description } });
+      } else {
+        await apiFetch("patch", "/folders/{id}", { path: { id: item.id }, body: { description } });
+      }
+    },
+    onSuccess: () => refreshFiles(client),
+  });
+}
+
 export function useMoveItems() {
   const client = useQueryClient();
   return useMutation({

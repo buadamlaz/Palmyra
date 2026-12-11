@@ -18,7 +18,8 @@
     "name": "이름",
     "size": "크기",
     "updated": "마지막 수정",
-    "actions": "작업"
+    "actions": "작업",
+    "description": "설명"
   },
   "breadcrumb": {
     "label": "폴더 경로",
@@ -70,5 +71,18 @@
   },
   "preview": {
     "unavailable": "이 파일 형식은 미리 볼 수 없습니다. 다운로드하여 여세요."
+  },
+  "description": {
+    "label": "{{name}} 설명",
+    "edit": "{{name}} 설명 편집"
+  },
+  "sort": {
+    "label": "정렬 기준",
+    "nameAsc": "이름 (A–Z)",
+    "nameDesc": "이름 (Z–A)",
+    "updatedDesc": "수정일 (최신순)",
+    "updatedAsc": "수정일 (오래된순)",
+    "sizeDesc": "크기 (큰 순)",
+    "sizeAsc": "크기 (작은 순)"
   }
 }

@@ -18,7 +18,8 @@
     "name": "Tên",
     "size": "Kích thước",
     "updated": "Sửa đổi lần cuối",
-    "actions": "Thao tác"
+    "actions": "Thao tác",
+    "description": "Mô tả"
   },
   "breadcrumb": {
     "label": "Đường dẫn thư mục",
@@ -70,5 +71,18 @@
   },
   "preview": {
     "unavailable": "Không thể xem trước loại tệp này. Hãy tải xuống để mở."
+  },
+  "description": {
+    "label": "Mô tả của {{name}}",
+    "edit": "Chỉnh sửa mô tả của {{name}}"
+  },
+  "sort": {
+    "label": "Sắp xếp theo",
+    "nameAsc": "Tên (A–Z)",
+    "nameDesc": "Tên (Z–A)",
+    "updatedDesc": "Sửa đổi (mới nhất)",
+    "updatedAsc": "Sửa đổi (cũ nhất)",
+    "sizeDesc": "Kích thước (lớn nhất)",
+    "sizeAsc": "Kích thước (nhỏ nhất)"
   }
 }

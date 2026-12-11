@@ -18,7 +18,8 @@
     "name": "Nome",
     "size": "Dimensione",
     "updated": "Ultima modifica",
-    "actions": "Azioni"
+    "actions": "Azioni",
+    "description": "Descrizione"
   },
   "breadcrumb": {
     "label": "Percorso cartella",
@@ -70,5 +71,18 @@
   },
   "preview": {
     "unavailable": "Non è possibile visualizzare l'anteprima di questo tipo di file. Scaricalo per aprirlo."
+  },
+  "description": {
+    "label": "Descrizione di {{name}}",
+    "edit": "Modifica la descrizione di {{name}}"
+  },
+  "sort": {
+    "label": "Ordina per",
+    "nameAsc": "Nome (A–Z)",
+    "nameDesc": "Nome (Z–A)",
+    "updatedDesc": "Modificato (più recente)",
+    "updatedAsc": "Modificato (meno recente)",
+    "sizeDesc": "Dimensione (più grande)",
+    "sizeAsc": "Dimensione (più piccola)"
   }
 }

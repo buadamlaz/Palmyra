@@ -18,7 +18,8 @@
     "name": "Nama",
     "size": "Ukuran",
     "updated": "Terakhir diubah",
-    "actions": "Tindakan"
+    "actions": "Tindakan",
+    "description": "Deskripsi"
   },
   "breadcrumb": {
     "label": "Jalur folder",
@@ -70,5 +71,18 @@
   },
   "preview": {
     "unavailable": "Jenis file ini tidak dapat dipratinjau. Unduh untuk membukanya."
+  },
+  "description": {
+    "label": "Deskripsi {{name}}",
+    "edit": "Edit deskripsi {{name}}"
+  },
+  "sort": {
+    "label": "Urutkan berdasarkan",
+    "nameAsc": "Nama (A–Z)",
+    "nameDesc": "Nama (Z–A)",
+    "updatedDesc": "Diubah (terbaru)",
+    "updatedAsc": "Diubah (terlama)",
+    "sizeDesc": "Ukuran (terbesar)",
+    "sizeAsc": "Ukuran (terkecil)"
   }
 }

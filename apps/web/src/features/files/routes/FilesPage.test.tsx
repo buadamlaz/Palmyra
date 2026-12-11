@@ -208,4 +208,76 @@ describe("component_files_browser", () => {
     expect(window.localStorage.getItem("files-view-mode")).toBe("grid");
     window.localStorage.removeItem("files-view-mode");
   });
+
+  test("rows show coloured type tiles and the description column", async () => {
+    listing();
+    await renderPage();
+    const table = await screen.findByTestId("files-table");
+
+    const tones = [...table.querySelectorAll("[data-tone]")].map((tile) =>
+      tile.getAttribute("data-tone"),
+    );
+    expect(tones).toEqual(["folder", "pdf"]);
+    expect(within(table).getByRole("columnheader", { name: "Description" })).toBeDefined();
+  });
+
+  test("a description is edited in place and saved on Enter", async () => {
+    listing();
+    let body: unknown = null;
+    server.use(
+      http.patch("*/api/v1/files/f1", async ({ request }) => {
+        body = await request.json();
+        return HttpResponse.json({ ...file("f1", "notes.pdf"), description: "Board notes" });
+      }),
+    );
+    await renderPage();
+    await screen.findByTestId("files-table");
+
+    await userEvent.click(screen.getByRole("button", { name: "Edit description of notes.pdf" }));
+    const field = screen.getByRole("textbox", { name: "Description of notes.pdf" });
+    await userEvent.type(field, "Board notes{Enter}");
+
+    await waitFor(() => {
+      expect(body).toEqual({ description: "Board notes" });
+    });
+  });
+
+  test("Escape leaves a description unchanged", async () => {
+    listing();
+    let calls = 0;
+    server.use(
+      http.patch("*/api/v1/files/f1", () => {
+        calls += 1;
+        return HttpResponse.json(file("f1", "notes.pdf"));
+      }),
+    );
+    await renderPage();
+    await screen.findByTestId("files-table");
+
+    await userEvent.click(screen.getByRole("button", { name: "Edit description of notes.pdf" }));
+    await userEvent.type(
+      screen.getByRole("textbox", { name: "Description of notes.pdf" }),
+      "x{Escape}",
+    );
+
+    expect(screen.queryByRole("textbox", { name: "Description of notes.pdf" })).toBeNull();
+    expect(calls).toBe(0);
+  });
+
+  test("the sort order is sent to the server and remembered", async () => {
+    const seen = listing();
+    window.localStorage.removeItem("files-sort");
+    await renderPage();
+    await screen.findByTestId("files-table");
+    expect(seen[0]?.get("sort")).toBe("name:asc");
+
+    await userEvent.click(screen.getByRole("combobox", { name: "Sort by" }));
+    await userEvent.click(await screen.findByText("Size (largest)"));
+
+    await waitFor(() => {
+      expect(seen.some((params) => params.get("sort") === "size:desc")).toBe(true);
+    });
+    expect(window.localStorage.getItem("files-sort")).toBe("size:desc");
+    window.localStorage.removeItem("files-sort");
+  });
 });
