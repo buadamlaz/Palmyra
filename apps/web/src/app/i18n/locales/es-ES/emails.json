@@ -14,6 +14,11 @@
   "password_reset.body": "Hemos recibido una solicitud para restablecer la contraseña de tu cuenta de {{ app_name }}.",
   "password_reset.expiry": "Este enlace caduca en {{ expiry_minutes }} minutos.",
   "password_reset.subject": "Restablece tu contraseña de {{ app_name }}",
+  "reverse_share_invite.action": "Subir archivos",
+  "reverse_share_invite.body": "{{ sender_name }} te ha invitado a subir archivos a «{{ link_name }}».",
+  "reverse_share_invite.expiry": "Este enlace caduca el {{ expires_at }}.",
+  "reverse_share_invite.password": "Esta página de subida está protegida con contraseña. Pídesela a quien te la envió; las contraseñas nunca se envían por correo electrónico.",
+  "reverse_share_invite.subject": "{{ sender_name }} te ha invitado a subir archivos en {{ app_name }}",
   "reverse_share_owner_notify.action": "Revisar subidas",
   "reverse_share_owner_notify.body": "{{ uploader_name }} ha subido archivos a tu recurso inverso «{{ link_name }}».",
   "reverse_share_owner_notify.files": "{{ file_count }} archivo(s): {{ file_names }}",
@@ -27,5 +32,6 @@
   "share_recipient_notify.action": "Abrir archivos compartidos",
   "share_recipient_notify.body": "{{ sender_name }} ha compartido «{{ share_name }}» contigo.",
   "share_recipient_notify.files": "{{ file_count }} archivo(s): {{ file_names }}",
+  "share_recipient_notify.password": "Este enlace está protegido con contraseña. Pídesela a quien te lo envió; las contraseñas nunca se envían por correo electrónico.",
   "share_recipient_notify.subject": "{{ sender_name }} ha compartido archivos contigo en {{ app_name }}"
 }

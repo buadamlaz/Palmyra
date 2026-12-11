@@ -5,9 +5,11 @@ use utoipa::ToSchema;
 
 use crate::domain::alias::Alias;
 use crate::domain::bytes::ByteSize;
+use crate::domain::email::Email;
 use crate::domain::id::Id;
 use crate::domain::naming::NameCandidate;
 use crate::domain::time::Timestamp;
+use crate::features::email::link_mail::{parse_addresses, AddressRow, LinkMailState};
 use crate::features::settings::model::SenderFieldPolicy;
 use crate::features::users::model::UserId;
 use crate::infra::http::json::{present, JsonField, JsonKind, JsonRequest};
@@ -50,6 +52,62 @@ pub type ReceivedFileId = Id<ReceivedFileTag>;
 
 pub enum PasswordFailureTag {}
 pub type PasswordFailureId = Id<PasswordFailureTag>;
+
+pub enum ReverseShareInviteTag {}
+pub type ReverseShareInviteId = Id<ReverseShareInviteTag>;
+
+/// An address the owner invited to upload through the link.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, ToSchema)]
+#[serde(rename_all = "camelCase")]
+pub struct ReverseShareInviteView {
+    pub id: String,
+    pub email: String,
+    pub invited_at: String,
+    /// When the last invitation mail was queued; `null` when none was.
+    #[schema(required = true)]
+    pub last_sent_at: Option<String>,
+    #[schema(minimum = 0)]
+    pub send_count: i64,
+    #[schema(required = true)]
+    pub last_send_state: Option<LinkMailState>,
+}
+
+impl From<AddressRow> for ReverseShareInviteView {
+    fn from(row: AddressRow) -> Self {
+        Self {
+            id: row.id,
+            email: row.email,
+            invited_at: row.added_at.to_string(),
+            last_sent_at: row.last_mailed_at.map(|at| at.to_string()),
+            send_count: row.mail_count,
+            last_send_state: row.state,
+        }
+    }
+}
+
+#[derive(Debug, Deserialize, ToSchema)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct InviteToReverseShareRequest {
+    /// E-mail addresses to invite; duplicates are merged. A link holds at
+    /// most 20 invited addresses.
+    #[schema(value_type = Vec<String>, min_items = 1, max_items = 20)]
+    pub emails: Vec<Value>,
+}
+
+impl JsonRequest for InviteToReverseShareRequest {
+    const FIELDS: &'static [JsonField] = &[JsonField::required("emails", JsonKind::Array)];
+}
+
+impl InviteToReverseShareRequest {
+    pub fn addresses(self) -> Result<Vec<Email>, ReverseShareError> {
+        let parsed =
+            parse_addresses(self.emails).map_err(|_| ReverseShareError::invalid(&["emails"]))?;
+        if parsed.is_empty() {
+            return Err(ReverseShareError::invalid(&["emails"]));
+        }
+        Ok(parsed)
+    }
+}
 
 pub fn cookie_name(public_id: &str) -> String {
     format!("{COOKIE_PREFIX}{public_id}")

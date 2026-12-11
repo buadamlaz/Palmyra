@@ -307,6 +307,7 @@ impl Stack {
             settings.keys(),
             settings.handle(),
             audit.clone(),
+            email.clone(),
         );
         let (downloads, local_provider) = {
             for dir in ["storage/objects", "uploads", "branding"] {
@@ -439,6 +440,7 @@ impl Stack {
                 downloads: downloads.clone(),
                 storage: Arc::clone(&local_provider),
                 zip_max_entries: config.zip_max_entries,
+                email: email.clone(),
             },
         );
         let public_reverse_shares =
@@ -2086,6 +2088,7 @@ mod folder_paths;
 mod folders;
 mod forced_states;
 mod invites;
+mod link_mail;
 mod mfa;
 mod operator_cli;
 mod password_reset;

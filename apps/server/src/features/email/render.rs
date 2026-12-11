@@ -60,6 +60,10 @@ const HTML_TEMPLATES: &[(&str, &str)] = &[
         "security_notification.html.j2",
         include_str!("../../../templates/email/security_notification.html.j2"),
     ),
+    (
+        "reverse_share_invite.html.j2",
+        include_str!("../../../templates/email/reverse_share_invite.html.j2"),
+    ),
 ];
 
 const TEXT_TEMPLATES: &[(&str, &str)] = &[
@@ -86,6 +90,10 @@ const TEXT_TEMPLATES: &[(&str, &str)] = &[
     (
         "security_notification.txt.j2",
         include_str!("../../../templates/email/security_notification.txt.j2"),
+    ),
+    (
+        "reverse_share_invite.txt.j2",
+        include_str!("../../../templates/email/reverse_share_invite.txt.j2"),
     ),
 ];
 
@@ -212,6 +220,8 @@ struct Context {
     uploader_name: String,
     link_name: String,
     event: String,
+    password_protected: bool,
+    expires_at: String,
 }
 
 impl Context {
@@ -236,6 +246,8 @@ impl Context {
             uploader_name: String::new(),
             link_name: String::new(),
             event: String::new(),
+            password_protected: false,
+            expires_at: String::new(),
         };
         match request.params {
             MailParams::PasswordReset { expiry_minutes }
@@ -253,12 +265,29 @@ impl Context {
                 sender_name,
                 share_name,
                 file_names,
+                password_protected,
                 ..
             } => {
                 context.sender_name = sender_name.as_str().to_owned();
                 context.share_name = share_name.as_str().to_owned();
                 context.file_names = file_names.joined();
                 context.file_count = file_names.len();
+                context.password_protected = *password_protected;
+            }
+            MailParams::ReverseShareInvite {
+                sender_name,
+                link_name,
+                password_protected,
+                expires_at,
+                ..
+            } => {
+                context.sender_name = sender_name.as_str().to_owned();
+                context.link_name = link_name.as_str().to_owned();
+                context.password_protected = *password_protected;
+                context.expires_at = expires_at
+                    .as_ref()
+                    .map(|at| expiry_text(at.as_str()))
+                    .unwrap_or_default();
             }
             MailParams::ReverseShareOwnerNotify {
                 uploader_name,
@@ -295,6 +324,17 @@ fn environment(
         }
     }
     Ok(environment)
+}
+
+/// `2026-12-31T12:00:00.000Z` reads as `2026-12-31 12:00 UTC`; anything
+/// else is shown as stored.
+fn expiry_text(canonical: &str) -> String {
+    match canonical.get(..16) {
+        Some(minutes) if canonical.len() == 24 && canonical.ends_with('Z') => {
+            format!("{} UTC", minutes.replacen('T', " ", 1))
+        }
+        _ => canonical.to_owned(),
+    }
 }
 
 fn fragment_name(locale: &str, key: &str) -> String {
@@ -359,6 +399,7 @@ mod tests {
                 share_name: DisplayText::new(HOSTILE_TD),
                 share_alias: DisplayText::new("abc123"),
                 file_names: names,
+                password_protected: true,
             },
             MailKind::ReverseShareOwnerNotify => MailParams::ReverseShareOwnerNotify {
                 uploader_name: DisplayText::new(HOSTILE_JS),
@@ -367,6 +408,13 @@ mod tests {
             },
             MailKind::SecurityNotification => MailParams::SecurityNotification {
                 event: SecurityEvent::PasswordChanged,
+            },
+            MailKind::ReverseShareInvite => MailParams::ReverseShareInvite {
+                sender_name: DisplayText::new(HOSTILE_IMG),
+                link_name: DisplayText::new(HOSTILE_TD),
+                link_alias: DisplayText::new("abc123"),
+                password_protected: true,
+                expires_at: Some(DisplayText::new("2026-12-31T12:00:00.000Z")),
             },
         }
     }
@@ -630,5 +678,88 @@ mod tests {
                 assert!(!rendered.text.is_empty());
             }
         }
+    }
+
+    fn link_mail(params: MailParams, locale: LocaleCode) -> RenderedMail {
+        let action_url = format!("{BASE}/r/tax-2026");
+        MailRenderer::new()
+            .render(&RenderRequest {
+                kind: params.kind(),
+                locale,
+                recipient_name: None,
+                app_name: "Palmyra",
+                logo_url: None,
+                action_url: &action_url,
+                params: &params,
+            })
+            .unwrap()
+    }
+
+    #[test]
+    fn unit_link_mails_name_the_password_requirement_only_when_set() {
+        let share = |password_protected| MailParams::ShareRecipientNotify {
+            sender_name: DisplayText::new("Ada Lovelace"),
+            share_name: DisplayText::new("Q4"),
+            share_alias: DisplayText::new("abc123"),
+            file_names: FileNames::new(["plan.pdf"]),
+            password_protected,
+        };
+        let invite =
+            |password_protected, expires_at: Option<&str>| MailParams::ReverseShareInvite {
+                sender_name: DisplayText::new("Ada Lovelace"),
+                link_name: DisplayText::new("Tax forms"),
+                link_alias: DisplayText::new("tax-2026"),
+                password_protected,
+                expires_at: expires_at.map(DisplayText::new),
+            };
+        let en = locale_json("en-US");
+        let fragments: BTreeMap<String, String> = serde_json::from_str(en).unwrap();
+        let share_line = &fragments["share_recipient_notify.password"];
+        let invite_line = &fragments["reverse_share_invite.password"];
+
+        let protected = link_mail(share(true), LocaleCode::EnUs);
+        assert!(
+            protected.text.contains(share_line.as_str()),
+            "{}",
+            protected.text
+        );
+        assert!(
+            protected.html.contains("Ask the sender"),
+            "{}",
+            protected.html
+        );
+        let open = link_mail(share(false), LocaleCode::EnUs);
+        assert!(!open.text.contains(share_line.as_str()));
+
+        let protected = link_mail(
+            invite(true, Some("2026-12-31T12:00:00.000Z")),
+            LocaleCode::EnUs,
+        );
+        assert!(
+            protected.text.contains(invite_line.as_str()),
+            "{}",
+            protected.text
+        );
+        assert!(protected.text.contains("Ada Lovelace"));
+        assert!(protected.text.contains("Tax forms"));
+        assert!(protected.text.contains("2026-12-31 12:00 UTC"));
+        assert!(protected.text.contains(&format!("{BASE}/r/tax-2026")));
+        assert!(protected.subject.contains("Ada Lovelace"));
+        let open = link_mail(invite(false, None), LocaleCode::EnUs);
+        assert!(!open.text.contains(invite_line.as_str()));
+        assert!(!open.text.contains("UTC"));
+
+        let turkish = link_mail(invite(true, None), LocaleCode::TrTr);
+        assert!(turkish.text.contains("Ada Lovelace"));
+        assert!(!turkish.text.contains(invite_line.as_str()));
+    }
+
+    #[test]
+    fn unit_expiry_text_is_minute_precision_utc() {
+        assert_eq!(
+            expiry_text("2026-12-31T12:00:00.000Z"),
+            "2026-12-31 12:00 UTC"
+        );
+        assert_eq!(expiry_text("soon"), "soon");
     }
 }

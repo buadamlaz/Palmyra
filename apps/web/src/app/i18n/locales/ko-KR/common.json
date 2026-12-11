@@ -30,5 +30,31 @@
       "label": "계정 메뉴",
       "signOut": "로그아웃"
     }
+  },
+  "linkMail": {
+    "titleShare": "이메일로 보냄",
+    "titleInvite": "이메일로 초대함",
+    "noSmtp": "이 서버에는 이메일이 설정되어 있지 않아 링크를 이메일로 보낼 수 없습니다. 관리자가 설정에서 SMTP를 설정할 수 있습니다.",
+    "passwordNote": "링크 비밀번호는 이메일에 포함되지 않습니다. 비밀번호는 받는 사람에게 다른 방법으로 알려 주세요.",
+    "add": "이메일 주소",
+    "placeholder": "name@example.com, another@example.com",
+    "send": "보내기",
+    "required": "이메일 주소를 하나 이상 입력하세요.",
+    "invalid": "유효하지 않은 주소가 있습니다(빨간색으로 표시).",
+    "tooMany": "링크는 최대 {{n}}개의 주소로 보낼 수 있습니다.",
+    "empty": "아직 아무에게도 보내지 않았습니다.",
+    "notSent": "보내지 않음",
+    "sentAt": "마지막 전송 {{date}} (총 {{count}}회)",
+    "resend": "다시 보내기",
+    "remove": "제거",
+    "cancel": "취소",
+    "removeLabel": "{{email}} 제거",
+    "removeConfirm": "목록에서 {{email}}을(를) 제거할까요? 이미 보낸 이메일은 회수되지 않습니다.",
+    "state": {
+      "pending": "대기 중",
+      "sent": "보냄",
+      "failed": "실패",
+      "skipped_no_smtp": "보내지 않음(SMTP 없음)"
+    }
   }
 }

@@ -83,7 +83,10 @@
     "protect": "Protection par mot de passe",
     "passwordRequired": "Saisissez un mot de passe ou générez-en un.",
     "passwordKeep": "Laisser vide pour conserver le mot de passe actuel.",
-    "advanced": "Options avancées"
+    "advanced": "Options avancées",
+    "recipients": "Envoyer par e-mail",
+    "recipientsHelp": "Chaque adresse reçoit le lien dès que le partage est créé. Le mot de passe n'est jamais inclus.",
+    "recipientsNoSmtp": "L'e-mail n'est pas configuré sur ce serveur."
   },
   "created": {
     "title": "Lien de partage",

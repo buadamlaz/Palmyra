@@ -106,3 +106,39 @@ export function useRemoveShareItem() {
     onSuccess: () => refresh(client),
   });
 }
+
+export type ShareRecipientView = components["schemas"]["ShareRecipientView"];
+
+export function useAddShareRecipients() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, emails }: { id: string; emails: string[] }) =>
+      apiFetch("post", "/shares/{id}/recipients", {
+        path: { id },
+        body: { emails, notify: true },
+      }),
+    onSuccess: () => refresh(client),
+  });
+}
+
+export function useNotifyShareRecipient() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, recipientId }: { id: string; recipientId: string }) =>
+      apiFetch("post", "/shares/{id}/recipients/{recipientId}/notify", {
+        path: { id, recipientId },
+      }),
+    onSuccess: () => refresh(client),
+  });
+}
+
+export function useRemoveShareRecipient() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, recipientId }: { id: string; recipientId: string }) =>
+      apiFetch("delete", "/shares/{id}/recipients/{recipientId}", {
+        path: { id, recipientId },
+      }),
+    onSuccess: () => refresh(client),
+  });
+}

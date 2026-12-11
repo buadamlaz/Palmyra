@@ -30,5 +30,31 @@
       "label": "アカウントメニュー",
       "signOut": "サインアウト"
     }
+  },
+  "linkMail": {
+    "titleShare": "メールで送信済み",
+    "titleInvite": "メールで招待済み",
+    "noSmtp": "このサーバーではメールが設定されていないため、リンクをメールで送信できません。管理者は設定でSMTPを設定できます。",
+    "passwordNote": "リンクのパスワードがメールに記載されることはありません。パスワードは別の方法で受信者に伝えてください。",
+    "add": "メールアドレス",
+    "placeholder": "name@example.com, another@example.com",
+    "send": "送信",
+    "required": "メールアドレスを1件以上入力してください。",
+    "invalid": "無効なアドレスがあります(赤で表示)。",
+    "tooMany": "1つのリンクを送信できるのは最大{{n}}件のアドレスまでです。",
+    "empty": "まだ誰にも送信されていません。",
+    "notSent": "未送信",
+    "sentAt": "最終送信 {{date}}(合計 {{count}} 回)",
+    "resend": "再送信",
+    "remove": "削除",
+    "cancel": "キャンセル",
+    "removeLabel": "{{email}} を削除",
+    "removeConfirm": "{{email}} をリストから削除しますか?送信済みのメールは取り消せません。",
+    "state": {
+      "pending": "送信待ち",
+      "sent": "送信済み",
+      "failed": "失敗",
+      "skipped_no_smtp": "未送信(SMTPなし)"
+    }
   }
 }

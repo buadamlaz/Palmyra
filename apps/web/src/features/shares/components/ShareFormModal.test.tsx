@@ -8,7 +8,7 @@ import { ShareFormModal } from "./ShareFormModal";
 
 const STAMP = "2026-12-01T10:00:00Z";
 
-function effective(maxPublicLinkLifetimeDays: number | null = null) {
+function effective(maxPublicLinkLifetimeDays: number | null = null, smtp = false) {
   return {
     aliasPattern: "^[A-Za-z0-9_-]{3,64}$",
     maxConcurrentTransfers: 3,
@@ -18,7 +18,7 @@ function effective(maxPublicLinkLifetimeDays: number | null = null) {
     publicLinkPasswordMinLength: 8,
     quotaBytes: null,
     receivedRetentionMaxDays: null,
-    smtpConfigured: false,
+    smtpConfigured: smtp,
     storageProvider: "local",
     trustedDeviceDurationDays: 30,
     trustedDevicesEnabled: true,
@@ -46,6 +46,7 @@ function shareDetail(overrides: Record<string, unknown> = {}) {
     updatedAt: STAMP,
     lastAccessedAt: null,
     items: [],
+    recipients: [],
     ...overrides,
   };
 }
@@ -55,15 +56,25 @@ const ITEMS = [
   { id: "d1", kind: "folder" as const, name: "Photos", sizeBytes: 0 },
 ];
 
-function captureCreate(maxDays: number | null = null) {
+function captureCreate(maxDays: number | null = null, smtp = false) {
   const bodies: Record<string, unknown>[] = [];
   server.use(
-    http.get("*/api/v1/settings/effective", () => HttpResponse.json(effective(maxDays))),
+    http.get("*/api/v1/settings/effective", () => HttpResponse.json(effective(maxDays, smtp))),
     http.post("*/api/v1/shares", async ({ request }) => {
       const body = (await request.json()) as Record<string, unknown>;
       bodies.push(body);
       return HttpResponse.json(
-        shareDetail({ passwordProtected: typeof body.password === "string" }),
+        shareDetail({
+          passwordProtected: typeof body.password === "string",
+          recipients: ((body.recipients ?? []) as string[]).map((email, index) => ({
+            id: `r${String(index)}`,
+            email,
+            addedAt: STAMP,
+            lastNotifiedAt: STAMP,
+            notifyCount: 1,
+            lastNotifyState: "pending",
+          })),
+        }),
         { status: 201 },
       );
     }),
@@ -108,6 +119,44 @@ describe("ShareFormModal", () => {
     await userEvent.click(within(dialog).getByRole("button", { name: "Create share" }));
     await screen.findByTestId("share-created");
     expect(bodies[0]).toMatchObject({ password: generated });
+  });
+
+  test("component_share_form_refuses_invalid_recipients", async () => {
+    const bodies = captureCreate(null, true);
+    await renderFeature(<ShareFormModal mode="create" items={ITEMS} onClose={vi.fn()} />);
+    const dialog = await screen.findByRole("dialog");
+    await userEvent.type(within(dialog).getByLabelText("Share name"), "Project files");
+    const recipients = await within(dialog).findByRole("combobox", { name: "Send by email" });
+    await userEvent.type(recipients, "not-an-address,");
+    await userEvent.click(within(dialog).getByRole("button", { name: "Create share" }));
+    expect(
+      await within(dialog).findByText("One or more addresses are not valid (shown in red)."),
+    ).toBeDefined();
+    expect(bodies).toHaveLength(0);
+  });
+
+  test("component_share_form_sends_valid_recipients_once_each", async () => {
+    const bodies = captureCreate(null, true);
+    await renderFeature(<ShareFormModal mode="create" items={ITEMS} onClose={vi.fn()} />);
+    const dialog = await screen.findByRole("dialog");
+    await userEvent.type(within(dialog).getByLabelText("Share name"), "Project files");
+    const recipients = await within(dialog).findByRole("combobox", { name: "Send by email" });
+    await userEvent.type(recipients, "ali@example.test, Ali@Example.test,veli@example.test,");
+    await userEvent.click(within(dialog).getByRole("button", { name: "Create share" }));
+    const created = await screen.findByTestId("share-created");
+    expect(bodies[0]).toMatchObject({ recipients: ["ali@example.test", "veli@example.test"] });
+    expect(within(created).getByText("Sent by email · 2")).toBeDefined();
+  });
+
+  test("component_share_form_keeps_recipients_off_without_smtp", async () => {
+    const bodies = captureCreate();
+    await renderFeature(<ShareFormModal mode="create" items={ITEMS} onClose={vi.fn()} />);
+    const dialog = await screen.findByRole("dialog");
+    expect(await within(dialog).findByText("Email is not set up on this server.")).toBeDefined();
+    await userEvent.type(within(dialog).getByLabelText("Share name"), "Project files");
+    await userEvent.click(within(dialog).getByRole("button", { name: "Create share" }));
+    await screen.findByTestId("share-created");
+    expect(bodies[0]).not.toHaveProperty("recipients");
   });
 
   test("component_share_form_requires_an_expiry_when_the_administrator_caps_link_lifetime", async () => {

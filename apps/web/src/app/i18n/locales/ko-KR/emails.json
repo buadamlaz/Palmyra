@@ -14,6 +14,11 @@
   "password_reset.body": "{{ app_name }} 계정의 비밀번호 재설정 요청을 받았습니다.",
   "password_reset.expiry": "이 링크는 {{ expiry_minutes }}분 후에 만료됩니다.",
   "password_reset.subject": "{{ app_name }} 비밀번호 재설정",
+  "reverse_share_invite.action": "파일 업로드",
+  "reverse_share_invite.body": "{{ sender_name }}님이 “{{ link_name }}”에 파일을 업로드하도록 초대했습니다.",
+  "reverse_share_invite.expiry": "이 링크는 {{ expires_at }}에 만료됩니다.",
+  "reverse_share_invite.password": "이 업로드 페이지는 비밀번호로 보호되어 있습니다. 보낸 사람에게 비밀번호를 요청하세요. 비밀번호는 이메일로 전송되지 않습니다.",
+  "reverse_share_invite.subject": "{{ sender_name }}님이 {{ app_name }}에 파일을 업로드하도록 초대했습니다",
   "reverse_share_owner_notify.action": "업로드 검토",
   "reverse_share_owner_notify.body": "{{ uploader_name }}님이 역방향 공유 “{{ link_name }}”에 파일을 업로드했습니다.",
   "reverse_share_owner_notify.files": "파일 {{ file_count }}개: {{ file_names }}",
@@ -27,5 +32,6 @@
   "share_recipient_notify.action": "공유 파일 열기",
   "share_recipient_notify.body": "{{ sender_name }}님이 “{{ share_name }}”을 공유했습니다.",
   "share_recipient_notify.files": "파일 {{ file_count }}개: {{ file_names }}",
+  "share_recipient_notify.password": "이 링크는 비밀번호로 보호되어 있습니다. 보낸 사람에게 비밀번호를 요청하세요. 비밀번호는 이메일로 전송되지 않습니다.",
   "share_recipient_notify.subject": "{{ sender_name }}님이 {{ app_name }}에서 파일을 공유했습니다"
 }

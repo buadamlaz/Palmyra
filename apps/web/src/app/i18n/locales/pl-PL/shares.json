@@ -83,7 +83,10 @@
     "protect": "Ochrona hasłem",
     "passwordRequired": "Wpisz hasło lub wygeneruj je.",
     "passwordKeep": "Pozostaw puste, aby zachować obecne hasło.",
-    "advanced": "Opcje zaawansowane"
+    "advanced": "Opcje zaawansowane",
+    "recipients": "Wyślij e-mailem",
+    "recipientsHelp": "Każdy adres dostaje link zaraz po utworzeniu udostępnienia. Hasło nigdy nie jest dołączane.",
+    "recipientsNoSmtp": "Na tym serwerze nie skonfigurowano poczty e-mail."
   },
   "created": {
     "title": "Link udostępniania",

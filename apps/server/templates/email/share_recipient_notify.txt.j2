@@ -6,4 +6,6 @@
 
 {% endif %}{% include "frag." ~ locale ~ ".share_recipient_notify.action" %}: {{ action_url }}
 
-{% include "frag." ~ locale ~ ".common.footer" %}
+{% if password_protected %}{% include "frag." ~ locale ~ ".share_recipient_notify.password" %}
+
+{% endif %}{% include "frag." ~ locale ~ ".common.footer" %}

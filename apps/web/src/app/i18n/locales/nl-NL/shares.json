@@ -83,7 +83,10 @@
     "protect": "Wachtwoordbeveiliging",
     "passwordRequired": "Voer een wachtwoord in of genereer er een.",
     "passwordKeep": "Leeg laten om het huidige wachtwoord te houden.",
-    "advanced": "Geavanceerde opties"
+    "advanced": "Geavanceerde opties",
+    "recipients": "Per e-mail versturen",
+    "recipientsHelp": "Elk adres krijgt de link zodra de share is aangemaakt. Het wachtwoord wordt nooit meegestuurd.",
+    "recipientsNoSmtp": "E-mail is niet ingesteld op deze server."
   },
   "created": {
     "title": "Deellink",

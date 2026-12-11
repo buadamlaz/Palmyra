@@ -14,6 +14,11 @@
   "password_reset.body": "Kami menerima permintaan untuk mengatur ulang kata sandi akun {{ app_name }} Anda.",
   "password_reset.expiry": "Tautan ini kedaluwarsa dalam {{ expiry_minutes }} menit.",
   "password_reset.subject": "Atur ulang kata sandi {{ app_name }} Anda",
+  "reverse_share_invite.action": "Unggah file",
+  "reverse_share_invite.body": "{{ sender_name }} mengundang Anda mengunggah file ke “{{ link_name }}”.",
+  "reverse_share_invite.expiry": "Tautan ini kedaluwarsa pada {{ expires_at }}.",
+  "reverse_share_invite.password": "Halaman unggahan ini dilindungi kata sandi. Mintalah kepada pengirim; kata sandi tidak pernah dikirim melalui e-mail.",
+  "reverse_share_invite.subject": "{{ sender_name }} mengundang Anda mengunggah file di {{ app_name }}",
   "reverse_share_owner_notify.action": "Tinjau unggahan",
   "reverse_share_owner_notify.body": "{{ uploader_name }} mengunggah file ke berbagi balik “{{ link_name }}” Anda.",
   "reverse_share_owner_notify.files": "{{ file_count }} file: {{ file_names }}",
@@ -27,5 +32,6 @@
   "share_recipient_notify.action": "Buka file yang dibagikan",
   "share_recipient_notify.body": "{{ sender_name }} membagikan “{{ share_name }}” kepada Anda.",
   "share_recipient_notify.files": "{{ file_count }} file: {{ file_names }}",
+  "share_recipient_notify.password": "Tautan ini dilindungi kata sandi. Mintalah kepada pengirim; kata sandi tidak pernah dikirim melalui e-mail.",
   "share_recipient_notify.subject": "{{ sender_name }} membagikan file kepada Anda di {{ app_name }}"
 }

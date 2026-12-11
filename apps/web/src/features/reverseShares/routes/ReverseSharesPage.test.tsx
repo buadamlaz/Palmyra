@@ -36,7 +36,7 @@ function link(id: string, name: string, overrides: Record<string, unknown> = {})
   };
 }
 
-function effective() {
+function effective(smtp = false) {
   return {
     aliasPattern: "^[A-Za-z0-9_-]{3,64}$",
     maxConcurrentTransfers: 3,
@@ -47,7 +47,7 @@ function effective() {
     publicLinkPasswordMinLength: 8,
     quotaBytes: null,
     receivedRetentionMaxDays: null,
-    smtpConfigured: false,
+    smtpConfigured: smtp,
     storageProvider: "local",
     trustedDeviceDurationDays: 30,
     trustedDevicesEnabled: true,
@@ -55,10 +55,30 @@ function effective() {
   };
 }
 
-function receiveServer(links = [link("r1", "Wedding photos", { fileCount: 2, totalBytes: 4096 })]) {
+function receiveServer(
+  links = [link("r1", "Wedding photos", { fileCount: 2, totalBytes: 4096 })],
+  smtp = false,
+) {
   const writes: { method: string; path: string; body: unknown }[] = [];
+  const invites: Record<string, unknown>[] = [];
   server.use(
-    http.get("*/api/v1/settings/effective", () => HttpResponse.json(effective())),
+    http.get("*/api/v1/settings/effective", () => HttpResponse.json(effective(smtp))),
+    http.get("*/api/v1/reverse-shares/:id/invites", () => HttpResponse.json(invites)),
+    http.post("*/api/v1/reverse-shares/:id/invites", async ({ params, request }) => {
+      const body = (await request.json()) as { emails: string[] };
+      writes.push({ method: "post", path: `/reverse-shares/${String(params.id)}/invites`, body });
+      for (const email of body.emails) {
+        invites.push({
+          id: `i${String(invites.length + 1)}`,
+          email,
+          invitedAt: STAMP,
+          lastSentAt: STAMP,
+          sendCount: 1,
+          lastSendState: "pending",
+        });
+      }
+      return HttpResponse.json(invites);
+    }),
     http.get("*/api/v1/reverse-shares", () =>
       HttpResponse.json({ items: links, nextCursor: null }),
     ),
@@ -185,5 +205,38 @@ describe("ReverseSharesPage", () => {
     await waitFor(() => {
       expect(writes.map((write) => write.path)).toContain("/received-files/f1/copy");
     });
+  });
+
+  test("component_receive_details_invite_by_email", async () => {
+    const writes = receiveServer(undefined, true);
+    await renderPage();
+    const table = await screen.findByTestId("receive-table");
+    await userEvent.click(within(table).getByText("Wedding photos"));
+    const panel = await screen.findByTestId("link-mail");
+    expect(within(panel).getByText("Not sent to anyone yet.")).toBeDefined();
+    await userEvent.type(
+      within(panel).getByRole("combobox", { name: "Email addresses" }),
+      "guest@example.test,",
+    );
+    await userEvent.click(within(panel).getByRole("button", { name: /Send/ }));
+    await waitFor(() => {
+      expect(writes).toContainEqual({
+        method: "post",
+        path: "/reverse-shares/r1/invites",
+        body: { emails: ["guest@example.test"] },
+      });
+    });
+    expect(await within(panel).findByText("guest@example.test")).toBeDefined();
+    expect(within(panel).getByText("Queued")).toBeDefined();
+  });
+
+  test("component_receive_details_explain_missing_smtp", async () => {
+    receiveServer();
+    await renderPage();
+    const table = await screen.findByTestId("receive-table");
+    await userEvent.click(within(table).getByText("Wedding photos"));
+    const panel = await screen.findByTestId("link-mail");
+    expect(within(panel).getByText(/Email is not set up on this server/)).toBeDefined();
+    expect(within(panel).queryByRole("button", { name: /^Send$/ })).toBeNull();
   });
 });

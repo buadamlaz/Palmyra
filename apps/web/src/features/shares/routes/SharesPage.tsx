@@ -36,14 +36,19 @@ import { formatDateTime } from "../../../shared/format/dateTime";
 import {
   type ShareSummary,
   shareUrl,
+  useAddShareRecipients,
   useDeleteShare,
+  useLinkPolicy,
+  useNotifyShareRecipient,
   useRemoveShareItem,
+  useRemoveShareRecipient,
   useShare,
   useShares,
   useUpdateShare,
 } from "../api/api";
 import { CopyLinkButton, SecurityTag, StateTag } from "../components/parts";
 import { ShareFormModal } from "../components/ShareFormModal";
+import { LinkMailPanel } from "../../../shared/ui/LinkMailPanel";
 
 const ICON = { "aria-hidden": true, focusable: "false", width: 16, height: 16 } as const;
 type Filter = "all" | "active" | "ended";
@@ -417,6 +422,10 @@ function ShareDetailsModal({
   const share = useShare(id);
   const update = useUpdateShare();
   const removeItem = useRemoveShareItem();
+  const policy = useLinkPolicy();
+  const addRecipients = useAddShareRecipients();
+  const notify = useNotifyShareRecipient();
+  const removeRecipient = useRemoveShareRecipient();
   const data = share.data;
 
   return (
@@ -554,6 +563,27 @@ function ShareDetailsModal({
             ))}
             {removeItem.isError ? <ErrorAlert error={removeItem.error} /> : null}
           </Flex>
+          <LinkMailPanel
+            title={t("common:linkMail.titleShare")}
+            rows={data.recipients.map((row) => ({
+              id: row.id,
+              email: row.email,
+              lastSentAt: row.lastNotifiedAt,
+              count: row.notifyCount,
+              state: row.lastNotifyState,
+            }))}
+            smtp={policy.data?.smtpConfigured ?? false}
+            passwordProtected={data.passwordProtected}
+            busy={addRecipients.isPending || notify.isPending}
+            error={addRecipients.error ?? notify.error ?? removeRecipient.error}
+            onAdd={(emails) => addRecipients.mutateAsync({ id: data.id, emails })}
+            onResend={(recipientId) => {
+              notify.mutate({ id: data.id, recipientId });
+            }}
+            onRemove={(recipientId) => {
+              removeRecipient.mutate({ id: data.id, recipientId });
+            }}
+          />
         </Flex>
       )}
     </Modal>

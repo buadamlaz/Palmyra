@@ -47,6 +47,7 @@ export const qk = {
     list: () => ["reverse-shares", "list"] as const,
     detail: (id: string) => ["reverse-shares", "detail", id] as const,
     files: (id: string) => ["reverse-shares", "files", id] as const,
+    invites: (id: string) => ["reverse-shares", "invites", id] as const,
   },
 
   files: {

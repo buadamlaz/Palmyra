@@ -1,0 +1,9 @@
+{% extends "layout.html.j2" %}
+{% block subject %}{% include "frag." ~ locale ~ ".reverse_share_invite.subject" %}{% endblock %}
+{% block content %}
+<p>{% if recipient_name %}{% include "frag." ~ locale ~ ".common.greeting" %}{% endif %}</p>
+<p>{% include "frag." ~ locale ~ ".reverse_share_invite.body" %}</p>
+<p><a href="{{ action_url }}">{% include "frag." ~ locale ~ ".reverse_share_invite.action" %}</a></p>
+<p>{% if password_protected %}{% include "frag." ~ locale ~ ".reverse_share_invite.password" %}{% endif %}</p>
+<p>{% if expires_at %}{% include "frag." ~ locale ~ ".reverse_share_invite.expiry" %}{% endif %}</p>
+{% endblock %}

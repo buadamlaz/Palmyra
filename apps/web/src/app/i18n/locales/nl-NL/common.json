@@ -30,5 +30,31 @@
       "label": "Accountmenu",
       "signOut": "Afmelden"
     }
+  },
+  "linkMail": {
+    "titleShare": "Per e-mail verstuurd",
+    "titleInvite": "Per e-mail uitgenodigd",
+    "noSmtp": "E-mail is niet ingesteld op deze server, dus links kunnen niet per e-mail worden verstuurd. Een beheerder kan SMTP instellen bij Instellingen.",
+    "passwordNote": "Het wachtwoord van de link wordt nooit in de e-mail gezet. Geef het wachtwoord op een andere manier door aan de ontvangers.",
+    "add": "E-mailadressen",
+    "placeholder": "naam@example.com, ander@example.com",
+    "send": "Verzenden",
+    "required": "Voer minstens één e-mailadres in.",
+    "invalid": "Eén of meer adressen zijn ongeldig (rood weergegeven).",
+    "tooMany": "Een link kan naar maximaal {{n}} adressen worden verstuurd.",
+    "empty": "Nog naar niemand verstuurd.",
+    "notSent": "Niet verstuurd",
+    "sentAt": "Laatst verstuurd {{date}} (totaal {{count}})",
+    "resend": "Opnieuw versturen",
+    "remove": "Verwijderen",
+    "cancel": "Annuleren",
+    "removeLabel": "{{email}} verwijderen",
+    "removeConfirm": "{{email}} uit de lijst verwijderen? Al verstuurde e-mails worden niet teruggehaald.",
+    "state": {
+      "pending": "In wachtrij",
+      "sent": "Verstuurd",
+      "failed": "Mislukt",
+      "skipped_no_smtp": "Niet verstuurd (geen SMTP)"
+    }
   }
 }

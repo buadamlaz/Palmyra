@@ -83,7 +83,10 @@
     "protect": "密码保护",
     "passwordRequired": "输入密码或自动生成。",
     "passwordKeep": "留空以保留当前密码。",
-    "advanced": "高级选项"
+    "advanced": "高级选项",
+    "recipients": "通过邮件发送",
+    "recipientsHelp": "创建分享后,每个地址会立即收到链接。密码绝不会包含在内。",
+    "recipientsNoSmtp": "此服务器尚未设置邮件。"
   },
   "created": {
     "title": "分享链接",

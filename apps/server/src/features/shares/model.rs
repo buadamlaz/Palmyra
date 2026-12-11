@@ -3,8 +3,10 @@ use serde_json::Value;
 use utoipa::ToSchema;
 
 use crate::domain::alias::Alias;
+use crate::domain::email::Email;
 use crate::domain::id::Id;
 use crate::domain::time::Timestamp;
+use crate::features::email::link_mail::{parse_addresses, AddressRow, LinkMailState};
 use crate::features::files::FileId;
 use crate::features::folders::FolderId;
 use crate::infra::http::json::{present, JsonField, JsonKind, JsonRequest};
@@ -27,6 +29,9 @@ pub type ShareId = Id<Share>;
 
 pub enum ShareItemTag {}
 pub type ShareItemId = Id<ShareItemTag>;
+
+pub enum ShareRecipientTag {}
+pub type ShareRecipientId = Id<ShareRecipientTag>;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, ToSchema)]
 #[serde(rename_all = "lowercase")]
@@ -54,6 +59,18 @@ pub enum ShareState {
     Expired,
     Exhausted,
     Suspended,
+}
+
+impl ShareState {
+    pub const fn as_str(self) -> &'static str {
+        match self {
+            Self::Active => "active",
+            Self::Inactive => "inactive",
+            Self::Expired => "expired",
+            Self::Exhausted => "exhausted",
+            Self::Suspended => "suspended",
+        }
+    }
 }
 
 #[derive(Debug, Clone)]
@@ -192,6 +209,36 @@ impl From<ShareItemRecord> for ShareItem {
     }
 }
 
+/// An address the owner sent the link to.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, ToSchema)]
+#[serde(rename_all = "camelCase")]
+pub struct ShareRecipientView {
+    pub id: String,
+    pub email: String,
+    pub added_at: String,
+    /// When the last mail was queued; `null` when none was.
+    #[schema(required = true)]
+    pub last_notified_at: Option<String>,
+    #[schema(minimum = 0)]
+    pub notify_count: i64,
+    /// `null` when the address was added without a mail.
+    #[schema(required = true)]
+    pub last_notify_state: Option<LinkMailState>,
+}
+
+impl From<AddressRow> for ShareRecipientView {
+    fn from(row: AddressRow) -> Self {
+        Self {
+            id: row.id,
+            email: row.email,
+            added_at: row.added_at.to_string(),
+            last_notified_at: row.last_mailed_at.map(|at| at.to_string()),
+            notify_count: row.mail_count,
+            last_notify_state: row.state,
+        }
+    }
+}
+
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
 pub struct ShareDetail {
@@ -200,6 +247,8 @@ pub struct ShareDetail {
     /// Root items in the order they were added. Files and folders that are
     /// being deleted are left out.
     pub items: Vec<ShareItem>,
+    /// Addresses the link was sent to, oldest first.
+    pub recipients: Vec<ShareRecipientView>,
 }
 
 #[derive(Debug, Deserialize, ToSchema)]
@@ -231,6 +280,11 @@ pub struct CreateShareRequest {
     pub file_ids: Option<Vec<Value>>,
     #[schema(value_type = Option<Vec<String>>, nullable = true)]
     pub folder_ids: Option<Vec<Value>>,
+    /// Up to 20 e-mail addresses to send the link to; duplicates are merged.
+    /// Each is mailed when a mail server is configured, otherwise stored as
+    /// `skipped_no_smtp`.
+    #[schema(value_type = Option<Vec<String>>, nullable = true, max_items = 20)]
+    pub recipients: Option<Vec<Value>>,
 }
 
 impl JsonRequest for CreateShareRequest {
@@ -245,6 +299,7 @@ impl JsonRequest for CreateShareRequest {
         JsonField::optional("alias", JsonKind::String),
         JsonField::optional("fileIds", JsonKind::Array),
         JsonField::optional("folderIds", JsonKind::Array),
+        JsonField::optional("recipients", JsonKind::Array),
     ];
 }
 
@@ -325,6 +380,39 @@ impl JsonRequest for AddShareItemsRequest {
         JsonField::optional("fileIds", JsonKind::Array),
         JsonField::optional("folderIds", JsonKind::Array),
     ];
+}
+
+#[derive(Debug, Deserialize, ToSchema)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct AddShareRecipientsRequest {
+    /// E-mail addresses; duplicates and addresses already on the share are
+    /// merged. A share holds at most 20 recipients.
+    #[schema(value_type = Vec<String>, min_items = 1, max_items = 20)]
+    pub emails: Vec<Value>,
+    /// Mail the newly added addresses. Default `true`.
+    #[schema(nullable = true)]
+    pub notify: Option<bool>,
+}
+
+impl JsonRequest for AddShareRecipientsRequest {
+    const FIELDS: &'static [JsonField] = &[
+        JsonField::required("emails", JsonKind::Array),
+        JsonField::optional("notify", JsonKind::Boolean),
+    ];
+}
+
+/// Addresses of a create or add request, checked against the per-share
+/// limit by the caller.
+pub fn parse_recipients(
+    values: Vec<Value>,
+    field: &'static str,
+    allow_empty: bool,
+) -> Result<Vec<Email>, ShareError> {
+    let parsed = parse_addresses(values).map_err(|_| ShareError::invalid(&[field]))?;
+    if parsed.is_empty() && !allow_empty {
+        return Err(ShareError::invalid(&[field]));
+    }
+    Ok(parsed)
 }
 
 /// Validated item ids, duplicates removed, request order kept.
@@ -458,6 +546,7 @@ pub struct NewShare {
     pub show_owner: bool,
     pub alias: Option<Alias>,
     pub items: ItemSelection,
+    pub recipients: Vec<Email>,
 }
 
 impl NewShare {
@@ -479,6 +568,11 @@ impl NewShare {
             show_owner: request.show_owner.unwrap_or(false),
             alias: request.alias.as_deref().map(parse_alias).transpose()?,
             items: ItemSelection::parse(request.file_ids, request.folder_ids)?,
+            recipients: parse_recipients(
+                request.recipients.unwrap_or_default(),
+                "recipients",
+                true,
+            )?,
         })
     }
 }

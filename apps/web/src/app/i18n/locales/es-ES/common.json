@@ -30,5 +30,31 @@
       "label": "Menú de cuenta",
       "signOut": "Cerrar sesión"
     }
+  },
+  "linkMail": {
+    "titleShare": "Enviado por correo",
+    "titleInvite": "Invitado por correo",
+    "noSmtp": "El correo no está configurado en este servidor, por lo que no se pueden enviar enlaces por correo. Un administrador puede configurar SMTP en Ajustes.",
+    "passwordNote": "La contraseña del enlace nunca se incluye en el correo. Comunícala a los destinatarios por otro medio.",
+    "add": "Direcciones de correo",
+    "placeholder": "nombre@example.com, otro@example.com",
+    "send": "Enviar",
+    "required": "Introduce al menos una dirección de correo.",
+    "invalid": "Una o más direcciones no son válidas (se muestran en rojo).",
+    "tooMany": "Un enlace se puede enviar como máximo a {{n}} direcciones.",
+    "empty": "Aún no se ha enviado a nadie.",
+    "notSent": "No enviado",
+    "sentAt": "Último envío {{date}} (total {{count}})",
+    "resend": "Enviar de nuevo",
+    "remove": "Quitar",
+    "cancel": "Cancelar",
+    "removeLabel": "Quitar {{email}}",
+    "removeConfirm": "¿Quitar {{email}} de la lista? Los correos ya enviados no se pueden recuperar.",
+    "state": {
+      "pending": "En cola",
+      "sent": "Enviado",
+      "failed": "Error",
+      "skipped_no_smtp": "No enviado (sin SMTP)"
+    }
   }
 }

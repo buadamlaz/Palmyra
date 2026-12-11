@@ -14,6 +14,11 @@
   "password_reset.body": "קיבלנו בקשה לאיפוס הסיסמה של החשבון שלך ב־{{ app_name }}.",
   "password_reset.expiry": "הקישור יפוג בעוד {{ expiry_minutes }} דקות.",
   "password_reset.subject": "אפס את הסיסמה שלך ב־{{ app_name }}",
+  "reverse_share_invite.action": "העלאת קבצים",
+  "reverse_share_invite.body": "{{ sender_name }} הזמין אותך להעלות קבצים אל ״{{ link_name }}״.",
+  "reverse_share_invite.expiry": "תוקף הקישור יפוג ב-{{ expires_at }}.",
+  "reverse_share_invite.password": "דף ההעלאה הזה מוגן בסיסמה. בקשו אותה מהשולח; סיסמאות לעולם אינן נשלחות בדוא״ל.",
+  "reverse_share_invite.subject": "{{ sender_name }} הזמין אותך להעלות קבצים ב-{{ app_name }}",
   "reverse_share_owner_notify.action": "סקירת העלאות",
   "reverse_share_owner_notify.body": "{{ uploader_name }} העלה קבצים לשיתוף ההפוך שלך ״{{ link_name }}״.",
   "reverse_share_owner_notify.files": "{{ file_count }} קבצים: {{ file_names }}",
@@ -27,5 +32,6 @@
   "share_recipient_notify.action": "פתיחת הקבצים המשותפים",
   "share_recipient_notify.body": "{{ sender_name }} שיתף איתך את ״{{ share_name }}״.",
   "share_recipient_notify.files": "{{ file_count }} קבצים: {{ file_names }}",
+  "share_recipient_notify.password": "הקישור הזה מוגן בסיסמה. בקשו אותה מהשולח; סיסמאות לעולם אינן נשלחות בדוא״ל.",
   "share_recipient_notify.subject": "{{ sender_name }} שיתף איתך קבצים ב־{{ app_name }}"
 }

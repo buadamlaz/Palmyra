@@ -30,5 +30,31 @@
       "label": "账户菜单",
       "signOut": "退出登录"
     }
+  },
+  "linkMail": {
+    "titleShare": "已通过邮件发送",
+    "titleInvite": "已通过邮件邀请",
+    "noSmtp": "此服务器尚未设置邮件,因此无法通过邮件发送链接。管理员可以在设置中配置 SMTP。",
+    "passwordNote": "链接密码绝不会写入邮件。请通过其他方式告知收件人密码。",
+    "add": "邮箱地址",
+    "placeholder": "name@example.com, another@example.com",
+    "send": "发送",
+    "required": "请至少输入一个邮箱地址。",
+    "invalid": "有一个或多个地址无效(以红色显示)。",
+    "tooMany": "一个链接最多可发送给 {{n}} 个地址。",
+    "empty": "尚未发送给任何人。",
+    "notSent": "未发送",
+    "sentAt": "上次发送 {{date}}(共 {{count}} 次)",
+    "resend": "再次发送",
+    "remove": "移除",
+    "cancel": "取消",
+    "removeLabel": "移除 {{email}}",
+    "removeConfirm": "从列表中移除 {{email}}?已发送的邮件无法撤回。",
+    "state": {
+      "pending": "排队中",
+      "sent": "已发送",
+      "failed": "失败",
+      "skipped_no_smtp": "未发送(无 SMTP)"
+    }
   }
 }

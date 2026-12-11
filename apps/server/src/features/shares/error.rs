@@ -3,28 +3,43 @@ use std::fmt;
 use crate::domain::error_code::ErrorCode;
 use crate::domain::time::InvalidTimestamp;
 use crate::features::audit::error::AuditError;
+use crate::features::email::error::EmailError;
+use crate::features::email::link_mail::LinkMailLimit;
 use crate::infra::crypto::CryptoError;
 use crate::infra::db::DbError;
 use crate::infra::http::error::ApiError;
 use crate::infra::http::idempotency::IdempotencyError;
 
+use super::model::ShareState;
+
 #[derive(Debug)]
 pub enum ShareError {
     NotFound,
     ItemNotFound,
+    RecipientNotFound,
+    /// The link cannot be mailed in its current state.
+    NotAvailable {
+        state: ShareState,
+    },
+    MailLimited(LinkMailLimit),
     FileNotFound,
     FolderNotFound,
     FolderDeleting,
     AliasTaken,
     TooManyItems,
     LifetimeExceeded,
-    Invalid { fields: Vec<&'static str> },
-    RepositoryInvariant { column: &'static str },
+    Invalid {
+        fields: Vec<&'static str>,
+    },
+    RepositoryInvariant {
+        column: &'static str,
+    },
     Crypto,
     Db(DbError),
     Time(InvalidTimestamp),
     Audit(AuditError),
     Idempotency(IdempotencyError),
+    Email(EmailError),
 }
 
 impl ShareError {
@@ -38,6 +53,9 @@ impl ShareError {
         match self {
             Self::NotFound => "share_not_found",
             Self::ItemNotFound => "share_item_not_found",
+            Self::RecipientNotFound => "share_recipient_not_found",
+            Self::NotAvailable { .. } => "share_not_available",
+            Self::MailLimited(_) => "share_mail_limited",
             Self::FileNotFound => "share_file_not_found",
             Self::FolderNotFound => "share_folder_not_found",
             Self::FolderDeleting => "share_folder_deleting",
@@ -51,13 +69,28 @@ impl ShareError {
             Self::Time(_) => "share_time_out_of_range",
             Self::Audit(_) => "share_audit_failed",
             Self::Idempotency(error) => error.kind(),
+            Self::Email(_) => "share_email_failed",
+        }
+    }
+
+    /// Seconds a refused mail should wait, for the `Retry-After` header.
+    pub const fn retry_after(&self) -> Option<u64> {
+        match self {
+            Self::MailLimited(limit) => Some(limit.retry_after),
+            _ => None,
         }
     }
 
     pub fn api_error(&self) -> ApiError {
         match self {
             Self::NotFound => ApiError::new(ErrorCode::ShareNotFound),
-            Self::ItemNotFound => ApiError::new(ErrorCode::NotFound),
+            Self::ItemNotFound | Self::RecipientNotFound => ApiError::new(ErrorCode::NotFound),
+            Self::NotAvailable { state } => {
+                ApiError::new(ErrorCode::ShareNotAvailable).with_detail("state", state.as_str())
+            }
+            Self::MailLimited(limit) => {
+                ApiError::new(ErrorCode::RateLimited).with_detail("scope", limit.scope)
+            }
             Self::FileNotFound => ApiError::new(ErrorCode::FileNotFound),
             Self::FolderNotFound => ApiError::new(ErrorCode::FolderNotFound),
             Self::FolderDeleting => ApiError::new(ErrorCode::FolderDeleting),
@@ -67,9 +100,11 @@ impl ShareError {
             Self::Invalid { fields } => ApiError::validation(fields.iter().copied()),
             Self::Db(error) => ApiError::new(error.api_code()),
             Self::Idempotency(error) => ApiError::new(error.api_code()),
-            Self::RepositoryInvariant { .. } | Self::Crypto | Self::Time(_) | Self::Audit(_) => {
-                ApiError::internal()
-            }
+            Self::RepositoryInvariant { .. }
+            | Self::Crypto
+            | Self::Time(_)
+            | Self::Audit(_)
+            | Self::Email(_) => ApiError::internal(),
         }
     }
 }
@@ -79,6 +114,11 @@ impl fmt::Display for ShareError {
         match self {
             Self::NotFound => f.write_str("the share does not exist for this owner"),
             Self::ItemNotFound => f.write_str("the item is not part of this share"),
+            Self::RecipientNotFound => f.write_str("the address is not a recipient of this share"),
+            Self::NotAvailable { state } => {
+                write!(f, "the share is {} and cannot be mailed", state.as_str())
+            }
+            Self::MailLimited(limit) => write!(f, "share mail refused: {limit}"),
             Self::FileNotFound => f.write_str("a selected file does not exist for this owner"),
             Self::FolderNotFound => f.write_str("a selected folder does not exist for this owner"),
             Self::FolderDeleting => f.write_str("a selected item is being deleted"),
@@ -96,6 +136,7 @@ impl fmt::Display for ShareError {
             Self::Time(error) => write!(f, "share timestamp is out of range: {error}"),
             Self::Audit(error) => write!(f, "share audit record failed: {error}"),
             Self::Idempotency(error) => write!(f, "share replay record failed: {error}"),
+            Self::Email(error) => write!(f, "share mail could not be queued: {error}"),
         }
     }
 }
@@ -135,6 +176,15 @@ impl From<CryptoError> for ShareError {
 impl From<IdempotencyError> for ShareError {
     fn from(error: IdempotencyError) -> Self {
         Self::Idempotency(error)
+    }
+}
+
+impl From<EmailError> for ShareError {
+    fn from(error: EmailError) -> Self {
+        match error {
+            EmailError::Database(error) => Self::Db(error),
+            other => Self::Email(other),
+        }
     }
 }
 

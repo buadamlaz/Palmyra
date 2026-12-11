@@ -14,6 +14,11 @@
   "password_reset.body": "我们收到了一项重置您 {{ app_name }} 账户密码的请求。",
   "password_reset.expiry": "此链接将在 {{ expiry_minutes }} 分钟后失效。",
   "password_reset.subject": "重置您的 {{ app_name }} 密码",
+  "reverse_share_invite.action": "上传文件",
+  "reverse_share_invite.body": "{{ sender_name }} 邀请您向“{{ link_name }}”上传文件。",
+  "reverse_share_invite.expiry": "此链接将于 {{ expires_at }} 失效。",
+  "reverse_share_invite.password": "此上传页面受密码保护。请向发送者索取密码；密码绝不会通过电子邮件发送。",
+  "reverse_share_invite.subject": "{{ sender_name }} 邀请您在 {{ app_name }} 上传文件",
   "reverse_share_owner_notify.action": "查看上传",
   "reverse_share_owner_notify.body": "{{ uploader_name }} 向您的反向分享“{{ link_name }}”上传了文件。",
   "reverse_share_owner_notify.files": "{{ file_count }} 个文件：{{ file_names }}",
@@ -27,5 +32,6 @@
   "share_recipient_notify.action": "打开共享文件",
   "share_recipient_notify.body": "{{ sender_name }} 与您共享了“{{ share_name }}”。",
   "share_recipient_notify.files": "{{ file_count }} 个文件：{{ file_names }}",
+  "share_recipient_notify.password": "此链接受密码保护。请向发送者索取密码；密码绝不会通过电子邮件发送。",
   "share_recipient_notify.subject": "{{ sender_name }} 在 {{ app_name }} 上与您共享了文件"
 }

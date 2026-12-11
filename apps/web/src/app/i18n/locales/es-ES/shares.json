@@ -83,7 +83,10 @@
     "protect": "Protección con contraseña",
     "passwordRequired": "Introduce una contraseña o genera una.",
     "passwordKeep": "Déjalo vacío para conservar la contraseña actual.",
-    "advanced": "Opciones avanzadas"
+    "advanced": "Opciones avanzadas",
+    "recipients": "Enviar por correo",
+    "recipientsHelp": "Cada dirección recibe el enlace en cuanto se crea el recurso compartido. La contraseña nunca se incluye.",
+    "recipientsNoSmtp": "El correo no está configurado en este servidor."
   },
   "created": {
     "title": "Enlace para compartir",

@@ -30,5 +30,31 @@
       "label": "Menu tài khoản",
       "signOut": "Đăng xuất"
     }
+  },
+  "linkMail": {
+    "titleShare": "Đã gửi qua email",
+    "titleInvite": "Đã mời qua email",
+    "noSmtp": "Máy chủ này chưa thiết lập email nên không thể gửi liên kết qua email. Quản trị viên có thể thiết lập SMTP trong Cài đặt.",
+    "passwordNote": "Mật khẩu của liên kết không bao giờ được đưa vào email. Hãy báo mật khẩu cho người nhận bằng cách khác.",
+    "add": "Địa chỉ email",
+    "placeholder": "ten@example.com, khac@example.com",
+    "send": "Gửi",
+    "required": "Nhập ít nhất một địa chỉ email.",
+    "invalid": "Có một hoặc nhiều địa chỉ không hợp lệ (hiển thị màu đỏ).",
+    "tooMany": "Một liên kết chỉ có thể gửi tới tối đa {{n}} địa chỉ.",
+    "empty": "Chưa gửi cho ai.",
+    "notSent": "Chưa gửi",
+    "sentAt": "Gửi lần cuối {{date}} (tổng {{count}})",
+    "resend": "Gửi lại",
+    "remove": "Xóa",
+    "cancel": "Hủy",
+    "removeLabel": "Xóa {{email}}",
+    "removeConfirm": "Xóa {{email}} khỏi danh sách? Các email đã gửi sẽ không được thu hồi.",
+    "state": {
+      "pending": "Đang chờ",
+      "sent": "Đã gửi",
+      "failed": "Thất bại",
+      "skipped_no_smtp": "Chưa gửi (không có SMTP)"
+    }
   }
 }

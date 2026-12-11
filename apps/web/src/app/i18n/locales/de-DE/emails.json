@@ -14,6 +14,11 @@
   "password_reset.body": "Wir haben eine Anfrage erhalten, das Passwort für Ihr {{ app_name }}-Konto zurückzusetzen.",
   "password_reset.expiry": "Dieser Link läuft in {{ expiry_minutes }} Minuten ab.",
   "password_reset.subject": "Setzen Sie Ihr {{ app_name }}-Passwort zurück",
+  "reverse_share_invite.action": "Dateien hochladen",
+  "reverse_share_invite.body": "{{ sender_name }} hat Sie eingeladen, Dateien in „{{ link_name }}“ hochzuladen.",
+  "reverse_share_invite.expiry": "Dieser Link läuft am {{ expires_at }} ab.",
+  "reverse_share_invite.password": "Diese Upload-Seite ist mit einem Passwort geschützt. Fragen Sie den Absender danach; Passwörter werden nie per E-Mail verschickt.",
+  "reverse_share_invite.subject": "{{ sender_name }} hat Sie eingeladen, Dateien auf {{ app_name }} hochzuladen",
   "reverse_share_owner_notify.action": "Uploads prüfen",
   "reverse_share_owner_notify.body": "{{ uploader_name }} hat Dateien in Ihre Reverse-Freigabe „{{ link_name }}“ hochgeladen.",
   "reverse_share_owner_notify.files": "{{ file_count }} Datei(en): {{ file_names }}",
@@ -27,5 +32,6 @@
   "share_recipient_notify.action": "Geteilte Dateien öffnen",
   "share_recipient_notify.body": "{{ sender_name }} hat „{{ share_name }}“ mit Ihnen geteilt.",
   "share_recipient_notify.files": "{{ file_count }} Datei(en): {{ file_names }}",
+  "share_recipient_notify.password": "Dieser Link ist mit einem Passwort geschützt. Fragen Sie den Absender danach; Passwörter werden nie per E-Mail verschickt.",
   "share_recipient_notify.subject": "{{ sender_name }} hat Dateien mit Ihnen auf {{ app_name }} geteilt"
 }

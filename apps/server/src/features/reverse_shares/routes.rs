@@ -29,9 +29,10 @@ use crate::infra::http::request_id::{tag_error, RequestId};
 
 use super::error::ReverseShareError;
 use super::model::{
-    CopiedFileView, CopyReceivedFileRequest, CreateReverseShareRequest, NewReverseShare,
-    ReceivedFileId, ReceivedFileView, ReverseShareChange, ReverseShareId, ReverseShareView,
-    SetReverseSharePasswordRequest, UpdateReverseShareRequest,
+    CopiedFileView, CopyReceivedFileRequest, CreateReverseShareRequest,
+    InviteToReverseShareRequest, NewReverseShare, ReceivedFileId, ReceivedFileView,
+    ReverseShareChange, ReverseShareId, ReverseShareInviteId, ReverseShareInviteView,
+    ReverseShareView, SetReverseSharePasswordRequest, UpdateReverseShareRequest,
 };
 use super::service::{ReceivedArchive, ReverseShareCaller, ReverseShareService};
 
@@ -87,6 +88,10 @@ pub fn routes() -> Routes<AppState> {
         .route(CONTENT_ROUTE, routes!(received_preview))
         .route(WRITE_ROUTE, routes!(delete_received_file))
         .route(CREATE_ROUTE, routes!(copy_received_file))
+        .route(READ_ROUTE, routes!(list_reverse_share_invites))
+        .route(WRITE_ROUTE, routes!(invite_to_reverse_share))
+        .route(WRITE_ROUTE, routes!(resend_reverse_share_invite))
+        .route(WRITE_ROUTE, routes!(delete_reverse_share_invite))
 }
 
 fn caller(principal_id: UserId, username: &str, request: &Request) -> ReverseShareCaller {
@@ -615,6 +620,156 @@ fn archive_response(archive: ReceivedArchive, request_id: Option<&RequestId>) ->
     response
 }
 
+#[utoipa::path(
+    get,
+    path = "/api/v1/reverse-shares/{id}/invites",
+    tag = "reverse-shares",
+    params(("id" = String, Path, description = "Reverse share UUIDv7")),
+    responses(
+        (status = 200, description = "The invited addresses, oldest first, each with its last invitation mail.", body = Vec<ReverseShareInviteView>),
+        (status = 401, description = "Authentication required.", body = ApiErrorBody),
+        (status = 403, description = "The session is restricted.", body = ApiErrorBody),
+        (status = 404, description = "`REVERSE_SHARE_NOT_FOUND`, including another user's link.", body = ApiErrorBody),
+        (status = 429, description = "Rate limited.", body = ApiErrorBody),
+    )
+)]
+async fn list_reverse_share_invites(
+    Extension(service): Extension<ReverseShareService>,
+    Authenticated(principal): Authenticated,
+    Path(id): Path<String>,
+    request: Request,
+) -> Response {
+    let request_id = RequestId::of(&request);
+    let Ok(id) = id.parse::<ReverseShareId>() else {
+        return failure(&ReverseShareError::NotFound, request_id.as_ref());
+    };
+    match service.invites(principal.user_id, id).await {
+        Ok(invites) => json_response(StatusCode::OK, &invites, request_id.as_ref()),
+        Err(error) => failure(&error, request_id.as_ref()),
+    }
+}
+
+#[utoipa::path(
+    post,
+    path = "/api/v1/reverse-shares/{id}/invites",
+    tag = "reverse-shares",
+    params(("id" = String, Path, description = "Reverse share UUIDv7")),
+    request_body(
+        content = InviteToReverseShareRequest,
+        content_type = "application/json",
+        description = "New addresses are stored and mailed. An address already invited is mailed again only when its last mail is more than 15 minutes old; otherwise it is left as it is, without an error. Without a configured mail server the addresses are stored as `skipped_no_smtp`. The mail names the link and its expiry and says whether a password is needed; it never holds the password or a message from the sender."
+    ),
+    responses(
+        (status = 200, description = "Every invited address of the link after the call.", body = Vec<ReverseShareInviteView>),
+        (status = 400, description = "The body is not parseable JSON.", body = ApiErrorBody),
+        (status = 401, description = "Authentication required.", body = ApiErrorBody),
+        (status = 403, description = "The CSRF proof or origin is missing or not allowed, or the session is restricted.", body = ApiErrorBody),
+        (status = 404, description = "`REVERSE_SHARE_NOT_FOUND`.", body = ApiErrorBody),
+        (status = 409, description = "`REVERSE_SHARE_LIMIT_REACHED` with `details.limit` when the link takes no more files or bytes.", body = ApiErrorBody),
+        (status = 410, description = "`REVERSE_SHARE_INACTIVE` (turned off or suspended) or `REVERSE_SHARE_EXPIRED`: the link takes no uploads, so nobody is mailed.", body = ApiErrorBody),
+        (status = 415, description = "The request is not JSON.", body = ApiErrorBody),
+        (status = 422, description = "`VALIDATION_ERROR` on `emails`: empty, an invalid address, or more than 20 invited addresses on the link.", body = ApiErrorBody),
+        (status = 429, description = "Rate limited. `RATE_LIMITED` with `details.scope` `link_mail.user_hourly` and a `Retry-After` header when the mails would exceed 50 link mails in an hour; nothing is stored.", body = ApiErrorBody),
+    )
+)]
+async fn invite_to_reverse_share(
+    Extension(service): Extension<ReverseShareService>,
+    Authenticated(principal): Authenticated,
+    Path(id): Path<String>,
+    request: Request,
+) -> Response {
+    let request_id = RequestId::of(&request);
+    let caller = caller(principal.user_id, &principal.username, &request);
+    let Ok(id) = id.parse::<ReverseShareId>() else {
+        return failure(&ReverseShareError::NotFound, request_id.as_ref());
+    };
+    let emails = match json::read::<InviteToReverseShareRequest>(request.into_body()).await {
+        Ok(body) => match body.addresses() {
+            Ok(emails) => emails,
+            Err(error) => return failure(&error, request_id.as_ref()),
+        },
+        Err(error) => return tag_error(error, request_id.as_ref()).into_response(),
+    };
+    match service.invite(&caller, id, emails).await {
+        Ok(invites) => json_response(StatusCode::OK, &invites, request_id.as_ref()),
+        Err(error) => failure(&error, request_id.as_ref()),
+    }
+}
+
+#[utoipa::path(
+    post,
+    path = "/api/v1/reverse-shares/{id}/invites/{inviteId}/resend",
+    tag = "reverse-shares",
+    params(
+        ("id" = String, Path, description = "Reverse share UUIDv7"),
+        ("inviteId" = String, Path, description = "Invite id, from the invite list")
+    ),
+    responses(
+        (status = 200, description = "The invitation is queued again (`lastSendState` `pending`), or recorded as `skipped_no_smtp` when no mail server is configured.", body = ReverseShareInviteView),
+        (status = 401, description = "Authentication required.", body = ApiErrorBody),
+        (status = 403, description = "The CSRF proof or origin is missing or not allowed, or the session is restricted.", body = ApiErrorBody),
+        (status = 404, description = "`REVERSE_SHARE_NOT_FOUND`, or `NOT_FOUND` when the address is not invited to this link.", body = ApiErrorBody),
+        (status = 409, description = "`REVERSE_SHARE_LIMIT_REACHED` with `details.limit`.", body = ApiErrorBody),
+        (status = 410, description = "`REVERSE_SHARE_INACTIVE` or `REVERSE_SHARE_EXPIRED`.", body = ApiErrorBody),
+        (status = 429, description = "`RATE_LIMITED` with a `Retry-After` header: `details.scope` is `link_mail.recipient_cooldown` when this address was mailed less than 15 minutes ago, `link_mail.user_hourly` when the caller already queued 50 link mails in the last hour. Also the general rate limit.", body = ApiErrorBody),
+    )
+)]
+async fn resend_reverse_share_invite(
+    Extension(service): Extension<ReverseShareService>,
+    Authenticated(principal): Authenticated,
+    Path((id, invite)): Path<(String, String)>,
+    request: Request,
+) -> Response {
+    let request_id = RequestId::of(&request);
+    let caller = caller(principal.user_id, &principal.username, &request);
+    let Ok(id) = id.parse::<ReverseShareId>() else {
+        return failure(&ReverseShareError::NotFound, request_id.as_ref());
+    };
+    let Ok(invite) = invite.parse::<ReverseShareInviteId>() else {
+        return failure(&ReverseShareError::InviteNotFound, request_id.as_ref());
+    };
+    match service.resend_invite(&caller, id, invite).await {
+        Ok(view) => json_response(StatusCode::OK, &view, request_id.as_ref()),
+        Err(error) => failure(&error, request_id.as_ref()),
+    }
+}
+
+#[utoipa::path(
+    delete,
+    path = "/api/v1/reverse-shares/{id}/invites/{inviteId}",
+    tag = "reverse-shares",
+    params(
+        ("id" = String, Path, description = "Reverse share UUIDv7"),
+        ("inviteId" = String, Path, description = "Invite id, from the invite list")
+    ),
+    responses(
+        (status = 204, description = "The address is removed; a mail to it that is still queued is not sent. The link itself keeps working."),
+        (status = 401, description = "Authentication required.", body = ApiErrorBody),
+        (status = 403, description = "The CSRF proof or origin is missing or not allowed, or the session is restricted.", body = ApiErrorBody),
+        (status = 404, description = "`REVERSE_SHARE_NOT_FOUND`, or `NOT_FOUND` when the address is not invited to this link.", body = ApiErrorBody),
+        (status = 429, description = "Rate limited.", body = ApiErrorBody),
+    )
+)]
+async fn delete_reverse_share_invite(
+    Extension(service): Extension<ReverseShareService>,
+    Authenticated(principal): Authenticated,
+    Path((id, invite)): Path<(String, String)>,
+    request: Request,
+) -> Response {
+    let request_id = RequestId::of(&request);
+    let caller = caller(principal.user_id, &principal.username, &request);
+    let Ok(id) = id.parse::<ReverseShareId>() else {
+        return failure(&ReverseShareError::NotFound, request_id.as_ref());
+    };
+    let Ok(invite) = invite.parse::<ReverseShareInviteId>() else {
+        return failure(&ReverseShareError::InviteNotFound, request_id.as_ref());
+    };
+    match service.delete_invite(&caller, id, invite).await {
+        Ok(()) => no_content(),
+        Err(error) => failure(&error, request_id.as_ref()),
+    }
+}
+
 fn no_content() -> Response {
     (StatusCode::NO_CONTENT, [(CACHE_CONTROL, NO_STORE)]).into_response()
 }
@@ -635,10 +790,15 @@ pub(super) fn failure(error: &ReverseShareError, request_id: Option<&RequestId>)
     }
     let mut response = tag_error(api_error, request_id).into_response();
     response.headers_mut().insert(CACHE_CONTROL, NO_STORE);
-    if let ReverseShareError::FailureBudget { retry_after } = error {
+    let retry_after = match error {
+        ReverseShareError::FailureBudget { retry_after } => Some(*retry_after),
+        ReverseShareError::MailLimited(limit) => Some(limit.retry_after),
+        _ => None,
+    };
+    if let Some(retry_after) = retry_after {
         response
             .headers_mut()
-            .insert(http::header::RETRY_AFTER, HeaderValue::from(*retry_after));
+            .insert(http::header::RETRY_AFTER, HeaderValue::from(retry_after));
     }
     response
 }

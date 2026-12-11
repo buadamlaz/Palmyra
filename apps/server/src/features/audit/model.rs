@@ -319,12 +319,14 @@ pub enum AuditAction {
     ShareUpdated,
     SharePasswordChanged,
     ShareItemsChanged,
+    ShareRecipientsChanged,
     ShareDeleted,
     ReverseShareCreated,
     ReverseShareUpdated,
     ReverseSharePasswordChanged,
     ReverseShareDeleted,
     ReverseShareUploadCompleted,
+    ReverseShareInvitesChanged,
     ReceivedFileUploaded,
     ReceivedFileDeleted,
     ReceivedFileCopied,
@@ -383,12 +385,14 @@ impl AuditAction {
         Self::ShareUpdated,
         Self::SharePasswordChanged,
         Self::ShareItemsChanged,
+        Self::ShareRecipientsChanged,
         Self::ShareDeleted,
         Self::ReverseShareCreated,
         Self::ReverseShareUpdated,
         Self::ReverseSharePasswordChanged,
         Self::ReverseShareDeleted,
         Self::ReverseShareUploadCompleted,
+        Self::ReverseShareInvitesChanged,
         Self::ReceivedFileUploaded,
         Self::ReceivedFileDeleted,
         Self::ReceivedFileCopied,
@@ -447,12 +451,14 @@ impl AuditAction {
             Self::ShareUpdated => "SHARE_UPDATED",
             Self::SharePasswordChanged => "SHARE_PASSWORD_CHANGED",
             Self::ShareItemsChanged => "SHARE_ITEMS_CHANGED",
+            Self::ShareRecipientsChanged => "SHARE_RECIPIENTS_CHANGED",
             Self::ShareDeleted => "SHARE_DELETED",
             Self::ReverseShareCreated => "REVERSE_SHARE_CREATED",
             Self::ReverseShareUpdated => "REVERSE_SHARE_UPDATED",
             Self::ReverseSharePasswordChanged => "REVERSE_SHARE_PASSWORD_CHANGED",
             Self::ReverseShareDeleted => "REVERSE_SHARE_DELETED",
             Self::ReverseShareUploadCompleted => "REVERSE_SHARE_UPLOAD_COMPLETED",
+            Self::ReverseShareInvitesChanged => "REVERSE_SHARE_INVITES_CHANGED",
             Self::ReceivedFileUploaded => "RECEIVED_FILE_UPLOADED",
             Self::ReceivedFileDeleted => "RECEIVED_FILE_DELETED",
             Self::ReceivedFileCopied => "RECEIVED_FILE_COPIED",
@@ -512,12 +518,14 @@ impl AuditAction {
             | Self::ShareUpdated
             | Self::SharePasswordChanged
             | Self::ShareItemsChanged
+            | Self::ShareRecipientsChanged
             | Self::ShareDeleted
             | Self::ReverseShareCreated
             | Self::ReverseShareUpdated
             | Self::ReverseSharePasswordChanged
             | Self::ReverseShareDeleted
             | Self::ReverseShareUploadCompleted
+            | Self::ReverseShareInvitesChanged
             | Self::ReceivedFileUploaded
             | Self::ReceivedFileDeleted
             | Self::ReceivedFileCopied => WritePath::InTransaction,

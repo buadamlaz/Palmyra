@@ -872,12 +872,21 @@ async fn initialize(
         Arc::clone(&clock),
         Arc::clone(&email_keys),
     );
+    let outbox = EmailService::new(
+        database.pools().clone(),
+        Arc::clone(&clock),
+        Arc::clone(&email_keys),
+        settings.clone(),
+        config.base_url.clone(),
+        Arc::new(SmtpTransport),
+    );
     let shares = ShareService::new(
         database.pools().clone(),
         Arc::clone(&clock),
         Arc::clone(&email_keys),
         settings.clone(),
         audit_service.clone(),
+        outbox.clone(),
     );
     let files = FileService::new(
         database.pools().clone(),
@@ -983,14 +992,6 @@ async fn initialize(
         auth.clone(),
         audit_service.clone(),
     );
-    let outbox = EmailService::new(
-        database.pools().clone(),
-        Arc::clone(&clock),
-        Arc::clone(&email_keys),
-        settings.clone(),
-        config.base_url.clone(),
-        Arc::new(SmtpTransport),
-    );
     let password_reset = PasswordResetService::new(
         database.pools().clone(),
         Arc::clone(&clock),
@@ -1026,6 +1027,7 @@ async fn initialize(
         downloads: downloads.clone(),
         storage: Arc::clone(&provider),
         zip_max_entries: config.zip_max_entries,
+        email: outbox.clone(),
     });
     let public_reverse_shares = match tokio::task::block_in_place(|| {
         PublicReverseShareService::new(PublicReverseShareParts {

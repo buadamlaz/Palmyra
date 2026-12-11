@@ -1,0 +1,182 @@
+import { IconMail, IconRefresh, IconSend, IconX } from "@tabler/icons-react";
+import { Alert, Button, Flex, Form, Popconfirm, Tag, theme, Typography } from "antd";
+import { useState } from "react";
+import { useTranslation } from "react-i18next";
+import { ErrorAlert } from "../errors";
+import { formatDateTime } from "../format/dateTime";
+import { EmailTagsInput, emailListRule, MAX_LINK_RECIPIENTS } from "./EmailTagsInput";
+
+const ICON = { "aria-hidden": true, focusable: "false", width: 16, height: 16 } as const;
+
+export type LinkMailState = "pending" | "sent" | "failed" | "skipped_no_smtp";
+
+/** One address a link was sent to, the same for share and receive links. */
+export interface LinkMailRow {
+  id: string;
+  email: string;
+  lastSentAt: string | null;
+  count: number;
+  state: LinkMailState | null;
+}
+
+const STATE_COLOR: Record<LinkMailState, string> = {
+  pending: "processing",
+  sent: "success",
+  failed: "error",
+  skipped_no_smtp: "default",
+};
+
+/**
+ * The "sent by email" part of a link's details: who got it, when, and a way
+ * to add people or send it again. Never shows or sends the link's password.
+ */
+export function LinkMailPanel({
+  rows,
+  smtp,
+  passwordProtected,
+  title,
+  busy,
+  error,
+  onAdd,
+  onResend,
+  onRemove,
+}: {
+  rows: readonly LinkMailRow[];
+  smtp: boolean;
+  passwordProtected: boolean;
+  title: string;
+  busy: boolean;
+  error: unknown;
+  onAdd: (emails: string[]) => Promise<unknown>;
+  onResend: (id: string) => void;
+  onRemove: (id: string) => void;
+}) {
+  const { t, i18n } = useTranslation("common");
+  const { token } = theme.useToken();
+  const [form] = Form.useForm<{ emails: string[] }>();
+  const [resending, setResending] = useState<string | null>(null);
+  const room = MAX_LINK_RECIPIENTS - rows.length;
+
+  return (
+    <Flex vertical gap={token.marginXS} data-testid="link-mail">
+      <Typography.Title level={5} style={{ margin: 0 }}>
+        <Flex align="center" gap={6}>
+          <IconMail {...ICON} />
+          {`${title} · ${String(rows.length)}`}
+        </Flex>
+      </Typography.Title>
+
+      {smtp ? null : <Alert type="info" showIcon title={t("linkMail.noSmtp")} />}
+      {smtp && passwordProtected ? (
+        <Typography.Text type="secondary" style={{ fontSize: token.fontSizeSM }}>
+          {t("linkMail.passwordNote")}
+        </Typography.Text>
+      ) : null}
+
+      {smtp && room > 0 ? (
+        <Form<{ emails: string[] }>
+          form={form}
+          initialValues={{ emails: [] }}
+          onFinish={({ emails }) => {
+            void onAdd(emails)
+              .then(() => {
+                form.resetFields();
+              })
+              .catch(() => undefined);
+          }}
+        >
+          <Flex gap={token.marginXS} align="start">
+            <Form.Item
+              name="emails"
+              style={{ flex: 1, marginBottom: 0 }}
+              rules={[
+                { required: true, type: "array", min: 1, message: t("linkMail.required") },
+                emailListRule({
+                  invalid: t("linkMail.invalid"),
+                  tooMany: t("linkMail.tooMany", { n: MAX_LINK_RECIPIENTS }),
+                }),
+                {
+                  validator: async (_rule: unknown, value: string[] | undefined) => {
+                    await Promise.resolve();
+                    if ((value?.length ?? 0) > room) {
+                      throw new Error(t("linkMail.tooMany", { n: MAX_LINK_RECIPIENTS }));
+                    }
+                  },
+                },
+              ]}
+            >
+              <EmailTagsInput
+                ariaLabel={t("linkMail.add")}
+                placeholder={t("linkMail.placeholder")}
+              />
+            </Form.Item>
+            <Button type="primary" htmlType="submit" loading={busy} icon={<IconSend {...ICON} />}>
+              {t("linkMail.send")}
+            </Button>
+          </Flex>
+        </Form>
+      ) : null}
+
+      {rows.length === 0 ? (
+        <Typography.Text type="secondary">{t("linkMail.empty")}</Typography.Text>
+      ) : (
+        rows.map((row) => (
+          <Flex
+            key={row.id}
+            align="center"
+            gap={token.marginSM}
+            wrap
+            style={{
+              padding: `${String(token.paddingXS)}px 0`,
+              borderBottom: `${String(token.lineWidth)}px ${token.lineType} ${token.colorBorderSecondary}`,
+            }}
+          >
+            <Flex vertical style={{ flex: 1, minWidth: 180 }}>
+              <Typography.Text ellipsis>{row.email}</Typography.Text>
+              <Typography.Text type="secondary" style={{ fontSize: token.fontSizeSM }}>
+                {row.lastSentAt === null
+                  ? t("linkMail.notSent")
+                  : t("linkMail.sentAt", {
+                      date: formatDateTime(row.lastSentAt, i18n.language),
+                      count: row.count,
+                    })}
+              </Typography.Text>
+            </Flex>
+            {row.state === null ? null : (
+              <Tag color={STATE_COLOR[row.state]}>{t(`linkMail.state.${row.state}`)}</Tag>
+            )}
+            <Button
+              size="small"
+              icon={<IconRefresh {...ICON} width={14} height={14} />}
+              disabled={!smtp}
+              loading={busy && resending === row.id}
+              onClick={() => {
+                setResending(row.id);
+                onResend(row.id);
+              }}
+            >
+              {t("linkMail.resend")}
+            </Button>
+            <Popconfirm
+              title={t("linkMail.removeConfirm", { email: row.email })}
+              okText={t("linkMail.remove")}
+              cancelText={t("linkMail.cancel")}
+              onConfirm={() => {
+                onRemove(row.id);
+              }}
+            >
+              <Button
+                type="text"
+                size="small"
+                icon={<IconX {...ICON} width={14} height={14} />}
+                aria-label={t("linkMail.removeLabel", { email: row.email })}
+                title={t("linkMail.removeLabel", { email: row.email })}
+              />
+            </Popconfirm>
+          </Flex>
+        ))
+      )}
+      {error === null || error === undefined ? null : <ErrorAlert error={error} />}
+    </Flex>
+  );
+}

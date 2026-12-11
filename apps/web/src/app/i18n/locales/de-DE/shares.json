@@ -83,7 +83,10 @@
     "protect": "Passwortschutz",
     "passwordRequired": "Geben Sie ein Passwort ein oder erzeugen Sie eines.",
     "passwordKeep": "Leer lassen, um das aktuelle Passwort zu behalten.",
-    "advanced": "Erweiterte Optionen"
+    "advanced": "Erweiterte Optionen",
+    "recipients": "Per E-Mail senden",
+    "recipientsHelp": "Jede Adresse erhält den Link, sobald die Freigabe erstellt wird. Das Passwort wird nie mitgesendet.",
+    "recipientsNoSmtp": "Auf diesem Server ist keine E-Mail eingerichtet."
   },
   "created": {
     "title": "Freigabelink",

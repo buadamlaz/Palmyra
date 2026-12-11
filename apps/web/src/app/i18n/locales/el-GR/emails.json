@@ -14,6 +14,11 @@
   "password_reset.body": "Λάβαμε αίτημα επαναφοράς του κωδικού πρόσβασης του λογαριασμού σας {{ app_name }}.",
   "password_reset.expiry": "Ο σύνδεσμος λήγει σε {{ expiry_minutes }} λεπτά.",
   "password_reset.subject": "Επαναφέρετε τον κωδικό σας {{ app_name }}",
+  "reverse_share_invite.action": "Ανέβασμα αρχείων",
+  "reverse_share_invite.body": "Ο/Η {{ sender_name }} σας προσκάλεσε να ανεβάσετε αρχεία στο «{{ link_name }}».",
+  "reverse_share_invite.expiry": "Αυτός ο σύνδεσμος λήγει στις {{ expires_at }}.",
+  "reverse_share_invite.password": "Αυτή η σελίδα μεταφόρτωσης προστατεύεται με κωδικό πρόσβασης. Ζητήστε τον από τον αποστολέα· οι κωδικοί δεν αποστέλλονται ποτέ με e-mail.",
+  "reverse_share_invite.subject": "Ο/Η {{ sender_name }} σας προσκάλεσε να ανεβάσετε αρχεία στο {{ app_name }}",
   "reverse_share_owner_notify.action": "Έλεγχος μεταφορτώσεων",
   "reverse_share_owner_notify.body": "Ο/Η {{ uploader_name }} μετέφερε αρχεία στην αντίστροφη κοινή χρήση «{{ link_name }}».",
   "reverse_share_owner_notify.files": "{{ file_count }} αρχείο(α): {{ file_names }}",
@@ -27,5 +32,6 @@
   "share_recipient_notify.action": "Άνοιγμα κοινόχρηστων αρχείων",
   "share_recipient_notify.body": "Ο/Η {{ sender_name }} μοιράστηκε το «{{ share_name }}» μαζί σας.",
   "share_recipient_notify.files": "{{ file_count }} αρχείο(α): {{ file_names }}",
+  "share_recipient_notify.password": "Αυτός ο σύνδεσμος προστατεύεται με κωδικό πρόσβασης. Ζητήστε τον από τον αποστολέα· οι κωδικοί δεν αποστέλλονται ποτέ με e-mail.",
   "share_recipient_notify.subject": "Ο/Η {{ sender_name }} μοιράστηκε αρχεία μαζί σας στο {{ app_name }}"
 }

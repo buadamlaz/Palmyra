@@ -14,6 +14,11 @@
   "password_reset.body": "Otrzymaliśmy prośbę o zresetowanie hasła do Twojego konta {{ app_name }}.",
   "password_reset.expiry": "Ten link wygaśnie za {{ expiry_minutes }} minut.",
   "password_reset.subject": "Zresetuj hasło do {{ app_name }}",
+  "reverse_share_invite.action": "Prześlij pliki",
+  "reverse_share_invite.body": "{{ sender_name }} zaprasza Cię do przesłania plików do „{{ link_name }}”.",
+  "reverse_share_invite.expiry": "Ten link wygasa {{ expires_at }}.",
+  "reverse_share_invite.password": "Ta strona przesyłania jest chroniona hasłem. Poproś o nie nadawcę; hasła nigdy nie są wysyłane e-mailem.",
+  "reverse_share_invite.subject": "{{ sender_name }} zaprasza Cię do przesłania plików w {{ app_name }}",
   "reverse_share_owner_notify.action": "Przejrzyj przesłane pliki",
   "reverse_share_owner_notify.body": "{{ uploader_name }} przesłał pliki do Twojego udostępniania odwrotnego „{{ link_name }}”.",
   "reverse_share_owner_notify.files": "{{ file_count }} plik(ów): {{ file_names }}",
@@ -27,5 +32,6 @@
   "share_recipient_notify.action": "Otwórz udostępnione pliki",
   "share_recipient_notify.body": "{{ sender_name }} udostępnił Ci „{{ share_name }}”.",
   "share_recipient_notify.files": "{{ file_count }} plik(ów): {{ file_names }}",
+  "share_recipient_notify.password": "Ten link jest chroniony hasłem. Poproś o nie nadawcę; hasła nigdy nie są wysyłane e-mailem.",
   "share_recipient_notify.subject": "{{ sender_name }} udostępnił Ci pliki w {{ app_name }}"
 }

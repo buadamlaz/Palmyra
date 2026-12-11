@@ -14,6 +14,11 @@
   "password_reset.body": "Nous avons reçu une demande de réinitialisation du mot de passe de votre compte {{ app_name }}.",
   "password_reset.expiry": "Ce lien expire dans {{ expiry_minutes }} minutes.",
   "password_reset.subject": "Réinitialisez votre mot de passe {{ app_name }}",
+  "reverse_share_invite.action": "Déposer des fichiers",
+  "reverse_share_invite.body": "{{ sender_name }} vous invite à déposer des fichiers dans « {{ link_name }} ».",
+  "reverse_share_invite.expiry": "Ce lien expire le {{ expires_at }}.",
+  "reverse_share_invite.password": "Cette page de dépôt est protégée par un mot de passe. Demandez-le à l’expéditeur ; les mots de passe ne sont jamais envoyés par e-mail.",
+  "reverse_share_invite.subject": "{{ sender_name }} vous invite à déposer des fichiers sur {{ app_name }}",
   "reverse_share_owner_notify.action": "Examiner les envois",
   "reverse_share_owner_notify.body": "{{ uploader_name }} a envoyé des fichiers à votre partage inversé « {{ link_name }} ».",
   "reverse_share_owner_notify.files": "{{ file_count }} fichier(s) : {{ file_names }}",
@@ -27,5 +32,6 @@
   "share_recipient_notify.action": "Ouvrir les fichiers partagés",
   "share_recipient_notify.body": "{{ sender_name }} a partagé « {{ share_name }} » avec vous.",
   "share_recipient_notify.files": "{{ file_count }} fichier(s) : {{ file_names }}",
+  "share_recipient_notify.password": "Ce lien est protégé par un mot de passe. Demandez-le à l’expéditeur ; les mots de passe ne sont jamais envoyés par e-mail.",
   "share_recipient_notify.subject": "{{ sender_name }} a partagé des fichiers avec vous sur {{ app_name }}"
 }

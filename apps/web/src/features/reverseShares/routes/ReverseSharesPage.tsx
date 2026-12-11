@@ -37,6 +37,7 @@ import { ErrorAlert } from "../../../shared/errors";
 import { formatBytes } from "../../../shared/format/bytes";
 import { formatDateTime } from "../../../shared/format/dateTime";
 import { FileTypeIcon } from "../../../shared/ui/FileTypeIcon";
+import { LinkMailPanel } from "../../../shared/ui/LinkMailPanel";
 import {
   type ReceivedFile,
   type ReverseShare,
@@ -47,8 +48,13 @@ import {
   useCopyReceivedFile,
   useDeleteReceivedFile,
   useDeleteReverseShare,
+  useDeleteReverseShareInvite,
+  useInviteToReverseShare,
+  useLinkPolicy,
   useReceivedFiles,
+  useResendReverseShareInvite,
   useReverseShare,
+  useReverseShareInvites,
   useReverseShares,
   useUpdateReverseShare,
 } from "../api/api";
@@ -428,6 +434,11 @@ function DetailsModal({
   const update = useUpdateReverseShare();
   const removeFile = useDeleteReceivedFile();
   const copy = useCopyReceivedFile();
+  const policy = useLinkPolicy();
+  const invites = useReverseShareInvites(id);
+  const invite = useInviteToReverseShare();
+  const resend = useResendReverseShareInvite();
+  const removeInvite = useDeleteReverseShareInvite();
   const [toast, holder] = message.useMessage();
   const [removing, setRemoving] = useState<ReceivedFile | null>(null);
   const data = link.data;
@@ -659,6 +670,27 @@ function DetailsModal({
               locale={{ emptyText: t("detail.noFiles") }}
             />
           </Flex>
+          <LinkMailPanel
+            title={t("common:linkMail.titleInvite")}
+            rows={(invites.data ?? []).map((row) => ({
+              id: row.id,
+              email: row.email,
+              lastSentAt: row.lastSentAt,
+              count: row.sendCount,
+              state: row.lastSendState,
+            }))}
+            smtp={policy.data?.smtpConfigured ?? false}
+            passwordProtected={data.passwordProtected}
+            busy={invite.isPending || resend.isPending}
+            error={invites.error ?? invite.error ?? resend.error ?? removeInvite.error}
+            onAdd={(emails) => invite.mutateAsync({ id: data.id, emails })}
+            onResend={(inviteId) => {
+              resend.mutate({ id: data.id, inviteId });
+            }}
+            onRemove={(inviteId) => {
+              removeInvite.mutate({ id: data.id, inviteId });
+            }}
+          />
         </Flex>
       )}
       <Modal

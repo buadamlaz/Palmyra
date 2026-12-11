@@ -9,6 +9,7 @@ use crate::domain::alias::Alias;
 use crate::domain::bytes::ByteSize;
 use crate::domain::clock::Clock;
 use crate::domain::content_disposition::DispositionType;
+use crate::domain::email::Email;
 use crate::domain::secret::Secret;
 use crate::domain::time::Timestamp;
 use crate::features::audit::actions::{self, ReverseShareFacts};
@@ -19,6 +20,11 @@ use crate::features::audit::service::AuditService;
 use crate::features::downloads::archive::{ArchivePlan, ArchiveSource, PlanError, PreparedArchive};
 use crate::features::downloads::zip::sanitize_segment;
 use crate::features::downloads::{Delivery, DownloadError, DownloadRequest, DownloadService};
+use crate::features::email::link_mail::{
+    cooldown, hourly_room, sender_name, LinkMail, MAX_LINK_ADDRESSES, REVERSE_SHARE_INVITES,
+};
+use crate::features::email::model::{DisplayText, MailParams};
+use crate::features::email::EmailService;
 use crate::features::files::naming_insert::{Attempt, NameAttempts, NameNamespace};
 use crate::features::files::FileId;
 use crate::features::folders::{resolve_writable_folder, FolderError, FolderId};
@@ -41,11 +47,12 @@ use crate::storage::lifecycle::{
 };
 use crate::storage::provider::{PutHint, StorageProvider};
 
-use super::error::ReverseShareError;
+use super::error::{LinkLimit, ReverseShareError};
+use super::intake::ensure_open;
 use super::model::{
     check_password, CopiedFileView, NewReverseShare, ReceivedFileId, ReceivedFileView,
-    ReverseShareChange, ReverseShareId, ReverseShareRecord, ReverseShareView, DELETE_BATCH,
-    PUBLIC_ID_LEN,
+    ReverseShareChange, ReverseShareId, ReverseShareInviteId, ReverseShareInviteView,
+    ReverseShareRecord, ReverseShareView, DELETE_BATCH, PUBLIC_ID_LEN,
 };
 use super::repo::{self, InsertReverseShare, StoredReverseShare};
 
@@ -95,6 +102,7 @@ pub struct ReverseShareService {
     storage: Arc<dyn StorageProvider>,
     quota: QuotaService,
     zip_max_entries: u32,
+    email: EmailService,
 }
 
 pub struct ReverseShareServiceParts {
@@ -106,6 +114,7 @@ pub struct ReverseShareServiceParts {
     pub downloads: DownloadService,
     pub storage: Arc<dyn StorageProvider>,
     pub zip_max_entries: u32,
+    pub email: EmailService,
 }
 
 impl ReverseShareService {
@@ -127,6 +136,7 @@ impl ReverseShareService {
             storage: parts.storage,
             quota,
             zip_max_entries: parts.zip_max_entries,
+            email: parts.email,
         }
     }
 
@@ -438,6 +448,242 @@ impl ReverseShareService {
             .await
     }
 
+    pub async fn invites(
+        &self,
+        owner: UserId,
+        id: ReverseShareId,
+    ) -> Result<Vec<ReverseShareInviteView>, ReverseShareError> {
+        let reader = self.pools.reader().executor();
+        repo::find_owned(reader, owner, id)
+            .await?
+            .ok_or(ReverseShareError::NotFound)?;
+        let rows = REVERSE_SHARE_INVITES.list(reader, &id.to_string()).await?;
+        Ok(rows.into_iter().map(ReverseShareInviteView::from).collect())
+    }
+
+    /// Stores and mails new addresses; an address already invited is mailed
+    /// again only once its cooldown has passed, otherwise left alone.
+    pub async fn invite(
+        &self,
+        caller: &ReverseShareCaller,
+        id: ReverseShareId,
+        emails: Vec<Email>,
+    ) -> Result<Vec<ReverseShareInviteView>, ReverseShareError> {
+        let now = self.now()?;
+        self.pools
+            .write_tx(self.clock.as_ref(), "reverse_shares.invite", async |tx| {
+                let record = repo::find_owned(tx.executor(), caller.owner, id)
+                    .await?
+                    .ok_or(ReverseShareError::NotFound)?;
+                ensure_mailable(&record, now)?;
+                let parent = id.to_string();
+                let existing = REVERSE_SHARE_INVITES.list(tx.executor(), &parent).await?;
+                let mut fresh: Vec<&Email> = Vec::new();
+                let mut again: Vec<(String, String)> = Vec::new();
+                for email in &emails {
+                    match existing
+                        .iter()
+                        .find(|row| row.email_normalized == email.normalized())
+                    {
+                        None => fresh.push(email),
+                        Some(row) if cooldown(row.last_mailed_at, now).is_none() => {
+                            again.push((row.id.clone(), row.email.clone()));
+                        }
+                        Some(_) => {}
+                    }
+                }
+                if existing.len() + fresh.len() > MAX_LINK_ADDRESSES {
+                    return Err(ReverseShareError::invalid(&["emails"]));
+                }
+                let needed = fresh.len() + again.len();
+                if needed == 0 {
+                    return Ok(existing
+                        .into_iter()
+                        .map(ReverseShareInviteView::from)
+                        .collect());
+                }
+                let smtp = self.settings.load().smtp.is_available();
+                if smtp {
+                    if let Some(limit) =
+                        hourly_room(tx.executor(), caller.owner, now, needed).await?
+                    {
+                        return Err(ReverseShareError::MailLimited(limit));
+                    }
+                }
+                let params = self.invite_params(tx, caller.owner, &record).await?;
+                let mail = LinkMail {
+                    owner: caller.owner,
+                    params: &params,
+                    smtp,
+                    now,
+                };
+                let (mut added, mut mailed) = (0_u64, 0_u64);
+                for email in fresh {
+                    let row = ReverseShareInviteId::generate(self.clock.as_ref()).to_string();
+                    if !REVERSE_SHARE_INVITES
+                        .insert(tx.executor(), &row, &parent, email, now)
+                        .await?
+                    {
+                        continue;
+                    }
+                    added += 1;
+                    if REVERSE_SHARE_INVITES
+                        .send(&self.email, tx, &mail, &row, email.clone())
+                        .await?
+                    {
+                        mailed += 1;
+                    }
+                }
+                for (row, stored) in again {
+                    let email = Email::parse(&stored)
+                        .map_err(|_| ReverseShareError::RepositoryInvariant { column: "email" })?;
+                    if REVERSE_SHARE_INVITES
+                        .send(&self.email, tx, &mail, &row, email)
+                        .await?
+                    {
+                        mailed += 1;
+                    }
+                }
+                let event = self.event(
+                    caller,
+                    actions::reverse_share_invites_changed(added, 0, mailed),
+                    TargetType::ReverseShare,
+                    &parent,
+                    now,
+                );
+                self.audit.record_in_tx(tx, &event).await?;
+                let rows = REVERSE_SHARE_INVITES.list(tx.executor(), &parent).await?;
+                Ok(rows.into_iter().map(ReverseShareInviteView::from).collect())
+            })
+            .await
+    }
+
+    pub async fn resend_invite(
+        &self,
+        caller: &ReverseShareCaller,
+        id: ReverseShareId,
+        invite: ReverseShareInviteId,
+    ) -> Result<ReverseShareInviteView, ReverseShareError> {
+        let now = self.now()?;
+        self.pools
+            .write_tx(
+                self.clock.as_ref(),
+                "reverse_shares.resend_invite",
+                async |tx| {
+                    let record = repo::find_owned(tx.executor(), caller.owner, id)
+                        .await?
+                        .ok_or(ReverseShareError::NotFound)?;
+                    let parent = id.to_string();
+                    let row = REVERSE_SHARE_INVITES
+                        .find(tx.executor(), &parent, &invite.to_string())
+                        .await?
+                        .ok_or(ReverseShareError::InviteNotFound)?;
+                    ensure_mailable(&record, now)?;
+                    let smtp = self.settings.load().smtp.is_available();
+                    if smtp {
+                        if let Some(limit) = cooldown(row.last_mailed_at, now) {
+                            return Err(ReverseShareError::MailLimited(limit));
+                        }
+                        if let Some(limit) =
+                            hourly_room(tx.executor(), caller.owner, now, 1).await?
+                        {
+                            return Err(ReverseShareError::MailLimited(limit));
+                        }
+                    }
+                    let email = Email::parse(&row.email)
+                        .map_err(|_| ReverseShareError::RepositoryInvariant { column: "email" })?;
+                    let params = self.invite_params(tx, caller.owner, &record).await?;
+                    let mail = LinkMail {
+                        owner: caller.owner,
+                        params: &params,
+                        smtp,
+                        now,
+                    };
+                    let mailed = REVERSE_SHARE_INVITES
+                        .send(&self.email, tx, &mail, &row.id, email)
+                        .await?;
+                    let event = self.event(
+                        caller,
+                        actions::reverse_share_invites_changed(0, 0, u64::from(mailed)),
+                        TargetType::ReverseShare,
+                        &parent,
+                        now,
+                    );
+                    self.audit.record_in_tx(tx, &event).await?;
+                    REVERSE_SHARE_INVITES
+                        .find(tx.executor(), &parent, &row.id)
+                        .await?
+                        .map(ReverseShareInviteView::from)
+                        .ok_or(ReverseShareError::InviteNotFound)
+                },
+            )
+            .await
+    }
+
+    pub async fn delete_invite(
+        &self,
+        caller: &ReverseShareCaller,
+        id: ReverseShareId,
+        invite: ReverseShareInviteId,
+    ) -> Result<(), ReverseShareError> {
+        let now = self.now()?;
+        self.pools
+            .write_tx(
+                self.clock.as_ref(),
+                "reverse_shares.delete_invite",
+                async |tx| {
+                    repo::find_owned(tx.executor(), caller.owner, id)
+                        .await?
+                        .ok_or(ReverseShareError::NotFound)?;
+                    let parent = id.to_string();
+                    let row = REVERSE_SHARE_INVITES
+                        .find(tx.executor(), &parent, &invite.to_string())
+                        .await?
+                        .ok_or(ReverseShareError::InviteNotFound)?;
+                    if let Some(outbox) = row.outbox_id.as_deref().and_then(|id| id.parse().ok()) {
+                        self.email.cancel_in_tx(tx, outbox).await?;
+                    }
+                    if !REVERSE_SHARE_INVITES
+                        .delete(tx.executor(), &parent, &row.id)
+                        .await?
+                    {
+                        return Err(ReverseShareError::InviteNotFound);
+                    }
+                    let event = self.event(
+                        caller,
+                        actions::reverse_share_invites_changed(0, 1, 0),
+                        TargetType::ReverseShare,
+                        &parent,
+                        now,
+                    );
+                    self.audit.record_in_tx(tx, &event).await?;
+                    Ok::<_, ReverseShareError>(())
+                },
+            )
+            .await
+    }
+
+    /// The invitation every address of this link receives: who asks, for
+    /// which link, until when, and whether a password is needed. Never the
+    /// password itself.
+    async fn invite_params(
+        &self,
+        tx: &mut WriteTx<'_>,
+        owner: UserId,
+        record: &ReverseShareRecord,
+    ) -> Result<MailParams, ReverseShareError> {
+        let sender = sender_name(tx.executor(), owner).await?;
+        Ok(MailParams::ReverseShareInvite {
+            sender_name: DisplayText::new(&sender),
+            link_name: DisplayText::new(record.name.as_deref().unwrap_or(&record.alias)),
+            link_alias: DisplayText::new(&record.alias),
+            password_protected: record.password_hash.is_some(),
+            expires_at: record
+                .expires_at
+                .map(|at| DisplayText::new(&at.to_string())),
+        })
+    }
+
     /// Hides the link at once, ends its upload sessions and transfers, then
     /// removes its received files in batches. The link row itself is purged
     /// when no transfer history refers to it any more.
@@ -456,6 +702,18 @@ impl ReverseShareService {
                     if !repo::mark_deleting(tx.executor(), caller.owner, id, now).await? {
                         return Err(ReverseShareError::NotFound);
                     }
+                    // Invitations to a link that is going away are dropped
+                    // at once, with any mail still queued.
+                    let parent = id.to_string();
+                    for outbox in REVERSE_SHARE_INVITES
+                        .outbox_ids(tx.executor(), &parent)
+                        .await?
+                    {
+                        self.email.cancel_in_tx(tx, outbox).await?;
+                    }
+                    REVERSE_SHARE_INVITES
+                        .delete_all(tx.executor(), &parent)
+                        .await?;
                     repo::invalidate_sessions(tx.executor(), id, now).await?;
                     repo::live_transfer_sessions(tx.executor(), id).await
                 },
@@ -958,6 +1216,25 @@ fn size_of(bytes: i64) -> Result<ByteSize, ReverseShareError> {
     ByteSize::try_from(bytes).map_err(|_| ReverseShareError::RepositoryInvariant {
         column: "size_bytes",
     })
+}
+
+/// Invitations go out only for a link that takes uploads right now.
+fn ensure_mailable(record: &ReverseShareRecord, now: Timestamp) -> Result<(), ReverseShareError> {
+    ensure_open(record, true, now)?;
+    if record.max_files.is_some_and(|max| record.file_count >= max) {
+        return Err(ReverseShareError::LimitReached {
+            limit: LinkLimit::Files,
+        });
+    }
+    if record
+        .max_total_bytes
+        .is_some_and(|max| record.total_bytes >= max)
+    {
+        return Err(ReverseShareError::LimitReached {
+            limit: LinkLimit::TotalBytes,
+        });
+    }
+    Ok(())
 }
 
 fn cursor_key(record: &ReverseShareRecord, field: &'static SortField) -> CursorKey {
