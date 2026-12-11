@@ -426,9 +426,7 @@ export function FilesPage({ header }: FilesPageProps) {
               />
             </Flex>
           </Flex>
-          <nav aria-label={t("breadcrumb.label")}>
-            <Breadcrumb items={crumbs} />
-          </nav>
+          <Breadcrumb aria-label={t("breadcrumb.label")} items={crumbs} />
           {folder.isError && !searching ? <ErrorAlert error={folder.error} /> : null}
           {selectedItems.length > 0 ? (
             <Flex
