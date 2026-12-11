@@ -12,7 +12,8 @@
     "cancel": "Cancel",
     "close": "Close",
     "retry": "Try again",
-    "loadMore": "Load more"
+    "loadMore": "Load more",
+    "upload": "Upload files"
   },
   "columns": {
     "name": "Name",
@@ -84,5 +85,41 @@
     "updatedAsc": "Modified (oldest)",
     "sizeDesc": "Size (largest)",
     "sizeAsc": "Size (smallest)"
+  },
+  "upload": {
+    "title": "Upload files",
+    "target": "Destination: {{path}}",
+    "drop": "Add files or drag them here",
+    "dropPage": "Drop files to upload them here",
+    "limit": "Up to {{size}} per file",
+    "resumable": "Large files go up in parts and resume after a dropped connection",
+    "summary": "{{done}} / {{total}} done",
+    "speed": "{{size}}/s",
+    "eta": "{{time}} left",
+    "unsupported": "This storage does not accept uploads from the browser yet",
+    "pauseAll": "Pause all",
+    "resumeAll": "Resume all",
+    "background": "Continue in background",
+    "done": "Done",
+    "pause": "Pause {{name}}",
+    "resume": "Resume {{name}}",
+    "retry": "Retry {{name}}",
+    "cancel": "Cancel {{name}}",
+    "state": {
+      "preparing": "Preparing",
+      "queued": "Queued",
+      "retrying": "Connection lost. Retrying.",
+      "paused": "Paused",
+      "done": "Completed",
+      "canceled": "Canceled"
+    },
+    "dock": {
+      "active": "Uploading {{n}} file(s) · {{percent}}",
+      "eta": "About {{time}} left",
+      "done": "{{n}} file(s) uploaded",
+      "failed": "{{n}} failed",
+      "open": "Show",
+      "close": "Close"
+    }
   }
 }

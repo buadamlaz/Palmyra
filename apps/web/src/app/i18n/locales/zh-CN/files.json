@@ -12,7 +12,8 @@
     "cancel": "取消",
     "close": "关闭",
     "retry": "重试",
-    "loadMore": "加载更多"
+    "loadMore": "加载更多",
+    "upload": "上传文件"
   },
   "columns": {
     "name": "名称",
@@ -84,5 +85,41 @@
     "updatedAsc": "修改时间 (最早)",
     "sizeDesc": "大小 (最大)",
     "sizeAsc": "大小 (最小)"
+  },
+  "upload": {
+    "title": "上传文件",
+    "target": "目标位置：{{path}}",
+    "drop": "添加文件或拖到此处",
+    "dropPage": "将文件拖放到此处上传",
+    "limit": "每个文件最大 {{size}}",
+    "resumable": "大文件会分块上传，连接中断后可继续",
+    "summary": "已完成 {{done}} / {{total}}",
+    "speed": "{{size}}/秒",
+    "eta": "剩余 {{time}}",
+    "unsupported": "此存储暂不支持从浏览器上传",
+    "pauseAll": "全部暂停",
+    "resumeAll": "全部继续",
+    "background": "转入后台继续",
+    "done": "完成",
+    "pause": "暂停 {{name}}",
+    "resume": "继续 {{name}}",
+    "retry": "重试 {{name}}",
+    "cancel": "取消 {{name}}",
+    "state": {
+      "preparing": "准备中",
+      "queued": "排队中",
+      "retrying": "连接已断开，正在重试。",
+      "paused": "已暂停",
+      "done": "已完成",
+      "canceled": "已取消"
+    },
+    "dock": {
+      "active": "正在上传 {{n}} 个文件 · {{percent}}",
+      "eta": "约剩余 {{time}}",
+      "done": "已上传 {{n}} 个文件",
+      "failed": "{{n}} 个失败",
+      "open": "显示",
+      "close": "关闭"
+    }
   }
 }

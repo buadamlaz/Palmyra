@@ -12,7 +12,8 @@
     "cancel": "Hủy",
     "close": "Đóng",
     "retry": "Thử lại",
-    "loadMore": "Tải thêm"
+    "loadMore": "Tải thêm",
+    "upload": "Tải tệp lên"
   },
   "columns": {
     "name": "Tên",
@@ -84,5 +85,41 @@
     "updatedAsc": "Sửa đổi (cũ nhất)",
     "sizeDesc": "Kích thước (lớn nhất)",
     "sizeAsc": "Kích thước (nhỏ nhất)"
+  },
+  "upload": {
+    "title": "Tải tệp lên",
+    "target": "Đích đến: {{path}}",
+    "drop": "Thêm tệp hoặc kéo vào đây",
+    "dropPage": "Thả tệp vào đây để tải lên",
+    "limit": "Tối đa {{size}} mỗi tệp",
+    "resumable": "Tệp lớn được tải lên theo từng phần và tiếp tục sau khi mất kết nối",
+    "summary": "Đã xong {{done}} / {{total}}",
+    "speed": "{{size}}/giây",
+    "eta": "Còn {{time}}",
+    "unsupported": "Bộ nhớ này chưa hỗ trợ tải lên từ trình duyệt",
+    "pauseAll": "Tạm dừng tất cả",
+    "resumeAll": "Tiếp tục tất cả",
+    "background": "Tiếp tục ở chế độ nền",
+    "done": "Xong",
+    "pause": "Tạm dừng {{name}}",
+    "resume": "Tiếp tục {{name}}",
+    "retry": "Thử lại {{name}}",
+    "cancel": "Hủy {{name}}",
+    "state": {
+      "preparing": "Đang chuẩn bị",
+      "queued": "Đang chờ",
+      "retrying": "Mất kết nối. Đang thử lại.",
+      "paused": "Đã tạm dừng",
+      "done": "Hoàn tất",
+      "canceled": "Đã hủy"
+    },
+    "dock": {
+      "active": "Đang tải lên {{n}} tệp · {{percent}}",
+      "eta": "Còn khoảng {{time}}",
+      "done": "Đã tải lên {{n}} tệp",
+      "failed": "{{n}} lỗi",
+      "open": "Hiện",
+      "close": "Đóng"
+    }
   }
 }
