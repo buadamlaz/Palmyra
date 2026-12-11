@@ -52,9 +52,6 @@
     "text": "在“我的文件”中选择内容，点击“分享”；链接、有效期和密码由你设置。",
     "filtered": "没有匹配的分享"
   },
-  "notice": {
-    "publicPending": "公开分享页面将在下一步推出；在此之前，访客无法打开链接。"
-  },
   "form": {
     "title": "创建分享",
     "editTitle": "编辑分享",
@@ -88,10 +85,13 @@
     "advanced": "高级选项"
   },
   "created": {
-    "title": "分享已就绪",
-    "done": "完成",
+    "title": "分享链接",
     "downloads": "{{n}} 次下载",
-    "until": "截至 {{date}}"
+    "until": "截至 {{date}}",
+    "ready": "您的分享链接已就绪：",
+    "close": "关闭",
+    "downloadQr": "下载二维码",
+    "qr": "分享链接二维码"
   },
   "detail": {
     "title": "分享详情",

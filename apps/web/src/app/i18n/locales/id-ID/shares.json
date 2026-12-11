@@ -52,9 +52,6 @@
     "text": "Pilih sesuatu di File Saya lalu klik “Bagikan”; Anda yang mengatur tautan, masa berlaku, dan kata sandi.",
     "filtered": "Tidak ada tautan yang cocok"
   },
-  "notice": {
-    "publicPending": "Halaman berbagi publik hadir di langkah berikutnya; sampai saat itu tautan belum bisa dibuka pengunjung."
-  },
   "form": {
     "title": "Buat tautan berbagi",
     "editTitle": "Ubah tautan berbagi",
@@ -88,10 +85,13 @@
     "advanced": "Opsi lanjutan"
   },
   "created": {
-    "title": "Tautan berbagi siap",
-    "done": "Selesai",
+    "title": "Tautan berbagi",
     "downloads": "{{n}} unduhan",
-    "until": "Hingga {{date}}"
+    "until": "Hingga {{date}}",
+    "ready": "Tautan berbagi Anda siap:",
+    "close": "Tutup",
+    "downloadQr": "Unduh kode QR",
+    "qr": "Kode QR tautan berbagi"
   },
   "detail": {
     "title": "Detail tautan berbagi",

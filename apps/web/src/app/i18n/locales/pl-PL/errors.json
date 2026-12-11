@@ -135,6 +135,7 @@
     "proxyBadGateway": "Nie można połączyć się z Palmyra przez serwer proxy. Spróbuj ponownie za chwilę.",
     "proxyTimeout": "Serwer proxy przekroczył czas oczekiwania na Palmyra. Spróbuj ponownie za chwilę.",
     "unexpectedResponse": "Serwer wysłał nieoczekiwaną odpowiedź. Spróbuj ponownie, a jeśli problem się powtarza, skontaktuj się z administratorem, podając identyfikator żądania.",
-    "unexpected": "Palmyra nie mógł ukończyć tej czynności. Jeśli problem się powtarza, skontaktuj się z administratorem i podaj poniższe szczegóły."
+    "unexpected": "Palmyra nie mógł ukończyć tej czynności. Jeśli problem się powtarza, skontaktuj się z administratorem i podaj poniższe szczegóły.",
+    "archiveTooLarge": "Zaznaczenie zawiera zbyt wiele plików na jeden ZIP. Wybierz mniej."
   }
 }

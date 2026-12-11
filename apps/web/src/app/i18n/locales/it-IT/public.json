@@ -1,24 +1,42 @@
 {
   "untitled": "File condivisi",
   "sharedBy": "Condiviso da {{name}}",
-  "itemCount": "Elementi: {{count}}",
-  "expires": "Scade {{time}}",
+  "created": "Creato: {{date}}",
+  "expires": "Scade: {{date}}",
   "folder": "Cartella",
+  "root": "Radice",
+  "search": "Cerca file...",
+  "selected": "{{count}} selezionati",
   "grantLost": "Il tuo accesso a questa condivisione è terminato. Aprila di nuovo per continuare.",
+  "view": {
+    "table": "Tabella",
+    "grid": "Griglia"
+  },
+  "columns": {
+    "name": "Nome",
+    "description": "Descrizione",
+    "size": "Dimensione",
+    "created": "Creato",
+    "updated": "Aggiornato",
+    "actions": "Azioni"
+  },
   "actions": {
     "download": "Scarica",
     "downloadNamed": "Scarica {{name}}",
     "preview": "Anteprima di {{name}}",
-    "open": "Apri",
     "close": "Chiudi",
-    "reopen": "Apri di nuovo"
+    "reopen": "Apri di nuovo",
+    "downloadAll": "Scarica tutto",
+    "downloadSelected": "Scarica selezionati",
+    "clearSelection": "Annulla selezione"
   },
   "preview": {
     "unavailable": "Questo file non può essere mostrato qui. Scaricalo invece."
   },
   "empty": {
     "title": "Questa condivisione non contiene file",
-    "text": "La persona che l’ha condivisa potrebbe averli rimossi."
+    "text": "La persona che l’ha condivisa potrebbe averli rimossi.",
+    "search": "Nessun file corrispondente"
   },
   "password": {
     "title": "Questa condivisione è protetta da password",

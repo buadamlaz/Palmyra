@@ -135,6 +135,7 @@
     "proxyBadGateway": "Palmyra'a proxy üzerinden ulaşılamadı. Birazdan tekrar deneyin.",
     "proxyTimeout": "Proxy, Palmyra'ı beklerken zaman aşımına uğradı. Birazdan tekrar deneyin.",
     "unexpectedResponse": "Sunucu beklenmeyen bir yanıt gönderdi. Tekrar deneyin; sorun devam ederse istek kimliğiyle birlikte yöneticinize başvurun.",
-    "unexpected": "Palmyra bu işlemi tamamlayamadı. Sorun devam ederse aşağıdaki ayrıntılarla birlikte yöneticinize başvurun."
+    "unexpected": "Palmyra bu işlemi tamamlayamadı. Sorun devam ederse aşağıdaki ayrıntılarla birlikte yöneticinize başvurun.",
+    "archiveTooLarge": "Seçim tek bir ZIP için çok fazla dosya içeriyor. Daha az öğe seçin."
   }
 }

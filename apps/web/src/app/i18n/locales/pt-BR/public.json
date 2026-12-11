@@ -1,24 +1,42 @@
 {
   "untitled": "Arquivos compartilhados",
   "sharedBy": "Compartilhado por {{name}}",
-  "itemCount": "Itens: {{count}}",
-  "expires": "Expira {{time}}",
+  "created": "Criado: {{date}}",
+  "expires": "Expira: {{date}}",
   "folder": "Pasta",
+  "root": "Raiz",
+  "search": "Buscar arquivos...",
+  "selected": "{{count}} selecionados",
   "grantLost": "Seu acesso a este compartilhamento terminou. Abra-o novamente para continuar.",
+  "view": {
+    "table": "Tabela",
+    "grid": "Grade"
+  },
+  "columns": {
+    "name": "Nome",
+    "description": "Descrição",
+    "size": "Tamanho",
+    "created": "Criado em",
+    "updated": "Atualizado em",
+    "actions": "Ações"
+  },
   "actions": {
     "download": "Baixar",
     "downloadNamed": "Baixar {{name}}",
     "preview": "Visualizar {{name}}",
-    "open": "Abrir",
     "close": "Fechar",
-    "reopen": "Abrir novamente"
+    "reopen": "Abrir novamente",
+    "downloadAll": "Baixar tudo",
+    "downloadSelected": "Baixar selecionados",
+    "clearSelection": "Limpar seleção"
   },
   "preview": {
     "unavailable": "Este arquivo não pode ser exibido aqui. Baixe-o."
   },
   "empty": {
     "title": "Este compartilhamento não tem arquivos",
-    "text": "Quem compartilhou pode ter removido os arquivos."
+    "text": "Quem compartilhou pode ter removido os arquivos.",
+    "search": "Nenhum arquivo correspondente"
   },
   "password": {
     "title": "Este compartilhamento é protegido por senha",

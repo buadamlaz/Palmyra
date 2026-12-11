@@ -135,6 +135,7 @@
     "proxyBadGateway": "No se pudo acceder a Palmyra a través del proxy. Inténtalo de nuevo en un momento.",
     "proxyTimeout": "El proxy agotó el tiempo de espera de Palmyra. Inténtalo de nuevo en un momento.",
     "unexpectedResponse": "El servidor envió una respuesta que Palmyra no esperaba. Inténtalo de nuevo y, si sigue ocurriendo, contacta con tu administrador indicando el ID de solicitud.",
-    "unexpected": "Palmyra no pudo completar esta acción. Si el problema continúa, contacta con tu administrador e incluye los detalles siguientes."
+    "unexpected": "Palmyra no pudo completar esta acción. Si el problema continúa, contacta con tu administrador e incluye los detalles siguientes.",
+    "archiveTooLarge": "La selección tiene demasiados archivos para un ZIP. Elige menos."
   }
 }

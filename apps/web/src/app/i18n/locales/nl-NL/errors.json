@@ -135,6 +135,7 @@
     "proxyBadGateway": "Palmyra is niet bereikbaar via de proxy. Probeer het zo meteen opnieuw.",
     "proxyTimeout": "Er trad een time-out op bij de proxy tijdens het wachten op Palmyra. Probeer het zo meteen opnieuw.",
     "unexpectedResponse": "De server stuurde een onverwacht antwoord. Probeer het opnieuw en neem contact op met je beheerder met de verzoek-ID als het blijft gebeuren.",
-    "unexpected": "Palmyra kon deze actie niet voltooien. Neem bij aanhoudende problemen contact op met je beheerder en vermeld de onderstaande gegevens."
+    "unexpected": "Palmyra kon deze actie niet voltooien. Neem bij aanhoudende problemen contact op met je beheerder en vermeld de onderstaande gegevens.",
+    "archiveTooLarge": "De selectie bevat te veel bestanden voor één ZIP. Kies er minder."
   }
 }

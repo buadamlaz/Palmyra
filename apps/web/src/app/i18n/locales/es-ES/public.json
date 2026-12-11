@@ -1,24 +1,42 @@
 {
   "untitled": "Archivos compartidos",
   "sharedBy": "Compartido por {{name}}",
-  "itemCount": "Elementos: {{count}}",
-  "expires": "Caduca {{time}}",
+  "created": "Creado: {{date}}",
+  "expires": "Caduca: {{date}}",
   "folder": "Carpeta",
+  "root": "Raíz",
+  "search": "Buscar archivos...",
+  "selected": "{{count}} seleccionados",
   "grantLost": "Tu acceso a este recurso compartido ha terminado. Ábrelo de nuevo para continuar.",
+  "view": {
+    "table": "Tabla",
+    "grid": "Cuadrícula"
+  },
+  "columns": {
+    "name": "Nombre",
+    "description": "Descripción",
+    "size": "Tamaño",
+    "created": "Creado",
+    "updated": "Actualizado",
+    "actions": "Acciones"
+  },
   "actions": {
     "download": "Descargar",
     "downloadNamed": "Descargar {{name}}",
     "preview": "Vista previa de {{name}}",
-    "open": "Abrir",
     "close": "Cerrar",
-    "reopen": "Abrir de nuevo"
+    "reopen": "Abrir de nuevo",
+    "downloadAll": "Descargar todo",
+    "downloadSelected": "Descargar selección",
+    "clearSelection": "Quitar selección"
   },
   "preview": {
     "unavailable": "Este archivo no se puede mostrar aquí. Descárgalo en su lugar."
   },
   "empty": {
     "title": "Este recurso compartido no tiene archivos",
-    "text": "Puede que quien lo compartió los haya eliminado."
+    "text": "Puede que quien lo compartió los haya eliminado.",
+    "search": "No hay archivos que coincidan"
   },
   "password": {
     "title": "Este recurso compartido está protegido con contraseña",

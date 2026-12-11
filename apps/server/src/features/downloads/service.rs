@@ -91,6 +91,14 @@ impl DownloadService {
         }
     }
 
+    pub(super) fn storage(&self) -> Arc<dyn StorageProvider> {
+        Arc::clone(&self.storage)
+    }
+
+    pub(super) const fn permits(&self) -> &DownloadPermits {
+        &self.permits
+    }
+
     pub async fn deliver(&self, request: DownloadRequest<'_>) -> Result<Delivery, DownloadError> {
         let requested = request.disposition;
         self.serve(request.owner, request.file, request.headers, |stored| {

@@ -135,6 +135,7 @@
     "proxyBadGateway": "Không thể kết nối tới Palmyra qua proxy. Hãy thử lại sau giây lát.",
     "proxyTimeout": "Proxy đã hết thời gian chờ Palmyra. Hãy thử lại sau giây lát.",
     "unexpectedResponse": "Máy chủ gửi phản hồi mà Palmyra không mong đợi. Hãy thử lại và liên hệ quản trị viên kèm mã yêu cầu nếu lỗi vẫn tiếp diễn.",
-    "unexpected": "Palmyra không thể hoàn tất thao tác này. Nếu sự cố tiếp diễn, hãy liên hệ quản trị viên và cung cấp thông tin bên dưới."
+    "unexpected": "Palmyra không thể hoàn tất thao tác này. Nếu sự cố tiếp diễn, hãy liên hệ quản trị viên và cung cấp thông tin bên dưới.",
+    "archiveTooLarge": "Lựa chọn có quá nhiều tệp cho một ZIP. Hãy chọn ít hơn."
   }
 }

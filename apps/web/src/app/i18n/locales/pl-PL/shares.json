@@ -52,9 +52,6 @@
     "text": "Wybierz coś w Moich plikach i kliknij „Udostępnij”; link, ważność i hasło ustawiasz sam.",
     "filtered": "Brak pasujących udostępnień"
   },
-  "notice": {
-    "publicPending": "Publiczna strona udostępnienia pojawi się w następnym kroku; do tego czasu link nie otworzy się dla odwiedzających."
-  },
   "form": {
     "title": "Utwórz udostępnienie",
     "editTitle": "Edytuj udostępnienie",
@@ -88,10 +85,13 @@
     "advanced": "Opcje zaawansowane"
   },
   "created": {
-    "title": "Udostępnienie gotowe",
-    "done": "Gotowe",
+    "title": "Link udostępniania",
     "downloads": "Pobrania: {{n}}",
-    "until": "Do {{date}}"
+    "until": "Do {{date}}",
+    "ready": "Twój link udostępniania jest gotowy:",
+    "close": "Zamknij",
+    "downloadQr": "Pobierz kod QR",
+    "qr": "Kod QR linku"
   },
   "detail": {
     "title": "Szczegóły udostępnienia",

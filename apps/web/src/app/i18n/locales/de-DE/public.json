@@ -1,24 +1,42 @@
 {
   "untitled": "Freigegebene Dateien",
-  "sharedBy": "Freigegeben von {{name}}",
-  "itemCount": "Elemente: {{count}}",
-  "expires": "Läuft {{time}} ab",
+  "sharedBy": "Geteilt von {{name}}",
+  "created": "Erstellt: {{date}}",
+  "expires": "Läuft ab: {{date}}",
   "folder": "Ordner",
+  "root": "Stamm",
+  "search": "Dateien suchen...",
+  "selected": "{{count}} ausgewählt",
   "grantLost": "Dein Zugriff auf diese Freigabe ist beendet. Öffne sie erneut, um fortzufahren.",
+  "view": {
+    "table": "Tabelle",
+    "grid": "Raster"
+  },
+  "columns": {
+    "name": "Name",
+    "description": "Beschreibung",
+    "size": "Größe",
+    "created": "Erstellt am",
+    "updated": "Geändert am",
+    "actions": "Aktionen"
+  },
   "actions": {
     "download": "Herunterladen",
     "downloadNamed": "{{name}} herunterladen",
     "preview": "Vorschau von {{name}}",
-    "open": "Öffnen",
     "close": "Schließen",
-    "reopen": "Erneut öffnen"
+    "reopen": "Erneut öffnen",
+    "downloadAll": "Alle herunterladen",
+    "downloadSelected": "Auswahl herunterladen",
+    "clearSelection": "Auswahl aufheben"
   },
   "preview": {
     "unavailable": "Diese Datei kann hier nicht angezeigt werden. Lade sie stattdessen herunter."
   },
   "empty": {
     "title": "Diese Freigabe enthält keine Dateien",
-    "text": "Die Person, die sie geteilt hat, hat sie möglicherweise entfernt."
+    "text": "Die Person, die sie geteilt hat, hat sie möglicherweise entfernt.",
+    "search": "Keine passenden Dateien"
   },
   "password": {
     "title": "Diese Freigabe ist passwortgeschützt",

@@ -3,6 +3,11 @@ source: apps/server/src/domain/error_code.rs
 ---
 [
   {
+    "code": "ARCHIVE_TOO_LARGE",
+    "status": 413,
+    "retryable": false
+  },
+  {
     "code": "AUTH_2FA_CHALLENGE_EXPIRED",
     "status": 401,
     "retryable": false

@@ -52,9 +52,6 @@
     "text": "Välj något i Mina filer och välj ”Dela”; du bestämmer länk, utgångstid och lösenord.",
     "filtered": "Ingen delning matchar"
   },
-  "notice": {
-    "publicPending": "Den offentliga delningssidan kommer i nästa steg; tills dess öppnas inte länken för besökare."
-  },
   "form": {
     "title": "Skapa delning",
     "editTitle": "Redigera delning",
@@ -88,10 +85,13 @@
     "advanced": "Avancerade alternativ"
   },
   "created": {
-    "title": "Delningen är klar",
-    "done": "Klar",
+    "title": "Delningslänk",
     "downloads": "{{n}} nedladdningar",
-    "until": "Till {{date}}"
+    "until": "Till {{date}}",
+    "ready": "Din delningslänk är klar:",
+    "close": "Stäng",
+    "downloadQr": "Ladda ner QR-kod",
+    "qr": "QR-kod för delningslänken"
   },
   "detail": {
     "title": "Delningsdetaljer",

@@ -52,9 +52,6 @@
     "text": "Sélectionnez des éléments dans Mes fichiers et choisissez « Partager » ; vous définissez le lien, l’expiration et le mot de passe.",
     "filtered": "Aucun partage correspondant"
   },
-  "notice": {
-    "publicPending": "La page de partage publique arrive à la prochaine étape ; d’ici là, un lien ne s’ouvre pas pour les visiteurs."
-  },
   "form": {
     "title": "Créer un partage",
     "editTitle": "Modifier le partage",
@@ -88,10 +85,13 @@
     "advanced": "Options avancées"
   },
   "created": {
-    "title": "Partage prêt",
-    "done": "Terminé",
+    "title": "Lien de partage",
     "downloads": "{{n}} téléchargements",
-    "until": "Jusqu’au {{date}}"
+    "until": "Jusqu’au {{date}}",
+    "ready": "Votre lien de partage est prêt :",
+    "close": "Fermer",
+    "downloadQr": "Télécharger le QR code",
+    "qr": "QR code du lien de partage"
   },
   "detail": {
     "title": "Détails du partage",

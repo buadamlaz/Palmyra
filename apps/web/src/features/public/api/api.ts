@@ -94,3 +94,34 @@ export function startSharedDownload(alias: string, fileId: string): void {
   link.click();
   link.remove();
 }
+
+/** What to put in a ZIP; both empty means everything the share holds. */
+export interface ArchiveSelection {
+  fileIds: readonly string[];
+  folderIds: readonly string[];
+}
+
+export function sharedArchiveUrl(alias: string, selection: ArchiveSelection): string {
+  const query = new URLSearchParams();
+  if (selection.fileIds.length > 0) {
+    query.set("files", selection.fileIds.join(","));
+  }
+  if (selection.folderIds.length > 0) {
+    query.set("folders", selection.folderIds.join(","));
+  }
+  const tail = query.size > 0 ? `?${query.toString()}` : "";
+  return resolveApiUrl(`/api/v1/public/shares/${encodeURIComponent(alias)}/archive${tail}`);
+}
+
+/**
+ * Downloads a ZIP through a plain link, so the browser streams it to disk
+ * however large it is; the grant cookie goes along.
+ */
+export function startSharedArchive(alias: string, selection: ArchiveSelection): void {
+  const link = document.createElement("a");
+  link.href = sharedArchiveUrl(alias, selection);
+  link.rel = "noopener";
+  document.body.append(link);
+  link.click();
+  link.remove();
+}

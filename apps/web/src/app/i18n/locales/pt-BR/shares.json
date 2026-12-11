@@ -52,9 +52,6 @@
     "text": "Escolha algo em Meus arquivos e selecione “Compartilhar”; você define o link, a validade e a senha.",
     "filtered": "Nenhum compartilhamento encontrado"
   },
-  "notice": {
-    "publicPending": "A página pública de compartilhamento chega na próxima etapa; até lá, o link não abre para os visitantes."
-  },
   "form": {
     "title": "Criar compartilhamento",
     "editTitle": "Editar compartilhamento",
@@ -88,10 +85,13 @@
     "advanced": "Opções avançadas"
   },
   "created": {
-    "title": "Compartilhamento pronto",
-    "done": "Concluir",
+    "title": "Link de compartilhamento",
     "downloads": "{{n}} downloads",
-    "until": "Até {{date}}"
+    "until": "Até {{date}}",
+    "ready": "Seu link de compartilhamento está pronto:",
+    "close": "Fechar",
+    "downloadQr": "Baixar código QR",
+    "qr": "Código QR do link"
   },
   "detail": {
     "title": "Detalhes do compartilhamento",

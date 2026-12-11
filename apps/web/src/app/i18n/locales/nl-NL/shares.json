@@ -52,9 +52,6 @@
     "text": "Kies iets in Mijn bestanden en kies “Delen”; je bepaalt zelf de link, de vervaldatum en het wachtwoord.",
     "filtered": "Geen share gevonden"
   },
-  "notice": {
-    "publicPending": "De openbare sharepagina komt in de volgende stap; tot die tijd opent een link niet voor bezoekers."
-  },
   "form": {
     "title": "Share maken",
     "editTitle": "Share bewerken",
@@ -88,10 +85,13 @@
     "advanced": "Geavanceerde opties"
   },
   "created": {
-    "title": "Share klaar",
-    "done": "Klaar",
+    "title": "Deellink",
     "downloads": "{{n}} downloads",
-    "until": "Tot {{date}}"
+    "until": "Tot {{date}}",
+    "ready": "Je deellink is klaar:",
+    "close": "Sluiten",
+    "downloadQr": "QR-code downloaden",
+    "qr": "QR-code van de deellink"
   },
   "detail": {
     "title": "Sharedetails",

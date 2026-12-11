@@ -44,6 +44,23 @@ where
         .collect())
 }
 
+/// Total bytes of the files below each folder at any depth, as the folder
+/// listing reports them; folders with no files are absent.
+pub async fn folder_byte_totals<'e, E>(
+    executor: E,
+    owner: UserId,
+    ids: Vec<FolderId>,
+) -> Result<HashMap<FolderId, i64>, FolderError>
+where
+    E: sqlx::Executor<'e, Database = Sqlite>,
+{
+    Ok(repo::totals(executor, owner, ids)
+        .await?
+        .into_iter()
+        .map(|(id, totals)| (id, totals.total_bytes))
+        .collect())
+}
+
 pub async fn count_child_folders<'e, E>(
     executor: E,
     owner: UserId,

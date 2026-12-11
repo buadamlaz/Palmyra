@@ -1,24 +1,42 @@
 {
   "untitled": "File yang dibagikan",
   "sharedBy": "Dibagikan oleh {{name}}",
-  "itemCount": "Item: {{count}}",
-  "expires": "Kedaluwarsa {{time}}",
+  "created": "Dibuat: {{date}}",
+  "expires": "Kedaluwarsa: {{date}}",
   "folder": "Folder",
+  "root": "Akar",
+  "search": "Cari file...",
+  "selected": "{{count}} dipilih",
   "grantLost": "Akses Anda ke berbagi ini telah berakhir. Buka lagi untuk melanjutkan.",
+  "view": {
+    "table": "Tabel",
+    "grid": "Kisi"
+  },
+  "columns": {
+    "name": "Nama",
+    "description": "Deskripsi",
+    "size": "Ukuran",
+    "created": "Dibuat",
+    "updated": "Diperbarui",
+    "actions": "Tindakan"
+  },
   "actions": {
     "download": "Unduh",
     "downloadNamed": "Unduh {{name}}",
     "preview": "Pratinjau {{name}}",
-    "open": "Buka",
     "close": "Tutup",
-    "reopen": "Buka lagi"
+    "reopen": "Buka lagi",
+    "downloadAll": "Unduh semua",
+    "downloadSelected": "Unduh pilihan",
+    "clearSelection": "Hapus pilihan"
   },
   "preview": {
     "unavailable": "File ini tidak dapat ditampilkan di sini. Unduh saja."
   },
   "empty": {
     "title": "Berbagi ini tidak memiliki file",
-    "text": "Orang yang membagikannya mungkin telah menghapusnya."
+    "text": "Orang yang membagikannya mungkin telah menghapusnya.",
+    "search": "Tidak ada file yang cocok"
   },
   "password": {
     "title": "Berbagi ini dilindungi kata sandi",

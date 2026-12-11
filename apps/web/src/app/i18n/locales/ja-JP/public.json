@@ -1,24 +1,42 @@
 {
   "untitled": "共有ファイル",
-  "sharedBy": "{{name}}さんが共有",
-  "itemCount": "項目数: {{count}}",
-  "expires": "{{time}}に期限切れ",
+  "sharedBy": "{{name}} さんが共有",
+  "created": "作成日: {{date}}",
+  "expires": "有効期限: {{date}}",
   "folder": "フォルダー",
+  "root": "ルート",
+  "search": "ファイルを検索...",
+  "selected": "{{count}} 件選択中",
   "grantLost": "この共有へのアクセスは終了しました。続けるには、もう一度開いてください。",
+  "view": {
+    "table": "テーブル",
+    "grid": "グリッド"
+  },
+  "columns": {
+    "name": "名前",
+    "description": "説明",
+    "size": "サイズ",
+    "created": "作成日",
+    "updated": "更新日",
+    "actions": "操作"
+  },
   "actions": {
     "download": "ダウンロード",
     "downloadNamed": "{{name}}をダウンロード",
     "preview": "{{name}}をプレビュー",
-    "open": "開く",
     "close": "閉じる",
-    "reopen": "もう一度開く"
+    "reopen": "もう一度開く",
+    "downloadAll": "すべてダウンロード",
+    "downloadSelected": "選択項目をダウンロード",
+    "clearSelection": "選択を解除"
   },
   "preview": {
     "unavailable": "このファイルはここでは表示できません。代わりにダウンロードしてください。"
   },
   "empty": {
     "title": "この共有にはファイルがありません",
-    "text": "共有した人が削除した可能性があります。"
+    "text": "共有した人が削除した可能性があります。",
+    "search": "一致するファイルはありません"
   },
   "password": {
     "title": "この共有はパスワードで保護されています",

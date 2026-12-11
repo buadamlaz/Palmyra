@@ -1,24 +1,42 @@
 {
   "untitled": "共享文件",
-  "sharedBy": "由 {{name}} 共享",
-  "itemCount": "项目数：{{count}}",
-  "expires": "{{time}}过期",
+  "sharedBy": "由 {{name}} 分享",
+  "created": "创建时间：{{date}}",
+  "expires": "过期时间：{{date}}",
   "folder": "文件夹",
+  "root": "根目录",
+  "search": "搜索文件...",
+  "selected": "已选择 {{count}} 项",
   "grantLost": "你对此共享的访问已结束。请重新打开以继续。",
+  "view": {
+    "table": "表格",
+    "grid": "网格"
+  },
+  "columns": {
+    "name": "名称",
+    "description": "描述",
+    "size": "大小",
+    "created": "创建时间",
+    "updated": "更新时间",
+    "actions": "操作"
+  },
   "actions": {
     "download": "下载",
     "downloadNamed": "下载 {{name}}",
     "preview": "预览 {{name}}",
-    "open": "打开",
     "close": "关闭",
-    "reopen": "重新打开"
+    "reopen": "重新打开",
+    "downloadAll": "全部下载",
+    "downloadSelected": "下载所选",
+    "clearSelection": "清除选择"
   },
   "preview": {
     "unavailable": "此文件无法在此处显示，请下载查看。"
   },
   "empty": {
     "title": "此共享中没有文件",
-    "text": "共享者可能已将文件删除。"
+    "text": "共享者可能已将文件删除。",
+    "search": "没有匹配的文件"
   },
   "password": {
     "title": "此共享受密码保护",

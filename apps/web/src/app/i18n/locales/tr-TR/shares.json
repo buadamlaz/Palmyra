@@ -52,9 +52,6 @@
     "text": "Dosyalarım'da birini seçip “Paylaş” deyin; link, süre ve şifreyi siz belirleyin.",
     "filtered": "Eşleşen paylaşım yok"
   },
-  "notice": {
-    "publicPending": "Herkese açık paylaşım sayfası bir sonraki adımda geliyor; o zamana kadar link ziyaretçilere açılmaz."
-  },
   "form": {
     "title": "Paylaşım oluştur",
     "editTitle": "Paylaşımı düzenle",
@@ -88,10 +85,13 @@
     "advanced": "Gelişmiş seçenekler"
   },
   "created": {
-    "title": "Paylaşım hazır",
-    "done": "Bitti",
+    "title": "Bağlantı oluşturuldu",
     "downloads": "{{n}} indirme",
-    "until": "{{date}} tarihine kadar"
+    "until": "{{date}} tarihine kadar",
+    "ready": "Paylaşım bağlantınız hazır:",
+    "close": "Kapat",
+    "downloadQr": "QR kodu indir",
+    "qr": "Paylaşım bağlantısının QR kodu"
   },
   "detail": {
     "title": "Paylaşım detayları",

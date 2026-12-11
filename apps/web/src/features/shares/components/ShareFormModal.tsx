@@ -9,7 +9,6 @@ import {
   IconShare,
 } from "@tabler/icons-react";
 import {
-  Alert,
   Button,
   Checkbox,
   DatePicker,
@@ -18,13 +17,14 @@ import {
   Input,
   InputNumber,
   Modal,
+  QRCode,
   Switch,
   Tag,
   theme,
   Typography,
 } from "antd";
 import dayjs, { type Dayjs } from "dayjs";
-import { type ReactNode, useState } from "react";
+import { type ReactNode, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ErrorAlert } from "../../../shared/errors";
 import { formatDateTime } from "../../../shared/format/dateTime";
@@ -36,7 +36,7 @@ import {
   useSetSharePassword,
   useUpdateShare,
 } from "../api/api";
-import { CopyLinkButton, randomPassword } from "./parts";
+import { CopyLinkButton, downloadQr, randomPassword } from "./parts";
 
 const ICON = { "aria-hidden": true, focusable: "false", width: 16, height: 16 } as const;
 
@@ -77,6 +77,7 @@ function Label({ icon, children }: { icon: ReactNode; children: ReactNode }) {
 export function ShareFormModal(props: Props) {
   const { t, i18n } = useTranslation("shares");
   const { token } = theme.useToken();
+  const qrBox = useRef<HTMLDivElement>(null);
   const [form] = Form.useForm<Values>();
   const policy = useLinkPolicy();
   const create = useCreateShare();
@@ -172,23 +173,45 @@ export function ShareFormModal(props: Props) {
     return (
       <Modal
         open
-        title={title(t("created.title"))}
+        centered
+        width={460}
+        title={
+          <Flex align="center" gap={token.marginXS}>
+            <IconLink aria-hidden="true" width={20} height={20} />
+            {t("created.title")}
+          </Flex>
+        }
         onCancel={props.onClose}
         footer={
-          <Button type="primary" onClick={props.onClose}>
-            {t("created.done")}
-          </Button>
+          <Flex justify="end" gap={token.marginXS}>
+            <Button onClick={props.onClose}>{t("created.close")}</Button>
+            <Button
+              type="primary"
+              icon={<IconDownload {...ICON} />}
+              onClick={() => {
+                void downloadQr(qrBox.current, created.name ?? created.alias);
+              }}
+            >
+              {t("created.downloadQr")}
+            </Button>
+          </Flex>
         }
       >
         <Flex vertical gap={token.margin} data-testid="share-created">
-          <Flex gap={token.marginXS}>
-            <Input
-              readOnly
+          <Flex justify="center" ref={qrBox}>
+            <QRCode
+              type="svg"
               value={shareUrl(created.alias)}
-              prefix={<IconLink {...ICON} />}
-              aria-label={t("form.alias")}
+              size={240}
+              color="#000000"
+              bgColor="#ffffff"
+              aria-label={t("created.qr")}
             />
-            <CopyLinkButton alias={created.alias} label />
+          </Flex>
+          <Typography.Text type="secondary">{t("created.ready")}</Typography.Text>
+          <Flex gap={token.marginXS}>
+            <Input readOnly value={shareUrl(created.alias)} aria-label={t("form.alias")} />
+            <CopyLinkButton alias={created.alias} />
           </Flex>
           <Flex gap={token.marginXS} wrap>
             <Tag>
@@ -205,7 +228,6 @@ export function ShareFormModal(props: Props) {
               <Tag>{t("created.downloads", { n: created.maxDownloads })}</Tag>
             )}
           </Flex>
-          <Alert type="info" showIcon title={t("notice.publicPending")} />
         </Flex>
       </Modal>
     );

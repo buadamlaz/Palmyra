@@ -11,7 +11,9 @@ pub mod routes;
 mod service;
 pub(crate) mod visibility;
 
-pub use browse::{count_child_folders, folder_paths, list_child_folders, ChildFolder};
+pub use browse::{
+    count_child_folders, folder_byte_totals, folder_paths, list_child_folders, ChildFolder,
+};
 pub use delete::{claim_folder_deletion_in_tx, ClaimOutcome};
 pub use destination::resolve_existing_destination;
 pub use ensure_path::ensure_child_in_tx;

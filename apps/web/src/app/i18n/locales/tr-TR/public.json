@@ -1,24 +1,42 @@
 {
   "untitled": "Paylaşılan dosyalar",
-  "sharedBy": "{{name}} paylaştı",
-  "itemCount": "{{count}} öğe",
-  "expires": "{{time}} sona erer",
+  "sharedBy": "Paylaşan: {{name}}",
+  "created": "Oluşturulma: {{date}}",
+  "expires": "Son kullanma: {{date}}",
   "folder": "Klasör",
+  "root": "Kök",
+  "search": "Dosya ara...",
+  "selected": "{{count}} öğe seçildi",
   "grantLost": "Bu paylaşıma erişiminiz sona erdi. Devam etmek için yeniden açın.",
+  "view": {
+    "table": "Tablo",
+    "grid": "Kutucuklar"
+  },
+  "columns": {
+    "name": "Ad",
+    "description": "Açıklama",
+    "size": "Boyut",
+    "created": "Oluşturulma tarihi",
+    "updated": "Güncellenme tarihi",
+    "actions": "İşlemler"
+  },
   "actions": {
     "download": "İndir",
     "downloadNamed": "{{name}} dosyasını indir",
     "preview": "{{name}} önizle",
-    "open": "Aç",
     "close": "Kapat",
-    "reopen": "Yeniden aç"
+    "reopen": "Yeniden aç",
+    "downloadAll": "Tümünü indir",
+    "downloadSelected": "Seçilenleri indir",
+    "clearSelection": "Seçimi temizle"
   },
   "preview": {
     "unavailable": "Bu dosya burada gösterilemiyor. Bunun yerine indirin."
   },
   "empty": {
     "title": "Bu paylaşımda dosya yok",
-    "text": "Paylaşan kişi dosyaları kaldırmış olabilir."
+    "text": "Paylaşan kişi dosyaları kaldırmış olabilir.",
+    "search": "Eşleşen dosya yok"
   },
   "password": {
     "title": "Bu paylaşım şifre korumalı",

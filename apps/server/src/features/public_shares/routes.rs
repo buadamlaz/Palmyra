@@ -1,7 +1,10 @@
 use axum::body::Body;
 use axum::extract::{Extension, Path, RawQuery, Request};
 use axum::response::{IntoResponse, Response};
-use http::header::{CACHE_CONTROL, CONTENT_TYPE, RETRY_AFTER};
+use http::header::{
+    CACHE_CONTROL, CONTENT_DISPOSITION, CONTENT_LENGTH, CONTENT_TYPE, RETRY_AFTER,
+    X_CONTENT_TYPE_OPTIONS,
+};
 use http::{HeaderValue, StatusCode};
 use http_body_util::BodyExt;
 use utoipa::openapi::path::{Parameter, ParameterBuilder, ParameterIn};
@@ -16,6 +19,7 @@ use crate::app::router::{
     Transport,
 };
 use crate::app::state::AppState;
+use crate::domain::content_disposition::ContentDisposition;
 use crate::features::auth::sessions::routes::client_metadata;
 use crate::features::downloads::routes::{disposition_parameters, respond, FileBytes};
 use crate::features::downloads::{parse_disposition, DownloadError};
@@ -24,8 +28,11 @@ use crate::infra::http::json;
 use crate::infra::http::request_id::{tag_error, RequestId};
 
 use super::error::PublicShareError;
-use super::model::{AuthorizeShareRequest, PublicShare, PublicShareListing, MAX_PASSWORD_BYTES};
-use super::service::{ContentMode, PublicShareService};
+use super::model::{
+    ArchiveSelection, AuthorizeShareRequest, PublicShare, PublicShareListing, MAX_ARCHIVE_IDS,
+    MAX_PASSWORD_BYTES,
+};
+use super::service::{ContentMode, PublicArchive, PublicShareService};
 
 const META_ROUTE: RoutePolicy = RoutePolicy::new(
     AuthClass::Public,
@@ -56,7 +63,11 @@ const CONTENT_ROUTE: RoutePolicy = RoutePolicy::new(
 );
 
 const NO_STORE: HeaderValue = HeaderValue::from_static("no-store");
+const NOSNIFF: HeaderValue = HeaderValue::from_static("nosniff");
+const ZIP: HeaderValue = HeaderValue::from_static("application/zip");
 const FOLDER_PARAM: &str = "folder";
+const FILES_PARAM: &str = "files";
+const FOLDERS_PARAM: &str = "folders";
 
 pub fn routes() -> Routes<AppState> {
     Routes::new()
@@ -71,6 +82,32 @@ pub fn routes() -> Routes<AppState> {
             with_query_parameters(routes!(public_share_content), &disposition_parameters()),
         )
         .route(CONTENT_ROUTE, routes!(public_share_preview))
+        .route(
+            CONTENT_ROUTE,
+            with_query_parameters(routes!(public_share_archive), &archive_parameters()),
+        )
+}
+
+fn archive_parameters() -> Vec<Parameter> {
+    let list = |name: &str, description: &str| {
+        ParameterBuilder::new()
+            .name(name)
+            .parameter_in(ParameterIn::Query)
+            .required(Required::False)
+            .description(Some(description))
+            .schema(Some(ObjectBuilder::new().schema_type(Type::String)))
+            .build()
+    };
+    vec![
+        list(
+            FILES_PARAM,
+            "Comma-separated ids of files of the share, from listings. With `folders` absent too, the archive holds the whole share.",
+        ),
+        list(
+            FOLDERS_PARAM,
+            "Comma-separated ids of folders of the share, from listings; each is archived with everything below it. At most 1000 ids in `files` and `folders` together.",
+        ),
+    ]
 }
 
 fn folder_parameters() -> Vec<Parameter> {
@@ -325,6 +362,103 @@ async fn public_share_preview(
         )
         .await;
     deliver(delivery, request_id.as_ref())
+}
+
+#[utoipa::path(
+    get,
+    path = "/api/v1/public/shares/{alias}/archive",
+    tag = "public-shares",
+    params(("alias" = String, Path, description = "The link segment, matched case-insensitively")),
+    security(("shareGrant" = [])),
+    responses(
+        (status = 200, description = "A ZIP64 archive, stored without compression, streamed with an exact `Content-Length`. Folders become directories holding everything below them that is not being deleted; names are made safe to extract and collisions within a directory are renamed (`name (1).ext`). An item that lies inside another selected folder is written once, inside it. Every file in the archive that this grant has not downloaded yet counts one download of the share, all at once and only if all of them fit the download limit. The response is never cached.",
+            content((FileBytes = "application/zip")),
+            headers(
+                ("Content-Length" = i64, description = "The exact size of the archive in bytes."),
+                ("Content-Disposition" = String, description = "`attachment`, named after the single selected folder, else the share's name, else its alias, with `.zip`; RFC 6266 with an ASCII `filename` fallback and an RFC 5987 `filename*`."),
+                ("Cache-Control" = String, description = "`no-store`."),
+            )),
+        (status = 401, description = "`SHARE_GRANT_REQUIRED`.", body = ApiErrorBody),
+        (status = 404, description = "`SHARE_NOT_AVAILABLE` (also when the files not yet downloaded under this grant would pass the download limit), or `FILE_NOT_FOUND` / `FOLDER_NOT_FOUND` when an id is not part of this share.", body = ApiErrorBody),
+        (status = 413, description = "`ARCHIVE_TOO_LARGE`: the archive would hold more files and folders than the server allows; `details.maxEntries` is the limit. Nothing is counted.", body = ApiErrorBody),
+        (status = 422, description = "`VALIDATION_ERROR` for an unknown or repeated query parameter, or more than 1000 ids.", body = ApiErrorBody),
+        (status = 429, description = "Rate limited.", body = ApiErrorBody),
+        (status = 500, description = "`INTERNAL_ERROR` or a storage consistency error.", body = ApiErrorBody),
+        (status = 503, description = "`TRANSFER_BACKPRESSURE` (with `Retry-After`) while every download slot is busy; nothing is counted.", body = ApiErrorBody),
+    )
+)]
+async fn public_share_archive(
+    Extension(service): Extension<PublicShareService>,
+    Path(alias): Path<String>,
+    RawQuery(raw_query): RawQuery,
+    request: Request,
+) -> Response {
+    let request_id = RequestId::of(&request);
+    let selection = match archive_query(raw_query.as_deref()) {
+        Ok(selection) => selection,
+        Err(error) => return tag_error(error, request_id.as_ref()).into_response(),
+    };
+    let client = client_metadata(&request);
+    match service
+        .archive(&alias, selection, request.headers(), &client)
+        .await
+    {
+        Ok(Ok(archive)) => archive_response(archive, request_id.as_ref()),
+        Ok(Err(error)) => respond(Err(error), request_id.as_ref()),
+        Err(error) => failure(&error, request_id.as_ref()),
+    }
+}
+
+fn archive_query(raw: Option<&str>) -> Result<ArchiveSelection, ApiError> {
+    let mut files = None;
+    let mut folders = None;
+    for (name, value) in url::form_urlencoded::parse(raw.unwrap_or_default().as_bytes()) {
+        let slot = match name.as_ref() {
+            FILES_PARAM => &mut files,
+            FOLDERS_PARAM => &mut folders,
+            _ => return Err(ApiError::validation([FILES_PARAM, FOLDERS_PARAM])),
+        };
+        if slot.is_some() {
+            return Err(ApiError::validation([if name == FILES_PARAM {
+                FILES_PARAM
+            } else {
+                FOLDERS_PARAM
+            }]));
+        }
+        *slot = Some(id_list(&value));
+    }
+    let selection = ArchiveSelection {
+        files: files.unwrap_or_default(),
+        folders: folders.unwrap_or_default(),
+    };
+    if selection.files.len() + selection.folders.len() > MAX_ARCHIVE_IDS {
+        return Err(ApiError::validation([FILES_PARAM, FOLDERS_PARAM]));
+    }
+    Ok(selection)
+}
+
+fn id_list(value: &str) -> Vec<String> {
+    value
+        .split(',')
+        .map(str::trim)
+        .filter(|id| !id.is_empty())
+        .map(str::to_owned)
+        .collect()
+}
+
+fn archive_response(archive: PublicArchive, request_id: Option<&RequestId>) -> Response {
+    let disposition = ContentDisposition::attachment(&archive.filename);
+    let mut response = Response::new(Body::empty());
+    let headers = response.headers_mut();
+    headers.insert(CONTENT_TYPE, ZIP);
+    headers.insert(CONTENT_DISPOSITION, disposition.to_header_value());
+    headers.insert(CONTENT_LENGTH, HeaderValue::from(archive.prepared.length()));
+    headers.insert(CACHE_CONTROL, NO_STORE);
+    headers.insert(X_CONTENT_TYPE_OPTIONS, NOSNIFF);
+    *response.body_mut() = archive
+        .prepared
+        .into_body(request_id.map(RequestId::as_str));
+    response
 }
 
 fn deliver(

@@ -1,24 +1,42 @@
 {
   "untitled": "Gedeelde bestanden",
   "sharedBy": "Gedeeld door {{name}}",
-  "itemCount": "Items: {{count}}",
-  "expires": "Verloopt {{time}}",
+  "created": "Gemaakt: {{date}}",
+  "expires": "Verloopt: {{date}}",
   "folder": "Map",
+  "root": "Hoofdmap",
+  "search": "Bestanden zoeken...",
+  "selected": "{{count}} geselecteerd",
   "grantLost": "Je toegang tot deze share is beëindigd. Open hem opnieuw om door te gaan.",
+  "view": {
+    "table": "Tabel",
+    "grid": "Raster"
+  },
+  "columns": {
+    "name": "Naam",
+    "description": "Beschrijving",
+    "size": "Grootte",
+    "created": "Gemaakt",
+    "updated": "Bijgewerkt",
+    "actions": "Acties"
+  },
   "actions": {
     "download": "Downloaden",
     "downloadNamed": "{{name}} downloaden",
     "preview": "Voorbeeld van {{name}}",
-    "open": "Openen",
     "close": "Sluiten",
-    "reopen": "Opnieuw openen"
+    "reopen": "Opnieuw openen",
+    "downloadAll": "Alles downloaden",
+    "downloadSelected": "Selectie downloaden",
+    "clearSelection": "Selectie wissen"
   },
   "preview": {
     "unavailable": "Dit bestand kan hier niet worden getoond. Download het in plaats daarvan."
   },
   "empty": {
     "title": "Deze share bevat geen bestanden",
-    "text": "De persoon die hem deelde, heeft ze mogelijk verwijderd."
+    "text": "De persoon die hem deelde, heeft ze mogelijk verwijderd.",
+    "search": "Geen overeenkomende bestanden"
   },
   "password": {
     "title": "Deze share is beveiligd met een wachtwoord",

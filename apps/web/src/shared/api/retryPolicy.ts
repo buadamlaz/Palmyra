@@ -99,6 +99,7 @@ export const RETRY_CLASS: Readonly<Record<ErrorCode, RetryClass>> = {
   RANGE_NOT_SATISFIABLE: "never",
   PREVIEW_UNSUPPORTED: "never",
   PREVIEW_TOO_LARGE: "never",
+  ARCHIVE_TOO_LARGE: "never",
   QUOTA_EXCEEDED: "never",
   FILE_TOO_LARGE: "never",
   TRANSFER_SESSION_NOT_FOUND: "never",

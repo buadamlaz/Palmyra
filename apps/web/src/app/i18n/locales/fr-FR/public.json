@@ -1,24 +1,42 @@
 {
   "untitled": "Fichiers partagés",
   "sharedBy": "Partagé par {{name}}",
-  "itemCount": "Éléments : {{count}}",
-  "expires": "Expire {{time}}",
+  "created": "Créé : {{date}}",
+  "expires": "Expire : {{date}}",
   "folder": "Dossier",
+  "root": "Racine",
+  "search": "Rechercher des fichiers...",
+  "selected": "{{count}} sélectionné(s)",
   "grantLost": "Votre accès à ce partage a pris fin. Rouvrez-le pour continuer.",
+  "view": {
+    "table": "Tableau",
+    "grid": "Grille"
+  },
+  "columns": {
+    "name": "Nom",
+    "description": "Description",
+    "size": "Taille",
+    "created": "Créé le",
+    "updated": "Modifié le",
+    "actions": "Actions"
+  },
   "actions": {
     "download": "Télécharger",
     "downloadNamed": "Télécharger {{name}}",
     "preview": "Aperçu de {{name}}",
-    "open": "Ouvrir",
     "close": "Fermer",
-    "reopen": "Rouvrir"
+    "reopen": "Rouvrir",
+    "downloadAll": "Tout télécharger",
+    "downloadSelected": "Télécharger la sélection",
+    "clearSelection": "Effacer la sélection"
   },
   "preview": {
     "unavailable": "Ce fichier ne peut pas être affiché ici. Téléchargez-le plutôt."
   },
   "empty": {
     "title": "Ce partage ne contient aucun fichier",
-    "text": "La personne qui l’a partagé les a peut-être supprimés."
+    "text": "La personne qui l’a partagé les a peut-être supprimés.",
+    "search": "Aucun fichier correspondant"
   },
   "password": {
     "title": "Ce partage est protégé par un mot de passe",

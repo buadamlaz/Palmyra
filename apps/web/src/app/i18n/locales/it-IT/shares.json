@@ -52,9 +52,6 @@
     "text": "Seleziona qualcosa in I miei file e scegli “Condividi”; link, scadenza e password li decidi tu.",
     "filtered": "Nessuna condivisione corrisponde"
   },
-  "notice": {
-    "publicPending": "La pagina pubblica di condivisione arriverà nel prossimo passaggio; fino ad allora il link non si apre per i visitatori."
-  },
   "form": {
     "title": "Crea condivisione",
     "editTitle": "Modifica condivisione",
@@ -88,10 +85,13 @@
     "advanced": "Opzioni avanzate"
   },
   "created": {
-    "title": "Condivisione pronta",
-    "done": "Fine",
+    "title": "Link di condivisione",
     "downloads": "{{n}} download",
-    "until": "Fino al {{date}}"
+    "until": "Fino al {{date}}",
+    "ready": "Il tuo link di condivisione è pronto:",
+    "close": "Chiudi",
+    "downloadQr": "Scarica codice QR",
+    "qr": "Codice QR del link"
   },
   "detail": {
     "title": "Dettagli della condivisione",

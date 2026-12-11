@@ -135,6 +135,7 @@
     "proxyBadGateway": "Palmyra ist über den Proxy nicht erreichbar. Versuche es gleich noch einmal.",
     "proxyTimeout": "Der Proxy hat beim Warten auf Palmyra eine Zeitüberschreitung erreicht. Versuche es gleich noch einmal.",
     "unexpectedResponse": "Der Server hat eine unerwartete Antwort gesendet. Versuche es erneut und wende dich mit der Anfrage-ID an deine Administration, falls es weiterhin auftritt.",
-    "unexpected": "Palmyra konnte diese Aktion nicht abschließen. Wenn das Problem bestehen bleibt, wende dich mit den folgenden Details an deine Administration."
+    "unexpected": "Palmyra konnte diese Aktion nicht abschließen. Wenn das Problem bestehen bleibt, wende dich mit den folgenden Details an deine Administration.",
+    "archiveTooLarge": "Die Auswahl enthält zu viele Dateien für ein ZIP-Archiv. Wählen Sie weniger aus."
   }
 }

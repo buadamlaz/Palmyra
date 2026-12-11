@@ -12,6 +12,7 @@ GET /api/v1/public/branding/{asset} public
 GET /api/v1/public/invites/{token} public
 POST /api/v1/public/invites/{token}/accept public
 GET /api/v1/public/shares/{alias} public
+GET /api/v1/public/shares/{alias}/archive public+grant
 POST /api/v1/public/shares/{alias}/authorize public
 GET /api/v1/public/shares/{alias}/files/{fileId}/content public+grant
 GET /api/v1/public/shares/{alias}/files/{fileId}/preview public+grant
