@@ -1,1 +1,74 @@
-{}
+{
+  "pageTitle": "Meus arquivos",
+  "title": "Meus arquivos",
+  "actions": {
+    "createFolder": "Criar pasta",
+    "preview": "Visualizar",
+    "download": "Baixar",
+    "rename": "Renomear",
+    "move": "Mover",
+    "delete": "Excluir",
+    "more": "Mais ações para {{name}}",
+    "cancel": "Cancelar",
+    "close": "Fechar",
+    "retry": "Tentar novamente",
+    "loadMore": "Carregar mais"
+  },
+  "columns": {
+    "name": "Nome",
+    "size": "Tamanho",
+    "updated": "Última modificação",
+    "actions": "Ações"
+  },
+  "breadcrumb": {
+    "label": "Caminho da pasta",
+    "root": "Meus arquivos"
+  },
+  "search": {
+    "label": "Pesquisar arquivos",
+    "placeholder": "Pesquisar arquivos…",
+    "results": "Resultados para \"{{query}}\""
+  },
+  "view": {
+    "label": "Visualização",
+    "table": "Tabela",
+    "grid": "Grade"
+  },
+  "empty": {
+    "folder": "Esta pasta está vazia.",
+    "search": "Nenhum arquivo corresponde a \"{{query}}\"."
+  },
+  "selection": {
+    "count": "Selecionados: {{count}}",
+    "clear": "Limpar seleção"
+  },
+  "name": {
+    "label": "Nome",
+    "required": "Digite um nome."
+  },
+  "create": {
+    "title": "Criar pasta",
+    "submit": "Criar"
+  },
+  "rename": {
+    "title": "Renomear",
+    "submit": "Salvar"
+  },
+  "move": {
+    "title": "Mover itens",
+    "target": "Pasta de destino",
+    "placeholder": "Escolha uma pasta",
+    "submit": "Mover"
+  },
+  "delete": {
+    "title": "Excluir itens",
+    "summary": "Isto excluirá {{files}} arquivo(s) e {{folders}} pasta(s), {{size}} no total.",
+    "permanent": "Os itens excluídos não podem ser restaurados.",
+    "sharesWarning": "Estes compartilhamentos perderão itens:",
+    "partial": "Não foi possível excluir alguns itens. A lista foi atualizada.",
+    "submit": "Excluir"
+  },
+  "preview": {
+    "unavailable": "Este tipo de arquivo não pode ser visualizado. Baixe-o para abrir."
+  }
+}

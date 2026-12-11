@@ -1,0 +1,194 @@
+import { screen, waitFor, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { http, HttpResponse } from "msw";
+import { MemoryRouter } from "react-router";
+import { describe, expect, test } from "vitest";
+import { renderFeature } from "../../../test/renderFeature";
+import { server } from "../../../test/server";
+import { FilesPage } from "./FilesPage";
+
+const STAMP = "2026-12-01T10:00:00Z";
+
+function folder(id: string, name: string, parentId: string | null = null) {
+  return {
+    kind: "folder",
+    id,
+    name,
+    parentId,
+    description: null,
+    fileCount: 1,
+    subfolderCount: 0,
+    totalBytes: 2048,
+    createdAt: STAMP,
+    updatedAt: STAMP,
+  };
+}
+
+function file(id: string, name: string, folderId: string | null = null) {
+  return {
+    kind: "file",
+    id,
+    name,
+    folderId,
+    description: null,
+    contentType: "application/pdf",
+    sizeBytes: 1024,
+    createdAt: STAMP,
+    updatedAt: STAMP,
+  };
+}
+
+function page(items: unknown[]) {
+  return { items, nextCursor: null, totalCount: items.length };
+}
+
+function listing() {
+  const seen: URLSearchParams[] = [];
+  server.use(
+    http.get("*/api/v1/files", ({ request }) => {
+      const params = new URL(request.url).searchParams;
+      seen.push(params);
+      if (params.get("q") !== null) {
+        return HttpResponse.json(
+          page([{ ...file("f9", "report.pdf", "d1"), path: [{ id: "d1", name: "Projects" }] }]),
+        );
+      }
+      if (params.get("folderId") === "d1") {
+        return HttpResponse.json(page([file("f2", "plan.pdf", "d1")]));
+      }
+      return HttpResponse.json(page([folder("d1", "Projects"), file("f1", "notes.pdf")]));
+    }),
+    http.get("*/api/v1/folders/d1", () =>
+      HttpResponse.json({ ...folder("d1", "Projects"), path: [{ id: "d1", name: "Projects" }] }),
+    ),
+  );
+  return seen;
+}
+
+function renderPage(entry = "/files") {
+  return renderFeature(
+    <MemoryRouter initialEntries={[entry]}>
+      <FilesPage header={(actions) => <div data-testid="header">{actions}</div>} />
+    </MemoryRouter>,
+  );
+}
+
+describe("component_files_browser", () => {
+  test("lists the root, opens a folder and shows its path", async () => {
+    const seen = listing();
+    await renderPage();
+
+    const table = await screen.findByTestId("files-table");
+    expect(within(table).getByText("Projects")).toBeDefined();
+    expect(within(table).getByText("notes.pdf")).toBeDefined();
+    expect(seen[0]?.get("folderId")).toBeNull();
+
+    await userEvent.click(within(table).getByText("Projects"));
+
+    expect(await screen.findByText("plan.pdf")).toBeDefined();
+    expect(seen.some((params) => params.get("folderId") === "d1")).toBe(true);
+    const crumbs = screen.getByRole("navigation", { name: "Folder path" });
+    await waitFor(() => {
+      expect(within(crumbs).getByText("Projects").getAttribute("aria-current")).toBe("page");
+    });
+  });
+
+  test("search lists matching files with their folder path", async () => {
+    const seen = listing();
+    await renderPage();
+    await screen.findByTestId("files-table");
+
+    await userEvent.type(screen.getByRole("searchbox", { name: "Search files" }), "report{Enter}");
+
+    expect(await screen.findByText("report.pdf")).toBeDefined();
+    expect(screen.getByText("My Files / Projects")).toBeDefined();
+    expect(seen.some((params) => params.get("q") === "report")).toBe(true);
+  });
+
+  test("creates a folder in the open folder", async () => {
+    listing();
+    let body: unknown = null;
+    server.use(
+      http.post("*/api/v1/folders", async ({ request }) => {
+        body = await request.json();
+        return HttpResponse.json(folder("d2", "Invoices", "d1"), { status: 201 });
+      }),
+    );
+    await renderPage("/files?folder=d1");
+    await screen.findByText("plan.pdf");
+
+    await userEvent.click(
+      within(screen.getByTestId("header")).getByRole("button", { name: "Create folder" }),
+    );
+    const dialog = await screen.findByRole("dialog");
+    await userEvent.type(within(dialog).getByLabelText("Name"), "Invoices");
+    await userEvent.click(within(dialog).getByRole("button", { name: "Create" }));
+
+    await waitFor(() => {
+      expect(body).toEqual({ name: "Invoices", parentId: "d1" });
+    });
+  });
+
+  test("an empty name is refused before any request", async () => {
+    listing();
+    await renderPage();
+    await screen.findByTestId("files-table");
+
+    await userEvent.click(screen.getByRole("button", { name: "Create folder" }));
+    const dialog = await screen.findByRole("dialog");
+    await userEvent.click(within(dialog).getByRole("button", { name: "Create" }));
+
+    expect(within(dialog).getByRole("alert").textContent).toBe("Enter a name.");
+  });
+
+  test("delete shows the impact, including shares, before deleting the selection", async () => {
+    listing();
+    let deleted: unknown = null;
+    server.use(
+      http.post("*/api/v1/files/batch/deletion-impact", () =>
+        HttpResponse.json({
+          files: 2,
+          folders: 1,
+          totalBytes: 3072,
+          affectedEmbeds: 0,
+          affectedShareCount: 1,
+          affectedShares: [{ id: "s1", alias: "abc", name: "Client share", remainingItems: 0 }],
+        }),
+      ),
+      http.post("*/api/v1/files/batch/delete", async ({ request }) => {
+        deleted = await request.json();
+        return HttpResponse.json({ succeeded: ["d1", "f1"], failed: [] });
+      }),
+    );
+    await renderPage();
+    const table = await screen.findByTestId("files-table");
+
+    for (const checkbox of within(table).getAllByRole("checkbox").slice(1)) {
+      await userEvent.click(checkbox);
+    }
+    const bar = screen.getByTestId("files-selection");
+    expect(within(bar).getByText("Selected: 2")).toBeDefined();
+    await userEvent.click(within(bar).getByRole("button", { name: "Delete" }));
+
+    const dialog = await screen.findByRole("dialog");
+    expect(await within(dialog).findByText("Client share")).toBeDefined();
+    await userEvent.click(within(dialog).getByRole("button", { name: "Delete" }));
+
+    await waitFor(() => {
+      expect(deleted).toEqual({ fileIds: ["f1"], folderIds: ["d1"] });
+    });
+  });
+
+  test("the grid view is remembered", async () => {
+    listing();
+    window.localStorage.removeItem("files-view-mode");
+    await renderPage();
+    await screen.findByTestId("files-table");
+
+    await userEvent.click(screen.getByTitle("Grid"));
+
+    expect(await screen.findByTestId("files-grid")).toBeDefined();
+    expect(window.localStorage.getItem("files-view-mode")).toBe("grid");
+    window.localStorage.removeItem("files-view-mode");
+  });
+});

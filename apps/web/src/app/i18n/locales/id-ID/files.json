@@ -1,1 +1,74 @@
-{}
+{
+  "pageTitle": "File Saya",
+  "title": "File Saya",
+  "actions": {
+    "createFolder": "Buat folder",
+    "preview": "Pratinjau",
+    "download": "Unduh",
+    "rename": "Ubah nama",
+    "move": "Pindahkan",
+    "delete": "Hapus",
+    "more": "Tindakan lainnya untuk {{name}}",
+    "cancel": "Batal",
+    "close": "Tutup",
+    "retry": "Coba lagi",
+    "loadMore": "Muat lebih banyak"
+  },
+  "columns": {
+    "name": "Nama",
+    "size": "Ukuran",
+    "updated": "Terakhir diubah",
+    "actions": "Tindakan"
+  },
+  "breadcrumb": {
+    "label": "Jalur folder",
+    "root": "File Saya"
+  },
+  "search": {
+    "label": "Cari file",
+    "placeholder": "Cari file…",
+    "results": "Hasil untuk \"{{query}}\""
+  },
+  "view": {
+    "label": "Tampilan",
+    "table": "Tabel",
+    "grid": "Kisi"
+  },
+  "empty": {
+    "folder": "Folder ini kosong.",
+    "search": "Tidak ada file yang cocok dengan \"{{query}}\"."
+  },
+  "selection": {
+    "count": "Dipilih: {{count}}",
+    "clear": "Hapus pilihan"
+  },
+  "name": {
+    "label": "Nama",
+    "required": "Masukkan nama."
+  },
+  "create": {
+    "title": "Buat folder",
+    "submit": "Buat"
+  },
+  "rename": {
+    "title": "Ubah nama",
+    "submit": "Simpan"
+  },
+  "move": {
+    "title": "Pindahkan item",
+    "target": "Folder tujuan",
+    "placeholder": "Pilih folder",
+    "submit": "Pindahkan"
+  },
+  "delete": {
+    "title": "Hapus item",
+    "summary": "Ini akan menghapus {{files}} file dan {{folders}} folder, total {{size}}.",
+    "permanent": "Item yang dihapus tidak dapat dipulihkan.",
+    "sharesWarning": "Berbagi ini akan kehilangan item:",
+    "partial": "Beberapa item tidak dapat dihapus. Daftar telah diperbarui.",
+    "submit": "Hapus"
+  },
+  "preview": {
+    "unavailable": "Jenis file ini tidak dapat dipratinjau. Unduh untuk membukanya."
+  }
+}

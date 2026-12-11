@@ -1,1 +1,74 @@
-{}
+{
+  "pageTitle": "Mijn bestanden",
+  "title": "Mijn bestanden",
+  "actions": {
+    "createFolder": "Map maken",
+    "preview": "Voorbeeld",
+    "download": "Downloaden",
+    "rename": "Hernoemen",
+    "move": "Verplaatsen",
+    "delete": "Verwijderen",
+    "more": "Meer acties voor {{name}}",
+    "cancel": "Annuleren",
+    "close": "Sluiten",
+    "retry": "Opnieuw proberen",
+    "loadMore": "Meer laden"
+  },
+  "columns": {
+    "name": "Naam",
+    "size": "Grootte",
+    "updated": "Laatst gewijzigd",
+    "actions": "Acties"
+  },
+  "breadcrumb": {
+    "label": "Mappad",
+    "root": "Mijn bestanden"
+  },
+  "search": {
+    "label": "Bestanden zoeken",
+    "placeholder": "Bestanden zoeken…",
+    "results": "Resultaten voor \"{{query}}\""
+  },
+  "view": {
+    "label": "Weergave",
+    "table": "Tabel",
+    "grid": "Raster"
+  },
+  "empty": {
+    "folder": "Deze map is leeg.",
+    "search": "Geen bestanden gevonden voor \"{{query}}\"."
+  },
+  "selection": {
+    "count": "Geselecteerd: {{count}}",
+    "clear": "Selectie wissen"
+  },
+  "name": {
+    "label": "Naam",
+    "required": "Voer een naam in."
+  },
+  "create": {
+    "title": "Map maken",
+    "submit": "Maken"
+  },
+  "rename": {
+    "title": "Hernoemen",
+    "submit": "Opslaan"
+  },
+  "move": {
+    "title": "Items verplaatsen",
+    "target": "Doelmap",
+    "placeholder": "Kies een map",
+    "submit": "Verplaatsen"
+  },
+  "delete": {
+    "title": "Items verwijderen",
+    "summary": "Hiermee worden {{files}} bestand(en) en {{folders}} map(pen) verwijderd, in totaal {{size}}.",
+    "permanent": "Verwijderde items kunnen niet worden hersteld.",
+    "sharesWarning": "Deze shares verliezen items:",
+    "partial": "Sommige items konden niet worden verwijderd. De lijst is vernieuwd.",
+    "submit": "Verwijderen"
+  },
+  "preview": {
+    "unavailable": "Dit bestandstype kan niet worden bekeken. Download het om het te openen."
+  }
+}

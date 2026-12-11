@@ -6,6 +6,7 @@ import { authenticatedRoutes } from "../guards/chain";
 import { AppShell } from "../layouts/AppShell";
 import { adminAreaRoutes } from "./adminRoutes";
 import { authRoutes } from "./authRoutes";
+import { filesRoutes } from "./filesRoutes";
 import { resolveBasename } from "./basename";
 import { PATHS } from "./paths";
 import { RootRedirect } from "./RootRedirect";
@@ -26,7 +27,11 @@ export const appRoutes: RouteObject[] = [
       ...authenticatedRoutes([
         {
           element: <AppShell />,
-          children: [{ path: PATHS.overview, element: <OverviewPage /> }, ...settingsRoutes],
+          children: [
+            { path: PATHS.overview, element: <OverviewPage /> },
+            ...filesRoutes,
+            ...settingsRoutes,
+          ],
         },
       ]),
       ...adminAreaRoutes,

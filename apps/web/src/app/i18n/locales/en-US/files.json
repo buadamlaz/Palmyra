@@ -1,1 +1,74 @@
-{}
+{
+  "pageTitle": "My Files",
+  "title": "My Files",
+  "actions": {
+    "createFolder": "Create folder",
+    "preview": "Preview",
+    "download": "Download",
+    "rename": "Rename",
+    "move": "Move",
+    "delete": "Delete",
+    "more": "More actions for {{name}}",
+    "cancel": "Cancel",
+    "close": "Close",
+    "retry": "Try again",
+    "loadMore": "Load more"
+  },
+  "columns": {
+    "name": "Name",
+    "size": "Size",
+    "updated": "Last modified",
+    "actions": "Actions"
+  },
+  "breadcrumb": {
+    "label": "Folder path",
+    "root": "My Files"
+  },
+  "search": {
+    "label": "Search files",
+    "placeholder": "Search files…",
+    "results": "Results for \"{{query}}\""
+  },
+  "view": {
+    "label": "View",
+    "table": "Table",
+    "grid": "Grid"
+  },
+  "empty": {
+    "folder": "This folder is empty.",
+    "search": "No files match \"{{query}}\"."
+  },
+  "selection": {
+    "count": "Selected: {{count}}",
+    "clear": "Clear selection"
+  },
+  "name": {
+    "label": "Name",
+    "required": "Enter a name."
+  },
+  "create": {
+    "title": "Create folder",
+    "submit": "Create"
+  },
+  "rename": {
+    "title": "Rename",
+    "submit": "Save"
+  },
+  "move": {
+    "title": "Move items",
+    "target": "Destination folder",
+    "placeholder": "Choose a folder",
+    "submit": "Move"
+  },
+  "delete": {
+    "title": "Delete items",
+    "summary": "This deletes {{files}} file(s) and {{folders}} folder(s), {{size}} in total.",
+    "permanent": "Deleted items cannot be restored.",
+    "sharesWarning": "These shares will lose items:",
+    "partial": "Some items could not be deleted. The list has been refreshed.",
+    "submit": "Delete"
+  },
+  "preview": {
+    "unavailable": "This file type cannot be previewed. Download it to open it."
+  }
+}
