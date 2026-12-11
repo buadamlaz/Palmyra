@@ -1,12 +1,5 @@
 import { Avatar, Button, Dropdown, Flex, theme, Typography, type MenuProps } from "antd";
-import {
-  IconLogout,
-  IconPalette,
-  IconSettings,
-  IconShieldLock,
-  IconUser,
-  IconUsers,
-} from "@tabler/icons-react";
+import { IconLogout, IconPalette, IconSettings, IconUser, IconUsers } from "@tabler/icons-react";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router";
@@ -85,11 +78,6 @@ export function UserMenu({ user, isAdmin, onSignOut, signingOut }: UserMenuProps
       key: PATHS.settingsAppearance,
       label: t("settings:sections.appearance"),
       icon: icon(<IconPalette {...ICON} />),
-    },
-    {
-      key: PATHS.settingsSecurity,
-      label: t("settings:sections.security"),
-      icon: icon(<IconShieldLock {...ICON} />),
     },
     ...(isAdmin
       ? [

@@ -83,6 +83,7 @@ describe("self password change", () => {
     const { state, user, queryClient } = renderSettings("/settings/security");
     await screen.findByRole("heading", { level: 2, name: "Password" });
     queryClient.setQueryData(qk.me.sessions(), { pages: [], pageParams: [null] });
+    const invalidate = vi.spyOn(queryClient, "invalidateQueries");
     expect(await screen.findByText("Use at least 8 characters.")).toBeDefined();
 
     await fillPasswordForm(user);
@@ -97,7 +98,16 @@ describe("self password change", () => {
     ]);
     expect(recentAuthStore.getState().challenge).toBeNull();
     expect(screen.getByLabelText<HTMLInputElement>("Current password").value).toBe("");
-    expect(queryClient.getQueryState(qk.me.sessions())?.isInvalidated).toBe(true);
+    const sessionsKey: readonly unknown[] = qk.me.sessions();
+    expect(
+      invalidate.mock.calls.some(([filters]) => {
+        const key = filters?.queryKey;
+        return (
+          Array.isArray(key) &&
+          key.every((part, index) => JSON.stringify(part) === JSON.stringify(sessionsKey[index]))
+        );
+      }),
+    ).toBe(true);
     expect(state.calls.me).toBeGreaterThanOrEqual(3);
     expect(screen.queryByText("Confirm it's you")).toBeNull();
   });
@@ -279,7 +289,7 @@ describe("session management", () => {
       expect(sessionRows().map((item) => item.dataset.sessionId)).toEqual([CURRENT_SESSION_ID]);
     });
     expect(state.revoked).toEqual([]);
-    expect(router.state.location.pathname).toBe("/settings/sessions");
+    expect(router.state.location.pathname).toBe("/settings/profile");
     expect(screen.getByRole("button", { name: "Sign out other sessions" })).toHaveProperty(
       "disabled",
       true,

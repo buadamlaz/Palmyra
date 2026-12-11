@@ -92,7 +92,7 @@ test("component_user_menu_lists_personal_pages_for_a_user", async () => {
 
   const menu = await openAccountMenu();
   const labels = menu.getAllByRole("menuitem").map((item) => item.textContent);
-  expect(labels).toEqual(["Profile", "Appearance", "Security", "Sign out"]);
+  expect(labels).toEqual(["Profile", "Appearance", "Sign out"]);
   expect(screen.getByText("ada@example.test")).toBeDefined();
 
   await userEvent.click(menu.getByRole("menuitem", { name: "Profile" }));
@@ -110,14 +110,7 @@ test("component_user_menu_adds_administration_for_an_admin", async () => {
 
   const menu = await openAccountMenu();
   const labels = menu.getAllByRole("menuitem").map((item) => item.textContent);
-  expect(labels).toEqual([
-    "Profile",
-    "Appearance",
-    "Security",
-    "Administration",
-    "Users",
-    "Sign out",
-  ]);
+  expect(labels).toEqual(["Profile", "Appearance", "Administration", "Users", "Sign out"]);
 
   await userEvent.click(menu.getByRole("menuitem", { name: "Users" }));
   await waitFor(() => {
