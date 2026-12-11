@@ -82,17 +82,19 @@ afterEach(() => {
 });
 
 describe("component_security_two_factor_settings", () => {
-  test("the existing password section stays, followed by two-factor, connected-account and trusted-device sections", async () => {
+  test("the profile page stacks the profile, password, two-factor, connected-account, trusted-device and session cards", async () => {
     renderSecurity();
 
     const headings = (await screen.findAllByRole("heading", { level: 2 })).map(
       (heading) => heading.textContent,
     );
     expect(headings).toEqual([
+      "Profile",
       "Password",
       "Two-factor authentication",
       "Connected accounts",
       "Trusted devices",
+      "Sessions",
     ]);
     expect(screen.getByLabelText("Current password")).toBeDefined();
   });
@@ -257,7 +259,7 @@ describe("component_security_two_factor_settings", () => {
     ).toBeDefined();
     expect(await screen.findByText("Backup codes remaining: 10")).toBeDefined();
     expect(document.body.textContent).not.toContain(shown[0]);
-    expect(router.state.location.pathname).toBe("/settings/security");
+    expect(router.state.location.pathname).toBe("/settings/profile");
     expect(screen.getByTestId("app-shell")).toBeDefined();
   });
 });
@@ -316,7 +318,7 @@ describe("component_security_trusted_devices", () => {
     expect(twoFactor.revokedDevices).toEqual([OTHER_DEVICE_ID]);
     expect(twoFactor.calls.devices).toBeGreaterThan(before);
     expect(settings.revoked).toEqual([]);
-    expect(router.state.location.pathname).toBe("/settings/security");
+    expect(router.state.location.pathname).toBe("/settings/profile");
   });
 
   test("revoking the current browser's trust keeps the current session", async () => {
@@ -337,7 +339,7 @@ describe("component_security_trusted_devices", () => {
       expect(rows().map((row) => row.dataset.deviceId)).toEqual([OTHER_DEVICE_ID]);
     });
     expect(twoFactor.revokedDevices).toEqual([CURRENT_DEVICE_ID]);
-    expect(router.state.location.pathname).toBe("/settings/security");
+    expect(router.state.location.pathname).toBe("/settings/profile");
     expect(screen.getByTestId("app-shell")).toBeDefined();
   });
 

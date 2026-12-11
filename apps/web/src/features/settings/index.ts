@@ -1,6 +1,6 @@
 export { useUpdatePreferences } from "./api/mutations";
 export { useEffectiveSettings } from "./api/queries";
-export { SETTINGS_SECTIONS, SettingsLayout } from "./components/SettingsLayout";
+export { SettingsLayout } from "./components/SettingsLayout";
 export { AppearancePage, type AppearancePageProps } from "./routes/AppearancePage";
 export { ProfilePage } from "./routes/ProfilePage";
 export { SecurityPage, type SecurityPageProps } from "./routes/SecurityPage";

@@ -305,7 +305,7 @@ describe("component_identity_links", () => {
     await waitFor(() => {
       expect(router.state.location.search).toBe("");
     });
-    expect(router.state.location.pathname).toBe("/settings/security");
+    expect(router.state.location.pathname).toBe("/settings/profile");
     expect(router.state.historyAction).toBe("REPLACE");
     expect(locations.some((location) => location.startsWith("/login"))).toBe(false);
     expect(screen.getByTestId("identity-link-callback-error")).toBeDefined();
