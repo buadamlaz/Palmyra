@@ -303,6 +303,9 @@ export function ProviderForm({ mode, provider, onClose }: ProviderFormProps) {
                     {...aria}
                     value={presetKey === "" ? null : presetKey}
                     options={presetOptions}
+                    // A short, fixed list: render every option so none is
+                    // cut off when the theme changes the row height.
+                    virtual={false}
                     placeholder={t("providers.form.presetPlaceholder")}
                     onChange={choosePreset}
                     disabled={pending}
