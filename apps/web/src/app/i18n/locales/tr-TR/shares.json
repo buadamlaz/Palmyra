@@ -1,1 +1,120 @@
-{}
+{
+  "pageTitle": "Paylaşımlarım",
+  "actions": {
+    "create": "Paylaşım oluştur",
+    "share": "Paylaş",
+    "copy": "Linki kopyala",
+    "copied": "Link kopyalandı",
+    "open": "Detaylar",
+    "edit": "Düzenle",
+    "disable": "Devre dışı bırak",
+    "enable": "Etkinleştir",
+    "delete": "Sil",
+    "more": "{{name}} için işlemler",
+    "retry": "Tekrar dene",
+    "loadMore": "Daha fazla yükle"
+  },
+  "columns": {
+    "name": "Ad",
+    "state": "Durum",
+    "security": "Güvenlik",
+    "files": "Dosya",
+    "views": "Görüntüleme",
+    "downloads": "İndirme",
+    "actions": "İşlemler"
+  },
+  "search": {
+    "label": "Paylaşım ara"
+  },
+  "filter": {
+    "label": "Göster",
+    "all": "Tümü",
+    "active": "Aktif",
+    "ended": "Süresi dolan"
+  },
+  "state": {
+    "active": "Aktif",
+    "inactive": "Devre dışı",
+    "expired": "Süresi doldu",
+    "exhausted": "Sınıra ulaştı",
+    "suspended": "Askıya alındı"
+  },
+  "expiry": {
+    "never": "Süresiz",
+    "left": "{{time}} kaldı"
+  },
+  "security": {
+    "password": "Şifreli",
+    "open": "Herkese açık"
+  },
+  "empty": {
+    "title": "Henüz paylaşım yok",
+    "text": "Dosyalarım'da birini seçip “Paylaş” deyin; link, süre ve şifreyi siz belirleyin.",
+    "filtered": "Eşleşen paylaşım yok"
+  },
+  "notice": {
+    "publicPending": "Herkese açık paylaşım sayfası bir sonraki adımda geliyor; o zamana kadar link ziyaretçilere açılmaz."
+  },
+  "form": {
+    "title": "Paylaşım oluştur",
+    "editTitle": "Paylaşımı düzenle",
+    "name": "Paylaşım adı",
+    "nameRequired": "Paylaşım adı zorunludur.",
+    "selected": "{{n}} öğe seçildi",
+    "expiry": "Geçerlilik süresi",
+    "presets": {
+      "keep": "Değiştirme",
+      "h1": "1 saat",
+      "h3": "3 saat",
+      "d1": "1 gün",
+      "d3": "3 gün",
+      "d7": "7 gün",
+      "d30": "30 gün",
+      "never": "Süresiz"
+    },
+    "endsAt": "{{date}} tarihinde sona erer.",
+    "endsNever": "Siz devre dışı bırakana veya silene kadar link açık kalır.",
+    "maxLifetime": "Yöneticiniz linkleri en fazla {{days}} gün ile sınırladı.",
+    "password": "Şifre",
+    "passwordHelp": "Alıcılar dosyaları görmeden önce bu şifreyi girer. İsteğe bağlı.",
+    "passwordMin": "Şifre en az {{n}} karakter olmalıdır.",
+    "passwordSet": "Şifre tanımlı.",
+    "passwordNone": "Şifre yok: linke sahip herkes açabilir.",
+    "passwordAdd": "Şifre ekle",
+    "passwordChange": "Şifreyi değiştir",
+    "passwordRemove": "Şifreyi kaldır",
+    "generate": "Rastgele oluştur",
+    "maxViews": "Görüntüleme sınırı",
+    "maxDownloads": "İndirme sınırı",
+    "limitsHelp": "Boş bırakılırsa sınırsız.",
+    "limitMin": "1 veya daha büyük olmalı.",
+    "alias": "Link",
+    "aliasHelp": "İsteğe bağlı: 3–64 harf, rakam, _ veya -. Boş bırakılırsa rastgele link oluşur.",
+    "aliasHelpEdit": "Değiştirirseniz eski link çalışmaz.",
+    "aliasInvalid": "3–64 harf, rakam, _ veya - kullanın.",
+    "description": "Açıklama",
+    "showOwner": "Paylaşım sayfasında adımı göster",
+    "cancel": "Vazgeç",
+    "submit": "Paylaşımı oluştur",
+    "save": "Kaydet",
+    "optional": "(isteğe bağlı)"
+  },
+  "created": {
+    "title": "Paylaşım hazır",
+    "done": "Bitti",
+    "downloads": "{{n}} indirme"
+  },
+  "detail": {
+    "title": "Paylaşım detayları",
+    "created": "Oluşturulma",
+    "lastAccess": "Son açılma",
+    "never": "Hiç",
+    "items": "Dosyalar",
+    "remove": "{{name}} öğesini paylaşımdan çıkar"
+  },
+  "delete": {
+    "title": "Bu paylaşım silinsin mi?",
+    "text": "Link hemen çalışmaz olur. Dosyalarınıza ve klasörlerinize dokunulmaz.",
+    "confirm": "Sil"
+  }
+}

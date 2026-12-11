@@ -13,7 +13,8 @@
     "close": "Kapat",
     "retry": "Tekrar dene",
     "loadMore": "Daha fazla yükle",
-    "upload": "Dosya yükle"
+    "upload": "Dosya yükle",
+    "share": "Paylaş"
   },
   "columns": {
     "name": "Ad",

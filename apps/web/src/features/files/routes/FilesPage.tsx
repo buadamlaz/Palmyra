@@ -7,6 +7,7 @@ import {
   IconLayoutGrid,
   IconPencil,
   IconTable,
+  IconShare,
   IconTrash,
   IconUpload,
 } from "@tabler/icons-react";
@@ -101,10 +102,12 @@ type Dialog =
 export interface FilesPageProps {
   /** The page header, given the page's own actions and the breadcrumb steps after the dashboard. */
   header: (actions: ReactNode, crumbs: readonly PageCrumb[]) => ReactNode;
+  /** Opens the share dialog for the given items; absent hides "Share". */
+  onShare?: (items: readonly ListItem[]) => void;
 }
 
 /** My Files: browse folders, search, and manage files, laid out like Palmr v3. */
-export function FilesPage({ header }: FilesPageProps) {
+export function FilesPage({ header, onShare }: FilesPageProps) {
   const { t, i18n } = useTranslation("files");
   const { token } = theme.useToken();
   const [params, setParams] = useSearchParams();
@@ -168,6 +171,9 @@ export function FilesPage({ header }: FilesPageProps) {
             { key: "download", icon: <IconDownload {...ICON} />, label: t("actions.download") },
           ]
         : []),
+      ...(onShare === undefined
+        ? []
+        : [{ key: "share", icon: <IconShare {...ICON} />, label: t("actions.share") }]),
       { key: "rename", icon: <IconPencil {...ICON} />, label: t("actions.rename") },
       { key: "move", icon: <IconFolderSymlink {...ICON} />, label: t("actions.move") },
       { type: "divider" as const },
@@ -179,6 +185,8 @@ export function FilesPage({ header }: FilesPageProps) {
         setDialog({ kind: "preview", file: item });
       } else if (key === "download") {
         startDownload(item.id);
+      } else if (key === "share") {
+        onShare?.([item]);
       } else if (key === "rename") {
         setDialog({ kind: "rename", item });
       } else if (key === "move") {
@@ -578,6 +586,17 @@ export function FilesPage({ header }: FilesPageProps) {
               >
                 {t("actions.move")}
               </Button>
+              {onShare === undefined ? null : (
+                <Button
+                  size="small"
+                  icon={<IconShare {...ICON} />}
+                  onClick={() => {
+                    onShare(selectedItems);
+                  }}
+                >
+                  {t("actions.share")}
+                </Button>
+              )}
               <Button
                 size="small"
                 danger

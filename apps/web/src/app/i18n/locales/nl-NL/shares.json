@@ -1,1 +1,120 @@
-{}
+{
+  "pageTitle": "Mijn shares",
+  "actions": {
+    "create": "Share maken",
+    "share": "Delen",
+    "copy": "Link kopiëren",
+    "copied": "Link gekopieerd",
+    "open": "Details",
+    "edit": "Bewerken",
+    "disable": "Uitschakelen",
+    "enable": "Inschakelen",
+    "delete": "Verwijderen",
+    "more": "Acties voor {{name}}",
+    "retry": "Opnieuw proberen",
+    "loadMore": "Meer laden"
+  },
+  "columns": {
+    "name": "Naam",
+    "state": "Status",
+    "security": "Beveiliging",
+    "files": "Bestanden",
+    "views": "Weergaven",
+    "downloads": "Downloads",
+    "actions": "Acties"
+  },
+  "search": {
+    "label": "Shares zoeken"
+  },
+  "filter": {
+    "label": "Tonen",
+    "all": "Alle",
+    "active": "Actief",
+    "ended": "Beëindigd"
+  },
+  "state": {
+    "active": "Actief",
+    "inactive": "Uitgeschakeld",
+    "expired": "Verlopen",
+    "exhausted": "Limiet bereikt",
+    "suspended": "Opgeschort"
+  },
+  "expiry": {
+    "never": "Verloopt nooit",
+    "left": "{{time}} over"
+  },
+  "security": {
+    "password": "Wachtwoord",
+    "open": "Openbaar"
+  },
+  "empty": {
+    "title": "Nog geen shares",
+    "text": "Kies iets in Mijn bestanden en kies “Delen”; je bepaalt zelf de link, de vervaldatum en het wachtwoord.",
+    "filtered": "Geen share gevonden"
+  },
+  "notice": {
+    "publicPending": "De openbare sharepagina komt in de volgende stap; tot die tijd opent een link niet voor bezoekers."
+  },
+  "form": {
+    "title": "Share maken",
+    "editTitle": "Share bewerken",
+    "name": "Naam van de share",
+    "nameRequired": "Een naam voor de share is verplicht.",
+    "selected": "{{n}} item(s) geselecteerd",
+    "expiry": "Verloopt",
+    "presets": {
+      "keep": "Behouden",
+      "h1": "1 uur",
+      "h3": "3 uur",
+      "d1": "1 dag",
+      "d3": "3 dagen",
+      "d7": "7 dagen",
+      "d30": "30 dagen",
+      "never": "Verloopt nooit"
+    },
+    "endsAt": "Eindigt op {{date}}.",
+    "endsNever": "De link blijft open tot je hem uitschakelt of verwijdert.",
+    "maxLifetime": "Je beheerder beperkt links tot {{days}} dagen.",
+    "password": "Wachtwoord",
+    "passwordHelp": "Bezoekers voeren dit wachtwoord in voordat ze de bestanden zien. Optioneel.",
+    "passwordMin": "Minstens {{n}} tekens.",
+    "passwordSet": "Er is een wachtwoord ingesteld.",
+    "passwordNone": "Geen wachtwoord: iedereen met de link kan hem openen.",
+    "passwordAdd": "Wachtwoord toevoegen",
+    "passwordChange": "Wachtwoord wijzigen",
+    "passwordRemove": "Wachtwoord verwijderen",
+    "generate": "Genereren",
+    "maxViews": "Weergavelimiet",
+    "maxDownloads": "Downloadlimiet",
+    "limitsHelp": "Laat leeg voor geen limiet.",
+    "limitMin": "Moet 1 of hoger zijn.",
+    "alias": "Link",
+    "aliasHelp": "Optioneel: 3–64 letters, cijfers, _ of -. Leeg gelaten wordt een willekeurige link gemaakt.",
+    "aliasHelpEdit": "Als je dit wijzigt, werkt de oude link niet meer.",
+    "aliasInvalid": "Gebruik 3–64 letters, cijfers, _ of -.",
+    "description": "Beschrijving",
+    "showOwner": "Mijn naam tonen op de sharepagina",
+    "cancel": "Annuleren",
+    "submit": "Share maken",
+    "save": "Opslaan",
+    "optional": "(optioneel)"
+  },
+  "created": {
+    "title": "Share klaar",
+    "done": "Klaar",
+    "downloads": "{{n}} downloads"
+  },
+  "detail": {
+    "title": "Sharedetails",
+    "created": "Gemaakt",
+    "lastAccess": "Laatst geopend",
+    "never": "Nooit",
+    "items": "Bestanden",
+    "remove": "{{name}} uit de share verwijderen"
+  },
+  "delete": {
+    "title": "Deze share verwijderen?",
+    "text": "De link werkt meteen niet meer. Je bestanden en mappen blijven ongemoeid.",
+    "confirm": "Verwijderen"
+  }
+}

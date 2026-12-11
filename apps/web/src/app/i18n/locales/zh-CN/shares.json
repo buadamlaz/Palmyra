@@ -1,1 +1,120 @@
-{}
+{
+  "pageTitle": "我的分享",
+  "actions": {
+    "create": "创建分享",
+    "share": "分享",
+    "copy": "复制链接",
+    "copied": "链接已复制",
+    "open": "详情",
+    "edit": "编辑",
+    "disable": "停用",
+    "enable": "启用",
+    "delete": "删除",
+    "more": "{{name}} 的操作",
+    "retry": "重试",
+    "loadMore": "加载更多"
+  },
+  "columns": {
+    "name": "名称",
+    "state": "状态",
+    "security": "安全",
+    "files": "文件",
+    "views": "浏览",
+    "downloads": "下载",
+    "actions": "操作"
+  },
+  "search": {
+    "label": "搜索分享"
+  },
+  "filter": {
+    "label": "显示",
+    "all": "全部",
+    "active": "有效",
+    "ended": "已结束"
+  },
+  "state": {
+    "active": "有效",
+    "inactive": "已停用",
+    "expired": "已过期",
+    "exhausted": "已达上限",
+    "suspended": "已暂停"
+  },
+  "expiry": {
+    "never": "永不过期",
+    "left": "剩余 {{time}}"
+  },
+  "security": {
+    "password": "密码",
+    "open": "公开"
+  },
+  "empty": {
+    "title": "还没有分享",
+    "text": "在“我的文件”中选择内容，点击“分享”；链接、有效期和密码由你设置。",
+    "filtered": "没有匹配的分享"
+  },
+  "notice": {
+    "publicPending": "公开分享页面将在下一步推出；在此之前，访客无法打开链接。"
+  },
+  "form": {
+    "title": "创建分享",
+    "editTitle": "编辑分享",
+    "name": "分享名称",
+    "nameRequired": "请输入分享名称。",
+    "selected": "已选择 {{n}} 项",
+    "expiry": "有效期",
+    "presets": {
+      "keep": "保持不变",
+      "h1": "1 小时",
+      "h3": "3 小时",
+      "d1": "1 天",
+      "d3": "3 天",
+      "d7": "7 天",
+      "d30": "30 天",
+      "never": "永不过期"
+    },
+    "endsAt": "将于 {{date}} 结束。",
+    "endsNever": "在你停用或删除之前，链接一直有效。",
+    "maxLifetime": "管理员将链接有效期限制为最多 {{days}} 天。",
+    "password": "密码",
+    "passwordHelp": "访客需先输入此密码才能查看文件。可选。",
+    "passwordMin": "至少 {{n}} 个字符。",
+    "passwordSet": "已设置密码。",
+    "passwordNone": "未设密码：任何拥有链接的人都可打开。",
+    "passwordAdd": "添加密码",
+    "passwordChange": "更改密码",
+    "passwordRemove": "移除密码",
+    "generate": "随机生成",
+    "maxViews": "浏览次数上限",
+    "maxDownloads": "下载次数上限",
+    "limitsHelp": "留空表示不限制。",
+    "limitMin": "必须为 1 或更大。",
+    "alias": "链接",
+    "aliasHelp": "可选：3–64 个字母、数字、_ 或 -。留空将生成随机链接。",
+    "aliasHelpEdit": "更改后，旧链接将失效。",
+    "aliasInvalid": "请使用 3–64 个字母、数字、_ 或 -。",
+    "description": "描述",
+    "showOwner": "在分享页面显示我的名字",
+    "cancel": "取消",
+    "submit": "创建分享",
+    "save": "保存",
+    "optional": "(可选)"
+  },
+  "created": {
+    "title": "分享已就绪",
+    "done": "完成",
+    "downloads": "{{n}} 次下载"
+  },
+  "detail": {
+    "title": "分享详情",
+    "created": "创建时间",
+    "lastAccess": "最近打开",
+    "never": "从未",
+    "items": "文件",
+    "remove": "从分享中移除 {{name}}"
+  },
+  "delete": {
+    "title": "删除此分享？",
+    "text": "链接将立即失效。你的文件和文件夹不受影响。",
+    "confirm": "删除"
+  }
+}

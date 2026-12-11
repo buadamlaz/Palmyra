@@ -13,6 +13,7 @@ import { PATHS } from "./paths";
 import { RootRedirect } from "./RootRedirect";
 import { routerContextFor } from "./routeContext";
 import { settingsRoutes } from "./settingsRoutes";
+import { sharesRoutes } from "./sharesRoutes";
 import { NotFoundPanel } from "./StatusPanel";
 
 function OverviewRoute() {
@@ -36,6 +37,7 @@ export const appRoutes: RouteObject[] = [
           children: [
             { path: PATHS.overview, element: <OverviewRoute /> },
             ...filesRoutes,
+            ...sharesRoutes,
             ...settingsRoutes,
           ],
         },

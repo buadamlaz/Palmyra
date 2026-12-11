@@ -13,7 +13,8 @@
     "close": "Đóng",
     "retry": "Thử lại",
     "loadMore": "Tải thêm",
-    "upload": "Tải tệp lên"
+    "upload": "Tải tệp lên",
+    "share": "Chia sẻ"
   },
   "columns": {
     "name": "Tên",

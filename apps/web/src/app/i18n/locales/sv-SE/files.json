@@ -13,7 +13,8 @@
     "close": "Stäng",
     "retry": "Försök igen",
     "loadMore": "Ladda fler",
-    "upload": "Ladda upp filer"
+    "upload": "Ladda upp filer",
+    "share": "Dela"
   },
   "columns": {
     "name": "Namn",

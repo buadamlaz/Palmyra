@@ -1,1 +1,120 @@
-{}
+{
+  "pageTitle": "Mis enlaces compartidos",
+  "actions": {
+    "create": "Crear enlace",
+    "share": "Compartir",
+    "copy": "Copiar enlace",
+    "copied": "Enlace copiado",
+    "open": "Detalles",
+    "edit": "Editar",
+    "disable": "Desactivar",
+    "enable": "Activar",
+    "delete": "Eliminar",
+    "more": "Acciones de {{name}}",
+    "retry": "Reintentar",
+    "loadMore": "Cargar más"
+  },
+  "columns": {
+    "name": "Nombre",
+    "state": "Estado",
+    "security": "Seguridad",
+    "files": "Archivos",
+    "views": "Vistas",
+    "downloads": "Descargas",
+    "actions": "Acciones"
+  },
+  "search": {
+    "label": "Buscar enlaces"
+  },
+  "filter": {
+    "label": "Mostrar",
+    "all": "Todos",
+    "active": "Activos",
+    "ended": "Finalizados"
+  },
+  "state": {
+    "active": "Activo",
+    "inactive": "Desactivado",
+    "expired": "Caducado",
+    "exhausted": "Límite alcanzado",
+    "suspended": "Suspendido"
+  },
+  "expiry": {
+    "never": "Sin caducidad",
+    "left": "Quedan {{time}}"
+  },
+  "security": {
+    "password": "Contraseña",
+    "open": "Público"
+  },
+  "empty": {
+    "title": "Aún no hay enlaces",
+    "text": "Elige algo en Mis archivos y pulsa «Compartir»; tú defines el enlace, la caducidad y la contraseña.",
+    "filtered": "Ningún enlace coincide"
+  },
+  "notice": {
+    "publicPending": "La página pública del enlace llegará en el próximo paso; hasta entonces, el enlace no se abre para los visitantes."
+  },
+  "form": {
+    "title": "Crear enlace",
+    "editTitle": "Editar enlace",
+    "name": "Nombre del enlace",
+    "nameRequired": "El nombre del enlace es obligatorio.",
+    "selected": "{{n}} elemento(s) seleccionado(s)",
+    "expiry": "Caduca",
+    "presets": {
+      "keep": "Mantener",
+      "h1": "1 hora",
+      "h3": "3 horas",
+      "d1": "1 día",
+      "d3": "3 días",
+      "d7": "7 días",
+      "d30": "30 días",
+      "never": "Sin caducidad"
+    },
+    "endsAt": "Termina el {{date}}.",
+    "endsNever": "El enlace sigue abierto hasta que lo desactives o lo elimines.",
+    "maxLifetime": "Tu administrador limita los enlaces a {{days}} días.",
+    "password": "Contraseña",
+    "passwordHelp": "Los visitantes introducen esta contraseña antes de ver los archivos. Opcional.",
+    "passwordMin": "Mínimo {{n}} caracteres.",
+    "passwordSet": "Hay una contraseña establecida.",
+    "passwordNone": "Sin contraseña: cualquiera con el enlace puede abrirlo.",
+    "passwordAdd": "Añadir contraseña",
+    "passwordChange": "Cambiar contraseña",
+    "passwordRemove": "Quitar contraseña",
+    "generate": "Generar",
+    "maxViews": "Límite de vistas",
+    "maxDownloads": "Límite de descargas",
+    "limitsHelp": "Déjalo vacío para no poner límite.",
+    "limitMin": "Debe ser 1 o más.",
+    "alias": "Enlace",
+    "aliasHelp": "Opcional: de 3 a 64 letras, dígitos, _ o -. Si lo dejas vacío, se crea un enlace aleatorio.",
+    "aliasHelpEdit": "Si lo cambias, el enlace anterior dejará de funcionar.",
+    "aliasInvalid": "Usa de 3 a 64 letras, dígitos, _ o -.",
+    "description": "Descripción",
+    "showOwner": "Mostrar mi nombre en la página del enlace",
+    "cancel": "Cancelar",
+    "submit": "Crear enlace",
+    "save": "Guardar",
+    "optional": "(opcional)"
+  },
+  "created": {
+    "title": "Enlace listo",
+    "done": "Hecho",
+    "downloads": "{{n}} descargas"
+  },
+  "detail": {
+    "title": "Detalles del enlace",
+    "created": "Creado",
+    "lastAccess": "Última apertura",
+    "never": "Nunca",
+    "items": "Archivos",
+    "remove": "Quitar {{name}} del enlace"
+  },
+  "delete": {
+    "title": "¿Eliminar este enlace?",
+    "text": "El enlace deja de funcionar al instante. Tus archivos y carpetas no se tocan.",
+    "confirm": "Eliminar"
+  }
+}

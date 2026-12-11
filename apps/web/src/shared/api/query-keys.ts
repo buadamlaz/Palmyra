@@ -36,6 +36,12 @@ export const qk = {
     storage: () => ["admin", "storage"] as const,
   },
 
+  shares: {
+    all: () => ["shares"] as const,
+    list: () => ["shares", "list"] as const,
+    detail: (id: string) => ["shares", "detail", id] as const,
+  },
+
   files: {
     all: () => ["files"] as const,
     browse: (folderId: string | null, sort: string) =>

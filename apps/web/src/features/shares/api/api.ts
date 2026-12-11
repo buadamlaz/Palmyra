@@ -1,0 +1,108 @@
+import {
+  type QueryClient,
+  useInfiniteQuery,
+  useMutation,
+  useQuery,
+  useQueryClient,
+} from "@tanstack/react-query";
+import { apiFetch } from "../../../shared/api/apiFetch";
+import { resolveBasename } from "../../../shared/api/basePath";
+import { qk } from "../../../shared/api/query-keys";
+import type { components } from "../../../shared/api/schema";
+
+export type ShareSummary = components["schemas"]["ShareSummary"];
+export type ShareDetail = components["schemas"]["ShareDetail"];
+export type ShareState = components["schemas"]["ShareState"];
+export type CreateShareRequest = components["schemas"]["CreateShareRequest"];
+export type UpdateShareRequest = components["schemas"]["UpdateShareRequest"];
+
+const PAGE_SIZE = 200;
+
+/** The public address of a share: `/s/{alias}` under the app's base path. */
+export function shareUrl(alias: string): string {
+  const base = resolveBasename();
+  return `${window.location.origin}${base === "/" ? "" : base}/s/${encodeURIComponent(alias)}`;
+}
+
+export function useShares() {
+  return useInfiniteQuery({
+    queryKey: qk.shares.list(),
+    queryFn: ({ pageParam, signal }) =>
+      apiFetch("get", "/shares", {
+        query: {
+          sort: "createdAt:desc",
+          limit: PAGE_SIZE,
+          ...(pageParam === null ? {} : { cursor: pageParam }),
+        },
+        signal,
+      }),
+    initialPageParam: null as string | null,
+    getNextPageParam: (page) => page.nextCursor,
+  });
+}
+
+export function useShare(id: string | null) {
+  return useQuery({
+    queryKey: qk.shares.detail(id ?? ""),
+    queryFn: ({ signal }) => apiFetch("get", "/shares/{id}", { path: { id: id ?? "" }, signal }),
+    enabled: id !== null,
+  });
+}
+
+/** The policy the server enforces on links: password length and maximum lifetime. */
+export function useLinkPolicy() {
+  return useQuery({
+    queryKey: qk.me.effectiveSettings(),
+    queryFn: ({ signal }) => apiFetch("get", "/settings/effective", { signal }),
+    refetchOnWindowFocus: false,
+  });
+}
+
+function refresh(client: QueryClient) {
+  return client.invalidateQueries({ queryKey: qk.shares.all() });
+}
+
+export function useCreateShare() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (body: CreateShareRequest) => apiFetch("post", "/shares", { body }),
+    onSuccess: () => refresh(client),
+  });
+}
+
+export function useUpdateShare() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, body }: { id: string; body: UpdateShareRequest }) =>
+      apiFetch("patch", "/shares/{id}", { path: { id }, body }),
+    onSuccess: () => refresh(client),
+  });
+}
+
+export function useSetSharePassword() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, password }: { id: string; password: string | null }) =>
+      password === null
+        ? apiFetch("delete", "/shares/{id}/password", { path: { id } })
+        : apiFetch("put", "/shares/{id}/password", { path: { id }, body: { password } }),
+    onSuccess: () => refresh(client),
+  });
+}
+
+export function useDeleteShare() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (id: string) => apiFetch("delete", "/shares/{id}", { path: { id } }),
+    onSuccess: () => refresh(client),
+  });
+}
+
+export function useRemoveShareItem() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, itemId }: { id: string; itemId: string }) =>
+      apiFetch("delete", "/shares/{id}/items/{itemId}", { path: { id, itemId } }),
+    onSuccess: () => refresh(client),
+  });
+}

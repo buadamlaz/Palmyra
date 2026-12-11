@@ -13,7 +13,8 @@
     "close": "닫기",
     "retry": "다시 시도",
     "loadMore": "더 보기",
-    "upload": "파일 업로드"
+    "upload": "파일 업로드",
+    "share": "공유"
   },
   "columns": {
     "name": "이름",

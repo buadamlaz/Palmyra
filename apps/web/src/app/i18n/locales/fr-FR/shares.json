@@ -1,1 +1,120 @@
-{}
+{
+  "pageTitle": "Mes partages",
+  "actions": {
+    "create": "Créer un partage",
+    "share": "Partager",
+    "copy": "Copier le lien",
+    "copied": "Lien copié",
+    "open": "Détails",
+    "edit": "Modifier",
+    "disable": "Désactiver",
+    "enable": "Activer",
+    "delete": "Supprimer",
+    "more": "Actions pour {{name}}",
+    "retry": "Réessayer",
+    "loadMore": "Charger plus"
+  },
+  "columns": {
+    "name": "Nom",
+    "state": "Statut",
+    "security": "Sécurité",
+    "files": "Fichiers",
+    "views": "Vues",
+    "downloads": "Téléchargements",
+    "actions": "Actions"
+  },
+  "search": {
+    "label": "Rechercher un partage"
+  },
+  "filter": {
+    "label": "Afficher",
+    "all": "Tous",
+    "active": "Actifs",
+    "ended": "Terminés"
+  },
+  "state": {
+    "active": "Actif",
+    "inactive": "Désactivé",
+    "expired": "Expiré",
+    "exhausted": "Limite atteinte",
+    "suspended": "Suspendu"
+  },
+  "expiry": {
+    "never": "Sans expiration",
+    "left": "{{time}} restant(s)"
+  },
+  "security": {
+    "password": "Mot de passe",
+    "open": "Public"
+  },
+  "empty": {
+    "title": "Aucun partage pour l’instant",
+    "text": "Sélectionnez des éléments dans Mes fichiers et choisissez « Partager » ; vous définissez le lien, l’expiration et le mot de passe.",
+    "filtered": "Aucun partage correspondant"
+  },
+  "notice": {
+    "publicPending": "La page de partage publique arrive à la prochaine étape ; d’ici là, un lien ne s’ouvre pas pour les visiteurs."
+  },
+  "form": {
+    "title": "Créer un partage",
+    "editTitle": "Modifier le partage",
+    "name": "Nom du partage",
+    "nameRequired": "Le nom du partage est obligatoire.",
+    "selected": "{{n}} élément(s) sélectionné(s)",
+    "expiry": "Expire",
+    "presets": {
+      "keep": "Conserver",
+      "h1": "1 heure",
+      "h3": "3 heures",
+      "d1": "1 jour",
+      "d3": "3 jours",
+      "d7": "7 jours",
+      "d30": "30 jours",
+      "never": "Sans expiration"
+    },
+    "endsAt": "Se termine le {{date}}.",
+    "endsNever": "Le lien reste ouvert jusqu’à ce que vous le désactiviez ou le supprimiez.",
+    "maxLifetime": "Votre administrateur limite les liens à {{days}} jours.",
+    "password": "Mot de passe",
+    "passwordHelp": "Les visiteurs saisissent ce mot de passe avant de voir les fichiers. Facultatif.",
+    "passwordMin": "Au moins {{n}} caractères.",
+    "passwordSet": "Un mot de passe est défini.",
+    "passwordNone": "Aucun mot de passe : toute personne disposant du lien peut l’ouvrir.",
+    "passwordAdd": "Ajouter un mot de passe",
+    "passwordChange": "Changer le mot de passe",
+    "passwordRemove": "Retirer le mot de passe",
+    "generate": "Générer",
+    "maxViews": "Limite de vues",
+    "maxDownloads": "Limite de téléchargements",
+    "limitsHelp": "Laissez vide pour ne pas limiter.",
+    "limitMin": "Doit être 1 ou plus.",
+    "alias": "Lien",
+    "aliasHelp": "Facultatif : 3 à 64 lettres, chiffres, _ ou -. Si vide, un lien aléatoire est créé.",
+    "aliasHelpEdit": "Le modifier désactive l’ancien lien.",
+    "aliasInvalid": "Utilisez 3 à 64 lettres, chiffres, _ ou -.",
+    "description": "Description",
+    "showOwner": "Afficher mon nom sur la page de partage",
+    "cancel": "Annuler",
+    "submit": "Créer le partage",
+    "save": "Enregistrer",
+    "optional": "(facultatif)"
+  },
+  "created": {
+    "title": "Partage prêt",
+    "done": "Terminé",
+    "downloads": "{{n}} téléchargements"
+  },
+  "detail": {
+    "title": "Détails du partage",
+    "created": "Créé",
+    "lastAccess": "Dernière ouverture",
+    "never": "Jamais",
+    "items": "Fichiers",
+    "remove": "Retirer {{name}} du partage"
+  },
+  "delete": {
+    "title": "Supprimer ce partage ?",
+    "text": "Le lien cesse de fonctionner immédiatement. Vos fichiers et dossiers ne sont pas touchés.",
+    "confirm": "Supprimer"
+  }
+}

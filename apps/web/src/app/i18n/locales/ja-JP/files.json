@@ -13,7 +13,8 @@
     "close": "閉じる",
     "retry": "再試行",
     "loadMore": "さらに読み込む",
-    "upload": "ファイルをアップロード"
+    "upload": "ファイルをアップロード",
+    "share": "共有"
   },
   "columns": {
     "name": "名前",
