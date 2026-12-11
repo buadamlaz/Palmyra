@@ -278,9 +278,13 @@ test("e2e_settings_appearance_profile_sessions_password", async ({
   await page.getByLabel("First name").fill("Augusta");
   await page.getByRole("button", { name: "Save changes" }).click();
   await expect(page.getByText("Profile saved.")).toBeVisible();
-  await expect(
-    page.getByRole("button", { name: "Account menu" }),
-  ).toContainText("Augusta Lovelace");
+  const accountMenu = page.getByRole("button", { name: "Account menu" });
+  await expect(accountMenu).toContainText("AL");
+  await accountMenu.click();
+  await expect(page.getByTestId("user-menu-card")).toContainText(
+    "Augusta Lovelace",
+  );
+  await page.keyboard.press("Escape");
   expect(
     await (await page.request.get("/api/v1/auth/me")).json(),
   ).toMatchObject({
@@ -1042,7 +1046,8 @@ test("e2e_admin_create_user_and_forced_change", async ({ browser }) => {
   const adminErrors = collectPageErrors(adminPage);
   await signIn(adminPage, ADMIN.username, NEW_PASSWORD);
 
-  await adminPage.getByRole("link", { name: "Admin", exact: true }).click();
+  await adminPage.getByRole("button", { name: "Account menu" }).click();
+  await adminPage.getByRole("menuitem", { name: "Users" }).click();
   await expect(adminPage).toHaveURL(/\/admin\/users$/);
   await expect(
     adminPage.getByRole("heading", { level: 1, name: "Administration" }),
@@ -1162,9 +1167,12 @@ test("e2e_admin_create_user_and_forced_change", async ({ browser }) => {
   });
   expect((await page.request.get("/api/v1/profile")).status()).toBe(200);
   expect((await page.request.get("/api/v1/admin/users")).status()).toBe(403);
+  await page.getByRole("button", { name: "Account menu" }).click();
+  await expect(page.getByRole("menuitem", { name: "Sign out" })).toBeVisible();
   await expect(
-    page.getByRole("link", { name: "Admin", exact: true }),
+    page.getByRole("menuitem", { name: "Administration" }),
   ).toHaveCount(0);
+  await page.keyboard.press("Escape");
   await page.goto("/admin/users");
   await expect(
     page.getByRole("heading", { level: 1, name: "Access denied" }),
