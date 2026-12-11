@@ -62,6 +62,7 @@
     "password": "Şifre",
     "passwordHelp": "Alıcılar dosyaları görmeden önce bu şifreyi girer.",
     "passwordMin": "Şifre en az {{n}} karakter olmalıdır.",
+    "passwordMix": "Şifre en az bir harf ve bir rakam içermelidir.",
     "generate": "Rastgele oluştur",
     "maxViews": "Görüntüleme sınırı",
     "maxDownloads": "İndirme sınırı",

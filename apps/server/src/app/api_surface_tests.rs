@@ -2867,11 +2867,7 @@ fn unit_transfer_session_routes_are_declared_with_their_classes() {
         transfer_routes,
         TRANSFER_SESSION_ROUTES.len() + S3_MULTIPART_ROUTES.len() + 1
     );
-    for forbidden in [
-        "/api/v1/public/uploads/tus",
-        "/api/v1/public/reverse-shares",
-        "/api/v1/public/transfers",
-    ] {
+    for forbidden in ["/api/v1/public/uploads/tus", "/api/v1/public/transfers"] {
         assert!(
             !inventory
                 .entries()
@@ -3358,4 +3354,203 @@ fn it_openapi_public_share_contract_exposes_no_internal_identity() {
             .collect();
         assert_eq!(required, properties, "{name}");
     }
+}
+
+const REVERSE_SHARE_ROUTES: [(&str, Method, AuthClass, RateLimitClass, bool); 23] = [
+    (
+        "/api/v1/reverse-shares",
+        Method::GET,
+        AuthClass::Authenticated,
+        RateLimitClass::Read,
+        false,
+    ),
+    (
+        "/api/v1/reverse-shares",
+        Method::POST,
+        AuthClass::Authenticated,
+        RateLimitClass::Write,
+        true,
+    ),
+    (
+        "/api/v1/reverse-shares/{id}",
+        Method::GET,
+        AuthClass::Authenticated,
+        RateLimitClass::Read,
+        false,
+    ),
+    (
+        "/api/v1/reverse-shares/{id}",
+        Method::PATCH,
+        AuthClass::Authenticated,
+        RateLimitClass::Write,
+        false,
+    ),
+    (
+        "/api/v1/reverse-shares/{id}",
+        Method::DELETE,
+        AuthClass::Authenticated,
+        RateLimitClass::Write,
+        false,
+    ),
+    (
+        "/api/v1/reverse-shares/{id}/password",
+        Method::PUT,
+        AuthClass::Authenticated,
+        RateLimitClass::Write,
+        false,
+    ),
+    (
+        "/api/v1/reverse-shares/{id}/password",
+        Method::DELETE,
+        AuthClass::Authenticated,
+        RateLimitClass::Write,
+        false,
+    ),
+    (
+        "/api/v1/reverse-shares/{id}/files",
+        Method::GET,
+        AuthClass::Authenticated,
+        RateLimitClass::Read,
+        false,
+    ),
+    (
+        "/api/v1/reverse-shares/{id}/archive",
+        Method::GET,
+        AuthClass::Authenticated,
+        RateLimitClass::TransferData,
+        false,
+    ),
+    (
+        "/api/v1/received-files/{id}/content",
+        Method::GET,
+        AuthClass::Authenticated,
+        RateLimitClass::TransferData,
+        false,
+    ),
+    (
+        "/api/v1/received-files/{id}/preview",
+        Method::GET,
+        AuthClass::Authenticated,
+        RateLimitClass::TransferData,
+        false,
+    ),
+    (
+        "/api/v1/received-files/{id}",
+        Method::DELETE,
+        AuthClass::Authenticated,
+        RateLimitClass::Write,
+        false,
+    ),
+    (
+        "/api/v1/received-files/{id}/copy",
+        Method::POST,
+        AuthClass::Authenticated,
+        RateLimitClass::Write,
+        true,
+    ),
+    (
+        "/api/v1/public/reverse-shares/{alias}",
+        Method::GET,
+        AuthClass::Public,
+        RateLimitClass::PublicRead,
+        false,
+    ),
+    (
+        "/api/v1/public/reverse-shares/{alias}/sessions",
+        Method::POST,
+        AuthClass::Public,
+        RateLimitClass::PublicPassword,
+        false,
+    ),
+    (
+        "/api/v1/public/reverse-shares/{alias}/sessions/current/complete",
+        Method::POST,
+        AuthClass::PublicGrant,
+        RateLimitClass::TransferControl,
+        false,
+    ),
+    (
+        "/api/v1/public/reverse-shares/{alias}/transfers",
+        Method::POST,
+        AuthClass::PublicGrant,
+        RateLimitClass::TransferControl,
+        false,
+    ),
+    (
+        "/api/v1/public/reverse-shares/{alias}/transfers/{id}/complete",
+        Method::POST,
+        AuthClass::PublicGrant,
+        RateLimitClass::TransferControl,
+        false,
+    ),
+    (
+        "/api/v1/public/reverse-shares/{alias}/uploads/tus",
+        Method::POST,
+        AuthClass::PublicGrant,
+        RateLimitClass::TransferControl,
+        false,
+    ),
+    (
+        "/api/v1/public/reverse-shares/{alias}/uploads/tus/{id}",
+        Method::HEAD,
+        AuthClass::PublicGrant,
+        RateLimitClass::TransferControl,
+        false,
+    ),
+    (
+        "/api/v1/public/reverse-shares/{alias}/uploads/tus/{id}",
+        Method::PATCH,
+        AuthClass::PublicGrant,
+        RateLimitClass::TransferData,
+        false,
+    ),
+    (
+        "/api/v1/public/reverse-shares/{alias}/uploads/tus/{id}",
+        Method::DELETE,
+        AuthClass::PublicGrant,
+        RateLimitClass::TransferControl,
+        false,
+    ),
+    (
+        "/api/v1/public/reverse-shares/{alias}/uploads/tus/{id}",
+        Method::POST,
+        AuthClass::PublicGrant,
+        RateLimitClass::TransferControl,
+        false,
+    ),
+];
+
+#[test]
+fn unit_reverse_share_routes_are_declared_with_their_classes() {
+    let inventory = application_inventory();
+    let declared: Vec<_> = inventory
+        .entries()
+        .iter()
+        .filter(|entry| {
+            entry.path().starts_with("/api/v1/reverse-shares")
+                || entry.path().starts_with("/api/v1/received-files")
+                || entry.path().starts_with("/api/v1/public/reverse-shares")
+        })
+        .map(|entry| (entry.method().clone(), entry.path().to_owned()))
+        .collect();
+    let mut printed: Vec<String> = declared.iter().map(|(m, p)| format!("{m} {p}")).collect();
+    printed.sort();
+    for (path, method, auth, limit, idempotent) in REVERSE_SHARE_ROUTES {
+        let Some(entry) = inventory.get(&method, path) else {
+            panic!("{method} {path} is missing; declared: {printed:#?}");
+        };
+        let policy = entry.policy();
+        assert_eq!(policy.auth(), auth, "{method} {path}");
+        assert_eq!(policy.rate_limit(), limit, "{method} {path}");
+        assert_eq!(
+            policy.idempotency(),
+            if idempotent {
+                IdempotencyMode::Plaintext
+            } else {
+                IdempotencyMode::None
+            },
+            "{method} {path}"
+        );
+    }
+    assert_eq!(declared.len(), REVERSE_SHARE_ROUTES.len(), "{printed:#?}");
 }

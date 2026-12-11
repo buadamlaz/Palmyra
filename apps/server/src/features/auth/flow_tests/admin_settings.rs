@@ -23,7 +23,7 @@ pub(super) type AuditRow = (
 
 const STORED_COUNT: i64 = u32::MAX as i64;
 
-const BOUNDS: [(&str, &str, i64, i64); 13] = [
+const BOUNDS: [(&str, &str, i64, i64); 14] = [
     ("security", "passwordMinLength", 8, STORED_COUNT),
     ("security", "publicLinkPasswordMinLength", 8, STORED_COUNT),
     ("security", "maxLoginAttempts", 3, STORED_COUNT),
@@ -37,6 +37,12 @@ const BOUNDS: [(&str, &str, i64, i64); 13] = [
     ("quotas", "defaultUserQuotaBytes", 0, MAX_SAFE),
     ("quotas", "maxFileSizeBytes", 0, MAX_SAFE),
     ("public-links", "maxPublicLinkLifetimeDays", 1, STORED_COUNT),
+    (
+        "public-links",
+        "reverseShareDefaultMaxTotalBytes",
+        1,
+        MAX_SAFE,
+    ),
 ];
 
 impl Stack {
@@ -196,7 +202,10 @@ async fn it_settings_admin_get_and_patch_round_trip() {
                 "authProvidersEnabled": true,
             },
             "quotas": { "defaultUserQuotaBytes": null, "maxFileSizeBytes": null },
-            "public-links": { "maxPublicLinkLifetimeDays": null },
+            "public-links": {
+                "maxPublicLinkLifetimeDays": null,
+                "reverseShareDefaultMaxTotalBytes": 1_073_741_824
+            },
             "smtp": {
                 "enabled": false,
                 "host": null,
@@ -277,7 +286,10 @@ async fn it_settings_admin_get_and_patch_round_trip() {
             &json!({ "maxPublicLinkLifetimeDays": 30 }),
         )
         .await;
-    assert_eq!(links, json!({ "maxPublicLinkLifetimeDays": 30 }));
+    assert_eq!(
+        links,
+        json!({ "maxPublicLinkLifetimeDays": 30, "reverseShareDefaultMaxTotalBytes": 1_073_741_824 })
+    );
 
     let all = stack
         .settings_call(Method::GET, None, &admin, None, 10)
@@ -737,7 +749,10 @@ async fn it_settings_patch_absent_vs_null() {
             &json!({ "maxPublicLinkLifetimeDays": null }),
         )
         .await;
-    assert_eq!(links, json!({ "maxPublicLinkLifetimeDays": null }));
+    assert_eq!(
+        links,
+        json!({ "maxPublicLinkLifetimeDays": null, "reverseShareDefaultMaxTotalBytes": 1_073_741_824 })
+    );
     assert_eq!(
         stack
             .stored_setting("max_public_link_lifetime_days")

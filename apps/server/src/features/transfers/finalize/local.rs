@@ -249,7 +249,7 @@ impl Finalizer {
                         ItemState::Pending | ItemState::Failed => return Ok(Claim::NotReady),
                         ItemState::Uploading | ItemState::Finalizing => {}
                     }
-                    let local = ctx.context == "my_files"
+                    let local = matches!(ctx.context.as_str(), "my_files" | "reverse_share")
                         && ctx.provider == TransferProvider::Local
                         && ctx.kind == UploadKind::Tus;
                     let Some(tus) = ctx.tus.clone().filter(|_| local) else {
@@ -275,7 +275,7 @@ impl Finalizer {
                         return Err(TransferError::StateInvalid);
                     }
                     let owner = ctx
-                        .owner
+                        .transfer_owner()
                         .ok_or(TransferError::Invariant { what: "owner" })?;
                     let starting =
                         repo::other_starting_items(tx.executor(), ctx.session, item).await?;
@@ -489,7 +489,7 @@ impl Finalizer {
                 cleanup(&staging, &hex).await;
                 Ok(match committed {
                     Committed::Created { file_id, .. } => FinalizeOutcome::Committed {
-                        file_id: file_id.to_string(),
+                        file_id,
                         created: true,
                     },
                     Committed::Existing { file_id } => FinalizeOutcome::Committed {

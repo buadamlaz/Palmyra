@@ -351,6 +351,14 @@ async fn svc_rate_limit_class_enforced_on_every_session_keyed_route() {
         .entries()
         .iter()
         .filter(|entry| entry.policy().rate_limit().has_buckets_at(Stage::Session))
+        // Anonymous routes never carry an account session: their session-stage
+        // buckets fall back to the client address (see the reverse-share sweep).
+        .filter(|entry| {
+            !matches!(
+                entry.policy().auth(),
+                AuthClass::Public | AuthClass::PublicGrant | AuthClass::Setup
+            )
+        })
         .map(|entry| {
             (
                 entry.method().clone(),

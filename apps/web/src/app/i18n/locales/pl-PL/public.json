@@ -51,5 +51,50 @@
     "title": "Ten link jest niedostępny",
     "text": "Udział mógł wygasnąć, osiągnąć limit pobrań lub zostać usunięty przez właściciela. Jeśli nadal potrzebujesz plików, poproś osobę, która je udostępniła, o nowy link.",
     "home": "Przejdź do strony głównej"
+  },
+  "receive": {
+    "untitled": "Wyślij pliki",
+    "rules": {
+      "types": "Akceptowane: {{list}}",
+      "size": "Do {{size}} na plik",
+      "files": "Jeszcze {{n}} plików",
+      "total": "Zostało {{size}}",
+      "expires": "Otwarte do {{date}}"
+    },
+    "drop": {
+      "title": "Upuść pliki tutaj lub kliknij, aby wybrać",
+      "text": "Twoje pliki trafiają prosto do osoby, która przesłała ci ten link."
+    },
+    "remove": "Usuń {{name}}",
+    "fields": {
+      "name": "Twoje imię",
+      "email": "Twój e-mail",
+      "note": "Notatka",
+      "password": "Hasło",
+      "required": "To pole jest wymagane.",
+      "emailInvalid": "Podaj prawidłowy adres e-mail."
+    },
+    "problem": {
+      "type": "Ten typ pliku nie jest akceptowany.",
+      "size": "Większy niż {{size}}.",
+      "empty": "Pustych plików nie można wysłać.",
+      "files": "Ten link przyjmie jeszcze tylko {{n}} plików.",
+      "total": "Wybrane pliki są większe niż {{size}}, które ten link jeszcze przyjmuje."
+    },
+    "send": "Wyślij",
+    "sendCount": "Wyślij pliki: {{n}}",
+    "progress": {
+      "title": "Przesyłanie: {{sent}} z {{total}}"
+    },
+    "done": {
+      "title": "Pliki wysłane",
+      "partial": "Nie udało się wysłać niektórych plików",
+      "text": "Dostarczono pliki: {{n}}.",
+      "again": "Wyślij więcej plików"
+    },
+    "unavailable": {
+      "title": "Ten link do przesyłania jest niedostępny",
+      "text": "Mógł wygasnąć, osiągnąć limit lub zostać wyłączony przez właściciela. Poproś osobę, która go wysłała, o nowy link."
+    }
   }
 }

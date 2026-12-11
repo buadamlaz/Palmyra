@@ -13,7 +13,7 @@ use crate::infra::http::request_id::RequestId;
 
 use super::error::DownloadError;
 use super::routes::{respond, FileBytes};
-use super::service::{Delivery, DownloadService, Plan};
+use super::service::{Delivery, DownloadService, Plan, StoredRef};
 
 pub const TEXT_PREVIEW_PREFIX_BYTES: u64 = 512 * 1024;
 pub const TEXT_PREVIEW_MAX_BYTES: u64 = 5 * 1024 * 1024;
@@ -192,11 +192,13 @@ impl DownloadService {
     pub async fn preview(
         &self,
         owner: UserId,
-        file: FileId,
+        file: impl Into<StoredRef>,
         headers: &HeaderMap,
     ) -> Result<Delivery, DownloadError> {
-        self.serve(owner, file, headers, |stored| plan(&stored.mime_type))
-            .await
+        self.serve(owner, file.into(), headers, |stored| {
+            plan(&stored.mime_type)
+        })
+        .await
     }
 }
 

@@ -11,6 +11,7 @@ pub const CSRF_COOKIE: &str = "palmyra_csrf";
 pub const DEVICE_COOKIE: &str = "palmyra_device";
 pub const OAUTH_COOKIE: &str = "palmyra_oauth";
 pub const OAUTH_COOKIE_PATH: &str = "/api/v1/auth/providers";
+pub const REVERSE_SHARE_COOKIE_PATH: &str = "/api/v1/public/reverse-shares";
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct CookiePolicy {
@@ -104,6 +105,48 @@ impl CookiePolicy {
             true,
             self.secure,
             Some(max_age_seconds),
+        )
+    }
+
+    /// The upload session of one reverse share, named `palmyra_rs_{publicId}`:
+    /// HttpOnly, SameSite=Strict and scoped to the API.
+    pub fn append_reverse_share_session(
+        self,
+        headers: &mut HeaderMap,
+        name: &str,
+        token: &Secret<String>,
+        max_age_seconds: u64,
+    ) -> Result<(), CookieError> {
+        render_cookie(
+            headers,
+            &CookieAttributes {
+                name,
+                value: token.expose_secret(),
+                http_only: true,
+                secure: self.secure,
+                max_age_seconds: Some(max_age_seconds),
+                path: REVERSE_SHARE_COOKIE_PATH,
+                same_site: "Strict",
+            },
+        )
+    }
+
+    pub fn expire_reverse_share_session(
+        self,
+        headers: &mut HeaderMap,
+        name: &str,
+    ) -> Result<(), CookieError> {
+        render_cookie(
+            headers,
+            &CookieAttributes {
+                name,
+                value: "",
+                http_only: true,
+                secure: self.secure,
+                max_age_seconds: Some(0),
+                path: REVERSE_SHARE_COOKIE_PATH,
+                same_site: "Strict",
+            },
         )
     }
 
@@ -221,15 +264,46 @@ fn append_cookie_at(
     max_age_seconds: Option<u64>,
     path: &str,
 ) -> Result<(), CookieError> {
-    let mut rendered = format!("{name}={value}; Path={path}; SameSite=Lax");
-    if let Some(max_age) = max_age_seconds {
+    render_cookie(
+        headers,
+        &CookieAttributes {
+            name,
+            value,
+            http_only,
+            secure,
+            max_age_seconds,
+            path,
+            same_site: "Lax",
+        },
+    )
+}
+
+struct CookieAttributes<'a> {
+    name: &'a str,
+    value: &'a str,
+    http_only: bool,
+    secure: bool,
+    max_age_seconds: Option<u64>,
+    path: &'a str,
+    same_site: &'static str,
+}
+
+fn render_cookie(
+    headers: &mut HeaderMap,
+    cookie: &CookieAttributes<'_>,
+) -> Result<(), CookieError> {
+    let mut rendered = format!(
+        "{}={}; Path={}; SameSite={}",
+        cookie.name, cookie.value, cookie.path, cookie.same_site
+    );
+    if let Some(max_age) = cookie.max_age_seconds {
         rendered.push_str("; Max-Age=");
         rendered.push_str(&max_age.to_string());
     }
-    if secure {
+    if cookie.secure {
         rendered.push_str("; Secure");
     }
-    if http_only {
+    if cookie.http_only {
         rendered.push_str("; HttpOnly");
     }
     let value = HeaderValue::from_str(&rendered).map_err(|_| CookieError::InvalidValue)?;

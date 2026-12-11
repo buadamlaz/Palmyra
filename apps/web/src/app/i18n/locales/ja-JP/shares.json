@@ -62,6 +62,7 @@
     "password": "パスワード",
     "passwordHelp": "訪問者はファイルを見る前にこのパスワードを入力します。",
     "passwordMin": "{{n}}文字以上で入力してください。",
+    "passwordMix": "パスワードには英字と数字をそれぞれ1文字以上含めてください。",
     "generate": "自動生成",
     "maxViews": "閲覧回数の上限",
     "maxDownloads": "ダウンロード回数の上限",

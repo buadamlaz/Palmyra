@@ -32,6 +32,10 @@ const LIVE_GRANT: &str = "SELECT id FROM share_grants \
 const PASSWORD_FAILURES: &str = "SELECT COUNT(*) AS failures, MIN(at) AS oldest \
     FROM share_access_events WHERE share_id = ?1 AND kind = 'password_fail' AND at > ?2";
 
+const PASSWORD_FAILURES_FROM: &str = "SELECT COUNT(*) AS failures, MIN(at) AS oldest \
+    FROM share_access_events \
+    WHERE share_id = ?1 AND kind = 'password_fail' AND ip = ?2 AND at > ?3";
+
 // The grant is only written while the share still holds the password that was
 // verified and is still open and within its limits, all in the same statement.
 const INSERT_GRANT: &str = "INSERT INTO share_grants \
@@ -273,6 +277,25 @@ where
 {
     let row = sqlx::query(PASSWORD_FAILURES)
         .bind(share)
+        .bind(since.to_string())
+        .fetch_one(executor)
+        .await?;
+    Ok((column(&row, "failures")?, optional_parsed(&row, "oldest")?))
+}
+
+/// Failed password attempts on one share from one client address.
+pub async fn password_failures_from<'e, E>(
+    executor: E,
+    share: &str,
+    ip: &str,
+    since: Timestamp,
+) -> Result<(i64, Option<Timestamp>), PublicShareError>
+where
+    E: sqlx::Executor<'e, Database = Sqlite>,
+{
+    let row = sqlx::query(PASSWORD_FAILURES_FROM)
+        .bind(share)
+        .bind(ip)
         .bind(since.to_string())
         .fetch_one(executor)
         .await?;

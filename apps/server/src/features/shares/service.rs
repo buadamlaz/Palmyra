@@ -159,7 +159,10 @@ impl ShareService {
         let now = self.now()?;
         self.check_expiry(Some(new.expires_at), now)?;
         let password_hash = match &new.password {
-            Some(password) => Some(hash(password.clone()).await?),
+            Some(password) => {
+                check_password(password, self.link_password_min())?;
+                Some(hash(password.clone()).await?)
+            }
             None => None,
         };
         let public_id = public_id()?;
@@ -280,6 +283,17 @@ impl ShareService {
             .await
     }
 
+    /// The administrator's minimum length for public link passwords.
+    fn link_password_min(&self) -> usize {
+        usize::try_from(
+            self.settings
+                .load()
+                .security
+                .public_link_password_min_length,
+        )
+        .unwrap_or(usize::MAX)
+    }
+
     pub async fn set_password(
         &self,
         caller: &ShareCaller,
@@ -289,7 +303,7 @@ impl ShareService {
         let now = self.now()?;
         let password_hash = match password {
             Some(password) => {
-                check_password(&password)?;
+                check_password(&password, self.link_password_min())?;
                 Some(hash(password).await?)
             }
             None => None,

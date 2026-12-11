@@ -51,5 +51,50 @@
     "title": "Deze link is niet beschikbaar",
     "text": "De share is mogelijk verlopen, heeft de downloadlimiet bereikt of is door de eigenaar verwijderd. Heb je de bestanden nog nodig, vraag dan de persoon die ze deelde om een nieuwe link.",
     "home": "Naar de startpagina"
+  },
+  "receive": {
+    "untitled": "Bestanden versturen",
+    "rules": {
+      "types": "Toegestaan: {{list}}",
+      "size": "Tot {{size}} per bestand",
+      "files": "Nog {{n}} bestanden",
+      "total": "Nog {{size}} over",
+      "expires": "Open tot {{date}}"
+    },
+    "drop": {
+      "title": "Sleep bestanden hierheen of klik om te kiezen",
+      "text": "Je bestanden gaan rechtstreeks naar de persoon die je deze link stuurde."
+    },
+    "remove": "{{name}} verwijderen",
+    "fields": {
+      "name": "Je naam",
+      "email": "Je e-mail",
+      "note": "Notitie",
+      "password": "Wachtwoord",
+      "required": "Dit veld is verplicht.",
+      "emailInvalid": "Voer een geldig e-mailadres in."
+    },
+    "problem": {
+      "type": "Dit bestandstype wordt niet geaccepteerd.",
+      "size": "Groter dan {{size}}.",
+      "empty": "Lege bestanden kunnen niet worden verstuurd.",
+      "files": "Deze link accepteert nog maar {{n}} bestanden.",
+      "total": "De selectie is groter dan de {{size}} die deze link nog accepteert."
+    },
+    "send": "Versturen",
+    "sendCount": "{{n}} bestanden versturen",
+    "progress": {
+      "title": "Uploaden: {{sent}} van {{total}}"
+    },
+    "done": {
+      "title": "Bestanden verstuurd",
+      "partial": "Sommige bestanden konden niet worden verstuurd",
+      "text": "{{n}} bestanden zijn afgeleverd.",
+      "again": "Meer bestanden versturen"
+    },
+    "unavailable": {
+      "title": "Deze uploadlink is niet beschikbaar",
+      "text": "Hij is mogelijk verlopen, heeft zijn limiet bereikt of is door de eigenaar uitgeschakeld. Vraag de persoon die hem stuurde om een nieuwe link."
+    }
   }
 }

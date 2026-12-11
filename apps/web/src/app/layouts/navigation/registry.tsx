@@ -1,5 +1,6 @@
 import {
   IconFolder,
+  IconInbox,
   IconLayoutDashboard,
   IconSettings,
   IconShare,
@@ -55,6 +56,14 @@ export const NAV_ENTRIES: readonly NavigationEntry[] = [
     order: 30,
     section: "main",
     bottomBar: true,
+  },
+  {
+    key: "reverse-shares",
+    path: PATHS.reverseShares,
+    labelKey: "reverseShares:pageTitle",
+    icon: <IconInbox {...ICON} />,
+    order: 40,
+    section: "main",
   },
   {
     key: "admin-settings",

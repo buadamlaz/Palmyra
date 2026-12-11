@@ -215,7 +215,7 @@ async fn cancel_session(
         return transfer_error(&TransferError::SessionNotFound, request_id.as_ref());
     };
     let caller = TransferCaller {
-        owner: principal.user_id,
+        owner: principal.user_id.into(),
         username: principal.username.clone(),
         client: client_metadata(&request),
     };
@@ -324,7 +324,7 @@ async fn cancel_item(
         return transfer_error(&TransferError::SessionNotFound, request_id.as_ref());
     };
     let caller = TransferCaller {
-        owner: principal.user_id,
+        owner: principal.user_id.into(),
         username: principal.username.clone(),
         client: client_metadata(&request),
     };

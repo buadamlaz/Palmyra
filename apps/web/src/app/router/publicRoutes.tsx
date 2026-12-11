@@ -1,5 +1,5 @@
 import { type RouteObject, useNavigate, useParams } from "react-router";
-import { PublicSharePage } from "../../features/public";
+import { PublicReceivePage, PublicSharePage } from "../../features/public";
 import { RequireSetup } from "../guards/RequireSetup";
 import { PublicLayout } from "../layouts/PublicLayout";
 import { PATHS } from "./paths";
@@ -19,6 +19,20 @@ function PublicShareRoute() {
   );
 }
 
+function PublicReceiveRoute() {
+  const { alias = "" } = useParams();
+  const navigate = useNavigate();
+  return (
+    <PublicReceivePage
+      key={alias}
+      alias={alias}
+      onHome={() => {
+        void navigate(PATHS.root);
+      }}
+    />
+  );
+}
+
 /** Pages a visitor opens without an account. */
 export const publicRoutes: RouteObject[] = [
   {
@@ -26,7 +40,10 @@ export const publicRoutes: RouteObject[] = [
     children: [
       {
         element: <PublicLayout />,
-        children: [{ path: PATHS.publicShare, element: <PublicShareRoute /> }],
+        children: [
+          { path: PATHS.publicShare, element: <PublicShareRoute /> },
+          { path: PATHS.publicReceive, element: <PublicReceiveRoute /> },
+        ],
       },
     ],
   },

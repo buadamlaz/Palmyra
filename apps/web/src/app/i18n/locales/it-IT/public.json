@@ -51,5 +51,50 @@
     "title": "Questo link non è disponibile",
     "text": "La condivisione potrebbe essere scaduta, aver raggiunto il limite di download o essere stata rimossa dal proprietario. Se hai ancora bisogno dei file, chiedi un nuovo link a chi li ha condivisi.",
     "home": "Vai alla home page"
+  },
+  "receive": {
+    "untitled": "Invia file",
+    "rules": {
+      "types": "Accettati: {{list}}",
+      "size": "Fino a {{size}} per file",
+      "files": "Ancora {{n}} file",
+      "total": "Restano {{size}}",
+      "expires": "Aperto fino al {{date}}"
+    },
+    "drop": {
+      "title": "Trascina i file qui o clicca per sceglierli",
+      "text": "I tuoi file vanno direttamente a chi ti ha inviato questo link."
+    },
+    "remove": "Rimuovi {{name}}",
+    "fields": {
+      "name": "Il tuo nome",
+      "email": "La tua email",
+      "note": "Nota",
+      "password": "Password",
+      "required": "Questo campo è obbligatorio.",
+      "emailInvalid": "Inserisci un indirizzo email valido."
+    },
+    "problem": {
+      "type": "Questo tipo di file non è accettato.",
+      "size": "Più grande di {{size}}.",
+      "empty": "I file vuoti non possono essere inviati.",
+      "files": "Questo link accetta solo altri {{n}} file.",
+      "total": "La selezione supera i {{size}} che questo link accetta ancora."
+    },
+    "send": "Invia",
+    "sendCount": "Invia {{n}} file",
+    "progress": {
+      "title": "Caricamento: {{sent}} di {{total}}"
+    },
+    "done": {
+      "title": "File inviati",
+      "partial": "Alcuni file non sono stati inviati",
+      "text": "{{n}} file sono stati consegnati.",
+      "again": "Invia altri file"
+    },
+    "unavailable": {
+      "title": "Questo link di caricamento non è disponibile",
+      "text": "Potrebbe essere scaduto, aver raggiunto il limite o essere stato disattivato dal proprietario. Chiedi un nuovo link a chi te l'ha inviato."
+    }
   }
 }

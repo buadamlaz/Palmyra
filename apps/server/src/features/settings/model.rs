@@ -109,6 +109,7 @@ pub enum Slot {
     DefaultUserQuotaBytes,
     MaxFileSizeBytes,
     MaxPublicLinkLifetimeDays,
+    ReverseShareDefaultMaxTotalBytes,
     ReceivedRetentionDays,
     AuditRetentionDays,
 }
@@ -120,6 +121,7 @@ impl Slot {
             Self::DefaultUserQuotaBytes
                 | Self::MaxFileSizeBytes
                 | Self::MaxPublicLinkLifetimeDays
+                | Self::ReverseShareDefaultMaxTotalBytes
                 | Self::ReceivedRetentionDays
                 | Self::SmtpHost
                 | Self::SmtpUsername
@@ -258,6 +260,12 @@ pub const SETTINGS_REGISTRY: &[SettingSpec] = &[
         PublicLinks,
         Integer,
         MaxPublicLinkLifetimeDays
+    ),
+    spec!(
+        "reverse_share_default_max_total_bytes",
+        PublicLinks,
+        Integer,
+        ReverseShareDefaultMaxTotalBytes
     ),
     spec!(
         "received_retention_days",
@@ -468,7 +476,12 @@ pub struct QuotaSettings {
 #[derive(Debug)]
 pub struct PublicLinkSettings {
     pub max_public_link_lifetime_days: Option<u32>,
+    /// Prefills a new upload link's total size limit; `None` is unlimited.
+    pub reverse_share_default_max_total_bytes: Option<ByteSize>,
 }
+
+/// The fresh-install default for a new upload link's total size: 1 GiB.
+pub const REVERSE_SHARE_DEFAULT_MAX_TOTAL_BYTES: ByteSize = ByteSize::from_u32(1 << 30);
 
 #[derive(Debug)]
 pub struct RetentionSettings {
@@ -576,6 +589,7 @@ impl AppSettings {
             },
             public_links: PublicLinkSettings {
                 max_public_link_lifetime_days: None,
+                reverse_share_default_max_total_bytes: Some(REVERSE_SHARE_DEFAULT_MAX_TOTAL_BYTES),
             },
             retention: RetentionSettings {
                 received_retention_days: None,
@@ -759,6 +773,11 @@ pub fn apply_value(
         Slot::MaxPublicLinkLifetimeDays => {
             settings.public_links.max_public_link_lifetime_days =
                 optional_u32(value).ok_or_else(malformed)?;
+        }
+        Slot::ReverseShareDefaultMaxTotalBytes => {
+            settings.public_links.reverse_share_default_max_total_bytes = optional_bytes(value)
+                .filter(|bytes| bytes.is_none_or(|bytes| bytes.get() > 0))
+                .ok_or_else(malformed)?;
         }
         Slot::ReceivedRetentionDays => {
             settings.retention.received_retention_days =

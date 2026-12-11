@@ -1,1 +1,169 @@
-{}
+{
+  "pageTitle": "Ontvanglinks",
+  "actions": {
+    "create": "Ontvanglink maken",
+    "copy": "Link kopiëren",
+    "copied": "Link gekopieerd",
+    "open": "Details",
+    "openPage": "Uploadpagina openen",
+    "edit": "Bewerken",
+    "disable": "Uitschakelen",
+    "enable": "Inschakelen",
+    "delete": "Verwijderen",
+    "more": "Acties voor {{name}}",
+    "retry": "Opnieuw proberen",
+    "loadMore": "Meer laden"
+  },
+  "columns": {
+    "name": "Naam",
+    "state": "Status",
+    "security": "Beveiliging",
+    "files": "Bestanden",
+    "size": "Grootte",
+    "actions": "Acties"
+  },
+  "search": {
+    "label": "Ontvanglinks zoeken"
+  },
+  "filter": {
+    "label": "Tonen",
+    "all": "Alle",
+    "active": "Actief",
+    "ended": "Beëindigd"
+  },
+  "state": {
+    "active": "Actief",
+    "inactive": "Uitgeschakeld",
+    "expired": "Verlopen",
+    "suspended": "Opgeschort"
+  },
+  "expiry": {
+    "never": "Verloopt nooit",
+    "left": "{{time}} over"
+  },
+  "security": {
+    "password": "Wachtwoord",
+    "open": "Openbaar"
+  },
+  "empty": {
+    "title": "Nog geen ontvanglinks",
+    "text": "Maak een link en stuur die naar iedereen: zij uploaden bestanden naar jou zonder account.",
+    "filtered": "Geen ontvanglink gevonden"
+  },
+  "sections": {
+    "layout": "Paginalay-out",
+    "expiry": "Vervaldatum",
+    "password": "Wachtwoordbeveiliging",
+    "limits": "Limieten",
+    "types": "Toegestane bestandstypen",
+    "fields": "Gegevens van de uploader",
+    "notify": "E-mailmelding"
+  },
+  "layout": {
+    "standard": "Standaardlay-out",
+    "standardHelp": "Een eenvoudige uploadkaart.",
+    "hero": "WeTransfer-stijl",
+    "heroHelp": "Een achtergrond over de hele pagina met de uploadkaart erbovenop."
+  },
+  "summary": {
+    "never": "Verloopt nooit",
+    "on": "Aan",
+    "off": "Uit",
+    "unlimited": "Onbeperkt",
+    "allTypes": "Alle typen"
+  },
+  "form": {
+    "title": "Ontvanglink maken",
+    "editTitle": "Ontvanglink bewerken",
+    "name": "Linknaam",
+    "namePlaceholder": "Bijvoorbeeld: Projectdocumenten, Bruiloftsfoto's",
+    "nameRequired": "Een linknaam is verplicht.",
+    "description": "Beschrijving",
+    "descriptionPlaceholder": "Optioneel: wordt getoond aan uploaders",
+    "expiryHelp": "Laat leeg en de link verloopt nooit.",
+    "expiryPlaceholder": "Verloopt nooit",
+    "expiryRequired": "Je beheerder vereist een vervaldatum.",
+    "expiryPast": "Kies een tijdstip in de toekomst.",
+    "maxLifetime": "Je beheerder beperkt links tot {{days}} dagen.",
+    "protect": "Vraag uploaders om een wachtwoord",
+    "password": "Wachtwoord",
+    "passwordHelp": "Uploaders voeren dit wachtwoord in voordat ze bestanden kunnen versturen.",
+    "passwordKeep": "Laat leeg om het huidige wachtwoord te behouden.",
+    "passwordRequired": "Voer een wachtwoord in of genereer er een.",
+    "passwordMin": "Minstens {{n}} tekens.",
+    "passwordMix": "Gebruik minstens één letter en één cijfer.",
+    "generate": "Genereren",
+    "maxFiles": "Maximum aantal bestanden",
+    "maxFileSize": "Maximale grootte per bestand",
+    "maxTotal": "Totale uploadlimiet",
+    "maxTotalHelp": "Alles wat via deze link wordt geüpload, bij elkaar. Ontvangen bestanden tellen mee voor je opslag.",
+    "unit": "Eenheid",
+    "unlimited": "Onbeperkt",
+    "notify": "Mail me als er bestanden binnenkomen",
+    "notifyHelp": "Je krijgt één e-mail als een uploader klaar is.",
+    "notifyNoSmtp": "E-mail is op deze server niet ingesteld, dus meldingen staan uit.",
+    "openWarning": "Iedereen met de link kan zonder wachtwoord en zonder totale limiet uploaden. Overweeg een wachtwoord of een limiet.",
+    "cancel": "Annuleren",
+    "submit": "Link maken",
+    "save": "Opslaan"
+  },
+  "types": {
+    "help": "Laat alles uitgevinkt om alle bestandstypen te accepteren.",
+    "document": "Documenten",
+    "documentHelp": "PDF, Word, Excel, PowerPoint, tekst, ZIP, RAR, 7z",
+    "media": "Media",
+    "mediaHelp": "Foto's, video's en audio",
+    "other": "Overig",
+    "otherHelp": "Voer extensies in zonder punt, gescheiden door spaties, komma's, streepjes of verticale streepjes.",
+    "otherPlaceholder": "bijv. dwg, psd, ai",
+    "otherRequired": "Voer minstens één extensie in.",
+    "otherInvalid": "Alleen letters en cijfers, maximaal 16 per extensie.",
+    "tooMany": "Maximaal {{n}} extensies in totaal."
+  },
+  "fields": {
+    "help": "Wat de uploadpagina vraagt.",
+    "name": "Naam",
+    "email": "E-mail",
+    "note": "Notitie"
+  },
+  "policy": {
+    "hidden": "Verborgen",
+    "optional": "Optioneel",
+    "required": "Verplicht"
+  },
+  "created": {
+    "title": "Ontvanglink",
+    "ready": "Je ontvanglink is klaar:",
+    "until": "Tot {{date}}",
+    "total": "Tot {{size}}",
+    "close": "Sluiten",
+    "downloadQr": "QR-code downloaden",
+    "qr": "QR-code van de ontvanglink"
+  },
+  "detail": {
+    "title": "Details van de ontvanglink",
+    "created": "Aangemaakt",
+    "files": "Ontvangen bestanden",
+    "from": "Van",
+    "anonymous": "Anoniem",
+    "receivedAt": "Ontvangen",
+    "noFiles": "Nog niets ontvangen",
+    "preview": "Openen",
+    "previewNamed": "{{name}} openen",
+    "download": "Downloaden",
+    "downloadNamed": "{{name}} downloaden",
+    "downloadAll": "Alles downloaden (ZIP)",
+    "copyToFiles": "Kopiëren naar Mijn bestanden",
+    "copyNamed": "{{name}} kopiëren naar Mijn bestanden",
+    "copied": "{{name}} staat nu in Mijn bestanden.",
+    "deleteFile": "Verwijderen",
+    "deleteNamed": "{{name}} verwijderen",
+    "deleteFileTitle": "Dit bestand verwijderen?",
+    "deleteFileText": "{{name}} wordt definitief verwijderd en telt niet meer mee voor je opslag."
+  },
+  "delete": {
+    "title": "Deze ontvanglink verwijderen?",
+    "text": "De link werkt direct niet meer en de via de link ontvangen bestanden worden verwijderd. Kopieën in Mijn bestanden blijven bewaard.",
+    "confirm": "Verwijderen"
+  }
+}

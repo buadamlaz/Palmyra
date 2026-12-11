@@ -14,7 +14,7 @@ use crate::storage::lifecycle::StorageObjectId;
 
 use super::cancel::Ending;
 use super::error::TransferError;
-use super::model::{SessionItemId, TransferProvider, TransferSessionId, UploadKind};
+use super::model::{SessionItemId, TransferOwner, TransferProvider, TransferSessionId, UploadKind};
 use super::state::{session_transition, ItemState, Outcome, TransferSessionState, Trigger};
 
 const INSERT_BATCH_ROWS: usize = 200;
@@ -46,13 +46,16 @@ macro_rules! select_session {
     };
 }
 
-const SELECT_SESSION: &str = select_session!("ts.id = ?1 AND ts.user_id = ?2");
+const SELECT_SESSION: &str =
+    select_session!("ts.id = ?1 AND (ts.user_id = ?2 OR ts.reverse_share_upload_session_id = ?2)");
 
 const SELECT_SESSION_UNOWNED: &str = select_session!("ts.id = ?1");
 
 const SELECT_ITEMS: &str = "SELECT t.id, t.ordinal, t.client_file_key, t.display_name,
         t.relative_path, t.declared_size_bytes, t.reserved_bytes, t.upload_kind, t.state,
-        t.finalize_stage, t.attempts, t.resulting_file_id, t.error_code, t.error_request_id,
+        t.finalize_stage, t.attempts,
+        COALESCE(t.resulting_file_id, t.resulting_received_file_id) AS resulting_file_id,
+        t.error_code, t.error_request_id,
         COALESCE(f.size_bytes, rf.size_bytes) AS result_size,
         tu.upload_offset AS tus_offset,
         tu.id IS NOT NULL AS has_tus,
@@ -73,9 +76,11 @@ const SELECT_ITEMS: &str = "SELECT t.id, t.ordinal, t.client_file_key, t.display
 const OWNER_ACTIVE: &str = "SELECT is_active FROM users WHERE id = ?1";
 
 const INSERT_SESSION: &str = "INSERT INTO transfer_sessions
-        (id, context, user_id, provider, state, target_folder_id, declared_file_count,
-         declared_bytes, created_at, updated_at, expires_at)
-      VALUES (?1, 'my_files', ?2, ?3, 'created', ?4, ?5, ?6, ?7, ?7, ?8)";
+        (id, context, user_id, reverse_share_upload_session_id, provider, state,
+         target_folder_id, declared_file_count, declared_bytes, created_at, updated_at,
+         expires_at)
+      VALUES (?1, CASE WHEN ?9 IS NULL THEN 'my_files' ELSE 'reverse_share' END,
+              CASE WHEN ?9 IS NULL THEN ?2 END, ?9, ?3, 'created', ?4, ?5, ?6, ?7, ?7, ?8)";
 
 const LIVE_ITEMS: &str = "SELECT id, state, finalize_stage, reserved_bytes, final_object_id,
         final_object_key
@@ -105,7 +110,7 @@ const MOVE_SESSION: &str = "UPDATE transfer_sessions
       SET state = ?3, updated_at = ?4, completed_at = ?5, cancel_requested = ?6,
           error_code = CASE WHEN ?3 = 'uploading' THEN NULL ELSE error_code END,
           error_request_id = CASE WHEN ?3 = 'uploading' THEN NULL ELSE error_request_id END
-    WHERE id = ?1 AND user_id = ?2 AND state = ?7";
+    WHERE id = ?1 AND (user_id = ?2 OR reverse_share_upload_session_id = ?2) AND state = ?7";
 
 const EXPIRE_SESSION: &str = "UPDATE transfer_sessions
       SET state = 'expired', updated_at = ?2, completed_at = ?2
@@ -148,7 +153,7 @@ const REFRESH_SESSION_ERROR: &str = "UPDATE transfer_sessions
 
 const OBSERVE_SESSION_EXPIRY: &str = "UPDATE transfer_sessions
       SET error_code = 'TRANSFER_SESSION_EXPIRED', error_request_id = ?4
-    WHERE id = ?1 AND user_id = ?2
+    WHERE id = ?1 AND (user_id = ?2 OR reverse_share_upload_session_id = ?2)
       AND state NOT IN ('completed', 'canceled', 'expired')
       AND expires_at <= ?3
       AND (error_code IS NULL OR error_code <> 'TRANSFER_SESSION_EXPIRED')";
@@ -251,7 +256,7 @@ pub struct LiveItem {
 
 pub struct NewSession {
     pub id: TransferSessionId,
-    pub owner: UserId,
+    pub owner: TransferOwner,
     pub provider: TransferProvider,
     pub target: Option<FolderId>,
     pub file_count: u32,
@@ -444,13 +449,14 @@ pub async fn insert_session(
 ) -> Result<(), TransferError> {
     sqlx::query(INSERT_SESSION)
         .bind(session.id.to_string())
-        .bind(session.owner.to_string())
+        .bind(session.owner.user().to_string())
         .bind(session.provider.as_str())
         .bind(session.target.map(|target| target.to_string()))
         .bind(i64::from(session.file_count))
         .bind(session.declared_bytes.to_i64())
         .bind(session.now.to_string())
         .bind(session.expires_at.to_string())
+        .bind(session.owner.upload_session().map(|id| id.to_string()))
         .execute(connection)
         .await?;
     Ok(())
@@ -492,12 +498,12 @@ pub async fn insert_items(
 
 pub async fn find_session(
     connection: &mut SqliteConnection,
-    owner: UserId,
+    owner: impl Into<TransferOwner>,
     id: TransferSessionId,
 ) -> Result<Option<SessionRow>, TransferError> {
     let row = sqlx::query(SELECT_SESSION)
         .bind(id.to_string())
-        .bind(owner.to_string())
+        .bind(owner.into().scope())
         .fetch_optional(connection)
         .await?;
     row.as_ref().map(session_from).transpose()
@@ -595,13 +601,13 @@ pub struct SessionMove {
 
 pub async fn move_session(
     connection: &mut SqliteConnection,
-    owner: UserId,
+    owner: impl Into<TransferOwner>,
     id: TransferSessionId,
     change: &SessionMove,
 ) -> Result<bool, TransferError> {
     let affected = sqlx::query(MOVE_SESSION)
         .bind(id.to_string())
-        .bind(owner.to_string())
+        .bind(owner.into().scope())
         .bind(change.to.as_str())
         .bind(change.now.to_string())
         .bind(change.finished.then(|| change.now.to_string()))
@@ -715,14 +721,14 @@ pub async fn refresh_session_error(
 
 pub async fn observe_session_expiry(
     connection: &mut SqliteConnection,
-    owner: UserId,
+    owner: impl Into<TransferOwner>,
     session: TransferSessionId,
     now: Timestamp,
     failure: &ErrorParts,
 ) -> Result<bool, TransferError> {
     let affected = sqlx::query(OBSERVE_SESSION_EXPIRY)
         .bind(session.to_string())
-        .bind(owner.to_string())
+        .bind(owner.into().scope())
         .bind(now.to_string())
         .bind(failure.request_id.as_deref())
         .execute(connection)

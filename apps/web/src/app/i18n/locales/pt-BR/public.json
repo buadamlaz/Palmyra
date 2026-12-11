@@ -51,5 +51,50 @@
     "title": "Este link não está disponível",
     "text": "O compartilhamento pode ter expirado, atingido o limite de downloads ou sido removido pelo proprietário. Se ainda precisar dos arquivos, peça um novo link a quem os compartilhou.",
     "home": "Ir para a página inicial"
+  },
+  "receive": {
+    "untitled": "Enviar arquivos",
+    "rules": {
+      "types": "Aceitos: {{list}}",
+      "size": "Até {{size}} por arquivo",
+      "files": "Mais {{n}} arquivos",
+      "total": "Restam {{size}}",
+      "expires": "Aberto até {{date}}"
+    },
+    "drop": {
+      "title": "Solte os arquivos aqui ou clique para escolher",
+      "text": "Seus arquivos vão direto para quem enviou este link."
+    },
+    "remove": "Remover {{name}}",
+    "fields": {
+      "name": "Seu nome",
+      "email": "Seu e-mail",
+      "note": "Observação",
+      "password": "Senha",
+      "required": "Este campo é obrigatório.",
+      "emailInvalid": "Digite um endereço de e-mail válido."
+    },
+    "problem": {
+      "type": "Este tipo de arquivo não é aceito.",
+      "size": "Maior que {{size}}.",
+      "empty": "Arquivos vazios não podem ser enviados.",
+      "files": "Este link aceita apenas mais {{n}} arquivos.",
+      "total": "A seleção é maior que os {{size}} que este link ainda aceita."
+    },
+    "send": "Enviar",
+    "sendCount": "Enviar {{n}} arquivos",
+    "progress": {
+      "title": "Enviando: {{sent}} de {{total}}"
+    },
+    "done": {
+      "title": "Arquivos enviados",
+      "partial": "Alguns arquivos não puderam ser enviados",
+      "text": "{{n}} arquivos foram entregues.",
+      "again": "Enviar mais arquivos"
+    },
+    "unavailable": {
+      "title": "Este link de envio não está disponível",
+      "text": "Ele pode ter expirado, atingido o limite ou sido desativado pelo dono. Peça um novo link a quem o enviou."
+    }
   }
 }

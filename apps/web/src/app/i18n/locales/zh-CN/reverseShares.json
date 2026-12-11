@@ -1,1 +1,169 @@
-{}
+{
+  "pageTitle": "接收链接",
+  "actions": {
+    "create": "创建接收链接",
+    "copy": "复制链接",
+    "copied": "链接已复制",
+    "open": "详情",
+    "openPage": "打开上传页面",
+    "edit": "编辑",
+    "disable": "停用",
+    "enable": "启用",
+    "delete": "删除",
+    "more": "{{name}} 的操作",
+    "retry": "重试",
+    "loadMore": "加载更多"
+  },
+  "columns": {
+    "name": "名称",
+    "state": "状态",
+    "security": "安全",
+    "files": "文件",
+    "size": "大小",
+    "actions": "操作"
+  },
+  "search": {
+    "label": "搜索接收链接"
+  },
+  "filter": {
+    "label": "显示",
+    "all": "全部",
+    "active": "有效",
+    "ended": "已结束"
+  },
+  "state": {
+    "active": "有效",
+    "inactive": "已停用",
+    "expired": "已过期",
+    "suspended": "已暂停"
+  },
+  "expiry": {
+    "never": "永不过期",
+    "left": "剩余 {{time}}"
+  },
+  "security": {
+    "password": "密码",
+    "open": "公开"
+  },
+  "empty": {
+    "title": "还没有接收链接",
+    "text": "创建链接并发送给任何人：对方无需账户即可向你上传文件。",
+    "filtered": "没有匹配的接收链接"
+  },
+  "sections": {
+    "layout": "页面布局",
+    "expiry": "有效期",
+    "password": "密码保护",
+    "limits": "限制",
+    "types": "允许的文件类型",
+    "fields": "上传者信息",
+    "notify": "邮件通知"
+  },
+  "layout": {
+    "standard": "默认布局",
+    "standardHelp": "简洁的上传卡片。",
+    "hero": "WeTransfer 风格",
+    "heroHelp": "全页背景，上传卡片位于其上。"
+  },
+  "summary": {
+    "never": "永不过期",
+    "on": "开",
+    "off": "关",
+    "unlimited": "无限制",
+    "allTypes": "所有类型"
+  },
+  "form": {
+    "title": "创建接收链接",
+    "editTitle": "编辑接收链接",
+    "name": "链接名称",
+    "namePlaceholder": "例如：项目文档、婚礼照片",
+    "nameRequired": "链接名称为必填项。",
+    "description": "描述",
+    "descriptionPlaceholder": "可选：向上传者显示",
+    "expiryHelp": "留空则链接永不过期。",
+    "expiryPlaceholder": "永不过期",
+    "expiryRequired": "管理员要求设置过期时间。",
+    "expiryPast": "请选择未来的时间。",
+    "maxLifetime": "管理员将链接有效期限制为 {{days}} 天。",
+    "protect": "要求上传者输入密码",
+    "password": "密码",
+    "passwordHelp": "上传者需先输入此密码才能发送文件。",
+    "passwordKeep": "留空则保留当前密码。",
+    "passwordRequired": "请输入密码或生成一个。",
+    "passwordMin": "至少 {{n}} 个字符。",
+    "passwordMix": "至少包含一个字母和一个数字。",
+    "generate": "生成",
+    "maxFiles": "最大文件数",
+    "maxFileSize": "单个文件最大大小",
+    "maxTotal": "上传总量上限",
+    "maxTotalHelp": "通过此链接上传的所有文件合计。收到的文件会占用你的存储空间。",
+    "unit": "单位",
+    "unlimited": "无限制",
+    "notify": "有文件送达时给我发邮件",
+    "notifyHelp": "上传者完成后，你会收到一封邮件。",
+    "notifyNoSmtp": "此服务器未设置邮件，因此通知已关闭。",
+    "openWarning": "任何拥有链接的人都可以在没有密码、没有总量限制的情况下上传。建议设置密码或限制。",
+    "cancel": "取消",
+    "submit": "创建链接",
+    "save": "保存"
+  },
+  "types": {
+    "help": "全部不勾选则接受所有文件类型。",
+    "document": "文档",
+    "documentHelp": "PDF、Word、Excel、PowerPoint、文本、ZIP、RAR、7z",
+    "media": "媒体",
+    "mediaHelp": "照片、视频和音频",
+    "other": "其他",
+    "otherHelp": "输入不带点的扩展名，用空格、逗号、连字符或竖线分隔。",
+    "otherPlaceholder": "例如：dwg、psd、ai",
+    "otherRequired": "请至少输入一个扩展名。",
+    "otherInvalid": "仅限字母和数字，每个最多 16 个字符。",
+    "tooMany": "扩展名总数最多 {{n}} 个。"
+  },
+  "fields": {
+    "help": "上传页面要求填写的内容。",
+    "name": "姓名",
+    "email": "邮箱",
+    "note": "备注"
+  },
+  "policy": {
+    "hidden": "隐藏",
+    "optional": "可选",
+    "required": "必填"
+  },
+  "created": {
+    "title": "接收链接",
+    "ready": "你的接收链接已就绪：",
+    "until": "有效期至 {{date}}",
+    "total": "最多 {{size}}",
+    "close": "关闭",
+    "downloadQr": "下载二维码",
+    "qr": "接收链接的二维码"
+  },
+  "detail": {
+    "title": "接收链接详情",
+    "created": "创建时间",
+    "files": "收到的文件",
+    "from": "来自",
+    "anonymous": "匿名",
+    "receivedAt": "接收时间",
+    "noFiles": "还没有收到任何文件",
+    "preview": "打开",
+    "previewNamed": "打开 {{name}}",
+    "download": "下载",
+    "downloadNamed": "下载 {{name}}",
+    "downloadAll": "全部下载（ZIP）",
+    "copyToFiles": "复制到我的文件",
+    "copyNamed": "将 {{name}} 复制到我的文件",
+    "copied": "{{name}} 已在我的文件中。",
+    "deleteFile": "删除",
+    "deleteNamed": "删除 {{name}}",
+    "deleteFileTitle": "删除此文件？",
+    "deleteFileText": "{{name}} 将被永久删除，并不再占用你的存储空间。"
+  },
+  "delete": {
+    "title": "删除此接收链接？",
+    "text": "链接将立即失效，通过它收到的文件会被删除。已复制到我的文件的副本会保留。",
+    "confirm": "删除"
+  }
+}

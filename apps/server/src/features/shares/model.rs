@@ -430,12 +430,17 @@ pub fn parse_expiry(raw: &str) -> Result<Timestamp, ShareError> {
 }
 
 /// Length is counted in characters for the minimum (what the user typed) and
-/// in bytes for the maximum (what Argon2 hashes).
-pub fn check_password(password: &str) -> Result<(), ShareError> {
+/// in bytes for the maximum (what Argon2 hashes). A link password needs at
+/// least one letter and one digit; comparison stays case-sensitive.
+/// `min_chars` is the administrator's setting, never below
+/// [`MIN_PASSWORD_CHARS`].
+pub fn check_password(password: &str, min_chars: usize) -> Result<(), ShareError> {
     let chars = password.chars().count();
-    if chars < MIN_PASSWORD_CHARS
+    if chars < min_chars.max(MIN_PASSWORD_CHARS)
         || password.len() > MAX_PASSWORD_BYTES
         || password.chars().any(char::is_control)
+        || !password.chars().any(char::is_alphabetic)
+        || !password.chars().any(|c| c.is_ascii_digit())
     {
         return Err(ShareError::invalid(&["password"]));
     }
@@ -458,7 +463,7 @@ pub struct NewShare {
 impl NewShare {
     pub fn parse(request: CreateShareRequest) -> Result<Self, ShareError> {
         if let Some(password) = &request.password {
-            check_password(password)?;
+            check_password(password, MIN_PASSWORD_CHARS)?;
         }
         Ok(Self {
             name: parse_name(request.name)?,
@@ -561,12 +566,19 @@ mod tests {
 
     #[test]
     fn unit_share_password_bounds() {
-        assert!(check_password("1234567").is_err());
-        assert!(check_password("12345678").is_ok());
-        assert!(check_password("şifreşif").is_ok());
-        assert!(check_password(&"a".repeat(256)).is_ok());
-        assert!(check_password(&"a".repeat(257)).is_err());
-        assert!(check_password("abc\u{0000}defgh").is_err());
+        assert!(check_password("abc1234", 8).is_err());
+        assert!(check_password("abcd1234", 8).is_ok());
+        assert!(check_password("şifre123", 8).is_ok());
+        assert!(check_password(&format!("1{}", "a".repeat(255)), 8).is_ok());
+        assert!(check_password(&format!("1{}", "a".repeat(256)), 8).is_err());
+        assert!(check_password("abc\u{0000}defg1", 8).is_err());
+        // Letters and digits are both required.
+        assert!(check_password("12345678", 8).is_err());
+        assert!(check_password("abcdefgh", 8).is_err());
+        // The administrator's minimum applies, never below eight.
+        assert!(check_password("abcd1234", 10).is_err());
+        assert!(check_password("abcde12345", 10).is_ok());
+        assert!(check_password("abc1234", 4).is_err());
     }
 
     #[test]

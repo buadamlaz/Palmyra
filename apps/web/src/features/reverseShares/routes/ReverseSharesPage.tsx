@@ -1,0 +1,690 @@
+import {
+  IconCopy,
+  IconDots,
+  IconDownload,
+  IconExternalLink,
+  IconEye,
+  IconFileZip,
+  IconInbox,
+  IconPencil,
+  IconPlayerPause,
+  IconPlayerPlay,
+  IconTrash,
+} from "@tabler/icons-react";
+import {
+  Button,
+  Card,
+  ConfigProvider,
+  Dropdown,
+  Empty,
+  Flex,
+  Input,
+  type MenuProps,
+  Modal,
+  message,
+  Segmented,
+  Skeleton,
+  Statistic,
+  Table,
+  type TableColumnsType,
+  theme,
+  Tooltip,
+  Typography,
+} from "antd";
+import { type ReactNode, type ThHTMLAttributes, useMemo, useState } from "react";
+import { useTranslation } from "react-i18next";
+import { ErrorAlert } from "../../../shared/errors";
+import { formatBytes } from "../../../shared/format/bytes";
+import { formatDateTime } from "../../../shared/format/dateTime";
+import { FileTypeIcon } from "../../../shared/ui/FileTypeIcon";
+import {
+  type ReceivedFile,
+  type ReverseShare,
+  receivedArchiveUrl,
+  receivedContentUrl,
+  receiveUrl,
+  startDownload,
+  useCopyReceivedFile,
+  useDeleteReceivedFile,
+  useDeleteReverseShare,
+  useReceivedFiles,
+  useReverseShare,
+  useReverseShares,
+  useUpdateReverseShare,
+} from "../api/api";
+import { CopyLinkButton, SecurityTag, StateTag } from "../components/parts";
+import { ReverseShareFormModal } from "../components/ReverseShareFormModal";
+
+const ICON = { "aria-hidden": true, focusable: "false", width: 16, height: 16 } as const;
+type Filter = "all" | "active" | "ended";
+
+export interface ReverseSharesPageProps {
+  /** The page header, given the page's own actions. */
+  header: (actions: ReactNode) => ReactNode;
+}
+
+function counted(count: number, max: number | null): string {
+  return max === null ? String(count) : `${String(count)} / ${String(max)}`;
+}
+
+/** Receive links: a table of the caller's upload links and a details dialog with what arrived. */
+export function ReverseSharesPage({ header }: ReverseSharesPageProps) {
+  const { t, i18n } = useTranslation("reverseShares");
+  const { token } = theme.useToken();
+  const links = useReverseShares();
+  const update = useUpdateReverseShare();
+  const remove = useDeleteReverseShare();
+  const [filter, setFilter] = useState<Filter>("all");
+  const [query, setQuery] = useState("");
+  const [creating, setCreating] = useState(false);
+  const [openId, setOpenId] = useState<string | null>(null);
+  const [editId, setEditId] = useState<string | null>(null);
+  const [deleting, setDeleting] = useState<ReverseShare | null>(null);
+
+  const all = useMemo(() => links.data?.pages.flatMap((page) => page.items) ?? [], [links.data]);
+  const needle = query.trim().toLocaleLowerCase(i18n.language);
+  const rows = all.filter((link) => {
+    if (filter === "active" && link.state !== "active") {
+      return false;
+    }
+    if (filter === "ended" && link.state === "active") {
+      return false;
+    }
+    return (
+      needle === "" ||
+      (link.name ?? "").toLocaleLowerCase(i18n.language).includes(needle) ||
+      link.alias.includes(needle)
+    );
+  });
+  const activeCount = all.filter((link) => link.state === "active").length;
+
+  const menuFor = (link: ReverseShare): MenuProps => ({
+    items: [
+      { key: "open", icon: <IconInbox {...ICON} />, label: t("actions.open") },
+      { key: "page", icon: <IconExternalLink {...ICON} />, label: t("actions.openPage") },
+      { key: "edit", icon: <IconPencil {...ICON} />, label: t("actions.edit") },
+      link.isActive
+        ? { key: "toggle", icon: <IconPlayerPause {...ICON} />, label: t("actions.disable") }
+        : { key: "toggle", icon: <IconPlayerPlay {...ICON} />, label: t("actions.enable") },
+      { type: "divider" as const },
+      { key: "delete", icon: <IconTrash {...ICON} />, label: t("actions.delete"), danger: true },
+    ],
+    onClick: ({ key, domEvent }) => {
+      domEvent.stopPropagation();
+      if (key === "open") {
+        setOpenId(link.id);
+      } else if (key === "page") {
+        window.open(receiveUrl(link.alias), "_blank", "noopener");
+      } else if (key === "edit") {
+        setEditId(link.id);
+      } else if (key === "toggle") {
+        update.mutate({ id: link.id, body: { isActive: !link.isActive } });
+      } else if (key === "delete") {
+        setDeleting(link);
+      }
+    },
+  });
+
+  const headerCell = {
+    fontSize: token.fontSizeSM,
+    fontWeight: 600,
+    color: token.colorTextSecondary,
+    borderBottom: `${String(token.lineWidth)}px ${token.lineType} ${token.colorBorderSecondary}`,
+  };
+  const HeaderCell = (props: ThHTMLAttributes<HTMLTableCellElement>) => (
+    <th {...props} style={{ ...props.style, ...headerCell }} />
+  );
+
+  const columns: TableColumnsType<ReverseShare> = [
+    {
+      key: "name",
+      title: t("columns.name"),
+      render: (_, link) => (
+        <Flex vertical style={{ minWidth: 0 }}>
+          <Typography.Link
+            strong
+            ellipsis
+            style={{ color: token.colorText }}
+            onClick={(event) => {
+              event.stopPropagation();
+              setOpenId(link.id);
+            }}
+          >
+            {link.name ?? link.alias}
+          </Typography.Link>
+          <Typography.Text type="secondary" style={{ fontSize: token.fontSizeSM }}>
+            {`/r/${link.alias}`}
+          </Typography.Text>
+        </Flex>
+      ),
+    },
+    {
+      key: "state",
+      title: t("columns.state"),
+      width: 150,
+      render: (_, link) => <StateTag state={link.state} expiresAt={link.expiresAt} />,
+    },
+    {
+      key: "security",
+      title: t("columns.security"),
+      width: 130,
+      responsive: ["md"],
+      render: (_, link) => <SecurityTag password={link.passwordProtected} />,
+    },
+    {
+      key: "files",
+      title: t("columns.files"),
+      width: 100,
+      responsive: ["md"],
+      render: (_, link) => counted(link.fileCount, link.maxFiles),
+    },
+    {
+      key: "size",
+      title: t("columns.size"),
+      width: 150,
+      responsive: ["lg"],
+      render: (_, link) =>
+        link.maxTotalBytes === null
+          ? formatBytes(link.totalBytes, i18n.language)
+          : `${formatBytes(link.totalBytes, i18n.language)} / ${formatBytes(link.maxTotalBytes, i18n.language)}`,
+    },
+    {
+      key: "actions",
+      title: <span aria-label={t("columns.actions")} />,
+      width: 96,
+      align: "end",
+      render: (_, link) => (
+        <Flex
+          justify="end"
+          gap={2}
+          onClick={(event) => {
+            event.stopPropagation();
+          }}
+        >
+          <CopyLinkButton alias={link.alias} />
+          <Dropdown menu={menuFor(link)} trigger={["click"]}>
+            <Button
+              type="text"
+              size="small"
+              icon={<IconDots {...ICON} />}
+              aria-label={t("actions.more", { name: link.name ?? link.alias })}
+            />
+          </Dropdown>
+        </Flex>
+      ),
+    },
+  ];
+
+  const body = () => {
+    if (links.isError) {
+      return (
+        <Flex vertical gap={token.marginSM} align="start">
+          <ErrorAlert error={links.error} />
+          <Button size="small" onClick={() => void links.refetch()}>
+            {t("actions.retry")}
+          </Button>
+        </Flex>
+      );
+    }
+    if (links.isPending) {
+      return <Skeleton active paragraph={{ rows: 5 }} />;
+    }
+    if (all.length === 0) {
+      return (
+        <Empty
+          image={
+            <IconInbox
+              aria-hidden="true"
+              width={48}
+              height={48}
+              color={token.colorTextQuaternary}
+            />
+          }
+          description={
+            <Flex vertical gap={token.marginXXS}>
+              <Typography.Text strong>{t("empty.title")}</Typography.Text>
+              <Typography.Text type="secondary">{t("empty.text")}</Typography.Text>
+            </Flex>
+          }
+        >
+          <Button
+            type="primary"
+            onClick={() => {
+              setCreating(true);
+            }}
+          >
+            {t("actions.create")}
+          </Button>
+        </Empty>
+      );
+    }
+    return (
+      <div
+        style={{
+          border: `${String(token.lineWidth)}px ${token.lineType} ${token.colorBorderSecondary}`,
+          borderRadius: token.borderRadiusLG,
+          boxShadow: token.boxShadowTertiary,
+          overflow: "hidden",
+        }}
+      >
+        <ConfigProvider
+          theme={{
+            components: {
+              Table: {
+                headerBg: token.colorFillQuaternary,
+                headerSplitColor: "transparent",
+                borderColor: "transparent",
+                rowHoverBg: token.colorFillTertiary,
+                headerBorderRadius: 0,
+              },
+            },
+          }}
+        >
+          <Table<ReverseShare>
+            data-testid="receive-table"
+            rowKey="id"
+            columns={columns}
+            components={{ header: { cell: HeaderCell } }}
+            dataSource={rows}
+            pagination={false}
+            onRow={(link) => ({
+              onClick: () => {
+                setOpenId(link.id);
+              },
+              style: { cursor: "pointer" },
+            })}
+            locale={{ emptyText: t("empty.filtered") }}
+          />
+        </ConfigProvider>
+      </div>
+    );
+  };
+
+  return (
+    <>
+      {header(
+        <Button
+          type="primary"
+          icon={<IconInbox {...ICON} />}
+          onClick={() => {
+            setCreating(true);
+          }}
+        >
+          {t("actions.create")}
+        </Button>,
+      )}
+      <Card data-testid="receive-page">
+        <Flex vertical gap={token.marginMD}>
+          <Flex justify="space-between" align="center" gap={token.marginSM} wrap>
+            <Input.Search
+              allowClear
+              aria-label={t("search.label")}
+              placeholder={t("search.label")}
+              value={query}
+              onChange={(event) => {
+                setQuery(event.target.value);
+              }}
+              style={{ flex: "1 1 220px", maxWidth: 360 }}
+            />
+            <Segmented<Filter>
+              aria-label={t("filter.label")}
+              value={filter}
+              onChange={setFilter}
+              options={[
+                { value: "all", label: `${t("filter.all")} · ${String(all.length)}` },
+                { value: "active", label: `${t("filter.active")} · ${String(activeCount)}` },
+                { value: "ended", label: t("filter.ended") },
+              ]}
+            />
+          </Flex>
+          {update.isError ? <ErrorAlert error={update.error} /> : null}
+          {body()}
+          {links.hasNextPage ? (
+            <Flex justify="center">
+              <Button loading={links.isFetchingNextPage} onClick={() => void links.fetchNextPage()}>
+                {t("actions.loadMore")}
+              </Button>
+            </Flex>
+          ) : null}
+        </Flex>
+      </Card>
+
+      {creating ? (
+        <ReverseShareFormModal
+          mode="create"
+          onClose={() => {
+            setCreating(false);
+          }}
+        />
+      ) : null}
+
+      <DetailsModal
+        id={openId}
+        onClose={() => {
+          setOpenId(null);
+        }}
+        onEdit={setEditId}
+      />
+
+      {editId !== null ? (
+        <EditLoader
+          id={editId}
+          onClose={() => {
+            setEditId(null);
+          }}
+        />
+      ) : null}
+
+      <Modal
+        open={deleting !== null}
+        title={t("delete.title")}
+        okText={t("delete.confirm")}
+        okButtonProps={{ danger: true, loading: remove.isPending }}
+        cancelText={t("form.cancel")}
+        onCancel={() => {
+          setDeleting(null);
+        }}
+        onOk={() => {
+          if (deleting !== null) {
+            remove.mutate(deleting.id, {
+              onSuccess: () => {
+                if (openId === deleting.id) {
+                  setOpenId(null);
+                }
+                setDeleting(null);
+              },
+            });
+          }
+        }}
+      >
+        <Typography.Paragraph>{t("delete.text")}</Typography.Paragraph>
+        {remove.isError ? <ErrorAlert error={remove.error} /> : null}
+      </Modal>
+    </>
+  );
+}
+
+function EditLoader({ id, onClose }: { id: string; onClose: () => void }) {
+  const link = useReverseShare(id);
+  if (link.data === undefined) {
+    return null;
+  }
+  return <ReverseShareFormModal mode="edit" link={link.data} onClose={onClose} />;
+}
+
+function DetailsModal({
+  id,
+  onClose,
+  onEdit,
+}: {
+  id: string | null;
+  onClose: () => void;
+  onEdit: (id: string) => void;
+}) {
+  const { t, i18n } = useTranslation("reverseShares");
+  const { token } = theme.useToken();
+  const link = useReverseShare(id);
+  const files = useReceivedFiles(id);
+  const update = useUpdateReverseShare();
+  const removeFile = useDeleteReceivedFile();
+  const copy = useCopyReceivedFile();
+  const [toast, holder] = message.useMessage();
+  const [removing, setRemoving] = useState<ReceivedFile | null>(null);
+  const data = link.data;
+  const received = files.data ?? [];
+
+  const fileColumns: TableColumnsType<ReceivedFile> = [
+    {
+      key: "name",
+      title: t("columns.name"),
+      render: (_, file) => (
+        <Flex align="center" gap={token.marginXS} style={{ minWidth: 0 }}>
+          <FileTypeIcon contentType={file.contentType} size={28} />
+          <Flex vertical style={{ minWidth: 0 }}>
+            <Typography.Text ellipsis>{file.name}</Typography.Text>
+            {file.description === null ? null : (
+              <Typography.Text type="secondary" ellipsis style={{ fontSize: token.fontSizeSM }}>
+                {file.description}
+              </Typography.Text>
+            )}
+          </Flex>
+        </Flex>
+      ),
+    },
+    {
+      key: "from",
+      title: t("detail.from"),
+      width: 170,
+      responsive: ["md"],
+      render: (_, file) => (
+        <Flex vertical style={{ minWidth: 0 }}>
+          <Typography.Text ellipsis>{file.uploaderName ?? t("detail.anonymous")}</Typography.Text>
+          {file.uploaderEmail === null ? null : (
+            <Typography.Text type="secondary" ellipsis style={{ fontSize: token.fontSizeSM }}>
+              {file.uploaderEmail}
+            </Typography.Text>
+          )}
+        </Flex>
+      ),
+    },
+    {
+      key: "size",
+      title: t("columns.size"),
+      width: 90,
+      responsive: ["sm"],
+      render: (_, file) => formatBytes(file.sizeBytes, i18n.language),
+    },
+    {
+      key: "at",
+      title: t("detail.receivedAt"),
+      width: 150,
+      responsive: ["lg"],
+      render: (_, file) => formatDateTime(file.receivedAt, i18n.language),
+    },
+    {
+      key: "actions",
+      title: <span aria-label={t("columns.actions")} />,
+      width: 132,
+      align: "end",
+      render: (_, file) => (
+        <Flex justify="end" gap={2}>
+          <Tooltip title={t("detail.preview")}>
+            <Button
+              type="text"
+              size="small"
+              icon={<IconEye {...ICON} />}
+              aria-label={t("detail.previewNamed", { name: file.name })}
+              onClick={() => {
+                window.open(receivedContentUrl(file.id, "inline"), "_blank", "noopener");
+              }}
+            />
+          </Tooltip>
+          <Tooltip title={t("detail.download")}>
+            <Button
+              type="text"
+              size="small"
+              icon={<IconDownload {...ICON} />}
+              aria-label={t("detail.downloadNamed", { name: file.name })}
+              onClick={() => {
+                startDownload(receivedContentUrl(file.id, "attachment"));
+              }}
+            />
+          </Tooltip>
+          <Tooltip title={t("detail.copyToFiles")}>
+            <Button
+              type="text"
+              size="small"
+              icon={<IconCopy {...ICON} />}
+              aria-label={t("detail.copyNamed", { name: file.name })}
+              loading={copy.isPending && copy.variables === file.id}
+              onClick={() => {
+                copy.mutate(file.id, {
+                  onSuccess: (copied) => {
+                    void toast.success(t("detail.copied", { name: copied.name }));
+                  },
+                });
+              }}
+            />
+          </Tooltip>
+          <Tooltip title={t("detail.deleteFile")}>
+            <Button
+              type="text"
+              size="small"
+              danger
+              icon={<IconTrash {...ICON} />}
+              aria-label={t("detail.deleteNamed", { name: file.name })}
+              onClick={() => {
+                setRemoving(file);
+              }}
+            />
+          </Tooltip>
+        </Flex>
+      ),
+    },
+  ];
+
+  return (
+    <Modal
+      open={id !== null}
+      onCancel={onClose}
+      width={880}
+      title={
+        <Flex vertical gap={2}>
+          <span>{t("detail.title")}</span>
+          <Typography.Text type="secondary" style={{ fontWeight: 400, fontSize: token.fontSize }}>
+            {data?.name ?? data?.alias ?? ""}
+          </Typography.Text>
+        </Flex>
+      }
+      footer={
+        <Button type="primary" onClick={onClose}>
+          {t("created.close")}
+        </Button>
+      }
+      destroyOnHidden
+    >
+      {holder}
+      {data === undefined ? (
+        link.isError ? (
+          <ErrorAlert error={link.error} />
+        ) : (
+          <Skeleton active />
+        )
+      ) : (
+        <Flex vertical gap={token.marginLG} data-testid="receive-details">
+          <Flex vertical gap={token.marginXS}>
+            <Typography.Text copyable={{ text: receiveUrl(data.alias) }} type="secondary">
+              {receiveUrl(data.alias).replace(/^https?:\/\//, "")}
+            </Typography.Text>
+            <Flex gap={token.marginXS} wrap>
+              <StateTag state={data.state} expiresAt={data.expiresAt} />
+              <SecurityTag password={data.passwordProtected} />
+            </Flex>
+          </Flex>
+          <Flex gap={token.marginXS} wrap>
+            <CopyLinkButton alias={data.alias} label />
+            <Button
+              icon={<IconPencil {...ICON} />}
+              onClick={() => {
+                onEdit(data.id);
+              }}
+            >
+              {t("actions.edit")}
+            </Button>
+            <Button
+              loading={update.isPending}
+              icon={data.isActive ? <IconPlayerPause {...ICON} /> : <IconPlayerPlay {...ICON} />}
+              onClick={() => {
+                update.mutate({ id: data.id, body: { isActive: !data.isActive } });
+              }}
+            >
+              {data.isActive ? t("actions.disable") : t("actions.enable")}
+            </Button>
+          </Flex>
+          <Flex gap={token.margin} wrap>
+            <Card size="small" style={{ flex: "1 1 160px" }}>
+              <Statistic
+                title={t("columns.files")}
+                value={data.fileCount}
+                suffix={data.maxFiles === null ? undefined : `/ ${String(data.maxFiles)}`}
+              />
+            </Card>
+            <Card size="small" style={{ flex: "1 1 160px" }}>
+              <Statistic
+                title={t("columns.size")}
+                value={formatBytes(data.totalBytes, i18n.language)}
+                suffix={
+                  data.maxTotalBytes === null
+                    ? undefined
+                    : `/ ${formatBytes(data.maxTotalBytes, i18n.language)}`
+                }
+              />
+            </Card>
+          </Flex>
+          <Flex vertical gap={token.marginXXS}>
+            <Typography.Text type="secondary">
+              {`${t("detail.created")}: ${formatDateTime(data.createdAt, i18n.language)}`}
+            </Typography.Text>
+            {data.description === null ? null : (
+              <Typography.Paragraph style={{ marginTop: token.marginXS, marginBottom: 0 }}>
+                {data.description}
+              </Typography.Paragraph>
+            )}
+          </Flex>
+          <Flex vertical gap={token.marginXS}>
+            <Flex justify="space-between" align="center" gap={token.marginSM} wrap>
+              <Typography.Title level={5} style={{ margin: 0 }}>
+                {`${t("detail.files")} · ${String(received.length)}`}
+              </Typography.Title>
+              <Button
+                icon={<IconFileZip {...ICON} />}
+                disabled={received.length === 0}
+                onClick={() => {
+                  startDownload(receivedArchiveUrl(data.id));
+                }}
+              >
+                {t("detail.downloadAll")}
+              </Button>
+            </Flex>
+            {files.isError ? <ErrorAlert error={files.error} /> : null}
+            {copy.isError ? <ErrorAlert error={copy.error} /> : null}
+            <Table<ReceivedFile>
+              data-testid="received-table"
+              rowKey="id"
+              size="small"
+              columns={fileColumns}
+              dataSource={received}
+              loading={files.isPending}
+              pagination={received.length > 20 ? { pageSize: 20, size: "small" } : false}
+              locale={{ emptyText: t("detail.noFiles") }}
+            />
+          </Flex>
+        </Flex>
+      )}
+      <Modal
+        open={removing !== null}
+        title={t("detail.deleteFileTitle")}
+        okText={t("delete.confirm")}
+        okButtonProps={{ danger: true, loading: removeFile.isPending }}
+        cancelText={t("form.cancel")}
+        onCancel={() => {
+          setRemoving(null);
+        }}
+        onOk={() => {
+          if (removing !== null) {
+            removeFile.mutate(removing.id, {
+              onSuccess: () => {
+                setRemoving(null);
+              },
+            });
+          }
+        }}
+      >
+        <Typography.Paragraph>
+          {t("detail.deleteFileText", { name: removing?.name ?? "" })}
+        </Typography.Paragraph>
+        {removeFile.isError ? <ErrorAlert error={removeFile.error} /> : null}
+      </Modal>
+    </Modal>
+  );
+}

@@ -13,6 +13,7 @@ use crate::domain::id::Id;
 use crate::domain::naming::NameCandidate;
 use crate::domain::relative_path::{DirectoryPath, RelativePath};
 use crate::features::folders::{FolderError, FolderId};
+use crate::features::users::model::UserId;
 use crate::infra::http::json::{JsonField, JsonKind, JsonRequest};
 use crate::infra::http::pagination::{WireBytes, MAX_WIRE_BYTES};
 
@@ -24,6 +25,66 @@ pub use crate::features::quota::model::TransferSessionId;
 pub enum SessionItem {}
 
 pub type SessionItemId = Id<SessionItem>;
+
+pub enum ReverseShareUploadSession {}
+
+/// An anonymous upload session of one reverse share.
+pub type UploadSessionId = Id<ReverseShareUploadSession>;
+
+/// Who a transfer session belongs to. `account` is the user charged for the
+/// bytes and whose activity gates the upload; `upload_session` is set when an
+/// anonymous visitor uploads through a reverse share: the transfer rows are
+/// then scoped to that upload session instead of the account.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct TransferOwner {
+    account: UserId,
+    upload_session: Option<UploadSessionId>,
+}
+
+impl TransferOwner {
+    pub const fn account(account: UserId) -> Self {
+        Self {
+            account,
+            upload_session: None,
+        }
+    }
+
+    pub const fn reverse_share(account: UserId, upload_session: UploadSessionId) -> Self {
+        Self {
+            account,
+            upload_session: Some(upload_session),
+        }
+    }
+
+    /// The account charged for the bytes.
+    pub const fn user(self) -> UserId {
+        self.account
+    }
+
+    pub const fn upload_session(self) -> Option<UploadSessionId> {
+        self.upload_session
+    }
+
+    pub const fn is_reverse_share(self) -> bool {
+        self.upload_session.is_some()
+    }
+
+    /// The identifier transfer rows are scoped by: the upload session for a
+    /// reverse share, the account otherwise. Both are UUIDv7 values from
+    /// disjoint tables, so a scope never matches a row of the other kind.
+    pub fn scope(self) -> String {
+        match self.upload_session {
+            Some(upload_session) => upload_session.to_string(),
+            None => self.account.to_string(),
+        }
+    }
+}
+
+impl From<UserId> for TransferOwner {
+    fn from(account: UserId) -> Self {
+        Self::account(account)
+    }
+}
 
 pub const MAX_FILES_PER_SESSION: usize = 2_000;
 pub const SESSION_TTL: Duration = Duration::from_secs(7 * 24 * 60 * 60);

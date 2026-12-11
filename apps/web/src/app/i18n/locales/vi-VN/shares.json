@@ -62,6 +62,7 @@
     "password": "Mật khẩu",
     "passwordHelp": "Người truy cập nhập mật khẩu này trước khi xem tệp.",
     "passwordMin": "Ít nhất {{n}} ký tự.",
+    "passwordMix": "Mật khẩu phải có ít nhất một chữ cái và một chữ số.",
     "generate": "Tạo ngẫu nhiên",
     "maxViews": "Giới hạn lượt xem",
     "maxDownloads": "Giới hạn lượt tải",

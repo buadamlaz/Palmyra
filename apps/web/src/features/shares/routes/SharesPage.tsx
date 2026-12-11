@@ -434,7 +434,7 @@ function ShareDetailsModal({
       }
       footer={
         <Button type="primary" onClick={onClose}>
-          {t("created.done")}
+          {t("created.close")}
         </Button>
       }
       destroyOnHidden

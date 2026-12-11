@@ -1,1 +1,169 @@
-{}
+{
+  "pageTitle": "Liên kết nhận tệp",
+  "actions": {
+    "create": "Tạo liên kết nhận tệp",
+    "copy": "Sao chép liên kết",
+    "copied": "Đã sao chép liên kết",
+    "open": "Chi tiết",
+    "openPage": "Mở trang tải lên",
+    "edit": "Chỉnh sửa",
+    "disable": "Tắt",
+    "enable": "Bật",
+    "delete": "Xóa",
+    "more": "Thao tác cho {{name}}",
+    "retry": "Thử lại",
+    "loadMore": "Tải thêm"
+  },
+  "columns": {
+    "name": "Tên",
+    "state": "Trạng thái",
+    "security": "Bảo mật",
+    "files": "Tệp",
+    "size": "Dung lượng",
+    "actions": "Thao tác"
+  },
+  "search": {
+    "label": "Tìm liên kết nhận tệp"
+  },
+  "filter": {
+    "label": "Hiển thị",
+    "all": "Tất cả",
+    "active": "Đang hoạt động",
+    "ended": "Đã kết thúc"
+  },
+  "state": {
+    "active": "Hoạt động",
+    "inactive": "Đã tắt",
+    "expired": "Hết hạn",
+    "suspended": "Bị tạm ngưng"
+  },
+  "expiry": {
+    "never": "Không hết hạn",
+    "left": "Còn {{time}}"
+  },
+  "security": {
+    "password": "Mật khẩu",
+    "open": "Công khai"
+  },
+  "empty": {
+    "title": "Chưa có liên kết nhận tệp",
+    "text": "Tạo một liên kết và gửi cho bất kỳ ai: họ tải tệp lên cho bạn mà không cần tài khoản.",
+    "filtered": "Không có liên kết nhận tệp nào khớp"
+  },
+  "sections": {
+    "layout": "Bố cục trang",
+    "expiry": "Hạn sử dụng",
+    "password": "Bảo vệ bằng mật khẩu",
+    "limits": "Giới hạn",
+    "types": "Loại tệp được phép",
+    "fields": "Thông tin người tải lên",
+    "notify": "Thông báo qua email"
+  },
+  "layout": {
+    "standard": "Bố cục mặc định",
+    "standardHelp": "Một thẻ tải lên đơn giản.",
+    "hero": "Kiểu WeTransfer",
+    "heroHelp": "Nền toàn trang với thẻ tải lên ở trên."
+  },
+  "summary": {
+    "never": "Không hết hạn",
+    "on": "Bật",
+    "off": "Tắt",
+    "unlimited": "Không giới hạn",
+    "allTypes": "Mọi loại"
+  },
+  "form": {
+    "title": "Tạo liên kết nhận tệp",
+    "editTitle": "Chỉnh sửa liên kết nhận tệp",
+    "name": "Tên liên kết",
+    "namePlaceholder": "Ví dụ: Tài liệu dự án, Ảnh đám cưới",
+    "nameRequired": "Cần nhập tên liên kết.",
+    "description": "Mô tả",
+    "descriptionPlaceholder": "Tùy chọn: hiển thị cho người tải lên",
+    "expiryHelp": "Để trống thì liên kết sẽ không bao giờ hết hạn.",
+    "expiryPlaceholder": "Không hết hạn",
+    "expiryRequired": "Quản trị viên yêu cầu phải có ngày hết hạn.",
+    "expiryPast": "Chọn một thời điểm trong tương lai.",
+    "maxLifetime": "Quản trị viên giới hạn liên kết tối đa {{days}} ngày.",
+    "protect": "Yêu cầu người tải lên nhập mật khẩu",
+    "password": "Mật khẩu",
+    "passwordHelp": "Người tải lên nhập mật khẩu này trước khi gửi được tệp.",
+    "passwordKeep": "Để trống để giữ mật khẩu hiện tại.",
+    "passwordRequired": "Nhập mật khẩu hoặc tạo tự động.",
+    "passwordMin": "Ít nhất {{n}} ký tự.",
+    "passwordMix": "Dùng ít nhất một chữ cái và một chữ số.",
+    "generate": "Tạo tự động",
+    "maxFiles": "Số tệp tối đa",
+    "maxFileSize": "Dung lượng tối đa mỗi tệp",
+    "maxTotal": "Giới hạn tổng dung lượng tải lên",
+    "maxTotalHelp": "Tổng mọi thứ được tải lên qua liên kết này. Tệp nhận được sẽ tính vào dung lượng lưu trữ của bạn.",
+    "unit": "Đơn vị",
+    "unlimited": "Không giới hạn",
+    "notify": "Gửi email cho tôi khi có tệp mới",
+    "notifyHelp": "Bạn nhận một email khi người tải lên hoàn tất.",
+    "notifyNoSmtp": "Máy chủ này chưa thiết lập email nên thông báo đang tắt.",
+    "openWarning": "Bất kỳ ai có liên kết đều có thể tải lên mà không cần mật khẩu và không giới hạn tổng. Hãy cân nhắc đặt mật khẩu hoặc giới hạn.",
+    "cancel": "Hủy",
+    "submit": "Tạo liên kết",
+    "save": "Lưu"
+  },
+  "types": {
+    "help": "Để trống tất cả để chấp nhận mọi loại tệp.",
+    "document": "Tài liệu",
+    "documentHelp": "PDF, Word, Excel, PowerPoint, văn bản, ZIP, RAR, 7z",
+    "media": "Đa phương tiện",
+    "mediaHelp": "Ảnh, video và âm thanh",
+    "other": "Khác",
+    "otherHelp": "Nhập phần mở rộng không có dấu chấm, phân tách bằng dấu cách, dấu phẩy, dấu gạch ngang hoặc dấu gạch đứng.",
+    "otherPlaceholder": "vd: dwg, psd, ai",
+    "otherRequired": "Nhập ít nhất một phần mở rộng.",
+    "otherInvalid": "Chỉ dùng chữ cái và chữ số, tối đa 16 ký tự mỗi phần.",
+    "tooMany": "Tối đa {{n}} phần mở rộng."
+  },
+  "fields": {
+    "help": "Những gì trang tải lên yêu cầu.",
+    "name": "Tên",
+    "email": "Email",
+    "note": "Ghi chú"
+  },
+  "policy": {
+    "hidden": "Ẩn",
+    "optional": "Tùy chọn",
+    "required": "Bắt buộc"
+  },
+  "created": {
+    "title": "Liên kết nhận tệp",
+    "ready": "Liên kết nhận tệp của bạn đã sẵn sàng:",
+    "until": "Đến {{date}}",
+    "total": "Tối đa {{size}}",
+    "close": "Đóng",
+    "downloadQr": "Tải mã QR",
+    "qr": "Mã QR của liên kết nhận tệp"
+  },
+  "detail": {
+    "title": "Chi tiết liên kết nhận tệp",
+    "created": "Đã tạo",
+    "files": "Tệp đã nhận",
+    "from": "Từ",
+    "anonymous": "Ẩn danh",
+    "receivedAt": "Đã nhận",
+    "noFiles": "Chưa nhận được gì",
+    "preview": "Mở",
+    "previewNamed": "Mở {{name}}",
+    "download": "Tải xuống",
+    "downloadNamed": "Tải xuống {{name}}",
+    "downloadAll": "Tải xuống tất cả (ZIP)",
+    "copyToFiles": "Sao chép vào Tệp của tôi",
+    "copyNamed": "Sao chép {{name}} vào Tệp của tôi",
+    "copied": "{{name}} đã có trong Tệp của tôi.",
+    "deleteFile": "Xóa",
+    "deleteNamed": "Xóa {{name}}",
+    "deleteFileTitle": "Xóa tệp này?",
+    "deleteFileText": "{{name}} sẽ bị xóa vĩnh viễn và không còn tính vào dung lượng lưu trữ của bạn."
+  },
+  "delete": {
+    "title": "Xóa liên kết nhận tệp này?",
+    "text": "Liên kết ngừng hoạt động ngay và các tệp nhận qua liên kết bị xóa. Bản sao trong Tệp của tôi vẫn được giữ.",
+    "confirm": "Xóa"
+  }
+}

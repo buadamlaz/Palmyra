@@ -46,7 +46,7 @@ const PATH: &str = "/api/v1/settings/effective";
 const BODY_CAP: usize = 64 * 1024;
 const GIB: u64 = 1024 * 1024 * 1024;
 const LOCAL_PASSWORD_HASH: &str = "$argon2id$v=19$m=19456,t=2,p=1$c2V0dGluZ3M$Zml4dHVyZQ";
-const EFFECTIVE_FIELDS: [&str; 13] = [
+const EFFECTIVE_FIELDS: [&str; 14] = [
     "aliasPattern",
     "maxConcurrentTransfers",
     "maxFileSizeBytes",
@@ -55,6 +55,7 @@ const EFFECTIVE_FIELDS: [&str; 13] = [
     "publicLinkPasswordMinLength",
     "quotaBytes",
     "receivedRetentionMaxDays",
+    "reverseShareDefaultMaxTotalBytes",
     "smtpConfigured",
     "storageProvider",
     "trustedDeviceDurationDays",
@@ -281,6 +282,7 @@ async fn it_settings_effective_shape_and_no_secrets() {
             "trustedDevicesEnabled": true,
             "trustedDeviceDurationDays": 14,
             "receivedRetentionMaxDays": 90,
+            "reverseShareDefaultMaxTotalBytes": GIB,
             "smtpConfigured": true,
             "storageProvider": "local",
             "maxConcurrentTransfers": 5,

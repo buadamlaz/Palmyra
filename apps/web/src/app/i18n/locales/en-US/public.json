@@ -51,5 +51,50 @@
     "title": "This link is not available",
     "text": "The share may have expired, reached its download limit or been removed by its owner. If you still need the files, ask the person who shared them for a new link.",
     "home": "Go to the home page"
+  },
+  "receive": {
+    "untitled": "Send files",
+    "rules": {
+      "types": "Accepted: {{list}}",
+      "size": "Up to {{size}} per file",
+      "files": "{{n}} more files",
+      "total": "{{size}} left",
+      "expires": "Open until {{date}}"
+    },
+    "drop": {
+      "title": "Drop files here or click to choose",
+      "text": "Your files go straight to the person who sent you this link."
+    },
+    "remove": "Remove {{name}}",
+    "fields": {
+      "name": "Your name",
+      "email": "Your email",
+      "note": "Note",
+      "password": "Password",
+      "required": "This field is required.",
+      "emailInvalid": "Enter a valid email address."
+    },
+    "problem": {
+      "type": "This file type is not accepted.",
+      "size": "Larger than {{size}}.",
+      "empty": "Empty files cannot be sent.",
+      "files": "This link accepts only {{n}} more files.",
+      "total": "The selection is larger than the {{size}} this link still accepts."
+    },
+    "send": "Send",
+    "sendCount": "Send {{n}} files",
+    "progress": {
+      "title": "Uploading: {{sent}} of {{total}}"
+    },
+    "done": {
+      "title": "Files sent",
+      "partial": "Some files could not be sent",
+      "text": "{{n}} files were delivered.",
+      "again": "Send more files"
+    },
+    "unavailable": {
+      "title": "This upload link is not available",
+      "text": "It may have expired, reached its limit or been turned off by its owner. Ask the person who sent it for a new link."
+    }
   }
 }

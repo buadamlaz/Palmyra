@@ -62,6 +62,7 @@
     "password": "Mot de passe",
     "passwordHelp": "Les visiteurs saisissent ce mot de passe avant de voir les fichiers.",
     "passwordMin": "Au moins {{n}} caractères.",
+    "passwordMix": "Le mot de passe doit contenir au moins une lettre et un chiffre.",
     "generate": "Générer",
     "maxViews": "Limite de vues",
     "maxDownloads": "Limite de téléchargements",

@@ -62,6 +62,7 @@
     "password": "Hasło",
     "passwordHelp": "Odwiedzający wpisują to hasło, zanim zobaczą pliki.",
     "passwordMin": "Co najmniej znaków: {{n}}.",
+    "passwordMix": "Hasło musi zawierać co najmniej jedną literę i jedną cyfrę.",
     "generate": "Generuj",
     "maxViews": "Limit wyświetleń",
     "maxDownloads": "Limit pobrań",

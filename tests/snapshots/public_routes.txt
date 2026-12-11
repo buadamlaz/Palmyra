@@ -11,6 +11,16 @@ GET /api/v1/bootstrap public
 GET /api/v1/public/branding/{asset} public
 GET /api/v1/public/invites/{token} public
 POST /api/v1/public/invites/{token}/accept public
+GET /api/v1/public/reverse-shares/{alias} public
+POST /api/v1/public/reverse-shares/{alias}/sessions public
+POST /api/v1/public/reverse-shares/{alias}/sessions/current/complete public+grant
+POST /api/v1/public/reverse-shares/{alias}/transfers public+grant
+POST /api/v1/public/reverse-shares/{alias}/transfers/{id}/complete public+grant
+POST /api/v1/public/reverse-shares/{alias}/uploads/tus public+grant
+HEAD /api/v1/public/reverse-shares/{alias}/uploads/tus/{id} public+grant
+POST /api/v1/public/reverse-shares/{alias}/uploads/tus/{id} public+grant
+PATCH /api/v1/public/reverse-shares/{alias}/uploads/tus/{id} public+grant
+DELETE /api/v1/public/reverse-shares/{alias}/uploads/tus/{id} public+grant
 GET /api/v1/public/shares/{alias} public
 GET /api/v1/public/shares/{alias}/archive public+grant
 POST /api/v1/public/shares/{alias}/authorize public

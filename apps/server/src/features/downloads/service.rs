@@ -15,6 +15,7 @@ use crate::domain::content_disposition::{ContentDisposition, DispositionType};
 use crate::domain::http_range::{self, ByteRange, CurrentValidators, RangeDecision};
 use crate::features::files::FileId;
 use crate::features::folders::visibility::folder_hidden_sql;
+use crate::features::reverse_shares::model::ReceivedFileId;
 use crate::features::users::model::UserId;
 use crate::infra::db::DbPools;
 use crate::infra::http::etag::matches_validator;
@@ -28,6 +29,34 @@ const RESOLVE: &str = concat!(
     folder_hidden_sql!("f.folder_id", "f.owner_id")
 );
 
+const RESOLVE_RECEIVED: &str =
+    "SELECT r.name, r.mime_type, o.size_bytes, o.checksum, o.object_key, \
+        o.provider \
+       FROM received_files r JOIN storage_objects o ON o.id = r.storage_object_id \
+       JOIN reverse_shares rs ON rs.id = r.reverse_share_id \
+      WHERE r.id = ?1 AND r.owner_id = ?2 AND o.state = 'active' \
+        AND (rs.suspended_reason IS NULL OR rs.suspended_reason <> 'deleting')";
+
+/// What a download names: a file in My Files, or a file received through a
+/// reverse share. Both are resolved for their owner only.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum StoredRef {
+    File(FileId),
+    Received(ReceivedFileId),
+}
+
+impl From<FileId> for StoredRef {
+    fn from(file: FileId) -> Self {
+        Self::File(file)
+    }
+}
+
+impl From<ReceivedFileId> for StoredRef {
+    fn from(file: ReceivedFileId) -> Self {
+        Self::Received(file)
+    }
+}
+
 #[derive(Clone)]
 pub struct DownloadService {
     pools: DbPools,
@@ -37,7 +66,7 @@ pub struct DownloadService {
 
 pub struct DownloadRequest<'a> {
     pub owner: UserId,
-    pub file: FileId,
+    pub file: StoredRef,
     pub disposition: DispositionType,
     pub headers: &'a HeaderMap,
 }
@@ -116,7 +145,7 @@ impl DownloadService {
     pub(super) async fn serve(
         &self,
         owner: UserId,
-        file: FileId,
+        file: StoredRef,
         headers: &HeaderMap,
         plan: impl FnOnce(&StoredFile) -> Result<Plan, DownloadError>,
     ) -> Result<Delivery, DownloadError> {
@@ -285,9 +314,13 @@ impl DownloadService {
         Ok(Delivery::Redirect(location))
     }
 
-    async fn resolve(&self, owner: UserId, file: FileId) -> Result<StoredFile, DownloadError> {
-        let row = sqlx::query(RESOLVE)
-            .bind(file.to_string())
+    async fn resolve(&self, owner: UserId, file: StoredRef) -> Result<StoredFile, DownloadError> {
+        let (sql, id) = match file {
+            StoredRef::File(file) => (RESOLVE, file.to_string()),
+            StoredRef::Received(file) => (RESOLVE_RECEIVED, file.to_string()),
+        };
+        let row = sqlx::query(sql)
+            .bind(id)
             .bind(owner.to_string())
             .fetch_optional(self.pools.reader().executor())
             .await?
@@ -311,7 +344,7 @@ impl DownloadService {
     async fn read_failure(
         &self,
         owner: UserId,
-        file: FileId,
+        file: StoredRef,
         error: crate::storage::error::StorageError,
     ) -> DownloadError {
         let failure = DownloadError::from_storage(error);

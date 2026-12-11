@@ -136,7 +136,7 @@ async fn download_content(
     let delivery = service
         .deliver(DownloadRequest {
             owner: principal.user_id,
-            file,
+            file: file.into(),
             disposition,
             headers: request.headers(),
         })

@@ -13,7 +13,6 @@ use crate::features::folders::{resolve_writable_folder, FolderError};
 use crate::features::quota::model::{HoldRequest, ReleaseReason, ReservationContext};
 use crate::features::quota::service::QuotaService;
 use crate::features::settings::SettingsHandle;
-use crate::features::users::model::UserId;
 use crate::infra::crypto::hkdf::KeyRing;
 use crate::infra::db::{DbError, DbPools, WriteTx};
 use crate::infra::http::error::ApiError;
@@ -31,7 +30,7 @@ use super::classify::Classification;
 use super::error::TransferError;
 use super::finalize::Finalizer;
 use super::model::{
-    SessionItemId, TransferFileView, TransferSessionId, TransferSessionSummary,
+    SessionItemId, TransferFileView, TransferOwner, TransferSessionId, TransferSessionSummary,
     TransferSessionView, ValidatedSession, SESSION_TTL,
 };
 use super::presentation::{file_view, session_view, summary};
@@ -161,10 +160,11 @@ impl TransferService {
 
     pub async fn create(
         &self,
-        owner: UserId,
+        owner: impl Into<TransferOwner>,
         request: ValidatedSession,
         claim: &Claim,
     ) -> Result<ReplayEnvelope, TransferError> {
+        let owner: TransferOwner = owner.into();
         let now = self.now()?;
         let expires_at = Timestamp::try_from(now.get() + SESSION_TTL)?;
         let id = TransferSessionId::generate(self.clock.as_ref());
@@ -180,16 +180,18 @@ impl TransferService {
             .await
     }
 
-    async fn admit(
+    /// Admits a declared upload inside the caller's transaction. A reverse
+    /// share runs its own link checks in the same transaction first.
+    pub async fn admit(
         &self,
         tx: &mut WriteTx<'_>,
-        owner: UserId,
+        owner: TransferOwner,
         request: &ValidatedSession,
         id: TransferSessionId,
         now: Timestamp,
         expires_at: Timestamp,
     ) -> Result<TransferSessionView, TransferError> {
-        if repo::owner_is_active(tx.executor(), owner).await? != Some(true) {
+        if repo::owner_is_active(tx.executor(), owner.user()).await? != Some(true) {
             return Err(TransferError::AccountInactive);
         }
         let policy_max = self.settings.load().quotas.max_file_size_bytes;
@@ -199,7 +201,7 @@ impl TransferService {
         let base_depth = match request.target {
             None => 0,
             Some(folder) => {
-                let target = resolve_writable_folder(tx.executor(), owner, folder).await?;
+                let target = resolve_writable_folder(tx.executor(), owner.user(), folder).await?;
                 i64::from(target.depth) + 1
             }
         };
@@ -214,14 +216,14 @@ impl TransferService {
         materialize(
             tx,
             self.clock.as_ref(),
-            owner,
+            owner.user(),
             request.target,
             base_depth,
             &TreePlan::of(&request.files),
             now,
         )
         .await?;
-        self.quota.admit(tx, owner, reserved.total).await?;
+        self.quota.admit(tx, owner.user(), reserved.total).await?;
 
         let file_count = u32::try_from(request.files.len())
             .map_err(|_| TransferError::Invariant { what: "file_count" })?;
@@ -277,9 +279,13 @@ impl TransferService {
             .hold(
                 tx,
                 HoldRequest {
-                    owner,
+                    owner: owner.user(),
                     session: id,
-                    context: ReservationContext::MyFiles,
+                    context: if owner.is_reverse_share() {
+                        ReservationContext::ReverseShare
+                    } else {
+                        ReservationContext::MyFiles
+                    },
                     reserved: reserved.total,
                     expires_at,
                 },
@@ -288,10 +294,10 @@ impl TransferService {
         self.view_in_tx(tx, owner, id).await
     }
 
-    async fn view_in_tx(
+    pub async fn view_in_tx(
         &self,
         tx: &mut WriteTx<'_>,
-        owner: UserId,
+        owner: TransferOwner,
         id: TransferSessionId,
     ) -> Result<TransferSessionView, TransferError> {
         let session = repo::find_session(tx.executor(), owner, id)
@@ -303,7 +309,7 @@ impl TransferService {
 
     pub async fn list(
         &self,
-        owner: UserId,
+        owner: crate::features::users::model::UserId,
         query: ListQuery,
     ) -> Result<Page<TransferSessionSummary>, TransferError> {
         let mut connection = self
@@ -336,9 +342,10 @@ impl TransferService {
 
     pub async fn detail(
         &self,
-        owner: UserId,
+        owner: impl Into<TransferOwner>,
         id: TransferSessionId,
     ) -> Result<TransferSessionView, TransferError> {
+        let owner: TransferOwner = owner.into();
         let mut connection = self
             .pools
             .reader()
@@ -396,7 +403,7 @@ impl TransferService {
     async fn cancel_session_in_tx(
         &self,
         tx: &mut WriteTx<'_>,
-        owner: UserId,
+        owner: TransferOwner,
         session: &SessionRow,
         now: Timestamp,
     ) -> Result<u64, TransferError> {
@@ -419,7 +426,7 @@ impl TransferService {
     async fn close_session(
         &self,
         tx: &mut WriteTx<'_>,
-        owner: UserId,
+        owner: TransferOwner,
         session: &SessionRow,
         to: TransferSessionState,
         now: Timestamp,
@@ -464,9 +471,10 @@ impl TransferService {
 
     pub async fn complete(
         &self,
-        owner: UserId,
+        owner: impl Into<TransferOwner>,
         id: TransferSessionId,
     ) -> Result<TransferSessionView, TransferError> {
+        let owner: TransferOwner = owner.into();
         let now = self.now()?;
         self.pools
             .write_tx(self.clock.as_ref(), COMPLETE_TRANSACTION, async |tx| {
@@ -502,10 +510,11 @@ impl TransferService {
 
     pub async fn retry_item(
         &self,
-        owner: UserId,
+        owner: impl Into<TransferOwner>,
         id: TransferSessionId,
         item_id: SessionItemId,
     ) -> Result<TransferFileView, TransferError> {
+        let owner: TransferOwner = owner.into();
         let now = self.now()?;
         let retried = self
             .pools
@@ -571,11 +580,12 @@ impl TransferService {
 
     pub async fn fail_item(
         &self,
-        owner: UserId,
+        owner: impl Into<TransferOwner>,
         id: TransferSessionId,
         item_id: SessionItemId,
         failure: ErrorParts,
     ) -> Result<(), TransferError> {
+        let owner: TransferOwner = owner.into();
         let recordable = ErrorCode::ALL
             .iter()
             .find(|code| code.as_str() == failure.code)
@@ -640,10 +650,11 @@ impl TransferService {
 
     pub async fn observe_expiry(
         &self,
-        owner: UserId,
+        owner: impl Into<TransferOwner>,
         id: TransferSessionId,
         request_id: Option<&str>,
     ) {
+        let owner: TransferOwner = owner.into();
         let failure = ErrorParts::of(ErrorCode::TransferSessionExpired, request_id);
         let outcome = async {
             let now = self.now()?;

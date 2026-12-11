@@ -51,5 +51,50 @@
     "title": "Den här länken är inte tillgänglig",
     "text": "Delningen kan ha upphört, nått sin nedladdningsgräns eller tagits bort av ägaren. Om du fortfarande behöver filerna kan du be personen som delade dem om en ny länk.",
     "home": "Gå till startsidan"
+  },
+  "receive": {
+    "untitled": "Skicka filer",
+    "rules": {
+      "types": "Godkända: {{list}}",
+      "size": "Upp till {{size}} per fil",
+      "files": "{{n}} filer till",
+      "total": "{{size}} kvar",
+      "expires": "Öppen till {{date}}"
+    },
+    "drop": {
+      "title": "Släpp filer här eller klicka för att välja",
+      "text": "Dina filer går direkt till personen som skickade den här länken."
+    },
+    "remove": "Ta bort {{name}}",
+    "fields": {
+      "name": "Ditt namn",
+      "email": "Din e-post",
+      "note": "Anteckning",
+      "password": "Lösenord",
+      "required": "Det här fältet är obligatoriskt.",
+      "emailInvalid": "Ange en giltig e-postadress."
+    },
+    "problem": {
+      "type": "Den här filtypen accepteras inte.",
+      "size": "Större än {{size}}.",
+      "empty": "Tomma filer kan inte skickas.",
+      "files": "Den här länken tar bara emot {{n}} filer till.",
+      "total": "Urvalet är större än de {{size}} som länken fortfarande tar emot."
+    },
+    "send": "Skicka",
+    "sendCount": "Skicka {{n}} filer",
+    "progress": {
+      "title": "Laddar upp: {{sent}} av {{total}}"
+    },
+    "done": {
+      "title": "Filer skickade",
+      "partial": "Vissa filer kunde inte skickas",
+      "text": "{{n}} filer levererades.",
+      "again": "Skicka fler filer"
+    },
+    "unavailable": {
+      "title": "Den här uppladdningslänken är inte tillgänglig",
+      "text": "Den kan ha gått ut, nått sin gräns eller stängts av av ägaren. Be personen som skickade den om en ny länk."
+    }
   }
 }

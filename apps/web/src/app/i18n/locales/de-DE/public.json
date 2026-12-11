@@ -51,5 +51,50 @@
     "title": "Dieser Link ist nicht verfügbar",
     "text": "Die Freigabe ist möglicherweise abgelaufen, hat ihr Download-Limit erreicht oder wurde vom Besitzer entfernt. Wenn du die Dateien weiterhin brauchst, bitte die Person, die sie geteilt hat, um einen neuen Link.",
     "home": "Zur Startseite"
+  },
+  "receive": {
+    "untitled": "Dateien senden",
+    "rules": {
+      "types": "Akzeptiert: {{list}}",
+      "size": "Bis zu {{size}} pro Datei",
+      "files": "Noch {{n}} Dateien",
+      "total": "Noch {{size}}",
+      "expires": "Offen bis {{date}}"
+    },
+    "drop": {
+      "title": "Dateien hierher ziehen oder zum Auswählen klicken",
+      "text": "Ihre Dateien gehen direkt an die Person, die Ihnen diesen Link geschickt hat."
+    },
+    "remove": "{{name}} entfernen",
+    "fields": {
+      "name": "Ihr Name",
+      "email": "Ihre E-Mail",
+      "note": "Notiz",
+      "password": "Passwort",
+      "required": "Dieses Feld ist erforderlich.",
+      "emailInvalid": "Geben Sie eine gültige E-Mail-Adresse ein."
+    },
+    "problem": {
+      "type": "Dieser Dateityp wird nicht akzeptiert.",
+      "size": "Größer als {{size}}.",
+      "empty": "Leere Dateien können nicht gesendet werden.",
+      "files": "Dieser Link akzeptiert nur noch {{n}} Dateien.",
+      "total": "Die Auswahl ist größer als die {{size}}, die dieser Link noch annimmt."
+    },
+    "send": "Senden",
+    "sendCount": "{{n}} Dateien senden",
+    "progress": {
+      "title": "Hochladen: {{sent}} von {{total}}"
+    },
+    "done": {
+      "title": "Dateien gesendet",
+      "partial": "Einige Dateien konnten nicht gesendet werden",
+      "text": "{{n}} Dateien wurden zugestellt.",
+      "again": "Weitere Dateien senden"
+    },
+    "unavailable": {
+      "title": "Dieser Upload-Link ist nicht verfügbar",
+      "text": "Er ist möglicherweise abgelaufen, hat sein Limit erreicht oder wurde vom Eigentümer deaktiviert. Bitten Sie die Person, die ihn geschickt hat, um einen neuen Link."
+    }
   }
 }

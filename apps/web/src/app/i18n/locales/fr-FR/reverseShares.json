@@ -1,1 +1,169 @@
-{}
+{
+  "pageTitle": "Liens de réception",
+  "actions": {
+    "create": "Créer un lien de réception",
+    "copy": "Copier le lien",
+    "copied": "Lien copié",
+    "open": "Détails",
+    "openPage": "Ouvrir la page d'envoi",
+    "edit": "Modifier",
+    "disable": "Désactiver",
+    "enable": "Activer",
+    "delete": "Supprimer",
+    "more": "Actions pour {{name}}",
+    "retry": "Réessayer",
+    "loadMore": "Charger plus"
+  },
+  "columns": {
+    "name": "Nom",
+    "state": "Statut",
+    "security": "Sécurité",
+    "files": "Fichiers",
+    "size": "Taille",
+    "actions": "Actions"
+  },
+  "search": {
+    "label": "Rechercher des liens de réception"
+  },
+  "filter": {
+    "label": "Afficher",
+    "all": "Tous",
+    "active": "Actifs",
+    "ended": "Terminés"
+  },
+  "state": {
+    "active": "Actif",
+    "inactive": "Désactivé",
+    "expired": "Expiré",
+    "suspended": "Suspendu"
+  },
+  "expiry": {
+    "never": "Sans expiration",
+    "left": "{{time}} restant(s)"
+  },
+  "security": {
+    "password": "Mot de passe",
+    "open": "Public"
+  },
+  "empty": {
+    "title": "Aucun lien de réception",
+    "text": "Créez un lien et envoyez-le à qui vous voulez : ils vous envoient des fichiers sans compte.",
+    "filtered": "Aucun lien de réception trouvé"
+  },
+  "sections": {
+    "layout": "Mise en page",
+    "expiry": "Expiration",
+    "password": "Protection par mot de passe",
+    "limits": "Limites",
+    "types": "Types de fichiers autorisés",
+    "fields": "Informations sur l'expéditeur",
+    "notify": "Notification par e-mail"
+  },
+  "layout": {
+    "standard": "Mise en page par défaut",
+    "standardHelp": "Une simple carte d'envoi.",
+    "hero": "Style WeTransfer",
+    "heroHelp": "Un arrière-plan plein écran avec la carte d'envoi par-dessus."
+  },
+  "summary": {
+    "never": "Sans expiration",
+    "on": "Activé",
+    "off": "Désactivé",
+    "unlimited": "Illimité",
+    "allTypes": "Tous les types"
+  },
+  "form": {
+    "title": "Créer un lien de réception",
+    "editTitle": "Modifier le lien de réception",
+    "name": "Nom du lien",
+    "namePlaceholder": "Par exemple : Documents du projet, Photos de mariage",
+    "nameRequired": "Un nom de lien est requis.",
+    "description": "Description",
+    "descriptionPlaceholder": "Facultatif : affichée aux expéditeurs",
+    "expiryHelp": "Laissez vide pour que le lien n'expire jamais.",
+    "expiryPlaceholder": "Sans expiration",
+    "expiryRequired": "Votre administrateur exige une date d'expiration.",
+    "expiryPast": "Choisissez une date future.",
+    "maxLifetime": "Votre administrateur limite les liens à {{days}} jours.",
+    "protect": "Demander un mot de passe aux expéditeurs",
+    "password": "Mot de passe",
+    "passwordHelp": "Les expéditeurs saisissent ce mot de passe avant de pouvoir envoyer des fichiers.",
+    "passwordKeep": "Laissez vide pour conserver le mot de passe actuel.",
+    "passwordRequired": "Saisissez un mot de passe ou générez-en un.",
+    "passwordMin": "Au moins {{n}} caractères.",
+    "passwordMix": "Utilisez au moins une lettre et un chiffre.",
+    "generate": "Générer",
+    "maxFiles": "Nombre maximal de fichiers",
+    "maxFileSize": "Taille maximale par fichier",
+    "maxTotal": "Limite totale d'envoi",
+    "maxTotalHelp": "Tout ce qui est envoyé via ce lien, au total. Les fichiers reçus comptent dans votre stockage.",
+    "unit": "Unité",
+    "unlimited": "Illimité",
+    "notify": "M'envoyer un e-mail à l'arrivée de fichiers",
+    "notifyHelp": "Vous recevez un e-mail quand un expéditeur a terminé.",
+    "notifyNoSmtp": "L'e-mail n'est pas configuré sur ce serveur, les notifications sont donc désactivées.",
+    "openWarning": "Toute personne disposant du lien peut envoyer des fichiers sans mot de passe et sans limite totale. Pensez à définir un mot de passe ou une limite.",
+    "cancel": "Annuler",
+    "submit": "Créer le lien",
+    "save": "Enregistrer"
+  },
+  "types": {
+    "help": "Ne cochez rien pour accepter tous les types de fichiers.",
+    "document": "Documents",
+    "documentHelp": "PDF, Word, Excel, PowerPoint, texte, ZIP, RAR, 7z",
+    "media": "Médias",
+    "mediaHelp": "Photos, vidéos et audio",
+    "other": "Autre",
+    "otherHelp": "Saisissez les extensions sans le point, séparées par des espaces, virgules, tirets ou barres verticales.",
+    "otherPlaceholder": "p. ex. dwg, psd, ai",
+    "otherRequired": "Saisissez au moins une extension.",
+    "otherInvalid": "Lettres et chiffres uniquement, 16 maximum chacune.",
+    "tooMany": "{{n}} extensions au maximum au total."
+  },
+  "fields": {
+    "help": "Ce que demande la page d'envoi.",
+    "name": "Nom",
+    "email": "E-mail",
+    "note": "Note"
+  },
+  "policy": {
+    "hidden": "Masqué",
+    "optional": "Facultatif",
+    "required": "Obligatoire"
+  },
+  "created": {
+    "title": "Lien de réception",
+    "ready": "Votre lien de réception est prêt :",
+    "until": "Jusqu'au {{date}}",
+    "total": "Jusqu'à {{size}}",
+    "close": "Fermer",
+    "downloadQr": "Télécharger le code QR",
+    "qr": "Code QR du lien de réception"
+  },
+  "detail": {
+    "title": "Détails du lien de réception",
+    "created": "Créé",
+    "files": "Fichiers reçus",
+    "from": "De",
+    "anonymous": "Anonyme",
+    "receivedAt": "Reçu",
+    "noFiles": "Rien reçu pour l'instant",
+    "preview": "Ouvrir",
+    "previewNamed": "Ouvrir {{name}}",
+    "download": "Télécharger",
+    "downloadNamed": "Télécharger {{name}}",
+    "downloadAll": "Tout télécharger (ZIP)",
+    "copyToFiles": "Copier dans Mes fichiers",
+    "copyNamed": "Copier {{name}} dans Mes fichiers",
+    "copied": "{{name}} est maintenant dans Mes fichiers.",
+    "deleteFile": "Supprimer",
+    "deleteNamed": "Supprimer {{name}}",
+    "deleteFileTitle": "Supprimer ce fichier ?",
+    "deleteFileText": "{{name}} est supprimé définitivement et ne compte plus dans votre stockage."
+  },
+  "delete": {
+    "title": "Supprimer ce lien de réception ?",
+    "text": "Le lien cesse de fonctionner immédiatement et les fichiers reçus par ce biais sont supprimés. Les copies dans Mes fichiers sont conservées.",
+    "confirm": "Supprimer"
+  }
+}

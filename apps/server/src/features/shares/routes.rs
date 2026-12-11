@@ -114,7 +114,7 @@ async fn list_shares(
         (status = 404, description = "`FILE_NOT_FOUND` or `FOLDER_NOT_FOUND`: a selected item is unknown or belongs to another user.", body = ApiErrorBody),
         (status = 409, description = "`SHARE_ALIAS_TAKEN`, `FOLDER_DELETING`, `IDEMPOTENCY_KEY_CONFLICT` or `IDEMPOTENCY_REQUEST_IN_PROGRESS`.", body = ApiErrorBody),
         (status = 415, description = "The request is not JSON.", body = ApiErrorBody),
-        (status = 422, description = "`VALIDATION_ERROR` (for example a past `expiresAt`, an expiry beyond the configured maximum public link lifetime, a password shorter than 8 characters, or no items) or `BATCH_TOO_LARGE`.", body = ApiErrorBody),
+        (status = 422, description = "`VALIDATION_ERROR` (for example a past `expiresAt`, an expiry beyond the configured maximum public link lifetime, a password shorter than the configured minimum (at least 8 characters) or without both a letter and a digit, or no items) or `BATCH_TOO_LARGE`.", body = ApiErrorBody),
         (status = 429, description = "Rate limited.", body = ApiErrorBody),
     )
 )]
@@ -276,7 +276,7 @@ async fn delete_share(
         (status = 403, description = "The CSRF proof or origin is missing or not allowed, or the session is restricted.", body = ApiErrorBody),
         (status = 404, description = "`SHARE_NOT_FOUND`.", body = ApiErrorBody),
         (status = 415, description = "The request is not JSON.", body = ApiErrorBody),
-        (status = 422, description = "`VALIDATION_ERROR`: the password is shorter than 8 characters, longer than 256 bytes or holds a control character.", body = ApiErrorBody),
+        (status = 422, description = "`VALIDATION_ERROR`: the password is shorter than the configured minimum (at least 8 characters), lacks a letter or a digit, is longer than 256 bytes or holds a control character.", body = ApiErrorBody),
         (status = 429, description = "Rate limited.", body = ApiErrorBody),
     )
 )]

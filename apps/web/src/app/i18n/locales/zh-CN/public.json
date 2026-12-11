@@ -51,5 +51,50 @@
     "title": "此链接不可用",
     "text": "共享可能已过期、已达到下载上限，或已被所有者删除。如果你仍需要这些文件，请向共享者索取新链接。",
     "home": "前往首页"
+  },
+  "receive": {
+    "untitled": "发送文件",
+    "rules": {
+      "types": "接受：{{list}}",
+      "size": "每个文件最大 {{size}}",
+      "files": "还可再发 {{n}} 个文件",
+      "total": "剩余 {{size}}",
+      "expires": "开放至 {{date}}"
+    },
+    "drop": {
+      "title": "将文件拖到此处，或点击选择",
+      "text": "你的文件会直接发给把此链接发给你的人。"
+    },
+    "remove": "移除 {{name}}",
+    "fields": {
+      "name": "你的姓名",
+      "email": "你的邮箱",
+      "note": "备注",
+      "password": "密码",
+      "required": "此项为必填。",
+      "emailInvalid": "请输入有效的邮箱地址。"
+    },
+    "problem": {
+      "type": "不接受此文件类型。",
+      "size": "超过 {{size}}。",
+      "empty": "无法发送空文件。",
+      "files": "此链接只能再接收 {{n}} 个文件。",
+      "total": "所选文件超过了此链接还能接收的 {{size}}。"
+    },
+    "send": "发送",
+    "sendCount": "发送 {{n}} 个文件",
+    "progress": {
+      "title": "上传中：{{sent}} / {{total}}"
+    },
+    "done": {
+      "title": "文件已发送",
+      "partial": "部分文件无法发送",
+      "text": "已送达 {{n}} 个文件。",
+      "again": "发送更多文件"
+    },
+    "unavailable": {
+      "title": "此上传链接不可用",
+      "text": "它可能已过期、已达到上限，或已被所有者关闭。请向发送链接的人索取新链接。"
+    }
   }
 }

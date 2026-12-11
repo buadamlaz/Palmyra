@@ -181,7 +181,9 @@ impl S3Service {
             .await
             .map_err(DbError::from)?;
         let ctx = load_context(&mut connection, item).await?;
-        Ok(ctx.filter(|ctx| ctx.owner == Some(owner) && ctx.session == session))
+        Ok(ctx.filter(|ctx| {
+            ctx.owner == Some(owner) && ctx.upload_session.is_none() && ctx.session == session
+        }))
     }
 
     fn open_from(&self, ctx: ItemContext) -> Result<Open, TransferError> {
@@ -400,7 +402,7 @@ impl S3Service {
         let fresh = load_context(tx.executor(), item)
             .await?
             .ok_or(TransferError::SessionNotFound)?;
-        if fresh.owner != Some(owner) {
+        if fresh.owner != Some(owner) || fresh.upload_session.is_some() {
             return Err(TransferError::SessionNotFound);
         }
         if fresh.s3.is_some() {
@@ -753,7 +755,7 @@ impl S3Service {
         item: SessionItemId,
     ) -> Result<(), TransferError> {
         let ctx = self
-            .owned(caller.owner, session, item)
+            .owned(caller.owner.user(), session, item)
             .await?
             .ok_or(TransferError::MultipartNotFound)?;
         let s3 = ctx.s3.clone().ok_or(TransferError::MultipartNotFound)?;
@@ -764,7 +766,7 @@ impl S3Service {
             Ok(()) => {}
             Err(TransferError::StateInvalid) => {
                 let completed = self
-                    .owned(caller.owner, session, item)
+                    .owned(caller.owner.user(), session, item)
                     .await?
                     .is_some_and(|fresh| fresh.item_state == ItemState::Completed);
                 return Err(if completed {

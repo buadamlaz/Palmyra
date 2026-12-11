@@ -58,6 +58,10 @@ use crate::features::identity_providers::{
 };
 use crate::features::public_shares::PublicShareService;
 use crate::features::quota::reconcile::{self as quota_reconcile, QuotaReconcileContext};
+use crate::features::reverse_shares::{
+    PublicReverseShareParts, PublicReverseShareService, ReverseShareService,
+    ReverseShareServiceParts,
+};
 use crate::features::settings::{
     AdminSettingsService, EffectiveSettingsService, OperatorPolicy, SettingsError, SettingsHandle,
     SettingsService, SmtpTestService,
@@ -1010,9 +1014,39 @@ async fn initialize(
         keys: Arc::clone(&email_keys),
         base_url: config.base_url.clone(),
         auth: auth.clone(),
-        email: outbox,
+        email: outbox.clone(),
         audit: audit_service.clone(),
     });
+    let reverse_shares = ReverseShareService::new(ReverseShareServiceParts {
+        pools: database.pools().clone(),
+        clock: Arc::clone(&clock),
+        keys: Arc::clone(&email_keys),
+        settings: settings.clone(),
+        audit: audit_service.clone(),
+        downloads: downloads.clone(),
+        storage: Arc::clone(&provider),
+        zip_max_entries: config.zip_max_entries,
+    });
+    let public_reverse_shares = match tokio::task::block_in_place(|| {
+        PublicReverseShareService::new(PublicReverseShareParts {
+            pools: database.pools().clone(),
+            clock: Arc::clone(&clock),
+            settings: settings.clone(),
+            audit: audit_service.clone(),
+            transfers: transfers.clone(),
+            email: outbox,
+            storage: Arc::clone(&provider),
+            cookies: CookiePolicy::from_base_url(&config.base_url),
+        })
+    }) {
+        Ok(service) => service,
+        Err(error) => {
+            storage_health.stop().await;
+            return Err(
+                abandon_startup(database, instance, StartupError::Credentials(error)).await,
+            );
+        }
+    };
     let services = RequestServices {
         auth,
         profile,
@@ -1022,6 +1056,8 @@ async fn initialize(
         files,
         downloads,
         public_shares,
+        reverse_shares,
+        public_reverse_shares,
         transfers,
         s3,
         tus,
@@ -1381,6 +1417,8 @@ struct RequestServices {
     files: FileService,
     downloads: DownloadService,
     public_shares: PublicShareService,
+    reverse_shares: ReverseShareService,
+    public_reverse_shares: PublicReverseShareService,
     transfers: TransferService,
     s3: S3Service,
     tus: TusService,
@@ -1428,6 +1466,8 @@ fn composed_router(
             .layer(axum::Extension(services.files))
             .layer(axum::Extension(services.downloads))
             .layer(axum::Extension(services.public_shares))
+            .layer(axum::Extension(services.reverse_shares))
+            .layer(axum::Extension(services.public_reverse_shares))
             .layer(axum::Extension(services.transfers))
             .layer(axum::Extension(services.s3))
             .layer(axum::Extension(services.tus))

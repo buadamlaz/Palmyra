@@ -62,6 +62,7 @@
     "password": "Kata sandi",
     "passwordHelp": "Pengunjung memasukkan kata sandi ini sebelum melihat file.",
     "passwordMin": "Minimal {{n}} karakter.",
+    "passwordMix": "Kata sandi harus berisi setidaknya satu huruf dan satu angka.",
     "generate": "Buat otomatis",
     "maxViews": "Batas dilihat",
     "maxDownloads": "Batas unduhan",
