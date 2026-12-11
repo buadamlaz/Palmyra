@@ -91,7 +91,7 @@ describe("RequireAdmin on every Admin route", () => {
 });
 
 describe("AdminLayout", () => {
-  test("/admin redirects to /admin/users inside the shell with section navigation", async () => {
+  test("/admin redirects to the v3 users page inside the shell, with a breadcrumb home", async () => {
     const { router } = renderAdmin("/admin");
 
     await waitFor(() => {
@@ -99,52 +99,64 @@ describe("AdminLayout", () => {
     });
     expect(await screen.findByTestId("admin-page")).toBeDefined();
     expect(screen.getByTestId("app-shell")).toBeDefined();
-    expect(screen.getByRole("heading", { level: 1, name: "Administration" })).toBeDefined();
-    const sections = screen.getByRole("navigation", { name: "Administration sections" });
-    expect(
-      within(sections)
-        .getAllByRole("link")
-        .map((link) => [link.textContent, link.getAttribute("href")]),
-    ).toEqual([
-      ["Users", "/admin/users"],
-      ["Security", "/admin/security"],
-      ["SMTP", "/admin/smtp"],
-      ["Providers", "/admin/providers"],
-    ]);
+    expect(await screen.findByRole("heading", { level: 1, name: "Users" })).toBeDefined();
+    const header = screen.getByTestId("page-header");
+    expect(within(header).getByRole("link", { name: "Overview" }).getAttribute("href")).toBe(
+      "/overview",
+    );
+    expect(screen.queryByRole("navigation", { name: "Administration sections" })).toBeNull();
     expect(screen.getAllByRole("heading", { level: 1 })).toHaveLength(1);
   });
 
-  test("the active section follows the route, including a user detail page", async () => {
-    const { router, user } = renderAdmin(`/admin/users/${GRACE_ID}`);
-    await screen.findByTestId("user-identity");
-    const sections = () => screen.getByRole("navigation", { name: "Administration sections" });
-    const active = () =>
-      within(sections())
-        .getAllByRole("link")
-        .filter((link) => link.getAttribute("aria-current") === "page")
-        .map((link) => link.textContent);
-    expect(active()).toEqual(["Users"]);
+  test("the settings page shows the v3 groups closed until one is opened", async () => {
+    const { user } = renderAdmin("/admin/settings");
 
-    await user.click(within(sections()).getByRole("link", { name: "SMTP" }));
-    await waitFor(() => {
-      expect(router.state.location.pathname).toBe("/admin/smtp");
-    });
-    expect(await screen.findByTestId("admin-smtp-page")).toBeDefined();
-    expect(active()).toEqual(["SMTP"]);
+    expect(await screen.findByRole("heading", { level: 1, name: "Settings" })).toBeDefined();
+    const toggles = await screen.findAllByRole("button", { expanded: false });
+    expect(
+      ["general", "email", "providers", "security", "storage"].map((key) =>
+        within(screen.getByTestId(`settings-group-${key}`))
+          .getByRole("button")
+          .getAttribute("aria-expanded"),
+      ),
+    ).toEqual(["false", "false", "false", "false", "false"]);
+    expect(toggles.length).toBeGreaterThanOrEqual(5);
+    expect(screen.queryByTestId("settings-quotas")).toBeNull();
 
-    await user.click(within(sections()).getByRole("link", { name: "Security" }));
-    expect(await screen.findByTestId("admin-security-page")).toBeDefined();
-    expect(active()).toEqual(["Security"]);
+    await user.click(within(screen.getByTestId("settings-group-storage")).getByRole("button"));
+    expect(await screen.findByTestId("settings-quotas")).toBeDefined();
   });
 
-  test("the account menu offers Administration to administrators", async () => {
+  test.each([
+    ["/admin/smtp", "#email", ["email"]],
+    ["/admin/providers", "#providers", ["providers"]],
+    ["/admin/security", "#general,security,storage", ["general", "security", "storage"]],
+  ])("%s opens the settings page with its groups expanded", async (path, hash, groups) => {
+    const { router } = renderAdmin(path);
+
+    await waitFor(() => {
+      expect(router.state.location.pathname).toBe("/admin/settings");
+    });
+    expect(router.state.location.hash).toBe(hash);
+    await screen.findByTestId("admin-settings-page");
+    for (const key of ["general", "email", "providers", "security", "storage"]) {
+      expect(
+        within(screen.getByTestId(`settings-group-${key}`))
+          .getAllByRole("button")[0]
+          ?.getAttribute("aria-expanded"),
+      ).toBe(String(groups.includes(key)));
+    }
+  });
+
+  test("the account menu offers Settings and Users to administrators", async () => {
     stubViewportWidth(1280);
     renderAdmin("/admin/users");
     await screen.findByTestId("admin-page");
 
     const header = await screen.findByTestId("app-header");
     await userEvent.click(within(header).getByRole("button", { name: "Account menu" }));
-    expect(await screen.findByRole("menuitem", { name: "Administration" })).toBeDefined();
+    expect(await screen.findByRole("menuitem", { name: "Settings" })).toBeDefined();
+    expect(screen.getByRole("menuitem", { name: "Users" })).toBeDefined();
   });
 
   test.each(["/admin/storage", "/admin/branding", "/admin/audit", "/admin/invites"])(
@@ -166,16 +178,14 @@ describe("route loaders", () => {
     return harness;
   }
 
-  test("/admin/security primes the security settings query before the page asks for it", async () => {
-    const { router, queryClient, state } = await startAtOverview();
-    expect(queryClient.getQueryState(qk.admin.settings("security"))).toBeUndefined();
+  test("/admin/security opens the security group, which loads its settings once", async () => {
+    const { router, state } = await startAtOverview();
 
     await act(async () => {
       await router.navigate("/admin/security");
     });
 
-    expect(queryClient.getQueryState(qk.admin.settings("security"))).toBeDefined();
-    await screen.findByTestId("admin-security-page");
+    expect(await screen.findByTestId("settings-security")).toBeDefined();
     await waitFor(() => {
       expect(state.calls.settings.security).toBe(1);
     });

@@ -83,8 +83,8 @@ export function UserMenu({ user, isAdmin, onSignOut, signingOut }: UserMenuProps
       ? [
           { type: "divider" as const },
           {
-            key: PATHS.adminSecurity,
-            label: t("admin:title"),
+            key: PATHS.adminSettings,
+            label: t("common:nav.settings"),
             icon: icon(<IconSettings {...ICON} />),
           },
           {
