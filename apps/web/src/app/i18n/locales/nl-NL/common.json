@@ -13,7 +13,13 @@
   },
   "nav": {
     "overview": "Overzicht",
-    "settings": "Instellingen"
+    "settings": "Instellingen",
+    "label": "Hoofdnavigatie",
+    "open": "Navigatie openen",
+    "more": "Meer",
+    "collapse": "Navigatie invouwen",
+    "expand": "Navigatie uitvouwen",
+    "admin": "Beheer"
   },
   "header": {
     "language": "Taal",

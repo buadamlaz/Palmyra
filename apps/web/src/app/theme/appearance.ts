@@ -119,11 +119,29 @@ export const PALMYRA_TOKENS = {
  * #3fae3a carries dark green text (#052e16, 5.2:1); white on it would fail AA.
  */
 export const PALMYRA_GREEN = {
-  light: { primary: PALMYRA_PRIMARY_COLOR, link: "#1b6e22", onPrimary: null },
-  dark: { primary: "#3fae3a", link: "#5cc755", onPrimary: "#052e16" },
+  light: {
+    primary: PALMYRA_PRIMARY_COLOR,
+    link: "#1b6e22",
+    onPrimary: null,
+    primaryBg: "#ecf7ec",
+    primaryBgHover: "#dcefdb",
+  },
+  dark: {
+    primary: "#3fae3a",
+    link: "#5cc755",
+    onPrimary: "#052e16",
+    primaryBg: "#14281a",
+    primaryBgHover: "#1a3421",
+  },
 } as const satisfies Record<
   ResolvedThemeMode,
-  { primary: string; link: string; onPrimary: string | null }
+  {
+    primary: string;
+    link: string;
+    onPrimary: string | null;
+    primaryBg: string;
+    primaryBgHover: string;
+  }
 >;
 
 export function composeTheme(
@@ -138,7 +156,14 @@ export function composeTheme(
   const green = PALMYRA_GREEN[mode];
   return {
     algorithm,
-    token: { ...PALMYRA_TOKENS[mode], colorPrimary: green.primary, colorLink: green.link },
+    token: {
+      ...PALMYRA_TOKENS[mode],
+      colorPrimary: green.primary,
+      colorLink: green.link,
+      // The design package's selection tint; the generated one is greyer.
+      colorPrimaryBg: green.primaryBg,
+      colorPrimaryBgHover: green.primaryBgHover,
+    },
     ...(green.onPrimary === null
       ? {}
       : { components: { Button: { primaryColor: green.onPrimary } } }),

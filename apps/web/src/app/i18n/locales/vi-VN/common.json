@@ -13,7 +13,13 @@
   },
   "nav": {
     "overview": "Tổng quan",
-    "settings": "Cài đặt"
+    "settings": "Cài đặt",
+    "label": "Điều hướng chính",
+    "open": "Mở điều hướng",
+    "more": "Thêm",
+    "collapse": "Thu gọn điều hướng",
+    "expand": "Mở rộng điều hướng",
+    "admin": "Quản trị"
   },
   "header": {
     "language": "Ngôn ngữ",

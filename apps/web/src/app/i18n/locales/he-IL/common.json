@@ -13,7 +13,13 @@
   },
   "nav": {
     "overview": "סקירה כללית",
-    "settings": "הגדרות"
+    "settings": "הגדרות",
+    "label": "ניווט ראשי",
+    "open": "פתיחת ניווט",
+    "more": "עוד",
+    "collapse": "כיווץ ניווט",
+    "expand": "הרחבת ניווט",
+    "admin": "ניהול"
   },
   "header": {
     "language": "שפה",
