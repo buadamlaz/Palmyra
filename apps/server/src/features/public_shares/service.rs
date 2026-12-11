@@ -1,3 +1,4 @@
+use std::collections::{HashMap, HashSet};
 use std::sync::Arc;
 
 use http::HeaderMap;
@@ -9,10 +10,12 @@ use crate::domain::id::Id;
 use crate::domain::secret::Secret;
 use crate::domain::time::Timestamp;
 use crate::features::audit::model::ClientMetadata;
+use crate::features::downloads::archive::{ArchivePlan, ArchiveSource, PlanError, PreparedArchive};
 use crate::features::downloads::preview::{classify, PreviewVerdict};
+use crate::features::downloads::zip::{sanitize_segment, NodeId};
 use crate::features::downloads::{Delivery, DownloadError, DownloadRequest, DownloadService};
 use crate::features::files::FileId;
-use crate::features::folders::FolderId;
+use crate::features::folders::{folder_byte_totals, FolderId, MAX_FOLDER_DEPTH};
 use crate::infra::crypto::password::{verify_password, DummyPasswordHash, PasswordVerification};
 use crate::infra::crypto::token::Token;
 use crate::infra::crypto::CryptoError;
@@ -21,10 +24,10 @@ use crate::infra::http::cookies::{self, CookiePolicy};
 
 use super::error::PublicShareError;
 use super::model::{
-    normalize_alias, ChainLink, PublicShare, PublicShareFolder, PublicShareListing, ShareRow,
-    MAX_LISTED_CHILDREN,
+    normalize_alias, ArchiveSelection, ChainLink, PublicShare, PublicShareEntry,
+    PublicShareEntryKind, PublicShareFolder, PublicShareListing, ShareRow, MAX_LISTED_CHILDREN,
 };
-use super::repo::{self, EventKind, NewEvent, NewGrant};
+use super::repo::{self, EventKind, FileSource, NewEvent, NewGrant, SubFolder};
 
 /// Longest life of a visitor grant; an earlier share expiry shortens it.
 pub const GRANT_LIFETIME: Duration = Duration::hours(12);
@@ -53,6 +56,18 @@ pub enum ContentMode {
     Preview,
 }
 
+/// An authorized, counted archive ready to stream.
+pub struct PublicArchive {
+    pub filename: String,
+    pub prepared: PreparedArchive,
+}
+
+/// One top-level item of an archive.
+enum Top {
+    File(FileSource),
+    Folder { id: String, name: String },
+}
+
 #[derive(Clone)]
 pub struct PublicShareService {
     pools: DbPools,
@@ -60,6 +75,7 @@ pub struct PublicShareService {
     downloads: DownloadService,
     cookies: CookiePolicy,
     dummy: Arc<DummyPasswordHash>,
+    zip_max_entries: u32,
 }
 
 impl PublicShareService {
@@ -68,6 +84,7 @@ impl PublicShareService {
         clock: Arc<dyn Clock>,
         downloads: DownloadService,
         cookies: CookiePolicy,
+        zip_max_entries: u32,
     ) -> Result<Self, CryptoError> {
         Ok(Self {
             pools,
@@ -75,6 +92,7 @@ impl PublicShareService {
             downloads,
             cookies,
             dummy: Arc::new(DummyPasswordHash::new()?),
+            zip_max_entries,
         })
     }
 
@@ -164,6 +182,7 @@ impl PublicShareService {
             password_required: share.password_hash.is_some(),
             granted,
             expires_at: share.expires_at.map(|at| at.to_string()),
+            created_at: share.created_at.to_string(),
             item_count: share.item_count,
         })
     }
@@ -340,7 +359,7 @@ impl PublicShareService {
         let now = self.now()?;
         let share = self.open_share(alias, now).await?;
         let grant = self.require_grant(&share, headers, now).await?;
-        let listing = match folder {
+        let mut listing = match folder {
             None => PublicShareListing {
                 folder: None,
                 path: Vec::new(),
@@ -348,6 +367,7 @@ impl PublicShareService {
             },
             Some(folder) => self.folder_listing(&share, folder).await?,
         };
+        self.fill_folder_sizes(&share, &mut listing.items).await?;
         self.count_view(&share, &grant, client, now).await?;
         Ok(listing)
     }
@@ -371,6 +391,36 @@ impl PublicShareService {
             path,
             items,
         })
+    }
+
+    /// Folder sizes as My Files reports them: every file below, at any depth.
+    async fn fill_folder_sizes(
+        &self,
+        share: &ShareRow,
+        items: &mut [PublicShareEntry],
+    ) -> Result<(), PublicShareError> {
+        let folders: Vec<FolderId> = items
+            .iter()
+            .filter(|item| item.kind == PublicShareEntryKind::Folder)
+            .filter_map(|item| item.id.parse().ok())
+            .collect();
+        if folders.is_empty() {
+            return Ok(());
+        }
+        let totals =
+            folder_byte_totals(self.pools.reader().executor(), share.owner, folders).await?;
+        for item in items
+            .iter_mut()
+            .filter(|item| item.kind == PublicShareEntryKind::Folder)
+        {
+            let total = item
+                .id
+                .parse::<FolderId>()
+                .ok()
+                .and_then(|id| totals.get(&id).copied());
+            item.size_bytes = Some(total.unwrap_or(0));
+        }
+        Ok(())
     }
 
     async fn count_view(
@@ -472,6 +522,250 @@ impl PublicShareService {
         Ok(placement.mime_type)
     }
 
+    /// Authorizes the selection (or the whole share), counts the files this
+    /// grant has not downloaded yet and prepares the archive. The outer error
+    /// is the share's answer; the inner one is the download's own.
+    pub async fn archive(
+        &self,
+        alias: &str,
+        selection: ArchiveSelection,
+        headers: &HeaderMap,
+        client: &ClientMetadata,
+    ) -> Result<Result<PublicArchive, DownloadError>, PublicShareError> {
+        let now = self.now()?;
+        let share = self.open_share(alias, now).await?;
+        let grant = self.require_grant(&share, headers, now).await?;
+        let whole = selection.is_empty();
+        let tops = if whole {
+            self.root_tops(&share).await?
+        } else {
+            self.selected_tops(&share, &selection).await?
+        };
+        let single_folder = match tops.as_slice() {
+            [Top::Folder { name, .. }] if !whole => Some(name.clone()),
+            _ => None,
+        };
+        let (plan, files) = self.plan(&share, tops).await?;
+        let prepared = match self.downloads.prepare_archive(plan).await {
+            Ok(prepared) => prepared,
+            Err(error) => return Ok(Err(error)),
+        };
+        let kind = if whole {
+            EventKind::DownloadAll
+        } else {
+            EventKind::DownloadSelected
+        };
+        self.count_archive(&share, &grant, &files, kind, client, now)
+            .await?;
+        let base = single_folder
+            .or_else(|| share.name.clone())
+            .unwrap_or_else(|| share.alias.clone());
+        Ok(Ok(PublicArchive {
+            filename: format!("{}.zip", sanitize_segment(&base)),
+            prepared,
+        }))
+    }
+
+    async fn root_tops(&self, share: &ShareRow) -> Result<Vec<Top>, PublicShareError> {
+        let reader = self.pools.reader().executor();
+        let mut tops = Vec::new();
+        for item in repo::root_items(reader, share).await? {
+            match item.kind {
+                PublicShareEntryKind::Folder => tops.push(Top::Folder {
+                    id: item.id,
+                    name: item.name,
+                }),
+                PublicShareEntryKind::File => {
+                    // Gone since the listing query: left out like any hidden item.
+                    if let Some(source) = repo::file_source(reader, share, &item.id).await? {
+                        tops.push(Top::File(source));
+                    }
+                }
+            }
+        }
+        Ok(tops)
+    }
+
+    /// Every named id must be reachable exactly as for content and listing.
+    async fn selected_tops(
+        &self,
+        share: &ShareRow,
+        selection: &ArchiveSelection,
+    ) -> Result<Vec<Top>, PublicShareError> {
+        let reader = self.pools.reader().executor();
+        let mut tops = Vec::new();
+        let mut seen = HashSet::new();
+        for file in &selection.files {
+            let file = file
+                .parse::<FileId>()
+                .map_err(|_| PublicShareError::FileNotFound)?
+                .to_string();
+            if !seen.insert(file.clone()) {
+                continue;
+            }
+            self.reachable_file(share, &file).await?;
+            let source = repo::file_source(reader, share, &file)
+                .await?
+                .ok_or(PublicShareError::FileNotFound)?;
+            tops.push(Top::File(source));
+        }
+        for folder in &selection.folders {
+            let folder = folder
+                .parse::<FolderId>()
+                .map_err(|_| PublicShareError::FolderNotFound)?
+                .to_string();
+            if !seen.insert(folder.clone()) {
+                continue;
+            }
+            let chain = repo::chain(reader, share, &folder).await?;
+            shared_path(&chain).ok_or(PublicShareError::FolderNotFound)?;
+            tops.push(Top::Folder {
+                name: chain[0].name.clone(),
+                id: folder,
+            });
+        }
+        Ok(tops)
+    }
+
+    /// Lays the items out: a top-level folder becomes a directory holding its
+    /// whole tree. An item that already lies inside another selected folder
+    /// is written once, inside that folder.
+    async fn plan(
+        &self,
+        share: &ShareRow,
+        tops: Vec<Top>,
+    ) -> Result<(ArchivePlan, Vec<String>), PublicShareError> {
+        let reader = self.pools.reader().executor();
+        let limit = i64::from(self.zip_max_entries).saturating_add(1);
+        let depth = MAX_FOLDER_DEPTH;
+        let mut trees: HashMap<String, (Vec<SubFolder>, Vec<FileSource>)> = HashMap::new();
+        for top in &tops {
+            if let Top::Folder { id, .. } = top {
+                let folders = repo::subtree_folders(reader, share, id, depth, limit).await?;
+                let files = repo::subtree_files(reader, share, id, depth, limit).await?;
+                trees.insert(id.clone(), (folders, files));
+            }
+        }
+        let below: HashSet<&str> = trees
+            .values()
+            .flat_map(|(folders, _)| folders.iter().map(|folder| folder.id.as_str()))
+            .collect();
+        let covered: HashSet<&str> = below
+            .iter()
+            .copied()
+            .chain(trees.keys().map(String::as_str))
+            .collect();
+
+        let mut plan = ArchivePlan::new(self.zip_max_entries);
+        let mut files = Vec::new();
+        for top in &tops {
+            match top {
+                Top::File(source) => {
+                    if source
+                        .folder
+                        .as_deref()
+                        .is_some_and(|folder| covered.contains(folder))
+                    {
+                        continue;
+                    }
+                    self.add_file(&mut plan, None, source)?;
+                    files.push(source.id.clone());
+                }
+                Top::Folder { id, name } => {
+                    if below.contains(id.as_str()) {
+                        continue;
+                    }
+                    let Some((subfolders, subfiles)) = trees.get(id) else {
+                        continue;
+                    };
+                    let root = plan.directory(None, name).map_err(plan_error)?;
+                    let mut nodes: HashMap<&str, NodeId> = HashMap::from([(id.as_str(), root)]);
+                    for folder in subfolders {
+                        let Some(&parent) = nodes.get(folder.parent.as_str()) else {
+                            continue;
+                        };
+                        let node = plan
+                            .directory(Some(parent), &folder.name)
+                            .map_err(plan_error)?;
+                        nodes.insert(folder.id.as_str(), node);
+                    }
+                    for source in subfiles {
+                        let Some(&parent) = source
+                            .folder
+                            .as_deref()
+                            .and_then(|folder| nodes.get(folder))
+                        else {
+                            continue;
+                        };
+                        self.add_file(&mut plan, Some(parent), source)?;
+                        files.push(source.id.clone());
+                    }
+                }
+            }
+        }
+        Ok((plan, files))
+    }
+
+    fn add_file(
+        &self,
+        plan: &mut ArchivePlan,
+        parent: Option<NodeId>,
+        source: &FileSource,
+    ) -> Result<(), PublicShareError> {
+        plan.file(
+            parent,
+            &source.name,
+            ArchiveSource {
+                object_key: source.object_key.clone(),
+                provider: source.provider.clone(),
+                size: source.size,
+            },
+        )
+        .map_err(plan_error)?;
+        Ok(())
+    }
+
+    /// One download per file this grant has not been counted for, all in one
+    /// transaction; past the limit nothing is counted and the share is gone.
+    async fn count_archive(
+        &self,
+        share: &ShareRow,
+        grant: &str,
+        files: &[String],
+        kind: EventKind,
+        client: &ClientMetadata,
+        now: Timestamp,
+    ) -> Result<(), PublicShareError> {
+        if files.is_empty() {
+            return Ok(());
+        }
+        self.pools
+            .write_tx(self.clock.as_ref(), "public_shares.archive", async |tx| {
+                let counted = repo::counted_files(tx.executor(), &share.id, grant).await?;
+                let mut unique = HashSet::new();
+                let fresh: Vec<&str> = files
+                    .iter()
+                    .map(String::as_str)
+                    .filter(|file| !counted.contains(*file) && unique.insert(*file))
+                    .collect();
+                if fresh.is_empty() {
+                    return Ok(());
+                }
+                let added = i64::try_from(fresh.len()).unwrap_or(i64::MAX);
+                if !repo::count_downloads(tx.executor(), &share.id, added, now).await? {
+                    return Err(PublicShareError::NotAvailable);
+                }
+                for file in fresh {
+                    let event_id = Id::<EventMarker>::generate(self.clock.as_ref()).to_string();
+                    let mut new = event(&event_id, share, kind, now, client).with_grant(grant);
+                    new.file = Some(file);
+                    repo::insert_event(tx.executor(), &new).await?;
+                }
+                Ok::<_, PublicShareError>(())
+            })
+            .await
+    }
+
     async fn count_download(
         &self,
         share: &ShareRow,
@@ -498,6 +792,15 @@ impl PublicShareService {
                 repo::insert_event(tx.executor(), &new).await
             })
             .await
+    }
+}
+
+const fn plan_error(error: PlanError) -> PublicShareError {
+    match error {
+        PlanError::TooManyEntries { limit } => PublicShareError::ArchiveTooLarge { limit },
+        PlanError::Unnameable => PublicShareError::RepositoryInvariant {
+            column: "archive_name",
+        },
     }
 }
 

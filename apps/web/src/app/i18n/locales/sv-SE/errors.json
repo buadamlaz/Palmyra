@@ -135,6 +135,7 @@
     "proxyBadGateway": "Palmyra kunde inte nås via proxyn. Försök igen om en stund.",
     "proxyTimeout": "Proxyn fick tidsgräns i väntan på Palmyra. Försök igen om en stund.",
     "unexpectedResponse": "Servern skickade ett oväntat svar. Försök igen och kontakta administratören med begärans ID om det fortsätter.",
-    "unexpected": "Palmyra kunde inte slutföra åtgärden. Om problemet kvarstår, kontakta administratören och ange uppgifterna nedan."
+    "unexpected": "Palmyra kunde inte slutföra åtgärden. Om problemet kvarstår, kontakta administratören och ange uppgifterna nedan.",
+    "archiveTooLarge": "Urvalet har för många filer för en ZIP. Välj färre."
   }
 }

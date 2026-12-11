@@ -135,6 +135,7 @@
     "proxyBadGateway": "Palmyra tidak dapat dijangkau melalui proxy. Coba lagi sebentar lagi.",
     "proxyTimeout": "Proxy kehabisan waktu menunggu Palmyra. Coba lagi sebentar lagi.",
     "unexpectedResponse": "Server mengirim respons yang tidak diharapkan Palmyra. Coba lagi, dan hubungi administrator dengan menyertakan ID permintaan jika masalah berlanjut.",
-    "unexpected": "Palmyra tidak dapat menyelesaikan tindakan ini. Jika masalah berlanjut, hubungi administrator dan sertakan detail di bawah."
+    "unexpected": "Palmyra tidak dapat menyelesaikan tindakan ini. Jika masalah berlanjut, hubungi administrator dan sertakan detail di bawah.",
+    "archiveTooLarge": "Pilihan berisi terlalu banyak file untuk satu ZIP. Pilih lebih sedikit."
   }
 }

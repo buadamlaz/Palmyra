@@ -1,24 +1,42 @@
 {
   "untitled": "Tệp được chia sẻ",
   "sharedBy": "Được chia sẻ bởi {{name}}",
-  "itemCount": "Số mục: {{count}}",
-  "expires": "Hết hạn {{time}}",
+  "created": "Tạo lúc: {{date}}",
+  "expires": "Hết hạn: {{date}}",
   "folder": "Thư mục",
+  "root": "Gốc",
+  "search": "Tìm tệp...",
+  "selected": "Đã chọn {{count}}",
   "grantLost": "Quyền truy cập của bạn vào mục chia sẻ này đã kết thúc. Hãy mở lại để tiếp tục.",
+  "view": {
+    "table": "Bảng",
+    "grid": "Lưới"
+  },
+  "columns": {
+    "name": "Tên",
+    "description": "Mô tả",
+    "size": "Kích thước",
+    "created": "Ngày tạo",
+    "updated": "Ngày cập nhật",
+    "actions": "Thao tác"
+  },
   "actions": {
     "download": "Tải xuống",
     "downloadNamed": "Tải xuống {{name}}",
     "preview": "Xem trước {{name}}",
-    "open": "Mở",
     "close": "Đóng",
-    "reopen": "Mở lại"
+    "reopen": "Mở lại",
+    "downloadAll": "Tải xuống tất cả",
+    "downloadSelected": "Tải xuống mục đã chọn",
+    "clearSelection": "Bỏ chọn"
   },
   "preview": {
     "unavailable": "Không thể hiển thị tệp này tại đây. Hãy tải xuống thay thế."
   },
   "empty": {
     "title": "Mục chia sẻ này không có tệp nào",
-    "text": "Có thể người chia sẻ đã xóa các tệp."
+    "text": "Có thể người chia sẻ đã xóa các tệp.",
+    "search": "Không có tệp phù hợp"
   },
   "password": {
     "title": "Mục chia sẻ này được bảo vệ bằng mật khẩu",

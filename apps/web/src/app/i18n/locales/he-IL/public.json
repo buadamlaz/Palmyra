@@ -1,24 +1,42 @@
 {
   "untitled": "קבצים משותפים",
   "sharedBy": "שותף על ידי {{name}}",
-  "itemCount": "פריטים: {{count}}",
-  "expires": "תפוג {{time}}",
+  "created": "נוצר: {{date}}",
+  "expires": "תפוגה: {{date}}",
   "folder": "תיקייה",
+  "root": "שורש",
+  "search": "חיפוש קבצים...",
+  "selected": "{{count}} נבחרו",
   "grantLost": "הגישה שלך לשיתוף הזה הסתיימה. פתח אותו שוב כדי להמשיך.",
+  "view": {
+    "table": "טבלה",
+    "grid": "רשת"
+  },
+  "columns": {
+    "name": "שם",
+    "description": "תיאור",
+    "size": "גודל",
+    "created": "נוצר",
+    "updated": "עודכן",
+    "actions": "פעולות"
+  },
   "actions": {
     "download": "הורדה",
     "downloadNamed": "הורדת {{name}}",
     "preview": "תצוגה מקדימה של {{name}}",
-    "open": "פתיחה",
     "close": "סגירה",
-    "reopen": "פתיחה מחדש"
+    "reopen": "פתיחה מחדש",
+    "downloadAll": "הורדת הכול",
+    "downloadSelected": "הורדת הנבחרים",
+    "clearSelection": "ניקוי בחירה"
   },
   "preview": {
     "unavailable": "לא ניתן להציג את הקובץ הזה כאן. הורד אותו במקום."
   },
   "empty": {
     "title": "אין קבצים בשיתוף הזה",
-    "text": "ייתכן שמי ששיתף אותו הסיר אותם."
+    "text": "ייתכן שמי ששיתף אותו הסיר אותם.",
+    "search": "אין קבצים תואמים"
   },
   "password": {
     "title": "השיתוף הזה מוגן בסיסמה",

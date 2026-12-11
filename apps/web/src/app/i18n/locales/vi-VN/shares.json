@@ -52,9 +52,6 @@
     "text": "Chọn mục trong Tệp của tôi rồi chọn “Chia sẻ”; bạn tự đặt liên kết, hạn dùng và mật khẩu.",
     "filtered": "Không có chia sẻ phù hợp"
   },
-  "notice": {
-    "publicPending": "Trang chia sẻ công khai sẽ có ở bước tiếp theo; đến lúc đó liên kết mới mở được cho khách truy cập."
-  },
   "form": {
     "title": "Tạo chia sẻ",
     "editTitle": "Sửa chia sẻ",
@@ -88,10 +85,13 @@
     "advanced": "Tùy chọn nâng cao"
   },
   "created": {
-    "title": "Chia sẻ đã sẵn sàng",
-    "done": "Xong",
+    "title": "Liên kết chia sẻ",
     "downloads": "{{n}} lượt tải",
-    "until": "Đến {{date}}"
+    "until": "Đến {{date}}",
+    "ready": "Liên kết chia sẻ của bạn đã sẵn sàng:",
+    "close": "Đóng",
+    "downloadQr": "Tải mã QR",
+    "qr": "Mã QR của liên kết"
   },
   "detail": {
     "title": "Chi tiết chia sẻ",

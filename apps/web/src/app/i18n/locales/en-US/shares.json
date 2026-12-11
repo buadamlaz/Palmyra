@@ -52,9 +52,6 @@
     "text": "Pick something in My Files and choose “Share”; you set the link, the expiry and the password.",
     "filtered": "No share matches"
   },
-  "notice": {
-    "publicPending": "The public share page arrives in the next step; until then a link does not open for visitors."
-  },
   "form": {
     "title": "Create share",
     "editTitle": "Edit share",
@@ -88,10 +85,13 @@
     "advanced": "Advanced options"
   },
   "created": {
-    "title": "Share ready",
-    "done": "Done",
+    "title": "Share link",
     "downloads": "{{n}} downloads",
-    "until": "Until {{date}}"
+    "until": "Until {{date}}",
+    "ready": "Your share link is ready:",
+    "close": "Close",
+    "downloadQr": "Download QR code",
+    "qr": "QR code of the share link"
   },
   "detail": {
     "title": "Share details",

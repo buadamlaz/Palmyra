@@ -52,9 +52,6 @@
     "text": "Wähle in „Meine Dateien“ etwas aus und klicke auf „Teilen“; Link, Ablauf und Passwort legst du fest.",
     "filtered": "Keine passende Freigabe"
   },
-  "notice": {
-    "publicPending": "Die öffentliche Freigabeseite folgt im nächsten Schritt; bis dahin lässt sich ein Link für Besucher nicht öffnen."
-  },
   "form": {
     "title": "Freigabe erstellen",
     "editTitle": "Freigabe bearbeiten",
@@ -88,10 +85,13 @@
     "advanced": "Erweiterte Optionen"
   },
   "created": {
-    "title": "Freigabe bereit",
-    "done": "Fertig",
+    "title": "Freigabelink",
     "downloads": "{{n}} Downloads",
-    "until": "Bis {{date}}"
+    "until": "Bis {{date}}",
+    "ready": "Ihr Freigabelink ist bereit:",
+    "close": "Schließen",
+    "downloadQr": "QR-Code herunterladen",
+    "qr": "QR-Code des Freigabelinks"
   },
   "detail": {
     "title": "Freigabedetails",

@@ -3248,7 +3248,7 @@ fn it_openapi_transfer_session_contract_exposes_no_storage_identity() {
     );
 }
 
-const PUBLIC_SHARE_ROUTES: [(&str, &str, AuthClass, RateLimitClass); 5] = [
+const PUBLIC_SHARE_ROUTES: [(&str, &str, AuthClass, RateLimitClass); 6] = [
     (
         "GET",
         "/api/v1/public/shares/{alias}",
@@ -3279,6 +3279,12 @@ const PUBLIC_SHARE_ROUTES: [(&str, &str, AuthClass, RateLimitClass); 5] = [
         AuthClass::PublicGrant,
         RateLimitClass::TransferData,
     ),
+    (
+        "GET",
+        "/api/v1/public/shares/{alias}/archive",
+        AuthClass::PublicGrant,
+        RateLimitClass::TransferData,
+    ),
 ];
 
 #[test]
@@ -3291,7 +3297,7 @@ fn unit_public_share_routes_are_declared_with_their_classes() {
         assert_eq!(policy.rate_limit(), rate_limit, "{method} {path}");
         assert_eq!(
             policy.transport().is_byte_path(),
-            path.ends_with("/content") || path.ends_with("/preview"),
+            path.ends_with("/content") || path.ends_with("/preview") || path.ends_with("/archive"),
             "{method} {path}"
         );
     }
@@ -3318,13 +3324,23 @@ fn it_openapi_public_share_contract_exposes_no_internal_identity() {
                 "passwordRequired",
                 "granted",
                 "expiresAt",
+                "createdAt",
                 "itemCount",
             ][..],
         ),
         ("PublicShareListing", &["folder", "path", "items"][..]),
         (
             "PublicShareEntry",
-            &["kind", "id", "name", "sizeBytes", "mimeType", "updatedAt"][..],
+            &[
+                "kind",
+                "id",
+                "name",
+                "sizeBytes",
+                "mimeType",
+                "description",
+                "createdAt",
+                "updatedAt",
+            ][..],
         ),
     ] {
         let properties: BTreeSet<&str> = schemas[name]["properties"]

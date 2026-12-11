@@ -10,7 +10,7 @@ use super::{
 mod external;
 mod format;
 mod names;
-mod oracle;
+pub mod oracle;
 
 #[derive(Debug, Clone)]
 pub struct Fixture {

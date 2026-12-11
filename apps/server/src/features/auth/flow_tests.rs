@@ -321,6 +321,7 @@ impl Stack {
             Arc::new(clock.clone()),
             downloads.clone(),
             crate::infra::http::cookies::CookiePolicy::from_base_url(&config.base_url),
+            config.zip_max_entries,
         )
         .unwrap();
         let storage_down = Arc::new(std::sync::atomic::AtomicBool::new(false));

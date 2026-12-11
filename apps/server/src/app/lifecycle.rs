@@ -888,6 +888,7 @@ async fn initialize(
             Arc::clone(&clock),
             downloads.clone(),
             CookiePolicy::from_base_url(&config.base_url),
+            config.zip_max_entries,
         )
     }) {
         Ok(public_shares) => public_shares,

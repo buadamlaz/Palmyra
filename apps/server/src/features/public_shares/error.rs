@@ -2,6 +2,7 @@ use std::fmt;
 
 use crate::domain::error_code::ErrorCode;
 use crate::domain::time::InvalidTimestamp;
+use crate::features::folders::FolderError;
 use crate::infra::db::DbError;
 use crate::infra::http::error::ApiError;
 
@@ -14,6 +15,10 @@ pub enum PublicShareError {
     PasswordInvalid,
     FileNotFound,
     FolderNotFound,
+    /// The archive would hold more entries than the configured maximum.
+    ArchiveTooLarge {
+        limit: u32,
+    },
     FailureBudget {
         retry_after: u64,
     },
@@ -33,6 +38,7 @@ impl PublicShareError {
             Self::PasswordInvalid => "public_share_password_invalid",
             Self::FileNotFound => "public_share_file_not_found",
             Self::FolderNotFound => "public_share_folder_not_found",
+            Self::ArchiveTooLarge { .. } => "public_share_archive_too_large",
             Self::FailureBudget { .. } => "public_share_failure_budget",
             Self::RepositoryInvariant { .. } => "public_share_repository_invariant",
             Self::Crypto => "public_share_crypto_failed",
@@ -48,6 +54,8 @@ impl PublicShareError {
             Self::PasswordInvalid => ApiError::new(ErrorCode::SharePasswordInvalid),
             Self::FileNotFound => ApiError::new(ErrorCode::FileNotFound),
             Self::FolderNotFound => ApiError::new(ErrorCode::FolderNotFound),
+            Self::ArchiveTooLarge { limit } => ApiError::new(ErrorCode::ArchiveTooLarge)
+                .with_detail("maxEntries", i64::from(*limit)),
             Self::FailureBudget { .. } => ApiError::new(ErrorCode::RateLimited)
                 .with_detail("scope", "share.password.failures"),
             Self::Db(error) => ApiError::new(error.api_code()),
@@ -64,6 +72,9 @@ impl fmt::Display for PublicShareError {
             Self::PasswordInvalid => f.write_str("the share password did not verify"),
             Self::FileNotFound => f.write_str("the file is not reachable from this share"),
             Self::FolderNotFound => f.write_str("the folder is not reachable from this share"),
+            Self::ArchiveTooLarge { limit } => {
+                write!(f, "the archive would hold more than {limit} entries")
+            }
             Self::FailureBudget { .. } => {
                 f.write_str("the share's password failure budget is exhausted")
             }
@@ -88,6 +99,17 @@ impl From<DbError> for PublicShareError {
 impl From<sqlx::Error> for PublicShareError {
     fn from(error: sqlx::Error) -> Self {
         Self::Db(DbError::from(error))
+    }
+}
+
+impl From<FolderError> for PublicShareError {
+    fn from(error: FolderError) -> Self {
+        match error {
+            FolderError::Db(error) => Self::Db(error),
+            _ => Self::RepositoryInvariant {
+                column: "folder_totals",
+            },
+        }
     }
 }
 

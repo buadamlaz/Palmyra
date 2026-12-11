@@ -200,6 +200,8 @@ error_catalog! {
         "The requested preview is larger than the preview limit";
     PreviewUnsupported = "PREVIEW_UNSUPPORTED", UNSUPPORTED_MEDIA_TYPE, retryable: false,
         "This file type cannot be previewed safely; download it instead";
+    ArchiveTooLarge = "ARCHIVE_TOO_LARGE", PAYLOAD_TOO_LARGE, retryable: false,
+        "The selection holds too many files and folders for one archive";
     StorageUnavailable = "STORAGE_UNAVAILABLE", SERVICE_UNAVAILABLE, retryable: true,
         "The storage backend is temporarily unavailable";
     QuotaExceeded = "QUOTA_EXCEEDED", INSUFFICIENT_STORAGE, retryable: false,

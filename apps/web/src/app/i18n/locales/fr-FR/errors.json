@@ -135,6 +135,7 @@
     "proxyBadGateway": "Palmyra est injoignable via le proxy. Réessayez dans un instant.",
     "proxyTimeout": "Le proxy a expiré en attendant Palmyra. Réessayez dans un instant.",
     "unexpectedResponse": "Le serveur a envoyé une réponse inattendue pour Palmyra. Réessayez et, si cela persiste, contactez votre administrateur en indiquant l'ID de requête.",
-    "unexpected": "Palmyra n'a pas pu terminer cette action. Si le problème persiste, contactez votre administrateur en joignant les détails ci-dessous."
+    "unexpected": "Palmyra n'a pas pu terminer cette action. Si le problème persiste, contactez votre administrateur en joignant les détails ci-dessous.",
+    "archiveTooLarge": "La sélection contient trop de fichiers pour un ZIP. Choisissez-en moins."
   }
 }

@@ -11,7 +11,7 @@ use super::model::{ChainLink, PublicShareEntry, PublicShareEntryKind, ShareRow};
 
 const FIND_BY_ALIAS: &str = concat!(
     "SELECT s.id, s.owner_id, s.public_id, s.alias, s.name, s.description, s.password_hash, \
-     s.expires_at, s.max_views, s.max_downloads, s.view_count, s.download_count, s.is_active, \
+     s.created_at, s.expires_at, s.max_views, s.max_downloads, s.view_count, s.download_count, s.is_active, \
      s.suspended_at IS NOT NULL AS suspended, s.show_owner, u.is_active AS owner_active, \
      CASE WHEN trim(u.first_name || ' ' || u.last_name) = '' THEN u.username \
           ELSE trim(u.first_name || ' ' || u.last_name) END AS owner_name, \
@@ -67,14 +67,16 @@ const COUNT_DOWNLOAD: &str = "UPDATE shares SET download_count = download_count 
 
 const ROOT_ITEMS: &str = concat!(
     "SELECT 'file' AS kind, f.id AS id, f.name AS name, f.size_bytes AS size_bytes, \
-     f.mime_type AS mime_type, f.updated_at AS updated_at, i.added_at AS added_at, i.id AS item_id \
+     f.mime_type AS mime_type, f.description AS description, f.created_at AS created_at, \
+     f.updated_at AS updated_at, i.added_at AS added_at, i.id AS item_id \
      FROM share_items i JOIN files f ON f.id = i.file_id \
      JOIN storage_objects o ON o.id = f.storage_object_id \
      WHERE i.share_id = ?1 AND f.owner_id = ?2 AND o.state = 'active' AND NOT ",
     folder_hidden_sql!("f.folder_id", "f.owner_id"),
     " UNION ALL \
      SELECT 'folder' AS kind, d.id AS id, d.name AS name, NULL AS size_bytes, \
-     NULL AS mime_type, d.updated_at AS updated_at, i.added_at AS added_at, i.id AS item_id \
+     NULL AS mime_type, d.description AS description, d.created_at AS created_at, \
+     d.updated_at AS updated_at, i.added_at AS added_at, i.id AS item_id \
      FROM share_items i JOIN folders d ON d.id = i.folder_id \
      WHERE i.share_id = ?1 AND d.owner_id = ?2 AND NOT ",
     folder_hidden_sql!("d.id", "d.owner_id"),
@@ -100,15 +102,53 @@ const FILE_PLACEMENT: &str = "SELECT f.folder_id AS folder_id, f.mime_type AS mi
      WHERE f.id = ?2 AND f.owner_id = ?1 AND o.state = 'active'";
 
 const CHILD_FOLDERS: &str = "SELECT 'folder' AS kind, id, name, NULL AS size_bytes, \
-     NULL AS mime_type, updated_at FROM folders \
+     NULL AS mime_type, description, created_at, updated_at FROM folders \
      WHERE owner_id = ?1 AND parent_id = ?2 AND deleting = 0 \
      ORDER BY name_normalized, id LIMIT ?3";
 
 const CHILD_FILES: &str = "SELECT 'file' AS kind, f.id AS id, f.name AS name, \
-     f.size_bytes AS size_bytes, f.mime_type AS mime_type, f.updated_at AS updated_at \
+     f.size_bytes AS size_bytes, f.mime_type AS mime_type, f.description AS description, \
+     f.created_at AS created_at, f.updated_at AS updated_at \
      FROM files f JOIN storage_objects o ON o.id = f.storage_object_id \
      WHERE f.owner_id = ?1 AND f.folder_id = ?2 AND o.state = 'active' \
      ORDER BY f.name_normalized, f.id LIMIT ?3";
+
+const FILE_SOURCE: &str = "SELECT f.id AS id, f.folder_id AS folder_id, f.name AS name, \
+     o.size_bytes AS size_bytes, o.object_key AS object_key, o.provider AS provider \
+     FROM files f JOIN storage_objects o ON o.id = f.storage_object_id \
+     WHERE f.id = ?2 AND f.owner_id = ?1 AND o.state = 'active'";
+
+// Every folder below `?2` that is not being deleted, parents before their
+// children, bounded by the nesting depth and by `?4` rows.
+const SUBTREE_FOLDERS: &str =
+    "WITH RECURSIVE walk(id, parent_id, name, name_normalized, level) AS ( \
+    SELECT id, parent_id, name, name_normalized, 0 FROM folders \
+     WHERE owner_id = ?1 AND id = ?2 AND deleting = 0 \
+    UNION ALL \
+    SELECT c.id, c.parent_id, c.name, c.name_normalized, w.level + 1 FROM folders c \
+      JOIN walk w ON c.parent_id = w.id WHERE c.owner_id = ?1 AND c.deleting = 0 AND w.level < ?3) \
+    SELECT id, parent_id, name FROM walk WHERE level > 0 \
+    ORDER BY level, name_normalized, id LIMIT ?4";
+
+// The stored files in `?2` and every folder below it that is not being
+// deleted, bounded by `?4` rows.
+const SUBTREE_FILES: &str = "WITH RECURSIVE walk(id, level) AS ( \
+    SELECT id, 0 FROM folders WHERE owner_id = ?1 AND id = ?2 AND deleting = 0 \
+    UNION ALL \
+    SELECT c.id, w.level + 1 FROM folders c JOIN walk w ON c.parent_id = w.id \
+     WHERE c.owner_id = ?1 AND c.deleting = 0 AND w.level < ?3) \
+    SELECT f.id AS id, f.folder_id AS folder_id, f.name AS name, \
+     o.size_bytes AS size_bytes, o.object_key AS object_key, o.provider AS provider \
+    FROM walk w JOIN files f ON f.folder_id = w.id AND f.owner_id = ?1 \
+    JOIN storage_objects o ON o.id = f.storage_object_id \
+    WHERE o.state = 'active' ORDER BY w.level, f.folder_id, f.name_normalized, f.id LIMIT ?4";
+
+const COUNTED_FILES: &str = "SELECT DISTINCT file_id FROM share_access_events \
+    WHERE share_id = ?1 AND grant_id = ?2 AND counted_as = 'download' AND file_id IS NOT NULL";
+
+const COUNT_DOWNLOADS: &str = "UPDATE shares SET download_count = download_count + ?2, \
+    last_accessed_at = ?3 \
+    WHERE id = ?1 AND (max_downloads IS NULL OR download_count + ?2 <= max_downloads)";
 
 pub struct NewGrant<'a> {
     pub id: &'a str,
@@ -128,6 +168,8 @@ pub enum EventKind {
     PasswordFail,
     Preview,
     DownloadSingle,
+    DownloadSelected,
+    DownloadAll,
 }
 
 impl EventKind {
@@ -138,13 +180,17 @@ impl EventKind {
             Self::PasswordFail => "password_fail",
             Self::Preview => "preview",
             Self::DownloadSingle => "download_single",
+            Self::DownloadSelected => "download_selected",
+            Self::DownloadAll => "download_all",
         }
     }
 
     const fn counted_as(self) -> &'static str {
         match self {
             Self::View => "view",
-            Self::Preview | Self::DownloadSingle => "download",
+            Self::Preview | Self::DownloadSingle | Self::DownloadSelected | Self::DownloadAll => {
+                "download"
+            }
             Self::PasswordOk | Self::PasswordFail => "none",
         }
     }
@@ -160,6 +206,23 @@ pub struct NewEvent<'a> {
     pub ip: Option<&'a str>,
     pub user_agent: Option<&'a str>,
     pub request_id: Option<&'a str>,
+}
+
+/// One stored file as an archive reads it.
+pub struct FileSource {
+    pub id: String,
+    pub folder: Option<String>,
+    pub name: String,
+    pub size: u64,
+    pub object_key: String,
+    pub provider: String,
+}
+
+/// One folder below an archived folder.
+pub struct SubFolder {
+    pub id: String,
+    pub parent: String,
+    pub name: String,
 }
 
 pub struct FilePlacement {
@@ -348,6 +411,107 @@ where
     Ok(result.rows_affected() == 1)
 }
 
+pub async fn file_source<'e, E>(
+    executor: E,
+    share: &ShareRow,
+    file: &str,
+) -> Result<Option<FileSource>, PublicShareError>
+where
+    E: sqlx::Executor<'e, Database = Sqlite>,
+{
+    let row = sqlx::query(FILE_SOURCE)
+        .bind(share.owner.to_string())
+        .bind(file)
+        .fetch_optional(executor)
+        .await?;
+    row.as_ref().map(source_from).transpose()
+}
+
+pub async fn subtree_folders<'e, E>(
+    executor: E,
+    share: &ShareRow,
+    folder: &str,
+    max_depth: i64,
+    limit: i64,
+) -> Result<Vec<SubFolder>, PublicShareError>
+where
+    E: sqlx::Executor<'e, Database = Sqlite>,
+{
+    let rows = sqlx::query(SUBTREE_FOLDERS)
+        .bind(share.owner.to_string())
+        .bind(folder)
+        .bind(max_depth)
+        .bind(limit)
+        .fetch_all(executor)
+        .await?;
+    rows.iter()
+        .map(|row| {
+            Ok(SubFolder {
+                id: column(row, "id")?,
+                parent: column(row, "parent_id")?,
+                name: column(row, "name")?,
+            })
+        })
+        .collect()
+}
+
+pub async fn subtree_files<'e, E>(
+    executor: E,
+    share: &ShareRow,
+    folder: &str,
+    max_depth: i64,
+    limit: i64,
+) -> Result<Vec<FileSource>, PublicShareError>
+where
+    E: sqlx::Executor<'e, Database = Sqlite>,
+{
+    let rows = sqlx::query(SUBTREE_FILES)
+        .bind(share.owner.to_string())
+        .bind(folder)
+        .bind(max_depth)
+        .bind(limit)
+        .fetch_all(executor)
+        .await?;
+    rows.iter().map(source_from).collect()
+}
+
+/// Files this grant has already been counted for.
+pub async fn counted_files<'e, E>(
+    executor: E,
+    share: &str,
+    grant: &str,
+) -> Result<std::collections::HashSet<String>, PublicShareError>
+where
+    E: sqlx::Executor<'e, Database = Sqlite>,
+{
+    Ok(sqlx::query_scalar(COUNTED_FILES)
+        .bind(share)
+        .bind(grant)
+        .fetch_all(executor)
+        .await?
+        .into_iter()
+        .collect())
+}
+
+/// `false` when `downloads` more would pass the download limit.
+pub async fn count_downloads<'e, E>(
+    executor: E,
+    share: &str,
+    downloads: i64,
+    now: Timestamp,
+) -> Result<bool, PublicShareError>
+where
+    E: sqlx::Executor<'e, Database = Sqlite>,
+{
+    let result = sqlx::query(COUNT_DOWNLOADS)
+        .bind(share)
+        .bind(downloads)
+        .bind(now.to_string())
+        .execute(executor)
+        .await?;
+    Ok(result.rows_affected() == 1)
+}
+
 pub async fn root_items<'e, E>(
     executor: E,
     share: &ShareRow,
@@ -476,6 +640,19 @@ fn share_from(row: &SqliteRow) -> Result<ShareRow, PublicShareError> {
         owner_active: flag(row, "owner_active")?,
         owner_name: column(row, "owner_name")?,
         item_count: column(row, "item_count")?,
+        created_at: parsed(row, "created_at")?,
+    })
+}
+
+fn source_from(row: &SqliteRow) -> Result<FileSource, PublicShareError> {
+    let size: i64 = column(row, "size_bytes")?;
+    Ok(FileSource {
+        id: column(row, "id")?,
+        folder: column(row, "folder_id")?,
+        name: column(row, "name")?,
+        size: u64::try_from(size).map_err(|_| invariant("size_bytes"))?,
+        object_key: column(row, "object_key")?,
+        provider: column(row, "provider")?,
     })
 }
 
@@ -487,12 +664,15 @@ fn entry_from(row: &SqliteRow) -> Result<PublicShareEntry, PublicShareError> {
         _ => return Err(invariant("kind")),
     };
     let updated_at: Timestamp = parsed(row, "updated_at")?;
+    let created_at: Timestamp = parsed(row, "created_at")?;
     Ok(PublicShareEntry {
         kind,
         id: column(row, "id")?,
         name: column(row, "name")?,
         size_bytes: column(row, "size_bytes")?,
         mime_type: column(row, "mime_type")?,
+        description: column(row, "description")?,
+        created_at: created_at.to_string(),
         updated_at: updated_at.to_string(),
     })
 }

@@ -1,24 +1,42 @@
 {
   "untitled": "Udostępnione pliki",
-  "sharedBy": "Udostępnia: {{name}}",
-  "itemCount": "Elementy: {{count}}",
-  "expires": "Wygasa {{time}}",
+  "sharedBy": "Udostępnione przez {{name}}",
+  "created": "Utworzono: {{date}}",
+  "expires": "Wygasa: {{date}}",
   "folder": "Folder",
+  "root": "Katalog główny",
+  "search": "Szukaj plików...",
+  "selected": "Zaznaczono: {{count}}",
   "grantLost": "Twój dostęp do tego udziału wygasł. Otwórz go ponownie, aby kontynuować.",
+  "view": {
+    "table": "Tabela",
+    "grid": "Siatka"
+  },
+  "columns": {
+    "name": "Nazwa",
+    "description": "Opis",
+    "size": "Rozmiar",
+    "created": "Utworzono",
+    "updated": "Zaktualizowano",
+    "actions": "Akcje"
+  },
   "actions": {
     "download": "Pobierz",
     "downloadNamed": "Pobierz {{name}}",
     "preview": "Podgląd: {{name}}",
-    "open": "Otwórz",
     "close": "Zamknij",
-    "reopen": "Otwórz ponownie"
+    "reopen": "Otwórz ponownie",
+    "downloadAll": "Pobierz wszystko",
+    "downloadSelected": "Pobierz zaznaczone",
+    "clearSelection": "Wyczyść zaznaczenie"
   },
   "preview": {
     "unavailable": "Tego pliku nie można tu wyświetlić. Pobierz go zamiast tego."
   },
   "empty": {
     "title": "Ten udział nie zawiera plików",
-    "text": "Osoba, która go udostępniła, mogła je usunąć."
+    "text": "Osoba, która go udostępniła, mogła je usunąć.",
+    "search": "Brak pasujących plików"
   },
   "password": {
     "title": "Ten udział jest chroniony hasłem",

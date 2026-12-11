@@ -1,24 +1,42 @@
 {
   "untitled": "Delade filer",
   "sharedBy": "Delad av {{name}}",
-  "itemCount": "Objekt: {{count}}",
-  "expires": "Upphör {{time}}",
+  "created": "Skapad: {{date}}",
+  "expires": "Upphör: {{date}}",
   "folder": "Mapp",
+  "root": "Rot",
+  "search": "Sök filer...",
+  "selected": "{{count}} valda",
   "grantLost": "Din åtkomst till den här delningen har upphört. Öppna den igen för att fortsätta.",
+  "view": {
+    "table": "Tabell",
+    "grid": "Rutnät"
+  },
+  "columns": {
+    "name": "Namn",
+    "description": "Beskrivning",
+    "size": "Storlek",
+    "created": "Skapad",
+    "updated": "Uppdaterad",
+    "actions": "Åtgärder"
+  },
   "actions": {
     "download": "Ladda ned",
     "downloadNamed": "Ladda ned {{name}}",
     "preview": "Förhandsgranska {{name}}",
-    "open": "Öppna",
     "close": "Stäng",
-    "reopen": "Öppna igen"
+    "reopen": "Öppna igen",
+    "downloadAll": "Ladda ner allt",
+    "downloadSelected": "Ladda ner valda",
+    "clearSelection": "Rensa val"
   },
   "preview": {
     "unavailable": "Den här filen kan inte visas här. Ladda ned den i stället."
   },
   "empty": {
     "title": "Den här delningen har inga filer",
-    "text": "Personen som delade den kan ha tagit bort dem."
+    "text": "Personen som delade den kan ha tagit bort dem.",
+    "search": "Inga matchande filer"
   },
   "password": {
     "title": "Den här delningen är lösenordsskyddad",

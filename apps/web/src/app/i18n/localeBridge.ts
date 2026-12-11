@@ -1,6 +1,10 @@
 import type { ConfigProviderProps } from "antd";
 import dayjs from "dayjs";
+import localizedFormat from "dayjs/plugin/localizedFormat";
 import type { LocaleCode } from "./catalog";
+
+// Date pickers use the locale formats ("L"), which need this plugin.
+dayjs.extend(localizedFormat);
 
 export type AntdLocale = NonNullable<ConfigProviderProps["locale"]>;
 

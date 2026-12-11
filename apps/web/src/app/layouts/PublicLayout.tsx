@@ -1,6 +1,8 @@
 import { Flex, Layout, theme } from "antd";
-import { Outlet } from "react-router";
+import { Link, Outlet } from "react-router";
+import { useTranslation } from "react-i18next";
 import { useBootState } from "../bootstrap/bootState";
+import { PATHS } from "../router/paths";
 import { AppBrand } from "./AppBrand";
 import { LanguageSwitcher, ThemeToggle } from "./HeaderControls";
 import { ShellFooter } from "./ShellFooter";
@@ -12,6 +14,7 @@ import { ShellFooter } from "./ShellFooter";
 export function PublicLayout() {
   const { bootstrap, me } = useBootState();
   const { token } = theme.useToken();
+  const { t } = useTranslation("public");
   return (
     <Layout
       data-testid="public-layout"
@@ -28,7 +31,13 @@ export function PublicLayout() {
           borderBottom: `${String(token.lineWidth)}px ${token.lineType} ${token.colorBorderSecondary}`,
         }}
       >
-        <AppBrand appName={bootstrap.appName} logoUrl={bootstrap.logoUrl} logoSize={28} />
+        <Link
+          to={PATHS.root}
+          aria-label={t("public:unavailable.home")}
+          style={{ display: "flex", minWidth: 0, color: "inherit" }}
+        >
+          <AppBrand appName={bootstrap.appName} logoUrl={bootstrap.logoUrl} logoSize={28} />
+        </Link>
         {/* Language and theme are saved to the account, so only a signed-in visitor gets them. */}
         {me ? (
           <Flex gap={token.marginXXS}>

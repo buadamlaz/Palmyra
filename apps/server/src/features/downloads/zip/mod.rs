@@ -3,7 +3,7 @@ mod names;
 mod size;
 
 #[cfg(test)]
-mod tests;
+pub(crate) mod tests;
 
 pub use format::{
     central_record_len, data_descriptor_len, local_header_len, write_central_header,

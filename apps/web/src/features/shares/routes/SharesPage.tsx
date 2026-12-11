@@ -11,7 +11,6 @@ import {
   IconX,
 } from "@tabler/icons-react";
 import {
-  Alert,
   Button,
   Card,
   ConfigProvider,
@@ -303,7 +302,6 @@ export function SharesPage({ header, onCreate }: SharesPageProps) {
       )}
       <Card data-testid="shares-page">
         <Flex vertical gap={token.marginMD}>
-          <Alert type="info" showIcon title={t("notice.publicPending")} />
           <Flex justify="space-between" align="center" gap={token.marginSM} wrap>
             <Input.Search
               allowClear

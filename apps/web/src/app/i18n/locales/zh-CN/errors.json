@@ -135,6 +135,7 @@
     "proxyBadGateway": "无法通过代理访问 Palmyra。请稍后重试。",
     "proxyTimeout": "代理等待 Palmyra 响应超时。请稍后重试。",
     "unexpectedResponse": "服务器返回了 Palmyra 意料之外的响应。请重试；如果问题持续存在，请携带请求 ID 联系管理员。",
-    "unexpected": "Palmyra 无法完成此操作。如果问题持续存在，请联系管理员并提供以下详细信息。"
+    "unexpected": "Palmyra 无法完成此操作。如果问题持续存在，请联系管理员并提供以下详细信息。",
+    "archiveTooLarge": "所选文件过多，无法打包为一个 ZIP。请减少选择。"
   }
 }

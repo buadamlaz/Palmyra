@@ -102,3 +102,50 @@ export function randomPassword(length = 14): string {
   }
   return out;
 }
+
+/**
+ * Saves the QR code drawn inside `box` as a PNG, named after the share.
+ * The SVG is rasterised locally; nothing leaves the browser.
+ */
+export async function downloadQr(box: HTMLElement | null, name: string): Promise<void> {
+  const svg = box?.querySelector("svg");
+  if (svg === null || svg === undefined) {
+    return;
+  }
+  const size = 720;
+  const source = new XMLSerializer().serializeToString(svg);
+  const url = URL.createObjectURL(new Blob([source], { type: "image/svg+xml" }));
+  try {
+    const image = new Image();
+    await new Promise<void>((resolve, reject) => {
+      image.onload = () => {
+        resolve();
+      };
+      image.onerror = () => {
+        reject(new Error("qr image"));
+      };
+      image.src = url;
+    });
+    const canvas = document.createElement("canvas");
+    canvas.width = size;
+    canvas.height = size;
+    const context = canvas.getContext("2d");
+    if (context === null) {
+      return;
+    }
+    context.fillStyle = "#ffffff";
+    context.fillRect(0, 0, size, size);
+    const margin = size / 12;
+    context.drawImage(image, margin, margin, size - 2 * margin, size - 2 * margin);
+    const link = document.createElement("a");
+    const slug = name
+      .replace(/[^\p{L}\p{N}]+/gu, "-")
+      .replace(/^-+|-+$/g, "")
+      .toLowerCase();
+    link.download = `${slug === "" ? "share" : slug}-qr.png`;
+    link.href = canvas.toDataURL("image/png");
+    link.click();
+  } finally {
+    URL.revokeObjectURL(url);
+  }
+}

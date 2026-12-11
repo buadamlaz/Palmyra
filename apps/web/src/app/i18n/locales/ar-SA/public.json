@@ -1,24 +1,42 @@
 {
   "untitled": "ملفات مشاركة",
-  "sharedBy": "شاركها {{name}}",
-  "itemCount": "العناصر: {{count}}",
-  "expires": "تنتهي {{time}}",
+  "sharedBy": "شاركه {{name}}",
+  "created": "تاريخ الإنشاء: {{date}}",
+  "expires": "ينتهي: {{date}}",
   "folder": "مجلد",
+  "root": "الجذر",
+  "search": "ابحث في الملفات...",
+  "selected": "{{count}} محدد",
   "grantLost": "انتهى وصولك إلى هذه المشاركة. افتحها مرة أخرى للمتابعة.",
+  "view": {
+    "table": "جدول",
+    "grid": "شبكة"
+  },
+  "columns": {
+    "name": "الاسم",
+    "description": "الوصف",
+    "size": "الحجم",
+    "created": "تاريخ الإنشاء",
+    "updated": "تاريخ التحديث",
+    "actions": "الإجراءات"
+  },
   "actions": {
     "download": "تنزيل",
     "downloadNamed": "تنزيل {{name}}",
     "preview": "معاينة {{name}}",
-    "open": "فتح",
     "close": "إغلاق",
-    "reopen": "فتح مرة أخرى"
+    "reopen": "فتح مرة أخرى",
+    "downloadAll": "تنزيل الكل",
+    "downloadSelected": "تنزيل المحدد",
+    "clearSelection": "إلغاء التحديد"
   },
   "preview": {
     "unavailable": "لا يمكن عرض هذا الملف هنا. نزّله بدلاً من ذلك."
   },
   "empty": {
     "title": "لا توجد ملفات في هذه المشاركة",
-    "text": "ربما أزال الشخص الذي شاركها الملفات."
+    "text": "ربما أزال الشخص الذي شاركها الملفات.",
+    "search": "لا توجد ملفات مطابقة"
   },
   "password": {
     "title": "هذه المشاركة محمية بكلمة مرور",

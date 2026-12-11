@@ -11,6 +11,8 @@ pub const MAX_PASSWORD_BYTES: usize = 256;
 /// Children of one folder returned by a listing, per kind.
 pub const MAX_LISTED_CHILDREN: i64 = 5000;
 pub const GRANT_COOKIE_PREFIX: &str = "palmyra_share_";
+/// Ids one archive request may name, files and folders together.
+pub const MAX_ARCHIVE_IDS: usize = 1000;
 
 /// A share row as the anonymous surface needs it. Never serialized.
 #[derive(Debug, Clone)]
@@ -33,6 +35,7 @@ pub struct ShareRow {
     pub owner_active: bool,
     pub owner_name: String,
     pub item_count: i64,
+    pub created_at: Timestamp,
 }
 
 impl ShareRow {
@@ -83,6 +86,8 @@ pub struct PublicShare {
     pub granted: bool,
     #[schema(required = true)]
     pub expires_at: Option<String>,
+    /// When the share was created.
+    pub created_at: String,
     /// Root items that can currently be listed.
     #[schema(minimum = 0)]
     pub item_count: i64,
@@ -108,12 +113,17 @@ pub struct PublicShareEntry {
     pub kind: PublicShareEntryKind,
     pub id: String,
     pub name: String,
-    /// File size; `null` for a folder.
+    /// File size; for a folder, the total size of the files below it at
+    /// any depth.
     #[schema(required = true, minimum = 0)]
     pub size_bytes: Option<i64>,
     /// The stored type of a file; `null` for a folder.
     #[schema(required = true)]
     pub mime_type: Option<String>,
+    /// The owner's description of the file or folder.
+    #[schema(required = true)]
+    pub description: Option<String>,
+    pub created_at: String,
     pub updated_at: String,
 }
 
@@ -141,6 +151,19 @@ pub struct AuthorizeShareRequest {
 
 impl JsonRequest for AuthorizeShareRequest {
     const FIELDS: &'static [JsonField] = &[JsonField::optional("password", JsonKind::String)];
+}
+
+/// What an archive request names; both empty means the whole share.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct ArchiveSelection {
+    pub files: Vec<String>,
+    pub folders: Vec<String>,
+}
+
+impl ArchiveSelection {
+    pub fn is_empty(&self) -> bool {
+        self.files.is_empty() && self.folders.is_empty()
+    }
 }
 
 /// Canonical alias, or `None` when the text cannot be an alias at all.

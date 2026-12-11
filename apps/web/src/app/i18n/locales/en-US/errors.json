@@ -135,6 +135,7 @@
     "proxyBadGateway": "Palmyra couldn't be reached through the proxy. Try again in a moment.",
     "proxyTimeout": "The proxy timed out waiting for Palmyra. Try again in a moment.",
     "unexpectedResponse": "The server sent a response Palmyra didn't expect. Try again, and contact your administrator with the request ID if it keeps happening.",
-    "unexpected": "Palmyra couldn't complete this action. If the problem continues, contact your administrator and include the details below."
+    "unexpected": "Palmyra couldn't complete this action. If the problem continues, contact your administrator and include the details below.",
+    "archiveTooLarge": "The selection has too many files for one ZIP. Choose fewer."
   }
 }

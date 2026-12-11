@@ -1,24 +1,42 @@
 {
   "untitled": "Shared files",
   "sharedBy": "Shared by {{name}}",
-  "itemCount": "Items: {{count}}",
-  "expires": "Expires {{time}}",
+  "created": "Created: {{date}}",
+  "expires": "Expires: {{date}}",
   "folder": "Folder",
+  "root": "Root",
+  "search": "Search files...",
+  "selected": "{{count}} selected",
   "grantLost": "Your access to this share has ended. Open it again to continue.",
+  "view": {
+    "table": "Table",
+    "grid": "Grid"
+  },
+  "columns": {
+    "name": "Name",
+    "description": "Description",
+    "size": "Size",
+    "created": "Created",
+    "updated": "Updated",
+    "actions": "Actions"
+  },
   "actions": {
     "download": "Download",
     "downloadNamed": "Download {{name}}",
     "preview": "Preview {{name}}",
-    "open": "Open",
     "close": "Close",
-    "reopen": "Open again"
+    "reopen": "Open again",
+    "downloadAll": "Download all",
+    "downloadSelected": "Download selected",
+    "clearSelection": "Clear selection"
   },
   "preview": {
     "unavailable": "This file cannot be shown here. Download it instead."
   },
   "empty": {
     "title": "This share has no files",
-    "text": "The person who shared it may have removed them."
+    "text": "The person who shared it may have removed them.",
+    "search": "No matching files"
   },
   "password": {
     "title": "This share is password protected",

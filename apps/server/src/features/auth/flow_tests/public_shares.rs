@@ -1,4 +1,4 @@
-use http::header::{CACHE_CONTROL, CONTENT_DISPOSITION};
+use http::header::{CACHE_CONTROL, CONTENT_DISPOSITION, CONTENT_LENGTH};
 
 use super::folders::{Member, HOST_A, HOST_B, SEEDED_AT};
 use super::profile::assert_code;
@@ -109,6 +109,16 @@ impl Stack {
         std::fs::create_dir_all(&dir).unwrap();
         std::fs::write(dir.join(format!("{n:032x}")), BYTES).unwrap();
         id
+    }
+
+    async fn archive(&self, alias: &str, query: &str, cookie: Option<&str>) -> Fetched {
+        let path = if query.is_empty() {
+            format!("{PUBLIC}/{alias}/archive")
+        } else {
+            format!("{PUBLIC}/{alias}/archive?{query}")
+        };
+        self.public(Method::GET, &path, cookie, &[], None, HOST_VISITOR)
+            .await
     }
 
     async fn share_counter(&self, share: &str, column: &str) -> i64 {
@@ -261,6 +271,7 @@ async fn it_public_share_passwordless_authorize_then_list() {
     assert_eq!(meta.status, StatusCode::OK, "{}", meta.text());
     assert_eq!(meta.headers[CACHE_CONTROL], "no-store");
     let body = meta.json();
+    assert!(body["createdAt"].as_str().unwrap().ends_with('Z'), "{body}");
     assert_eq!(
         body,
         json!({
@@ -271,6 +282,7 @@ async fn it_public_share_passwordless_authorize_then_list() {
             "passwordRequired": false,
             "granted": false,
             "expiresAt": null,
+            "createdAt": body["createdAt"],
             "itemCount": 2
         })
     );
@@ -311,7 +323,10 @@ async fn it_public_share_passwordless_authorize_then_list() {
     assert_eq!(items[0]["id"], file.as_str());
     assert_eq!(items[0]["sizeBytes"], 42);
     assert_eq!(items[1]["kind"], "folder");
-    assert_eq!(items[1]["sizeBytes"], Value::Null);
+    // An empty folder holds no bytes.
+    assert_eq!(items[1]["sizeBytes"], 0);
+    assert_eq!(items[0]["description"], Value::Null);
+    assert!(items[0]["createdAt"].is_string() && items[1]["createdAt"].is_string());
     let text = listing.to_string();
     assert!(!text.contains(&alice.id.to_string()));
     assert!(!text.contains("objects/"));
@@ -803,4 +818,308 @@ async fn it_public_share_meta_owner_name_only_when_shown() {
 
     let meta = stack.meta(&alias_of(&shown), None).await.json();
     assert_eq!(meta["ownerName"], "Ada Lovelace");
+}
+
+/// Entry name to payload of a served archive, after checking the archive
+/// is well formed and exactly as long as announced.
+fn unzipped(fetched: &Fetched) -> std::collections::BTreeMap<String, Vec<u8>> {
+    assert_eq!(fetched.status, StatusCode::OK, "{}", fetched.text());
+    assert_eq!(fetched.headers[CONTENT_TYPE], "application/zip");
+    assert_eq!(fetched.headers[CACHE_CONTROL], "no-store");
+    assert_eq!(
+        fetched.headers[CONTENT_LENGTH].to_str().unwrap(),
+        fetched.body.len().to_string()
+    );
+    let parsed =
+        crate::features::downloads::zip::tests::oracle::parse_archive(&fetched.body).unwrap();
+    parsed
+        .tail
+        .entries
+        .iter()
+        .zip(parsed.payloads)
+        .map(|(entry, payload)| (entry.name.clone(), payload))
+        .collect()
+}
+
+fn disposition(fetched: &Fetched) -> String {
+    fetched.headers[CONTENT_DISPOSITION]
+        .to_str()
+        .unwrap()
+        .to_owned()
+}
+
+#[tokio::test]
+async fn it_public_share_archive_whole_share_and_selection() {
+    let root = TempDir::new().unwrap();
+    let stack = Stack::start(root.path(), &TestClock::new(START)).await;
+    let alice = stack.member("alice", HOST_A).await;
+    let shared = id_of(&stack.make(&alice, "Shared", None).await);
+    let inner = id_of(&stack.make(&alice, "Inner", Some(&shared)).await);
+    let deep = id_of(&stack.make(&alice, "Deep", Some(&inner)).await);
+    let nested = stack
+        .stored_file(alice.id, Some(&deep), "nested.txt", 1)
+        .await;
+    stack.stored_file(alice.id, Some(&inner), "a.txt", 2).await;
+    let readme = stack.stored_file(alice.id, None, "readme.txt", 3).await;
+    stack.stored_file(alice.id, None, "private.txt", 4).await;
+    stack
+        .execute(&format!(
+            "UPDATE folders SET description = 'Deep notes' WHERE id = '{deep}'"
+        ))
+        .await;
+    let share = stack
+        .make_share(
+            &alice,
+            &json!({ "name": "Holiday", "fileIds": [readme], "folderIds": [shared] }),
+        )
+        .await;
+    let alias = alias_of(&share);
+    let id = share_id(&share);
+    let cookie = stack.granted(&alias, None).await;
+
+    // Listings carry descriptions and recursive folder sizes.
+    let listing = stack
+        .items(&alias, Some(&inner), Some(&cookie))
+        .await
+        .json();
+    assert_eq!(listing["items"][0]["name"], "Deep");
+    assert_eq!(listing["items"][0]["description"], "Deep notes");
+    assert_eq!(listing["items"][0]["sizeBytes"], 42);
+    let roots = stack.items(&alias, None, Some(&cookie)).await.json();
+    assert_eq!(roots["items"][1]["sizeBytes"], 84);
+
+    let whole = stack.archive(&alias, "", Some(&cookie)).await;
+    let entries = unzipped(&whole);
+    assert_eq!(
+        entries.keys().map(String::as_str).collect::<Vec<_>>(),
+        [
+            "Shared/",
+            "Shared/Inner/",
+            "Shared/Inner/Deep/",
+            "Shared/Inner/Deep/nested.txt",
+            "Shared/Inner/a.txt",
+            "readme.txt",
+        ]
+    );
+    assert_eq!(entries["Shared/Inner/Deep/nested.txt"], BYTES);
+    assert_eq!(entries["readme.txt"], BYTES);
+    assert!(disposition(&whole).starts_with("attachment; filename=\"Holiday.zip\""));
+    assert_eq!(stack.share_counter(&id, "download_count").await, 3);
+    assert_eq!(stack.events(&id, "download_all").await, 3);
+
+    // Files already counted under this grant are not counted again.
+    let again = stack.archive(&alias, "", Some(&cookie)).await;
+    assert_eq!(again.status, StatusCode::OK);
+    assert_eq!(stack.share_counter(&id, "download_count").await, 3);
+
+    // A single folder is named after itself; a file inside a selected folder
+    // is written once, inside it.
+    let selected = stack
+        .archive(
+            &alias,
+            &format!("folders={inner}&files={nested},{nested}"),
+            Some(&cookie),
+        )
+        .await;
+    assert_eq!(
+        unzipped(&selected)
+            .keys()
+            .map(String::as_str)
+            .collect::<Vec<_>>(),
+        [
+            "Inner/",
+            "Inner/Deep/",
+            "Inner/Deep/nested.txt",
+            "Inner/a.txt"
+        ]
+    );
+    let single = stack
+        .archive(&alias, &format!("folders={inner}"), Some(&cookie))
+        .await;
+    assert!(disposition(&single).starts_with("attachment; filename=\"Inner.zip\""));
+    let file_only = stack
+        .archive(&alias, &format!("files={readme}"), Some(&cookie))
+        .await;
+    assert_eq!(
+        unzipped(&file_only).keys().collect::<Vec<_>>(),
+        ["readme.txt"]
+    );
+    assert!(disposition(&file_only).starts_with("attachment; filename=\"Holiday.zip\""));
+
+    // A newcomer's grant counts its own downloads.
+    let other = stack.authorize(&alias, None, HOST_OTHER_VISITOR).await;
+    let other = other.set_cookies()[0].split(';').next().unwrap().to_owned();
+    let fetched = stack
+        .archive(&alias, &format!("files={nested}"), Some(&other))
+        .await;
+    assert_eq!(fetched.status, StatusCode::OK);
+    assert_eq!(stack.share_counter(&id, "download_count").await, 4);
+    assert_eq!(stack.events(&id, "download_selected").await, 1);
+}
+
+#[tokio::test]
+async fn it_public_share_archive_scope_grant_and_query() {
+    let root = TempDir::new().unwrap();
+    let stack = Stack::start(root.path(), &TestClock::new(START)).await;
+    let alice = stack.member("alice", HOST_A).await;
+    let bob = stack.member("bob", HOST_B).await;
+    let shared = id_of(&stack.make(&alice, "Shared", None).await);
+    let private = id_of(&stack.make(&alice, "Private", None).await);
+    let bobs = id_of(&stack.make(&bob, "Bobs", None).await);
+    let inside = stack
+        .stored_file(alice.id, Some(&shared), "inside.txt", 1)
+        .await;
+    let secret = stack
+        .stored_file(alice.id, Some(&private), "secret.txt", 2)
+        .await;
+    let foreign = stack.stored_file(bob.id, Some(&bobs), "bob.txt", 3).await;
+    let share = stack
+        .make_share(&alice, &json!({ "folderIds": [shared] }))
+        .await;
+    let alias = alias_of(&share);
+    let id = share_id(&share);
+
+    assert_code(
+        &stack.archive(&alias, "", None).await,
+        StatusCode::UNAUTHORIZED,
+        "SHARE_GRANT_REQUIRED",
+    );
+    assert_code(
+        &stack.archive("does-not-exist", "", None).await,
+        StatusCode::NOT_FOUND,
+        "SHARE_NOT_AVAILABLE",
+    );
+    let cookie = stack.granted(&alias, None).await;
+    for file in [secret.as_str(), foreign.as_str(), "not-a-uuid"] {
+        assert_code(
+            &stack
+                .archive(&alias, &format!("files={inside},{file}"), Some(&cookie))
+                .await,
+            StatusCode::NOT_FOUND,
+            "FILE_NOT_FOUND",
+        );
+    }
+    for folder in [private.as_str(), bobs.as_str(), "not-a-uuid"] {
+        assert_code(
+            &stack
+                .archive(&alias, &format!("folders={shared},{folder}"), Some(&cookie))
+                .await,
+            StatusCode::NOT_FOUND,
+            "FOLDER_NOT_FOUND",
+        );
+    }
+    // A folder being deleted is out of reach like any other.
+    stack
+        .execute(&format!(
+            "UPDATE folders SET deleting = 1 WHERE id = '{shared}'"
+        ))
+        .await;
+    assert_code(
+        &stack
+            .archive(&alias, &format!("folders={shared}"), Some(&cookie))
+            .await,
+        StatusCode::NOT_FOUND,
+        "FOLDER_NOT_FOUND",
+    );
+    stack
+        .execute(&format!(
+            "UPDATE folders SET deleting = 0 WHERE id = '{shared}'"
+        ))
+        .await;
+    assert_eq!(stack.share_counter(&id, "download_count").await, 0);
+
+    for query in [
+        "folder=x".to_owned(),
+        format!("files={inside}&files={inside}"),
+        format!("files={}", vec![inside.as_str(); 1001].join(",")),
+    ] {
+        assert_eq!(
+            stack.archive(&alias, &query, Some(&cookie)).await.status,
+            StatusCode::UNPROCESSABLE_ENTITY,
+            "{query}"
+        );
+    }
+
+    // A password share needs its grant; the grant opens the archive.
+    let protected = stack
+        .make_share(
+            &alice,
+            &json!({ "folderIds": [shared], "password": "open sesame" }),
+        )
+        .await;
+    let protected_alias = alias_of(&protected);
+    assert_code(
+        &stack.archive(&protected_alias, "", None).await,
+        StatusCode::UNAUTHORIZED,
+        "SHARE_GRANT_REQUIRED",
+    );
+    // Another share's grant is no grant here.
+    assert_code(
+        &stack.archive(&protected_alias, "", Some(&cookie)).await,
+        StatusCode::UNAUTHORIZED,
+        "SHARE_GRANT_REQUIRED",
+    );
+    let granted = stack.granted(&protected_alias, Some("open sesame")).await;
+    let entries = unzipped(&stack.archive(&protected_alias, "", Some(&granted)).await);
+    assert_eq!(
+        entries.keys().map(String::as_str).collect::<Vec<_>>(),
+        ["Shared/", "Shared/inside.txt"]
+    );
+}
+
+#[tokio::test]
+async fn it_public_share_archive_respects_the_download_limit() {
+    let root = TempDir::new().unwrap();
+    let stack = Stack::start(root.path(), &TestClock::new(START)).await;
+    let alice = stack.member("alice", HOST_A).await;
+    let first = stack.stored_file(alice.id, None, "one.txt", 1).await;
+    let second = stack.stored_file(alice.id, None, "two.txt", 2).await;
+    let third = stack.stored_file(alice.id, None, "three.txt", 3).await;
+    let share = stack
+        .make_share(
+            &alice,
+            &json!({ "fileIds": [first, second, third], "maxDownloads": 2 }),
+        )
+        .await;
+    let alias = alias_of(&share);
+    let id = share_id(&share);
+    let cookie = stack.granted(&alias, None).await;
+
+    // Three new files do not fit a limit of two: nothing is counted.
+    assert_code(
+        &stack.archive(&alias, "", Some(&cookie)).await,
+        StatusCode::NOT_FOUND,
+        "SHARE_NOT_AVAILABLE",
+    );
+    assert_eq!(stack.share_counter(&id, "download_count").await, 0);
+
+    let pair = stack
+        .archive(&alias, &format!("files={first},{second}"), Some(&cookie))
+        .await;
+    assert_eq!(unzipped(&pair).len(), 2);
+    assert_eq!(stack.share_counter(&id, "download_count").await, 2);
+    // The same files again, alone or as a single download, are free...
+    assert_eq!(
+        stack
+            .archive(&alias, &format!("files={first}"), Some(&cookie))
+            .await
+            .status,
+        StatusCode::OK
+    );
+    assert_eq!(
+        stack
+            .content(&alias, &second, "content", Some(&cookie), &[])
+            .await
+            .status,
+        StatusCode::OK
+    );
+    // ...while any new file is past the limit.
+    assert_code(
+        &stack
+            .archive(&alias, &format!("files={first},{third}"), Some(&cookie))
+            .await,
+        StatusCode::NOT_FOUND,
+        "SHARE_NOT_AVAILABLE",
+    );
+    assert_eq!(stack.share_counter(&id, "download_count").await, 2);
 }

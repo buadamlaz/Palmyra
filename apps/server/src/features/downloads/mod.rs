@@ -1,3 +1,4 @@
+pub mod archive;
 mod error;
 mod model;
 pub mod preview;

@@ -2,7 +2,7 @@ import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { http, HttpResponse } from "msw";
 import { MemoryRouter } from "react-router";
-import { describe, expect, test, vi } from "vitest";
+import { afterEach, describe, expect, test, vi } from "vitest";
 import { errorEnvelope } from "../../../test/bootFixtures";
 import { renderFeature } from "../../../test/renderFeature";
 import { server } from "../../../test/server";
@@ -19,6 +19,7 @@ function meta(overrides: Record<string, unknown> = {}) {
     passwordRequired: false,
     granted: false,
     expiresAt: null,
+    createdAt: STAMP,
     itemCount: 2,
     ...overrides,
   };
@@ -31,6 +32,8 @@ function entry(kind: "file" | "folder", id: string, name: string, mimeType: stri
     name,
     sizeBytes: kind === "file" ? 2048 : null,
     mimeType,
+    description: null,
+    createdAt: STAMP,
     updatedAt: STAMP,
   };
 }
@@ -118,10 +121,10 @@ describe("PublicSharePage", () => {
     const state = shareServer();
     await renderPage();
     const list = await screen.findByTestId("share-items");
-    await userEvent.click(within(list).getByRole("button", { name: "Open" }));
+    await userEvent.click(within(list).getByText("Photos"));
     expect(await screen.findByText("beach.jpg")).toBeDefined();
     expect(state.folders).toContain("d1");
-    await userEvent.click(screen.getByText("Project files", { selector: "a, a *" }));
+    await userEvent.click(screen.getByText("Root"));
     expect(await screen.findByText("contract.pdf")).toBeDefined();
   });
 
@@ -170,5 +173,73 @@ describe("PublicSharePage", () => {
     await waitFor(() => {
       expect(screen.getByText("This share has no files")).toBeDefined();
     });
+  });
+
+  describe("downloads", () => {
+    afterEach(() => {
+      vi.restoreAllMocks();
+    });
+
+    function captureLinks() {
+      const hrefs: string[] = [];
+      vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(function (
+        this: HTMLAnchorElement,
+      ) {
+        hrefs.push(this.href);
+      });
+      return hrefs;
+    }
+
+    test("component_public_share_download_all_streams_one_zip_of_the_share", async () => {
+      shareServer();
+      const hrefs = captureLinks();
+      await renderPage();
+      await screen.findByTestId("share-items");
+      await userEvent.click(screen.getByRole("button", { name: "Download all" }));
+      expect(hrefs).toHaveLength(1);
+      expect(new URL(hrefs[0] ?? "").pathname).toBe("/api/v1/public/shares/teslim/archive");
+      expect(new URL(hrefs[0] ?? "").search).toBe("");
+    });
+
+    test("component_public_share_downloads_the_selected_items_as_one_zip", async () => {
+      shareServer();
+      const hrefs = captureLinks();
+      await renderPage();
+      const list = await screen.findByTestId("share-items");
+      // The first box selects every row.
+      const [all] = within(list).getAllByRole("checkbox");
+      if (all === undefined) {
+        throw new Error("no select-all box");
+      }
+      await userEvent.click(all);
+      expect(screen.getByText("2 selected")).toBeDefined();
+      await userEvent.click(screen.getByRole("button", { name: "Download selected" }));
+      const url = new URL(hrefs[0] ?? "");
+      expect(url.pathname).toBe("/api/v1/public/shares/teslim/archive");
+      expect(url.searchParams.get("files")).toBe("f1");
+      expect(url.searchParams.get("folders")).toBe("d1");
+    });
+
+    test("component_public_share_one_file_downloads_directly", async () => {
+      shareServer();
+      const hrefs = captureLinks();
+      await renderPage();
+      const list = await screen.findByTestId("share-items");
+      await userEvent.click(within(list).getByRole("button", { name: "Download contract.pdf" }));
+      expect(new URL(hrefs[0] ?? "").pathname).toBe(
+        "/api/v1/public/shares/teslim/files/f1/content",
+      );
+    });
+  });
+
+  test("component_public_share_search_filters_the_current_folder", async () => {
+    shareServer();
+    await renderPage();
+    const list = await screen.findByTestId("share-items");
+    await userEvent.type(screen.getByRole("textbox", { name: "Search files..." }), "contr");
+    expect(within(list).getByText("contract.pdf")).toBeDefined();
+    expect(within(list).queryByText("Photos")).toBeNull();
+    await userEvent.type(screen.getByRole("textbox", { name: "Search files..." }), "zzz");
+    expect(await screen.findByText("No matching files")).toBeDefined();
   });
 });
