@@ -122,5 +122,19 @@
       "open": "Anzeigen",
       "close": "Schließen"
     }
+  },
+  "recent": {
+    "title": "Zuletzt hochgeladen",
+    "all": "Alle anzeigen",
+    "root": "Meine Dateien",
+    "upload": "Dateien hochladen",
+    "emptyTitle": "Noch keine Dateien",
+    "emptyText": "Lade deine erste Datei hoch; deine neuesten Dateien erscheinen hier.",
+    "columns": {
+      "name": "Name",
+      "description": "Beschreibung",
+      "size": "Größe",
+      "added": "Hinzugefügt"
+    }
   }
 }

@@ -122,5 +122,19 @@
       "open": "Visa",
       "close": "Stäng"
     }
+  },
+  "recent": {
+    "title": "Senaste uppladdningar",
+    "all": "Visa alla",
+    "root": "Mina filer",
+    "upload": "Ladda upp filer",
+    "emptyTitle": "Inga filer ännu",
+    "emptyText": "Ladda upp din första fil; dina nyaste filer visas här.",
+    "columns": {
+      "name": "Namn",
+      "description": "Beskrivning",
+      "size": "Storlek",
+      "added": "Tillagd"
+    }
   }
 }

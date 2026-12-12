@@ -109,5 +109,13 @@
     "title": "Usunąć to udostępnienie?",
     "text": "Link natychmiast przestanie działać. Twoje pliki i foldery pozostaną nietknięte.",
     "confirm": "Usuń"
+  },
+  "recent": {
+    "title": "Ostatnie udostępnienia",
+    "all": "Zobacz wszystkie",
+    "created": "Utworzono",
+    "toFiles": "Przejdź do Moich plików",
+    "emptyTitle": "Brak udostępnień",
+    "emptyText": "Wybierz pliki w Moich plikach i udostępnij je linkiem."
   }
 }

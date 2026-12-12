@@ -109,5 +109,13 @@
     "title": "¿Eliminar este enlace?",
     "text": "El enlace deja de funcionar al instante. Tus archivos y carpetas no se tocan.",
     "confirm": "Eliminar"
+  },
+  "recent": {
+    "title": "Enlaces compartidos recientes",
+    "all": "Ver todo",
+    "created": "Creado",
+    "toFiles": "Ir a Mis archivos",
+    "emptyTitle": "Aún no hay enlaces compartidos",
+    "emptyText": "Elige archivos en Mis archivos y compártelos con un enlace."
   }
 }

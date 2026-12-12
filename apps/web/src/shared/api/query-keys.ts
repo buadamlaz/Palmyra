@@ -13,6 +13,7 @@ export const qk = {
     profile: () => ["me", "profile"] as const,
     preferences: () => ["me", "preferences"] as const,
     usage: () => ["me", "usage"] as const,
+    overview: () => ["me", "overview"] as const,
     sessions: () => ["me", "sessions"] as const,
     effectiveSettings: () => ["me", "effective-settings"] as const,
     twoFactor: () => ["me", "two-factor"] as const,
@@ -40,6 +41,7 @@ export const qk = {
     all: () => ["shares"] as const,
     list: () => ["shares", "list"] as const,
     detail: (id: string) => ["shares", "detail", id] as const,
+    recent: (limit: number) => ["shares", "recent", limit] as const,
   },
 
   reverseShares: {
@@ -57,6 +59,7 @@ export const qk = {
     search: (query: string, sort: string) => ["files", "search", query, sort] as const,
     folder: (id: string) => ["files", "folder", id] as const,
     tree: () => ["files", "tree"] as const,
+    recent: (limit: number) => ["files", "recent", limit] as const,
     impact: (fileIds: readonly string[], folderIds: readonly string[]) =>
       ["files", "impact", [...fileIds], [...folderIds]] as const,
   },

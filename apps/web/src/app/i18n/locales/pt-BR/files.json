@@ -122,5 +122,19 @@
       "open": "Mostrar",
       "close": "Fechar"
     }
+  },
+  "recent": {
+    "title": "Envios recentes",
+    "all": "Ver tudo",
+    "root": "Meus arquivos",
+    "upload": "Enviar arquivos",
+    "emptyTitle": "Nenhum arquivo ainda",
+    "emptyText": "Envie seu primeiro arquivo; os mais recentes aparecerão aqui.",
+    "columns": {
+      "name": "Nome",
+      "description": "Descrição",
+      "size": "Tamanho",
+      "added": "Adicionado"
+    }
   }
 }

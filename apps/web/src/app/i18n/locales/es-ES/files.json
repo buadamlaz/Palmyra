@@ -122,5 +122,19 @@
       "open": "Mostrar",
       "close": "Cerrar"
     }
+  },
+  "recent": {
+    "title": "Subidas recientes",
+    "all": "Ver todo",
+    "root": "Mis archivos",
+    "upload": "Subir archivos",
+    "emptyTitle": "Aún no hay archivos",
+    "emptyText": "Sube tu primer archivo; los más recientes aparecerán aquí.",
+    "columns": {
+      "name": "Nombre",
+      "description": "Descripción",
+      "size": "Tamaño",
+      "added": "Añadido"
+    }
   }
 }

@@ -107,3 +107,10 @@ export function useUsageLimits() {
     queryFn: ({ signal }) => apiFetch("get", "/profile/usage", { signal }),
   });
 }
+
+export function useRecentFiles(limit: number) {
+  return useQuery({
+    queryKey: qk.files.recent(limit),
+    queryFn: ({ signal }) => apiFetch("get", "/files/recent", { query: { limit }, signal }),
+  });
+}

@@ -109,5 +109,13 @@
     "title": "Eliminare questa condivisione?",
     "text": "Il link smette subito di funzionare. I tuoi file e le tue cartelle non vengono toccati.",
     "confirm": "Elimina"
+  },
+  "recent": {
+    "title": "Condivisioni recenti",
+    "all": "Vedi tutto",
+    "created": "Creata",
+    "toFiles": "Vai a I miei file",
+    "emptyTitle": "Ancora nessuna condivisione",
+    "emptyText": "Seleziona i file in I miei file e condividili con un link."
   }
 }

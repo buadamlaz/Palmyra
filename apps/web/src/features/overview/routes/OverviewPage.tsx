@@ -1,11 +1,24 @@
 import { Flex, theme, Typography } from "antd";
 import { IconLayoutDashboardFilled } from "@tabler/icons-react";
+import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { QuickAccessCards } from "../components/QuickAccessCards";
+import { StatCards } from "../components/StatCards";
 import { StorageCard } from "../components/StorageCard";
 
-/** The dashboard, laid out like Palmr v3: title, storage usage, quick access. */
-export function OverviewPage({ isAdmin = false }: { isAdmin?: boolean }) {
+/**
+ * The dashboard: storage, four figures, quick access, then the newest files
+ * and shares. The two lists come from their own features through the app.
+ */
+export function OverviewPage({
+  isAdmin = false,
+  recentFiles = null,
+  recentShares = null,
+}: {
+  isAdmin?: boolean;
+  recentFiles?: ReactNode;
+  recentShares?: ReactNode;
+}) {
   const { t } = useTranslation("overview");
   const { token } = theme.useToken();
   return (
@@ -31,7 +44,10 @@ export function OverviewPage({ isAdmin = false }: { isAdmin?: boolean }) {
           {t("title")}
         </Typography.Title>
         <StorageCard isAdmin={isAdmin} />
+        <StatCards />
         <QuickAccessCards />
+        {recentFiles}
+        {recentShares}
       </Flex>
     </section>
   );

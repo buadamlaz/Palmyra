@@ -122,5 +122,19 @@
       "open": "보기",
       "close": "닫기"
     }
+  },
+  "recent": {
+    "title": "최근 업로드",
+    "all": "모두 보기",
+    "root": "내 파일",
+    "upload": "파일 업로드",
+    "emptyTitle": "아직 파일이 없습니다",
+    "emptyText": "첫 파일을 업로드하세요. 최신 파일이 여기에 표시됩니다.",
+    "columns": {
+      "name": "이름",
+      "description": "설명",
+      "size": "크기",
+      "added": "추가일"
+    }
   }
 }

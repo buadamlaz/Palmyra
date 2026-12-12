@@ -122,5 +122,19 @@
       "open": "Göster",
       "close": "Kapat"
     }
+  },
+  "recent": {
+    "title": "Son yüklemeler",
+    "all": "Tümünü gör",
+    "root": "Dosyalarım",
+    "upload": "Dosya yükle",
+    "emptyTitle": "Henüz dosya yüklemediniz",
+    "emptyText": "İlk dosyanızı yükleyin; en yeni dosyalarınız burada görünecek.",
+    "columns": {
+      "name": "Ad",
+      "description": "Açıklama",
+      "size": "Boyut",
+      "added": "Eklenme"
+    }
   }
 }

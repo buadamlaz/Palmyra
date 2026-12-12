@@ -109,5 +109,13 @@
     "title": "Diese Freigabe löschen?",
     "text": "Der Link funktioniert sofort nicht mehr. Deine Dateien und Ordner bleiben unberührt.",
     "confirm": "Löschen"
+  },
+  "recent": {
+    "title": "Zuletzt geteilt",
+    "all": "Alle anzeigen",
+    "created": "Erstellt",
+    "toFiles": "Zu Meine Dateien",
+    "emptyTitle": "Noch keine Freigaben",
+    "emptyText": "Wähle in Meine Dateien Dateien aus und teile sie per Link."
   }
 }

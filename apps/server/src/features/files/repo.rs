@@ -23,6 +23,14 @@ const GET_RECORD: &str = concat!(
     folder_hidden_sql!("f.folder_id", "f.owner_id")
 );
 
+// Driven by `ix_files_owner_created`; the limit stops the walk early.
+pub(crate) const RECENT: &str = concat!(
+    "SELECT f.id, f.folder_id, f.name, f.name_normalized, f.description, f.size_bytes, \
+    f.mime_type, f.created_at, f.updated_at FROM files f WHERE f.owner_id = ?1 AND NOT ",
+    folder_hidden_sql!("f.folder_id", "f.owner_id"),
+    " ORDER BY f.created_at DESC, f.id DESC LIMIT ?2"
+);
+
 const FIND_SOURCE: &str = concat!(
     "SELECT f.folder_id, f.name, f.description, ",
     folder_hidden_sql!("f.folder_id", "f.owner_id"),
@@ -60,6 +68,22 @@ where
         .fetch_optional(executor)
         .await?;
     row.as_ref().map(record_from).transpose()
+}
+
+pub async fn recent<'e, E>(
+    executor: E,
+    owner: UserId,
+    limit: u8,
+) -> Result<Vec<FileRecord>, FileError>
+where
+    E: sqlx::Executor<'e, Database = Sqlite>,
+{
+    let rows = sqlx::query(RECENT)
+        .bind(owner.to_string())
+        .bind(i64::from(limit))
+        .fetch_all(executor)
+        .await?;
+    rows.iter().map(record_from).collect()
 }
 
 pub async fn find_source(

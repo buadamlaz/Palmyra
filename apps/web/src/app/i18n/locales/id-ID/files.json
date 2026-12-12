@@ -122,5 +122,19 @@
       "open": "Tampilkan",
       "close": "Tutup"
     }
+  },
+  "recent": {
+    "title": "Unggahan terbaru",
+    "all": "Lihat semua",
+    "root": "File Saya",
+    "upload": "Unggah file",
+    "emptyTitle": "Belum ada file",
+    "emptyText": "Unggah file pertama Anda; file terbaru akan muncul di sini.",
+    "columns": {
+      "name": "Nama",
+      "description": "Deskripsi",
+      "size": "Ukuran",
+      "added": "Ditambahkan"
+    }
   }
 }

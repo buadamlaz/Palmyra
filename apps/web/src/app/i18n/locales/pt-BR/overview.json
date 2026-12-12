@@ -11,7 +11,6 @@
     "usedOf": "{{used}} / {{total}} usados"
   },
   "quick": {
-    "soon": "Em breve",
     "files": {
       "title": "Meus arquivos",
       "description": "Envie, organize e gerencie seus arquivos"
@@ -24,5 +23,15 @@
       "title": "Links de recebimento",
       "description": "Crie links para que outras pessoas enviem arquivos para você"
     }
+  },
+  "stats": {
+    "files": "Arquivos",
+    "filesNote": "{{n}} adicionados esta semana",
+    "shares": "Compartilhamentos ativos",
+    "sharesNote": "{{n}} expiram em até 7 dias",
+    "downloads": "Downloads",
+    "downloadsNote": "{{n}} visualizações de página no total",
+    "received": "Arquivos recebidos",
+    "receivedNote": "{{n}} links de recebimento ativos"
   }
 }

@@ -122,5 +122,19 @@
       "open": "Mostra",
       "close": "Chiudi"
     }
+  },
+  "recent": {
+    "title": "Caricamenti recenti",
+    "all": "Vedi tutto",
+    "root": "I miei file",
+    "upload": "Carica file",
+    "emptyTitle": "Ancora nessun file",
+    "emptyText": "Carica il tuo primo file; i file più recenti compariranno qui.",
+    "columns": {
+      "name": "Nome",
+      "description": "Descrizione",
+      "size": "Dimensione",
+      "added": "Aggiunto"
+    }
   }
 }

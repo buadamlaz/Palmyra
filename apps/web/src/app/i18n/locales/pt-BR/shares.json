@@ -109,5 +109,13 @@
     "title": "Excluir este compartilhamento?",
     "text": "O link para de funcionar imediatamente. Seus arquivos e pastas não são afetados.",
     "confirm": "Excluir"
+  },
+  "recent": {
+    "title": "Compartilhamentos recentes",
+    "all": "Ver tudo",
+    "created": "Criado",
+    "toFiles": "Ir para Meus arquivos",
+    "emptyTitle": "Nenhum compartilhamento ainda",
+    "emptyText": "Selecione arquivos em Meus arquivos e compartilhe com um link."
   }
 }

@@ -109,5 +109,13 @@
     "title": "Xóa chia sẻ này?",
     "text": "Liên kết ngừng hoạt động ngay. Tệp và thư mục của bạn không bị ảnh hưởng.",
     "confirm": "Xóa"
+  },
+  "recent": {
+    "title": "Chia sẻ gần đây",
+    "all": "Xem tất cả",
+    "created": "Ngày tạo",
+    "toFiles": "Đi tới Tệp của tôi",
+    "emptyTitle": "Chưa có chia sẻ nào",
+    "emptyText": "Chọn tệp trong Tệp của tôi rồi chia sẻ bằng liên kết."
   }
 }

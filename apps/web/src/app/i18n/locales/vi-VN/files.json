@@ -122,5 +122,19 @@
       "open": "Hiện",
       "close": "Đóng"
     }
+  },
+  "recent": {
+    "title": "Tải lên gần đây",
+    "all": "Xem tất cả",
+    "root": "Tệp của tôi",
+    "upload": "Tải tệp lên",
+    "emptyTitle": "Chưa có tệp nào",
+    "emptyText": "Hãy tải lên tệp đầu tiên; các tệp mới nhất sẽ hiện ở đây.",
+    "columns": {
+      "name": "Tên",
+      "description": "Mô tả",
+      "size": "Kích thước",
+      "added": "Ngày thêm"
+    }
   }
 }

@@ -122,5 +122,19 @@
       "open": "Pokaż",
       "close": "Zamknij"
     }
+  },
+  "recent": {
+    "title": "Ostatnio przesłane",
+    "all": "Zobacz wszystkie",
+    "root": "Moje pliki",
+    "upload": "Prześlij pliki",
+    "emptyTitle": "Brak plików",
+    "emptyText": "Prześlij pierwszy plik; najnowsze pliki pojawią się tutaj.",
+    "columns": {
+      "name": "Nazwa",
+      "description": "Opis",
+      "size": "Rozmiar",
+      "added": "Dodano"
+    }
   }
 }

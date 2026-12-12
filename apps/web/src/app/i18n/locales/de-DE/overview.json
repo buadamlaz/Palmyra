@@ -11,7 +11,6 @@
     "usedOf": "{{used}} / {{total}} belegt"
   },
   "quick": {
-    "soon": "Demnächst",
     "files": {
       "title": "Meine Dateien",
       "description": "Dateien hochladen, ordnen und verwalten"
@@ -24,5 +23,15 @@
       "title": "Empfangslinks",
       "description": "Links erstellen, über die andere Ihnen Dateien senden können"
     }
+  },
+  "stats": {
+    "files": "Dateien",
+    "filesNote": "{{n}} diese Woche hinzugefügt",
+    "shares": "Aktive Freigaben",
+    "sharesNote": "{{n}} laufen innerhalb von 7 Tagen ab",
+    "downloads": "Downloads",
+    "downloadsNote": "{{n}} Seitenaufrufe insgesamt",
+    "received": "Empfangene Dateien",
+    "receivedNote": "{{n}} Empfangslinks aktiv"
   }
 }

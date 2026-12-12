@@ -109,5 +109,13 @@
     "title": "Deze share verwijderen?",
     "text": "De link werkt meteen niet meer. Je bestanden en mappen blijven ongemoeid.",
     "confirm": "Verwijderen"
+  },
+  "recent": {
+    "title": "Recente shares",
+    "all": "Alles bekijken",
+    "created": "Aangemaakt",
+    "toFiles": "Naar Mijn bestanden",
+    "emptyTitle": "Nog geen shares",
+    "emptyText": "Kies bestanden in Mijn bestanden en deel ze met een link."
   }
 }

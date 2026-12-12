@@ -11,7 +11,6 @@
     "usedOf": "已用 {{used}} / {{total}}"
   },
   "quick": {
-    "soon": "即将推出",
     "files": {
       "title": "我的文件",
       "description": "上传、整理和管理您的文件"
@@ -24,5 +23,15 @@
       "title": "接收链接",
       "description": "创建链接，让他人向您发送文件"
     }
+  },
+  "stats": {
+    "files": "文件",
+    "filesNote": "本周新增 {{n}} 个",
+    "shares": "有效分享",
+    "sharesNote": "{{n}} 个将在 7 天内到期",
+    "downloads": "下载",
+    "downloadsNote": "页面累计浏览 {{n}} 次",
+    "received": "已接收文件",
+    "receivedNote": "{{n}} 个接收链接有效"
   }
 }

@@ -11,7 +11,6 @@
     "usedOf": "{{used}} / {{total}} använt"
   },
   "quick": {
-    "soon": "Kommer snart",
     "files": {
       "title": "Mina filer",
       "description": "Ladda upp, ordna och hantera dina filer"
@@ -24,5 +23,15 @@
       "title": "Mottagningslänkar",
       "description": "Skapa länkar som andra kan använda för att skicka filer till dig"
     }
+  },
+  "stats": {
+    "files": "Filer",
+    "filesNote": "{{n}} tillagda den här veckan",
+    "shares": "Aktiva delningar",
+    "sharesNote": "{{n}} går ut inom 7 dagar",
+    "downloads": "Nedladdningar",
+    "downloadsNote": "{{n}} sidvisningar totalt",
+    "received": "Mottagna filer",
+    "receivedNote": "{{n}} mottagningslänkar aktiva"
   }
 }

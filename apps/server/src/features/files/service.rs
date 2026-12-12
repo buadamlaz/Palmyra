@@ -10,7 +10,7 @@ use crate::domain::naming::NameCandidate;
 use crate::domain::time::Timestamp;
 use crate::features::audit::service::AuditService;
 use crate::features::folders::{
-    count_child_folders, list_child_folders, move_folder_in_tx, resolve_owned_folder,
+    count_child_folders, folder_paths, list_child_folders, move_folder_in_tx, resolve_owned_folder,
     resolve_writable_folder, ChildFolder, FolderError, FolderId, FolderItem,
 };
 use crate::features::users::model::UserId;
@@ -20,13 +20,13 @@ use crate::infra::http::error::ApiError;
 use crate::infra::http::pagination::{
     cursor_parameter, described_search_parameter, invalid_param, limit_parameter, CursorKey, Page,
     PageRequest, QueryParams, SortAllowlist, SortDirection, SortField, SortKeyKind, SortValue,
-    TotalCount, SEARCH_PARAM, SORT_PARAM,
+    TotalCount, LIMIT_PARAM, SEARCH_PARAM, SORT_PARAM,
 };
 
 use super::error::FileError;
 use super::model::{
     BatchMove, BatchMoveResult, BrowseItem, FileChange, FileId, FileItem, FileRecord, FileResult,
-    FilesPage, MovedItem, NameCheck,
+    FilesPage, MovedItem, NameCheck, RecentFile,
 };
 use super::naming_insert::{Attempt, NameAttempts};
 use super::repo::{self, Relocation};
@@ -34,6 +34,8 @@ use super::search::{self, SearchRequest, SEARCH_SORT};
 
 pub const FOLDER_PARAM: &str = "folderId";
 pub const NAME_PARAM: &str = "name";
+pub const RECENT_DEFAULT_LIMIT: u8 = 5;
+pub const RECENT_MAX_LIMIT: u8 = 20;
 
 const FOLDER_GROUP: u8 = 0;
 const FILE_GROUP: u8 = 1;
@@ -138,6 +140,59 @@ impl FileService {
                 ))
                 .build(),
         ]
+    }
+
+    pub fn recent_parameters() -> Vec<Parameter> {
+        vec![ParameterBuilder::new()
+            .name(LIMIT_PARAM)
+            .parameter_in(ParameterIn::Query)
+            .required(Required::False)
+            .description(Some("How many files to return: 1 to 20. Anything else, or a repeated `limit`, is `VALIDATION_ERROR`."))
+            .schema(Some(
+                ObjectBuilder::new()
+                    .schema_type(Type::Integer)
+                    .minimum(Some(1))
+                    .maximum(Some(RECENT_MAX_LIMIT))
+                    .default(Some(serde_json::Value::from(RECENT_DEFAULT_LIMIT))),
+            ))
+            .build()]
+    }
+
+    pub fn recent_query(raw_query: Option<&str>) -> Result<u8, ApiError> {
+        let params = QueryParams::parse(raw_query);
+        let Some(raw) = params.single(LIMIT_PARAM)? else {
+            return Ok(RECENT_DEFAULT_LIMIT);
+        };
+        if raw.is_empty() || !raw.bytes().all(|byte| byte.is_ascii_digit()) {
+            return Err(invalid_param(LIMIT_PARAM));
+        }
+        match raw.parse::<u8>() {
+            Ok(limit) if (1..=RECENT_MAX_LIMIT).contains(&limit) => Ok(limit),
+            _ => Err(invalid_param(LIMIT_PARAM)),
+        }
+    }
+
+    pub async fn recent(&self, owner: UserId, limit: u8) -> Result<Vec<RecentFile>, FileError> {
+        let reader = self.pools.reader().executor();
+        let records = repo::recent(reader, owner, limit).await?;
+        let folders: Vec<FolderId> = records
+            .iter()
+            .filter_map(|record| record.folder_id)
+            .collect();
+        let paths = folder_paths(reader, owner, &folders).await?;
+        Ok(records
+            .into_iter()
+            .filter_map(|record| {
+                let path = match record.folder_id {
+                    Some(folder) => paths.get(&folder)?.clone(),
+                    None => Vec::new(),
+                };
+                Some(RecentFile {
+                    file: FileItem::from(record),
+                    path,
+                })
+            })
+            .collect())
     }
 
     pub fn list_query(&self, raw_query: Option<&str>) -> Result<ListQuery, ApiError> {
