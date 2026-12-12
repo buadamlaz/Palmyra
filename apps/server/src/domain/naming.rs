@@ -113,6 +113,27 @@ impl NameSeries {
     }
 }
 
+/// Bidirectional embeddings, overrides and isolates, directional marks and
+/// zero-width characters. They are invisible yet change how a name reads
+/// (`invoice\u{202e}fdp.exe` shows as `invoiceexe.pdf`), so names refuse them.
+pub const fn is_invisible_format(c: char) -> bool {
+    matches!(
+        c,
+        '\u{061c}'
+            | '\u{200b}'..='\u{200f}'
+            | '\u{202a}'..='\u{202e}'
+            | '\u{2060}'
+            | '\u{2066}'..='\u{2069}'
+            | '\u{feff}'
+    )
+}
+
+/// A character no name or display text may hold: a control character or an
+/// invisible formatting one (see [`is_invisible_format`]).
+pub fn is_forbidden_in_name(c: char) -> bool {
+    c.is_control() || is_invisible_format(c)
+}
+
 pub(crate) fn split_extension(name: &str) -> (&str, &str) {
     match name.rfind('.') {
         Some(index) if index > 0 && index + 1 < name.len() => name.split_at(index),
@@ -142,7 +163,7 @@ fn validate_display(name: &str) -> Result<(), InvalidName> {
     if name.contains(['/', '\\']) {
         return Err(InvalidName::Separator);
     }
-    if name.chars().any(char::is_control) {
+    if name.chars().any(is_forbidden_in_name) {
         return Err(InvalidName::Control);
     }
     Ok(())
@@ -154,7 +175,7 @@ impl fmt::Display for InvalidName {
             Self::Empty => "name is empty",
             Self::Reserved => "name is a reserved path component",
             Self::Separator => "name contains a path separator",
-            Self::Control => "name contains a control character",
+            Self::Control => "name contains a control or invisible formatting character",
             Self::TooLong => "name exceeds 255 bytes",
             Self::NormalizedOutOfRange => "normalized name is empty or too long",
         })
@@ -412,6 +433,18 @@ mod tests {
             ("a\nb", InvalidName::Control),
             ("a\u{7f}", InvalidName::Control),
             ("a\u{85}", InvalidName::Control),
+            ("invoice\u{202e}fdp.exe", InvalidName::Control),
+            ("a\u{202a}b", InvalidName::Control),
+            ("a\u{2066}b", InvalidName::Control),
+            ("a\u{2069}b", InvalidName::Control),
+            ("a\u{200e}b", InvalidName::Control),
+            ("a\u{200f}b", InvalidName::Control),
+            ("a\u{061c}b", InvalidName::Control),
+            ("a\u{200b}b", InvalidName::Control),
+            ("a\u{200c}b", InvalidName::Control),
+            ("a\u{200d}b", InvalidName::Control),
+            ("a\u{2060}b", InvalidName::Control),
+            ("\u{feff}a", InvalidName::Control),
             ("   ", InvalidName::NormalizedOutOfRange),
             ("\u{3000}", InvalidName::NormalizedOutOfRange),
             (

@@ -78,27 +78,95 @@ for (const locale of SUPPORTED_LOCALES) {
   }
 }
 
+// Plural keys follow i18next's `key_<category>` suffixes. They are compared
+// by their base key, and every locale must carry exactly the categories that
+// Intl.PluralRules reports for it (at least `other`).
+const PLURAL_SUFFIX = /_(zero|one|two|few|many|other)$/;
+const CATEGORY_ORDER = ["zero", "one", "two", "few", "many", "other"];
+
+function pluralCategories(locale) {
+  const categories = new Set(new Intl.PluralRules(locale).resolvedOptions().pluralCategories);
+  categories.add("other");
+  return CATEGORY_ORDER.filter((category) => categories.has(category));
+}
+
+function groupKeys(keys) {
+  const plain = new Set();
+  const plural = new Map();
+  for (const key of keys) {
+    const match = PLURAL_SUFFIX.exec(key);
+    if (match) {
+      const base = key.slice(0, match.index);
+      if (!plural.has(base)) {
+        plural.set(base, new Set());
+      }
+      plural.get(base).add(match[1]);
+    } else {
+      plain.add(key);
+    }
+  }
+  return { plain, plural };
+}
+
+function describe(categories) {
+  return `[${CATEGORY_ORDER.filter((category) => categories.has(category)).join(", ")}]`;
+}
+
 let canonicalKeyCount = 0;
 for (const namespace of NAMESPACES) {
-  const canonical = present.get(`${FALLBACK_LOCALE}/${namespace}`);
-  if (!canonical) {
+  const canonicalKeys = present.get(`${FALLBACK_LOCALE}/${namespace}`);
+  if (!canonicalKeys) {
     continue;
   }
-  canonicalKeyCount += canonical.size;
+  const canonical = groupKeys(canonicalKeys);
+  canonicalKeyCount += canonical.plain.size + canonical.plural.size;
   for (const locale of SUPPORTED_LOCALES) {
     const keys = present.get(`${locale}/${namespace}`);
-    if (locale === FALLBACK_LOCALE || !keys) {
+    if (!keys) {
       continue;
     }
-    for (const key of canonical) {
-      if (!keys.has(key)) {
+    const own = groupKeys(keys);
+    const expected = pluralCategories(locale);
+    for (const [base, categories] of own.plural) {
+      if (own.plain.has(base)) {
+        problems.push(
+          `${locale}/${namespace}.json: "${base}" is both a plain key and a plural key`,
+        );
+      }
+      const wrong =
+        categories.size !== expected.length ||
+        expected.some((category) => !categories.has(category));
+      if (wrong) {
+        problems.push(
+          `${locale}/${namespace}.json: plural key "${base}" has forms ${describe(categories)}, ` +
+            `expected [${expected.join(", ")}]`,
+        );
+      }
+    }
+    if (locale === FALLBACK_LOCALE) {
+      continue;
+    }
+    for (const key of canonical.plain) {
+      if (!own.plain.has(key)) {
         problems.push(`${locale}/${namespace}.json: missing key "${key}"`);
       }
     }
-    for (const key of keys) {
-      if (!canonical.has(key)) {
+    for (const base of canonical.plural.keys()) {
+      if (!own.plural.has(base)) {
+        problems.push(`${locale}/${namespace}.json: missing plural key "${base}"`);
+      }
+    }
+    for (const key of own.plain) {
+      if (!canonical.plain.has(key)) {
         problems.push(
           `${locale}/${namespace}.json: orphan key "${key}" (not in ${FALLBACK_LOCALE})`,
+        );
+      }
+    }
+    for (const base of own.plural.keys()) {
+      if (!canonical.plural.has(base)) {
+        problems.push(
+          `${locale}/${namespace}.json: orphan plural key "${base}" (not in ${FALLBACK_LOCALE})`,
         );
       }
     }

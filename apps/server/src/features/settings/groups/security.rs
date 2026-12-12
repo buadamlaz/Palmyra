@@ -89,8 +89,13 @@ pub struct SecuritySettings {
     pub password_min_length: u32,
     #[schema(minimum = 8)]
     pub public_link_password_min_length: u32,
+    /// Failed sign-ins one client address may make against one account
+    /// before that address is locked out of it. Other addresses keep
+    /// signing in, and a locked address gets the same answer as a wrong
+    /// password, so the lock reveals nothing about the account.
     #[schema(minimum = 3)]
     pub max_login_attempts: u32,
+    /// How long a locked client address stays locked out of the account.
     #[schema(minimum = 1)]
     pub login_lockout_minutes: u32,
     #[schema(minimum = 1, maximum = 30)]
@@ -140,7 +145,7 @@ pub struct SecurityPatch {
     /// Platform floor 8.
     #[schema(nullable = false, minimum = 8)]
     pub public_link_password_min_length: Option<u32>,
-    /// Platform floor 3.
+    /// Platform floor 3. Counted per account and client address.
     #[schema(nullable = false, minimum = 3)]
     pub max_login_attempts: Option<u32>,
     /// Platform floor 1.

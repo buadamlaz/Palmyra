@@ -1,29 +1,26 @@
 {
-  "title": "Einstellungen",
   "sections": {
-    "label": "Einstellungsbereiche",
     "profile": "Profil",
     "appearance": "Darstellung",
-    "security": "Sicherheit",
-    "sessions": "Sitzungen"
+    "security": "Sicherheit"
   },
   "profile": {
     "title": "Profil",
-    "description": "Dein Name, wie er anderen Personen auf dieser Instanz angezeigt wird.",
+    "description": "Ihr Name, wie er anderen Personen auf dieser Instanz angezeigt wird.",
     "firstName": "Vorname",
     "lastName": "Nachname",
-    "managedByAdmin": "Deine E-Mail-Adresse, dein Benutzername und deine Rolle können nur von einem Administrator geändert werden.",
+    "managedByAdmin": "Ihre E-Mail-Adresse, Ihr Benutzername und Ihre Rolle können nur von einem Administrator geändert werden.",
     "save": "Änderungen speichern",
     "saved": "Profil gespeichert.",
     "validation": {
       "required": "Dieses Feld ist erforderlich.",
-      "tooLong": "Verwende höchstens {{max}} Zeichen.",
-      "invalid": "Gib einen gültigen Namen ein."
+      "tooLong": "Verwenden Sie höchstens {{max}} Zeichen.",
+      "invalid": "Geben Sie einen gültigen Namen ein."
     }
   },
   "appearance": {
     "title": "Darstellung",
-    "description": "Änderungen gelten sofort und folgen deinem Konto auf allen Geräten.",
+    "description": "Änderungen gelten sofort und folgen Ihrem Konto auf allen Geräten.",
     "saving": "Wird gespeichert…",
     "saved": "Gespeichert",
     "theme": {
@@ -37,7 +34,7 @@
     "accent": {
       "label": "Akzentfarbe",
       "options": {
-        "default": "Standard der Instanz",
+        "default": "Instanzstandard",
         "blue": "Blau",
         "violet": "Violett",
         "emerald": "Smaragd",
@@ -53,20 +50,20 @@
   "security": {
     "password": {
       "title": "Passwort",
-      "description": "Ändere das Passwort, mit dem du dich anmeldest.",
+      "description": "Ändern Sie das Passwort, mit dem Sie sich anmelden.",
       "current": "Aktuelles Passwort",
       "new": "Neues Passwort",
       "confirm": "Neues Passwort bestätigen",
-      "hint": "Verwende mindestens {{minLength}} Zeichen.",
-      "consequence": "Wenn du dein Passwort änderst, werden alle deine anderen Sitzungen abgemeldet.",
+      "hint": "Verwenden Sie mindestens {{minLength}} Zeichen.",
+      "consequence": "Wenn Sie Ihr Passwort ändern, werden alle Ihre anderen Sitzungen abgemeldet.",
       "submit": "Passwort ändern",
       "changed": "Passwort geändert.",
-      "changedDescription": "Deine anderen Sitzungen wurden abgemeldet. Dieser Browser bleibt angemeldet.",
+      "changedDescription": "Ihre anderen Sitzungen wurden abgemeldet. Dieser Browser bleibt angemeldet.",
       "validation": {
         "required": "Dieses Feld ist erforderlich.",
-        "tooShort": "Verwende mindestens {{minLength}} Zeichen.",
+        "tooShort": "Verwenden Sie mindestens {{minLength}} Zeichen.",
         "mismatch": "Die Passwörter stimmen nicht überein.",
-        "invalid": "Gib ein gültiges Passwort ein."
+        "invalid": "Geben Sie ein gültiges Passwort ein."
       },
       "unavailable": {
         "disabled": "Die Anmeldung mit Passwort ist auf dieser Instanz deaktiviert, daher kann das Passwort hier nicht geändert werden.",
@@ -76,7 +73,7 @@
   },
   "sessions": {
     "title": "Sitzungen",
-    "description": "Browser und Geräte, die bei deinem Konto angemeldet sind.",
+    "description": "Browser und Geräte, die bei Ihrem Konto angemeldet sind.",
     "listLabel": "Aktive Sitzungen",
     "current": "Aktuelle Sitzung",
     "origin": {
@@ -105,7 +102,7 @@
       "action": "Abmelden",
       "label": "Von der aktuellen Sitzung abmelden: {{device}}",
       "title": "Von diesem Browser abmelden?",
-      "description": "Damit endet deine aktuelle Sitzung. Du musst dich erneut anmelden.",
+      "description": "Damit endet Ihre aktuelle Sitzung. Sie müssen sich erneut anmelden.",
       "confirm": "Abmelden"
     },
     "revokeOthers": {

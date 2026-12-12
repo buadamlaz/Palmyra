@@ -1,11 +1,8 @@
 {
-  "title": "Inställningar",
   "sections": {
-    "label": "Avsnitt i inställningarna",
     "profile": "Profil",
     "appearance": "Utseende",
-    "security": "Säkerhet",
-    "sessions": "Sessioner"
+    "security": "Säkerhet"
   },
   "profile": {
     "title": "Profil",

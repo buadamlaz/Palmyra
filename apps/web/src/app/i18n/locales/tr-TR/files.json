@@ -1,6 +1,5 @@
 {
   "pageTitle": "Dosyalarım",
-  "title": "Dosyalarım",
   "actions": {
     "createFolder": "Klasör oluştur",
     "preview": "Önizle",
@@ -24,7 +23,6 @@
     "description": "Açıklama"
   },
   "breadcrumb": {
-    "label": "Klasör yolu",
     "root": "Dosyalarım"
   },
   "search": {
@@ -47,7 +45,8 @@
   },
   "name": {
     "label": "Ad",
-    "required": "Bir ad girin."
+    "required": "Bir ad girin.",
+    "renamed": "Bu ad zaten kullanılıyordu; “{{name}}” olarak kaydedildi."
   },
   "create": {
     "title": "Klasör oluştur",
@@ -65,7 +64,11 @@
   },
   "delete": {
     "title": "Öğeleri sil",
-    "summary": "{{files}} dosya ve {{folders}} klasör silinecek, toplam {{size}}.",
+    "summary": "Toplam {{size}} boyutunda {{files}} ve {{folders}} silinecek.",
+    "files_one": "{{count}} dosya",
+    "files_other": "{{count}} dosya",
+    "folders_one": "{{count}} klasör",
+    "folders_other": "{{count}} klasör",
     "permanent": "Silinen öğeler geri getirilemez.",
     "sharesWarning": "Şu paylaşımlar öğe kaybedecek:",
     "partial": "Bazı öğeler silinemedi. Liste yenilendi.",
@@ -82,10 +85,10 @@
     "label": "Sırala",
     "nameAsc": "Ad (A–Z)",
     "nameDesc": "Ad (Z–A)",
-    "updatedDesc": "Değiştirilme (yeni)",
-    "updatedAsc": "Değiştirilme (eski)",
-    "sizeDesc": "Boyut (büyük)",
-    "sizeAsc": "Boyut (küçük)"
+    "updatedDesc": "Değiştirilme (en yeni)",
+    "updatedAsc": "Değiştirilme (en eski)",
+    "sizeDesc": "Boyut (en büyük)",
+    "sizeAsc": "Boyut (en küçük)"
   },
   "upload": {
     "title": "Dosya yükle",
@@ -101,7 +104,7 @@
     "pauseAll": "Tümünü duraklat",
     "resumeAll": "Tümünü sürdür",
     "background": "Arka planda sürdür",
-    "done": "Bitti",
+    "done": "Tamam",
     "pause": "{{name}} yüklemesini duraklat",
     "resume": "{{name}} yüklemesini sürdür",
     "retry": "{{name}} yüklemesini yeniden dene",
@@ -109,16 +112,19 @@
     "state": {
       "preparing": "Hazırlanıyor",
       "queued": "Sırada",
-      "retrying": "Bağlantı kesildi. Tekrar denenecek.",
+      "retrying": "Bağlantı kesildi. Tekrar deneniyor.",
       "paused": "Duraklatıldı",
       "done": "Tamamlandı",
       "canceled": "İptal edildi"
     },
     "dock": {
-      "active": "{{n}} dosya yükleniyor · {{percent}}",
+      "active_one": "{{n}} dosya yükleniyor · {{percent}}",
+      "active_other": "{{n}} dosya yükleniyor · {{percent}}",
       "eta": "Yaklaşık {{time}} kaldı",
-      "done": "{{n}} dosya yüklendi",
-      "failed": "{{n}} başarısız",
+      "done_one": "{{n}} dosya yüklendi",
+      "done_other": "{{n}} dosya yüklendi",
+      "failed_one": "{{n}} başarısız",
+      "failed_other": "{{n}} başarısız",
       "open": "Göster",
       "close": "Kapat"
     }
@@ -134,7 +140,8 @@
       "name": "Ad",
       "description": "Açıklama",
       "size": "Boyut",
-      "added": "Eklenme"
+      "added": "Eklenme tarihi"
     }
-  }
+  },
+  "shareHint": "Paylaşım oluşturmak için paylaşılacak dosya ve klasörleri seçin, ardından listenin üstündeki çubukta Paylaş'ı seçin."
 }

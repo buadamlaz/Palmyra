@@ -57,6 +57,7 @@ const SELECT_ITEMS: &str = "SELECT t.id, t.ordinal, t.client_file_key, t.display
         COALESCE(t.resulting_file_id, t.resulting_received_file_id) AS resulting_file_id,
         t.error_code, t.error_request_id,
         COALESCE(f.size_bytes, rf.size_bytes) AS result_size,
+        f.name AS stored_name,
         tu.upload_offset AS tus_offset,
         tu.id IS NOT NULL AS has_tus,
         s.id IS NOT NULL AS has_s3,
@@ -115,6 +116,16 @@ const MOVE_SESSION: &str = "UPDATE transfer_sessions
 const EXPIRE_SESSION: &str = "UPDATE transfer_sessions
       SET state = 'expired', updated_at = ?2, completed_at = ?2
     WHERE id = ?1 AND state = ?3 AND (?4 = 0 OR expires_at <= ?2)";
+
+/// Closes a live session whoever owns it: the delete of a receive link and
+/// the end of an anonymous upload session close transfers they did not open.
+const CLOSE_SESSION_UNOWNED: &str = "UPDATE transfer_sessions
+      SET state = ?3, updated_at = ?4, completed_at = ?4,
+          cancel_requested = CASE WHEN ?3 = 'canceled' THEN 1 ELSE cancel_requested END
+    WHERE id = ?1 AND state = ?2";
+
+const COUNT_FINALIZING: &str = "SELECT COUNT(*) FROM transfer_session_files
+    WHERE transfer_session_id = ?1 AND state = 'finalizing'";
 
 const RESERVATION_HELD: &str = "SELECT EXISTS(SELECT 1 FROM quota_reservations
         WHERE transfer_session_id = ?1 AND state = 'held')";
@@ -235,6 +246,9 @@ pub struct ItemRow {
     pub finalize_stage: FinalizeStage,
     pub attempts: u32,
     pub file_id: Option<String>,
+    /// The My Files name the file was saved under; `None` until it exists and for a received
+    /// file.
+    pub stored_name: Option<String>,
     pub result_size: Option<ByteSize>,
     pub error: Option<ErrorParts>,
     pub has_tus: bool,
@@ -407,6 +421,7 @@ fn item_from(row: &SqliteRow) -> Result<ItemRow, TransferError> {
         finalize_stage: FinalizeStage::parse(&stage).ok_or_else(|| invariant("finalize_stage"))?,
         attempts: small_count(row, "attempts")?,
         file_id: column(row, "resulting_file_id")?,
+        stored_name: column(row, "stored_name")?,
         result_size,
         error: error_parts(row)?,
         has_tus: has_tus != 0,
@@ -635,6 +650,31 @@ pub async fn expire_session(
         .await?
         .rows_affected();
     Ok(affected == 1)
+}
+
+pub async fn close_session_unowned(
+    connection: &mut SqliteConnection,
+    id: TransferSessionId,
+    from: TransferSessionState,
+    to: TransferSessionState,
+    now: Timestamp,
+) -> Result<bool, TransferError> {
+    let affected = sqlx::query(CLOSE_SESSION_UNOWNED)
+        .bind(id.to_string())
+        .bind(from.as_str())
+        .bind(to.as_str())
+        .bind(now.to_string())
+        .execute(connection)
+        .await?
+        .rows_affected();
+    Ok(affected == 1)
+}
+
+pub async fn finalizing_items(
+    connection: &mut SqliteConnection,
+    session: TransferSessionId,
+) -> Result<u32, TransferError> {
+    counted(connection, COUNT_FINALIZING, session).await
 }
 
 pub async fn session_owner(

@@ -79,7 +79,7 @@ function Panel({ children, testId }: { children: ReactNode; testId: string }) {
   );
 }
 
-/** The WeTransfer-style frame: a full-width brand background, the card on top. */
+/** The full-background frame: a wide brand-tinted backdrop, the card on top. */
 function Hero({ children, title }: { children: ReactNode; title: string }) {
   const { token } = theme.useToken();
   return (
@@ -96,7 +96,8 @@ function Hero({ children, title }: { children: ReactNode; title: string }) {
         gap: token.marginXL,
         padding: `clamp(${String(token.paddingLG)}px, 5vw, ${String(token.paddingXL * 2)}px)`,
         borderRadius: token.borderRadiusLG * 2,
-        background: `linear-gradient(135deg, ${token.colorPrimary} 0%, ${token.colorPrimaryActive} 45%, #0f172a 100%)`,
+        // Theme tokens only, so the backdrop follows the light and dark themes.
+        background: `linear-gradient(135deg, ${token.colorPrimaryBg} 0%, ${token.colorPrimaryBgHover} 55%, ${token.colorPrimaryBorder} 100%)`,
       }}
     >
       <div style={{ flex: "1 1 360px", minWidth: 0, display: "flex", justifyContent: "center" }}>
@@ -107,10 +108,9 @@ function Hero({ children, title }: { children: ReactNode; title: string }) {
         style={{
           flex: "1 1 280px",
           margin: 0,
-          color: "#ffffff",
+          color: token.colorTextHeading,
           fontSize: "clamp(28px, 4vw, 48px)",
           lineHeight: 1.15,
-          textShadow: "0 2px 12px rgba(0,0,0,0.25)",
         }}
       >
         {title}
@@ -172,6 +172,8 @@ export function PublicReceivePage({ alias, onHome }: PublicReceivePageProps) {
   const snapshot = useSyncExternalStore(manager.subscribe, manager.getSnapshot);
   const [form] = Form.useForm<Details>();
   const [picked, setPicked] = useState<Picked[]>([]);
+  // The files of the last send, given back when nothing of it landed.
+  const [sentPicks, setSentPicks] = useState<Picked[]>([]);
   const [sending, setSending] = useState(false);
   const [done, setDone] = useState(false);
   const [limitError, setLimitError] = useState<string | null>(null);
@@ -214,9 +216,15 @@ export function PublicReceivePage({ alias, onHome }: PublicReceivePageProps) {
   }
 
   const entries = snapshot.entries;
-  const uploading = entries.length > 0;
   const landed = entries.filter((entry) => entry.state === "done");
   const failed = entries.filter((entry) => entry.state === "error");
+  const running = entries.some((entry) => isActive(entry) || entry.state === "paused");
+  // Nothing runs and nothing landed (planning refused, every file failed):
+  // the session is never finished, so the page offers another try instead.
+  const stuck = entries.length > 0 && !running && landed.length === 0;
+  const uploading = entries.length > 0 && !stuck;
+  // One planning failure is the error of every row: show each error once.
+  const problems = [...new Set(failed.map((entry) => entry.error))];
   const sentBytes = entries.reduce((sum, entry) => sum + entry.sent, 0);
   const totalBytes = entries.reduce((sum, entry) => sum + entry.size, 0);
   const ready = picked.filter((pick) => pick.problem === null);
@@ -232,7 +240,7 @@ export function PublicReceivePage({ alias, onHome }: PublicReceivePageProps) {
     );
   }
   if (link.remainingFiles !== null) {
-    rules.push(t("receive.rules.files", { n: link.remainingFiles }));
+    rules.push(t("receive.rules.files", { n: link.remainingFiles, count: link.remainingFiles }));
   }
   if (link.remainingBytes !== null) {
     rules.push(t("receive.rules.total", { size: formatBytes(link.remainingBytes, i18n.language) }));
@@ -276,7 +284,9 @@ export function PublicReceivePage({ alias, onHome }: PublicReceivePageProps) {
       return;
     }
     if (link.remainingFiles !== null && files.length > link.remainingFiles) {
-      setLimitError(t("receive.problem.files", { n: link.remainingFiles }));
+      setLimitError(
+        t("receive.problem.files", { n: link.remainingFiles, count: link.remainingFiles }),
+      );
       return;
     }
     const total = files.reduce((sum, file) => sum + file.size, 0);
@@ -298,6 +308,7 @@ export function PublicReceivePage({ alias, onHome }: PublicReceivePageProps) {
           ...(link.descriptionField === "hidden" ? {} : { description: text(details.note) }),
         });
       }
+      setSentPicks(ready);
       setPicked([]);
       await manager.add(files, { folderId: null, label: title });
     } catch {
@@ -325,7 +336,7 @@ export function PublicReceivePage({ alias, onHome }: PublicReceivePageProps) {
               {failed.length === 0 ? t("receive.done.title") : t("receive.done.partial")}
             </Typography.Title>
             <Typography.Text type="secondary">
-              {t("receive.done.text", { n: landed.length })}
+              {t("receive.done.text", { n: landed.length, count: landed.length })}
             </Typography.Text>
             <Button
               onClick={() => {
@@ -408,12 +419,13 @@ export function PublicReceivePage({ alias, onHome }: PublicReceivePageProps) {
                       }
                       aria-label={entry.name}
                     />
-                    {entry.state === "error" && entry.error instanceof ApiError ? (
+                    {entry.state === "error" && problems.length > 1 ? (
                       <ErrorAlert error={entry.error} />
                     ) : null}
                   </Flex>
                 </Flex>
               ))}
+              {problems.length === 1 ? <ErrorAlert error={problems[0]} /> : null}
             </Flex>
           ) : (
             <Form<Details>
@@ -425,6 +437,31 @@ export function PublicReceivePage({ alias, onHome }: PublicReceivePageProps) {
                 void send(values);
               }}
             >
+              {stuck ? (
+                <Flex vertical gap={token.marginSM} style={{ marginBottom: token.margin }}>
+                  <Alert
+                    type="error"
+                    showIcon
+                    title={t("receive.failed.title")}
+                    description={t("receive.failed.text")}
+                    data-testid="receive-failed"
+                  />
+                  {problems.map((problem, index) => (
+                    <ErrorAlert key={String(index)} error={problem} />
+                  ))}
+                  <Button
+                    onClick={() => {
+                      manager.clearFinished();
+                      setPicked(sentPicks);
+                      setSentPicks([]);
+                      start.reset();
+                      void meta.refetch();
+                    }}
+                  >
+                    {t("receive.failed.retry")}
+                  </Button>
+                </Flex>
+              ) : null}
               <Upload.Dragger
                 multiple
                 showUploadList={false}
@@ -533,7 +570,8 @@ export function PublicReceivePage({ alias, onHome }: PublicReceivePageProps) {
                     },
                   ]}
                 >
-                  <Input.TextArea maxLength={2000} autoSize={{ minRows: 2, maxRows: 5 }} />
+                  {/* Fixed rows, not autoSize: its hidden measuring textarea is styled through an inline style attribute, which the strict CSP blocks, so it showed up on the page. */}
+                  <Input.TextArea maxLength={2000} rows={3} />
                 </Form.Item>
               )}
               {link.passwordRequired && !link.sessionActive ? (
@@ -579,7 +617,7 @@ export function PublicReceivePage({ alias, onHome }: PublicReceivePageProps) {
               >
                 {ready.length === 0
                   ? t("receive.send")
-                  : t("receive.sendCount", { n: ready.length })}
+                  : t("receive.sendCount", { n: ready.length, count: ready.length })}
               </Button>
             </Form>
           )}

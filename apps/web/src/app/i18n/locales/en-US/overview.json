@@ -12,11 +12,11 @@
   },
   "quick": {
     "files": {
-      "title": "My files",
-      "description": "Upload, organise and manage your files"
+      "title": "My Files",
+      "description": "Upload, organize and manage your files"
     },
     "shares": {
-      "title": "My shares",
+      "title": "My Shares",
       "description": "Create and manage file shares"
     },
     "receive": {
@@ -26,12 +26,16 @@
   },
   "stats": {
     "files": "Files",
-    "filesNote": "{{n}} added this week",
+    "filesNote_one": "{{n}} added this week",
+    "filesNote_other": "{{n}} added this week",
     "shares": "Active shares",
-    "sharesNote": "{{n}} expire within 7 days",
+    "sharesNote_one": "{{n}} expires within 7 days",
+    "sharesNote_other": "{{n}} expire within 7 days",
     "downloads": "Downloads",
-    "downloadsNote": "{{n}} page views in total",
+    "downloadsNote_one": "{{n}} page view in total",
+    "downloadsNote_other": "{{n}} page views in total",
     "received": "Received files",
-    "receivedNote": "{{n}} receive links active"
+    "receivedNote_one": "{{n}} receive link active",
+    "receivedNote_other": "{{n}} receive links active"
   }
 }

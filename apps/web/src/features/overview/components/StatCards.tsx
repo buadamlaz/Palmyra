@@ -21,7 +21,14 @@ export function StatCards() {
   const number = (value: number) => new Intl.NumberFormat(i18n.language).format(value);
 
   if (overview.isError) {
-    return <ErrorAlert error={overview.error} />;
+    return (
+      <ErrorAlert
+        error={overview.error}
+        onRetry={() => {
+          void overview.refetch();
+        }}
+      />
+    );
   }
   const data = overview.data;
   const stats: Stat[] | null =
@@ -31,22 +38,31 @@ export function StatCards() {
           {
             key: "files",
             value: data.fileCount,
-            note: t("stats.filesNote", { n: number(data.filesAddedLast7Days) }),
+            note: t("stats.filesNote", {
+              n: number(data.filesAddedLast7Days),
+              count: data.filesAddedLast7Days,
+            }),
           },
           {
             key: "shares",
             value: data.activeShares,
-            note: t("stats.sharesNote", { n: number(data.sharesExpiringSoon) }),
+            note: t("stats.sharesNote", {
+              n: number(data.sharesExpiringSoon),
+              count: data.sharesExpiringSoon,
+            }),
           },
           {
             key: "downloads",
             value: data.shareDownloads,
-            note: t("stats.downloadsNote", { n: number(data.shareViews) }),
+            note: t("stats.downloadsNote", { n: number(data.shareViews), count: data.shareViews }),
           },
           {
             key: "received",
             value: data.receivedFiles,
-            note: t("stats.receivedNote", { n: number(data.activeReceiveLinks) }),
+            note: t("stats.receivedNote", {
+              n: number(data.activeReceiveLinks),
+              count: data.activeReceiveLinks,
+            }),
           },
         ];
 

@@ -5,8 +5,10 @@
   "expires": "Scade: {{date}}",
   "folder": "Cartella",
   "root": "Radice",
-  "search": "Cerca file...",
-  "selected": "{{count}} selezionati",
+  "search": "Cerca file…",
+  "selected_one": "{{count}} selezionato",
+  "selected_many": "{{count}} selezionati",
+  "selected_other": "{{count}} selezionati",
   "grantLost": "Il tuo accesso a questa condivisione è terminato. Aprila di nuovo per continuare.",
   "view": {
     "table": "Tabella",
@@ -36,6 +38,7 @@
   "empty": {
     "title": "Questa condivisione non contiene file",
     "text": "La persona che l’ha condivisa potrebbe averli rimossi.",
+    "folder": "Questa cartella è vuota",
     "search": "Nessun file corrispondente"
   },
   "password": {
@@ -57,7 +60,9 @@
     "rules": {
       "types": "Accettati: {{list}}",
       "size": "Fino a {{size}} per file",
-      "files": "Ancora {{n}} file",
+      "files_one": "Ancora {{n}} file",
+      "files_many": "Ancora {{n}} file",
+      "files_other": "Ancora {{n}} file",
       "total": "Restano {{size}}",
       "expires": "Aperto fino al {{date}}"
     },
@@ -78,23 +83,34 @@
       "type": "Questo tipo di file non è accettato.",
       "size": "Più grande di {{size}}.",
       "empty": "I file vuoti non possono essere inviati.",
-      "files": "Questo link accetta solo altri {{n}} file.",
+      "files_one": "Questo link accetta solo {{n}} altro file.",
+      "files_many": "Questo link accetta solo altri {{n}} file.",
+      "files_other": "Questo link accetta solo altri {{n}} file.",
       "total": "La selezione supera i {{size}} che questo link accetta ancora."
     },
     "send": "Invia",
-    "sendCount": "Invia {{n}} file",
+    "sendCount_one": "Invia {{n}} file",
+    "sendCount_many": "Invia {{n}} file",
+    "sendCount_other": "Invia {{n}} file",
     "progress": {
       "title": "Caricamento: {{sent}} di {{total}}"
     },
     "done": {
       "title": "File inviati",
       "partial": "Alcuni file non sono stati inviati",
-      "text": "{{n}} file sono stati consegnati.",
+      "text_one": "{{n}} file è stato consegnato.",
+      "text_many": "{{n}} file sono stati consegnati.",
+      "text_other": "{{n}} file sono stati consegnati.",
       "again": "Invia altri file"
     },
     "unavailable": {
       "title": "Questo link di caricamento non è disponibile",
       "text": "Potrebbe essere scaduto, aver raggiunto il limite o essere stato disattivato dal proprietario. Chiedi un nuovo link a chi te l'ha inviato."
+    },
+    "failed": {
+      "title": "I tuoi file non sono stati inviati",
+      "text": "Nessun file è arrivato. Controlla il messaggio qui sotto e riprova.",
+      "retry": "Riprova"
     }
   }
 }

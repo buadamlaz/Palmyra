@@ -1,13 +1,21 @@
 import { IconCheck, IconCopy, IconLock, IconWorld } from "@tabler/icons-react";
 import { Button, Tag, Tooltip } from "antd";
-import { useState } from "react";
+import { type Ref, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { copyText } from "../../../shared/ui/links";
 import { type ReverseShareState, receiveUrl } from "../api/api";
 
 const ICON = { "aria-hidden": true, focusable: "false", width: 14, height: 14 } as const;
 
-export function CopyLinkButton({ alias, label }: { alias: string; label?: boolean }) {
+export function CopyLinkButton({
+  alias,
+  label,
+  ref,
+}: {
+  alias: string;
+  label?: boolean;
+  ref?: Ref<HTMLButtonElement>;
+}) {
   const { t } = useTranslation("reverseShares");
   const [copied, setCopied] = useState(false);
   const copy = async () => {
@@ -20,7 +28,7 @@ export function CopyLinkButton({ alias, label }: { alias: string; label?: boolea
   const text = copied ? t("actions.copied") : t("actions.copy");
   const icon = copied ? <IconCheck {...ICON} /> : <IconCopy {...ICON} />;
   return label === true ? (
-    <Button icon={icon} onClick={() => void copy()}>
+    <Button ref={ref} icon={icon} onClick={() => void copy()}>
       {text}
     </Button>
   ) : (

@@ -1,11 +1,8 @@
 {
-  "title": "सेटिंग्स",
   "sections": {
-    "label": "सेटिंग्स के अनुभाग",
     "profile": "प्रोफ़ाइल",
     "appearance": "रूप-रंग",
-    "security": "सुरक्षा",
-    "sessions": "सत्र"
+    "security": "सुरक्षा"
   },
   "profile": {
     "title": "प्रोफ़ाइल",

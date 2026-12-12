@@ -1,11 +1,7 @@
 {
-  "title": "การดูแลระบบ",
   "sections": {
-    "label": "ส่วนการดูแลระบบ",
     "users": "ผู้ใช้",
-    "security": "ความปลอดภัย",
-    "smtp": "SMTP",
-    "providers": "ผู้ให้บริการ"
+    "security": "ความปลอดภัย"
   },
   "common": {
     "cancel": "ยกเลิก",
@@ -44,7 +40,8 @@
     "attempts": "ครั้ง",
     "minutes": "นาที",
     "hours": "ชั่วโมง",
-    "days": "วัน"
+    "days": "วัน",
+    "mailsPerHour": "อีเมล / ชั่วโมง"
   },
   "quota": {
     "unlimited": "ไม่จำกัด"
@@ -59,6 +56,7 @@
     "required": "ต้องกรอกช่องนี้",
     "email": "กรอกที่อยู่อีเมลที่ถูกต้อง",
     "integer": "กรอกจำนวนเต็ม",
+    "between": "ป้อนตัวเลขตั้งแต่ {{min}} ถึง {{max}}",
     "quota": "กรอกค่าระหว่าง 0 ถึงขนาดสูงสุดที่รองรับ",
     "invalid": "ค่านี้ไม่ถูกต้อง",
     "passwordTooShort": "ใช้อย่างน้อย {{minLength}} ตัวอักษร"
@@ -118,7 +116,7 @@
     "filters": {
       "label": "กรองผู้ใช้",
       "search": "ค้นหาผู้ใช้",
-      "searchPlaceholder": "ค้นหาด้วยชื่อ ชื่อผู้ใช้ หรืออีเมล",
+      "searchPlaceholder": "ค้นหาด้วยชื่อ ชื่อผู้ใช้ หรืออีเมล…",
       "role": "บทบาท",
       "status": "สถานะ",
       "sort": "เรียงลำดับผู้ใช้",
@@ -320,7 +318,7 @@
       "files": "ไฟล์",
       "receivedFiles": "ไฟล์ที่ได้รับ",
       "shares": "การแชร์",
-      "reverseShares": "การแชร์ย้อนกลับ",
+      "reverseShares": "ลิงก์รับไฟล์",
       "overrideTitle": "แทนที่โควตา",
       "saved": "อัปเดตโควตาแล้ว",
       "belowUsage": {
@@ -341,7 +339,7 @@
       "description": "ที่ที่ผู้ใช้นี้เข้าสู่ระบบอยู่ในขณะนี้",
       "none": "ผู้ใช้นี้ไม่มีเซสชันที่ใช้งานอยู่",
       "listLabel": "เซสชันที่ใช้งานอยู่",
-      "more": "และอีก {{more}} เซสชัน",
+      "more_other": "และอีก {{more}} เซสชัน",
       "unknownDevice": "อุปกรณ์ที่ไม่รู้จัก",
       "origin": {
         "password": "รหัสผ่าน",
@@ -440,7 +438,7 @@
       },
       "hints": {
         "passwordMinLength": "ใช้กับรหัสผ่านใหม่",
-        "publicLinkPasswordMinLength": "ใช้กับรหัสผ่านของการแชร์และการแชร์ย้อนกลับ",
+        "publicLinkPasswordMinLength": "ใช้กับรหัสผ่านของการแชร์และลิงก์รับไฟล์",
         "maxLoginAttempts": "จำนวนครั้งที่ล้มเหลวติดต่อกันก่อนที่บัญชีจะถูกล็อก",
         "loginLockoutMinutes": "บัญชีที่ถูกล็อกจะยังคงถูกล็อกนานเท่าใด",
         "sessionIdleDays": "เซสชันจะสิ้นสุดหลังไม่มีกิจกรรมตามระยะเวลานี้",
@@ -467,10 +465,15 @@
     },
     "publicLinks": {
       "title": "ลิงก์สาธารณะ",
-      "description": "การแชร์และการแชร์ย้อนกลับจะคงอยู่ได้นานเท่าใด",
+      "description": "การแชร์และลิงก์รับไฟล์จะคงอยู่ได้นานเท่าใด",
       "noMaximum": "ไม่จำกัดอายุสูงสุด",
       "maxLifetime": "อายุลิงก์สูงสุด",
-      "hint": "ไม่สามารถสร้างลิงก์ที่มีวันหมดอายุไกลกว่านี้ได้"
+      "hint": "ไม่สามารถสร้างลิงก์ที่มีวันหมดอายุไกลกว่านี้ได้",
+      "mailGroup": "ลิงก์ทางอีเมล",
+      "mailEnabled": "ผู้ใช้ส่งลิงก์ทางอีเมลได้",
+      "mailEnabledHint": "ผู้รับการแชร์และคำเชิญลิงก์รับไฟล์จะได้รับอีเมลจากเซิร์ฟเวอร์นี้ ปิดเพื่ออนุญาตให้คัดลอกลิงก์เท่านั้น",
+      "mailHourly": "อีเมลลิงก์ต่อชั่วโมง (ทั้งเซิร์ฟเวอร์)",
+      "mailHourlyHint": "อีเมลลิงก์ทั้งหมดที่เซิร์ฟเวอร์จัดคิวในหนึ่งชั่วโมงล่าสุด รวมผู้ใช้ทุกคน หากเกินจะต้องรอจนครบชั่วโมงจึงส่งได้"
     }
   },
   "smtp": {
@@ -594,7 +597,7 @@
       "deleteLabel": "ลบ {{name}}"
     },
     "redirectUri": {
-      "label": "Redirect URI",
+      "label": "URI สำหรับเปลี่ยนเส้นทาง (Redirect URI)",
       "copy": "คัดลอก",
       "copied": "คัดลอกแล้ว"
     },
@@ -603,12 +606,12 @@
       "passed": "ผ่าน",
       "failed": "ไม่ผ่าน",
       "names": {
-        "discovery": "เอกสาร discovery",
+        "discovery": "เอกสารการค้นหาค่า (Discovery document)",
         "jwks": "คีย์ลงนาม",
-        "token_endpoint": "Token endpoint",
-        "authorization_endpoint": "Authorization endpoint",
-        "userinfo_endpoint": "Endpoint ข้อมูลผู้ใช้",
-        "redirect_uri": "Redirect URI"
+        "token_endpoint": "ปลายทางโทเค็น (Token endpoint)",
+        "authorization_endpoint": "ปลายทางการอนุญาต (Authorization endpoint)",
+        "userinfo_endpoint": "ปลายทางข้อมูลผู้ใช้ (UserInfo endpoint)",
+        "redirect_uri": "URI สำหรับเปลี่ยนเส้นทาง (Redirect URI)"
       }
     },
     "reorder": {
@@ -617,7 +620,7 @@
     "delete": {
       "title": "ลบ {{name}} หรือไม่",
       "description": "ผู้ให้บริการจะถูกนำออกและใช้เข้าสู่ระบบไม่ได้อีก การดำเนินการนี้ย้อนกลับไม่ได้",
-      "linked": "ยังมีบัญชีที่เชื่อมโยง {{total}} บัญชีใช้ผู้ให้บริการนี้อยู่ โปรดนำการเชื่อมโยงเหล่านั้นออกก่อน เมื่อยังมีอยู่จะลบผู้ให้บริการไม่ได้",
+      "linked_other": "ยังมีบัญชีที่เชื่อมโยง {{total}} บัญชีใช้ผู้ให้บริการนี้อยู่ โปรดนำการเชื่อมโยงเหล่านั้นออกก่อน เมื่อยังมีอยู่จะลบผู้ให้บริการไม่ได้",
       "confirm": "ลบผู้ให้บริการ",
       "done": "ลบผู้ให้บริการแล้ว"
     },
@@ -631,9 +634,9 @@
       "apply": "ใช้ค่าเหล่านี้",
       "issuer": "ผู้ออก",
       "endpoints": {
-        "authorization": "Authorization endpoint",
-        "token": "Token endpoint",
-        "userinfo": "Endpoint ข้อมูลผู้ใช้",
+        "authorization": "ปลายทางการอนุญาต (Authorization endpoint)",
+        "token": "ปลายทางโทเค็น (Token endpoint)",
+        "userinfo": "ปลายทางข้อมูลผู้ใช้ (UserInfo endpoint)",
         "jwks": "คีย์ลงนาม (JWKS)"
       },
       "scopes": "สโคปที่รองรับ",
@@ -652,16 +655,16 @@
       },
       "displayName": "ชื่อที่แสดง",
       "slug": "Slug",
-      "slugHint": "ตัวพิมพ์เล็ก ตัวเลข ขีดกลาง หรือขีดล่าง 2–40 ตัว จะเป็นส่วนหนึ่งของ redirect URI และเปลี่ยนภายหลังไม่ได้",
+      "slugHint": "ตัวพิมพ์เล็ก ตัวเลข ขีดกลาง หรือขีดล่าง 2–40 ตัว จะเป็นส่วนหนึ่งของ URI สำหรับเปลี่ยนเส้นทาง (Redirect URI) และเปลี่ยนภายหลังไม่ได้",
       "issuerUrl": "URL ของผู้ออก",
       "issuerHint": "Palmyra อ่านการตั้งค่าของผู้ให้บริการจากที่อยู่นี้",
-      "clientId": "Client ID",
+      "clientId": "รหัสไคลเอนต์ (Client ID)",
       "clientSecret": "ความลับของไคลเอนต์",
       "secretWriteOnly": "จัดเก็บแบบเข้ารหัสและจะไม่แสดงอีก",
       "secretKeepHint": "เว้นว่างไว้เพื่อคงความลับที่จัดเก็บไว้ พิมพ์ค่าใหม่เพื่อแทนที่",
       "secretPlaceholderConfigured": "ตั้งค่าแล้ว ป้อนความลับใหม่เพื่อแทนที่",
       "clearSecret": "นำความลับของไคลเอนต์ที่จัดเก็บไว้ออก",
-      "tokenAuthMethod": "การยืนยันตัวตนที่ token endpoint",
+      "tokenAuthMethod": "การยืนยันตัวตนที่ปลายทางโทเค็น (Token endpoint)",
       "tokenMethods": {
         "client_secret_basic": "ความลับของไคลเอนต์ (HTTP Basic)",
         "client_secret_post": "ความลับของไคลเอนต์ (เนื้อหาคำขอ)",
@@ -670,12 +673,12 @@
       "scopes": "สโคป",
       "scopesHint": "พิมพ์สโคปแล้วกด Enter ผู้ให้บริการ OpenID Connect ต้องขอ openid",
       "endpoints": {
-        "title": "Endpoint",
-        "advanced": "ขั้นสูง: แทนที่ endpoint",
-        "authorization": "Authorization endpoint",
-        "token": "Token endpoint",
-        "userinfo": "Endpoint ข้อมูลผู้ใช้",
-        "jwks": "Endpoint คีย์ลงนาม (JWKS)"
+        "title": "ปลายทาง (Endpoint)",
+        "advanced": "ขั้นสูง: แทนที่ปลายทาง (Endpoint)",
+        "authorization": "ปลายทางการอนุญาต (Authorization endpoint)",
+        "token": "ปลายทางโทเค็น (Token endpoint)",
+        "userinfo": "ปลายทางข้อมูลผู้ใช้ (UserInfo endpoint)",
+        "jwks": "ปลายทางคีย์ลงนาม (JWKS endpoint)"
       },
       "claims": {
         "title": "ขั้นสูง: การแมป claim",
@@ -706,7 +709,7 @@
         "emailLinking": "การเชื่อมโยงผ่านอีเมลไม่ใช้กับที่อยู่อีเมลที่ยังไม่ได้ยืนยัน",
         "manualLinking": "ผู้ใช้เชื่อมต่อผู้ให้บริการนี้ด้วยตนเองจากการตั้งค่าความปลอดภัยได้เสมอ ไม่ว่าการตั้งค่าเหล่านี้จะเป็นอย่างไร"
       },
-      "redirectAfterCreate": "Redirect URI จะแสดงหลังสร้างผู้ให้บริการ",
+      "redirectAfterCreate": "URI สำหรับเปลี่ยนเส้นทาง (Redirect URI) จะแสดงหลังสร้างผู้ให้บริการ",
       "create": "เพิ่มผู้ให้บริการ",
       "save": "บันทึกการเปลี่ยนแปลง",
       "validation": {

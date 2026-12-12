@@ -46,7 +46,7 @@ function captureLogin(respond: () => Response) {
 }
 
 async function signIn(user: ReturnType<typeof userEvent.setup>, identifier = "Ada@Example.test") {
-  await user.type(screen.getByLabelText("E-mail or username"), identifier);
+  await user.type(screen.getByLabelText("Email or username"), identifier);
   await user.type(screen.getByLabelText("Password"), "hunter2-password");
   await user.click(screen.getByRole("button", { name: "Sign in" }));
 }
@@ -69,13 +69,6 @@ describe("component_login_maps_error_codes", () => {
       401,
       {},
       "Incorrect sign-in details. Check them and try again.",
-      false,
-    ],
-    [
-      "AUTH_LOCKED",
-      429,
-      { "Retry-After": "600" },
-      "Sign-in is temporarily locked after too many failed attempts. Try again later.",
       false,
     ],
     [
@@ -113,7 +106,7 @@ describe("component_login_maps_error_codes", () => {
     expect(document.body.textContent).not.toContain(SERVER_PROSE);
     expect(bodies).toEqual([{ identifier: "Ada@Example.test", password: "hunter2-password" }]);
     expect(screen.getByLabelText<HTMLInputElement>("Password").value).toBe("");
-    expect(screen.getByLabelText<HTMLInputElement>("E-mail or username").value).toBe(
+    expect(screen.getByLabelText<HTMLInputElement>("Email or username").value).toBe(
       "Ada@Example.test",
     );
     expect(onSignedIn).not.toHaveBeenCalled();
@@ -161,9 +154,9 @@ describe("component_login_maps_error_codes", () => {
 
     await user.click(screen.getByRole("button", { name: "Sign in" }));
 
-    expect(await screen.findByText("Enter your e-mail or username.")).toBeDefined();
+    expect(await screen.findByText("Enter your email or username.")).toBeDefined();
     expect(screen.getByText("Enter your password.")).toBeDefined();
-    expect(screen.getByLabelText("E-mail or username").getAttribute("aria-invalid")).toBe("true");
+    expect(screen.getByLabelText("Email or username").getAttribute("aria-invalid")).toBe("true");
     expect(bodies).toEqual([]);
   });
 });
@@ -190,7 +183,7 @@ describe("component_login_success_reconciles", () => {
   test("the identifier field is focused and uses sign-in autocomplete hints", async () => {
     await renderLogin();
 
-    const identifier = screen.getByLabelText("E-mail or username");
+    const identifier = screen.getByLabelText("Email or username");
     await waitFor(() => {
       expect(document.activeElement).toBe(identifier);
     });
@@ -358,7 +351,7 @@ describe("component_forgot_password_is_non_enumerating", () => {
     const { user } = await renderLogin();
     await user.click(screen.getByRole("button", { name: "Forgot password?" }));
     await screen.findByRole("heading", { level: 1, name: "Reset your password" });
-    await user.type(screen.getByLabelText("E-mail or username"), identifier);
+    await user.type(screen.getByLabelText("Email or username"), identifier);
     await user.click(screen.getByRole("button", { name: "Send reset instructions" }));
     return { bodies, user };
   }
@@ -389,7 +382,7 @@ describe("component_forgot_password_is_non_enumerating", () => {
     await first.user.click(screen.getByRole("button", { name: "Back to sign in" }));
     await screen.findByRole("heading", { level: 1, name: "Sign in" });
     await first.user.click(screen.getByRole("button", { name: "Forgot password?" }));
-    await first.user.type(screen.getByLabelText("E-mail or username"), "nobody-at-all");
+    await first.user.type(screen.getByLabelText("Email or username"), "nobody-at-all");
     await first.user.click(screen.getByRole("button", { name: "Send reset instructions" }));
 
     expect((await screen.findByTestId("forgot-password-sent")).closest("div")?.textContent).toBe(
@@ -410,7 +403,7 @@ describe("component_forgot_password_is_non_enumerating", () => {
 
     expect(
       await screen.findByText(
-        "E-mail isn't configured on this instance, so this action isn't available. Contact your administrator.",
+        "Email isn't configured on this instance, so this action isn't available. Contact your administrator.",
       ),
     ).toBeDefined();
     expect(screen.queryByTestId("forgot-password-sent")).toBeNull();
@@ -435,7 +428,7 @@ describe("component_forgot_password_is_non_enumerating", () => {
   test("the reset page can open the login experience directly in forgot mode", async () => {
     await renderLogin({ initialMode: "forgot" });
 
-    expect(screen.getByLabelText("E-mail or username")).toBeDefined();
+    expect(screen.getByLabelText("Email or username")).toBeDefined();
     expect(screen.queryByLabelText("Password")).toBeNull();
   });
 });

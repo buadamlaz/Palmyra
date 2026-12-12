@@ -23,7 +23,8 @@
     "actions": "Azioni"
   },
   "search": {
-    "label": "Cerca link di ricezione"
+    "label": "Cerca link di ricezione",
+    "placeholder": "Cerca link di ricezione…"
   },
   "filter": {
     "label": "Mostra",
@@ -62,7 +63,7 @@
   "layout": {
     "standard": "Layout predefinito",
     "standardHelp": "Una semplice scheda di caricamento.",
-    "hero": "Stile WeTransfer",
+    "hero": "Sfondo pieno",
     "heroHelp": "Uno sfondo a pagina intera con la scheda di caricamento sopra."
   },
   "summary": {
@@ -90,7 +91,9 @@
     "passwordHelp": "Chi carica inserisce questa password prima di poter inviare file.",
     "passwordKeep": "Lascia vuoto per mantenere la password attuale.",
     "passwordRequired": "Inserisci una password o generane una.",
-    "passwordMin": "Almeno {{n}} caratteri.",
+    "passwordMin_one": "Almeno {{n}} carattere.",
+    "passwordMin_many": "Almeno {{n}} caratteri.",
+    "passwordMin_other": "Almeno {{n}} caratteri.",
     "passwordMix": "Usa almeno una lettera e una cifra.",
     "generate": "Genera",
     "maxFiles": "Numero massimo di file",
@@ -118,7 +121,9 @@
     "otherPlaceholder": "es. dwg, psd, ai",
     "otherRequired": "Inserisci almeno un'estensione.",
     "otherInvalid": "Solo lettere e cifre, fino a 16 ciascuna.",
-    "tooMany": "Al massimo {{n}} estensioni in totale."
+    "tooMany_one": "Al massimo {{n}} estensione in totale.",
+    "tooMany_many": "Al massimo {{n}} estensioni in totale.",
+    "tooMany_other": "Al massimo {{n}} estensioni in totale."
   },
   "fields": {
     "help": "Cosa chiede la pagina di caricamento.",
@@ -138,7 +143,8 @@
     "total": "Fino a {{size}}",
     "close": "Chiudi",
     "downloadQr": "Scarica codice QR",
-    "qr": "Codice QR del link di ricezione"
+    "qr": "Codice QR del link di ricezione",
+    "qrFailed": "Impossibile salvare il codice QR. Riprova."
   },
   "detail": {
     "title": "Dettagli del link di ricezione",

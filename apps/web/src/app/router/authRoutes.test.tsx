@@ -141,7 +141,7 @@ describe("component_setup_completion_reconciles", () => {
     await user.type(screen.getByLabelText("First name"), "Ada");
     await user.type(screen.getByLabelText("Last name"), "Lovelace");
     await user.type(screen.getByLabelText("Username"), "ada");
-    await user.type(screen.getByLabelText("E-mail"), "ada@example.test");
+    await user.type(screen.getByLabelText("Email"), "ada@example.test");
     await user.type(screen.getByLabelText("Password"), "correct horse battery");
     const submit = screen.getByRole<HTMLButtonElement>("button", { name: "Complete setup" });
     await waitFor(() => {
@@ -179,7 +179,7 @@ describe("component_setup_completion_reconciles", () => {
     await user.type(screen.getByLabelText("First name"), "Eve");
     await user.type(screen.getByLabelText("Last name"), "Late");
     await user.type(screen.getByLabelText("Username"), "eve");
-    await user.type(screen.getByLabelText("E-mail"), "eve@example.test");
+    await user.type(screen.getByLabelText("Email"), "eve@example.test");
     await user.type(screen.getByLabelText("Password"), "another password");
     await user.click(screen.getByRole("button", { name: "Complete setup" }));
 
@@ -204,7 +204,7 @@ describe("component_login_reconciles_and_preserves_next", () => {
     const user = userEvent.setup();
     await screen.findByRole("heading", { level: 1, name: "Sign in" });
     expect(screen.getByTestId("auth-brand").textContent).toBe("Acme Files");
-    await user.type(screen.getByLabelText("E-mail or username"), "ada");
+    await user.type(screen.getByLabelText("Email or username"), "ada");
     await user.type(screen.getByLabelText("Password"), "correct horse battery");
     await user.click(screen.getByRole("button", { name: "Sign in" }));
     return { instance, ...view };

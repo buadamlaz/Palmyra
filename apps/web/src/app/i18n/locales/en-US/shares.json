@@ -24,7 +24,8 @@
     "actions": "Actions"
   },
   "search": {
-    "label": "Search shares"
+    "label": "Search shares",
+    "placeholder": "Search shares…"
   },
   "filter": {
     "label": "Show",
@@ -61,7 +62,8 @@
     "maxLifetime": "Your administrator limits links to {{days}} days.",
     "password": "Password",
     "passwordHelp": "Visitors enter this password before they see the files.",
-    "passwordMin": "At least {{n}} characters.",
+    "passwordMin_one": "At least {{n}} character.",
+    "passwordMin_other": "At least {{n}} characters.",
     "passwordMix": "Use at least one letter and one digit.",
     "generate": "Generate",
     "maxViews": "View limit",
@@ -90,12 +92,14 @@
   },
   "created": {
     "title": "Share link",
-    "downloads": "{{n}} downloads",
+    "downloads_one": "{{n}} download",
+    "downloads_other": "{{n}} downloads",
     "until": "Until {{date}}",
     "ready": "Your share link is ready:",
     "close": "Close",
     "downloadQr": "Download QR code",
-    "qr": "QR code of the share link"
+    "qr": "QR code of the share link",
+    "qrFailed": "The QR code could not be saved. Try again."
   },
   "detail": {
     "title": "Share details",

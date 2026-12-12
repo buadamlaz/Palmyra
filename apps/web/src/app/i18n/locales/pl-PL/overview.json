@@ -20,18 +20,30 @@
       "description": "Twórz udostępnienia plików i zarządzaj nimi"
     },
     "receive": {
-      "title": "Linki odbiorcze",
+      "title": "Linki do odbioru",
       "description": "Twórz linki, przez które inni mogą wysłać Ci pliki"
     }
   },
   "stats": {
     "files": "Pliki",
-    "filesNote": "{{n}} dodano w tym tygodniu",
+    "filesNote_one": "W tym tygodniu dodano {{n}} plik",
+    "filesNote_few": "W tym tygodniu dodano {{n}} pliki",
+    "filesNote_many": "W tym tygodniu dodano {{n}} plików",
+    "filesNote_other": "W tym tygodniu dodano {{n}} pliku",
     "shares": "Aktywne udostępnienia",
-    "sharesNote": "{{n}} wygasa w ciągu 7 dni",
+    "sharesNote_one": "{{n}} wygasa w ciągu 7 dni",
+    "sharesNote_few": "{{n}} wygasają w ciągu 7 dni",
+    "sharesNote_many": "{{n}} wygasa w ciągu 7 dni",
+    "sharesNote_other": "{{n}} wygasa w ciągu 7 dni",
     "downloads": "Pobrania",
-    "downloadsNote": "Łącznie {{n}} wyświetleń strony",
+    "downloadsNote_one": "Łącznie {{n}} wyświetlenie strony",
+    "downloadsNote_few": "Łącznie {{n}} wyświetlenia strony",
+    "downloadsNote_many": "Łącznie {{n}} wyświetleń strony",
+    "downloadsNote_other": "Łącznie {{n}} wyświetlenia strony",
     "received": "Odebrane pliki",
-    "receivedNote": "Aktywne linki odbiorcze: {{n}}"
+    "receivedNote_one": "{{n}} aktywny link do odbioru",
+    "receivedNote_few": "{{n}} aktywne linki do odbioru",
+    "receivedNote_many": "{{n}} aktywnych linków do odbioru",
+    "receivedNote_other": "{{n}} aktywnego linku do odbioru"
   }
 }

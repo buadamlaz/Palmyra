@@ -1,11 +1,7 @@
 {
-  "title": "管理",
   "sections": {
-    "label": "管理分区",
     "users": "用户",
-    "security": "安全",
-    "smtp": "SMTP",
-    "providers": "提供商"
+    "security": "安全"
   },
   "common": {
     "cancel": "取消",
@@ -44,7 +40,8 @@
     "attempts": "次",
     "minutes": "分钟",
     "hours": "小时",
-    "days": "天"
+    "days": "天",
+    "mailsPerHour": "封 / 小时"
   },
   "quota": {
     "unlimited": "无限制"
@@ -59,6 +56,7 @@
     "required": "此项为必填。",
     "email": "请输入有效的电子邮件地址。",
     "integer": "请输入整数。",
+    "between": "请输入 {{min}} 到 {{max}} 之间的数字。",
     "quota": "请输入 0 到支持的最大容量之间的值。",
     "invalid": "此值无效。",
     "passwordTooShort": "请至少使用 {{minLength}} 个字符。"
@@ -102,7 +100,7 @@
     },
     "deactivate": {
       "title": "停用 {{name}}？",
-      "description": "对方将在所有位置退出登录，并且在你重新启用账户之前无法登录。其文件和共享会保留。",
+      "description": "对方将在所有位置退出登录，并且在你重新启用账户之前无法登录。其文件和分享会保留。",
       "confirm": "停用"
     },
     "notice": {
@@ -118,7 +116,7 @@
     "filters": {
       "label": "筛选用户",
       "search": "搜索用户",
-      "searchPlaceholder": "按姓名、用户名或电子邮件搜索",
+      "searchPlaceholder": "按姓名、用户名或电子邮件搜索…",
       "role": "角色",
       "status": "状态",
       "sort": "用户排序",
@@ -147,7 +145,7 @@
       "instanceLocale": "实例默认",
       "password": "临时密码",
       "passwordHintLocal": "用户将使用此密码登录。请通过安全渠道转交。",
-      "passwordHintSso": "可选。留空将创建没有本地密码的账户，用于通过外部提供方登录。",
+      "passwordHintSso": "可选。留空将创建没有本地密码的账户，用于通过外部提供商登录。",
       "requirePasswordChange": "首次登录时要求设置新密码",
       "active": "账户已启用",
       "quota": "存储配额",
@@ -290,7 +288,7 @@
       },
       "linkLastLogin": "上次登录 {{date}}",
       "resetPassword": "重置密码",
-      "noLocalPasswordHint": "此账户通过外部提供方登录，没有可重置的本地密码。",
+      "noLocalPasswordHint": "此账户通过外部提供商登录，没有可重置的本地密码。",
       "notice": {
         "roleChanged": "角色已更改。用户已在所有位置退出登录。",
         "unlocked": "账户已解锁。"
@@ -319,8 +317,8 @@
       "instanceDefault": "实例默认",
       "files": "文件",
       "receivedFiles": "已接收文件",
-      "shares": "共享",
-      "reverseShares": "反向共享",
+      "shares": "分享",
+      "reverseShares": "接收链接",
       "overrideTitle": "覆盖配额",
       "saved": "配额已更新。",
       "belowUsage": {
@@ -341,11 +339,11 @@
       "description": "此用户当前登录的位置。",
       "none": "此用户没有活动会话。",
       "listLabel": "活动会话",
-      "more": "另有 {{more}} 个会话。",
+      "more_other": "另有 {{more}} 个会话。",
       "unknownDevice": "未知设备",
       "origin": {
         "password": "密码",
-        "external": "外部提供方"
+        "external": "外部提供商"
       },
       "ip": "IP {{ip}}",
       "ipUnavailable": "IP 不可用",
@@ -362,7 +360,7 @@
       },
       "deactivate": {
         "title": "停用此用户",
-        "description": "使用户在所有位置退出登录并阻止登录。文件和共享会保留。",
+        "description": "使用户在所有位置退出登录并阻止登录。文件和分享会保留。",
         "action": "停用用户",
         "dialogTitle": "停用 {{name}}？",
         "dialogDescription": "对方将在所有位置退出登录，并且在你重新启用账户之前无法登录。",
@@ -440,7 +438,7 @@
       },
       "hints": {
         "passwordMinLength": "适用于新密码。",
-        "publicLinkPasswordMinLength": "适用于共享和反向共享的密码。",
+        "publicLinkPasswordMinLength": "适用于分享和接收链接的密码。",
         "maxLoginAttempts": "账户被锁定之前允许连续失败的次数。",
         "loginLockoutMinutes": "被锁定的账户保持锁定的时间。",
         "sessionIdleDays": "会话在无活动这么久之后结束。",
@@ -467,10 +465,15 @@
     },
     "publicLinks": {
       "title": "公开链接",
-      "description": "共享和反向共享可以保持可用的时长。",
+      "description": "分享和接收链接可以保持可用的时长。",
       "noMaximum": "无最长有效期",
       "maxLifetime": "链接最长有效期",
-      "hint": "无法创建到期时间更晚的链接。"
+      "hint": "无法创建到期时间更晚的链接。",
+      "mailGroup": "通过电子邮件发送链接",
+      "mailEnabled": "允许用户通过电子邮件发送链接",
+      "mailEnabledHint": "分享收件人和接收链接邀请将由此服务器发送邮件。关闭后只能复制链接。",
+      "mailHourly": "每小时链接邮件数（整个服务器）",
+      "mailHourlyHint": "服务器在滚动的一小时内为所有用户合计排队的链接邮件数。超出后需等这一小时过去才能发送。"
     }
   },
   "smtp": {
@@ -617,7 +620,7 @@
     "delete": {
       "title": "删除 {{name}}？",
       "description": "该提供商将被移除，无法再用于登录。此操作无法撤销。",
-      "linked": "仍有 {{total}} 个已关联账户在使用此提供商。请先移除这些关联；只要它们存在，就无法删除该提供商。",
+      "linked_other": "仍有 {{total}} 个已关联账户在使用此提供商。请先移除这些关联；只要它们存在，就无法删除该提供商。",
       "confirm": "删除提供商",
       "done": "提供商已删除。"
     },

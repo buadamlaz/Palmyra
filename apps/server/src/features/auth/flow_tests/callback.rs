@@ -1829,12 +1829,16 @@ async fn regression_R039_external_login_enforces_account_state() {
 
     let locked = f.make_user("locked", "locked@example.test").await;
     f.link("corp", locked, "locked-sub", "active").await;
+    // Locks are per client address: lock every test peer address.
     f.stack
         .execute(&format!(
-            "INSERT INTO account_lockouts (user_id, failed_count, first_failed_at, last_failed_at,
-                                           locked_until, lock_count, updated_at)
-             VALUES ('{locked}', 5, '2026-09-25T11:59:00.000Z', '2026-09-25T12:00:00.000Z',
-                     '2099-01-01T00:00:00.000Z', 1, '2026-09-25T12:00:00.000Z')"
+            "WITH RECURSIVE host(n) AS (SELECT 0 UNION ALL SELECT n + 1 FROM host WHERE n < 255)
+             INSERT INTO account_lockouts (user_id, client_ip, failed_count, first_failed_at,
+                                           last_failed_at, locked_until, lock_count, updated_at)
+             SELECT '{locked}', '198.51.100.' || n, 5, '2026-09-25T11:59:00.000Z',
+                    '2026-09-25T12:00:00.000Z', '2099-01-01T00:00:00.000Z', 1,
+                    '2026-09-25T12:00:00.000Z'
+               FROM host"
         ))
         .await;
     assert_failure(

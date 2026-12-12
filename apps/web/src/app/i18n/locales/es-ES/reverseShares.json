@@ -23,7 +23,8 @@
     "actions": "Acciones"
   },
   "search": {
-    "label": "Buscar enlaces de recepción"
+    "label": "Buscar enlaces de recepción",
+    "placeholder": "Buscar enlaces de recepción…"
   },
   "filter": {
     "label": "Mostrar",
@@ -62,7 +63,7 @@
   "layout": {
     "standard": "Diseño predeterminado",
     "standardHelp": "Una tarjeta de subida sencilla.",
-    "hero": "Estilo WeTransfer",
+    "hero": "Fondo completo",
     "heroHelp": "Un fondo a pantalla completa con la tarjeta de subida encima."
   },
   "summary": {
@@ -90,7 +91,9 @@
     "passwordHelp": "Quien sube archivos introduce esta contraseña antes de poder enviarlos.",
     "passwordKeep": "Déjalo vacío para mantener la contraseña actual.",
     "passwordRequired": "Introduce una contraseña o genera una.",
-    "passwordMin": "Al menos {{n}} caracteres.",
+    "passwordMin_one": "Al menos {{n}} carácter.",
+    "passwordMin_many": "Al menos {{n}} caracteres.",
+    "passwordMin_other": "Al menos {{n}} caracteres.",
     "passwordMix": "Usa al menos una letra y un dígito.",
     "generate": "Generar",
     "maxFiles": "Número máximo de archivos",
@@ -118,7 +121,9 @@
     "otherPlaceholder": "p. ej. dwg, psd, ai",
     "otherRequired": "Introduce al menos una extensión.",
     "otherInvalid": "Solo letras y dígitos, hasta 16 cada una.",
-    "tooMany": "Como máximo {{n}} extensiones en total."
+    "tooMany_one": "Como máximo {{n}} extensión en total.",
+    "tooMany_many": "Como máximo {{n}} extensiones en total.",
+    "tooMany_other": "Como máximo {{n}} extensiones en total."
   },
   "fields": {
     "help": "Lo que pide la página de subida.",
@@ -138,7 +143,8 @@
     "total": "Hasta {{size}}",
     "close": "Cerrar",
     "downloadQr": "Descargar código QR",
-    "qr": "Código QR del enlace de recepción"
+    "qr": "Código QR del enlace de recepción",
+    "qrFailed": "No se pudo guardar el código QR. Vuelve a intentarlo."
   },
   "detail": {
     "title": "Detalles del enlace de recepción",

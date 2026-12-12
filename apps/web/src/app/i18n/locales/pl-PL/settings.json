@@ -1,11 +1,8 @@
 {
-  "title": "Ustawienia",
   "sections": {
-    "label": "Sekcje ustawień",
     "profile": "Profil",
     "appearance": "Wygląd",
-    "security": "Bezpieczeństwo",
-    "sessions": "Sesje"
+    "security": "Bezpieczeństwo"
   },
   "profile": {
     "title": "Profil",
@@ -37,7 +34,7 @@
     "accent": {
       "label": "Kolor akcentu",
       "options": {
-        "default": "Domyślny instancji",
+        "default": "Domyślny dla instancji",
         "blue": "Niebieski",
         "violet": "Fioletowy",
         "emerald": "Szmaragdowy",

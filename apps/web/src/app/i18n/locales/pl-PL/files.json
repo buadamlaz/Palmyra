@@ -1,6 +1,5 @@
 {
   "pageTitle": "Moje pliki",
-  "title": "Moje pliki",
   "actions": {
     "createFolder": "Utwórz folder",
     "preview": "Podgląd",
@@ -12,7 +11,7 @@
     "cancel": "Anuluj",
     "close": "Zamknij",
     "retry": "Spróbuj ponownie",
-    "loadMore": "Załaduj więcej",
+    "loadMore": "Wczytaj więcej",
     "upload": "Prześlij pliki",
     "share": "Udostępnij"
   },
@@ -20,11 +19,10 @@
     "name": "Nazwa",
     "size": "Rozmiar",
     "updated": "Ostatnia modyfikacja",
-    "actions": "Działania",
+    "actions": "Akcje",
     "description": "Opis"
   },
   "breadcrumb": {
-    "label": "Ścieżka folderu",
     "root": "Moje pliki"
   },
   "search": {
@@ -47,7 +45,8 @@
   },
   "name": {
     "label": "Nazwa",
-    "required": "Wpisz nazwę."
+    "required": "Wpisz nazwę.",
+    "renamed": "Ta nazwa była zajęta, więc zapisano jako „{{name}}”."
   },
   "create": {
     "title": "Utwórz folder",
@@ -65,7 +64,15 @@
   },
   "delete": {
     "title": "Usuń elementy",
-    "summary": "Zostanie usuniętych plików: {{files}}, folderów: {{folders}}, łącznie {{size}}.",
+    "summary": "Zostaną usunięte: {{files}} i {{folders}}, łącznie {{size}}.",
+    "files_one": "{{count}} plik",
+    "files_few": "{{count}} pliki",
+    "files_many": "{{count}} plików",
+    "files_other": "{{count}} pliku",
+    "folders_one": "{{count}} folder",
+    "folders_few": "{{count}} foldery",
+    "folders_many": "{{count}} folderów",
+    "folders_other": "{{count}} folderu",
     "permanent": "Usuniętych elementów nie można przywrócić.",
     "sharesWarning": "Z tych udostępnień znikną elementy:",
     "partial": "Nie udało się usunąć niektórych elementów. Lista została odświeżona.",
@@ -115,10 +122,19 @@
       "canceled": "Anulowano"
     },
     "dock": {
-      "active": "Przesyłanie plików: {{n}} · {{percent}}",
+      "active_one": "Przesyłanie {{n}} pliku · {{percent}}",
+      "active_few": "Przesyłanie {{n}} plików · {{percent}}",
+      "active_many": "Przesyłanie {{n}} plików · {{percent}}",
+      "active_other": "Przesyłanie {{n}} pliku · {{percent}}",
       "eta": "Pozostało ok. {{time}}",
-      "done": "Przesłane pliki: {{n}}",
-      "failed": "Niepowodzenia: {{n}}",
+      "done_one": "Przesłano {{n}} plik",
+      "done_few": "Przesłano {{n}} pliki",
+      "done_many": "Przesłano {{n}} plików",
+      "done_other": "Przesłano {{n}} pliku",
+      "failed_one": "Niepowodzenia: {{n}}",
+      "failed_few": "Niepowodzenia: {{n}}",
+      "failed_many": "Niepowodzenia: {{n}}",
+      "failed_other": "Niepowodzenia: {{n}}",
       "open": "Pokaż",
       "close": "Zamknij"
     }
@@ -136,5 +152,6 @@
       "size": "Rozmiar",
       "added": "Dodano"
     }
-  }
+  },
+  "shareHint": "Aby utworzyć udostępnienie, zaznacz pliki i foldery, a następnie wybierz Udostępnij na pasku nad listą."
 }

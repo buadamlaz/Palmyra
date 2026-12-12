@@ -115,8 +115,8 @@ describe("component_overview_dashboard", () => {
 
     const row = await screen.findByTestId("quick-access");
     for (const [key, title, href] of [
-      ["files", "My files", "/files"],
-      ["shares", "My shares", "/shares"],
+      ["files", "My Files", "/files"],
+      ["shares", "My Shares", "/shares"],
       ["receive", "Receive links", "/reverse-shares"],
     ] as const) {
       const card = within(row).getByTestId(`quick-access-${key}`);

@@ -9,7 +9,7 @@
   "firstName": "Nama depan",
   "lastName": "Nama belakang",
   "username": "Nama pengguna",
-  "email": "E-mail",
+  "email": "Email",
   "password": "Kata sandi",
   "passwordHint": "Gunakan minimal {{minLength}} karakter.",
   "submit": "Selesaikan penyiapan",
@@ -18,7 +18,7 @@
     "required": "Kolom ini wajib diisi.",
     "tooLong": "Gunakan maksimal {{max}} karakter.",
     "usernameLength": "Gunakan antara {{min}} dan {{max}} karakter.",
-    "email": "Masukkan alamat e-mail yang valid.",
+    "email": "Masukkan alamat email yang valid.",
     "passwordLength": "Gunakan minimal {{minLength}} karakter.",
     "invalid": "Periksa nilai ini."
   }

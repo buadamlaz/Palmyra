@@ -1,6 +1,5 @@
 {
   "pageTitle": "הקבצים שלי",
-  "title": "הקבצים שלי",
   "actions": {
     "createFolder": "יצירת תיקייה",
     "preview": "תצוגה מקדימה",
@@ -11,7 +10,7 @@
     "more": "פעולות נוספות עבור {{name}}",
     "cancel": "ביטול",
     "close": "סגירה",
-    "retry": "נסה שוב",
+    "retry": "נסו שוב",
     "loadMore": "טען עוד",
     "upload": "העלאת קבצים",
     "share": "שיתוף"
@@ -24,7 +23,6 @@
     "description": "תיאור"
   },
   "breadcrumb": {
-    "label": "נתיב התיקייה",
     "root": "הקבצים שלי"
   },
   "search": {
@@ -47,7 +45,8 @@
   },
   "name": {
     "label": "שם",
-    "required": "הזן שם."
+    "required": "הזינו שם.",
+    "renamed": "השם כבר היה תפוס, ולכן נשמר בשם \"{{name}}\"."
   },
   "create": {
     "title": "יצירת תיקייה",
@@ -60,12 +59,18 @@
   "move": {
     "title": "העברת פריטים",
     "target": "תיקיית יעד",
-    "placeholder": "בחר תיקייה",
+    "placeholder": "בחרו תיקייה",
     "submit": "העברה"
   },
   "delete": {
     "title": "מחיקת פריטים",
-    "summary": "פעולה זו תמחק {{files}} קבצים ו-{{folders}} תיקיות, בסך הכול {{size}}.",
+    "summary": "פעולה זו תמחק: {{files}}, {{folders}}; בסך הכול {{size}}.",
+    "files_one": "קובץ אחד",
+    "files_two": "{{count}} קבצים",
+    "files_other": "{{count}} קבצים",
+    "folders_one": "תיקייה אחת",
+    "folders_two": "{{count}} תיקיות",
+    "folders_other": "{{count}} תיקיות",
     "permanent": "לא ניתן לשחזר פריטים שנמחקו.",
     "sharesWarning": "בשיתופים האלה יחסרו פריטים:",
     "partial": "לא ניתן היה למחוק חלק מהפריטים. הרשימה רועננה.",
@@ -115,10 +120,16 @@
       "canceled": "בוטל"
     },
     "dock": {
-      "active": "מעלה קבצים: {{n}} · {{percent}}",
+      "active_one": "מעלה קובץ אחד · {{percent}}",
+      "active_two": "מעלה {{n}} קבצים · {{percent}}",
+      "active_other": "מעלה {{n}} קבצים · {{percent}}",
       "eta": "נותרו כ-{{time}}",
-      "done": "קבצים שהועלו: {{n}}",
-      "failed": "נכשלו: {{n}}",
+      "done_one": "קובץ אחד הועלה",
+      "done_two": "{{n}} קבצים הועלו",
+      "done_other": "{{n}} קבצים הועלו",
+      "failed_one": "אחד נכשל",
+      "failed_two": "{{n}} נכשלו",
+      "failed_other": "{{n}} נכשלו",
       "open": "הצגה",
       "close": "סגירה"
     }
@@ -136,5 +147,6 @@
       "size": "גודל",
       "added": "נוסף"
     }
-  }
+  },
+  "shareHint": "כדי ליצור שיתוף, בחרו את הקבצים והתיקיות ואז לחצו על \"שיתוף\" בסרגל שמעל הרשימה."
 }

@@ -43,6 +43,7 @@ pub enum PathViolation {
     ControlCharacter,
     ReservedCharacter,
     TrailingSpaceOrDot,
+    ReservedDeviceName,
 }
 
 impl fmt::Display for NameError {
@@ -203,7 +204,41 @@ pub fn sanitize_segment(raw: &str) -> String {
         .trim_start_matches(char::is_whitespace)
         .trim_end_matches(|c: char| c == '.' || c.is_whitespace());
     let (base, tail) = split_extension(trimmed);
-    fit(base, tail, "")
+    let fitted = fit(base, tail, "");
+    match defuse_device_name(&fitted) {
+        Some(defused) => {
+            let (base, tail) = split_extension(&defused);
+            fit(base, tail, "")
+        }
+        None => fitted,
+    }
+}
+
+/// Windows refuses the device names CON, PRN, AUX, NUL, CONIN$, CONOUT$,
+/// COM0-9 and LPT0-9 (superscript digits included) as a file or folder name,
+/// in any case and with any extension or trailing spaces before it. An
+/// archive entry named like one is renamed with `_` after the device name:
+/// `con.txt` becomes `con_.txt`.
+fn defuse_device_name(name: &str) -> Option<String> {
+    let stem_end = name.find('.').unwrap_or(name.len());
+    let stem = name[..stem_end].trim_end_matches(' ');
+    is_device_name(stem).then(|| format!("{stem}_{}", &name[stem.len()..]))
+}
+
+fn is_device_name(stem: &str) -> bool {
+    let upper = stem.to_uppercase();
+    if matches!(
+        upper.as_str(),
+        "CON" | "PRN" | "AUX" | "NUL" | "CONIN$" | "CONOUT$"
+    ) {
+        return true;
+    }
+    let mut chars = upper.chars();
+    let prefix: String = chars.by_ref().take(3).collect();
+    let digit = chars.next();
+    (prefix == "COM" || prefix == "LPT")
+        && chars.next().is_none()
+        && matches!(digit, Some('0'..='9' | '\u{b9}' | '\u{b2}' | '\u{b3}'))
 }
 
 fn map_char(c: char) -> char {
@@ -220,6 +255,7 @@ fn is_unsafe_char(c: char) -> bool {
             c,
             '/' | '\\'
                 | ':'
+                | '\u{061c}'
                 | '\u{2028}'
                 | '\u{2029}'
                 | '\u{200b}'..='\u{200f}'
@@ -310,6 +346,9 @@ pub fn validate_entry_path(path: &str) -> Result<(), PathViolation> {
         }
         if segment.ends_with('.') || segment.ends_with(char::is_whitespace) {
             return Err(PathViolation::TrailingSpaceOrDot);
+        }
+        if defuse_device_name(segment).is_some() {
+            return Err(PathViolation::ReservedDeviceName);
         }
     }
     Ok(())

@@ -1,6 +1,5 @@
 {
   "pageTitle": "Mes fichiers",
-  "title": "Mes fichiers",
   "actions": {
     "createFolder": "Créer un dossier",
     "preview": "Aperçu",
@@ -8,7 +7,7 @@
     "rename": "Renommer",
     "move": "Déplacer",
     "delete": "Supprimer",
-    "more": "Plus d'actions pour {{name}}",
+    "more": "Plus d’actions pour {{name}}",
     "cancel": "Annuler",
     "close": "Fermer",
     "retry": "Réessayer",
@@ -24,7 +23,6 @@
     "description": "Description"
   },
   "breadcrumb": {
-    "label": "Chemin du dossier",
     "root": "Mes fichiers"
   },
   "search": {
@@ -47,7 +45,8 @@
   },
   "name": {
     "label": "Nom",
-    "required": "Saisissez un nom."
+    "required": "Saisissez un nom.",
+    "renamed": "Ce nom était déjà pris : l’élément a été enregistré sous « {{name}} »."
   },
   "create": {
     "title": "Créer un dossier",
@@ -65,14 +64,20 @@
   },
   "delete": {
     "title": "Supprimer les éléments",
-    "summary": "{{files}} fichier(s) et {{folders}} dossier(s) seront supprimés, {{size}} au total.",
+    "summary": "{{files}} et {{folders}} seront supprimés, {{size}} au total.",
+    "files_one": "{{count}} fichier",
+    "files_many": "{{count}} fichiers",
+    "files_other": "{{count}} fichiers",
+    "folders_one": "{{count}} dossier",
+    "folders_many": "{{count}} dossiers",
+    "folders_other": "{{count}} dossiers",
     "permanent": "Les éléments supprimés ne peuvent pas être restaurés.",
     "sharesWarning": "Ces partages perdront des éléments :",
-    "partial": "Certains éléments n'ont pas pu être supprimés. La liste a été actualisée.",
+    "partial": "Certains éléments n’ont pas pu être supprimés. La liste a été actualisée.",
     "submit": "Supprimer"
   },
   "preview": {
-    "unavailable": "Ce type de fichier ne peut pas être prévisualisé. Téléchargez-le pour l'ouvrir."
+    "unavailable": "Ce type de fichier ne peut pas être prévisualisé. Téléchargez-le pour l’ouvrir."
   },
   "description": {
     "label": "Description de {{name}}",
@@ -115,10 +120,16 @@
       "canceled": "Annulé"
     },
     "dock": {
-      "active": "Téléversement de fichiers : {{n}} · {{percent}}",
+      "active_one": "Téléversement de {{n}} fichier · {{percent}}",
+      "active_many": "Téléversement de {{n}} fichiers · {{percent}}",
+      "active_other": "Téléversement de {{n}} fichiers · {{percent}}",
       "eta": "Encore environ {{time}}",
-      "done": "Fichiers téléversés : {{n}}",
-      "failed": "Échecs : {{n}}",
+      "done_one": "{{n}} fichier téléversé",
+      "done_many": "{{n}} fichiers téléversés",
+      "done_other": "{{n}} fichiers téléversés",
+      "failed_one": "Échecs : {{n}}",
+      "failed_many": "Échecs : {{n}}",
+      "failed_other": "Échecs : {{n}}",
       "open": "Afficher",
       "close": "Fermer"
     }
@@ -127,7 +138,7 @@
     "title": "Envois récents",
     "all": "Tout afficher",
     "root": "Mes fichiers",
-    "upload": "Envoyer des fichiers",
+    "upload": "Téléverser des fichiers",
     "emptyTitle": "Aucun fichier pour l’instant",
     "emptyText": "Envoyez votre premier fichier ; vos fichiers les plus récents apparaîtront ici.",
     "columns": {
@@ -136,5 +147,6 @@
       "size": "Taille",
       "added": "Ajouté"
     }
-  }
+  },
+  "shareHint": "Pour créer un partage, sélectionnez les fichiers et dossiers à partager, puis choisissez Partager dans la barre au-dessus de la liste."
 }

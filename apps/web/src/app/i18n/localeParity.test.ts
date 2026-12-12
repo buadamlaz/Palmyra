@@ -135,6 +135,39 @@ describe("G4 structure", () => {
   });
 });
 
+describe("plural keys", () => {
+  test("are compared by base key with the categories of each locale", () => {
+    const root = copyOfLocales();
+    const plPublic = join(root, "pl-PL", "public.json");
+    const pl = readJson(plPublic);
+    delete (pl.receive as Record<string, Record<string, unknown>>).done?.text_few;
+    writeJson(plPublic, pl);
+    const dePublic = join(root, "de-DE", "public.json");
+    const de = readJson(dePublic);
+    (de.receive as Record<string, Record<string, unknown>>).done = {
+      ...(de.receive as Record<string, Record<string, unknown>>).done,
+      text_few: "Ein paar Dateien wurden zugestellt.",
+    };
+    writeJson(dePublic, de);
+    const jaPublic = join(root, "ja-JP", "public.json");
+    const ja = readJson(jaPublic);
+    const jaDone = (ja.receive as Record<string, Record<string, unknown>>).done ?? {};
+    delete jaDone.text_other;
+    writeJson(jaPublic, ja);
+
+    const result = checkParity(root);
+
+    expect(result.status).toBe(1);
+    expect(result.stderr).toContain(
+      'pl-PL/public.json: plural key "receive.done.text" has forms [one, many, other], expected [one, few, many, other]',
+    );
+    expect(result.stderr).toContain(
+      'de-DE/public.json: plural key "receive.done.text" has forms [one, few, other], expected [one, other]',
+    );
+    expect(result.stderr).toContain('ja-JP/public.json: missing plural key "receive.done.text"');
+  });
+});
+
 test("the en-XA pseudolocale is generated deterministically outside the product tree", () => {
   const output = sandbox();
   const run = () =>

@@ -31,6 +31,9 @@ pub struct EffectiveSettings {
     #[schema(required = true)]
     pub received_retention_max_days: Option<u32>,
     pub smtp_configured: bool,
+    /// The administrator lets users mail their links. Mails are only sent
+    /// when `smtpConfigured` is also true.
+    pub link_mail_enabled: bool,
     #[schema(value_type = String, example = "local")]
     pub storage_provider: &'static str,
     pub max_concurrent_transfers: u16,
@@ -97,6 +100,7 @@ impl EffectiveSettings {
             trusted_device_duration_days: security.trusted_device_duration_days,
             received_retention_max_days: settings.retention.received_retention_days,
             smtp_configured: settings.smtp.is_available(),
+            link_mail_enabled: settings.public_links.link_mail_enabled,
             storage_provider: operator.storage_provider,
             max_concurrent_transfers: operator.max_concurrent_transfers,
             alias_pattern: Alias::PATTERN,

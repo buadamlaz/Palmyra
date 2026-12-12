@@ -17,21 +17,25 @@
     },
     "shares": {
       "title": "Meine Freigaben",
-      "description": "Dateifreigaben erstellen und verwalten"
+      "description": "Freigaben erstellen und verwalten"
     },
     "receive": {
-      "title": "Empfangslinks",
+      "title": "Upload-Links",
       "description": "Links erstellen, über die andere Ihnen Dateien senden können"
     }
   },
   "stats": {
     "files": "Dateien",
-    "filesNote": "{{n}} diese Woche hinzugefügt",
+    "filesNote_one": "{{n}} diese Woche hinzugefügt",
+    "filesNote_other": "{{n}} diese Woche hinzugefügt",
     "shares": "Aktive Freigaben",
-    "sharesNote": "{{n}} laufen innerhalb von 7 Tagen ab",
+    "sharesNote_one": "{{n}} läuft innerhalb von 7 Tagen ab",
+    "sharesNote_other": "{{n}} laufen innerhalb von 7 Tagen ab",
     "downloads": "Downloads",
-    "downloadsNote": "{{n}} Seitenaufrufe insgesamt",
+    "downloadsNote_one": "{{n}} Seitenaufruf insgesamt",
+    "downloadsNote_other": "{{n}} Seitenaufrufe insgesamt",
     "received": "Empfangene Dateien",
-    "receivedNote": "{{n}} Empfangslinks aktiv"
+    "receivedNote_one": "{{n}} Upload-Link aktiv",
+    "receivedNote_other": "{{n}} Upload-Links aktiv"
   }
 }

@@ -13,11 +13,9 @@ import {
 import {
   Button,
   Card,
-  ConfigProvider,
   Dropdown,
   Empty,
   Flex,
-  Input,
   type MenuProps,
   Modal,
   Segmented,
@@ -28,10 +26,13 @@ import {
   theme,
   Typography,
 } from "antd";
-import { type ReactNode, type ThHTMLAttributes, useMemo, useState } from "react";
+import { type ReactNode, useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useSearchParams } from "react-router";
 import { ErrorAlert } from "../../../shared/errors";
+import { TableFrame, TableHeaderCell } from "../../../shared/ui/TableFrame";
+import { SearchInput } from "../../../shared/ui/SearchInput";
+import { ActionLink } from "../../../shared/ui/ActionLink";
 import { formatBytes } from "../../../shared/format/bytes";
 import { formatDateTime } from "../../../shared/format/dateTime";
 import {
@@ -124,35 +125,26 @@ export function SharesPage({ header, onCreate }: SharesPageProps) {
     },
   });
 
-  const headerCell = {
-    fontSize: token.fontSizeSM,
-    fontWeight: 600,
-    color: token.colorTextSecondary,
-    borderBottom: `${String(token.lineWidth)}px ${token.lineType} ${token.colorBorderSecondary}`,
-  };
-  const HeaderCell = (props: ThHTMLAttributes<HTMLTableCellElement>) => (
-    <th {...props} style={{ ...props.style, ...headerCell }} />
-  );
-
   const columns: TableColumnsType<ShareSummary> = [
     {
       key: "name",
       title: t("columns.name"),
       render: (_, share) => (
         <Flex vertical style={{ minWidth: 0 }}>
-          <Typography.Link
+          <ActionLink
             strong
             ellipsis
             style={{ color: token.colorText }}
+            title={share.name ?? share.alias}
             onClick={(event) => {
               event.stopPropagation();
               setOpenId(share.id);
             }}
           >
             {share.name ?? share.alias}
-          </Typography.Link>
+          </ActionLink>
           <Typography.Text type="secondary" style={{ fontSize: token.fontSizeSM }}>
-            {`/s/${share.alias}`}
+            <bdi dir="ltr">{`/s/${share.alias}`}</bdi>
           </Typography.Text>
         </Flex>
       ),
@@ -161,6 +153,7 @@ export function SharesPage({ header, onCreate }: SharesPageProps) {
       key: "state",
       title: t("columns.state"),
       width: 150,
+      responsive: ["sm"],
       render: (_, share) => <StateTag state={share.state} expiresAt={share.expiresAt} />,
     },
     {
@@ -257,44 +250,23 @@ export function SharesPage({ header, onCreate }: SharesPageProps) {
       );
     }
     return (
-      <div
-        style={{
-          border: `${String(token.lineWidth)}px ${token.lineType} ${token.colorBorderSecondary}`,
-          borderRadius: token.borderRadiusLG,
-          boxShadow: token.boxShadowTertiary,
-          overflow: "hidden",
-        }}
-      >
-        <ConfigProvider
-          theme={{
-            components: {
-              Table: {
-                headerBg: token.colorFillQuaternary,
-                headerSplitColor: "transparent",
-                borderColor: "transparent",
-                rowHoverBg: token.colorFillTertiary,
-                headerBorderRadius: 0,
-              },
+      <TableFrame>
+        <Table<ShareSummary>
+          data-testid="shares-table"
+          rowKey="id"
+          columns={columns}
+          components={{ header: { cell: TableHeaderCell } }}
+          dataSource={rows}
+          pagination={false}
+          onRow={(share) => ({
+            onClick: () => {
+              setOpenId(share.id);
             },
-          }}
-        >
-          <Table<ShareSummary>
-            data-testid="shares-table"
-            rowKey="id"
-            columns={columns}
-            components={{ header: { cell: HeaderCell } }}
-            dataSource={rows}
-            pagination={false}
-            onRow={(share) => ({
-              onClick: () => {
-                setOpenId(share.id);
-              },
-              style: { cursor: "pointer" },
-            })}
-            locale={{ emptyText: t("empty.filtered") }}
-          />
-        </ConfigProvider>
-      </div>
+            style: { cursor: "pointer" },
+          })}
+          locale={{ emptyText: t("empty.filtered") }}
+        />
+      </TableFrame>
     );
   };
 
@@ -310,10 +282,10 @@ export function SharesPage({ header, onCreate }: SharesPageProps) {
       <Card data-testid="shares-page">
         <Flex vertical gap={token.marginMD}>
           <Flex justify="space-between" align="center" gap={token.marginSM} wrap>
-            <Input.Search
+            <SearchInput
               allowClear
               aria-label={t("search.label")}
-              placeholder={t("search.label")}
+              placeholder={t("search.placeholder")}
               value={query}
               onChange={(event) => {
                 setQuery(event.target.value);
@@ -427,11 +399,25 @@ function ShareDetailsModal({
   const share = useShare(id);
   const update = useUpdateShare();
   const removeItem = useRemoveShareItem();
-  const policy = useLinkPolicy();
+  const policy = useLinkPolicy(id !== null);
   const addRecipients = useAddShareRecipients();
   const notify = useNotifyShareRecipient();
   const removeRecipient = useRemoveShareRecipient();
   const data = share.data;
+
+  // The dialog is reused for every share: an error belongs to the share it happened on.
+  const resetUpdate = update.reset;
+  const resetRemoveItem = removeItem.reset;
+  const resetAddRecipients = addRecipients.reset;
+  const resetNotify = notify.reset;
+  const resetRemoveRecipient = removeRecipient.reset;
+  useEffect(() => {
+    resetUpdate();
+    resetRemoveItem();
+    resetAddRecipients();
+    resetNotify();
+    resetRemoveRecipient();
+  }, [id, resetUpdate, resetRemoveItem, resetAddRecipients, resetNotify, resetRemoveRecipient]);
 
   return (
     <Modal
@@ -463,7 +449,7 @@ function ShareDetailsModal({
         <Flex vertical gap={token.marginLG} data-testid="share-details">
           <Flex vertical gap={token.marginXS}>
             <Typography.Text copyable={{ text: shareUrl(data.alias) }} type="secondary">
-              {shareUrl(data.alias).replace(/^https?:\/\//, "")}
+              <bdi dir="ltr">{shareUrl(data.alias).replace(/^https?:\/\//, "")}</bdi>
             </Typography.Text>
             <Flex gap={token.marginXS} wrap>
               <StateTag state={data.state} expiresAt={data.expiresAt} />
@@ -578,8 +564,10 @@ function ShareDetailsModal({
               state: row.lastNotifyState,
             }))}
             smtp={policy.data?.smtpConfigured ?? false}
+            enabled={policy.data?.linkMailEnabled ?? true}
             passwordProtected={data.passwordProtected}
-            busy={addRecipients.isPending || notify.isPending}
+            adding={addRecipients.isPending}
+            resendingId={notify.isPending ? notify.variables.recipientId : null}
             error={addRecipients.error ?? notify.error ?? removeRecipient.error}
             onAdd={(emails) => addRecipients.mutateAsync({ id: data.id, emails })}
             onResend={(recipientId) => {

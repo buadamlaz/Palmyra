@@ -36,6 +36,11 @@ const PASSWORD_FAILURES_FROM: &str = "SELECT COUNT(*) AS failures, MIN(at) AS ol
     FROM share_access_events \
     WHERE share_id = ?1 AND kind = 'password_fail' AND ip = ?2 AND at > ?3";
 
+const NEWEST_PASSWORD_FAILURE: &str = "SELECT MAX(at) FROM share_access_events \
+    WHERE share_id = ?1 AND kind = 'password_fail'";
+
+const DELETE_EVENT: &str = "DELETE FROM share_access_events WHERE id = ?1 AND share_id = ?2";
+
 // The grant is only written while the share still holds the password that was
 // verified and is still open and within its limits, all in the same statement.
 const INSERT_GRANT: &str = "INSERT INTO share_grants \
@@ -300,6 +305,39 @@ where
         .fetch_one(executor)
         .await?;
     Ok((column(&row, "failures")?, optional_parsed(&row, "oldest")?))
+}
+
+/// The most recent failed (or still pending) password attempt on a share.
+pub async fn newest_password_failure<'e, E>(
+    executor: E,
+    share: &str,
+) -> Result<Option<Timestamp>, PublicShareError>
+where
+    E: sqlx::Executor<'e, Database = Sqlite>,
+{
+    let newest: Option<String> = sqlx::query_scalar(NEWEST_PASSWORD_FAILURE)
+        .bind(share)
+        .fetch_one(executor)
+        .await?;
+    newest
+        .map(|text| {
+            text.parse()
+                .map_err(|_| PublicShareError::RepositoryInvariant { column: "at" })
+        })
+        .transpose()
+}
+
+/// Withdraws a password attempt recorded before the check that it passed.
+pub async fn delete_event<'e, E>(executor: E, share: &str, id: &str) -> Result<(), PublicShareError>
+where
+    E: sqlx::Executor<'e, Database = Sqlite>,
+{
+    sqlx::query(DELETE_EVENT)
+        .bind(id)
+        .bind(share)
+        .execute(executor)
+        .await?;
+    Ok(())
 }
 
 /// `false` when the share changed in a way that forbids a new grant.

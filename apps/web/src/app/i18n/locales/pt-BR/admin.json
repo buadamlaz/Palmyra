@@ -1,11 +1,7 @@
 {
-  "title": "Administração",
   "sections": {
-    "label": "Seções de administração",
     "users": "Usuários",
-    "security": "Segurança",
-    "smtp": "SMTP",
-    "providers": "Provedores"
+    "security": "Segurança"
   },
   "common": {
     "cancel": "Cancelar",
@@ -44,7 +40,8 @@
     "attempts": "tentativas",
     "minutes": "minutos",
     "hours": "horas",
-    "days": "dias"
+    "days": "dias",
+    "mailsPerHour": "e-mails / hora"
   },
   "quota": {
     "unlimited": "Ilimitado"
@@ -59,6 +56,7 @@
     "required": "Este campo é obrigatório.",
     "email": "Informe um endereço de e-mail válido.",
     "integer": "Informe um número inteiro.",
+    "between": "Digite um número de {{min}} a {{max}}.",
     "quota": "Informe um valor entre 0 e o tamanho máximo suportado.",
     "invalid": "Este valor não é válido.",
     "passwordTooShort": "Use pelo menos {{minLength}} caracteres."
@@ -118,7 +116,7 @@
     "filters": {
       "label": "Filtrar usuários",
       "search": "Buscar usuários",
-      "searchPlaceholder": "Buscar por nome, usuário ou e-mail",
+      "searchPlaceholder": "Buscar por nome, usuário ou e-mail…",
       "role": "Função",
       "status": "Status",
       "sort": "Ordenar usuários",
@@ -320,7 +318,7 @@
       "files": "Arquivos",
       "receivedFiles": "Arquivos recebidos",
       "shares": "Compartilhamentos",
-      "reverseShares": "Compartilhamentos reversos",
+      "reverseShares": "Links de recebimento",
       "overrideTitle": "Cota personalizada",
       "saved": "A cota foi atualizada.",
       "belowUsage": {
@@ -341,7 +339,9 @@
       "description": "Onde este usuário está conectado no momento.",
       "none": "Este usuário não tem sessões ativas.",
       "listLabel": "Sessões ativas",
-      "more": "E mais {{more}} sessões.",
+      "more_one": "E mais {{more}} sessão.",
+      "more_many": "E mais {{more}} sessões.",
+      "more_other": "E mais {{more}} sessões.",
       "unknownDevice": "Dispositivo desconhecido",
       "origin": {
         "password": "Senha",
@@ -440,7 +440,7 @@
       },
       "hints": {
         "passwordMinLength": "Vale para novas senhas.",
-        "publicLinkPasswordMinLength": "Vale para senhas de compartilhamentos e compartilhamentos reversos.",
+        "publicLinkPasswordMinLength": "Vale para senhas de compartilhamentos e links de recebimento.",
         "maxLoginAttempts": "Falhas consecutivas antes de a conta ser bloqueada.",
         "loginLockoutMinutes": "Por quanto tempo uma conta bloqueada permanece bloqueada.",
         "sessionIdleDays": "As sessões terminam após esse tempo sem atividade.",
@@ -467,10 +467,15 @@
     },
     "publicLinks": {
       "title": "Links públicos",
-      "description": "Por quanto tempo compartilhamentos e compartilhamentos reversos podem ficar disponíveis.",
+      "description": "Por quanto tempo compartilhamentos e links de recebimento podem ficar disponíveis.",
       "noMaximum": "Sem duração máxima",
       "maxLifetime": "Duração máxima do link",
-      "hint": "Não é possível criar links com expiração mais distante."
+      "hint": "Não é possível criar links com expiração mais distante.",
+      "mailGroup": "Links por e-mail",
+      "mailEnabled": "Os usuários podem enviar links por e-mail",
+      "mailEnabledHint": "Destinatários de compartilhamentos e convites para links de recebimento recebem e-mail deste servidor. Desative para permitir apenas copiar links.",
+      "mailHourly": "E-mails de links por hora (servidor inteiro)",
+      "mailHourlyHint": "Todos os e-mails de links que o servidor enfileira em uma hora móvel, somando todos os usuários. Acima disso, o envio espera a hora passar."
     }
   },
   "smtp": {
@@ -617,7 +622,9 @@
     "delete": {
       "title": "Excluir {{name}}?",
       "description": "O provedor é removido e não pode mais ser usado para entrar. Isso não pode ser desfeito.",
-      "linked": "{{total}} contas vinculadas ainda usam este provedor. Remova esses vínculos primeiro; o provedor não pode ser excluído enquanto eles existirem.",
+      "linked_one": "{{total}} conta vinculada ainda usa este provedor. Remova esse vínculo primeiro; o provedor não pode ser excluído enquanto ele existir.",
+      "linked_many": "{{total}} contas vinculadas ainda usam este provedor. Remova esses vínculos primeiro; o provedor não pode ser excluído enquanto eles existirem.",
+      "linked_other": "{{total}} contas vinculadas ainda usam este provedor. Remova esses vínculos primeiro; o provedor não pode ser excluído enquanto eles existirem.",
       "confirm": "Excluir provedor",
       "done": "Provedor excluído."
     },

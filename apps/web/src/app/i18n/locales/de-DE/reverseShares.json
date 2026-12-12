@@ -23,7 +23,8 @@
     "actions": "Aktionen"
   },
   "search": {
-    "label": "Upload-Links durchsuchen"
+    "label": "Upload-Links durchsuchen",
+    "placeholder": "Upload-Links durchsuchen…"
   },
   "filter": {
     "label": "Anzeigen",
@@ -38,7 +39,7 @@
     "suspended": "Gesperrt"
   },
   "expiry": {
-    "never": "Unbegrenzt",
+    "never": "Kein Ablauf",
     "left": "Noch {{time}}"
   },
   "security": {
@@ -47,7 +48,7 @@
   },
   "empty": {
     "title": "Noch keine Upload-Links",
-    "text": "Erstellen Sie einen Link und senden Sie ihn an beliebige Personen: Sie laden Dateien ohne Konto zu Ihnen hoch.",
+    "text": "Erstellen Sie einen Link und senden Sie ihn an beliebige Personen: Diese laden Dateien ohne eigenes Konto zu Ihnen hoch.",
     "filtered": "Kein Upload-Link gefunden"
   },
   "sections": {
@@ -56,13 +57,13 @@
     "password": "Passwortschutz",
     "limits": "Limits",
     "types": "Erlaubte Dateitypen",
-    "fields": "Angaben des Absenders",
+    "fields": "Angaben der hochladenden Person",
     "notify": "E-Mail-Benachrichtigung"
   },
   "layout": {
     "standard": "Standardlayout",
     "standardHelp": "Eine einfache Upload-Karte.",
-    "hero": "Im WeTransfer-Stil",
+    "hero": "Vollflächiger Hintergrund",
     "heroHelp": "Ein ganzseitiger Hintergrund mit der Upload-Karte darüber."
   },
   "summary": {
@@ -79,18 +80,19 @@
     "namePlaceholder": "Zum Beispiel: Projektunterlagen, Hochzeitsfotos",
     "nameRequired": "Ein Linkname ist erforderlich.",
     "description": "Beschreibung",
-    "descriptionPlaceholder": "Optional: wird den Absendern angezeigt",
+    "descriptionPlaceholder": "Optional: wird den Hochladenden angezeigt",
     "expiryHelp": "Leer lassen, dann läuft der Link nie ab.",
     "expiryPlaceholder": "Kein Ablauf",
     "expiryRequired": "Ihr Administrator verlangt ein Ablaufdatum.",
     "expiryPast": "Wählen Sie einen Zeitpunkt in der Zukunft.",
     "maxLifetime": "Ihr Administrator begrenzt Links auf {{days}} Tage.",
-    "protect": "Absender nach einem Passwort fragen",
+    "protect": "Hochladende nach einem Passwort fragen",
     "password": "Passwort",
-    "passwordHelp": "Absender geben dieses Passwort ein, bevor sie Dateien senden können.",
+    "passwordHelp": "Hochladende geben dieses Passwort ein, bevor sie Dateien senden können.",
     "passwordKeep": "Leer lassen, um das aktuelle Passwort zu behalten.",
     "passwordRequired": "Geben Sie ein Passwort ein oder erzeugen Sie eines.",
-    "passwordMin": "Mindestens {{n}} Zeichen.",
+    "passwordMin_one": "Mindestens {{n}} Zeichen.",
+    "passwordMin_other": "Mindestens {{n}} Zeichen.",
     "passwordMix": "Verwenden Sie mindestens einen Buchstaben und eine Ziffer.",
     "generate": "Erzeugen",
     "maxFiles": "Maximale Anzahl Dateien",
@@ -100,7 +102,7 @@
     "unit": "Einheit",
     "unlimited": "Unbegrenzt",
     "notify": "E-Mail senden, wenn Dateien eintreffen",
-    "notifyHelp": "Sie erhalten eine E-Mail, sobald ein Absender fertig ist.",
+    "notifyHelp": "Sie erhalten eine E-Mail, sobald eine hochladende Person fertig ist.",
     "notifyNoSmtp": "E-Mail ist auf diesem Server nicht eingerichtet, daher sind Benachrichtigungen aus.",
     "openWarning": "Jeder mit dem Link kann ohne Passwort und ohne Gesamtlimit hochladen. Erwägen Sie ein Passwort oder ein Limit.",
     "cancel": "Abbrechen",
@@ -118,7 +120,8 @@
     "otherPlaceholder": "z. B. dwg, psd, ai",
     "otherRequired": "Geben Sie mindestens eine Erweiterung ein.",
     "otherInvalid": "Nur Buchstaben und Ziffern, jeweils bis zu 16.",
-    "tooMany": "Insgesamt höchstens {{n}} Erweiterungen."
+    "tooMany_one": "Insgesamt höchstens {{n}} Erweiterung.",
+    "tooMany_other": "Insgesamt höchstens {{n}} Erweiterungen."
   },
   "fields": {
     "help": "Was die Upload-Seite abfragt.",
@@ -138,7 +141,8 @@
     "total": "Bis zu {{size}}",
     "close": "Schließen",
     "downloadQr": "QR-Code herunterladen",
-    "qr": "QR-Code des Upload-Links"
+    "qr": "QR-Code des Upload-Links",
+    "qrFailed": "Der QR-Code konnte nicht gespeichert werden. Versuchen Sie es erneut."
   },
   "detail": {
     "title": "Details zum Upload-Link",
@@ -153,9 +157,9 @@
     "download": "Herunterladen",
     "downloadNamed": "{{name}} herunterladen",
     "downloadAll": "Alle herunterladen (ZIP)",
-    "copyToFiles": "In Meine Dateien kopieren",
-    "copyNamed": "{{name}} in Meine Dateien kopieren",
-    "copied": "{{name}} ist jetzt in Meine Dateien.",
+    "copyToFiles": "In „Meine Dateien“ kopieren",
+    "copyNamed": "{{name}} in „Meine Dateien“ kopieren",
+    "copied": "{{name}} ist jetzt in „Meine Dateien“.",
     "deleteFile": "Löschen",
     "deleteNamed": "{{name}} löschen",
     "deleteFileTitle": "Diese Datei löschen?",
@@ -163,7 +167,7 @@
   },
   "delete": {
     "title": "Diesen Upload-Link löschen?",
-    "text": "Der Link funktioniert sofort nicht mehr und die darüber empfangenen Dateien werden gelöscht. Kopien in Meine Dateien bleiben erhalten.",
+    "text": "Der Link funktioniert sofort nicht mehr und die darüber empfangenen Dateien werden gelöscht. Kopien in „Meine Dateien“ bleiben erhalten.",
     "confirm": "Löschen"
   }
 }

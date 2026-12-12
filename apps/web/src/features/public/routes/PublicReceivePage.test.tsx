@@ -29,9 +29,14 @@ function meta(overrides: Record<string, unknown> = {}) {
   };
 }
 
-function receiveServer(overrides: Record<string, unknown> = {}, password: string | null = null) {
+function receiveServer(
+  overrides: Record<string, unknown> = {},
+  password: string | null = null,
+  accept = false,
+) {
   const sessions: unknown[] = [];
   const plans: unknown[] = [];
+  const completed: string[] = [];
   server.use(
     http.get("*/api/v1/public/reverse-shares/teslim", () => HttpResponse.json(meta(overrides))),
     http.post("*/api/v1/public/reverse-shares/teslim/sessions", async ({ request }) => {
@@ -46,12 +51,51 @@ function receiveServer(overrides: Record<string, unknown> = {}, password: string
       );
     }),
     http.post("*/api/v1/public/reverse-shares/teslim/transfers", async ({ request }) => {
-      plans.push(await request.json());
-      // Stop before any TUS traffic: the test only checks what was planned.
-      return errorEnvelope("REVERSE_SHARE_LIMIT_REACHED", 409, "req-rs");
+      const body = (await request.json()) as { files: { clientId: string }[] };
+      plans.push(body);
+      if (!accept) {
+        // Stop before any TUS traffic: the link is full.
+        return errorEnvelope("REVERSE_SHARE_LIMIT_REACHED", 409, "req-rs");
+      }
+      return HttpResponse.json(
+        {
+          id: "transfer-1",
+          files: body.files.map((planned, index) => ({
+            clientId: planned.clientId,
+            itemId: `item-${String(index)}`,
+            protocol: "tus",
+            tus: { createUrl: "/api/v1/uploads/tus" },
+          })),
+        },
+        { status: 201 },
+      );
+    }),
+    http.post(
+      "*/api/v1/uploads/tus",
+      () =>
+        new HttpResponse(null, {
+          status: 201,
+          headers: { Location: "http://localhost/api/v1/uploads/tus/u1", "Upload-Offset": "0" },
+        }),
+    ),
+    http.patch("*/api/v1/uploads/tus/u1", async ({ request }) => {
+      const offset = Number(request.headers.get("Upload-Offset"));
+      const bytes = (await request.arrayBuffer()).byteLength;
+      return new HttpResponse(null, {
+        status: 204,
+        headers: { "Upload-Offset": String(offset + bytes) },
+      });
+    }),
+    http.post("*/api/v1/public/reverse-shares/teslim/transfers/transfer-1/complete", () => {
+      completed.push("transfer");
+      return HttpResponse.json({ id: "transfer-1" });
+    }),
+    http.post("*/api/v1/public/reverse-shares/teslim/sessions/current/complete", () => {
+      completed.push("session");
+      return new HttpResponse(null, { status: 204 });
     }),
   );
-  return { sessions, plans };
+  return { sessions, plans, completed };
 }
 
 function file(name: string, size: number, type: string) {
@@ -98,7 +142,7 @@ describe("PublicReceivePage", () => {
     await renderPage();
     await userEvent.upload(fileInput(), file("cake.jpg", 10, "image/jpeg"));
     await userEvent.type(screen.getByLabelText("Your name"), "Ayşe");
-    await userEvent.click(screen.getByRole("button", { name: "Send 1 files" }));
+    await userEvent.click(screen.getByRole("button", { name: "Send 1 file" }));
     await waitFor(() => {
       expect(plans).toHaveLength(1);
     });
@@ -107,13 +151,88 @@ describe("PublicReceivePage", () => {
     expect(plans[0]).toMatchObject({ files: [{ name: "cake.jpg", sizeBytes: 10 }] });
   });
 
+  test("component_receive_page_a_refused_batch_offers_another_try_with_the_same_files", async () => {
+    const { plans } = receiveServer();
+    await renderPage();
+    await userEvent.upload(fileInput(), file("cake.jpg", 10, "image/jpeg"));
+    await userEvent.type(screen.getByLabelText("Your name"), "Ayşe");
+    await userEvent.click(screen.getByRole("button", { name: "Send 1 file" }));
+
+    expect(await screen.findByTestId("receive-failed")).toBeDefined();
+    expect(plans).toHaveLength(1);
+    expect(screen.queryByTestId("receive-progress")).toBeNull();
+    expect(screen.queryByText("cake.jpg")).toBeNull();
+
+    await userEvent.click(screen.getByRole("button", { name: "Try again" }));
+    expect(await screen.findByText("cake.jpg")).toBeDefined();
+    expect(screen.queryByTestId("receive-failed")).toBeNull();
+    expect(screen.getByRole("button", { name: "Send 1 file" })).toHaveProperty("disabled", false);
+  });
+
+  test("component_receive_page_a_landed_upload_ends_on_the_done_card", async () => {
+    const { completed } = receiveServer({}, null, true);
+    await renderPage();
+    await userEvent.upload(fileInput(), file("cake.jpg", 10, "image/jpeg"));
+    await userEvent.type(screen.getByLabelText("Your name"), "Ayşe");
+    await userEvent.click(screen.getByRole("button", { name: "Send 1 file" }));
+
+    expect(await screen.findByTestId("receive-done")).toBeDefined();
+    expect(screen.getByText("Files sent")).toBeDefined();
+    // The transfer is completed once, then the upload session.
+    expect(completed).toEqual(["transfer", "session"]);
+  });
+
+  test("component_receive_page_a_failed_upload_releases_its_room_on_the_link", async () => {
+    receiveServer({}, null, true);
+    const canceled: string[] = [];
+    server.use(
+      http.patch("*/api/v1/uploads/tus/u1", () => errorEnvelope("FILE_TOO_LARGE", 413, "req-tus")),
+      http.delete("*/api/v1/public/reverse-shares/teslim/transfers/:id", ({ params }) => {
+        canceled.push(String(params.id));
+        return new HttpResponse(null, { status: 204 });
+      }),
+    );
+    await renderPage();
+    await userEvent.upload(fileInput(), file("cake.jpg", 10, "image/jpeg"));
+    await userEvent.type(screen.getByLabelText("Your name"), "Ayşe");
+    await userEvent.click(screen.getByRole("button", { name: "Send 1 file" }));
+
+    expect(await screen.findByTestId("receive-failed")).toBeDefined();
+    await waitFor(() => {
+      expect(canceled).toEqual(["transfer-1"]);
+    });
+  });
+
+  test("component_receive_page_finishing_waits_while_a_file_is_stored", async () => {
+    const { completed } = receiveServer({}, null, true);
+    let finishing = 0;
+    server.use(
+      http.post("*/api/v1/public/reverse-shares/teslim/sessions/current/complete", () => {
+        finishing += 1;
+        if (finishing === 1) {
+          return errorEnvelope("TRANSFER_SESSION_STATE_INVALID", 409, "req-rs");
+        }
+        completed.push("session");
+        return new HttpResponse(null, { status: 204 });
+      }),
+    );
+    await renderPage();
+    await userEvent.upload(fileInput(), file("cake.jpg", 10, "image/jpeg"));
+    await userEvent.type(screen.getByLabelText("Your name"), "Ayşe");
+    await userEvent.click(screen.getByRole("button", { name: "Send 1 file" }));
+
+    expect(await screen.findByTestId("receive-done", {}, { timeout: 4000 })).toBeDefined();
+    expect(finishing).toBe(2);
+    expect(completed).toEqual(["transfer", "session"]);
+  });
+
   test("component_receive_page_shows_a_wrong_password", async () => {
     const { plans } = receiveServer({ passwordRequired: true }, "abcd1234");
     await renderPage();
     await userEvent.upload(fileInput(), file("cake.jpg", 10, "image/jpeg"));
     await userEvent.type(screen.getByLabelText("Your name"), "Ayşe");
     await userEvent.type(screen.getByLabelText(/Password/), "nope1234");
-    await userEvent.click(screen.getByRole("button", { name: "Send 1 files" }));
+    await userEvent.click(screen.getByRole("button", { name: "Send 1 file" }));
     expect(await screen.findByText("Wrong password. Please try again.")).toBeDefined();
     expect(plans).toHaveLength(0);
   });

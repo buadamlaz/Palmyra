@@ -13,7 +13,9 @@ use time::Duration;
 use utoipa::ToSchema;
 
 use crate::domain::email::Email;
+use crate::domain::normalize::normalize;
 use crate::domain::time::Timestamp;
+use crate::features::settings::model::AppSettings;
 use crate::features::users::model::UserId;
 use crate::infra::db::{DbError, WriteTx};
 
@@ -27,11 +29,34 @@ pub const MAX_LINK_ADDRESSES: usize = 20;
 /// Link mails one user may queue in [`LINK_MAIL_WINDOW`], both kinds together.
 pub const HOURLY_LINK_MAILS: usize = 50;
 pub const LINK_MAIL_WINDOW: Duration = Duration::hours(1);
-/// The same address on the same link is mailed at most this often.
+/// One owner mails the same address at most this often, whichever of their
+/// links the mail is about.
 pub const ADDRESS_COOLDOWN: Duration = Duration::minutes(15);
 
 pub const SCOPE_USER_HOURLY: &str = "link_mail.user_hourly";
 pub const SCOPE_RECIPIENT_COOLDOWN: &str = "link_mail.recipient_cooldown";
+pub const SCOPE_INSTANCE_HOURLY: &str = "link_mail.instance_hourly";
+
+/// Link mails of every user are queued under batch keys matching this
+/// pattern; the instance-wide hourly count reads them through the partial
+/// index `ix_email_outbox_link_mail`.
+const LINK_MAIL_BATCHES: &str = "link-mail:*";
+
+const RECENT_TO_OWNER: &str = "SELECT to_email, created_at FROM email_outbox
+      WHERE batch_key = ?1 AND created_at > ?2 ORDER BY created_at DESC";
+
+const INSTANCE_QUEUED: &str = "SELECT created_at FROM email_outbox
+      WHERE batch_key GLOB 'link-mail:*' AND created_at > ?1 ORDER BY created_at";
+
+const CANCEL_OWNER_QUEUED: &str = "UPDATE email_outbox
+       SET state = 'canceled', updated_at = ?2,
+           token_ciphertext = NULL, token_nonce = NULL, key_version = NULL
+     WHERE batch_key = ?1 AND state IN ('pending', 'sending')";
+
+/// Whether the administrator lets users mail their links.
+pub fn enabled(settings: &AppSettings) -> bool {
+    settings.public_links.link_mail_enabled
+}
 
 /// The last mail to one address: `pending` once queued, then `sent` or
 /// `failed` as the outbox settles it; `skipped_no_smtp` when no mail server
@@ -113,7 +138,7 @@ fn seconds_until(at: time::OffsetDateTime, now: Timestamp) -> u64 {
 
 /// Refuses a mail to an address that was mailed less than
 /// [`ADDRESS_COOLDOWN`] ago.
-pub fn cooldown(last_mailed: Option<Timestamp>, now: Timestamp) -> Option<LinkMailLimit> {
+fn cooldown(last_mailed: Option<Timestamp>, now: Timestamp) -> Option<LinkMailLimit> {
     let last = last_mailed?;
     let open_at = last.get() + ADDRESS_COOLDOWN;
     (open_at > now.get()).then(|| LinkMailLimit {
@@ -122,13 +147,38 @@ pub fn cooldown(last_mailed: Option<Timestamp>, now: Timestamp) -> Option<LinkMa
     })
 }
 
+/// Refuses a mail to `to` while the owner mailed the same address, about
+/// any of their links, less than [`ADDRESS_COOLDOWN`] ago. The outbox is
+/// the record, so removing and adding the address again, or naming it on
+/// another link, does not reopen it early.
+pub async fn address_cooldown(
+    connection: &mut SqliteConnection,
+    owner: UserId,
+    to: &Email,
+    now: Timestamp,
+) -> Result<Option<LinkMailLimit>, DbError> {
+    let since = Timestamp::try_from(now.get() - ADDRESS_COOLDOWN).unwrap_or(now);
+    let recent: Vec<(String, String)> = sqlx::query_as(RECENT_TO_OWNER)
+        .bind(batch_key(owner))
+        .bind(since.to_string())
+        .fetch_all(connection)
+        .await?;
+    let last = recent
+        .iter()
+        .find(|(address, _)| normalize(address) == to.normalized())
+        .and_then(|(_, at)| at.parse::<Timestamp>().ok());
+    Ok(cooldown(last, now))
+}
+
 /// Refuses `needed` more mails when they would take the owner past
-/// [`HOURLY_LINK_MAILS`] in the rolling window.
+/// [`HOURLY_LINK_MAILS`], or the instance past `instance_limit`, in the
+/// rolling window.
 pub async fn hourly_room(
     connection: &mut SqliteConnection,
     owner: UserId,
     now: Timestamp,
     needed: usize,
+    instance_limit: u32,
 ) -> Result<Option<LinkMailLimit>, DbError> {
     if needed == 0 {
         return Ok(None);
@@ -140,24 +190,66 @@ pub async fn hourly_room(
     )
     .bind(batch_key(owner))
     .bind(since.to_string())
-    .fetch_all(connection)
+    .fetch_all(&mut *connection)
     .await?;
-    let total = queued.len().saturating_add(needed);
-    if total <= HOURLY_LINK_MAILS {
-        return Ok(None);
+    if let Some(limit) = window_room(&queued, needed, HOURLY_LINK_MAILS, now, SCOPE_USER_HOURLY) {
+        return Ok(Some(limit));
     }
-    // Room opens once enough of the oldest queued mails leave the window.
-    let leaving = total - HOURLY_LINK_MAILS - 1;
+    debug_assert_eq!(LINK_MAIL_BATCHES, "link-mail:*");
+    let everyone: Vec<String> = sqlx::query_scalar(INSTANCE_QUEUED)
+        .bind(since.to_string())
+        .fetch_all(connection)
+        .await?;
+    let cap = usize::try_from(instance_limit).unwrap_or(usize::MAX);
+    Ok(window_room(
+        &everyone,
+        needed,
+        cap,
+        now,
+        SCOPE_INSTANCE_HOURLY,
+    ))
+}
+
+/// `queued` holds the creation times inside the window, oldest first.
+fn window_room(
+    queued: &[String],
+    needed: usize,
+    cap: usize,
+    now: Timestamp,
+    scope: &'static str,
+) -> Option<LinkMailLimit> {
+    let total = queued.len().saturating_add(needed);
+    if total <= cap {
+        return None;
+    }
+    // Room opens once enough of the oldest queued mails leave the window;
+    // a request larger than the cap waits a whole window.
+    let leaving = total - cap - 1;
     let open_at = queued
         .get(leaving)
         .and_then(|at| at.parse::<Timestamp>().ok())
         .map_or(now.get() + LINK_MAIL_WINDOW, |at| {
             at.get() + LINK_MAIL_WINDOW
         });
-    Ok(Some(LinkMailLimit {
-        scope: SCOPE_USER_HOURLY,
+    Some(LinkMailLimit {
+        scope,
         retry_after: seconds_until(open_at, now),
-    }))
+    })
+}
+
+/// Cancels every link mail of `owner` still waiting in the outbox, as when
+/// the account is deactivated. Returns how many were canceled.
+pub async fn cancel_owner_queued(
+    connection: &mut SqliteConnection,
+    owner: UserId,
+    now: Timestamp,
+) -> Result<u64, DbError> {
+    let result = sqlx::query(CANCEL_OWNER_QUEUED)
+        .bind(batch_key(owner))
+        .bind(now.to_string())
+        .execute(connection)
+        .await?;
+    Ok(result.rows_affected())
 }
 
 /// The owner's display name, as the other mails show it: first and last
@@ -214,10 +306,13 @@ pub struct AddressBook {
     mark: &'static str,
     delete: &'static str,
     outbox_ids: &'static str,
+    last_outbox: &'static str,
     delete_all: &'static str,
 }
 
 // A queued mail reports the outbox outcome; a canceled one counts as failed.
+// An outbox row that is gone (it was never kept, or was removed by hand)
+// reports `sent`: it left the queue and nothing says it failed.
 macro_rules! address_book {
     ($table:literal, $parent:literal, $added:literal, $last:literal, $count:literal, $state:literal) => {
         AddressBook {
@@ -232,7 +327,7 @@ macro_rules! address_book {
                 $state,
                 " = 'pending' THEN COALESCE((SELECT CASE o.state WHEN 'sent' THEN 'sent' \
                  WHEN 'failed' THEN 'failed' WHEN 'canceled' THEN 'failed' ELSE 'pending' END \
-                 FROM email_outbox o WHERE o.id = a.last_outbox_id), 'pending') ELSE a.",
+                 FROM email_outbox o WHERE o.id = a.last_outbox_id), 'sent') ELSE a.",
                 $state,
                 " END AS state, a.last_outbox_id FROM ",
                 $table,
@@ -253,7 +348,7 @@ macro_rules! address_book {
                 $state,
                 " = 'pending' THEN COALESCE((SELECT CASE o.state WHEN 'sent' THEN 'sent' \
                  WHEN 'failed' THEN 'failed' WHEN 'canceled' THEN 'failed' ELSE 'pending' END \
-                 FROM email_outbox o WHERE o.id = a.last_outbox_id), 'pending') ELSE a.",
+                 FROM email_outbox o WHERE o.id = a.last_outbox_id), 'sent') ELSE a.",
                 $state,
                 " END AS state, a.last_outbox_id FROM ",
                 $table,
@@ -301,6 +396,7 @@ macro_rules! address_book {
                 $parent,
                 " = ?1 AND last_outbox_id IS NOT NULL"
             ),
+            last_outbox: concat!("SELECT last_outbox_id FROM ", $table, " WHERE id = ?1"),
             delete_all: concat!("DELETE FROM ", $table, " WHERE ", $parent, " = ?1"),
         }
     };
@@ -399,6 +495,12 @@ impl AddressBook {
 
     /// Queues the mail to the address stored as `row`, in the caller's
     /// transaction, and records it. Returns whether a mail was queued.
+    ///
+    /// A mail to the same row still waiting in the outbox is canceled
+    /// first, so a row never has more than one mail queued and canceling
+    /// its last mail (on removal or link deletion) cancels them all. An
+    /// address the owner mailed within [`ADDRESS_COOLDOWN`] about another
+    /// link is recorded but not mailed again.
     pub async fn send(
         &self,
         email: &EmailService,
@@ -407,6 +509,22 @@ impl AddressBook {
         row: &str,
         to: Email,
     ) -> Result<bool, EmailError> {
+        if mail.smtp
+            && address_cooldown(tx.executor(), mail.owner, &to, mail.now)
+                .await?
+                .is_some()
+        {
+            return Ok(false);
+        }
+        let previous: Option<String> = sqlx::query_scalar(self.last_outbox)
+            .bind(row)
+            .fetch_optional(tx.executor())
+            .await
+            .map_err(DbError::from)?
+            .flatten();
+        if let Some(previous) = previous.and_then(|id| id.parse::<OutboxId>().ok()) {
+            email.cancel_in_tx(tx, previous).await?;
+        }
         let outbox = if mail.smtp {
             let queued = NewMail::new(
                 mail.params.kind(),
@@ -534,6 +652,22 @@ mod tests {
         assert_eq!(limit.scope, SCOPE_RECIPIENT_COOLDOWN);
         assert_eq!(limit.retry_after, 300);
         assert_eq!(cooldown(Some(at("2026-12-12T11:45:00.000Z")), now), None);
+    }
+
+    #[test]
+    fn unit_link_mail_window_room_counts_against_the_cap() {
+        let now = at("2026-12-12T12:00:00.000Z");
+        let queued: Vec<String> = ["2026-12-12T11:10:00.000Z", "2026-12-12T11:20:00.000Z"]
+            .iter()
+            .map(|at| (*at).to_owned())
+            .collect();
+        assert_eq!(window_room(&queued, 1, 3, now, SCOPE_INSTANCE_HOURLY), None);
+        let limit = window_room(&queued, 2, 3, now, SCOPE_INSTANCE_HOURLY).unwrap();
+        assert_eq!(limit.scope, SCOPE_INSTANCE_HOURLY);
+        // The oldest mail leaves the window at 12:10.
+        assert_eq!(limit.retry_after, 600);
+        let whole = window_room(&[], 5, 3, now, SCOPE_USER_HOURLY).unwrap();
+        assert_eq!(whole.retry_after, 3600);
     }
 
     #[test]

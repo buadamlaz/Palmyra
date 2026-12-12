@@ -26,12 +26,12 @@
   },
   "stats": {
     "files": "파일",
-    "filesNote": "이번 주 {{n}}개 추가됨",
+    "filesNote_other": "이번 주 {{n}}개 추가됨",
     "shares": "활성 공유",
-    "sharesNote": "{{n}}개가 7일 내 만료",
+    "sharesNote_other": "{{n}}개가 7일 내 만료",
     "downloads": "다운로드",
-    "downloadsNote": "총 페이지 조회 {{n}}회",
+    "downloadsNote_other": "총 페이지 조회 {{n}}회",
     "received": "받은 파일",
-    "receivedNote": "활성 받기 링크 {{n}}개"
+    "receivedNote_other": "활성 받기 링크 {{n}}개"
   }
 }

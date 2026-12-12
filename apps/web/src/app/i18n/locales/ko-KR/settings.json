@@ -1,11 +1,8 @@
 {
-  "title": "설정",
   "sections": {
-    "label": "설정 섹션",
     "profile": "프로필",
     "appearance": "모양",
-    "security": "보안",
-    "sessions": "세션"
+    "security": "보안"
   },
   "profile": {
     "title": "프로필",

@@ -5,9 +5,9 @@
   "expires": "Kedaluwarsa: {{date}}",
   "folder": "Folder",
   "root": "Akar",
-  "search": "Cari file...",
-  "selected": "{{count}} dipilih",
-  "grantLost": "Akses Anda ke berbagi ini telah berakhir. Buka lagi untuk melanjutkan.",
+  "search": "Cari file…",
+  "selected_other": "{{count}} dipilih",
+  "grantLost": "Akses Anda ke tautan berbagi ini telah berakhir. Buka lagi untuk melanjutkan.",
   "view": {
     "table": "Tabel",
     "grid": "Kisi"
@@ -34,12 +34,13 @@
     "unavailable": "File ini tidak dapat ditampilkan di sini. Unduh saja."
   },
   "empty": {
-    "title": "Berbagi ini tidak memiliki file",
+    "title": "Tautan berbagi ini tidak memiliki file",
     "text": "Orang yang membagikannya mungkin telah menghapusnya.",
+    "folder": "Folder ini kosong",
     "search": "Tidak ada file yang cocok"
   },
   "password": {
-    "title": "Berbagi ini dilindungi kata sandi",
+    "title": "Tautan berbagi ini dilindungi kata sandi",
     "text": "Masukkan kata sandi untuk melihat “{{name}}”.",
     "textUnnamed": "Masukkan kata sandi untuk melihat file yang dibagikan.",
     "label": "Kata sandi",
@@ -49,7 +50,7 @@
   },
   "unavailable": {
     "title": "Tautan ini tidak tersedia",
-    "text": "Berbagi ini mungkin sudah kedaluwarsa, mencapai batas unduhan, atau dihapus oleh pemiliknya. Jika Anda masih membutuhkan file tersebut, minta tautan baru dari orang yang membagikannya.",
+    "text": "Tautan berbagi ini mungkin sudah kedaluwarsa, mencapai batas unduhan, atau dihapus oleh pemiliknya. Jika Anda masih membutuhkan file tersebut, minta tautan baru dari orang yang membagikannya.",
     "home": "Ke beranda"
   },
   "receive": {
@@ -57,7 +58,7 @@
     "rules": {
       "types": "Diterima: {{list}}",
       "size": "Hingga {{size}} per file",
-      "files": "{{n}} file lagi",
+      "files_other": "{{n}} file lagi",
       "total": "Sisa {{size}}",
       "expires": "Terbuka hingga {{date}}"
     },
@@ -78,23 +79,28 @@
       "type": "Jenis file ini tidak diterima.",
       "size": "Lebih besar dari {{size}}.",
       "empty": "File kosong tidak dapat dikirim.",
-      "files": "Tautan ini hanya menerima {{n}} file lagi.",
+      "files_other": "Tautan ini hanya menerima {{n}} file lagi.",
       "total": "Pilihan lebih besar dari {{size}} yang masih diterima tautan ini."
     },
     "send": "Kirim",
-    "sendCount": "Kirim {{n}} file",
+    "sendCount_other": "Kirim {{n}} file",
     "progress": {
       "title": "Mengunggah: {{sent}} dari {{total}}"
     },
     "done": {
       "title": "File terkirim",
       "partial": "Beberapa file tidak dapat dikirim",
-      "text": "{{n}} file telah terkirim.",
+      "text_other": "{{n}} file telah terkirim.",
       "again": "Kirim file lainnya"
     },
     "unavailable": {
-      "title": "Tautan unggah ini tidak tersedia",
+      "title": "Tautan penerimaan ini tidak tersedia",
       "text": "Mungkin sudah kedaluwarsa, mencapai batasnya, atau dinonaktifkan oleh pemiliknya. Minta tautan baru kepada orang yang mengirimkannya."
+    },
+    "failed": {
+      "title": "File Anda tidak terkirim",
+      "text": "Tidak ada file yang sampai. Periksa pesan di bawah, lalu coba lagi.",
+      "retry": "Coba lagi"
     }
   }
 }

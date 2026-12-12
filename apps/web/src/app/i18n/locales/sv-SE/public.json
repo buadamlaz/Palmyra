@@ -5,8 +5,9 @@
   "expires": "Upphör: {{date}}",
   "folder": "Mapp",
   "root": "Rot",
-  "search": "Sök filer...",
-  "selected": "{{count}} valda",
+  "search": "Sök filer…",
+  "selected_one": "{{count}} vald",
+  "selected_other": "{{count}} valda",
   "grantLost": "Din åtkomst till den här delningen har upphört. Öppna den igen för att fortsätta.",
   "view": {
     "table": "Tabell",
@@ -26,9 +27,9 @@
     "preview": "Förhandsgranska {{name}}",
     "close": "Stäng",
     "reopen": "Öppna igen",
-    "downloadAll": "Ladda ner allt",
-    "downloadSelected": "Ladda ner valda",
-    "clearSelection": "Rensa val"
+    "downloadAll": "Ladda ned allt",
+    "downloadSelected": "Ladda ned valda",
+    "clearSelection": "Avmarkera"
   },
   "preview": {
     "unavailable": "Den här filen kan inte visas här. Ladda ned den i stället."
@@ -36,6 +37,7 @@
   "empty": {
     "title": "Den här delningen har inga filer",
     "text": "Personen som delade den kan ha tagit bort dem.",
+    "folder": "Mappen är tom",
     "search": "Inga matchande filer"
   },
   "password": {
@@ -57,7 +59,8 @@
     "rules": {
       "types": "Godkända: {{list}}",
       "size": "Upp till {{size}} per fil",
-      "files": "{{n}} filer till",
+      "files_one": "{{n}} fil till",
+      "files_other": "{{n}} filer till",
       "total": "{{size}} kvar",
       "expires": "Öppen till {{date}}"
     },
@@ -78,23 +81,31 @@
       "type": "Den här filtypen accepteras inte.",
       "size": "Större än {{size}}.",
       "empty": "Tomma filer kan inte skickas.",
-      "files": "Den här länken tar bara emot {{n}} filer till.",
+      "files_one": "Den här länken tar bara emot {{n}} fil till.",
+      "files_other": "Den här länken tar bara emot {{n}} filer till.",
       "total": "Urvalet är större än de {{size}} som länken fortfarande tar emot."
     },
     "send": "Skicka",
-    "sendCount": "Skicka {{n}} filer",
+    "sendCount_one": "Skicka {{n}} fil",
+    "sendCount_other": "Skicka {{n}} filer",
     "progress": {
       "title": "Laddar upp: {{sent}} av {{total}}"
     },
     "done": {
       "title": "Filer skickade",
       "partial": "Vissa filer kunde inte skickas",
-      "text": "{{n}} filer levererades.",
+      "text_one": "{{n}} fil levererades.",
+      "text_other": "{{n}} filer levererades.",
       "again": "Skicka fler filer"
     },
     "unavailable": {
-      "title": "Den här uppladdningslänken är inte tillgänglig",
+      "title": "Den här mottagarlänken är inte tillgänglig",
       "text": "Den kan ha gått ut, nått sin gräns eller stängts av av ägaren. Be personen som skickade den om en ny länk."
+    },
+    "failed": {
+      "title": "Dina filer skickades inte",
+      "text": "Ingen av filerna kom fram. Läs meddelandet nedan och försök igen.",
+      "retry": "Försök igen"
     }
   }
 }

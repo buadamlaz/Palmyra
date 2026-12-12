@@ -204,6 +204,8 @@ error_catalog! {
         "The upload link does not accept more files";
     ReverseShareSessionRequired = "REVERSE_SHARE_SESSION_REQUIRED", UNAUTHORIZED, retryable: false,
         "Open the upload page first";
+    LinkMailDisabled = "LINK_MAIL_DISABLED", FORBIDDEN, retryable: false,
+        "Sending links by e-mail is turned off on this server";
     NameInvalid = "NAME_INVALID", UNPROCESSABLE_ENTITY, retryable: false,
         "The name is not valid";
     RangeNotSatisfiable = "RANGE_NOT_SATISFIABLE", RANGE_NOT_SATISFIABLE, retryable: false,

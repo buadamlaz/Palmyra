@@ -26,12 +26,16 @@
   },
   "stats": {
     "files": "فایل‌ها",
-    "filesNote": "{{n}} مورد این هفته اضافه شد",
+    "filesNote_one": "{{n}} مورد این هفته اضافه شد",
+    "filesNote_other": "{{n}} مورد این هفته اضافه شد",
     "shares": "اشتراک‌های فعال",
-    "sharesNote": "{{n}} مورد تا ۷ روز دیگر منقضی می‌شود",
+    "sharesNote_one": "{{n}} مورد تا ۷ روز دیگر منقضی می‌شود",
+    "sharesNote_other": "{{n}} مورد تا ۷ روز دیگر منقضی می‌شود",
     "downloads": "دانلودها",
-    "downloadsNote": "در مجموع {{n}} بازدید صفحه",
+    "downloadsNote_one": "در مجموع {{n}} بازدید صفحه",
+    "downloadsNote_other": "در مجموع {{n}} بازدید صفحه",
     "received": "فایل‌های دریافتی",
-    "receivedNote": "{{n}} پیوند دریافت فعال"
+    "receivedNote_one": "{{n}} پیوند دریافت فعال",
+    "receivedNote_other": "{{n}} پیوند دریافت فعال"
   }
 }

@@ -9,16 +9,16 @@
   "firstName": "שם פרטי",
   "lastName": "שם משפחה",
   "username": "שם משתמש",
-  "email": "דוא\"ל",
+  "email": "דוא״ל",
   "password": "סיסמה",
   "passwordHint": "השתמשו לפחות ב-{{minLength}} תווים.",
   "submit": "סיום ההגדרה",
-  "retry": "ניסיון נוסף",
+  "retry": "נסו שוב",
   "validation": {
     "required": "שדה זה הוא חובה.",
     "tooLong": "השתמשו ב-{{max}} תווים לכל היותר.",
     "usernameLength": "השתמשו ב-{{min}} עד {{max}} תווים.",
-    "email": "הזינו כתובת דוא\"ל תקינה.",
+    "email": "הזינו כתובת דוא״ל תקינה.",
     "passwordLength": "השתמשו לפחות ב-{{minLength}} תווים.",
     "invalid": "בדקו את הערך הזה."
   }

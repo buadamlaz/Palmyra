@@ -23,7 +23,8 @@
     "actions": "操作"
   },
   "search": {
-    "label": "搜索接收链接"
+    "label": "搜索接收链接",
+    "placeholder": "搜索接收链接…"
   },
   "filter": {
     "label": "显示",
@@ -62,7 +63,7 @@
   "layout": {
     "standard": "默认布局",
     "standardHelp": "简洁的上传卡片。",
-    "hero": "WeTransfer 风格",
+    "hero": "全幅背景",
     "heroHelp": "全页背景，上传卡片位于其上。"
   },
   "summary": {
@@ -84,13 +85,13 @@
     "expiryPlaceholder": "永不过期",
     "expiryRequired": "管理员要求设置过期时间。",
     "expiryPast": "请选择未来的时间。",
-    "maxLifetime": "管理员将链接有效期限制为 {{days}} 天。",
+    "maxLifetime": "管理员将链接有效期限制为最多 {{days}} 天。",
     "protect": "要求上传者输入密码",
     "password": "密码",
     "passwordHelp": "上传者需先输入此密码才能发送文件。",
     "passwordKeep": "留空则保留当前密码。",
-    "passwordRequired": "请输入密码或生成一个。",
-    "passwordMin": "至少 {{n}} 个字符。",
+    "passwordRequired": "请输入密码或自动生成。",
+    "passwordMin_other": "至少 {{n}} 个字符。",
     "passwordMix": "至少包含一个字母和一个数字。",
     "generate": "生成",
     "maxFiles": "最大文件数",
@@ -118,7 +119,7 @@
     "otherPlaceholder": "例如：dwg、psd、ai",
     "otherRequired": "请至少输入一个扩展名。",
     "otherInvalid": "仅限字母和数字，每个最多 16 个字符。",
-    "tooMany": "扩展名总数最多 {{n}} 个。"
+    "tooMany_other": "扩展名总数最多 {{n}} 个。"
   },
   "fields": {
     "help": "上传页面要求填写的内容。",
@@ -138,12 +139,13 @@
     "total": "最多 {{size}}",
     "close": "关闭",
     "downloadQr": "下载二维码",
-    "qr": "接收链接的二维码"
+    "qr": "接收链接的二维码",
+    "qrFailed": "无法保存二维码。请重试。"
   },
   "detail": {
     "title": "接收链接详情",
     "created": "创建时间",
-    "files": "收到的文件",
+    "files": "已接收文件",
     "from": "来自",
     "anonymous": "匿名",
     "receivedAt": "接收时间",

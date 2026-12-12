@@ -15,6 +15,7 @@ GET /api/v1/public/reverse-shares/{alias} public
 POST /api/v1/public/reverse-shares/{alias}/sessions public
 POST /api/v1/public/reverse-shares/{alias}/sessions/current/complete public+grant
 POST /api/v1/public/reverse-shares/{alias}/transfers public+grant
+DELETE /api/v1/public/reverse-shares/{alias}/transfers/{id} public+grant
 POST /api/v1/public/reverse-shares/{alias}/transfers/{id}/complete public+grant
 POST /api/v1/public/reverse-shares/{alias}/uploads/tus public+grant
 HEAD /api/v1/public/reverse-shares/{alias}/uploads/tus/{id} public+grant

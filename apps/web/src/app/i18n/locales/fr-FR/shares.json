@@ -24,7 +24,8 @@
     "actions": "Actions"
   },
   "search": {
-    "label": "Rechercher un partage"
+    "label": "Rechercher des partages",
+    "placeholder": "Rechercher des partages…"
   },
   "filter": {
     "label": "Afficher",
@@ -61,7 +62,9 @@
     "maxLifetime": "Votre administrateur limite les liens à {{days}} jours.",
     "password": "Mot de passe",
     "passwordHelp": "Les visiteurs saisissent ce mot de passe avant de voir les fichiers.",
-    "passwordMin": "Au moins {{n}} caractères.",
+    "passwordMin_one": "Au moins {{n}} caractère.",
+    "passwordMin_many": "Au moins {{n}} caractères.",
+    "passwordMin_other": "Au moins {{n}} caractères.",
     "passwordMix": "Le mot de passe doit contenir au moins une lettre et un chiffre.",
     "generate": "Générer",
     "maxViews": "Limite de vues",
@@ -85,17 +88,20 @@
     "passwordKeep": "Laisser vide pour conserver le mot de passe actuel.",
     "advanced": "Options avancées",
     "recipients": "Envoyer par e-mail",
-    "recipientsHelp": "Chaque adresse reçoit le lien dès que le partage est créé. Le mot de passe n'est jamais inclus.",
-    "recipientsNoSmtp": "L'e-mail n'est pas configuré sur ce serveur."
+    "recipientsHelp": "Chaque adresse reçoit le lien dès que le partage est créé. Le mot de passe n’est jamais inclus.",
+    "recipientsNoSmtp": "L’e-mail n’est pas configuré sur ce serveur."
   },
   "created": {
     "title": "Lien de partage",
-    "downloads": "{{n}} téléchargements",
+    "downloads_one": "{{n}} téléchargement",
+    "downloads_many": "{{n}} téléchargements",
+    "downloads_other": "{{n}} téléchargements",
     "until": "Jusqu’au {{date}}",
     "ready": "Votre lien de partage est prêt :",
     "close": "Fermer",
-    "downloadQr": "Télécharger le QR code",
-    "qr": "QR code du lien de partage"
+    "downloadQr": "Télécharger le code QR",
+    "qr": "Code QR du lien de partage",
+    "qrFailed": "Le code QR n’a pas pu être enregistré. Réessayez."
   },
   "detail": {
     "title": "Détails du partage",

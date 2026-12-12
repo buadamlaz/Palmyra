@@ -658,3 +658,422 @@ async fn it_link_mail_reverse_share_hourly_budget_counts_both_kinds() {
     assert_eq!(one.status, StatusCode::OK, "{}", one.text());
     assert_eq!(stack.link_mail_count(&alice).await, 50);
 }
+
+impl Stack {
+    async fn queued_link_mail(&self, owner: &Member) -> i64 {
+        self.scalar_i64(&format!(
+            "SELECT COUNT(*) FROM email_outbox
+              WHERE batch_key = 'link-mail:{}' AND state IN ('pending', 'sending')",
+            owner.id
+        ))
+        .await
+    }
+
+    async fn receive_link(&self, owner: &Member, name: &str) -> String {
+        let created = self
+            .api(Method::POST, RECEIVE, owner, Some(&json!({ "name": name })))
+            .await;
+        assert_eq!(created.status, StatusCode::CREATED, "{}", created.text());
+        id_of(&created.json())
+    }
+}
+
+#[tokio::test]
+async fn it_link_mail_cooldown_spans_links_and_re_added_addresses() {
+    let root = TempDir::new().unwrap();
+    let stack = Stack::start(root.path(), &TestClock::new(START)).await;
+    stack.enable_smtp().await;
+    let alice = stack.member("alice", HOST_A).await;
+    let file = stack.seed_owned_file(alice.id, None, "plan.pdf", 1).await;
+    let first = stack
+        .share_with(
+            &alice,
+            &json!({ "fileIds": [file], "recipients": ["bob@example.com"] }),
+        )
+        .await
+        .json();
+    let first_id = id_of(&first);
+    assert_eq!(stack.link_mail_count(&alice).await, 1);
+
+    // Removing the address and adding it again does not mail it again.
+    let removed = stack
+        .api(
+            Method::DELETE,
+            &format!(
+                "{SHARES}/{first_id}/recipients/{}",
+                id_of(&first["recipients"][0])
+            ),
+            &alice,
+            None,
+        )
+        .await;
+    assert_eq!(removed.status, StatusCode::NO_CONTENT, "{}", removed.text());
+    let again = stack
+        .api(
+            Method::POST,
+            &format!("{SHARES}/{first_id}/recipients"),
+            &alice,
+            Some(&json!({ "emails": ["Bob@Example.com"] })),
+        )
+        .await;
+    assert_eq!(again.status, StatusCode::OK, "{}", again.text());
+    assert_eq!(
+        again.json()["recipients"][0]["lastNotifyState"],
+        Value::Null
+    );
+    assert_eq!(stack.link_mail_count(&alice).await, 1);
+
+    // Neither does naming it on another share or on a receive link.
+    let second = stack
+        .share_with(
+            &alice,
+            &json!({ "fileIds": [file], "recipients": ["BOB@example.com"] }),
+        )
+        .await
+        .json();
+    assert_eq!(second["recipients"][0]["lastNotifyState"], Value::Null);
+    let link = stack.receive_link(&alice, "Inbox").await;
+    let invited = stack
+        .api(
+            Method::POST,
+            &format!("{RECEIVE}/{link}/invites"),
+            &alice,
+            Some(&json!({ "emails": ["bob@example.com"] })),
+        )
+        .await;
+    assert_eq!(invited.status, StatusCode::OK, "{}", invited.text());
+    assert_eq!(stack.link_mail_count(&alice).await, 1);
+
+    // An explicit resend names the cooldown that holds it back.
+    let notify = format!(
+        "{SHARES}/{}/recipients/{}/notify",
+        id_of(&second),
+        id_of(&second["recipients"][0])
+    );
+    let cooling = stack.api(Method::POST, &notify, &alice, None).await;
+    assert_code(&cooling, StatusCode::TOO_MANY_REQUESTS, "RATE_LIMITED");
+    assert_eq!(scope_of(&cooling), "link_mail.recipient_cooldown");
+    let resend_invite = stack
+        .api(
+            Method::POST,
+            &format!(
+                "{RECEIVE}/{link}/invites/{}/resend",
+                id_of(&invited.json()[0])
+            ),
+            &alice,
+            None,
+        )
+        .await;
+    assert_code(
+        &resend_invite,
+        StatusCode::TOO_MANY_REQUESTS,
+        "RATE_LIMITED",
+    );
+    assert_eq!(scope_of(&resend_invite), "link_mail.recipient_cooldown");
+
+    // Another owner is not held back by alice's mails.
+    let carol = stack.member("carol", HOST_B).await;
+    let carol_file = stack.seed_owned_file(carol.id, None, "c.pdf", 2).await;
+    let theirs = stack
+        .share_with(
+            &carol,
+            &json!({ "fileIds": [carol_file], "recipients": ["bob@example.com"] }),
+        )
+        .await
+        .json();
+    assert_eq!(theirs["recipients"][0]["lastNotifyState"], "pending");
+
+    stack.clock.advance(Duration::from_secs(16 * 60));
+    let resent = stack.api(Method::POST, &notify, &alice, None).await;
+    assert_eq!(resent.status, StatusCode::OK, "{}", resent.text());
+    assert_eq!(resent.json()["lastNotifyState"], "pending");
+    assert_eq!(stack.link_mail_count(&alice).await, 2);
+}
+
+#[tokio::test]
+async fn it_link_mail_resend_and_removal_cancel_queued_mail() {
+    let root = TempDir::new().unwrap();
+    let stack = Stack::start(root.path(), &TestClock::new(START)).await;
+    stack.enable_smtp().await;
+    let alice = stack.member("alice", HOST_A).await;
+    let file = stack.seed_owned_file(alice.id, None, "plan.pdf", 1).await;
+    let share = stack
+        .share_with(
+            &alice,
+            &json!({ "fileIds": [file], "recipients": ["bob@example.com", "dan@example.com"] }),
+        )
+        .await
+        .json();
+    let id = id_of(&share);
+    let bob = id_of(&share["recipients"][0]);
+    assert_eq!(stack.queued_link_mail(&alice).await, 2);
+
+    // A resend replaces the mail still waiting instead of adding a second.
+    stack.clock.advance(Duration::from_secs(16 * 60));
+    let resent = stack
+        .api(
+            Method::POST,
+            &format!("{SHARES}/{id}/recipients/{bob}/notify"),
+            &alice,
+            None,
+        )
+        .await;
+    assert_eq!(resent.status, StatusCode::OK, "{}", resent.text());
+    assert_eq!(stack.link_mail_count(&alice).await, 3);
+    assert_eq!(stack.queued_link_mail(&alice).await, 2);
+    assert_eq!(
+        stack
+            .scalar_i64("SELECT COUNT(*) FROM email_outbox WHERE state = 'canceled'")
+            .await,
+        1
+    );
+
+    // Removing bob leaves no mail of his queued.
+    let removed = stack
+        .api(
+            Method::DELETE,
+            &format!("{SHARES}/{id}/recipients/{bob}"),
+            &alice,
+            None,
+        )
+        .await;
+    assert_eq!(removed.status, StatusCode::NO_CONTENT, "{}", removed.text());
+    assert_eq!(
+        stack
+            .scalar_i64(
+                "SELECT COUNT(*) FROM email_outbox
+                  WHERE to_email = 'bob@example.com' AND state IN ('pending', 'sending')"
+            )
+            .await,
+        0
+    );
+
+    // A receive link resend replaces its waiting mail too, and deleting
+    // the link cancels what is left.
+    let link = stack.receive_link(&alice, "Inbox").await;
+    let invited = stack
+        .api(
+            Method::POST,
+            &format!("{RECEIVE}/{link}/invites"),
+            &alice,
+            Some(&json!({ "emails": ["erin@example.com"] })),
+        )
+        .await;
+    assert_eq!(invited.status, StatusCode::OK, "{}", invited.text());
+    stack.clock.advance(Duration::from_secs(16 * 60));
+    let resent = stack
+        .api(
+            Method::POST,
+            &format!(
+                "{RECEIVE}/{link}/invites/{}/resend",
+                id_of(&invited.json()[0])
+            ),
+            &alice,
+            None,
+        )
+        .await;
+    assert_eq!(resent.status, StatusCode::OK, "{}", resent.text());
+    assert_eq!(
+        stack
+            .scalar_i64(
+                "SELECT COUNT(*) FROM email_outbox
+                  WHERE to_email = 'erin@example.com' AND state IN ('pending', 'sending')"
+            )
+            .await,
+        1
+    );
+    let deleted = stack
+        .api(Method::DELETE, &format!("{RECEIVE}/{link}"), &alice, None)
+        .await;
+    assert_eq!(deleted.status, StatusCode::NO_CONTENT, "{}", deleted.text());
+    let deleted = stack
+        .api(Method::DELETE, &format!("{SHARES}/{id}"), &alice, None)
+        .await;
+    assert_eq!(deleted.status, StatusCode::NO_CONTENT, "{}", deleted.text());
+    assert_eq!(stack.queued_link_mail(&alice).await, 0);
+}
+
+#[tokio::test]
+async fn it_link_mail_missing_outbox_row_reads_as_sent() {
+    let root = TempDir::new().unwrap();
+    let stack = Stack::start(root.path(), &TestClock::new(START)).await;
+    stack.enable_smtp().await;
+    let alice = stack.member("alice", HOST_A).await;
+    let file = stack.seed_owned_file(alice.id, None, "plan.pdf", 1).await;
+    let share = stack
+        .share_with(
+            &alice,
+            &json!({ "fileIds": [file], "recipients": ["bob@example.com"] }),
+        )
+        .await
+        .json();
+    assert_eq!(share["recipients"][0]["lastNotifyState"], "pending");
+    stack.execute("DELETE FROM email_outbox").await;
+    let detail = stack
+        .read(&format!("{SHARES}/{}", id_of(&share)), &alice)
+        .await;
+    assert_eq!(detail.status, StatusCode::OK, "{}", detail.text());
+    assert_eq!(detail.json()["recipients"][0]["lastNotifyState"], "sent");
+}
+
+#[tokio::test]
+async fn it_link_mail_switch_and_instance_hourly_cap() {
+    let root = TempDir::new().unwrap();
+    let stack = Stack::start(root.path(), &TestClock::new(START)).await;
+    stack.enable_smtp().await;
+    let alice = stack.member("alice", HOST_A).await;
+    let bob = stack.member("bob", HOST_B).await;
+    let file = stack.seed_owned_file(alice.id, None, "plan.pdf", 1).await;
+    assert_eq!(stack.effective(&alice.creds).await["linkMailEnabled"], true);
+
+    stack
+        .setting_in("public_links", "link_mail_enabled", "boolean", "false")
+        .await;
+    assert_eq!(
+        stack.effective(&alice.creds).await["linkMailEnabled"],
+        false
+    );
+    let refused = stack
+        .share_with(
+            &alice,
+            &json!({ "fileIds": [file], "recipients": ["carol@example.com"] }),
+        )
+        .await;
+    assert_code(&refused, StatusCode::FORBIDDEN, "LINK_MAIL_DISABLED");
+    assert_eq!(stack.scalar_i64("SELECT COUNT(*) FROM shares").await, 0);
+    // Sharing, and storing addresses without mail, stay possible.
+    let created = stack
+        .share_with(&alice, &json!({ "fileIds": [file] }))
+        .await;
+    assert_eq!(created.status, StatusCode::CREATED, "{}", created.text());
+    let quiet = stack
+        .api(
+            Method::POST,
+            &format!("{SHARES}/{}/recipients", id_of(&created.json())),
+            &alice,
+            Some(&json!({ "emails": ["carol@example.com"], "notify": false })),
+        )
+        .await;
+    assert_eq!(quiet.status, StatusCode::OK, "{}", quiet.text());
+    let share = quiet.json();
+    let mailing = stack
+        .api(
+            Method::POST,
+            &format!("{SHARES}/{}/recipients", id_of(&share)),
+            &alice,
+            Some(&json!({ "emails": ["dave@example.com"] })),
+        )
+        .await;
+    assert_code(&mailing, StatusCode::FORBIDDEN, "LINK_MAIL_DISABLED");
+    let notify = stack
+        .api(
+            Method::POST,
+            &format!(
+                "{SHARES}/{}/recipients/{}/notify",
+                id_of(&share),
+                id_of(&share["recipients"][0])
+            ),
+            &alice,
+            None,
+        )
+        .await;
+    assert_code(&notify, StatusCode::FORBIDDEN, "LINK_MAIL_DISABLED");
+    let link = stack.receive_link(&alice, "Inbox").await;
+    let invite = stack
+        .api(
+            Method::POST,
+            &format!("{RECEIVE}/{link}/invites"),
+            &alice,
+            Some(&json!({ "emails": ["dan@example.com"] })),
+        )
+        .await;
+    assert_code(&invite, StatusCode::FORBIDDEN, "LINK_MAIL_DISABLED");
+    assert_eq!(
+        stack.scalar_i64("SELECT COUNT(*) FROM email_outbox").await,
+        0
+    );
+
+    // On again, with room for three link mails an hour on the instance.
+    stack
+        .setting_in("public_links", "link_mail_enabled", "boolean", "true")
+        .await;
+    stack
+        .setting_in(
+            "public_links",
+            "link_mail_instance_hourly_limit",
+            "integer",
+            "3",
+        )
+        .await;
+    stack.seed_link_mail(&bob, 2).await;
+    let over = stack
+        .api(
+            Method::POST,
+            &format!("{RECEIVE}/{link}/invites"),
+            &alice,
+            Some(&json!({ "emails": ["dan@example.com", "erin@example.com"] })),
+        )
+        .await;
+    assert_code(&over, StatusCode::TOO_MANY_REQUESTS, "RATE_LIMITED");
+    assert_eq!(scope_of(&over), "link_mail.instance_hourly");
+    assert!(over.retry_after().is_some());
+    let one = stack
+        .api(
+            Method::POST,
+            &format!("{RECEIVE}/{link}/invites"),
+            &alice,
+            Some(&json!({ "emails": ["dan@example.com"] })),
+        )
+        .await;
+    assert_eq!(one.status, StatusCode::OK, "{}", one.text());
+}
+
+#[tokio::test]
+async fn it_link_mail_deactivation_cancels_queued_mail() {
+    let root = TempDir::new().unwrap();
+    let stack = Stack::start(root.path(), &TestClock::new(START)).await;
+    stack.enable_smtp().await;
+    let alice = stack.member("alice", HOST_A).await;
+    let bob = stack.member("bob", HOST_B).await;
+    let file = stack.seed_owned_file(alice.id, None, "plan.pdf", 1).await;
+    let bob_file = stack.seed_owned_file(bob.id, None, "b.pdf", 2).await;
+    for (owner, file) in [(&alice, &file), (&bob, &bob_file)] {
+        let created = stack
+            .share_with(
+                owner,
+                &json!({ "fileIds": [file], "recipients": ["x@example.com", "y@example.com"] }),
+            )
+            .await;
+        assert_eq!(created.status, StatusCode::CREATED, "{}", created.text());
+    }
+    assert_eq!(stack.queued_link_mail(&alice).await, 2);
+
+    let admin = stack.member("root2", 90).await;
+    stack
+        .execute(&format!(
+            "UPDATE users SET role = 'admin' WHERE id = '{}'",
+            admin.id
+        ))
+        .await;
+    let actor = crate::features::auth::sessions::AuthenticatedPrincipal {
+        user_id: admin.id,
+        username: "root2".to_owned(),
+        session_id: crate::domain::id::Id::generate(&stack.clock),
+        role: Role::Admin,
+        restriction: crate::features::auth::sessions::SessionRestriction::None,
+        last_auth_at: Timestamp::try_from(stack.clock.now()).unwrap(),
+        recent_auth: true,
+        auth_method: crate::features::auth::sessions::AuthMethod::Password,
+    };
+    stack
+        .admin_users
+        .deactivate(
+            &actor,
+            alice.id,
+            &crate::features::audit::model::ClientMetadata::none(),
+        )
+        .await
+        .unwrap();
+    assert_eq!(stack.queued_link_mail(&alice).await, 0);
+    assert_eq!(stack.queued_link_mail(&bob).await, 2);
+}

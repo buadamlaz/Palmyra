@@ -110,6 +110,8 @@ pub enum Slot {
     MaxFileSizeBytes,
     MaxPublicLinkLifetimeDays,
     ReverseShareDefaultMaxTotalBytes,
+    LinkMailEnabled,
+    LinkMailInstanceHourlyLimit,
     ReceivedRetentionDays,
     AuditRetentionDays,
 }
@@ -266,6 +268,13 @@ pub const SETTINGS_REGISTRY: &[SettingSpec] = &[
         PublicLinks,
         Integer,
         ReverseShareDefaultMaxTotalBytes
+    ),
+    spec!("link_mail_enabled", PublicLinks, Boolean, LinkMailEnabled),
+    spec!(
+        "link_mail_instance_hourly_limit",
+        PublicLinks,
+        Integer,
+        LinkMailInstanceHourlyLimit
     ),
     spec!(
         "received_retention_days",
@@ -478,7 +487,14 @@ pub struct PublicLinkSettings {
     pub max_public_link_lifetime_days: Option<u32>,
     /// Prefills a new upload link's total size limit; `None` is unlimited.
     pub reverse_share_default_max_total_bytes: Option<ByteSize>,
+    /// Users may mail their share links and receive-link invites.
+    pub link_mail_enabled: bool,
+    /// Link mails the whole instance queues per rolling hour.
+    pub link_mail_instance_hourly_limit: u32,
 }
+
+/// The fresh-install hourly cap on link mails of all users together.
+pub const LINK_MAIL_INSTANCE_HOURLY_LIMIT: u32 = 500;
 
 /// The fresh-install default for a new upload link's total size: 1 GiB.
 pub const REVERSE_SHARE_DEFAULT_MAX_TOTAL_BYTES: ByteSize = ByteSize::from_u32(1 << 30);
@@ -503,7 +519,6 @@ pub struct DocumentedDefaults {
     pub reverse_share_email_field: SenderFieldPolicy,
     pub reverse_share_description_field: SenderFieldPolicy,
     pub reverse_share_owner_notification: bool,
-    pub share_recipient_notification: bool,
     pub provider_auto_provision: bool,
 }
 
@@ -517,7 +532,6 @@ impl DocumentedDefaults {
         reverse_share_email_field: SenderFieldPolicy::Optional,
         reverse_share_description_field: SenderFieldPolicy::Optional,
         reverse_share_owner_notification: true,
-        share_recipient_notification: true,
         provider_auto_provision: false,
     };
 }
@@ -590,6 +604,8 @@ impl AppSettings {
             public_links: PublicLinkSettings {
                 max_public_link_lifetime_days: None,
                 reverse_share_default_max_total_bytes: Some(REVERSE_SHARE_DEFAULT_MAX_TOTAL_BYTES),
+                link_mail_enabled: true,
+                link_mail_instance_hourly_limit: LINK_MAIL_INSTANCE_HOURLY_LIMIT,
             },
             retention: RetentionSettings {
                 received_retention_days: None,
@@ -777,6 +793,14 @@ pub fn apply_value(
         Slot::ReverseShareDefaultMaxTotalBytes => {
             settings.public_links.reverse_share_default_max_total_bytes = optional_bytes(value)
                 .filter(|bytes| bytes.is_none_or(|bytes| bytes.get() > 0))
+                .ok_or_else(malformed)?;
+        }
+        Slot::LinkMailEnabled => {
+            settings.public_links.link_mail_enabled = value.as_bool().ok_or_else(malformed)?;
+        }
+        Slot::LinkMailInstanceHourlyLimit => {
+            settings.public_links.link_mail_instance_hourly_limit = bounded_integer(value)
+                .filter(|limit| *limit > 0)
                 .ok_or_else(malformed)?;
         }
         Slot::ReceivedRetentionDays => {

@@ -188,9 +188,7 @@ describe("component_login_callback_error", () => {
     });
 
     const alert = screen.getByTestId("login-callback-error");
-    expect(
-      within(alert).getByText(/The provider didn't confirm your e-mail address/),
-    ).toBeDefined();
+    expect(within(alert).getByText(/The provider didn't confirm your email address/)).toBeDefined();
     expect(within(alert).getByText("Request ID: req-7f3a")).toBeDefined();
     expect(alert.querySelector("[data-error-code]")).toBeNull();
   });

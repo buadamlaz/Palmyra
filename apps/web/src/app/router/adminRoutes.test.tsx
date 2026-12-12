@@ -2,6 +2,7 @@ import { act, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { GRACE_ID } from "../../test/adminServer";
 import { meFixture } from "../../test/bootFixtures";
+import { installProviderServer } from "../../test/providerServer";
 import { renderAdmin } from "../../test/renderAdmin";
 import { resetSessionHarness, stubMatchMedia } from "../../test/renderSession";
 import { qk } from "../../shared/api/query-keys";
@@ -131,7 +132,9 @@ describe("AdminLayout", () => {
     ["/admin/providers", "#providers", ["providers"]],
     ["/admin/security", "#general,security,storage", ["general", "security", "storage"]],
   ])("%s opens the settings page with its groups expanded", async (path, hash, groups) => {
-    const { router } = renderAdmin(path);
+    const { router, state } = renderAdmin(path);
+    // The expanded providers group loads the provider list and password sign-in.
+    installProviderServer(state);
 
     await waitFor(() => {
       expect(router.state.location.pathname).toBe("/admin/settings");

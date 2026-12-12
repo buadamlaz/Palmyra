@@ -10,7 +10,9 @@
   },
   "details": {
     "requestId": "ID żądania: {{requestId}}",
-    "errorCode": "Kod błędu: {{code}}"
+    "errorCode": "Kod błędu: {{code}}",
+    "retryAfter": "Możesz spróbować ponownie za {{time}}.",
+    "retry": "Spróbuj ponownie"
   },
   "message": {
     "validation": "Niektóre wprowadzone dane są nieprawidłowe. Sprawdź je i spróbuj ponownie.",
@@ -23,6 +25,10 @@
     "serviceUnavailable": "Palmyra jest chwilowo niedostępny. Spróbuj ponownie za chwilę.",
     "listingChanged": "Ta lista zmieniła się podczas przeglądania. Odśwież ją, aby kontynuować.",
     "rateLimited": "Zbyt wiele prób. Odczekaj chwilę i spróbuj ponownie.",
+    "linkMailCooldown": "Na ten adres wysłano e-mail kilka minut temu. Spróbuj ponownie później.",
+    "linkMailHourly": "Osiągnięto godzinny limit wiadomości z linkami. Spróbuj ponownie później.",
+    "linkMailInstanceHourly": "Ten serwer osiągnął godzinny limit wiadomości z linkami. Spróbuj ponownie później.",
+    "linkMailDisabled": "Wysyłanie linków e-mailem jest wyłączone na tym serwerze.",
     "securityCheckFailed": "Palmyra nie mógł zweryfikować tego żądania. Odśwież stronę i spróbuj ponownie.",
     "idempotencyConflict": "To żądanie zostało już wysłane z innymi danymi. Odśwież stronę i spróbuj ponownie.",
     "requestInProgress": "To żądanie jest nadal przetwarzane. Odczekaj chwilę przed ponowną próbą.",
@@ -58,8 +64,8 @@
     "shareNotAvailable": "Ten link jest niedostępny.",
     "shareGrantRequired": "Najpierw otwórz stronę udostępnienia.",
     "sharePasswordInvalid": "Hasło jest nieprawidłowe.",
-    "reverseShareNotFound": "Nie znaleziono tego linku do przesyłania.",
-    "reverseShareUnavailable": "Ten link do przesyłania jest już niedostępny.",
+    "reverseShareNotFound": "Nie znaleziono tego linku do odbioru.",
+    "reverseShareUnavailable": "Ten link do odbioru jest już niedostępny.",
     "reverseShareFileType": "Ten link nie przyjmuje tego typu pliku.",
     "reverseShareLimit": "Ten link osiągnął limit przesyłania.",
     "reverseShareSession": "Sesja przesyłania wygasła. Otwórz link ponownie.",

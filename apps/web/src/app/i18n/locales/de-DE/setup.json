@@ -1,25 +1,25 @@
 {
   "title": "Instanz einrichten",
-  "description": "Gib dieser Instanz einen Namen und erstelle das erste Administratorkonto.",
+  "description": "Geben Sie dieser Instanz einen Namen und erstellen Sie das erste Administratorkonto.",
   "instanceSection": "Instanz",
   "accountSection": "Administratorkonto",
-  "appName": "Name der Instanz",
+  "appName": "Instanzname",
   "locale": "Sprache",
-  "localeHelp": "Wird zur Standardsprache dieser Instanz und deines Kontos. Beides kannst du später getrennt ändern.",
+  "localeHelp": "Wird zur Standardsprache dieser Instanz und Ihres Kontos. Beides können Sie später getrennt ändern.",
   "firstName": "Vorname",
   "lastName": "Nachname",
   "username": "Benutzername",
   "email": "E-Mail",
   "password": "Passwort",
-  "passwordHint": "Verwende mindestens {{minLength}} Zeichen.",
+  "passwordHint": "Verwenden Sie mindestens {{minLength}} Zeichen.",
   "submit": "Einrichtung abschließen",
   "retry": "Erneut versuchen",
   "validation": {
     "required": "Dieses Feld ist erforderlich.",
-    "tooLong": "Verwende höchstens {{max}} Zeichen.",
-    "usernameLength": "Verwende zwischen {{min}} und {{max}} Zeichen.",
-    "email": "Gib eine gültige E-Mail-Adresse ein.",
-    "passwordLength": "Verwende mindestens {{minLength}} Zeichen.",
-    "invalid": "Überprüfe diesen Wert."
+    "tooLong": "Verwenden Sie höchstens {{max}} Zeichen.",
+    "usernameLength": "Verwenden Sie zwischen {{min}} und {{max}} Zeichen.",
+    "email": "Geben Sie eine gültige E-Mail-Adresse ein.",
+    "passwordLength": "Verwenden Sie mindestens {{minLength}} Zeichen.",
+    "invalid": "Überprüfen Sie diesen Wert."
   }
 }

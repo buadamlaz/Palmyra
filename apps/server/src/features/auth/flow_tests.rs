@@ -708,9 +708,23 @@ impl Stack {
 
     async fn lock_row(&self, user: UserId) -> (i64, Option<String>, i64) {
         sqlx::query_as(
-            "SELECT failed_count, locked_until, lock_count FROM account_lockouts WHERE user_id = ?1",
+            "SELECT COALESCE(SUM(failed_count), 0), MAX(locked_until), COALESCE(SUM(lock_count), 0)
+               FROM account_lockouts WHERE user_id = ?1",
         )
         .bind(user.to_string())
+        .fetch_one(self.pools.reader().executor())
+        .await
+        .unwrap()
+    }
+
+    /// The lockout row of one test peer address (zeros when there is none).
+    async fn lock_row_at(&self, user: UserId, host: u8) -> (i64, Option<String>, i64) {
+        sqlx::query_as(
+            "SELECT COALESCE(SUM(failed_count), 0), MAX(locked_until), COALESCE(SUM(lock_count), 0)
+               FROM account_lockouts WHERE user_id = ?1 AND client_ip = ?2",
+        )
+        .bind(user.to_string())
+        .bind(format!("198.51.100.{host}"))
         .fetch_one(self.pools.reader().executor())
         .await
         .unwrap()
@@ -921,12 +935,14 @@ async fn regression_R048_login_response_non_enumerating() {
     let locked = stack
         .user(UserSpec::local("locked", "locked@example.test", &hash))
         .await;
+    // The lock holds for the address the locked case below signs in from.
     stack
         .execute(&format!(
-            "INSERT INTO account_lockouts (user_id, failed_count, first_failed_at, last_failed_at,
-                                           locked_until, lock_count, updated_at)
-             VALUES ('{locked}', 5, '2026-09-25T11:59:00.000Z', '2026-09-25T12:00:00.000Z',
-                     '2026-09-25T12:10:00.000Z', 1, '2026-09-25T12:00:00.000Z')"
+            "INSERT INTO account_lockouts (user_id, client_ip, failed_count, first_failed_at,
+                                           last_failed_at, locked_until, lock_count, updated_at)
+             VALUES ('{locked}', '198.51.100.15', 5, '2026-09-25T11:59:00.000Z',
+                     '2026-09-25T12:00:00.000Z', '2026-09-25T12:10:00.000Z', 1,
+                     '2026-09-25T12:00:00.000Z')"
         ))
         .await;
 
@@ -976,12 +992,14 @@ async fn regression_R048_login_response_non_enumerating() {
         })
     );
 
+    // Even the right password from the locked address gets the answer a
+    // wrong one gets: the lock tells nothing about the account.
     let before = stack.auth.verifications_performed();
-    let proven = stack.login("LOCKED", PASSWORD, 30).await;
+    let proven = stack.login("LOCKED", PASSWORD, 15).await;
     assert_eq!(stack.auth.verifications_performed(), before + 1);
-    assert_eq!(proven.status, StatusCode::TOO_MANY_REQUESTS);
-    assert_eq!(proven.error_code(), "AUTH_LOCKED");
-    assert_eq!(proven.retry_after(), Some(600));
+    assert_eq!(proven.status, StatusCode::UNAUTHORIZED);
+    assert_eq!(proven.error_without_request_id(), observed[0]);
+    assert!(proven.retry_after().is_none());
     assert!(proven.set_cookies().is_empty());
 
     assert_eq!(stack.scalar_i64("SELECT COUNT(*) FROM sessions").await, 0);
@@ -1171,6 +1189,9 @@ async fn it_login_email_or_username_case_insensitive() {
     stack.stop().await;
 }
 
+const LOCKED_HOST: u8 = 1;
+const OTHER_HOST: u8 = 2;
+
 #[tokio::test]
 async fn it_lockout_durable_and_admin_clearable() {
     let root = TempDir::new().unwrap();
@@ -1187,8 +1208,9 @@ async fn it_lockout_durable_and_admin_clearable() {
         .user(UserSpec::local("ada", "ada@example.test", &hash))
         .await;
 
-    for attempt in 1..=3_u8 {
-        let fetched = stack.login("ada", WRONG, attempt).await;
+    // Every attempt below comes from one client address, LOCKED_HOST.
+    for _ in 1..=3_u8 {
+        let fetched = stack.login("ada", WRONG, LOCKED_HOST).await;
         assert_eq!(fetched.error_code(), "AUTH_INVALID_CREDENTIALS");
         clock.advance(Duration::from_secs(1));
     }
@@ -1201,40 +1223,50 @@ async fn it_lockout_durable_and_admin_clearable() {
         (3, Some(locked_until.clone()), 1)
     );
 
-    let repeated = stack.login("ada", WRONG, 4).await;
+    let repeated = stack.login("ada", WRONG, LOCKED_HOST).await;
     assert_eq!(repeated.error_code(), "AUTH_INVALID_CREDENTIALS");
     assert_eq!(
         stack.lock_row(ada).await,
         (3, Some(locked_until.clone()), 1)
     );
-    let proven = stack.login("ada", PASSWORD, 5).await;
-    assert_eq!(proven.error_code(), "AUTH_LOCKED");
-    assert_eq!(proven.retry_after(), Some(7 * 60 - 1));
+    // The right password from the locked address is answered like a wrong
+    // one, with no hint of the lock.
+    let proven = stack.login("ada", PASSWORD, LOCKED_HOST).await;
+    assert_eq!(proven.status, StatusCode::UNAUTHORIZED);
+    assert_eq!(proven.error_code(), "AUTH_INVALID_CREDENTIALS");
+    assert!(proven.retry_after().is_none());
+    // Another address is not locked out, and signing in there leaves the
+    // locked address locked.
+    let elsewhere = stack.login("ada", PASSWORD, OTHER_HOST).await;
+    assert_eq!(elsewhere.status, StatusCode::OK, "{}", elsewhere.text());
+    assert_eq!(
+        stack.lock_row(ada).await,
+        (3, Some(locked_until.clone()), 1)
+    );
     stack.stop().await;
 
     let restarted = Stack::start(root.path(), &clock).await;
-    let after_restart = restarted.login("ada", PASSWORD, 5).await;
-    assert_eq!(after_restart.status, StatusCode::TOO_MANY_REQUESTS);
-    assert_eq!(after_restart.error_code(), "AUTH_LOCKED");
-    assert_eq!(after_restart.retry_after(), Some(7 * 60 - 1));
+    let after_restart = restarted.login("ada", PASSWORD, LOCKED_HOST).await;
+    assert_eq!(after_restart.status, StatusCode::UNAUTHORIZED);
+    assert_eq!(after_restart.error_code(), "AUTH_INVALID_CREDENTIALS");
     assert_eq!(restarted.lock_row(ada).await, (3, Some(locked_until), 1));
 
     clock.advance(Duration::from_secs(7 * 60 - 1));
-    let expired = restarted.login("ada", PASSWORD, 6).await;
+    let expired = restarted.login("ada", PASSWORD, LOCKED_HOST).await;
     assert_eq!(expired.status, StatusCode::OK, "{}", expired.text());
     assert_eq!(restarted.lock_row(ada).await, (0, None, 1));
 
-    for attempt in 0..3_u8 {
-        restarted.login("ada", WRONG, 7 + attempt).await;
+    for _ in 0..3_u8 {
+        restarted.login("ada", WRONG, LOCKED_HOST).await;
     }
     assert_eq!(restarted.lock_row(ada).await.2, 2);
     clock.advance(Duration::from_secs(7 * 60));
-    restarted.login("ada", WRONG, 10).await;
+    restarted.login("ada", WRONG, LOCKED_HOST).await;
     let (failed, until, lock_count) = restarted.lock_row(ada).await;
     assert_eq!((failed, until.is_none(), lock_count), (1, true, 2));
 
-    for attempt in 0..2_u8 {
-        restarted.login("ada", WRONG, 11 + attempt).await;
+    for _ in 0..2_u8 {
+        restarted.login("ada", WRONG, LOCKED_HOST).await;
     }
     assert_eq!(restarted.lock_row(ada).await.2, 3);
     let operator = restarted.operator(60).await;
@@ -1258,7 +1290,7 @@ async fn it_lockout_durable_and_admin_clearable() {
             .unwrap();
     assert_eq!(cleared_by, Some(admin));
     assert_eq!(
-        restarted.login("ada", PASSWORD, 13).await.status,
+        restarted.login("ada", PASSWORD, LOCKED_HOST).await.status,
         StatusCode::OK
     );
     restarted.stop().await;
@@ -1277,7 +1309,7 @@ async fn it_lockout_concurrent_failures_counted_once() {
         .user(UserSpec::local("ada", "ada@example.test", &hash))
         .await;
 
-    let attempts = (0..8_u8).map(|host| stack.login("ada", WRONG, 100 + host));
+    let attempts = (0..8_u8).map(|_| stack.login("ada", WRONG, LOCKED_HOST));
     for fetched in futures_util::future::join_all(attempts).await {
         assert_eq!(fetched.error_code(), "AUTH_INVALID_CREDENTIALS");
     }
@@ -1971,10 +2003,10 @@ async fn it_login_audit_and_attempts_never_store_secrets() {
         .await;
 
     stack.login("Ghost@Example.test", PASSWORD, 10).await;
-    for host in 0..5_u8 {
-        stack.login("ada", WRONG, 20 + host).await;
+    for _ in 0..5_u8 {
+        stack.login("ada", WRONG, 20).await;
     }
-    stack.login("ada", PASSWORD, 30).await;
+    stack.login("ada", PASSWORD, 20).await;
     stack.execute("DELETE FROM account_lockouts").await;
     let credentials = stack.signed_in("ada", 31).await;
     stack.logout(LogoutRequest::with(&credentials), 32).await;

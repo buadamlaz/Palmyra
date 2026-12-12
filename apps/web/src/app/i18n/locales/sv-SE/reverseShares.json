@@ -23,7 +23,8 @@
     "actions": "Åtgärder"
   },
   "search": {
-    "label": "Sök mottagarlänkar"
+    "label": "Sök mottagarlänkar",
+    "placeholder": "Sök mottagarlänkar…"
   },
   "filter": {
     "label": "Visa",
@@ -35,7 +36,7 @@
     "active": "Aktiv",
     "inactive": "Inaktiverad",
     "expired": "Utgången",
-    "suspended": "Avstängd"
+    "suspended": "Pausad"
   },
   "expiry": {
     "never": "Ingen utgång",
@@ -62,7 +63,7 @@
   "layout": {
     "standard": "Standardlayout",
     "standardHelp": "Ett enkelt uppladdningskort.",
-    "hero": "WeTransfer-stil",
+    "hero": "Helsidesbakgrund",
     "heroHelp": "En helsidesbakgrund med uppladdningskortet ovanpå."
   },
   "summary": {
@@ -90,7 +91,8 @@
     "passwordHelp": "Avsändare anger det här lösenordet innan de kan skicka filer.",
     "passwordKeep": "Lämna tomt för att behålla nuvarande lösenord.",
     "passwordRequired": "Ange ett lösenord eller generera ett.",
-    "passwordMin": "Minst {{n}} tecken.",
+    "passwordMin_one": "Minst {{n}} tecken.",
+    "passwordMin_other": "Minst {{n}} tecken.",
     "passwordMix": "Använd minst en bokstav och en siffra.",
     "generate": "Generera",
     "maxFiles": "Max antal filer",
@@ -118,7 +120,8 @@
     "otherPlaceholder": "t.ex. dwg, psd, ai",
     "otherRequired": "Ange minst en filändelse.",
     "otherInvalid": "Endast bokstäver och siffror, högst 16 vardera.",
-    "tooMany": "Högst {{n}} filändelser totalt."
+    "tooMany_one": "Högst {{n}} filändelse totalt.",
+    "tooMany_other": "Högst {{n}} filändelser totalt."
   },
   "fields": {
     "help": "Vad uppladdningssidan frågar efter.",
@@ -138,7 +141,8 @@
     "total": "Upp till {{size}}",
     "close": "Stäng",
     "downloadQr": "Ladda ned QR-kod",
-    "qr": "QR-kod för mottagarlänken"
+    "qr": "QR-kod för mottagarlänken",
+    "qrFailed": "QR-koden kunde inte sparas. Försök igen."
   },
   "detail": {
     "title": "Detaljer om mottagarlänk",

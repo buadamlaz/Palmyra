@@ -147,6 +147,24 @@ describe("PublicSharePage", () => {
     ]);
   });
 
+  test("component_public_share_password_lockout_tells_how_long_to_wait", async () => {
+    shareServer({ password: "correct-horse" });
+    server.use(
+      http.post("*/api/v1/public/shares/teslim/authorize", () =>
+        errorEnvelope("RATE_LIMITED", 429, "req-429", {
+          headers: { "Retry-After": "900" },
+          details: { scope: "share.password.failures" },
+        }),
+      ),
+    );
+    await renderPage();
+    const gate = await screen.findByTestId("share-password");
+    await userEvent.type(within(gate).getByLabelText("Password"), "guess");
+    await userEvent.click(within(gate).getByRole("button", { name: "Unlock" }));
+    expect(await within(gate).findByText("You can try again in 15 minutes.")).toBeDefined();
+    expect(within(gate).queryByText("Wrong password. Please try again.")).toBeNull();
+  });
+
   test("component_public_share_names_the_owner_only_when_the_server_does", async () => {
     shareServer({ ownerName: "Deniz Aydın" });
     await renderPage();
@@ -236,10 +254,10 @@ describe("PublicSharePage", () => {
     shareServer();
     await renderPage();
     const list = await screen.findByTestId("share-items");
-    await userEvent.type(screen.getByRole("textbox", { name: "Search files..." }), "contr");
+    await userEvent.type(screen.getByRole("textbox", { name: "Search files…" }), "contr");
     expect(within(list).getByText("contract.pdf")).toBeDefined();
     expect(within(list).queryByText("Photos")).toBeNull();
-    await userEvent.type(screen.getByRole("textbox", { name: "Search files..." }), "zzz");
+    await userEvent.type(screen.getByRole("textbox", { name: "Search files…" }), "zzz");
     expect(await screen.findByText("No matching files")).toBeDefined();
   });
 });

@@ -45,6 +45,11 @@ pub fn file_view(item: &ItemRow, storage: &TransferStorage) -> TransferFileView 
         } else {
             None
         },
+        stored_name: if item.state == ItemState::Completed {
+            item.stored_name.clone()
+        } else {
+            None
+        },
         error: item.error.as_ref().map(error_view),
         attempts: item.attempts,
         tus,
@@ -162,6 +167,9 @@ mod tests {
             }))),
             uploaded_bytes: wire_bytes(ByteSize::ZERO),
             file_id: None,
+            // The create answer is replayed: its items are planned, never completed, so
+            // they carry no stored name.
+            stored_name: None,
             error: None::<TransferItemError>,
             attempts: 0,
             tus: (!is_s3).then(|| TransferTusPlan {

@@ -146,6 +146,49 @@ describe("component_files_browser", () => {
     });
   });
 
+  test("the create folder dialog takes the name from the keyboard and Enter creates", async () => {
+    listing();
+    let body: unknown = null;
+    server.use(
+      http.post("*/api/v1/folders", async ({ request }) => {
+        body = await request.json();
+        return HttpResponse.json(folder("d2", "Invoices"), { status: 201 });
+      }),
+    );
+    await renderPage();
+    await screen.findByTestId("files-table");
+
+    await userEvent.click(
+      within(screen.getByTestId("header")).getByRole("button", { name: "Create folder" }),
+    );
+    const dialog = await screen.findByRole("dialog");
+    await waitFor(() => {
+      expect(document.activeElement).toBe(within(dialog).getByLabelText("Name"));
+    });
+    await userEvent.keyboard("Invoices{Enter}");
+
+    await waitFor(() => {
+      expect(body).toEqual({ name: "Invoices", parentId: null });
+    });
+  });
+
+  test("rename selects the file name without its extension", async () => {
+    listing();
+    await renderPage();
+    const table = await screen.findByTestId("files-table");
+
+    await userEvent.click(
+      within(table).getByRole("button", { name: "More actions for notes.pdf" }),
+    );
+    await userEvent.click(await screen.findByRole("menuitem", { name: /Rename/ }));
+    const dialog = await screen.findByRole("dialog");
+    const input = within(dialog).getByLabelText<HTMLInputElement>("Name");
+    await waitFor(() => {
+      expect(document.activeElement).toBe(input);
+    });
+    expect([input.selectionStart, input.selectionEnd]).toEqual([0, "notes".length]);
+  });
+
   test("an empty name is refused before any request", async () => {
     listing();
     await renderPage();

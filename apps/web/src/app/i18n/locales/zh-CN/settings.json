@@ -1,11 +1,8 @@
 {
-  "title": "设置",
   "sections": {
-    "label": "设置分区",
     "profile": "个人资料",
     "appearance": "外观",
-    "security": "安全",
-    "sessions": "会话"
+    "security": "安全"
   },
   "profile": {
     "title": "个人资料",
@@ -70,7 +67,7 @@
       },
       "unavailable": {
         "disabled": "此实例已禁用密码登录，因此无法在此处更改密码。",
-        "external": "此账户通过外部提供方登录，没有可更改的密码。"
+        "external": "此账户通过外部提供商登录，没有可更改的密码。"
       }
     }
   },
@@ -81,7 +78,7 @@
     "current": "当前会话",
     "origin": {
       "password": "密码",
-      "external": "外部提供方"
+      "external": "外部提供商"
     },
     "device": {
       "browserOnSystem": "{{system}} 上的 {{browser}}",

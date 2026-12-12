@@ -10,9 +10,10 @@ import {
   Typography,
 } from "antd";
 import { useTranslation } from "react-i18next";
-import { useNavigate } from "react-router";
+import { Link, useNavigate } from "react-router";
 import { ErrorAlert } from "../../../shared/errors";
 import { formatDateTime } from "../../../shared/format/dateTime";
+import { PATHS } from "../../../shared/paths";
 import { DashboardCard } from "../../../shared/ui/DashboardCard";
 import { TableFrame, TableHeaderCell } from "../../../shared/ui/TableFrame";
 import { type ShareSummary, useRecentShares } from "../api/api";
@@ -27,9 +28,7 @@ export function RecentSharesCard() {
   const { token } = theme.useToken();
   const navigate = useNavigate();
   const recent = useRecentShares(LIMIT);
-  const open = (share: ShareSummary) => {
-    void navigate(`/shares?open=${encodeURIComponent(share.id)}`);
-  };
+  const detailsOf = (share: ShareSummary) => `${PATHS.shares}?open=${encodeURIComponent(share.id)}`;
 
   const columns: TableColumnsType<ShareSummary> = [
     {
@@ -37,11 +36,14 @@ export function RecentSharesCard() {
       title: t("columns.name"),
       render: (_, share) => (
         <Flex vertical style={{ minWidth: 0 }}>
-          <Typography.Text strong ellipsis>
-            {share.name ?? share.alias}
-          </Typography.Text>
+          {/* A real link: reachable with Tab, opens with Enter, middle-click works. */}
+          <Link to={detailsOf(share)} title={share.name ?? share.alias} style={{ minWidth: 0 }}>
+            <Typography.Text strong ellipsis style={{ color: "inherit" }}>
+              {share.name ?? share.alias}
+            </Typography.Text>
+          </Link>
           <Typography.Text type="secondary" style={{ fontSize: token.fontSizeSM }}>
-            {`/s/${share.alias}`}
+            <bdi dir="ltr">{`/s/${share.alias}`}</bdi>
           </Typography.Text>
         </Flex>
       ),
@@ -81,7 +83,14 @@ export function RecentSharesCard() {
 
   const body = () => {
     if (recent.isError) {
-      return <ErrorAlert error={recent.error} />;
+      return (
+        <ErrorAlert
+          error={recent.error}
+          onRetry={() => {
+            void recent.refetch();
+          }}
+        />
+      );
     }
     if (recent.data === undefined) {
       return <Skeleton active paragraph={{ rows: 3 }} />;
@@ -99,7 +108,7 @@ export function RecentSharesCard() {
         >
           <Button
             onClick={() => {
-              void navigate("/files");
+              void navigate(PATHS.files);
             }}
           >
             {t("recent.toFiles")}
@@ -119,7 +128,7 @@ export function RecentSharesCard() {
           pagination={false}
           onRow={(share) => ({
             onClick: () => {
-              open(share);
+              void navigate(detailsOf(share));
             },
             style: { cursor: "pointer" },
           })}
@@ -134,7 +143,7 @@ export function RecentSharesCard() {
       icon={<IconShare {...ICON} />}
       title={t("recent.title")}
       allLabel={t("recent.all")}
-      allTo="/shares"
+      allTo={PATHS.shares}
     >
       {body()}
     </DashboardCard>

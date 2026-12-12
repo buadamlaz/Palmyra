@@ -35,16 +35,18 @@
     "titleShare": "이메일로 보냄",
     "titleInvite": "이메일로 초대함",
     "noSmtp": "이 서버에는 이메일이 설정되어 있지 않아 링크를 이메일로 보낼 수 없습니다. 관리자가 설정에서 SMTP를 설정할 수 있습니다.",
+    "disabled": "이 서버에서는 이메일로 링크 보내기가 꺼져 있습니다. 다른 방법으로 링크를 공유하세요.",
     "passwordNote": "링크 비밀번호는 이메일에 포함되지 않습니다. 비밀번호는 받는 사람에게 다른 방법으로 알려 주세요.",
     "add": "이메일 주소",
     "placeholder": "name@example.com, another@example.com",
     "send": "보내기",
     "required": "이메일 주소를 하나 이상 입력하세요.",
     "invalid": "유효하지 않은 주소가 있습니다(빨간색으로 표시).",
-    "tooMany": "링크는 최대 {{n}}개의 주소로 보낼 수 있습니다.",
+    "tooMany_other": "이 링크에 주소를 {{n}}개 더 추가할 수 있습니다.",
     "empty": "아직 아무에게도 보내지 않았습니다.",
     "notSent": "보내지 않음",
-    "sentAt": "마지막 전송 {{date}} (총 {{count}}회)",
+    "notSentCooldown": "보내지 않음: 이 주소로 최근에 이메일을 보냈습니다. 나중에 다시 보내세요.",
+    "sentAt_other": "마지막 전송 {{date}} (총 {{count}}회)",
     "resend": "다시 보내기",
     "remove": "제거",
     "cancel": "취소",
@@ -56,5 +58,8 @@
       "failed": "실패",
       "skipped_no_smtp": "보내지 않음(SMTP 없음)"
     }
+  },
+  "search": {
+    "submit": "검색"
   }
 }

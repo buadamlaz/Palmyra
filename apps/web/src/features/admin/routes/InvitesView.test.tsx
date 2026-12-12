@@ -60,7 +60,7 @@ describe("invites view", () => {
     });
   });
 
-  test("an invite created without e-mail works when SMTP is unavailable and shows the link once", async () => {
+  test("an invite created without email works when SMTP is unavailable and shows the link once", async () => {
     const { state, queryClient, user } = renderAdmin("/admin/users?view=invites", {
       settings: smtpDisabled(),
     });
@@ -68,12 +68,12 @@ describe("invites view", () => {
 
     await user.click(screen.getByRole("button", { name: "Invite user" }));
     const dialog = await findDialog("Invite a user");
-    const sendEmail = within(dialog).getByRole("switch", { name: "Send the invite by e-mail" });
+    const sendEmail = within(dialog).getByRole("switch", { name: "Send the invite by email" });
     expect(sendEmail.getAttribute("aria-checked")).toBe("false");
     expect(
-      within(dialog).getByText("E-mail isn't configured, so you'll get a link to share yourself."),
+      within(dialog).getByText("Email isn't configured, so you'll get a link to share yourself."),
     ).toBeDefined();
-    await user.type(within(dialog).getByLabelText("E-mail address"), "new@example.test");
+    await user.type(within(dialog).getByLabelText("Email address"), "new@example.test");
     await user.click(within(dialog).getByRole("button", { name: "Create invite" }));
 
     await waitFor(() => {
@@ -124,7 +124,7 @@ describe("invites view", () => {
 
     await user.click(screen.getByRole("button", { name: "Invite user" }));
     const dialog = await findDialog("Invite a user");
-    await user.type(within(dialog).getByLabelText("E-mail address"), "copy@example.test");
+    await user.type(within(dialog).getByLabelText("Email address"), "copy@example.test");
     await user.click(within(dialog).getByRole("button", { name: "Create invite" }));
     const result = await findDialog("Invite link");
     expect(writeText).not.toHaveBeenCalled();
@@ -138,7 +138,7 @@ describe("invites view", () => {
     expect(await within(result).findByText("Copied to the clipboard.")).toBeDefined();
   });
 
-  test("sending by e-mail is on by default when SMTP is enabled and a missing SMTP surfaces the stable error", async () => {
+  test("sending by email is on by default when SMTP is enabled and a missing SMTP surfaces the stable error", async () => {
     const { state, user } = renderAdmin("/admin/users?view=invites", {
       failures: {
         "create-invite": () => errorEnvelope("FEATURE_UNAVAILABLE_SMTP", 409, "req-smtp-create"),
@@ -150,30 +150,30 @@ describe("invites view", () => {
     const dialog = await findDialog("Invite a user");
     expect(
       within(dialog)
-        .getByRole("switch", { name: "Send the invite by e-mail" })
+        .getByRole("switch", { name: "Send the invite by email" })
         .getAttribute("aria-checked"),
     ).toBe("true");
-    await user.type(within(dialog).getByLabelText("E-mail address"), "mail@example.test");
+    await user.type(within(dialog).getByLabelText("Email address"), "mail@example.test");
     await user.click(within(dialog).getByRole("button", { name: "Create invite" }));
 
     expect(
-      await within(dialog).findByText(/E-mail isn't configured on this instance/),
+      await within(dialog).findByText(/Email isn't configured on this instance/),
     ).toBeDefined();
     expect(state.inviteBodies[0]).toMatchObject({ sendEmail: true });
     expect(screen.queryByText("Invite link")).toBeNull();
   });
 
-  test("a duplicate invite address is mapped onto the e-mail field", async () => {
+  test("a duplicate invite address is mapped onto the email field", async () => {
     const { user } = renderAdmin("/admin/users?view=invites", {
       failures: { "create-invite": () => errorEnvelope("USER_EMAIL_TAKEN", 409, "req-taken") },
     });
     await screen.findByText("invitee@example.test");
     await user.click(screen.getByRole("button", { name: "Invite user" }));
     const dialog = await findDialog("Invite a user");
-    await user.type(within(dialog).getByLabelText("E-mail address"), "grace@example.test");
+    await user.type(within(dialog).getByLabelText("Email address"), "grace@example.test");
     await user.click(within(dialog).getByRole("button", { name: "Create invite" }));
 
-    expect(await within(dialog).findByText("This e-mail address is already in use.")).toBeDefined();
+    expect(await within(dialog).findByText("This email address is already in use.")).toBeDefined();
   });
 
   test("resend needs SMTP and reports the stable error when it is missing", async () => {
@@ -182,15 +182,15 @@ describe("invites view", () => {
 
     await user.click(screen.getByRole("button", { name: "Resend" }));
 
-    expect(await screen.findByText(/E-mail isn't configured on this instance/)).toBeDefined();
+    expect(await screen.findByText(/Email isn't configured on this instance/)).toBeDefined();
   });
 
-  test("resend queues the e-mail and revoke asks for confirmation first", async () => {
+  test("resend queues the email and revoke asks for confirmation first", async () => {
     const { state, user } = renderAdmin("/admin/users?view=invites");
     await screen.findByText("invitee@example.test");
 
     await user.click(screen.getByRole("button", { name: "Resend" }));
-    expect(await screen.findByText("The invite e-mail was queued for delivery.")).toBeDefined();
+    expect(await screen.findByText("The invite email was queued for delivery.")).toBeDefined();
     expect(state.actions).toEqual(["invite-resend"]);
 
     await user.click(screen.getByRole("button", { name: "Revoke" }));

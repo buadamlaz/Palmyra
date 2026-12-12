@@ -12,14 +12,14 @@ import {
   IconUpload,
 } from "@tabler/icons-react";
 import {
+  Alert,
   Button,
   Card,
-  ConfigProvider,
   Dropdown,
   Empty,
   Flex,
-  Input,
   type MenuProps,
+  message,
   Segmented,
   Select,
   Skeleton,
@@ -28,10 +28,13 @@ import {
   Typography,
   theme,
 } from "antd";
-import { type DragEvent, type ReactNode, type ThHTMLAttributes, useMemo, useState } from "react";
+import { type DragEvent, type ReactNode, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useSearchParams } from "react-router";
 import { ErrorAlert } from "../../../shared/errors";
+import { TableFrame, TableHeaderCell } from "../../../shared/ui/TableFrame";
+import { SearchInput } from "../../../shared/ui/SearchInput";
+import { ActionLink } from "../../../shared/ui/ActionLink";
 import { formatBytes } from "../../../shared/format/bytes";
 import { formatDateTime } from "../../../shared/format/dateTime";
 import type { PageCrumb } from "../../../shared/ui/PageHeader";
@@ -102,8 +105,11 @@ type Dialog =
 export interface FilesPageProps {
   /** The page header, given the page's own actions and the breadcrumb steps after the dashboard. */
   header: (actions: ReactNode, crumbs: readonly PageCrumb[]) => ReactNode;
-  /** Opens the share dialog for the given items; absent hides "Share". */
-  onShare?: (items: readonly ListItem[]) => void;
+  /**
+   * Opens the share dialog for the given items; absent hides "Share".
+   * `clearSelection` empties the selection once the share exists.
+   */
+  onShare?: (items: readonly ListItem[], clearSelection: () => void) => void;
 }
 
 /** My Files: browse folders, search, and manage files, laid out like Palmr v3. */
@@ -112,6 +118,8 @@ export function FilesPage({ header, onShare }: FilesPageProps) {
   const { token } = theme.useToken();
   const [params, setParams] = useSearchParams();
   const folderId = params.get("folder");
+  // "Create share" on the shares page lands here: shares start from a selection.
+  const pickToShare = params.get("pick") === "share";
   const query = (params.get("q") ?? "").trim();
   const searching = query.length > 0;
   const [draft, setDraft] = useState(query);
@@ -136,6 +144,13 @@ export function FilesPage({ header, onShare }: FilesPageProps) {
   const folder = useFolder(searching ? null : folderId);
   const createFolder = useCreateFolder();
   const rename = useRename();
+  const [toast, toastHolder] = message.useMessage();
+  /** The server picks a free name when the requested one is taken: say so. */
+  const announceStoredName = (requested: string, stored: string) => {
+    if (stored !== requested) {
+      void toast.info(t("name.renamed", { name: stored }));
+    }
+  };
 
   const items = useMemo(
     () => listing.data?.pages.flatMap((page) => page.items) ?? [],
@@ -186,7 +201,9 @@ export function FilesPage({ header, onShare }: FilesPageProps) {
       } else if (key === "download") {
         startDownload(item.id);
       } else if (key === "share") {
-        onShare?.([item]);
+        onShare?.([item], () => {
+          setSelected([]);
+        });
       } else if (key === "rename") {
         setDialog({ kind: "rename", item });
       } else if (key === "move") {
@@ -218,16 +235,17 @@ export function FilesPage({ header, onShare }: FilesPageProps) {
     <Flex align="center" gap={10} style={{ minWidth: 0 }}>
       <ItemIcon item={item} />
       <Flex vertical style={{ minWidth: 0 }}>
-        <Typography.Link
+        <ActionLink
           ellipsis
           onClick={(event) => {
             event.stopPropagation();
             open(item);
           }}
           style={{ color: token.colorText, fontWeight: 500 }}
+          title={item.name}
         >
           {item.name}
-        </Typography.Link>
+        </ActionLink>
         {item.kind === "file" && item.path !== undefined && searching ? (
           <Typography.Text type="secondary" style={{ fontSize: token.fontSizeSM }} ellipsis>
             {[t("breadcrumb.root"), ...item.path.map((step) => step.name)].join(" / ")}
@@ -238,14 +256,22 @@ export function FilesPage({ header, onShare }: FilesPageProps) {
   );
 
   const columns: TableColumnsType<ListItem> = [
+    // On a phone only the icon, the name and the actions stay: the name needs the room.
     { key: "name", title: t("columns.name"), render: (_, item) => nameCell(item) },
     {
       key: "description",
       title: t("columns.description"),
       ellipsis: true,
+      responsive: ["lg"],
       render: (_, item) => <DescriptionCell item={item} />,
     },
-    { key: "size", title: t("columns.size"), width: 120, render: (_, item) => sizeOf(item) },
+    {
+      key: "size",
+      title: t("columns.size"),
+      width: 120,
+      responsive: ["sm"],
+      render: (_, item) => sizeOf(item),
+    },
     {
       key: "updated",
       title: t("columns.updated"),
@@ -349,63 +375,30 @@ export function FilesPage({ header, onShare }: FilesPageProps) {
         </div>
       );
     }
-    // Palmr v3's file table: its own rounded frame, a muted header, no rules
-    // between rows or columns, and a tinted row under the pointer.
-    const headerCell = {
-      fontSize: token.fontSizeSM,
-      fontWeight: 600,
-      color: token.colorTextSecondary,
-      borderBottom: `${String(token.lineWidth)}px ${token.lineType} ${token.colorBorderSecondary}`,
-    };
-    // Every header cell, the selection column's included, gets the same face.
-    const HeaderCell = (props: ThHTMLAttributes<HTMLTableCellElement>) => (
-      <th {...props} style={{ ...props.style, ...headerCell }} />
-    );
+    // Palmr v3's file table: the shared rounded frame and muted header.
     return (
-      <div
-        data-testid="files-table-frame"
-        style={{
-          border: `${String(token.lineWidth)}px ${token.lineType} ${token.colorBorderSecondary}`,
-          borderRadius: token.borderRadiusLG,
-          boxShadow: token.boxShadowTertiary,
-          overflow: "hidden",
-        }}
-      >
-        <ConfigProvider
-          theme={{
-            components: {
-              Table: {
-                headerBg: token.colorFillQuaternary,
-                headerSplitColor: "transparent",
-                borderColor: "transparent",
-                rowHoverBg: token.colorFillTertiary,
-                headerBorderRadius: 0,
-              },
+      <TableFrame testId="files-table-frame">
+        <Table<ListItem>
+          data-testid="files-table"
+          rowKey={itemKey}
+          columns={columns}
+          components={{ header: { cell: TableHeaderCell } }}
+          dataSource={items}
+          pagination={false}
+          size="middle"
+          rowSelection={{
+            selectedRowKeys: selected,
+            onChange: (keys) => {
+              setSelected(keys.map(String));
             },
           }}
-        >
-          <Table<ListItem>
-            data-testid="files-table"
-            rowKey={itemKey}
-            columns={columns}
-            components={{ header: { cell: HeaderCell } }}
-            dataSource={items}
-            pagination={false}
-            size="middle"
-            rowSelection={{
-              selectedRowKeys: selected,
-              onChange: (keys) => {
-                setSelected(keys.map(String));
-              },
-            }}
-            onRow={(item) => ({
-              onDoubleClick: () => {
-                open(item);
-              },
-            })}
-          />
-        </ConfigProvider>
-      </div>
+          onRow={(item) => ({
+            onDoubleClick: () => {
+              open(item);
+            },
+          })}
+        />
+      </TableFrame>
     );
   };
 
@@ -416,9 +409,13 @@ export function FilesPage({ header, onShare }: FilesPageProps) {
           title={t("create.title")}
           okText={t("create.submit")}
           initialName=""
-          onSubmit={(name) =>
-            createFolder.mutateAsync({ name, parentId: searching ? null : folderId })
-          }
+          onSubmit={async (name) => {
+            const created = await createFolder.mutateAsync({
+              name,
+              parentId: searching ? null : folderId,
+            });
+            announceStoredName(name, created.name);
+          }}
           onClose={() => {
             setDialog(null);
           }}
@@ -432,7 +429,10 @@ export function FilesPage({ header, onShare }: FilesPageProps) {
           title={t("rename.title")}
           okText={t("rename.submit")}
           initialName={item.name}
-          onSubmit={(name) => rename.mutateAsync({ item, name })}
+          selectStem={item.kind === "file"}
+          onSubmit={async (name) => {
+            announceStoredName(name, await rename.mutateAsync({ item, name }));
+          }}
           onClose={() => {
             setDialog(null);
           }}
@@ -444,6 +444,7 @@ export function FilesPage({ header, onShare }: FilesPageProps) {
 
   return (
     <>
+      {toastHolder}
       {header(
         <Flex gap={token.marginXS} wrap>
           <Button
@@ -514,7 +515,7 @@ export function FilesPage({ header, onShare }: FilesPageProps) {
         ) : null}
         <Flex vertical gap={token.marginMD}>
           <Flex justify="space-between" align="center" gap={token.marginSM} wrap>
-            <Input.Search
+            <SearchInput
               allowClear
               aria-label={t("search.label")}
               placeholder={t("search.placeholder")}
@@ -560,6 +561,20 @@ export function FilesPage({ header, onShare }: FilesPageProps) {
             </Flex>
           </Flex>
           {folder.isError && !searching ? <ErrorAlert error={folder.error} /> : null}
+          {pickToShare && onShare !== undefined && selectedItems.length === 0 ? (
+            <Alert
+              type="info"
+              showIcon
+              closable={{
+                "aria-label": t("actions.close"),
+                onClose: () => {
+                  navigate({});
+                },
+              }}
+              title={t("shareHint")}
+              data-testid="files-share-hint"
+            />
+          ) : null}
           {selectedItems.length > 0 ? (
             <Flex
               align="center"
@@ -591,7 +606,9 @@ export function FilesPage({ header, onShare }: FilesPageProps) {
                   size="small"
                   icon={<IconShare {...ICON} />}
                   onClick={() => {
-                    onShare(selectedItems);
+                    onShare(selectedItems, () => {
+                      setSelected([]);
+                    });
                   }}
                 >
                   {t("actions.share")}

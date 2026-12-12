@@ -5,8 +5,9 @@
   "expires": "Expires: {{date}}",
   "folder": "Folder",
   "root": "Root",
-  "search": "Search files...",
-  "selected": "{{count}} selected",
+  "search": "Search files…",
+  "selected_one": "{{count}} selected",
+  "selected_other": "{{count}} selected",
   "grantLost": "Your access to this share has ended. Open it again to continue.",
   "view": {
     "table": "Table",
@@ -36,6 +37,7 @@
   "empty": {
     "title": "This share has no files",
     "text": "The person who shared it may have removed them.",
+    "folder": "This folder is empty",
     "search": "No matching files"
   },
   "password": {
@@ -57,7 +59,8 @@
     "rules": {
       "types": "Accepted: {{list}}",
       "size": "Up to {{size}} per file",
-      "files": "{{n}} more files",
+      "files_one": "{{n}} more file",
+      "files_other": "{{n}} more files",
       "total": "{{size}} left",
       "expires": "Open until {{date}}"
     },
@@ -78,23 +81,31 @@
       "type": "This file type is not accepted.",
       "size": "Larger than {{size}}.",
       "empty": "Empty files cannot be sent.",
-      "files": "This link accepts only {{n}} more files.",
+      "files_one": "This link accepts only {{n}} more file.",
+      "files_other": "This link accepts only {{n}} more files.",
       "total": "The selection is larger than the {{size}} this link still accepts."
     },
     "send": "Send",
-    "sendCount": "Send {{n}} files",
+    "sendCount_one": "Send {{n}} file",
+    "sendCount_other": "Send {{n}} files",
     "progress": {
       "title": "Uploading: {{sent}} of {{total}}"
     },
     "done": {
       "title": "Files sent",
       "partial": "Some files could not be sent",
-      "text": "{{n}} files were delivered.",
+      "text_one": "{{n}} file was delivered.",
+      "text_other": "{{n}} files were delivered.",
       "again": "Send more files"
     },
     "unavailable": {
       "title": "This upload link is not available",
       "text": "It may have expired, reached its limit or been turned off by its owner. Ask the person who sent it for a new link."
+    },
+    "failed": {
+      "title": "Your files were not sent",
+      "text": "None of the files arrived. Check the message below, then try again.",
+      "retry": "Try again"
     }
   }
 }

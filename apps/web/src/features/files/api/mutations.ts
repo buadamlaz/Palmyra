@@ -3,11 +3,17 @@ import { apiFetch } from "../../../shared/api/apiFetch";
 import { qk } from "../../../shared/api/query-keys";
 import type { ListItem, Selection } from "../types";
 
-/** Listings, folders, the tree and the storage figures all change together. */
+/**
+ * Listings, folders, the tree, the storage figures and the overview all
+ * change together; a deleted or renamed file also changes the shares that
+ * hold it.
+ */
 export function refreshFiles(client: QueryClient) {
   return Promise.all([
     client.invalidateQueries({ queryKey: qk.files.all() }),
     client.invalidateQueries({ queryKey: qk.me.usage() }),
+    client.invalidateQueries({ queryKey: qk.me.overview() }),
+    client.invalidateQueries({ queryKey: qk.shares.all() }),
   ]);
 }
 
@@ -20,15 +26,16 @@ export function useCreateFolder() {
   });
 }
 
+/** Renames a file or folder; resolves with the stored name (a taken name gets " (1)"). */
 export function useRename() {
   const client = useQueryClient();
   return useMutation({
-    mutationFn: async ({ item, name }: { item: ListItem; name: string }) => {
-      if (item.kind === "file") {
-        await apiFetch("patch", "/files/{id}", { path: { id: item.id }, body: { name } });
-      } else {
-        await apiFetch("patch", "/folders/{id}", { path: { id: item.id }, body: { name } });
-      }
+    mutationFn: async ({ item, name }: { item: ListItem; name: string }): Promise<string> => {
+      const stored =
+        item.kind === "file"
+          ? await apiFetch("patch", "/files/{id}", { path: { id: item.id }, body: { name } })
+          : await apiFetch("patch", "/folders/{id}", { path: { id: item.id }, body: { name } });
+      return stored.name;
     },
     onSuccess: () => refreshFiles(client),
   });

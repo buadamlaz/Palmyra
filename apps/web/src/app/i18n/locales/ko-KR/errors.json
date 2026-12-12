@@ -10,7 +10,9 @@
   },
   "details": {
     "requestId": "요청 ID: {{requestId}}",
-    "errorCode": "오류 코드: {{code}}"
+    "errorCode": "오류 코드: {{code}}",
+    "retryAfter": "{{time}} 후에 다시 시도할 수 있습니다.",
+    "retry": "다시 시도"
   },
   "message": {
     "validation": "입력한 정보 중 일부가 올바르지 않습니다. 확인한 후 다시 시도하세요.",
@@ -23,6 +25,10 @@
     "serviceUnavailable": "Palmyra를 일시적으로 사용할 수 없습니다. 잠시 후 다시 시도하세요.",
     "listingChanged": "탐색하는 동안 목록이 변경되었습니다. 계속하려면 새로고침하세요.",
     "rateLimited": "시도 횟수가 너무 많습니다. 잠시 기다린 후 다시 시도하세요.",
+    "linkMailCooldown": "이 주소로 몇 분 전에 이메일을 보냈습니다. 나중에 다시 시도하세요.",
+    "linkMailHourly": "시간당 링크 이메일 최대 발송 수에 도달했습니다. 나중에 다시 시도하세요.",
+    "linkMailInstanceHourly": "이 서버가 시간당 링크 이메일 최대 발송 수에 도달했습니다. 나중에 다시 시도하세요.",
+    "linkMailDisabled": "이 서버에서는 이메일로 링크 보내기가 꺼져 있습니다.",
     "securityCheckFailed": "Palmyra가 이 요청을 확인하지 못했습니다. 페이지를 새로고침한 후 다시 시도하세요.",
     "idempotencyConflict": "이 요청은 이미 다른 내용으로 제출되었습니다. 페이지를 새로고침한 후 다시 시도하세요.",
     "requestInProgress": "이 요청은 아직 처리 중입니다. 잠시 기다린 후 다시 시도하세요.",

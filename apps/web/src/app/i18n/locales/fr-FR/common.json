@@ -34,17 +34,23 @@
   "linkMail": {
     "titleShare": "Envoyé par e-mail",
     "titleInvite": "Invité par e-mail",
-    "noSmtp": "L'e-mail n'est pas configuré sur ce serveur, les liens ne peuvent donc pas être envoyés par e-mail. Un administrateur peut configurer SMTP dans les paramètres.",
-    "passwordNote": "Le mot de passe du lien n'est jamais inclus dans l'e-mail. Communiquez-le aux destinataires par un autre moyen.",
+    "noSmtp": "L’e-mail n’est pas configuré sur ce serveur, les liens ne peuvent donc pas être envoyés par e-mail. Un administrateur peut configurer SMTP dans les paramètres.",
+    "disabled": "L’envoi de liens par e-mail est désactivé sur ce serveur. Partagez le lien autrement.",
+    "passwordNote": "Le mot de passe du lien n’est jamais inclus dans l’e-mail. Communiquez-le aux destinataires par un autre moyen.",
     "add": "Adresses e-mail",
     "placeholder": "nom@example.com, autre@example.com",
     "send": "Envoyer",
     "required": "Saisissez au moins une adresse e-mail.",
     "invalid": "Une ou plusieurs adresses ne sont pas valides (affichées en rouge).",
-    "tooMany": "Un lien peut être envoyé à {{n}} adresses au maximum.",
+    "tooMany_one": "Vous pouvez encore ajouter {{n}} adresse à ce lien.",
+    "tooMany_many": "Vous pouvez encore ajouter {{n}} adresses à ce lien.",
+    "tooMany_other": "Vous pouvez encore ajouter {{n}} adresses à ce lien.",
     "empty": "Pas encore envoyé à personne.",
     "notSent": "Non envoyé",
-    "sentAt": "Dernier envoi {{date}} (total {{count}})",
+    "notSentCooldown": "Non envoyé : cette adresse a reçu un e-mail récemment. Renvoyez plus tard.",
+    "sentAt_one": "Dernier envoi {{date}} (total {{count}})",
+    "sentAt_many": "Dernier envoi {{date}} (total {{count}})",
+    "sentAt_other": "Dernier envoi {{date}} (total {{count}})",
     "resend": "Renvoyer",
     "remove": "Retirer",
     "cancel": "Annuler",
@@ -56,5 +62,8 @@
       "failed": "Échec",
       "skipped_no_smtp": "Non envoyé (pas de SMTP)"
     }
+  },
+  "search": {
+    "submit": "Rechercher"
   }
 }

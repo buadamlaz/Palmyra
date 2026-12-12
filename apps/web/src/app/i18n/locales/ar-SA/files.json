@@ -1,6 +1,5 @@
 {
   "pageTitle": "ملفاتي",
-  "title": "ملفاتي",
   "actions": {
     "createFolder": "إنشاء مجلد",
     "preview": "معاينة",
@@ -24,13 +23,12 @@
     "description": "الوصف"
   },
   "breadcrumb": {
-    "label": "مسار المجلد",
     "root": "ملفاتي"
   },
   "search": {
     "label": "البحث في الملفات",
     "placeholder": "البحث في الملفات…",
-    "results": "نتائج \"{{query}}\""
+    "results": "نتائج «{{query}}»"
   },
   "view": {
     "label": "العرض",
@@ -39,7 +37,7 @@
   },
   "empty": {
     "folder": "هذا المجلد فارغ.",
-    "search": "لا توجد ملفات تطابق \"{{query}}\"."
+    "search": "لا توجد ملفات تطابق «{{query}}»."
   },
   "selection": {
     "count": "المحدد: {{count}}",
@@ -47,7 +45,8 @@
   },
   "name": {
     "label": "الاسم",
-    "required": "أدخل اسمًا."
+    "required": "أدخل اسمًا.",
+    "renamed": "هذا الاسم مستخدم بالفعل، لذا حُفظ باسم «{{name}}»."
   },
   "create": {
     "title": "إنشاء مجلد",
@@ -65,7 +64,19 @@
   },
   "delete": {
     "title": "حذف العناصر",
-    "summary": "سيتم حذف {{files}} ملف و{{folders}} مجلد، بإجمالي {{size}}.",
+    "summary": "سيتم حذف {{files}} و{{folders}}، بإجمالي {{size}}.",
+    "files_zero": "{{count}} ملف",
+    "files_one": "ملف واحد",
+    "files_two": "ملفان",
+    "files_few": "{{count}} ملفات",
+    "files_many": "{{count}} ملفًا",
+    "files_other": "{{count}} ملف",
+    "folders_zero": "{{count}} مجلد",
+    "folders_one": "مجلد واحد",
+    "folders_two": "مجلدان",
+    "folders_few": "{{count}} مجلدات",
+    "folders_many": "{{count}} مجلدًا",
+    "folders_other": "{{count}} مجلد",
     "permanent": "لا يمكن استعادة العناصر المحذوفة.",
     "sharesWarning": "ستفقد هذه المشاركات عناصر:",
     "partial": "تعذر حذف بعض العناصر. تم تحديث القائمة.",
@@ -115,10 +126,25 @@
       "canceled": "ملغى"
     },
     "dock": {
-      "active": "جارٍ رفع الملفات: {{n}} · {{percent}}",
+      "active_zero": "جارٍ رفع {{n}} ملف · {{percent}}",
+      "active_one": "جارٍ رفع ملف واحد · {{percent}}",
+      "active_two": "جارٍ رفع ملفين · {{percent}}",
+      "active_few": "جارٍ رفع {{n}} ملفات · {{percent}}",
+      "active_many": "جارٍ رفع {{n}} ملفًا · {{percent}}",
+      "active_other": "جارٍ رفع {{n}} ملف · {{percent}}",
       "eta": "متبقي حوالي {{time}}",
-      "done": "تم رفع الملفات: {{n}}",
-      "failed": "فشل: {{n}}",
+      "done_zero": "لم يُرفع أي ملف",
+      "done_one": "تم رفع ملف واحد",
+      "done_two": "تم رفع ملفين",
+      "done_few": "تم رفع {{n}} ملفات",
+      "done_many": "تم رفع {{n}} ملفًا",
+      "done_other": "تم رفع {{n}} ملف",
+      "failed_zero": "فشل: {{n}}",
+      "failed_one": "فشل: {{n}}",
+      "failed_two": "فشل: {{n}}",
+      "failed_few": "فشل: {{n}}",
+      "failed_many": "فشل: {{n}}",
+      "failed_other": "فشل: {{n}}",
       "open": "عرض",
       "close": "إغلاق"
     }
@@ -136,5 +162,6 @@
       "size": "الحجم",
       "added": "تاريخ الإضافة"
     }
-  }
+  },
+  "shareHint": "لإنشاء مشاركة، حدّد الملفات والمجلدات ثم اختر «مشاركة» في الشريط أعلى القائمة."
 }

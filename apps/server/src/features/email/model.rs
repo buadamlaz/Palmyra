@@ -275,6 +275,10 @@ impl FileNames {
         )
     }
 
+    pub fn iter(&self) -> impl Iterator<Item = &str> {
+        self.0.iter().map(DisplayText::as_str)
+    }
+
     pub fn joined(&self) -> String {
         self.0
             .iter()

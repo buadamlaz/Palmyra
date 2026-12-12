@@ -1,6 +1,5 @@
 {
   "pageTitle": "我的文件",
-  "title": "我的文件",
   "actions": {
     "createFolder": "新建文件夹",
     "preview": "预览",
@@ -24,7 +23,6 @@
     "description": "描述"
   },
   "breadcrumb": {
-    "label": "文件夹路径",
     "root": "我的文件"
   },
   "search": {
@@ -47,7 +45,8 @@
   },
   "name": {
     "label": "名称",
-    "required": "请输入名称。"
+    "required": "请输入名称。",
+    "renamed": "该名称已被使用，因此已保存为“{{name}}”。"
   },
   "create": {
     "title": "新建文件夹",
@@ -65,9 +64,11 @@
   },
   "delete": {
     "title": "删除项目",
-    "summary": "这将删除 {{files}} 个文件和 {{folders}} 个文件夹,共 {{size}}。",
+    "summary": "这将删除 {{files}}和 {{folders}}，共 {{size}}。",
+    "files_other": "{{count}} 个文件",
+    "folders_other": "{{count}} 个文件夹",
     "permanent": "已删除的项目无法恢复。",
-    "sharesWarning": "这些共享将丢失项目:",
+    "sharesWarning": "这些分享将丢失项目：",
     "partial": "部分项目无法删除。列表已刷新。",
     "submit": "删除"
   },
@@ -115,10 +116,10 @@
       "canceled": "已取消"
     },
     "dock": {
-      "active": "正在上传 {{n}} 个文件 · {{percent}}",
+      "active_other": "正在上传 {{n}} 个文件 · {{percent}}",
       "eta": "约剩余 {{time}}",
-      "done": "已上传 {{n}} 个文件",
-      "failed": "{{n}} 个失败",
+      "done_other": "已上传 {{n}} 个文件",
+      "failed_other": "{{n}} 个失败",
       "open": "显示",
       "close": "关闭"
     }
@@ -136,5 +137,6 @@
       "size": "大小",
       "added": "添加时间"
     }
-  }
+  },
+  "shareHint": "要创建分享，请先选择要分享的文件和文件夹，然后在列表上方的工具栏中选择“分享”。"
 }

@@ -12,7 +12,10 @@ const ICON = { "aria-hidden": true, focusable: "false", width: 20, height: 20 } 
 function FilesRoute() {
   const { t } = useTranslation("files");
   // Features never import each other: the share dialog is joined here.
-  const [sharing, setSharing] = useState<readonly ShareableItem[] | null>(null);
+  const [sharing, setSharing] = useState<{
+    items: readonly ShareableItem[];
+    clearSelection: () => void;
+  } | null>(null);
   return (
     <>
       <FilesPage
@@ -24,21 +27,23 @@ function FilesRoute() {
             actions={actions}
           />
         )}
-        onShare={(items) => {
-          setSharing(
-            items.map((item) => ({
+        onShare={(items, clearSelection) => {
+          setSharing({
+            items: items.map((item) => ({
               id: item.id,
               kind: item.kind,
               name: item.name,
               sizeBytes: item.kind === "folder" ? item.totalBytes : item.sizeBytes,
             })),
-          );
+            clearSelection,
+          });
         }}
       />
       {sharing === null ? null : (
         <ShareFormModal
           mode="create"
-          items={sharing}
+          items={sharing.items}
+          onCreated={sharing.clearSelection}
           onClose={() => {
             setSharing(null);
           }}

@@ -10,7 +10,9 @@
   },
   "details": {
     "requestId": "ID de la solicitud: {{requestId}}",
-    "errorCode": "Código de error: {{code}}"
+    "errorCode": "Código de error: {{code}}",
+    "retryAfter": "Podrás volver a intentarlo dentro de {{time}}.",
+    "retry": "Reintentar"
   },
   "message": {
     "validation": "Parte de la información introducida no es válida. Revísala e inténtalo de nuevo.",
@@ -23,6 +25,10 @@
     "serviceUnavailable": "Palmyra no está disponible temporalmente. Inténtalo de nuevo en un momento.",
     "listingChanged": "Esta lista cambió mientras navegabas. Recárgala para continuar.",
     "rateLimited": "Demasiados intentos. Espera un momento e inténtalo de nuevo.",
+    "linkMailCooldown": "Se envió un correo a esta dirección hace unos minutos. Vuelve a intentarlo más tarde.",
+    "linkMailHourly": "Has alcanzado el máximo de correos de enlaces por hora. Vuelve a intentarlo más tarde.",
+    "linkMailInstanceHourly": "Este servidor ha alcanzado el máximo de correos de enlaces por hora. Vuelve a intentarlo más tarde.",
+    "linkMailDisabled": "El envío de enlaces por correo electrónico está desactivado en este servidor.",
     "securityCheckFailed": "Palmyra no pudo verificar esta solicitud. Recarga la página e inténtalo de nuevo.",
     "idempotencyConflict": "Esta solicitud ya se envió con datos diferentes. Recarga la página e inténtalo de nuevo.",
     "requestInProgress": "Esta solicitud todavía se está procesando. Espera un momento antes de volver a intentarlo.",
@@ -58,8 +64,8 @@
     "shareNotAvailable": "Este enlace no está disponible.",
     "shareGrantRequired": "Abre primero la página del enlace compartido.",
     "sharePasswordInvalid": "La contraseña no es correcta.",
-    "reverseShareNotFound": "No se encontró este enlace de subida.",
-    "reverseShareUnavailable": "Este enlace de subida ya no está disponible.",
+    "reverseShareNotFound": "No se encontró este enlace de recepción.",
+    "reverseShareUnavailable": "Este enlace de recepción ya no está disponible.",
     "reverseShareFileType": "Este enlace no acepta este tipo de archivo.",
     "reverseShareLimit": "Este enlace ha alcanzado su límite de subida.",
     "reverseShareSession": "Tu sesión de subida ha terminado. Vuelve a abrir el enlace.",

@@ -1,11 +1,7 @@
 {
-  "title": "Quản trị",
   "sections": {
-    "label": "Các mục quản trị",
     "users": "Người dùng",
-    "security": "Bảo mật",
-    "smtp": "SMTP",
-    "providers": "Nhà cung cấp"
+    "security": "Bảo mật"
   },
   "common": {
     "cancel": "Hủy",
@@ -44,7 +40,8 @@
     "attempts": "lần thử",
     "minutes": "phút",
     "hours": "giờ",
-    "days": "ngày"
+    "days": "ngày",
+    "mailsPerHour": "email / giờ"
   },
   "quota": {
     "unlimited": "Không giới hạn"
@@ -59,6 +56,7 @@
     "required": "Trường này là bắt buộc.",
     "email": "Nhập địa chỉ e-mail hợp lệ.",
     "integer": "Nhập một số nguyên.",
+    "between": "Nhập một số từ {{min}} đến {{max}}.",
     "quota": "Nhập giá trị từ 0 đến kích thước tối đa được hỗ trợ.",
     "invalid": "Giá trị này không hợp lệ.",
     "passwordTooShort": "Dùng ít nhất {{minLength}} ký tự."
@@ -118,7 +116,7 @@
     "filters": {
       "label": "Lọc người dùng",
       "search": "Tìm người dùng",
-      "searchPlaceholder": "Tìm theo tên, tên người dùng hoặc e-mail",
+      "searchPlaceholder": "Tìm theo tên, tên người dùng hoặc e-mail…",
       "role": "Vai trò",
       "status": "Trạng thái",
       "sort": "Sắp xếp người dùng",
@@ -320,7 +318,7 @@
       "files": "Tệp",
       "receivedFiles": "Tệp đã nhận",
       "shares": "Chia sẻ",
-      "reverseShares": "Chia sẻ ngược",
+      "reverseShares": "Liên kết nhận tệp",
       "overrideTitle": "Ghi đè hạn mức",
       "saved": "Đã cập nhật hạn mức.",
       "belowUsage": {
@@ -341,7 +339,7 @@
       "description": "Nơi người dùng này hiện đang đăng nhập.",
       "none": "Người dùng này không có phiên đang hoạt động.",
       "listLabel": "Phiên đang hoạt động",
-      "more": "Và {{more}} phiên khác.",
+      "more_other": "Và {{more}} phiên khác.",
       "unknownDevice": "Thiết bị không xác định",
       "origin": {
         "password": "Mật khẩu",
@@ -440,7 +438,7 @@
       },
       "hints": {
         "passwordMinLength": "Áp dụng cho mật khẩu mới.",
-        "publicLinkPasswordMinLength": "Áp dụng cho mật khẩu của Chia sẻ và Chia sẻ ngược.",
+        "publicLinkPasswordMinLength": "Áp dụng cho mật khẩu của chia sẻ và liên kết nhận tệp.",
         "maxLoginAttempts": "Số lần thất bại liên tiếp trước khi tài khoản bị khóa.",
         "loginLockoutMinutes": "Tài khoản bị khóa sẽ giữ trạng thái khóa bao lâu.",
         "sessionIdleDays": "Phiên kết thúc sau khoảng thời gian không hoạt động này.",
@@ -467,10 +465,15 @@
     },
     "publicLinks": {
       "title": "Liên kết công khai",
-      "description": "Chia sẻ và Chia sẻ ngược được phép tồn tại bao lâu.",
+      "description": "Chia sẻ và liên kết nhận tệp được phép tồn tại bao lâu.",
       "noMaximum": "Không giới hạn thời gian tồn tại",
       "maxLifetime": "Thời gian tồn tại tối đa của liên kết",
-      "hint": "Không thể tạo liên kết có thời hạn dài hơn."
+      "hint": "Không thể tạo liên kết có thời hạn dài hơn.",
+      "mailGroup": "Liên kết qua email",
+      "mailEnabled": "Người dùng có thể gửi liên kết qua email",
+      "mailEnabledHint": "Người nhận chia sẻ và lời mời liên kết nhận tệp được gửi email từ máy chủ này. Tắt để chỉ cho phép sao chép liên kết.",
+      "mailHourly": "Email liên kết mỗi giờ (toàn máy chủ)",
+      "mailHourlyHint": "Tổng số email liên kết máy chủ xếp hàng trong một giờ trượt, cho tất cả người dùng. Vượt quá thì việc gửi phải đợi đến khi hết giờ."
     }
   },
   "smtp": {
@@ -617,7 +620,7 @@
     "delete": {
       "title": "Xóa {{name}}?",
       "description": "Nhà cung cấp sẽ bị gỡ và không thể dùng để đăng nhập nữa. Không thể hoàn tác thao tác này.",
-      "linked": "Vẫn còn {{total}} tài khoản liên kết đang dùng nhà cung cấp này. Hãy gỡ các liên kết đó trước; không thể xóa nhà cung cấp khi chúng còn tồn tại.",
+      "linked_other": "Vẫn còn {{total}} tài khoản liên kết đang dùng nhà cung cấp này. Hãy gỡ các liên kết đó trước; không thể xóa nhà cung cấp khi chúng còn tồn tại.",
       "confirm": "Xóa nhà cung cấp",
       "done": "Đã xóa nhà cung cấp."
     },

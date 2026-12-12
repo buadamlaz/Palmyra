@@ -1,6 +1,7 @@
 use crate::domain::bytes::ByteSize;
 use crate::domain::email::Email;
 use crate::domain::id::Id;
+use crate::domain::naming::is_forbidden_in_name;
 use crate::domain::normalize::normalize;
 use crate::domain::role::Role;
 use crate::domain::secret::Secret;
@@ -14,8 +15,8 @@ pub const MAX_DISPLAY_TEXT_CHARS: usize = 100;
 pub fn display_text(input: &str) -> Option<String> {
     let trimmed = input.trim();
     let length = trimmed.chars().count();
-    let valid =
-        (1..=MAX_DISPLAY_TEXT_CHARS).contains(&length) && !trimmed.chars().any(char::is_control);
+    let valid = (1..=MAX_DISPLAY_TEXT_CHARS).contains(&length)
+        && !trimmed.chars().any(is_forbidden_in_name);
     valid.then(|| trimmed.to_owned())
 }
 
@@ -141,4 +142,26 @@ pub struct UsageRow {
     pub received_bytes: ByteSize,
     pub reserved_bytes: ByteSize,
     pub quota: QuotaOverride,
+}
+
+#[cfg(test)]
+mod tests {
+    use super::display_text;
+
+    #[test]
+    fn unit_display_text_refuses_bidi_and_zero_width_characters() {
+        assert_eq!(display_text("  Ada  ").as_deref(), Some("Ada"));
+        for hostile in [
+            "Ada\u{202e}nimda",
+            "Ada\u{2067}",
+            "Ada\u{200f}",
+            "Ada\u{200b}Lovelace",
+            "Ada\u{feff}",
+            "Ada\u{061c}",
+            "Ada\u{2060}",
+            "Ada\u{0007}",
+        ] {
+            assert_eq!(display_text(hostile), None, "{hostile:?}");
+        }
+    }
 }

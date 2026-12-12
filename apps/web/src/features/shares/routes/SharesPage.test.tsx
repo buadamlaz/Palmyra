@@ -1,7 +1,7 @@
 import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { http, HttpResponse } from "msw";
-import { MemoryRouter } from "react-router";
+import { MemoryRouter, useLocation } from "react-router";
 import { describe, expect, test, vi } from "vitest";
 import { renderFeature } from "../../../test/renderFeature";
 import { server } from "../../../test/server";
@@ -119,5 +119,98 @@ describe("SharesPage", () => {
     expect(await screen.findByText("No shares yet")).toBeDefined();
     await userEvent.click(screen.getByRole("button", { name: "Create share" }));
     expect(onCreate).toHaveBeenCalledOnce();
+  });
+
+  test("component_shares_open_param_opens_the_details_and_closing_clears_it", async () => {
+    sharesServer();
+    server.use(
+      http.get("*/api/v1/shares/:id", ({ params }) =>
+        HttpResponse.json({
+          ...summary(String(params.id), "Project files"),
+          items: [],
+          recipients: [],
+        }),
+      ),
+    );
+    const seen: string[] = [];
+    function Location() {
+      seen.push(useLocation().search);
+      return null;
+    }
+    await renderFeature(
+      <MemoryRouter initialEntries={["/shares?open=s1"]}>
+        <Location />
+        <SharesPage header={() => null} onCreate={vi.fn()} />
+      </MemoryRouter>,
+    );
+
+    const details = await screen.findByTestId("share-details");
+    expect(within(details).getByText(/link-s1/)).toBeDefined();
+    await userEvent.keyboard("{Escape}");
+    await waitFor(() => {
+      expect(seen.at(-1)).toBe("");
+    });
+  });
+
+  test("component_shares_details_without_link_mail_explain_it_and_offer_no_sending", async () => {
+    sharesServer();
+    server.use(
+      http.get("*/api/v1/settings/effective", () =>
+        HttpResponse.json({
+          aliasPattern: "^[A-Za-z0-9_-]{3,64}$",
+          linkMailEnabled: false,
+          maxConcurrentTransfers: 3,
+          maxFileSizeBytes: null,
+          maxPublicLinkLifetimeDays: null,
+          reverseShareDefaultMaxTotalBytes: null,
+          passwordMinLength: 8,
+          publicLinkPasswordMinLength: 8,
+          quotaBytes: null,
+          receivedRetentionMaxDays: null,
+          smtpConfigured: true,
+          storageProvider: "local",
+          trustedDeviceDurationDays: 30,
+          trustedDevicesEnabled: true,
+          twoFactorRequired: false,
+        }),
+      ),
+      http.get("*/api/v1/shares/:id", ({ params }) =>
+        HttpResponse.json({
+          ...summary(String(params.id), "Project files"),
+          items: [],
+          recipients: [
+            {
+              id: "r1",
+              email: "ayse@example.test",
+              addedAt: STAMP,
+              lastNotifiedAt: null,
+              lastNotifyState: null,
+              notifyCount: 0,
+            },
+          ],
+        }),
+      ),
+    );
+    await renderFeature(
+      <MemoryRouter initialEntries={["/shares?open=s1"]}>
+        <SharesPage header={() => null} onCreate={vi.fn()} />
+      </MemoryRouter>,
+    );
+
+    const panel = await screen.findByTestId("link-mail");
+    expect(
+      await within(panel).findByText(
+        "Sending links by email is turned off on this server. Share the link another way.",
+      ),
+    ).toBeDefined();
+    expect(within(panel).queryByLabelText("Email addresses")).toBeNull();
+    expect(within(panel).getByRole("button", { name: /Send again/ })).toHaveProperty(
+      "disabled",
+      true,
+    );
+    // Added during the address's cooldown: nothing was queued for it.
+    expect(
+      within(panel).getByText("Not sent: this address was emailed recently. Send again later."),
+    ).toBeDefined();
   });
 });

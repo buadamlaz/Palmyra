@@ -23,7 +23,8 @@
     "actions": "Ações"
   },
   "search": {
-    "label": "Pesquisar links de recebimento"
+    "label": "Pesquisar links de recebimento",
+    "placeholder": "Pesquisar links de recebimento…"
   },
   "filter": {
     "label": "Mostrar",
@@ -62,7 +63,7 @@
   "layout": {
     "standard": "Layout padrão",
     "standardHelp": "Um cartão de envio simples.",
-    "hero": "Estilo WeTransfer",
+    "hero": "Fundo completo",
     "heroHelp": "Um plano de fundo em tela cheia com o cartão de envio por cima."
   },
   "summary": {
@@ -90,7 +91,9 @@
     "passwordHelp": "Quem envia digita esta senha antes de poder enviar arquivos.",
     "passwordKeep": "Deixe vazio para manter a senha atual.",
     "passwordRequired": "Digite uma senha ou gere uma.",
-    "passwordMin": "Pelo menos {{n}} caracteres.",
+    "passwordMin_one": "Pelo menos {{n}} caractere.",
+    "passwordMin_many": "Pelo menos {{n}} caracteres.",
+    "passwordMin_other": "Pelo menos {{n}} caracteres.",
     "passwordMix": "Use pelo menos uma letra e um dígito.",
     "generate": "Gerar",
     "maxFiles": "Número máximo de arquivos",
@@ -118,7 +121,9 @@
     "otherPlaceholder": "ex.: dwg, psd, ai",
     "otherRequired": "Digite pelo menos uma extensão.",
     "otherInvalid": "Use apenas letras e dígitos, até 16 cada.",
-    "tooMany": "No máximo {{n}} extensões no total."
+    "tooMany_one": "No máximo {{n}} extensão no total.",
+    "tooMany_many": "No máximo {{n}} extensões no total.",
+    "tooMany_other": "No máximo {{n}} extensões no total."
   },
   "fields": {
     "help": "O que a página de envio pede.",
@@ -138,7 +143,8 @@
     "total": "Até {{size}}",
     "close": "Fechar",
     "downloadQr": "Baixar código QR",
-    "qr": "Código QR do link de recebimento"
+    "qr": "Código QR do link de recebimento",
+    "qrFailed": "Não foi possível salvar o código QR. Tente novamente."
   },
   "detail": {
     "title": "Detalhes do link de recebimento",

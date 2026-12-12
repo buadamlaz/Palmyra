@@ -1,11 +1,8 @@
 {
-  "title": "الإعدادات",
   "sections": {
-    "label": "أقسام الإعدادات",
     "profile": "الملف الشخصي",
     "appearance": "المظهر",
-    "security": "الأمان",
-    "sessions": "الجلسات"
+    "security": "الأمان"
   },
   "profile": {
     "title": "الملف الشخصي",

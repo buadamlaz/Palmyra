@@ -5,7 +5,7 @@ use std::sync::OnceLock;
 use minijinja::{AutoEscape, Environment, UndefinedBehavior};
 use serde::Serialize;
 
-use super::model::{DisplayText, MailKind, MailParams, MAX_SUBJECT_CHARS};
+use super::model::{DisplayText, FileNames, MailKind, MailParams, MAX_SUBJECT_CHARS};
 use crate::domain::locale::LocaleCode;
 
 const FALLBACK_SUBJECT: &str = "Palmyra";
@@ -258,7 +258,7 @@ impl Context {
                 inviter_name,
                 expiry_hours,
             } => {
-                context.inviter_name = inviter_name.as_str().to_owned();
+                context.inviter_name = defang(inviter_name.as_str());
                 context.expiry_hours = *expiry_hours;
             }
             MailParams::ShareRecipientNotify {
@@ -268,9 +268,9 @@ impl Context {
                 password_protected,
                 ..
             } => {
-                context.sender_name = sender_name.as_str().to_owned();
-                context.share_name = share_name.as_str().to_owned();
-                context.file_names = file_names.joined();
+                context.sender_name = defang(sender_name.as_str());
+                context.share_name = defang(share_name.as_str());
+                context.file_names = quoted_names(file_names);
                 context.file_count = file_names.len();
                 context.password_protected = *password_protected;
             }
@@ -281,8 +281,8 @@ impl Context {
                 expires_at,
                 ..
             } => {
-                context.sender_name = sender_name.as_str().to_owned();
-                context.link_name = link_name.as_str().to_owned();
+                context.sender_name = defang(sender_name.as_str());
+                context.link_name = defang(link_name.as_str());
                 context.password_protected = *password_protected;
                 context.expires_at = expires_at
                     .as_ref()
@@ -294,9 +294,9 @@ impl Context {
                 link_name,
                 file_names,
             } => {
-                context.uploader_name = uploader_name.as_str().to_owned();
-                context.link_name = link_name.as_str().to_owned();
-                context.file_names = file_names.joined();
+                context.uploader_name = defang(uploader_name.as_str());
+                context.link_name = defang(link_name.as_str());
+                context.file_names = quoted_names(file_names);
                 context.file_count = file_names.len();
             }
             MailParams::SecurityNotification { event } => {
@@ -305,6 +305,82 @@ impl Context {
         }
         context
     }
+}
+
+/// File names as the sender wrote them, each quoted and disarmed.
+fn quoted_names(names: &FileNames) -> String {
+    names
+        .iter()
+        .map(|name| format!("\u{201c}{}\u{201d}", defang(name)))
+        .collect::<Vec<_>>()
+        .join(", ")
+}
+
+/// Common file extensions that are not top-level domains: a name ending in
+/// one cannot be a host name, so `plan.pdf` stays as written. Extensions
+/// that are also domains (`.zip`, `.mov`, `.app`, ...) are not listed.
+const FILE_EXTENSIONS: &[&str] = &[
+    "aif", "aiff", "avi", "bat", "bmp", "conf", "cfg", "csv", "css", "db", "deb", "dmg", "doc",
+    "docm", "docx", "dot", "dotx", "dwg", "dxf", "eml", "epub", "eps", "exe", "flac", "flv", "gif",
+    "gz", "heic", "heif", "htm", "html", "ico", "ics", "indd", "ini", "iso", "jar", "java", "jpeg",
+    "jpg", "js", "json", "jsx", "key", "log", "m", "markdown", "mkv", "mpeg", "mpg", "msg", "msi",
+    "numbers", "odg", "odp", "ods", "odt", "ogg", "opus", "otf", "pdf", "php", "png", "pps",
+    "ppsx", "ppt", "pptm", "pptx", "psd", "rar", "raw", "rpm", "rtf", "sql", "sqlite", "svg",
+    "tar", "tex", "tgz", "tif", "tiff", "toml", "tsv", "ttf", "txt", "vcf", "wav", "webm", "webp",
+    "wma", "wmv", "woff", "xls", "xlsb", "xlsm", "xlsx", "xml", "xz", "yaml", "yml",
+];
+
+fn is_dot(c: char) -> bool {
+    matches!(c, '.' | '\u{3002}' | '\u{ff0e}' | '\u{ff61}')
+}
+
+/// Disarms text a user wrote (names of people, links and files) before it
+/// goes into a mail, so mail clients do not turn it into a link: a scheme
+/// separator becomes `[:]//` and the dots of anything that reads as a host
+/// name become `[.]`, as in `https[:]//evil[.]example/login`. Other text,
+/// such as `plan.pdf`, is left as written.
+pub fn defang(text: &str) -> String {
+    let mut out = String::with_capacity(text.len() + 8);
+    for piece in text.split_inclusive(char::is_whitespace) {
+        let token = piece.trim_end_matches(char::is_whitespace);
+        let space = &piece[token.len()..];
+        if looks_linkable(token) {
+            for c in token.replace("://", "[:]//").chars() {
+                if is_dot(c) {
+                    out.push_str("[.]");
+                } else {
+                    out.push(c);
+                }
+            }
+        } else {
+            out.push_str(token);
+        }
+        out.push_str(space);
+    }
+    out
+}
+
+fn looks_linkable(token: &str) -> bool {
+    let lower = token.to_lowercase();
+    if lower.contains("://") || lower.contains("www.") {
+        return true;
+    }
+    let after_user = lower.rsplit('@').next().unwrap_or(&lower);
+    let host = after_user
+        .trim_start_matches(|c: char| !c.is_alphanumeric())
+        .split(['/', '?', '#', ':', '\\'])
+        .next()
+        .unwrap_or_default()
+        .trim_end_matches(|c: char| !c.is_alphanumeric());
+    let labels: Vec<&str> = host.split(is_dot).collect();
+    let Some(last) = labels.last() else {
+        return false;
+    };
+    labels.len() >= 2
+        && labels.iter().all(|label| !label.is_empty())
+        && last.chars().count() >= 2
+        && last.chars().all(char::is_alphabetic)
+        && !FILE_EXTENSIONS.contains(last)
 }
 
 fn environment(
@@ -319,11 +395,29 @@ fn environment(
     }
     for (locale, json) in LOCALE_SOURCES {
         let fragments: BTreeMap<String, String> = serde_json::from_str(json)?;
+        // Plain-text parts and subjects have no markup to carry direction, so in
+        // right-to-left locales each value is isolated (FSI…PDI) and a Latin
+        // file name or address keeps its own order inside the sentence.
+        let isolate = matches!(auto_escape, AutoEscape::None)
+            && locale
+                .parse::<LocaleCode>()
+                .is_ok_and(|code| text_direction(code) == "rtl");
         for (key, source) in fragments {
+            let source = if isolate {
+                isolate_placeholders(&source)
+            } else {
+                source
+            };
             environment.add_template_owned(fragment_name(locale, &key), source)?;
         }
     }
     Ok(environment)
+}
+
+fn isolate_placeholders(source: &str) -> String {
+    source
+        .replace("{{", "\u{2068}{{")
+        .replace("}}", "}}\u{2069}")
 }
 
 /// `2026-12-31T12:00:00.000Z` reads as `2026-12-31 12:00 UTC`; anything
@@ -752,6 +846,111 @@ mod tests {
         let turkish = link_mail(invite(true, None), LocaleCode::TrTr);
         assert!(turkish.text.contains("Ada Lovelace"));
         assert!(!turkish.text.contains(invite_line.as_str()));
+    }
+
+    #[test]
+    fn unit_defang_disarms_links_and_keeps_plain_names() {
+        for (input, expected) in [
+            (
+                "https://evil.example/login",
+                "https[:]//evil[.]example/login",
+            ),
+            ("see www.evil.example now", "see www[.]evil[.]example now"),
+            ("evil.example", "evil[.]example"),
+            ("(evil.example)", "(evil[.]example)"),
+            ("ada@evil.example", "ada@evil[.]example"),
+            ("EVIL.EXAMPLE:8080/x", "EVIL[.]EXAMPLE:8080/x"),
+            ("evil\u{3002}example", "evil[.]example"),
+            ("ftp://10.0.0.1/a", "ftp[:]//10[.]0[.]0[.]1/a"),
+            ("plan.pdf", "plan.pdf"),
+            ("archive.tar.gz", "archive.tar.gz"),
+            ("photo 2026.jpg", "photo 2026.jpg"),
+            ("backup.zip", "backup[.]zip"),
+            ("Ada Lovelace", "Ada Lovelace"),
+            ("v1.2", "v1.2"),
+            ("J.R.R. Tolkien", "J.R.R. Tolkien"),
+            ("", ""),
+        ] {
+            assert_eq!(defang(input), expected, "{input:?}");
+        }
+    }
+
+    #[test]
+    fn unit_link_mails_disarm_sender_text_in_html_and_text() {
+        let share = MailParams::ShareRecipientNotify {
+            sender_name: DisplayText::new("Support www.evil.example"),
+            share_name: DisplayText::new("Reset at https://evil.example/reset"),
+            share_alias: DisplayText::new("abc123"),
+            file_names: FileNames::new(["login.evil.example", "plan.pdf"]),
+            password_protected: false,
+        };
+        let invite = MailParams::ReverseShareInvite {
+            sender_name: DisplayText::new("evil.example"),
+            link_name: DisplayText::new("Visit http://evil.example"),
+            link_alias: DisplayText::new("tax-2026"),
+            password_protected: false,
+            expires_at: None,
+        };
+        let owner = MailParams::ReverseShareOwnerNotify {
+            uploader_name: DisplayText::new("www.evil.example"),
+            link_name: DisplayText::new("evil.example"),
+            file_names: FileNames::new(["https://evil.example"]),
+        };
+        for params in [share, invite, owner] {
+            let rendered = link_mail(params, LocaleCode::EnUs);
+            for body in [&rendered.html, &rendered.text, &rendered.subject] {
+                assert!(!body.contains("evil.example"), "{body}");
+                assert!(!body.contains("://evil"), "{body}");
+            }
+            assert!(
+                rendered.text.contains("evil[.]example"),
+                "{}",
+                rendered.text
+            );
+        }
+        let rendered = link_mail(
+            MailParams::ShareRecipientNotify {
+                sender_name: DisplayText::new("Ada"),
+                share_name: DisplayText::new("Q4"),
+                share_alias: DisplayText::new("abc123"),
+                file_names: FileNames::new(["plan.pdf", "notes.txt"]),
+                password_protected: false,
+            },
+            LocaleCode::EnUs,
+        );
+        assert!(
+            rendered
+                .text
+                .contains("\u{201c}plan.pdf\u{201d}, \u{201c}notes.txt\u{201d}"),
+            "{}",
+            rendered.text
+        );
+    }
+
+    #[test]
+    fn unit_rtl_text_parts_isolate_values() {
+        let params = || MailParams::ShareRecipientNotify {
+            sender_name: DisplayText::new("Ada Lovelace"),
+            share_name: DisplayText::new("Q3 report"),
+            share_alias: DisplayText::new("abc123"),
+            file_names: FileNames::new(["plan.pdf"]),
+            password_protected: false,
+        };
+        for locale in [LocaleCode::ArSa, LocaleCode::FaIr, LocaleCode::HeIl] {
+            let rendered = link_mail(params(), locale);
+            assert!(
+                rendered.text.contains("\u{2068}Q3 report\u{2069}"),
+                "{locale}"
+            );
+            assert!(
+                rendered.subject.contains("\u{2068}Ada Lovelace\u{2069}"),
+                "{locale}"
+            );
+            assert!(!rendered.html.contains('\u{2068}'), "{locale}");
+        }
+        let english = link_mail(params(), LocaleCode::EnUs);
+        assert!(!english.text.contains('\u{2068}'));
+        assert!(!english.subject.contains('\u{2068}'));
     }
 
     #[test]

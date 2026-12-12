@@ -16,14 +16,15 @@
   },
   "columns": {
     "name": "Nazwa",
-    "state": "Stan",
+    "state": "Status",
     "security": "Zabezpieczenia",
     "files": "Pliki",
     "size": "Rozmiar",
     "actions": "Akcje"
   },
   "search": {
-    "label": "Szukaj linków do odbioru"
+    "label": "Szukaj linków do odbioru",
+    "placeholder": "Szukaj linków do odbioru…"
   },
   "filter": {
     "label": "Pokaż",
@@ -47,7 +48,7 @@
   },
   "empty": {
     "title": "Brak linków do odbioru",
-    "text": "Utwórz link i wyślij go komukolwiek: prześle ci pliki bez konta.",
+    "text": "Utwórz link i wyślij go komukolwiek: prześle Ci pliki bez konta.",
     "filtered": "Żaden link do odbioru nie pasuje"
   },
   "sections": {
@@ -62,7 +63,7 @@
   "layout": {
     "standard": "Układ domyślny",
     "standardHelp": "Prosta karta przesyłania.",
-    "hero": "Styl WeTransfer",
+    "hero": "Pełne tło",
     "heroHelp": "Tło na całą stronę z kartą przesyłania na wierzchu."
   },
   "summary": {
@@ -90,13 +91,16 @@
     "passwordHelp": "Przesyłający podają to hasło, zanim będą mogli wysłać pliki.",
     "passwordKeep": "Zostaw puste, aby zachować obecne hasło.",
     "passwordRequired": "Wpisz hasło lub wygeneruj je.",
-    "passwordMin": "Co najmniej {{n}} znaków.",
+    "passwordMin_one": "Co najmniej {{n}} znak.",
+    "passwordMin_few": "Co najmniej {{n}} znaki.",
+    "passwordMin_many": "Co najmniej {{n}} znaków.",
+    "passwordMin_other": "Co najmniej {{n}} znaku.",
     "passwordMix": "Użyj co najmniej jednej litery i jednej cyfry.",
     "generate": "Generuj",
     "maxFiles": "Maksymalna liczba plików",
     "maxFileSize": "Maksymalny rozmiar pliku",
     "maxTotal": "Łączny limit przesyłania",
-    "maxTotalHelp": "Wszystko, co zostanie przesłane tym linkiem, łącznie. Odebrane pliki wliczają się do twojego miejsca.",
+    "maxTotalHelp": "Wszystko, co zostanie przesłane tym linkiem, łącznie. Odebrane pliki wliczają się do Twojego miejsca.",
     "unit": "Jednostka",
     "unlimited": "Bez limitu",
     "notify": "Powiadom mnie e-mailem, gdy nadejdą pliki",
@@ -118,7 +122,10 @@
     "otherPlaceholder": "np. dwg, psd, ai",
     "otherRequired": "Wpisz co najmniej jedno rozszerzenie.",
     "otherInvalid": "Tylko litery i cyfry, do 16 znaków każde.",
-    "tooMany": "Łącznie najwyżej {{n}} rozszerzeń."
+    "tooMany_one": "Łącznie najwyżej {{n}} rozszerzenie.",
+    "tooMany_few": "Łącznie najwyżej {{n}} rozszerzenia.",
+    "tooMany_many": "Łącznie najwyżej {{n}} rozszerzeń.",
+    "tooMany_other": "Łącznie najwyżej {{n}} rozszerzenia."
   },
   "fields": {
     "help": "O co pyta strona przesyłania.",
@@ -138,7 +145,8 @@
     "total": "Do {{size}}",
     "close": "Zamknij",
     "downloadQr": "Pobierz kod QR",
-    "qr": "Kod QR linku do odbioru"
+    "qr": "Kod QR linku do odbioru",
+    "qrFailed": "Nie udało się zapisać kodu QR. Spróbuj ponownie."
   },
   "detail": {
     "title": "Szczegóły linku do odbioru",
@@ -159,7 +167,7 @@
     "deleteFile": "Usuń",
     "deleteNamed": "Usuń {{name}}",
     "deleteFileTitle": "Usunąć ten plik?",
-    "deleteFileText": "{{name}} zostanie trwale usunięty i przestanie liczyć się do twojego miejsca."
+    "deleteFileText": "{{name}} zostanie trwale usunięty i przestanie liczyć się do Twojego miejsca."
   },
   "delete": {
     "title": "Usunąć ten link do odbioru?",

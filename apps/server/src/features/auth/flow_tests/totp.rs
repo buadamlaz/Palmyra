@@ -652,10 +652,10 @@ async fn it_totp_replay_rejected() {
     );
     let later = code_for(&secret, enabled_at + 2);
     assert_eq!(
-        stack.tf_reauth(&session, Some(&later), 18).await.status,
+        stack.tf_reauth(&session, Some(&later), 15).await.status,
         StatusCode::NO_CONTENT
     );
-    assert_eq!(stack.lock_row(ada).await.0, 0);
+    assert_eq!(stack.lock_row_at(ada, 15).await.0, 0);
     stack.stop().await;
 
     let restarted = Stack::start(root.path(), &clock).await;

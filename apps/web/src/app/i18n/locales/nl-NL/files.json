@@ -1,6 +1,5 @@
 {
   "pageTitle": "Mijn bestanden",
-  "title": "Mijn bestanden",
   "actions": {
     "createFolder": "Map maken",
     "preview": "Voorbeeld",
@@ -24,7 +23,6 @@
     "description": "Beschrijving"
   },
   "breadcrumb": {
-    "label": "Mappad",
     "root": "Mijn bestanden"
   },
   "search": {
@@ -47,7 +45,8 @@
   },
   "name": {
     "label": "Naam",
-    "required": "Voer een naam in."
+    "required": "Voer een naam in.",
+    "renamed": "Die naam was al in gebruik, dus is het opgeslagen als ‘{{name}}’."
   },
   "create": {
     "title": "Map maken",
@@ -65,7 +64,11 @@
   },
   "delete": {
     "title": "Items verwijderen",
-    "summary": "Hiermee worden {{files}} bestand(en) en {{folders}} map(pen) verwijderd, in totaal {{size}}.",
+    "summary": "Hiermee worden {{files}} en {{folders}} verwijderd, in totaal {{size}}.",
+    "files_one": "{{count}} bestand",
+    "files_other": "{{count}} bestanden",
+    "folders_one": "{{count}} map",
+    "folders_other": "{{count}} mappen",
     "permanent": "Verwijderde items kunnen niet worden hersteld.",
     "sharesWarning": "Deze shares verliezen items:",
     "partial": "Sommige items konden niet worden verwijderd. De lijst is vernieuwd.",
@@ -108,17 +111,20 @@
     "cancel": "{{name}} annuleren",
     "state": {
       "preparing": "Voorbereiden",
-      "queued": "In de wachtrij",
+      "queued": "In wachtrij",
       "retrying": "Verbinding verbroken. Opnieuw proberen.",
       "paused": "Gepauzeerd",
       "done": "Voltooid",
       "canceled": "Geannuleerd"
     },
     "dock": {
-      "active": "Bestanden uploaden: {{n}} · {{percent}}",
+      "active_one": "{{n}} bestand uploaden · {{percent}}",
+      "active_other": "{{n}} bestanden uploaden · {{percent}}",
       "eta": "Nog ongeveer {{time}}",
-      "done": "Geüploade bestanden: {{n}}",
-      "failed": "Mislukt: {{n}}",
+      "done_one": "{{n}} bestand geüpload",
+      "done_other": "{{n}} bestanden geüpload",
+      "failed_one": "Mislukt: {{n}}",
+      "failed_other": "Mislukt: {{n}}",
       "open": "Tonen",
       "close": "Sluiten"
     }
@@ -136,5 +142,6 @@
       "size": "Grootte",
       "added": "Toegevoegd"
     }
-  }
+  },
+  "shareHint": "Selecteer de bestanden en mappen die je wilt delen en kies daarna Delen in de balk boven de lijst."
 }

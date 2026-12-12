@@ -693,12 +693,14 @@ async fn it_mfa_token_burns_after_5_failures() {
     assert_eq!(failures, 14);
     assert_eq!(stack.mfa_last_step(ada).await, enabled_step);
 
-    let again = stack.mfa_challenge(16).await;
+    // Success clears the failures counted against its own address only.
+    let again = stack.mfa_challenge(14).await;
     let completed = stack
-        .mfa_complete(&again, &stack.mfa_code(&enabled), 17)
+        .mfa_complete(&again, &stack.mfa_code(&enabled), 14)
         .await;
     assert_eq!(completed.status, StatusCode::OK, "{}", completed.text());
-    assert_eq!(stack.lock_row(ada).await.0, 0);
+    assert_eq!(stack.lock_row_at(ada, 14).await.0, 0);
+    assert!(stack.lock_row(ada).await.0 > 0);
     stack.stop().await;
 }
 
@@ -782,21 +784,24 @@ async fn it_mfa_failures_feed_durable_lockout() {
         stack.lock_row(ada).await,
         (3, Some(stamp(failed_at + Duration::from_secs(7 * 60))), 1)
     );
+    // The lock holds for the address the failures came from (host 12).
     let locked = stack
-        .mfa_complete(&token, &stack.mfa_code(&enabled), 13)
+        .mfa_complete(&token, &stack.mfa_code(&enabled), 12)
         .await;
     assert_code(&locked, StatusCode::TOO_MANY_REQUESTS, "AUTH_LOCKED");
     assert_eq!(locked.retry_after(), Some(7 * 60));
     assert!(locked.set_cookies().is_empty());
     assert_eq!(stack.mfa_last_step(ada).await, step);
     assert_eq!(stack.mfa_pending_for(&token).await.unwrap().mfa_attempts, 3);
+    // Password sign-in from that address hides the lock behind the answer
+    // a wrong password gets.
     assert_code(
-        &stack.login("ada", PASSWORD, 14).await,
-        StatusCode::TOO_MANY_REQUESTS,
-        "AUTH_LOCKED",
+        &stack.login("ada", PASSWORD, 12).await,
+        StatusCode::UNAUTHORIZED,
+        "AUTH_INVALID_CREDENTIALS",
     );
     assert_code(
-        &stack.login("ada", WRONG, 15).await,
+        &stack.login("ada", WRONG, 12).await,
         StatusCode::UNAUTHORIZED,
         "AUTH_INVALID_CREDENTIALS",
     );
@@ -804,14 +809,14 @@ async fn it_mfa_failures_feed_durable_lockout() {
     stack.clock.advance(Duration::from_secs(7 * 60));
     assert_code(
         &stack
-            .mfa_complete(&token, &stack.mfa_code(&enabled), 16)
+            .mfa_complete(&token, &stack.mfa_code(&enabled), 12)
             .await,
         StatusCode::UNAUTHORIZED,
         "AUTH_2FA_CHALLENGE_EXPIRED",
     );
-    let fresh = stack.mfa_challenge(17).await;
+    let fresh = stack.mfa_challenge(12).await;
     let completed = stack
-        .mfa_complete(&fresh, &stack.mfa_code(&enabled), 18)
+        .mfa_complete(&fresh, &stack.mfa_code(&enabled), 12)
         .await;
     assert_eq!(completed.status, StatusCode::OK, "{}", completed.text());
     assert_eq!(stack.lock_row(ada).await.0, 0);

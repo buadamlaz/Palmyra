@@ -7,7 +7,12 @@ import "@fontsource/outfit/500.css";
 import "@fontsource/outfit/600.css";
 import "@fontsource/outfit/700.css";
 import "antd/dist/reset.css";
+import { z } from "zod";
 import { App } from "./app/App";
+
+// zod compiles object parsers with `new Function` when it can; the CSP forbids
+// eval, so every probe would be blocked and reported. Parse without it.
+z.config({ jitless: true });
 
 const container = document.getElementById("root");
 if (!container) {

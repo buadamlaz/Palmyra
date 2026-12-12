@@ -6,7 +6,7 @@
     "copied": "Tautan disalin",
     "open": "Detail",
     "openPage": "Buka halaman unggah",
-    "edit": "Edit",
+    "edit": "Ubah",
     "disable": "Nonaktifkan",
     "enable": "Aktifkan",
     "delete": "Hapus",
@@ -23,7 +23,8 @@
     "actions": "Tindakan"
   },
   "search": {
-    "label": "Cari tautan penerimaan"
+    "label": "Cari tautan penerimaan",
+    "placeholder": "Cari tautan penerimaan…"
   },
   "filter": {
     "label": "Tampilkan",
@@ -62,7 +63,7 @@
   "layout": {
     "standard": "Tata letak default",
     "standardHelp": "Kartu unggah sederhana.",
-    "hero": "Gaya WeTransfer",
+    "hero": "Latar belakang penuh",
     "heroHelp": "Latar belakang layar penuh dengan kartu unggah di atasnya."
   },
   "summary": {
@@ -74,7 +75,7 @@
   },
   "form": {
     "title": "Buat tautan penerimaan",
-    "editTitle": "Edit tautan penerimaan",
+    "editTitle": "Ubah tautan penerimaan",
     "name": "Nama tautan",
     "namePlaceholder": "Contoh: Dokumen proyek, Foto pernikahan",
     "nameRequired": "Nama tautan wajib diisi.",
@@ -90,7 +91,7 @@
     "passwordHelp": "Pengunggah memasukkan kata sandi ini sebelum dapat mengirim file.",
     "passwordKeep": "Biarkan kosong untuk mempertahankan kata sandi saat ini.",
     "passwordRequired": "Masukkan kata sandi atau buat otomatis.",
-    "passwordMin": "Minimal {{n}} karakter.",
+    "passwordMin_other": "Minimal {{n}} karakter.",
     "passwordMix": "Gunakan setidaknya satu huruf dan satu angka.",
     "generate": "Buat otomatis",
     "maxFiles": "Jumlah file maksimum",
@@ -118,7 +119,7 @@
     "otherPlaceholder": "mis. dwg, psd, ai",
     "otherRequired": "Masukkan setidaknya satu ekstensi.",
     "otherInvalid": "Hanya huruf dan angka, maksimal 16 untuk masing-masing.",
-    "tooMany": "Maksimal {{n}} ekstensi secara total."
+    "tooMany_other": "Maksimal {{n}} ekstensi secara total."
   },
   "fields": {
     "help": "Apa yang diminta halaman unggah.",
@@ -138,7 +139,8 @@
     "total": "Hingga {{size}}",
     "close": "Tutup",
     "downloadQr": "Unduh kode QR",
-    "qr": "Kode QR tautan penerimaan"
+    "qr": "Kode QR tautan penerimaan",
+    "qrFailed": "Kode QR tidak dapat disimpan. Coba lagi."
   },
   "detail": {
     "title": "Detail tautan penerimaan",

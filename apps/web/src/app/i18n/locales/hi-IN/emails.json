@@ -20,8 +20,8 @@
   "reverse_share_invite.password": "यह अपलोड पेज पासवर्ड से सुरक्षित है। पासवर्ड भेजने वाले से माँगें; पासवर्ड कभी भी ई-मेल से नहीं भेजे जाते।",
   "reverse_share_invite.subject": "{{ sender_name }} ने आपको {{ app_name }} पर फ़ाइलें अपलोड करने के लिए आमंत्रित किया",
   "reverse_share_owner_notify.action": "अपलोड की समीक्षा करें",
-  "reverse_share_owner_notify.body": "{{ uploader_name }} ने आपके रिवर्स शेयर “{{ link_name }}” पर फ़ाइलें अपलोड की हैं।",
-  "reverse_share_owner_notify.files": "{{ file_count }} फ़ाइल(ें): {{ file_names }}",
+  "reverse_share_owner_notify.body": "{{ uploader_name }} ने आपके प्राप्ति लिंक “{{ link_name }}” पर फ़ाइलें अपलोड की हैं।",
+  "reverse_share_owner_notify.files": "फ़ाइलें ({{ file_count }}): {{ file_names }}",
   "reverse_share_owner_notify.subject": "{{ app_name }} पर “{{ link_name }}” के लिए नया अपलोड",
   "security_notification.action": "खाता सुरक्षा की समीक्षा करें",
   "security_notification.event.password_changed": "आपका {{ app_name }} पासवर्ड बदल दिया गया है।",
@@ -31,7 +31,7 @@
   "security_notification.subject": "आपके {{ app_name }} खाते के लिए सुरक्षा सूचना",
   "share_recipient_notify.action": "साझा की गई फ़ाइलें खोलें",
   "share_recipient_notify.body": "{{ sender_name }} ने “{{ share_name }}” आपके साथ साझा किया।",
-  "share_recipient_notify.files": "{{ file_count }} फ़ाइल(ें): {{ file_names }}",
+  "share_recipient_notify.files": "फ़ाइलें ({{ file_count }}): {{ file_names }}",
   "share_recipient_notify.password": "यह लिंक पासवर्ड से सुरक्षित है। पासवर्ड भेजने वाले से माँगें; पासवर्ड कभी भी ई-मेल से नहीं भेजे जाते।",
   "share_recipient_notify.subject": "{{ sender_name }} ने {{ app_name }} पर आपके साथ फ़ाइलें साझा कीं"
 }

@@ -26,12 +26,20 @@
   },
   "stats": {
     "files": "File",
-    "filesNote": "{{n}} aggiunti questa settimana",
+    "filesNote_one": "{{n}} aggiunto questa settimana",
+    "filesNote_many": "{{n}} aggiunti questa settimana",
+    "filesNote_other": "{{n}} aggiunti questa settimana",
     "shares": "Condivisioni attive",
-    "sharesNote": "{{n}} scadono entro 7 giorni",
+    "sharesNote_one": "{{n}} scade entro 7 giorni",
+    "sharesNote_many": "{{n}} scadono entro 7 giorni",
+    "sharesNote_other": "{{n}} scadono entro 7 giorni",
     "downloads": "Download",
-    "downloadsNote": "{{n}} visualizzazioni di pagina in totale",
+    "downloadsNote_one": "{{n}} visualizzazione di pagina in totale",
+    "downloadsNote_many": "{{n}} visualizzazioni di pagina in totale",
+    "downloadsNote_other": "{{n}} visualizzazioni di pagina in totale",
     "received": "File ricevuti",
-    "receivedNote": "{{n}} link di ricezione attivi"
+    "receivedNote_one": "{{n}} link di ricezione attivo",
+    "receivedNote_many": "{{n}} link di ricezione attivi",
+    "receivedNote_other": "{{n}} link di ricezione attivi"
   }
 }

@@ -16,7 +16,8 @@ use crate::features::audit::model::{
 };
 use crate::features::audit::service::AuditService;
 use crate::features::email::link_mail::{
-    cooldown, hourly_room, sender_name, LinkMail, MAX_LINK_ADDRESSES, SHARE_RECIPIENTS,
+    self, address_cooldown, hourly_room, sender_name, LinkMail, MAX_LINK_ADDRESSES,
+    SHARE_RECIPIENTS,
 };
 use crate::features::email::model::{DisplayText, FileNames, MailParams, MAX_FILE_NAMES};
 use crate::features::email::EmailService;
@@ -525,17 +526,25 @@ impl ShareService {
                     .await?
                     .ok_or(ShareError::RecipientNotFound)?;
                 ensure_mailable(&record, now)?;
-                let smtp = self.settings.load().smtp.is_available();
+                let settings = self.settings.load();
+                if !link_mail::enabled(&settings) {
+                    return Err(ShareError::MailDisabled);
+                }
+                let smtp = settings.smtp.is_available();
+                let email = Email::parse(&row.email)
+                    .map_err(|_| ShareError::RepositoryInvariant { column: "email" })?;
                 if smtp {
-                    if let Some(limit) = cooldown(row.last_mailed_at, now) {
+                    let cooling = address_cooldown(tx.executor(), caller.owner, &email, now);
+                    if let Some(limit) = cooling.await? {
                         return Err(ShareError::MailLimited(limit));
                     }
-                    if let Some(limit) = hourly_room(tx.executor(), caller.owner, now, 1).await? {
+                    let cap = settings.public_links.link_mail_instance_hourly_limit;
+                    if let Some(limit) =
+                        hourly_room(tx.executor(), caller.owner, now, 1, cap).await?
+                    {
                         return Err(ShareError::MailLimited(limit));
                     }
                 }
-                let email = Email::parse(&row.email)
-                    .map_err(|_| ShareError::RepositoryInvariant { column: "email" })?;
                 let params = self.mail_params(tx, caller.owner, &record).await?;
                 let mail = LinkMail {
                     owner: caller.owner,
@@ -581,6 +590,10 @@ impl ShareService {
         if emails.is_empty() {
             return Ok((0, 0));
         }
+        let settings = self.settings.load();
+        if notify && !link_mail::enabled(&settings) {
+            return Err(ShareError::MailDisabled);
+        }
         let parent = id.to_string();
         let existing = SHARE_RECIPIENTS.list(tx.executor(), &parent).await?;
         let fresh: Vec<&Email> = emails
@@ -597,14 +610,17 @@ impl ShareService {
         if fresh.is_empty() {
             return Ok((0, 0));
         }
-        let smtp = notify && self.settings.load().smtp.is_available();
+        let smtp = notify && settings.smtp.is_available();
         let params = if notify {
             let record = repo::find_owned(tx.executor(), owner, id)
                 .await?
                 .ok_or(ShareError::NotFound)?;
             ensure_mailable(&record, now)?;
             if smtp {
-                if let Some(limit) = hourly_room(tx.executor(), owner, now, fresh.len()).await? {
+                let cap = settings.public_links.link_mail_instance_hourly_limit;
+                if let Some(limit) =
+                    hourly_room(tx.executor(), owner, now, fresh.len(), cap).await?
+                {
                     return Err(ShareError::MailLimited(limit));
                 }
             }

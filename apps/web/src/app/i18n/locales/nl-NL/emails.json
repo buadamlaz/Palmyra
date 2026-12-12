@@ -20,8 +20,8 @@
   "reverse_share_invite.password": "Deze uploadpagina is beveiligd met een wachtwoord. Vraag het aan de afzender; wachtwoorden worden nooit per e-mail verstuurd.",
   "reverse_share_invite.subject": "{{ sender_name }} nodigt je uit om bestanden te uploaden op {{ app_name }}",
   "reverse_share_owner_notify.action": "Uploads bekijken",
-  "reverse_share_owner_notify.body": "{{ uploader_name }} heeft bestanden geüpload naar je omgekeerde share ‘{{ link_name }}’.",
-  "reverse_share_owner_notify.files": "{{ file_count }} bestand(en): {{ file_names }}",
+  "reverse_share_owner_notify.body": "{{ uploader_name }} heeft bestanden geüpload via je ontvanglink ‘{{ link_name }}’.",
+  "reverse_share_owner_notify.files": "Bestanden ({{ file_count }}): {{ file_names }}",
   "reverse_share_owner_notify.subject": "Nieuwe upload naar ‘{{ link_name }}’ op {{ app_name }}",
   "security_notification.action": "Accountbeveiliging controleren",
   "security_notification.event.password_changed": "Je {{ app_name }}-wachtwoord is gewijzigd.",
@@ -31,7 +31,7 @@
   "security_notification.subject": "Beveiligingsmelding voor je {{ app_name }}-account",
   "share_recipient_notify.action": "Gedeelde bestanden openen",
   "share_recipient_notify.body": "{{ sender_name }} heeft ‘{{ share_name }}’ met je gedeeld.",
-  "share_recipient_notify.files": "{{ file_count }} bestand(en): {{ file_names }}",
+  "share_recipient_notify.files": "Bestanden ({{ file_count }}): {{ file_names }}",
   "share_recipient_notify.password": "Deze link is beveiligd met een wachtwoord. Vraag het aan de afzender; wachtwoorden worden nooit per e-mail verstuurd.",
   "share_recipient_notify.subject": "{{ sender_name }} heeft bestanden met je gedeeld op {{ app_name }}"
 }

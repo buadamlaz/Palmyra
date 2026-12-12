@@ -24,7 +24,8 @@
     "actions": "פעולות"
   },
   "search": {
-    "label": "חיפוש שיתופים"
+    "label": "חיפוש שיתופים",
+    "placeholder": "חיפוש שיתופים…"
   },
   "filter": {
     "label": "הצג",
@@ -61,7 +62,9 @@
     "maxLifetime": "מנהל המערכת מגביל קישורים ל-{{days}} ימים.",
     "password": "סיסמה",
     "passwordHelp": "המבקרים מזינים סיסמה זו לפני שהם רואים את הקבצים.",
-    "passwordMin": "לפחות {{n}} תווים.",
+    "passwordMin_one": "לפחות תו אחד.",
+    "passwordMin_two": "לפחות {{n}} תווים.",
+    "passwordMin_other": "לפחות {{n}} תווים.",
     "passwordMix": "הסיסמה חייבת לכלול לפחות אות אחת וספרה אחת.",
     "generate": "יצירה",
     "maxViews": "מגבלת צפיות",
@@ -84,18 +87,21 @@
     "passwordRequired": "הזינו סיסמה או צרו אחת.",
     "passwordKeep": "השאירו ריק כדי לשמור על הסיסמה הנוכחית.",
     "advanced": "אפשרויות מתקדמות",
-    "recipients": "שליחה בדוא\"ל",
+    "recipients": "שליחה בדוא״ל",
     "recipientsHelp": "כל כתובת מקבלת את הקישור מיד עם יצירת השיתוף. הסיסמה לעולם לא נכללת.",
-    "recipientsNoSmtp": "הדוא\"ל לא מוגדר בשרת הזה."
+    "recipientsNoSmtp": "הדוא״ל לא מוגדר בשרת הזה."
   },
   "created": {
     "title": "קישור שיתוף",
-    "downloads": "{{n}} הורדות",
+    "downloads_one": "הורדה אחת",
+    "downloads_two": "{{n}} הורדות",
+    "downloads_other": "{{n}} הורדות",
     "until": "עד {{date}}",
     "ready": "קישור השיתוף שלך מוכן:",
     "close": "סגירה",
     "downloadQr": "הורדת קוד QR",
-    "qr": "קוד QR של קישור השיתוף"
+    "qr": "קוד QR של קישור השיתוף",
+    "qrFailed": "לא ניתן היה לשמור את קוד ה-QR. נסו שוב."
   },
   "detail": {
     "title": "פרטי השיתוף",

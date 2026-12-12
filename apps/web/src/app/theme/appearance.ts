@@ -83,6 +83,11 @@ export const PALMYRA_TOKENS = {
   light: {
     ...SHARED_TOKENS,
     colorSuccess: "#15803d",
+    // The algorithm derives a grey-green background from this dark seed, and
+    // green text on it fails contrast (2.7:1). These are antd's standard pale
+    // success tints, like the other status colours get: 5:1 with the text.
+    colorSuccessBg: "#f6ffed",
+    colorSuccessBorder: "#b7eb8f",
     colorWarning: "#b45309",
     colorError: "#c81e1e",
     colorInfo: "#1d4ed8",

@@ -136,7 +136,7 @@ describe("user detail", () => {
 });
 
 describe("identity edit", () => {
-  test("sends only the changed identity fields and never e-mail, role, activation or quota", async () => {
+  test("sends only the changed identity fields and never email, role, activation or quota", async () => {
     const { state, user } = await openUser(GRACE_ID);
     const identity = section("user-identity");
     const save = within(identity).getByRole("button", { name: "Save changes" });
@@ -604,13 +604,13 @@ describe("quota override", () => {
   });
 });
 
-describe("e-mail change", () => {
+describe("email change", () => {
   test("starting a change leaves the canonical address alone and shows the pending address", async () => {
     const { state, user } = await openUser(GRACE_ID);
     const email = section("user-email");
 
-    await user.type(within(email).getByLabelText("New e-mail address"), "grace@new.test");
-    await user.click(within(email).getByRole("button", { name: "Start e-mail change" }));
+    await user.type(within(email).getByLabelText("New email address"), "grace@new.test");
+    await user.click(within(email).getByRole("button", { name: "Start email change" }));
 
     expect(
       await within(email).findByText(
@@ -630,10 +630,10 @@ describe("e-mail change", () => {
     const { user } = await openUser(GRACE_ID);
     const email = section("user-email");
 
-    await user.type(within(email).getByLabelText("New e-mail address"), "ada@example.test");
-    await user.click(within(email).getByRole("button", { name: "Start e-mail change" }));
+    await user.type(within(email).getByLabelText("New email address"), "ada@example.test");
+    await user.click(within(email).getByRole("button", { name: "Start email change" }));
 
-    expect(await within(email).findByText("This e-mail address is already in use.")).toBeDefined();
+    expect(await within(email).findByText("This email address is already in use.")).toBeDefined();
   });
 
   test("a pending change can be resent and cancelled after a confirmation", async () => {
@@ -651,9 +651,7 @@ describe("e-mail change", () => {
     expect(state.actions).toEqual(["email-resend"]);
     await user.click(within(dialog).getByRole("button", { name: "Cancel change" }));
 
-    expect(
-      await within(email).findByText("The pending e-mail change was cancelled."),
-    ).toBeDefined();
+    expect(await within(email).findByText("The pending email change was canceled.")).toBeDefined();
     expect(state.actions).toEqual(["email-resend", "email-cancel"]);
     await waitFor(() => {
       expect(within(email).queryByTestId("pending-email-notice")).toBeNull();
@@ -671,11 +669,11 @@ describe("e-mail change", () => {
     const email = section("user-email");
     await stale.user.click(within(email).getByRole("button", { name: "Resend verification" }));
     expect(
-      await within(email).findByText("This user has no pending e-mail change to resend."),
+      await within(email).findByText("This user has no pending email change to resend."),
     ).toBeDefined();
   });
 
-  test("resending without SMTP shows the stable e-mail-unavailable message", async () => {
+  test("resending without SMTP shows the stable email-unavailable message", async () => {
     const { user } = await openUser(GRACE_ID, {
       users: [userFixture({ id: GRACE_ID, pendingEmail: "grace@new.test" })],
       failures: {
@@ -685,9 +683,7 @@ describe("e-mail change", () => {
     const email = section("user-email");
     await user.click(within(email).getByRole("button", { name: "Resend verification" }));
 
-    expect(
-      await within(email).findByText(/E-mail isn't configured on this instance/),
-    ).toBeDefined();
+    expect(await within(email).findByText(/Email isn't configured on this instance/)).toBeDefined();
   });
 });
 

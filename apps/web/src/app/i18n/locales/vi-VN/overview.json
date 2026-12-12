@@ -26,12 +26,12 @@
   },
   "stats": {
     "files": "Tệp",
-    "filesNote": "Tuần này thêm {{n}} tệp",
+    "filesNote_other": "Tuần này thêm {{n}} tệp",
     "shares": "Chia sẻ đang hoạt động",
-    "sharesNote": "{{n}} sẽ hết hạn trong 7 ngày",
+    "sharesNote_other": "{{n}} sẽ hết hạn trong 7 ngày",
     "downloads": "Lượt tải xuống",
-    "downloadsNote": "Tổng {{n}} lượt xem trang",
+    "downloadsNote_other": "Tổng {{n}} lượt xem trang",
     "received": "Tệp đã nhận",
-    "receivedNote": "{{n}} liên kết nhận tệp đang hoạt động"
+    "receivedNote_other": "{{n}} liên kết nhận tệp đang hoạt động"
   }
 }

@@ -1,6 +1,5 @@
 {
   "pageTitle": "I miei file",
-  "title": "I miei file",
   "actions": {
     "createFolder": "Crea cartella",
     "preview": "Anteprima",
@@ -24,7 +23,6 @@
     "description": "Descrizione"
   },
   "breadcrumb": {
-    "label": "Percorso cartella",
     "root": "I miei file"
   },
   "search": {
@@ -47,7 +45,8 @@
   },
   "name": {
     "label": "Nome",
-    "required": "Inserisci un nome."
+    "required": "Inserisci un nome.",
+    "renamed": "Quel nome era già in uso, quindi è stato salvato come «{{name}}»."
   },
   "create": {
     "title": "Crea cartella",
@@ -65,7 +64,13 @@
   },
   "delete": {
     "title": "Elimina elementi",
-    "summary": "Verranno eliminati {{files}} file e {{folders}} cartelle, {{size}} in totale.",
+    "summary": "Verranno eliminati {{files}} e {{folders}}, {{size}} in totale.",
+    "files_one": "{{count}} file",
+    "files_many": "{{count}} file",
+    "files_other": "{{count}} file",
+    "folders_one": "{{count}} cartella",
+    "folders_many": "{{count}} cartelle",
+    "folders_other": "{{count}} cartelle",
     "permanent": "Gli elementi eliminati non possono essere ripristinati.",
     "sharesWarning": "Queste condivisioni perderanno degli elementi:",
     "partial": "Non è stato possibile eliminare alcuni elementi. L'elenco è stato aggiornato.",
@@ -115,10 +120,16 @@
       "canceled": "Annullato"
     },
     "dock": {
-      "active": "Caricamento file: {{n}} · {{percent}}",
+      "active_one": "Caricamento di {{n}} file · {{percent}}",
+      "active_many": "Caricamento di {{n}} file · {{percent}}",
+      "active_other": "Caricamento di {{n}} file · {{percent}}",
       "eta": "Mancano circa {{time}}",
-      "done": "File caricati: {{n}}",
-      "failed": "Non riusciti: {{n}}",
+      "done_one": "{{n}} file caricato",
+      "done_many": "{{n}} file caricati",
+      "done_other": "{{n}} file caricati",
+      "failed_one": "Non riusciti: {{n}}",
+      "failed_many": "Non riusciti: {{n}}",
+      "failed_other": "Non riusciti: {{n}}",
       "open": "Mostra",
       "close": "Chiudi"
     }
@@ -136,5 +147,6 @@
       "size": "Dimensione",
       "added": "Aggiunto"
     }
-  }
+  },
+  "shareHint": "Per creare una condivisione, seleziona i file e le cartelle da condividere, poi scegli Condividi nella barra sopra l’elenco."
 }

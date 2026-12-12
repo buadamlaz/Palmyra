@@ -35,16 +35,18 @@
     "titleShare": "メールで送信済み",
     "titleInvite": "メールで招待済み",
     "noSmtp": "このサーバーではメールが設定されていないため、リンクをメールで送信できません。管理者は設定でSMTPを設定できます。",
+    "disabled": "このサーバーではリンクのメール送信が無効になっています。別の方法でリンクを共有してください。",
     "passwordNote": "リンクのパスワードがメールに記載されることはありません。パスワードは別の方法で受信者に伝えてください。",
     "add": "メールアドレス",
     "placeholder": "name@example.com, another@example.com",
     "send": "送信",
     "required": "メールアドレスを1件以上入力してください。",
     "invalid": "無効なアドレスがあります(赤で表示)。",
-    "tooMany": "1つのリンクを送信できるのは最大{{n}}件のアドレスまでです。",
+    "tooMany_other": "このリンクにはあと {{n}} 件のアドレスを追加できます。",
     "empty": "まだ誰にも送信されていません。",
     "notSent": "未送信",
-    "sentAt": "最終送信 {{date}}(合計 {{count}} 回)",
+    "notSentCooldown": "未送信：このアドレスには最近メールを送信しました。後でもう一度送信してください。",
+    "sentAt_other": "最終送信 {{date}}(合計 {{count}} 回)",
     "resend": "再送信",
     "remove": "削除",
     "cancel": "キャンセル",
@@ -56,5 +58,8 @@
       "failed": "失敗",
       "skipped_no_smtp": "未送信(SMTPなし)"
     }
+  },
+  "search": {
+    "submit": "検索"
   }
 }

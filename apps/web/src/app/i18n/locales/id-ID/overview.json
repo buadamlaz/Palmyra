@@ -12,12 +12,12 @@
   },
   "quick": {
     "files": {
-      "title": "File saya",
+      "title": "File Saya",
       "description": "Unggah, atur, dan kelola file Anda"
     },
     "shares": {
-      "title": "Berbagi saya",
-      "description": "Buat dan kelola berbagi file"
+      "title": "Tautan Saya",
+      "description": "Buat dan kelola tautan berbagi file"
     },
     "receive": {
       "title": "Tautan penerimaan",
@@ -26,12 +26,12 @@
   },
   "stats": {
     "files": "File",
-    "filesNote": "{{n}} ditambahkan minggu ini",
-    "shares": "Tautan aktif",
-    "sharesNote": "{{n}} kedaluwarsa dalam 7 hari",
+    "filesNote_other": "{{n}} ditambahkan minggu ini",
+    "shares": "Tautan berbagi aktif",
+    "sharesNote_other": "{{n}} kedaluwarsa dalam 7 hari",
     "downloads": "Unduhan",
-    "downloadsNote": "Total {{n}} tayangan halaman",
+    "downloadsNote_other": "Total {{n}} tayangan halaman",
     "received": "File diterima",
-    "receivedNote": "{{n}} tautan penerimaan aktif"
+    "receivedNote_other": "{{n}} tautan penerimaan aktif"
   }
 }

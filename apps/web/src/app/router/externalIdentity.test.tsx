@@ -199,7 +199,7 @@ async function confirmWithPassword(user: ReturnType<typeof userEvent.setup>) {
 }
 
 describe("component_identity_links", () => {
-  test("linked accounts render provider, e-mail and dates but never the external subject or an avatar", async () => {
+  test("linked accounts render provider, email and dates but never the external subject or an avatar", async () => {
     renderSecurity(
       "/settings/security",
       {},

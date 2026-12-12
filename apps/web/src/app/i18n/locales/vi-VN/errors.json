@@ -10,7 +10,9 @@
   },
   "details": {
     "requestId": "Mã yêu cầu: {{requestId}}",
-    "errorCode": "Mã lỗi: {{code}}"
+    "errorCode": "Mã lỗi: {{code}}",
+    "retryAfter": "Bạn có thể thử lại sau {{time}}.",
+    "retry": "Thử lại"
   },
   "message": {
     "validation": "Một số thông tin đã nhập không hợp lệ. Hãy kiểm tra và thử lại.",
@@ -23,6 +25,10 @@
     "serviceUnavailable": "Palmyra tạm thời không khả dụng. Hãy thử lại sau giây lát.",
     "listingChanged": "Danh sách này đã thay đổi trong lúc bạn duyệt. Hãy tải lại để tiếp tục.",
     "rateLimited": "Quá nhiều lần thử. Hãy đợi một lát rồi thử lại.",
+    "linkMailCooldown": "Địa chỉ này vừa được gửi email cách đây vài phút. Hãy thử lại sau.",
+    "linkMailHourly": "Bạn đã gửi số email liên kết tối đa trong một giờ. Hãy thử lại sau.",
+    "linkMailInstanceHourly": "Máy chủ này đã gửi số email liên kết tối đa trong một giờ. Hãy thử lại sau.",
+    "linkMailDisabled": "Tính năng gửi liên kết qua email đã bị tắt trên máy chủ này.",
     "securityCheckFailed": "Palmyra không thể xác minh yêu cầu này. Hãy tải lại trang và thử lại.",
     "idempotencyConflict": "Yêu cầu này đã được gửi với thông tin khác. Hãy tải lại trang và thử lại.",
     "requestInProgress": "Yêu cầu này vẫn đang được xử lý. Hãy đợi một lát trước khi thử lại.",

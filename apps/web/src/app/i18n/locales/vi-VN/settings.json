@@ -1,11 +1,8 @@
 {
-  "title": "Cài đặt",
   "sections": {
-    "label": "Các mục cài đặt",
     "profile": "Hồ sơ",
     "appearance": "Giao diện",
-    "security": "Bảo mật",
-    "sessions": "Phiên"
+    "security": "Bảo mật"
   },
   "profile": {
     "title": "Hồ sơ",

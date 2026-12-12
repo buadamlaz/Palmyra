@@ -35,16 +35,18 @@
     "titleShare": "Dikirim lewat email",
     "titleInvite": "Diundang lewat email",
     "noSmtp": "Email belum diatur di server ini, sehingga tautan tidak dapat dikirim lewat email. Administrator dapat mengatur SMTP di Pengaturan.",
+    "disabled": "Pengiriman tautan lewat email dinonaktifkan di server ini. Bagikan tautan dengan cara lain.",
     "passwordNote": "Kata sandi tautan tidak pernah disertakan dalam email. Sampaikan kata sandi kepada penerima dengan cara lain.",
     "add": "Alamat email",
     "placeholder": "nama@example.com, lainnya@example.com",
     "send": "Kirim",
     "required": "Masukkan setidaknya satu alamat email.",
     "invalid": "Satu alamat atau lebih tidak valid (ditandai merah).",
-    "tooMany": "Satu tautan dapat dikirim ke maksimal {{n}} alamat.",
+    "tooMany_other": "Anda dapat menambahkan {{n}} alamat lagi ke tautan ini.",
     "empty": "Belum dikirim ke siapa pun.",
     "notSent": "Belum dikirim",
-    "sentAt": "Terakhir dikirim {{date}} (total {{count}})",
+    "notSentCooldown": "Tidak terkirim: alamat ini baru saja menerima email. Kirim lagi nanti.",
+    "sentAt_other": "Terakhir dikirim {{date}} (total {{count}})",
     "resend": "Kirim ulang",
     "remove": "Hapus",
     "cancel": "Batal",
@@ -56,5 +58,8 @@
       "failed": "Gagal",
       "skipped_no_smtp": "Tidak terkirim (tanpa SMTP)"
     }
+  },
+  "search": {
+    "submit": "Cari"
   }
 }

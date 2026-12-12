@@ -19,6 +19,7 @@ import {
   Flex,
   Form,
   Input,
+  type InputRef,
   InputNumber,
   Modal,
   QRCode,
@@ -35,6 +36,7 @@ import dayjs, { type Dayjs } from "dayjs";
 import { type ReactNode, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ErrorAlert } from "../../../shared/errors";
+import { useFocusOnOpen } from "../../../shared/ui/dialogFocus";
 import { formatBytes } from "../../../shared/format/bytes";
 import { formatDateTime } from "../../../shared/format/dateTime";
 import { downloadQr, hasLetterAndDigit, randomPassword } from "../../../shared/ui/links";
@@ -114,6 +116,9 @@ export function ReverseShareFormModal(props: Props) {
   const limited = maxDays > 0;
   const [open, setOpen] = useState<string | undefined>(undefined);
   const [created, setCreated] = useState<ReverseShare | null>(null);
+  const [qrFailed, setQrFailed] = useState(false);
+  const nameInput = useRef<InputRef>(null);
+  const focusName = useFocusOnOpen(nameInput);
   const failure = create.error ?? update.error ?? password.error;
   const busy = create.isPending || update.isPending || password.isPending;
 
@@ -224,7 +229,14 @@ export function ReverseShareFormModal(props: Props) {
               type="primary"
               icon={<IconDownload {...ICON} />}
               onClick={() => {
-                void downloadQr(qrBox.current, created.name ?? created.alias);
+                downloadQr(qrBox.current, created.name ?? created.alias).then(
+                  () => {
+                    setQrFailed(false);
+                  },
+                  () => {
+                    setQrFailed(true);
+                  },
+                );
               }}
             >
               {t("created.downloadQr")}
@@ -243,6 +255,7 @@ export function ReverseShareFormModal(props: Props) {
               aria-label={t("created.qr")}
             />
           </Flex>
+          {qrFailed ? <Alert type="warning" showIcon title={t("created.qrFailed")} /> : null}
           <Typography.Text type="secondary">{t("created.ready")}</Typography.Text>
           <Flex gap={token.marginXS}>
             <Input readOnly value={receiveUrl(created.alias)} aria-label={t("created.title")} />
@@ -286,8 +299,8 @@ export function ReverseShareFormModal(props: Props) {
         aria-label={t("form.unit")}
         style={{ width: 76 }}
         options={[
-          { value: "mb", label: "MB" },
-          { value: "gb", label: "GB" },
+          { value: "mb", label: "MiB" },
+          { value: "gb", label: "GiB" },
         ]}
       />
     </Form.Item>
@@ -316,7 +329,7 @@ export function ReverseShareFormModal(props: Props) {
     limits:
       total === null || total === undefined
         ? t("summary.unlimited")
-        : `${String(total)} ${(watch?.maxTotalUnit ?? "gb").toUpperCase()}`,
+        : formatBytes(toBytes(total, watch?.maxTotalUnit ?? "gb") ?? 0, i18n.language),
     types:
       groups.length === 0 ? t("summary.allTypes") : groups.map((g) => t(`types.${g}`)).join(", "),
     notify: smtp && watch?.notifyOwner === true ? t("summary.on") : t("summary.off"),
@@ -342,6 +355,7 @@ export function ReverseShareFormModal(props: Props) {
       okText={editing ? t("form.save") : t("form.submit")}
       cancelText={t("form.cancel")}
       okButtonProps={{ loading: busy, htmlType: "submit", form: "receive-form" }}
+      afterOpenChange={focusName}
       styles={{ body: { maxHeight: "calc(100vh - 180px)", overflowY: "auto" } }}
       destroyOnHidden
     >
@@ -374,7 +388,12 @@ export function ReverseShareFormModal(props: Props) {
           label={t("form.name")}
           rules={[{ required: true, whitespace: true, message: t("form.nameRequired") }]}
         >
-          <Input maxLength={255} autoComplete="off" placeholder={t("form.namePlaceholder")} />
+          <Input
+            ref={nameInput}
+            maxLength={255}
+            autoComplete="off"
+            placeholder={t("form.namePlaceholder")}
+          />
         </Form.Item>
 
         <Form.Item name="description" label={t("form.description")}>
@@ -496,7 +515,10 @@ export function ReverseShareFormModal(props: Props) {
                               : [{ required: true, message: t("form.passwordRequired") }]),
                             {
                               min: minPassword,
-                              message: t("form.passwordMin", { n: minPassword }),
+                              message: t("form.passwordMin", {
+                                n: minPassword,
+                                count: minPassword,
+                              }),
                             },
                             { max: 256 },
                             {
@@ -636,7 +658,9 @@ export function ReverseShareFormModal(props: Props) {
                           }
                           const all = extensionsOf({ groups: current, other: value ?? "" });
                           if (all !== null && all.length > MAX_EXTENSIONS) {
-                            throw new Error(t("types.tooMany", { n: MAX_EXTENSIONS }));
+                            throw new Error(
+                              t("types.tooMany", { n: MAX_EXTENSIONS, count: MAX_EXTENSIONS }),
+                            );
                           }
                         },
                       },

@@ -20,8 +20,8 @@
   "reverse_share_invite.password": "此上传页面受密码保护。请向发送者索取密码；密码绝不会通过电子邮件发送。",
   "reverse_share_invite.subject": "{{ sender_name }} 邀请您在 {{ app_name }} 上传文件",
   "reverse_share_owner_notify.action": "查看上传",
-  "reverse_share_owner_notify.body": "{{ uploader_name }} 向您的反向分享“{{ link_name }}”上传了文件。",
-  "reverse_share_owner_notify.files": "{{ file_count }} 个文件：{{ file_names }}",
+  "reverse_share_owner_notify.body": "{{ uploader_name }} 通过您的接收链接“{{ link_name }}”上传了文件。",
+  "reverse_share_owner_notify.files": "文件（{{ file_count }} 个）：{{ file_names }}",
   "reverse_share_owner_notify.subject": "{{ app_name }} 上的“{{ link_name }}”有新上传",
   "security_notification.action": "查看账户安全",
   "security_notification.event.password_changed": "您的 {{ app_name }} 密码已更改。",
@@ -29,9 +29,9 @@
   "security_notification.event.two_factor_disabled": "您 {{ app_name }} 账户的两步验证已停用。",
   "security_notification.event.two_factor_enabled": "您 {{ app_name }} 账户的两步验证已启用。",
   "security_notification.subject": "您 {{ app_name }} 账户的安全通知",
-  "share_recipient_notify.action": "打开共享文件",
-  "share_recipient_notify.body": "{{ sender_name }} 与您共享了“{{ share_name }}”。",
-  "share_recipient_notify.files": "{{ file_count }} 个文件：{{ file_names }}",
+  "share_recipient_notify.action": "打开分享的文件",
+  "share_recipient_notify.body": "{{ sender_name }} 与您分享了“{{ share_name }}”。",
+  "share_recipient_notify.files": "文件（{{ file_count }} 个）：{{ file_names }}",
   "share_recipient_notify.password": "此链接受密码保护。请向发送者索取密码；密码绝不会通过电子邮件发送。",
-  "share_recipient_notify.subject": "{{ sender_name }} 在 {{ app_name }} 上与您共享了文件"
+  "share_recipient_notify.subject": "{{ sender_name }} 在 {{ app_name }} 上与您分享了文件"
 }

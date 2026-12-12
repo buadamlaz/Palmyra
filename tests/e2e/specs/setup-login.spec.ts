@@ -81,7 +81,7 @@ test("e2e_setup_login_overview_smoke", async ({ page, browser }) => {
   await page.getByLabel("First name").fill(ADMIN.firstName);
   await page.getByLabel("Last name").fill(ADMIN.lastName);
   await page.getByLabel("Username").fill(ADMIN.username);
-  await page.getByLabel("E-mail").fill(ADMIN.email);
+  await page.getByLabel("Email").fill(ADMIN.email);
   await page.getByLabel("Password", { exact: true }).fill(ADMIN.password);
   await page.getByRole("button", { name: "Complete setup" }).dblclick();
 
@@ -110,7 +110,7 @@ test("e2e_setup_login_overview_smoke", async ({ page, browser }) => {
     login.getByRole("link", { name: /register|sign up/i }),
   ).toHaveCount(0);
 
-  await login.getByLabel("E-mail or username").fill("ADA@Example.test");
+  await login.getByLabel("Email or username").fill("ADA@Example.test");
   await login.getByLabel("Password", { exact: true }).fill("not the password");
   await login.getByRole("button", { name: "Sign in", exact: true }).click();
   await expect(login.getByRole("alert")).toContainText(
@@ -187,7 +187,7 @@ test("regression_R069_setup_atomic_and_idempotent", async ({ page }) => {
     appName: APP_NAME,
   });
 
-  await page.getByLabel("E-mail or username").fill("eve1");
+  await page.getByLabel("Email or username").fill("eve1");
   await page.getByLabel("Password", { exact: true }).fill("hijack password 1");
   await page.getByRole("button", { name: "Sign in", exact: true }).click();
   await expect(page.getByRole("alert")).toContainText(
@@ -200,7 +200,7 @@ const NEW_PASSWORD = "an entirely different passphrase";
 
 async function signIn(page: Page, identifier: string, password: string) {
   await page.goto("/login");
-  await page.getByLabel("E-mail or username").fill(identifier);
+  await page.getByLabel("Email or username").fill(identifier);
   await page.getByLabel("Password", { exact: true }).fill(password);
   await page.getByRole("button", { name: "Sign in", exact: true }).click();
   await expect(page.getByTestId("app-shell")).toBeVisible();
@@ -339,7 +339,7 @@ test("e2e_settings_appearance_profile_sessions_password", async ({
   const fresh = await browser.newContext();
   const freshPage = await fresh.newPage();
   await freshPage.goto("/login");
-  await freshPage.getByLabel("E-mail or username").fill(ADMIN.username);
+  await freshPage.getByLabel("Email or username").fill(ADMIN.username);
   await freshPage.getByLabel("Password", { exact: true }).fill(ADMIN.password);
   await freshPage.getByRole("button", { name: "Sign in", exact: true }).click();
   await expect(freshPage.getByRole("alert")).toContainText(
@@ -584,7 +584,7 @@ async function submitPasswordLogin(
 ) {
   for (;;) {
     await page.goto("/login");
-    await page.getByLabel("E-mail or username").fill(identifier);
+    await page.getByLabel("Email or username").fill(identifier);
     await page.getByLabel("Password", { exact: true }).fill(password);
     const [response] = await Promise.all([
       page.waitForResponse(
@@ -952,7 +952,7 @@ test("e2e_password_reset_via_smtp_sink", async ({ browser, baseURL }) => {
       forgotBodies.push(request.postDataJSON());
     }
   });
-  await page.getByLabel("E-mail or username").fill(KATHERINE.email);
+  await page.getByLabel("Email or username").fill(KATHERINE.email);
   await page.getByRole("button", { name: "Send reset instructions" }).click();
   await expect(page.getByTestId("forgot-password-sent")).toBeVisible();
   await expect(
@@ -1071,7 +1071,7 @@ test("e2e_admin_create_user_and_forced_change", async ({ browser }) => {
   await dialog.getByLabel("First name").fill(MARGARET.firstName);
   await dialog.getByLabel("Last name").fill(MARGARET.lastName);
   await dialog.getByLabel("Username").fill(MARGARET.username);
-  await dialog.getByLabel("E-mail address").fill(MARGARET.email);
+  await dialog.getByLabel("Email address").fill(MARGARET.email);
   await dialog
     .getByLabel("Temporary password")
     .fill(MARGARET.temporaryPassword);
@@ -1224,8 +1224,8 @@ test("e2e_admin_email_change_verification_link", async ({
   await adminPage.getByRole("link", { name: "Margaret Hamilton" }).click();
   const email = adminPage.getByTestId("user-email");
   await expect(email.getByTestId("canonical-email")).toHaveText(MARGARET.email);
-  await email.getByLabel("New e-mail address").fill(MARGARET_NEW_EMAIL);
-  await email.getByRole("button", { name: "Start e-mail change" }).click();
+  await email.getByLabel("New email address").fill(MARGARET_NEW_EMAIL);
+  await email.getByRole("button", { name: "Start email change" }).click();
   await completeRecentAuthIfAsked(
     adminPage,
     adminPage.getByText(
@@ -1271,7 +1271,7 @@ test("e2e_admin_email_change_verification_link", async ({
   await expect(
     page.getByRole("heading", {
       level: 1,
-      name: "Confirm your new e-mail address",
+      name: "Confirm your new email address",
     }),
   ).toBeVisible();
   await expect(page.getByText("Page not found")).toHaveCount(0);
@@ -1280,7 +1280,7 @@ test("e2e_admin_email_change_verification_link", async ({
 
   await expect(page.getByTestId("verify-email-success")).toBeVisible();
   await expect(
-    page.getByRole("heading", { level: 1, name: "E-mail address confirmed" }),
+    page.getByRole("heading", { level: 1, name: "Email address confirmed" }),
   ).toBeVisible();
   const token = verifyUrl.pathname.split("/").pop() ?? "";
   expect(verifyPosts).toEqual([{ token: decodeURIComponent(token) }]);

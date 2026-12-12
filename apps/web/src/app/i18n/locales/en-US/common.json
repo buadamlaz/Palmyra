@@ -35,16 +35,20 @@
     "titleShare": "Sent by email",
     "titleInvite": "Invited by email",
     "noSmtp": "Email is not set up on this server, so links cannot be sent by email. An administrator can set up SMTP in Settings.",
+    "disabled": "Sending links by email is turned off on this server. Share the link another way.",
     "passwordNote": "The link's password is never put in the email. Tell recipients the password another way.",
     "add": "Email addresses",
     "placeholder": "name@example.com, another@example.com",
     "send": "Send",
     "required": "Enter at least one email address.",
     "invalid": "One or more addresses are not valid (shown in red).",
-    "tooMany": "A link can be sent to at most {{n}} addresses.",
+    "tooMany_one": "You can add {{n}} more address to this link.",
+    "tooMany_other": "You can add {{n}} more addresses to this link.",
     "empty": "Not sent to anyone yet.",
     "notSent": "Not sent",
-    "sentAt": "Last sent {{date}} (total {{count}})",
+    "notSentCooldown": "Not sent: this address was emailed recently. Send again later.",
+    "sentAt_one": "Last sent {{date}} ({{count}} time in total)",
+    "sentAt_other": "Last sent {{date}} ({{count}} times in total)",
     "resend": "Send again",
     "remove": "Remove",
     "cancel": "Cancel",
@@ -56,5 +60,8 @@
       "failed": "Failed",
       "skipped_no_smtp": "Not sent (no SMTP)"
     }
+  },
+  "search": {
+    "submit": "Search"
   }
 }

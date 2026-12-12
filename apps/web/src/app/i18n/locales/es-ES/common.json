@@ -35,16 +35,22 @@
     "titleShare": "Enviado por correo",
     "titleInvite": "Invitado por correo",
     "noSmtp": "El correo no está configurado en este servidor, por lo que no se pueden enviar enlaces por correo. Un administrador puede configurar SMTP en Ajustes.",
+    "disabled": "El envío de enlaces por correo electrónico está desactivado en este servidor. Comparte el enlace de otra forma.",
     "passwordNote": "La contraseña del enlace nunca se incluye en el correo. Comunícala a los destinatarios por otro medio.",
     "add": "Direcciones de correo",
     "placeholder": "nombre@example.com, otro@example.com",
     "send": "Enviar",
     "required": "Introduce al menos una dirección de correo.",
     "invalid": "Una o más direcciones no son válidas (se muestran en rojo).",
-    "tooMany": "Un enlace se puede enviar como máximo a {{n}} direcciones.",
+    "tooMany_one": "Puedes añadir {{n}} dirección más a este enlace.",
+    "tooMany_many": "Puedes añadir {{n}} direcciones más a este enlace.",
+    "tooMany_other": "Puedes añadir {{n}} direcciones más a este enlace.",
     "empty": "Aún no se ha enviado a nadie.",
     "notSent": "No enviado",
-    "sentAt": "Último envío {{date}} (total {{count}})",
+    "notSentCooldown": "No enviado: esta dirección recibió un correo hace poco. Vuelve a enviarlo más tarde.",
+    "sentAt_one": "Último envío {{date}} (total {{count}})",
+    "sentAt_many": "Último envío {{date}} (total {{count}})",
+    "sentAt_other": "Último envío {{date}} (total {{count}})",
     "resend": "Enviar de nuevo",
     "remove": "Quitar",
     "cancel": "Cancelar",
@@ -56,5 +62,8 @@
       "failed": "Error",
       "skipped_no_smtp": "No enviado (sin SMTP)"
     }
+  },
+  "search": {
+    "submit": "Buscar"
   }
 }

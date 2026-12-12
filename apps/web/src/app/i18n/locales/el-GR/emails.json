@@ -20,8 +20,8 @@
   "reverse_share_invite.password": "Αυτή η σελίδα μεταφόρτωσης προστατεύεται με κωδικό πρόσβασης. Ζητήστε τον από τον αποστολέα· οι κωδικοί δεν αποστέλλονται ποτέ με e-mail.",
   "reverse_share_invite.subject": "Ο/Η {{ sender_name }} σας προσκάλεσε να ανεβάσετε αρχεία στο {{ app_name }}",
   "reverse_share_owner_notify.action": "Έλεγχος μεταφορτώσεων",
-  "reverse_share_owner_notify.body": "Ο/Η {{ uploader_name }} μετέφερε αρχεία στην αντίστροφη κοινή χρήση «{{ link_name }}».",
-  "reverse_share_owner_notify.files": "{{ file_count }} αρχείο(α): {{ file_names }}",
+  "reverse_share_owner_notify.body": "Ο/Η {{ uploader_name }} μετέφερε αρχεία στον σύνδεσμο λήψης «{{ link_name }}».",
+  "reverse_share_owner_notify.files": "Αρχεία ({{ file_count }}): {{ file_names }}",
   "reverse_share_owner_notify.subject": "Νέα μεταφόρτωση στο «{{ link_name }}» στο {{ app_name }}",
   "security_notification.action": "Έλεγχος ασφάλειας λογαριασμού",
   "security_notification.event.password_changed": "Ο κωδικός σας {{ app_name }} άλλαξε.",
@@ -31,7 +31,7 @@
   "security_notification.subject": "Ειδοποίηση ασφάλειας για τον λογαριασμό σας {{ app_name }}",
   "share_recipient_notify.action": "Άνοιγμα κοινόχρηστων αρχείων",
   "share_recipient_notify.body": "Ο/Η {{ sender_name }} μοιράστηκε το «{{ share_name }}» μαζί σας.",
-  "share_recipient_notify.files": "{{ file_count }} αρχείο(α): {{ file_names }}",
+  "share_recipient_notify.files": "Αρχεία ({{ file_count }}): {{ file_names }}",
   "share_recipient_notify.password": "Αυτός ο σύνδεσμος προστατεύεται με κωδικό πρόσβασης. Ζητήστε τον από τον αποστολέα· οι κωδικοί δεν αποστέλλονται ποτέ με e-mail.",
   "share_recipient_notify.subject": "Ο/Η {{ sender_name }} μοιράστηκε αρχεία μαζί σας στο {{ app_name }}"
 }

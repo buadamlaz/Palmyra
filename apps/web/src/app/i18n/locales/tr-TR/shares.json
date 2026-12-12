@@ -5,7 +5,7 @@
     "share": "Paylaş",
     "copy": "Linki kopyala",
     "copied": "Link kopyalandı",
-    "open": "Detaylar",
+    "open": "Ayrıntılar",
     "edit": "Düzenle",
     "disable": "Devre dışı bırak",
     "enable": "Etkinleştir",
@@ -18,22 +18,23 @@
     "name": "Ad",
     "state": "Durum",
     "security": "Güvenlik",
-    "files": "Dosya",
+    "files": "Dosyalar",
     "views": "Görüntüleme",
     "downloads": "İndirme",
     "actions": "İşlemler"
   },
   "search": {
-    "label": "Paylaşım ara"
+    "label": "Paylaşımlarda ara",
+    "placeholder": "Paylaşımlarda ara…"
   },
   "filter": {
     "label": "Göster",
     "all": "Tümü",
-    "active": "Aktif",
-    "ended": "Süresi dolan"
+    "active": "Etkin",
+    "ended": "Süresi dolanlar"
   },
   "state": {
-    "active": "Aktif",
+    "active": "Etkin",
     "inactive": "Devre dışı",
     "expired": "Süresi doldu",
     "exhausted": "Sınıra ulaştı",
@@ -49,7 +50,7 @@
   },
   "empty": {
     "title": "Henüz paylaşım yok",
-    "text": "Dosyalarım'da birini seçip “Paylaş” deyin; link, süre ve şifreyi siz belirleyin.",
+    "text": "Dosyalarım'da bir öğe seçip “Paylaş”ı seçin; link, süre ve şifreyi siz belirlersiniz.",
     "filtered": "Eşleşen paylaşım yok"
   },
   "form": {
@@ -57,11 +58,12 @@
     "editTitle": "Paylaşımı düzenle",
     "name": "Paylaşım adı",
     "nameRequired": "Paylaşım adı zorunludur.",
-    "expiry": "Geçerlilik süresi",
+    "expiry": "Son kullanma tarihi",
     "maxLifetime": "Yöneticiniz linkleri en fazla {{days}} gün ile sınırladı.",
     "password": "Şifre",
     "passwordHelp": "Alıcılar dosyaları görmeden önce bu şifreyi girer.",
-    "passwordMin": "Şifre en az {{n}} karakter olmalıdır.",
+    "passwordMin_one": "Şifre en az {{n}} karakter olmalıdır.",
+    "passwordMin_other": "Şifre en az {{n}} karakter olmalıdır.",
     "passwordMix": "Şifre en az bir harf ve bir rakam içermelidir.",
     "generate": "Rastgele oluştur",
     "maxViews": "Görüntüleme sınırı",
@@ -72,12 +74,12 @@
     "aliasInvalid": "3–64 harf, rakam, _ veya - kullanın.",
     "description": "Açıklama",
     "showOwner": "Paylaşım sayfasında adımı göster",
-    "cancel": "Vazgeç",
+    "cancel": "İptal",
     "submit": "Paylaşımı oluştur",
     "save": "Kaydet",
     "descriptionPlaceholder": "Açıklama girin (isteğe bağlı)",
     "expiryPlaceholder": "Süresiz için boş bırakın",
-    "expiryRequired": "Yöneticiniz bir son kullanma tarihi istiyor.",
+    "expiryRequired": "Yöneticiniz bir son kullanma tarihi zorunlu tutuyor.",
     "expiryPast": "Gelecekte bir zaman seçin.",
     "unlimited": "Sınırsız",
     "protect": "Şifre koruması",
@@ -86,20 +88,22 @@
     "advanced": "Gelişmiş seçenekler",
     "recipients": "E-postayla gönder",
     "recipientsHelp": "Paylaşım oluşturulur oluşturulmaz her adrese link gider. Şifre e-postaya yazılmaz.",
-    "recipientsNoSmtp": "Bu sunucuda e-posta ayarlı değil."
+    "recipientsNoSmtp": "Bu sunucuda e-posta yapılandırılmamış."
   },
   "created": {
-    "title": "Bağlantı oluşturuldu",
-    "downloads": "{{n}} indirme",
+    "title": "Paylaşım linki oluşturuldu",
+    "downloads_one": "{{n}} indirme",
+    "downloads_other": "{{n}} indirme",
     "until": "{{date}} tarihine kadar",
-    "ready": "Paylaşım bağlantınız hazır:",
+    "ready": "Paylaşım linkiniz hazır:",
     "close": "Kapat",
     "downloadQr": "QR kodu indir",
-    "qr": "Paylaşım bağlantısının QR kodu"
+    "qr": "Paylaşım linkinin QR kodu",
+    "qrFailed": "QR kodu kaydedilemedi. Tekrar deneyin."
   },
   "detail": {
-    "title": "Paylaşım detayları",
-    "created": "Oluşturulma",
+    "title": "Paylaşım ayrıntıları",
+    "created": "Oluşturulma tarihi",
     "lastAccess": "Son açılma",
     "never": "Hiç",
     "items": "Dosyalar",
@@ -107,14 +111,14 @@
   },
   "delete": {
     "title": "Bu paylaşım silinsin mi?",
-    "text": "Link hemen çalışmaz olur. Dosyalarınıza ve klasörlerinize dokunulmaz.",
+    "text": "Link hemen çalışmaz hale gelir. Dosyalarınıza ve klasörlerinize dokunulmaz.",
     "confirm": "Sil"
   },
   "recent": {
     "title": "Son paylaşımlar",
     "all": "Tümünü gör",
-    "created": "Oluşturulma",
-    "toFiles": "Dosyalarıma git",
+    "created": "Oluşturulma tarihi",
+    "toFiles": "Dosyalarım'a git",
     "emptyTitle": "Henüz paylaşım yok",
     "emptyText": "Dosyalarım'da dosya seçip bir linkle paylaşın."
   }

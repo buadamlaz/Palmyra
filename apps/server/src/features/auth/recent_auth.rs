@@ -15,8 +15,8 @@ use crate::infra::http::json::{JsonField, JsonKind, JsonRequest};
 
 use super::error::LoginError;
 use super::lockout::{
-    self, AttemptClient, AttemptMethod, AttemptResult, FailureOutcome, LockState, LockoutPolicy,
-    LoginAttempt,
+    self, AttemptClient, AttemptMethod, AttemptResult, FailureOutcome, LockKey, LockState,
+    LockoutPolicy, LoginAttempt,
 };
 use super::login::CredentialProof;
 use super::service::{AuthService, FailureAudit};
@@ -228,7 +228,8 @@ impl AuthService {
                 .await?;
             return Ok(Proven::Refused(Refused::Failure(audit)));
         }
-        if lockout::state_in_tx(tx, current.id)
+        let key = LockKey::of(current.id, &context.attempt);
+        if lockout::state_in_tx(tx, key)
             .await?
             .is_some_and(|state| state.active_until(now).is_some())
         {
@@ -284,7 +285,7 @@ impl AuthService {
         self.sessions()
             .mark_reauthenticated_in_tx(tx, principal.session_id)
             .await?;
-        lockout::reset(tx, current.id, now).await?;
+        lockout::reset(tx, key, now).await?;
         lockout::record_attempt(
             tx,
             self.clock.as_ref(),
@@ -323,7 +324,7 @@ impl AuthService {
         )
         .await?;
         Ok(
-            match lockout::record_failure(tx, user.id, now, policy).await? {
+            match lockout::record_failure(tx, LockKey::of(user.id, client), now, policy).await? {
                 FailureOutcome::LockedNow(state) => Some(state),
                 FailureOutcome::Counted(_) => None,
             },

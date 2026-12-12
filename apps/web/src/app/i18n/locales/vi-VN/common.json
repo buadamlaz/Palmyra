@@ -35,16 +35,18 @@
     "titleShare": "Đã gửi qua email",
     "titleInvite": "Đã mời qua email",
     "noSmtp": "Máy chủ này chưa thiết lập email nên không thể gửi liên kết qua email. Quản trị viên có thể thiết lập SMTP trong Cài đặt.",
+    "disabled": "Tính năng gửi liên kết qua email đã bị tắt trên máy chủ này. Hãy chia sẻ liên kết theo cách khác.",
     "passwordNote": "Mật khẩu của liên kết không bao giờ được đưa vào email. Hãy báo mật khẩu cho người nhận bằng cách khác.",
     "add": "Địa chỉ email",
     "placeholder": "ten@example.com, khac@example.com",
     "send": "Gửi",
     "required": "Nhập ít nhất một địa chỉ email.",
     "invalid": "Có một hoặc nhiều địa chỉ không hợp lệ (hiển thị màu đỏ).",
-    "tooMany": "Một liên kết chỉ có thể gửi tới tối đa {{n}} địa chỉ.",
+    "tooMany_other": "Bạn có thể thêm {{n}} địa chỉ nữa vào liên kết này.",
     "empty": "Chưa gửi cho ai.",
     "notSent": "Chưa gửi",
-    "sentAt": "Gửi lần cuối {{date}} (tổng {{count}})",
+    "notSentCooldown": "Chưa gửi: địa chỉ này vừa nhận email gần đây. Hãy gửi lại sau.",
+    "sentAt_other": "Gửi lần cuối {{date}} (tổng {{count}})",
     "resend": "Gửi lại",
     "remove": "Xóa",
     "cancel": "Hủy",
@@ -56,5 +58,8 @@
       "failed": "Thất bại",
       "skipped_no_smtp": "Chưa gửi (không có SMTP)"
     }
+  },
+  "search": {
+    "submit": "Tìm kiếm"
   }
 }

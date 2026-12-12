@@ -664,6 +664,36 @@ async fn it_transfer_session_created_response_shape() {
 }
 
 #[tokio::test]
+async fn it_transfer_session_reports_the_stored_name_of_a_completed_file() {
+    let root = TempDir::new().unwrap();
+    let stack = Stack::start(root.path(), &TestClock::new(START)).await;
+    let alice = stack.member("alice", HOST_A).await;
+
+    let created = stack
+        .opened(
+            &alice,
+            &[sized("c1", "report.bin", 100), sized("c2", "other.bin", 50)],
+        )
+        .await;
+    let session = created["id"].as_str().unwrap().to_owned();
+    // Only a completed item carries one; the planned answer has none.
+    for file in created["files"].as_array().unwrap() {
+        assert!(file.get("storedName").is_none(), "{file}");
+    }
+    let items = stack.item_ids(&session).await;
+    // The seeded file row takes another name, as a taken name would give it.
+    stack.seed_completed_item(alice.id, &items[0], 1, 100).await;
+
+    let detail = stack.session_detail(&alice, &session).await;
+    assert_eq!(detail.status, StatusCode::OK, "{}", detail.text());
+    let files = detail.json()["files"].as_array().unwrap().clone();
+    assert_eq!(files[0]["name"], "report.bin");
+    assert_eq!(files[0]["storedName"], "done-1.bin");
+    assert!(files[1].get("storedName").is_none(), "{}", files[1]);
+    stack.stop().await;
+}
+
+#[tokio::test]
 async fn it_transfer_session_file_too_large_before_bytes() {
     let root = TempDir::new().unwrap();
     let stack = Stack::start(root.path(), &TestClock::new(START)).await;

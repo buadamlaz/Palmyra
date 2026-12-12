@@ -24,7 +24,8 @@
     "actions": "Ações"
   },
   "search": {
-    "label": "Pesquisar compartilhamentos"
+    "label": "Pesquisar compartilhamentos",
+    "placeholder": "Pesquisar compartilhamentos…"
   },
   "filter": {
     "label": "Mostrar",
@@ -61,7 +62,9 @@
     "maxLifetime": "Seu administrador limita os links a {{days}} dias.",
     "password": "Senha",
     "passwordHelp": "Os visitantes digitam esta senha antes de ver os arquivos.",
-    "passwordMin": "Pelo menos {{n}} caracteres.",
+    "passwordMin_one": "Pelo menos {{n}} caractere.",
+    "passwordMin_many": "Pelo menos {{n}} caracteres.",
+    "passwordMin_other": "Pelo menos {{n}} caracteres.",
     "passwordMix": "A senha deve ter pelo menos uma letra e um número.",
     "generate": "Gerar",
     "maxViews": "Limite de visualizações",
@@ -90,12 +93,15 @@
   },
   "created": {
     "title": "Link de compartilhamento",
-    "downloads": "{{n}} downloads",
+    "downloads_one": "{{n}} download",
+    "downloads_many": "{{n}} downloads",
+    "downloads_other": "{{n}} downloads",
     "until": "Até {{date}}",
     "ready": "Seu link de compartilhamento está pronto:",
     "close": "Fechar",
     "downloadQr": "Baixar código QR",
-    "qr": "Código QR do link"
+    "qr": "Código QR do link",
+    "qrFailed": "Não foi possível salvar o código QR. Tente novamente."
   },
   "detail": {
     "title": "Detalhes do compartilhamento",

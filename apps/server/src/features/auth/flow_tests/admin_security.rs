@@ -110,12 +110,14 @@ impl Stack {
         .await;
     }
 
-    async fn seed_lockout(&self, user: UserId) {
+    /// Locks `user` out for the client address of test host `host`.
+    async fn seed_lockout(&self, user: UserId, host: u8) {
         self.execute(&format!(
-            "INSERT INTO account_lockouts (user_id, failed_count, first_failed_at, last_failed_at,
-                                           locked_until, lock_count, updated_at)
-             VALUES ('{user}', 5, '2026-09-25T11:59:00.000Z', '2026-09-25T12:00:00.000Z',
-                     '2026-09-25T12:10:00.000Z', 2, '2026-09-25T12:00:00.000Z')"
+            "INSERT INTO account_lockouts (user_id, client_ip, failed_count, first_failed_at,
+                                           last_failed_at, locked_until, lock_count, updated_at)
+             VALUES ('{user}', '198.51.100.{host}', 5, '2026-09-25T11:59:00.000Z',
+                     '2026-09-25T12:00:00.000Z', '2026-09-25T12:10:00.000Z', 2,
+                     '2026-09-25T12:00:00.000Z')"
         ))
         .await;
     }
@@ -295,9 +297,13 @@ async fn it_admin_password_reset_effects() {
     stack.seed_reset_link(bea).await;
     stack.seed_reset_link(cyd).await;
     stack.seed_identity_link(bea).await;
-    stack.seed_lockout(bea).await;
+    stack.seed_lockout(bea, 14).await;
     let locked = stack.login("bea", PASSWORD, 14).await;
-    assert_code(&locked, StatusCode::TOO_MANY_REQUESTS, "AUTH_LOCKED");
+    assert_code(
+        &locked,
+        StatusCode::UNAUTHORIZED,
+        "AUTH_INVALID_CREDENTIALS",
+    );
 
     let before = stack.security_state(bea).await;
     let unrelated = stack.unrelated_state(bea).await;
@@ -803,8 +809,8 @@ async fn it_admin_unlock_clears_the_durable_lockout_and_nothing_else() {
     let session = stack.signed_in_ok("bea", PASSWORD, 11).await;
     stack.trusted_device(bea, "device-bea", None).await;
     stack.seed_totp(bea).await;
-    stack.seed_lockout(bea).await;
-    stack.seed_lockout(inert).await;
+    stack.seed_lockout(bea, 12).await;
+    stack.seed_lockout(inert, 12).await;
     let bea_before = (
         stack.security_state(bea).await,
         stack.unrelated_state(bea).await,
@@ -812,7 +818,11 @@ async fn it_admin_unlock_clears_the_durable_lockout_and_nothing_else() {
     );
     let audit_before = stack.total_audit_entries().await;
     let locked = stack.login("bea", PASSWORD, 12).await;
-    assert_code(&locked, StatusCode::TOO_MANY_REQUESTS, "AUTH_LOCKED");
+    assert_code(
+        &locked,
+        StatusCode::UNAUTHORIZED,
+        "AUTH_INVALID_CREDENTIALS",
+    );
 
     let detail = stack
         .get(&format!("{USERS}/{bea}"), Some(&operator.session), 13)

@@ -75,7 +75,7 @@ export function BackupCodesPanel({ codes, appName, doneLabel, onDone }: BackupCo
   const download = () => {
     saveTextFile(
       backupCodesDocument(
-        t("backupCodes.file.heading", { appName }),
+        t("backupCodes.file.heading", { appName, interpolation: { escapeValue: false } }),
         t("backupCodes.file.note"),
         codes,
       ),

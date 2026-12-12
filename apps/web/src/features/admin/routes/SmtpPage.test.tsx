@@ -38,7 +38,7 @@ describe("smtp settings", () => {
     expect(input("Sender name").value).toBe("Palmyra");
     expect(input("Sender address").value).toBe("palmyra@example.test");
     expect(
-      within(form()).getByRole("switch", { name: "Send e-mail through this server" }),
+      within(form()).getByRole("switch", { name: "Send email through this server" }),
     ).toHaveProperty("ariaChecked", "true");
     expect(
       within(form()).getByRole("switch", { name: "Allow a self-signed certificate" }),
@@ -300,7 +300,7 @@ describe("smtp test", () => {
     expect(within(result).getByText("Authenticate")).toBeDefined();
     expect(within(result).getByText("Finished in 120 ms.")).toBeDefined();
     expect(
-      within(result).getByText("The test e-mail was sent using the saved settings."),
+      within(result).getByText("The test email was sent using the saved settings."),
     ).toBeDefined();
   });
 

@@ -6,7 +6,7 @@ import { join, resolve } from "node:path";
 import { useContext } from "react";
 import { afterEach, describe, expect, test } from "vitest";
 import { DEFAULT_APPEARANCE } from "./appearance";
-import { readCspNonce } from "./cspNonce";
+import { adoptStyleNonce, readCspNonce } from "./cspNonce";
 import { ThemeProvider } from "./ThemeProvider";
 
 const UNSAFE_INLINE = ["unsafe", "inline"].join("-");
@@ -91,4 +91,33 @@ test("a missing nonce configures no CSP override and no unsafe inline-style fall
     readFileSync(path, "utf8").includes(UNSAFE_INLINE),
   );
   expect(offenders).toEqual([]);
+});
+
+describe("library style elements", () => {
+  test("a bare style element added by a library gets the response nonce", () => {
+    const append = Object.getOwnPropertyDescriptor(Node.prototype, "appendChild");
+    const insert = Object.getOwnPropertyDescriptor(Node.prototype, "insertBefore");
+    try {
+      adoptStyleNonce("n0nce");
+      const bare = document.createElement("style");
+      document.head.appendChild(bare);
+      const tagged = document.createElement("style");
+      tagged.nonce = "other";
+      document.head.insertBefore(tagged, document.head.firstChild);
+      const div = document.createElement("div");
+      document.body.appendChild(div);
+
+      expect(bare.nonce).toBe("n0nce");
+      expect(tagged.nonce).toBe("other");
+      expect(div.hasAttribute("nonce")).toBe(false);
+      bare.remove();
+      tagged.remove();
+      div.remove();
+    } finally {
+      if (append !== undefined && insert !== undefined) {
+        Object.defineProperty(Node.prototype, "appendChild", append);
+        Object.defineProperty(Node.prototype, "insertBefore", insert);
+      }
+    }
+  });
 });

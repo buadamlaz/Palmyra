@@ -245,7 +245,7 @@ async function fillInvite(user: User, username = "grace") {
 }
 
 describe("component_invite_accept_route", () => {
-  test("the bound e-mail is shown read-only and nothing else about the invite is disclosed", async () => {
+  test("the bound email is shown read-only and nothing else about the invite is disclosed", async () => {
     const settings = anonymous();
     const invite = installInviteServer(settings);
     start(`/invite/${INVITE_TOKEN}`);
@@ -254,13 +254,13 @@ describe("component_invite_accept_route", () => {
     expect(screen.getByTestId("invite-email").textContent).toBe(INVITED_EMAIL);
     expect(screen.queryByDisplayValue(INVITED_EMAIL)).toBeNull();
     expect(document.querySelector("input[type='email']")).toBeNull();
-    expect(screen.queryByLabelText("E-mail")).not.toBeInstanceOf(HTMLInputElement);
+    expect(screen.queryByLabelText("Email")).not.toBeInstanceOf(HTMLInputElement);
     expect(document.body.textContent).not.toMatch(/root-admin|admin/);
     expect(screen.getByText("Use at least 10 characters.")).toBeDefined();
     expect(invite.lookups).toEqual([INVITE_TOKEN]);
   });
 
-  test("the accept DTO carries only the profile fields; e-mail, role and token never enter the body", async () => {
+  test("the accept DTO carries only the profile fields; email, role and token never enter the body", async () => {
     const settings = anonymous();
     const invite = installInviteServer(settings);
     const { user, router } = start(`/invite/${INVITE_TOKEN}`);
@@ -325,7 +325,7 @@ describe("component_invite_accept_route", () => {
     expect(invite.accepts[1]?.body).toMatchObject({ username: "ghopper" });
   });
 
-  test("USER_EMAIL_TAKEN is reported and no e-mail override is offered", async () => {
+  test("USER_EMAIL_TAKEN is reported and no email override is offered", async () => {
     const settings = anonymous();
     installInviteServer(settings, {
       accept: () => errorEnvelope("USER_EMAIL_TAKEN", 409, "req-email"),
@@ -334,7 +334,7 @@ describe("component_invite_accept_route", () => {
 
     await fillInvite(user);
 
-    expect(await screen.findByText("This e-mail address is already in use.")).toBeDefined();
+    expect(await screen.findByText("This email address is already in use.")).toBeDefined();
     expect(document.querySelector("input[type='email']")).toBeNull();
     expect(screen.queryByDisplayValue(INVITED_EMAIL)).toBeNull();
   });

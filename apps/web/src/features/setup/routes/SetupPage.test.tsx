@@ -60,7 +60,7 @@ async function fillAdmin(user: ReturnType<typeof userEvent.setup>, values = ADMI
   await user.type(screen.getByLabelText("First name"), values.firstName);
   await user.type(screen.getByLabelText("Last name"), values.lastName);
   await user.type(screen.getByLabelText("Username"), values.username);
-  await user.type(screen.getByLabelText("E-mail"), values.email);
+  await user.type(screen.getByLabelText("Email"), values.email);
   await user.type(screen.getByLabelText("Password"), values.password);
 }
 
@@ -87,7 +87,7 @@ describe("component_setup_form_prefills_palmyra", () => {
     await renderSetup();
 
     expect(screen.getByLabelText<HTMLInputElement>("Instance name").value).toBe("Palmyra");
-    for (const label of ["Language", "First name", "Last name", "Username", "E-mail", "Password"]) {
+    for (const label of ["Language", "First name", "Last name", "Username", "Email", "Password"]) {
       expect(screen.getByLabelText(label)).toBeDefined();
     }
     expect(document.querySelectorAll("form input")).toHaveLength(7);
@@ -185,7 +185,7 @@ describe("component_setup_password_policy_from_setup_status", () => {
 describe("component_setup_maps_error_codes", () => {
   test.each([
     ["USER_USERNAME_TAKEN", 409, "Username", "This username is already in use."],
-    ["USER_EMAIL_TAKEN", 409, "E-mail", "This e-mail address is already in use."],
+    ["USER_EMAIL_TAKEN", 409, "Email", "This email address is already in use."],
     [
       "PASSWORD_POLICY_VIOLATION",
       422,
@@ -233,7 +233,7 @@ describe("component_setup_maps_error_codes", () => {
     await user.click(await submitButton());
 
     await waitFor(() => {
-      expect(screen.getByLabelText("E-mail").getAttribute("aria-invalid")).toBe("true");
+      expect(screen.getByLabelText("Email").getAttribute("aria-invalid")).toBe("true");
     });
     expect(screen.getByLabelText("Language").getAttribute("aria-invalid")).toBe("true");
     expect(screen.getByLabelText("Username").getAttribute("aria-invalid")).toBe("false");

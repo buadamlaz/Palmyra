@@ -1,6 +1,5 @@
 {
   "pageTitle": "Meine Dateien",
-  "title": "Meine Dateien",
   "actions": {
     "createFolder": "Ordner erstellen",
     "preview": "Vorschau",
@@ -24,13 +23,12 @@
     "description": "Beschreibung"
   },
   "breadcrumb": {
-    "label": "Ordnerpfad",
     "root": "Meine Dateien"
   },
   "search": {
     "label": "Dateien durchsuchen",
     "placeholder": "Dateien durchsuchen…",
-    "results": "Ergebnisse für \"{{query}}\""
+    "results": "Ergebnisse für „{{query}}“"
   },
   "view": {
     "label": "Ansicht",
@@ -39,7 +37,7 @@
   },
   "empty": {
     "folder": "Dieser Ordner ist leer.",
-    "search": "Keine Dateien entsprechen \"{{query}}\"."
+    "search": "Keine Dateien entsprechen „{{query}}“."
   },
   "selection": {
     "count": "Ausgewählt: {{count}}",
@@ -47,7 +45,8 @@
   },
   "name": {
     "label": "Name",
-    "required": "Geben Sie einen Namen ein."
+    "required": "Geben Sie einen Namen ein.",
+    "renamed": "Der Name war bereits vergeben, daher wurde das Element als „{{name}}“ gespeichert."
   },
   "create": {
     "title": "Ordner erstellen",
@@ -65,7 +64,11 @@
   },
   "delete": {
     "title": "Elemente löschen",
-    "summary": "Dabei werden {{files}} Datei(en) und {{folders}} Ordner gelöscht, insgesamt {{size}}.",
+    "summary": "Dabei werden {{files}} und {{folders}} gelöscht, insgesamt {{size}}.",
+    "files_one": "{{count}} Datei",
+    "files_other": "{{count}} Dateien",
+    "folders_one": "{{count}} Ordner",
+    "folders_other": "{{count}} Ordner",
     "permanent": "Gelöschte Elemente können nicht wiederhergestellt werden.",
     "sharesWarning": "Diese Freigaben verlieren Elemente:",
     "partial": "Einige Elemente konnten nicht gelöscht werden. Die Liste wurde aktualisiert.",
@@ -115,10 +118,13 @@
       "canceled": "Abgebrochen"
     },
     "dock": {
-      "active": "Dateien werden hochgeladen: {{n}} · {{percent}}",
+      "active_one": "{{n}} Datei wird hochgeladen · {{percent}}",
+      "active_other": "{{n}} Dateien werden hochgeladen · {{percent}}",
       "eta": "Noch etwa {{time}}",
-      "done": "Hochgeladene Dateien: {{n}}",
-      "failed": "Fehlgeschlagen: {{n}}",
+      "done_one": "{{n}} Datei hochgeladen",
+      "done_other": "{{n}} Dateien hochgeladen",
+      "failed_one": "Fehlgeschlagen: {{n}}",
+      "failed_other": "Fehlgeschlagen: {{n}}",
       "open": "Anzeigen",
       "close": "Schließen"
     }
@@ -129,12 +135,13 @@
     "root": "Meine Dateien",
     "upload": "Dateien hochladen",
     "emptyTitle": "Noch keine Dateien",
-    "emptyText": "Lade deine erste Datei hoch; deine neuesten Dateien erscheinen hier.",
+    "emptyText": "Laden Sie Ihre erste Datei hoch; Ihre neuesten Dateien erscheinen hier.",
     "columns": {
       "name": "Name",
       "description": "Beschreibung",
       "size": "Größe",
       "added": "Hinzugefügt"
     }
-  }
+  },
+  "shareHint": "Um eine Freigabe zu erstellen, wählen Sie die Dateien und Ordner aus und klicken Sie dann in der Leiste über der Liste auf Teilen."
 }

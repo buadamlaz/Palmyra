@@ -20,8 +20,8 @@
   "reverse_share_invite.password": "این صفحهٔ بارگذاری با گذرواژه محافظت می‌شود. آن را از فرستنده بخواهید؛ گذرواژه‌ها هرگز با ایمیل فرستاده نمی‌شوند.",
   "reverse_share_invite.subject": "{{ sender_name }} شما را به بارگذاری فایل در {{ app_name }} دعوت کرد",
   "reverse_share_owner_notify.action": "بررسی بارگذاری‌ها",
-  "reverse_share_owner_notify.body": "{{ uploader_name }} پرونده‌هایی را در اشتراک معکوس «{{ link_name }}» شما بارگذاری کرد.",
-  "reverse_share_owner_notify.files": "{{ file_count }} پرونده: {{ file_names }}",
+  "reverse_share_owner_notify.body": "{{ uploader_name }} فایل‌هایی را در پیوند دریافت «{{ link_name }}» شما بارگذاری کرد.",
+  "reverse_share_owner_notify.files": "فایل‌ها ({{ file_count }}): {{ file_names }}",
   "reverse_share_owner_notify.subject": "بارگذاری تازه در «{{ link_name }}» روی {{ app_name }}",
   "security_notification.action": "بررسی امنیت حساب",
   "security_notification.event.password_changed": "گذرواژه {{ app_name }} شما تغییر کرد.",
@@ -31,7 +31,7 @@
   "security_notification.subject": "اطلاعیه امنیتی برای حساب {{ app_name }} شما",
   "share_recipient_notify.action": "باز کردن پرونده‌های اشتراکی",
   "share_recipient_notify.body": "{{ sender_name }} «{{ share_name }}» را با شما به اشتراک گذاشت.",
-  "share_recipient_notify.files": "{{ file_count }} پرونده: {{ file_names }}",
+  "share_recipient_notify.files": "فایل‌ها ({{ file_count }}): {{ file_names }}",
   "share_recipient_notify.password": "این پیوند با گذرواژه محافظت می‌شود. آن را از فرستنده بخواهید؛ گذرواژه‌ها هرگز با ایمیل فرستاده نمی‌شوند.",
   "share_recipient_notify.subject": "{{ sender_name }} پرونده‌هایی را با شما در {{ app_name }} به اشتراک گذاشت"
 }

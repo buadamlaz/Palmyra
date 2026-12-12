@@ -129,6 +129,11 @@ fn log(report: &ReapReport, sequence: u32) {
         staging_failed = report.staging_failed,
         uploads_pruned = report.uploads_pruned,
         sessions_pruned = report.sessions_pruned,
+        items_idled = report.items_idled,
+        rs_sessions_expired = report.links.sessions_expired,
+        rs_sessions_removed = report.links.sessions_removed,
+        received_expired = report.links.received_expired,
+        links_purged = report.links.links_purged,
         errors = report.errors,
         more = report.more,
         "tus.expire_stale finished"

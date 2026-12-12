@@ -21,12 +21,11 @@ use crate::infra::crypto::hkdf::KeyRing;
 use crate::infra::crypto::password::hash_password;
 use crate::infra::crypto::CryptoError;
 use crate::infra::db::{DbPools, WriteTx};
-use crate::infra::ratelimit::RetryAfter;
 
 use super::error::LoginError;
 use super::lockout::{
-    self, AttemptClient, AttemptMethod, AttemptResult, FailureOutcome, LockState, LockoutPolicy,
-    LoginAttempt,
+    self, AttemptClient, AttemptMethod, AttemptResult, FailureOutcome, LockKey, LockState,
+    LockoutPolicy, LoginAttempt,
 };
 use super::login::{password_login_enabled, CredentialProof, CredentialVerifier, LoginInput};
 use super::model::{AccountView, LoginResponse, MeParts, MeResponse};
@@ -230,11 +229,11 @@ impl AuthService {
             } => {
                 let now = Timestamp::try_from(self.clock.now())?;
                 match refusal {
-                    Refusal::Locked { until } => {
+                    // A locked client gets the answer a wrong password gets,
+                    // so the lock does not tell whether the account exists.
+                    Refusal::Locked { .. } => {
                         self.audit_refused(&user, AttemptResult::LockedOut, &context.audit, now);
-                        Err(LoginError::Locked {
-                            retry_after: RetryAfter::covering(remaining(now, until)),
-                        })
+                        Err(LoginError::InvalidCredentials)
                     }
                     Refusal::Inactive => {
                         self.audit_refused(&user, AttemptResult::Inactive, &context.audit, now);
@@ -353,7 +352,8 @@ impl AuthService {
                     Refusal::Locked { .. } => (AttemptResult::LockedOut, None),
                     Refusal::CredentialChanged => {
                         let now = Timestamp::try_from(self.clock.now())?;
-                        let lock = match lockout::record_failure(tx, user.id, now, policy).await? {
+                        let key = LockKey::of(user.id, &context.attempt);
+                        let lock = match lockout::record_failure(tx, key, now, policy).await? {
                             FailureOutcome::LockedNow(state) => Some(state),
                             FailureOutcome::Counted(_) => None,
                         };
@@ -398,7 +398,8 @@ impl AuthService {
                 return Ok(SessionIssue::Refused(Refusal::CredentialChanged));
             }
         }
-        if let Some(until) = lockout::state_in_tx(tx, user.id)
+        let key = LockKey::new(user.id, request.client.lock_address.as_deref());
+        if let Some(until) = lockout::state_in_tx(tx, key)
             .await?
             .and_then(|state| state.active_until(now))
         {
@@ -420,7 +421,7 @@ impl AuthService {
             trusted_device = Some(device);
         }
 
-        lockout::reset(tx, user.id, now).await?;
+        lockout::reset(tx, key, now).await?;
         users::record_login(tx, user.id, now).await?;
         if let Some(presented) = request.replaces {
             self.sessions
@@ -572,7 +573,8 @@ impl AuthService {
         policy: LockoutPolicy,
     ) -> Result<FailureAudit, LoginError> {
         let now = Timestamp::try_from(self.clock.now())?;
-        let locked = lockout::state_in_tx(tx, user.id)
+        let key = LockKey::of(user.id, client);
+        let locked = lockout::state_in_tx(tx, key)
             .await?
             .is_some_and(|state| state.active_until(now).is_some());
         if locked {
@@ -598,7 +600,7 @@ impl AuthService {
             client,
         )
         .await?;
-        let locked_now = match lockout::record_failure(tx, user.id, now, policy).await? {
+        let locked_now = match lockout::record_failure(tx, key, now, policy).await? {
             FailureOutcome::LockedNow(state) => Some(state),
             FailureOutcome::Counted(_) => None,
         };

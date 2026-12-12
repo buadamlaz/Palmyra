@@ -1,6 +1,6 @@
-import { Button, Card, Flex, theme, Typography } from "antd";
+import { Card, Flex, theme, Typography } from "antd";
 import type { ReactNode } from "react";
-import { useNavigate } from "react-router";
+import { Link } from "react-router";
 
 /**
  * A titled card of the overview page, with an optional "see all" link in
@@ -22,7 +22,6 @@ export function DashboardCard({
   testId?: string;
 }) {
   const { token } = theme.useToken();
-  const navigate = useNavigate();
   return (
     <Card {...(testId === undefined ? {} : { "data-testid": testId })}>
       <Flex vertical gap={token.margin}>
@@ -43,14 +42,13 @@ export function DashboardCard({
             {title}
           </Typography.Title>
           {allLabel === undefined || allTo === undefined ? null : (
-            <Button
-              size="small"
-              onClick={() => {
-                void navigate(allTo);
-              }}
+            // A real link, so a middle-click or "open in new tab" works.
+            <Link
+              to={allTo}
+              style={{ color: token.colorLink, fontSize: token.fontSizeSM, fontWeight: 500 }}
             >
               {allLabel}
-            </Button>
+            </Link>
           )}
         </Flex>
         {children}

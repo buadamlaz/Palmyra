@@ -14,11 +14,9 @@ import {
 import {
   Button,
   Card,
-  ConfigProvider,
   Dropdown,
   Empty,
   Flex,
-  Input,
   type MenuProps,
   Modal,
   message,
@@ -31,9 +29,12 @@ import {
   Tooltip,
   Typography,
 } from "antd";
-import { type ReactNode, type ThHTMLAttributes, useMemo, useState } from "react";
+import { type ReactNode, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ErrorAlert } from "../../../shared/errors";
+import { TableFrame, TableHeaderCell } from "../../../shared/ui/TableFrame";
+import { SearchInput } from "../../../shared/ui/SearchInput";
+import { ActionLink } from "../../../shared/ui/ActionLink";
 import { formatBytes } from "../../../shared/format/bytes";
 import { formatDateTime } from "../../../shared/format/dateTime";
 import { FileTypeIcon } from "../../../shared/ui/FileTypeIcon";
@@ -131,35 +132,26 @@ export function ReverseSharesPage({ header }: ReverseSharesPageProps) {
     },
   });
 
-  const headerCell = {
-    fontSize: token.fontSizeSM,
-    fontWeight: 600,
-    color: token.colorTextSecondary,
-    borderBottom: `${String(token.lineWidth)}px ${token.lineType} ${token.colorBorderSecondary}`,
-  };
-  const HeaderCell = (props: ThHTMLAttributes<HTMLTableCellElement>) => (
-    <th {...props} style={{ ...props.style, ...headerCell }} />
-  );
-
   const columns: TableColumnsType<ReverseShare> = [
     {
       key: "name",
       title: t("columns.name"),
       render: (_, link) => (
         <Flex vertical style={{ minWidth: 0 }}>
-          <Typography.Link
+          <ActionLink
             strong
             ellipsis
             style={{ color: token.colorText }}
+            title={link.name ?? link.alias}
             onClick={(event) => {
               event.stopPropagation();
               setOpenId(link.id);
             }}
           >
             {link.name ?? link.alias}
-          </Typography.Link>
+          </ActionLink>
           <Typography.Text type="secondary" style={{ fontSize: token.fontSizeSM }}>
-            {`/r/${link.alias}`}
+            <bdi dir="ltr">{`/r/${link.alias}`}</bdi>
           </Typography.Text>
         </Flex>
       ),
@@ -168,6 +160,7 @@ export function ReverseSharesPage({ header }: ReverseSharesPageProps) {
       key: "state",
       title: t("columns.state"),
       width: 150,
+      responsive: ["sm"],
       render: (_, link) => <StateTag state={link.state} expiresAt={link.expiresAt} />,
     },
     {
@@ -265,44 +258,23 @@ export function ReverseSharesPage({ header }: ReverseSharesPageProps) {
       );
     }
     return (
-      <div
-        style={{
-          border: `${String(token.lineWidth)}px ${token.lineType} ${token.colorBorderSecondary}`,
-          borderRadius: token.borderRadiusLG,
-          boxShadow: token.boxShadowTertiary,
-          overflow: "hidden",
-        }}
-      >
-        <ConfigProvider
-          theme={{
-            components: {
-              Table: {
-                headerBg: token.colorFillQuaternary,
-                headerSplitColor: "transparent",
-                borderColor: "transparent",
-                rowHoverBg: token.colorFillTertiary,
-                headerBorderRadius: 0,
-              },
+      <TableFrame>
+        <Table<ReverseShare>
+          data-testid="receive-table"
+          rowKey="id"
+          columns={columns}
+          components={{ header: { cell: TableHeaderCell } }}
+          dataSource={rows}
+          pagination={false}
+          onRow={(link) => ({
+            onClick: () => {
+              setOpenId(link.id);
             },
-          }}
-        >
-          <Table<ReverseShare>
-            data-testid="receive-table"
-            rowKey="id"
-            columns={columns}
-            components={{ header: { cell: HeaderCell } }}
-            dataSource={rows}
-            pagination={false}
-            onRow={(link) => ({
-              onClick: () => {
-                setOpenId(link.id);
-              },
-              style: { cursor: "pointer" },
-            })}
-            locale={{ emptyText: t("empty.filtered") }}
-          />
-        </ConfigProvider>
-      </div>
+            style: { cursor: "pointer" },
+          })}
+          locale={{ emptyText: t("empty.filtered") }}
+        />
+      </TableFrame>
     );
   };
 
@@ -322,10 +294,10 @@ export function ReverseSharesPage({ header }: ReverseSharesPageProps) {
       <Card data-testid="receive-page">
         <Flex vertical gap={token.marginMD}>
           <Flex justify="space-between" align="center" gap={token.marginSM} wrap>
-            <Input.Search
+            <SearchInput
               allowClear
               aria-label={t("search.label")}
-              placeholder={t("search.label")}
+              placeholder={t("search.placeholder")}
               value={query}
               onChange={(event) => {
                 setQuery(event.target.value);
@@ -434,15 +406,40 @@ function DetailsModal({
   const update = useUpdateReverseShare();
   const removeFile = useDeleteReceivedFile();
   const copy = useCopyReceivedFile();
-  const policy = useLinkPolicy();
+  const policy = useLinkPolicy(id !== null);
   const invites = useReverseShareInvites(id);
   const invite = useInviteToReverseShare();
   const resend = useResendReverseShareInvite();
   const removeInvite = useDeleteReverseShareInvite();
+
+  // The dialog is reused for every link: an error belongs to the link it happened on.
+  const resetUpdate = update.reset;
+  const resetRemoveFile = removeFile.reset;
+  const resetCopy = copy.reset;
+  const resetInvite = invite.reset;
+  const resetResend = resend.reset;
+  const resetRemoveInvite = removeInvite.reset;
+  useEffect(() => {
+    resetUpdate();
+    resetRemoveFile();
+    resetCopy();
+    resetInvite();
+    resetResend();
+    resetRemoveInvite();
+  }, [id, resetUpdate, resetRemoveFile, resetCopy, resetInvite, resetResend, resetRemoveInvite]);
   const [toast, holder] = message.useMessage();
   const [removing, setRemoving] = useState<ReceivedFile | null>(null);
   const data = link.data;
   const received = files.data ?? [];
+
+  // Keyboard users land on the link's first action, not on the close (X) button.
+  const copyButton = useRef<HTMLButtonElement>(null);
+  const loadedId = data?.id;
+  useEffect(() => {
+    if (id !== null && loadedId === id) {
+      copyButton.current?.focus({ preventScroll: true });
+    }
+  }, [id, loadedId]);
 
   const fileColumns: TableColumnsType<ReceivedFile> = [
     {
@@ -572,6 +569,11 @@ function DetailsModal({
           {t("created.close")}
         </Button>
       }
+      afterOpenChange={(open) => {
+        if (open) {
+          copyButton.current?.focus({ preventScroll: true });
+        }
+      }}
       destroyOnHidden
     >
       {holder}
@@ -585,7 +587,7 @@ function DetailsModal({
         <Flex vertical gap={token.marginLG} data-testid="receive-details">
           <Flex vertical gap={token.marginXS}>
             <Typography.Text copyable={{ text: receiveUrl(data.alias) }} type="secondary">
-              {receiveUrl(data.alias).replace(/^https?:\/\//, "")}
+              <bdi dir="ltr">{receiveUrl(data.alias).replace(/^https?:\/\//, "")}</bdi>
             </Typography.Text>
             <Flex gap={token.marginXS} wrap>
               <StateTag state={data.state} expiresAt={data.expiresAt} />
@@ -593,7 +595,7 @@ function DetailsModal({
             </Flex>
           </Flex>
           <Flex gap={token.marginXS} wrap>
-            <CopyLinkButton alias={data.alias} label />
+            <CopyLinkButton ref={copyButton} alias={data.alias} label />
             <Button
               icon={<IconPencil {...ICON} />}
               onClick={() => {
@@ -616,18 +618,16 @@ function DetailsModal({
             <Card size="small" style={{ flex: "1 1 160px" }}>
               <Statistic
                 title={t("columns.files")}
-                value={data.fileCount}
-                suffix={data.maxFiles === null ? undefined : `/ ${String(data.maxFiles)}`}
+                value={counted(data.fileCount, data.maxFiles)}
               />
             </Card>
             <Card size="small" style={{ flex: "1 1 160px" }}>
               <Statistic
                 title={t("columns.size")}
-                value={formatBytes(data.totalBytes, i18n.language)}
-                suffix={
+                value={
                   data.maxTotalBytes === null
-                    ? undefined
-                    : `/ ${formatBytes(data.maxTotalBytes, i18n.language)}`
+                    ? formatBytes(data.totalBytes, i18n.language)
+                    : `${formatBytes(data.totalBytes, i18n.language)} / ${formatBytes(data.maxTotalBytes, i18n.language)}`
                 }
               />
             </Card>
@@ -680,8 +680,10 @@ function DetailsModal({
               state: row.lastSendState,
             }))}
             smtp={policy.data?.smtpConfigured ?? false}
+            enabled={policy.data?.linkMailEnabled ?? true}
             passwordProtected={data.passwordProtected}
-            busy={invite.isPending || resend.isPending}
+            adding={invite.isPending}
+            resendingId={resend.isPending ? resend.variables.inviteId : null}
             error={invites.error ?? invite.error ?? resend.error ?? removeInvite.error}
             onAdd={(emails) => invite.mutateAsync({ id: data.id, emails })}
             onResend={(inviteId) => {

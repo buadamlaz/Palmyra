@@ -24,7 +24,8 @@
     "actions": "Aktionen"
   },
   "search": {
-    "label": "Freigaben suchen"
+    "label": "Freigaben durchsuchen",
+    "placeholder": "Freigaben durchsuchen…"
   },
   "filter": {
     "label": "Anzeigen",
@@ -40,7 +41,7 @@
     "suspended": "Gesperrt"
   },
   "expiry": {
-    "never": "Unbegrenzt",
+    "never": "Kein Ablauf",
     "left": "Noch {{time}}"
   },
   "security": {
@@ -49,7 +50,7 @@
   },
   "empty": {
     "title": "Noch keine Freigaben",
-    "text": "Wähle in „Meine Dateien“ etwas aus und klicke auf „Teilen“; Link, Ablauf und Passwort legst du fest.",
+    "text": "Wählen Sie in „Meine Dateien“ etwas aus und klicken Sie auf „Teilen“; Link, Ablauf und Passwort legen Sie selbst fest.",
     "filtered": "Keine passende Freigabe"
   },
   "form": {
@@ -58,25 +59,26 @@
     "name": "Name der Freigabe",
     "nameRequired": "Ein Name für die Freigabe ist erforderlich.",
     "expiry": "Läuft ab",
-    "maxLifetime": "Dein Administrator begrenzt Links auf {{days}} Tage.",
+    "maxLifetime": "Ihr Administrator begrenzt Links auf {{days}} Tage.",
     "password": "Passwort",
     "passwordHelp": "Besucher geben dieses Passwort ein, bevor sie die Dateien sehen.",
-    "passwordMin": "Mindestens {{n}} Zeichen.",
-    "passwordMix": "Das Passwort muss mindestens einen Buchstaben und eine Ziffer enthalten.",
-    "generate": "Generieren",
+    "passwordMin_one": "Mindestens {{n}} Zeichen.",
+    "passwordMin_other": "Mindestens {{n}} Zeichen.",
+    "passwordMix": "Verwenden Sie mindestens einen Buchstaben und eine Ziffer.",
+    "generate": "Erzeugen",
     "maxViews": "Aufruflimit",
     "maxDownloads": "Download-Limit",
     "alias": "Link",
-    "aliasHelp": "Optional: 3–64 Buchstaben, Ziffern, _ oder -. Leer gelassen wird ein zufälliger Link erzeugt.",
-    "aliasHelpEdit": "Wenn du ihn änderst, funktioniert der alte Link nicht mehr.",
-    "aliasInvalid": "Verwende 3–64 Buchstaben, Ziffern, _ oder -.",
+    "aliasHelp": "Optional: 3–64 Buchstaben, Ziffern, _ oder -. Bleibt das Feld leer, wird ein zufälliger Link erzeugt.",
+    "aliasHelpEdit": "Wenn Sie ihn ändern, funktioniert der alte Link nicht mehr.",
+    "aliasInvalid": "Verwenden Sie 3–64 Buchstaben, Ziffern, _ oder -.",
     "description": "Beschreibung",
     "showOwner": "Meinen Namen auf der Freigabeseite anzeigen",
     "cancel": "Abbrechen",
     "submit": "Freigabe erstellen",
     "save": "Speichern",
     "descriptionPlaceholder": "Optionale Beschreibung",
-    "expiryPlaceholder": "Leer lassen für unbegrenzte Gültigkeit",
+    "expiryPlaceholder": "Leer lassen, damit der Link nicht abläuft",
     "expiryRequired": "Ihr Administrator verlangt ein Ablaufdatum.",
     "expiryPast": "Wählen Sie einen Zeitpunkt in der Zukunft.",
     "unlimited": "Unbegrenzt",
@@ -90,12 +92,14 @@
   },
   "created": {
     "title": "Freigabelink",
-    "downloads": "{{n}} Downloads",
+    "downloads_one": "{{n}} Download",
+    "downloads_other": "{{n}} Downloads",
     "until": "Bis {{date}}",
     "ready": "Ihr Freigabelink ist bereit:",
     "close": "Schließen",
     "downloadQr": "QR-Code herunterladen",
-    "qr": "QR-Code des Freigabelinks"
+    "qr": "QR-Code des Freigabelinks",
+    "qrFailed": "Der QR-Code konnte nicht gespeichert werden. Versuchen Sie es erneut."
   },
   "detail": {
     "title": "Freigabedetails",
@@ -107,15 +111,15 @@
   },
   "delete": {
     "title": "Diese Freigabe löschen?",
-    "text": "Der Link funktioniert sofort nicht mehr. Deine Dateien und Ordner bleiben unberührt.",
+    "text": "Der Link funktioniert sofort nicht mehr. Ihre Dateien und Ordner bleiben unberührt.",
     "confirm": "Löschen"
   },
   "recent": {
     "title": "Zuletzt geteilt",
     "all": "Alle anzeigen",
     "created": "Erstellt",
-    "toFiles": "Zu Meine Dateien",
+    "toFiles": "Zu „Meine Dateien“",
     "emptyTitle": "Noch keine Freigaben",
-    "emptyText": "Wähle in Meine Dateien Dateien aus und teile sie per Link."
+    "emptyText": "Wählen Sie in „Meine Dateien“ Dateien aus und teilen Sie sie per Link."
   }
 }

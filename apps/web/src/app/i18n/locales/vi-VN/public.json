@@ -5,8 +5,8 @@
   "expires": "Hết hạn: {{date}}",
   "folder": "Thư mục",
   "root": "Gốc",
-  "search": "Tìm tệp...",
-  "selected": "Đã chọn {{count}}",
+  "search": "Tìm tệp…",
+  "selected_other": "Đã chọn {{count}}",
   "grantLost": "Quyền truy cập của bạn vào mục chia sẻ này đã kết thúc. Hãy mở lại để tiếp tục.",
   "view": {
     "table": "Bảng",
@@ -36,6 +36,7 @@
   "empty": {
     "title": "Mục chia sẻ này không có tệp nào",
     "text": "Có thể người chia sẻ đã xóa các tệp.",
+    "folder": "Thư mục này trống",
     "search": "Không có tệp phù hợp"
   },
   "password": {
@@ -57,7 +58,7 @@
     "rules": {
       "types": "Chấp nhận: {{list}}",
       "size": "Tối đa {{size}} mỗi tệp",
-      "files": "Thêm {{n}} tệp nữa",
+      "files_other": "Thêm {{n}} tệp nữa",
       "total": "Còn {{size}}",
       "expires": "Mở đến {{date}}"
     },
@@ -78,23 +79,28 @@
       "type": "Loại tệp này không được chấp nhận.",
       "size": "Lớn hơn {{size}}.",
       "empty": "Không thể gửi tệp trống.",
-      "files": "Liên kết này chỉ nhận thêm {{n}} tệp.",
+      "files_other": "Liên kết này chỉ nhận thêm {{n}} tệp.",
       "total": "Lựa chọn lớn hơn {{size}} mà liên kết này còn nhận được."
     },
     "send": "Gửi",
-    "sendCount": "Gửi {{n}} tệp",
+    "sendCount_other": "Gửi {{n}} tệp",
     "progress": {
       "title": "Đang tải lên: {{sent}} / {{total}}"
     },
     "done": {
       "title": "Đã gửi tệp",
       "partial": "Một số tệp không gửi được",
-      "text": "Đã chuyển {{n}} tệp.",
+      "text_other": "Đã chuyển {{n}} tệp.",
       "again": "Gửi thêm tệp"
     },
     "unavailable": {
       "title": "Liên kết tải lên này không khả dụng",
       "text": "Có thể liên kết đã hết hạn, đạt giới hạn hoặc bị chủ sở hữu tắt. Hãy xin người đã gửi một liên kết mới."
+    },
+    "failed": {
+      "title": "Tệp của bạn chưa được gửi",
+      "text": "Không có tệp nào được gửi tới. Hãy xem thông báo bên dưới rồi thử lại.",
+      "retry": "Thử lại"
     }
   }
 }

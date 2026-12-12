@@ -1,6 +1,5 @@
 {
   "pageTitle": "Tệp của tôi",
-  "title": "Tệp của tôi",
   "actions": {
     "createFolder": "Tạo thư mục",
     "preview": "Xem trước",
@@ -24,7 +23,6 @@
     "description": "Mô tả"
   },
   "breadcrumb": {
-    "label": "Đường dẫn thư mục",
     "root": "Tệp của tôi"
   },
   "search": {
@@ -47,7 +45,8 @@
   },
   "name": {
     "label": "Tên",
-    "required": "Hãy nhập tên."
+    "required": "Hãy nhập tên.",
+    "renamed": "Tên đó đã được dùng nên đã lưu thành “{{name}}”."
   },
   "create": {
     "title": "Tạo thư mục",
@@ -65,7 +64,9 @@
   },
   "delete": {
     "title": "Xóa mục",
-    "summary": "Thao tác này sẽ xóa {{files}} tệp và {{folders}} thư mục, tổng cộng {{size}}.",
+    "summary": "Thao tác này sẽ xóa {{files}} và {{folders}}, tổng cộng {{size}}.",
+    "files_other": "{{count}} tệp",
+    "folders_other": "{{count}} thư mục",
     "permanent": "Các mục đã xóa không thể khôi phục.",
     "sharesWarning": "Các lượt chia sẻ này sẽ mất một số mục:",
     "partial": "Không thể xóa một số mục. Danh sách đã được làm mới.",
@@ -115,10 +116,10 @@
       "canceled": "Đã hủy"
     },
     "dock": {
-      "active": "Đang tải lên {{n}} tệp · {{percent}}",
+      "active_other": "Đang tải lên {{n}} tệp · {{percent}}",
       "eta": "Còn khoảng {{time}}",
-      "done": "Đã tải lên {{n}} tệp",
-      "failed": "{{n}} lỗi",
+      "done_other": "Đã tải lên {{n}} tệp",
+      "failed_other": "{{n}} lỗi",
       "open": "Hiện",
       "close": "Đóng"
     }
@@ -136,5 +137,6 @@
       "size": "Kích thước",
       "added": "Ngày thêm"
     }
-  }
+  },
+  "shareHint": "Để tạo liên kết chia sẻ, hãy chọn tệp và thư mục, rồi bấm Chia sẻ trên thanh phía trên danh sách."
 }

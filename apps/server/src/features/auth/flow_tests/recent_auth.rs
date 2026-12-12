@@ -455,7 +455,7 @@ async fn it_reauth_failures_feed_durable_lockout() {
     let (failed, until, lock_count) = stack.lock_row(ada).await;
     assert_eq!((failed, until, lock_count), (1, None, 0));
 
-    let concurrent = (0..4_u8).map(|host| stack.reauth_password(&current, WRONG, 20 + host));
+    let concurrent = (0..4_u8).map(|_| stack.reauth_password(&current, WRONG, 11));
     for fetched in futures_util::future::join_all(concurrent).await {
         assert_eq!(fetched.error_code(), "AUTH_INVALID_CREDENTIALS");
     }
@@ -479,7 +479,7 @@ async fn it_reauth_failures_feed_durable_lockout() {
     assert_eq!((failed, until.is_some(), lock_count), (3, true, 1));
     let locked_row = stack.lock_row(ada).await;
 
-    let proven_while_locked = stack.reauth_password(&current, PASSWORD, 30).await;
+    let proven_while_locked = stack.reauth_password(&current, PASSWORD, 11).await;
     assert_eq!(proven_while_locked.status, StatusCode::UNAUTHORIZED);
     assert_eq!(proven_while_locked.error_code(), "AUTH_INVALID_CREDENTIALS");
     assert_eq!(stack.lock_row(ada).await, locked_row);
@@ -499,17 +499,17 @@ async fn it_reauth_failures_feed_durable_lockout() {
 
     let restarted = Stack::start_with(root.path(), &clock, probes()).await;
     assert_eq!(restarted.lock_row(ada).await, locked_row);
-    let after_restart = restarted.reauth_password(&current, PASSWORD, 31).await;
+    let after_restart = restarted.reauth_password(&current, PASSWORD, 11).await;
     assert_eq!(after_restart.error_code(), "AUTH_INVALID_CREDENTIALS");
     assert_eq!(
-        restarted.login("ada", PASSWORD, 32).await.error_code(),
-        "AUTH_LOCKED",
-        "reauthentication failures lock password login too"
+        restarted.login("ada", PASSWORD, 11).await.error_code(),
+        "AUTH_INVALID_CREDENTIALS",
+        "reauthentication failures lock password login from that address too"
     );
 
     clock.advance(Duration::from_secs(7 * 60));
     let unlocked_at = clock_now(&clock);
-    let proven = restarted.reauth_password(&current, PASSWORD, 33).await;
+    let proven = restarted.reauth_password(&current, PASSWORD, 11).await;
     assert_eq!(proven.status, StatusCode::NO_CONTENT, "{}", proven.text());
     assert_eq!(restarted.lock_row(ada).await, (0, None, 1));
     assert_eq!(

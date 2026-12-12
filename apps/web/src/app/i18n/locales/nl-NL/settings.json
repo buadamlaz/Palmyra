@@ -1,11 +1,8 @@
 {
-  "title": "Instellingen",
   "sections": {
-    "label": "Onderdelen van de instellingen",
     "profile": "Profiel",
     "appearance": "Weergave",
-    "security": "Beveiliging",
-    "sessions": "Sessies"
+    "security": "Beveiliging"
   },
   "profile": {
     "title": "Profiel",
