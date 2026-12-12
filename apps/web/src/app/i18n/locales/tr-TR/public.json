@@ -1,16 +1,17 @@
 {
   "untitled": "Paylaşılan dosyalar",
   "sharedBy": "Paylaşan: {{name}}",
-  "created": "Oluşturulma: {{date}}",
-  "expires": "Son kullanma: {{date}}",
+  "created": "Oluşturulma tarihi: {{date}}",
+  "expires": "Son kullanma tarihi: {{date}}",
   "folder": "Klasör",
   "root": "Kök",
-  "search": "Dosya ara...",
-  "selected": "{{count}} öğe seçildi",
+  "search": "Dosyalarda ara…",
+  "selected_one": "{{count}} öğe seçildi",
+  "selected_other": "{{count}} öğe seçildi",
   "grantLost": "Bu paylaşıma erişiminiz sona erdi. Devam etmek için yeniden açın.",
   "view": {
     "table": "Tablo",
-    "grid": "Kutucuklar"
+    "grid": "Izgara"
   },
   "columns": {
     "name": "Ad",
@@ -23,7 +24,7 @@
   "actions": {
     "download": "İndir",
     "downloadNamed": "{{name}} dosyasını indir",
-    "preview": "{{name}} önizle",
+    "preview": "{{name}} dosyasını önizle",
     "close": "Kapat",
     "reopen": "Yeniden aç",
     "downloadAll": "Tümünü indir",
@@ -36,6 +37,7 @@
   "empty": {
     "title": "Bu paylaşımda dosya yok",
     "text": "Paylaşan kişi dosyaları kaldırmış olabilir.",
+    "folder": "Bu klasör boş",
     "search": "Eşleşen dosya yok"
   },
   "password": {
@@ -57,13 +59,14 @@
     "rules": {
       "types": "Kabul edilenler: {{list}}",
       "size": "Dosya başına en fazla {{size}}",
-      "files": "{{n}} dosya daha",
+      "files_one": "{{n}} dosya daha",
+      "files_other": "{{n}} dosya daha",
       "total": "{{size}} yer kaldı",
       "expires": "{{date}} tarihine kadar açık"
     },
     "drop": {
       "title": "Dosyaları buraya bırakın veya seçmek için tıklayın",
-      "text": "Dosyalarınız doğrudan size bu bağlantıyı gönderen kişiye gider."
+      "text": "Dosyalarınız doğrudan size bu linki gönderen kişiye gider."
     },
     "remove": "{{name}} dosyasını kaldır",
     "fields": {
@@ -78,23 +81,31 @@
       "type": "Bu dosya türü kabul edilmiyor.",
       "size": "{{size}} sınırından büyük.",
       "empty": "Boş dosyalar gönderilemez.",
-      "files": "Bu bağlantı yalnızca {{n}} dosya daha kabul ediyor.",
-      "total": "Seçim, bu bağlantının hâlâ kabul ettiği {{size}} sınırından büyük."
+      "files_one": "Bu link yalnızca {{n}} dosya daha kabul ediyor.",
+      "files_other": "Bu link yalnızca {{n}} dosya daha kabul ediyor.",
+      "total": "Seçim, bu linkin hâlâ kabul ettiği {{size}} sınırından büyük."
     },
     "send": "Gönder",
-    "sendCount": "{{n}} dosyayı gönder",
+    "sendCount_one": "{{n}} dosyayı gönder",
+    "sendCount_other": "{{n}} dosyayı gönder",
     "progress": {
       "title": "Yükleniyor: {{sent}} / {{total}}"
     },
     "done": {
       "title": "Dosyalar gönderildi",
       "partial": "Bazı dosyalar gönderilemedi",
-      "text": "{{n}} dosya teslim edildi.",
+      "text_one": "{{n}} dosya teslim edildi.",
+      "text_other": "{{n}} dosya teslim edildi.",
       "again": "Daha fazla dosya gönder"
     },
     "unavailable": {
-      "title": "Bu yükleme bağlantısı kullanılamıyor",
-      "text": "Süresi dolmuş, sınırına ulaşmış veya sahibi tarafından kapatılmış olabilir. Size gönderen kişiden yeni bir bağlantı isteyin."
+      "title": "Bu dosya alma linki kullanılamıyor",
+      "text": "Süresi dolmuş, sınırına ulaşmış veya sahibi tarafından kapatılmış olabilir. Linki size gönderen kişiden yeni bir link isteyin."
+    },
+    "failed": {
+      "title": "Dosyalarınız gönderilmedi",
+      "text": "Dosyaların hiçbiri ulaşmadı. Aşağıdaki mesajı kontrol edip tekrar deneyin.",
+      "retry": "Tekrar dene"
     }
   }
 }

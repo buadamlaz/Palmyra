@@ -8,17 +8,17 @@
     "forbidden": {
       "title": "Erişim reddedildi",
       "description": "Bu sayfayı görüntüleme izniniz yok.",
-      "action": "Genel Bakış’a git"
+      "action": "Genel Bakış'a git"
     }
   },
   "nav": {
     "overview": "Genel Bakış",
     "settings": "Ayarlar",
     "label": "Ana gezinme",
-    "open": "Gezinmeyi aç",
+    "open": "Menüyü aç",
     "more": "Daha fazla",
-    "collapse": "Gezinmeyi daralt",
-    "expand": "Gezinmeyi genişlet",
+    "collapse": "Menüyü daralt",
+    "expand": "Menüyü genişlet",
     "admin": "Yönetim"
   },
   "header": {
@@ -34,20 +34,24 @@
   "linkMail": {
     "titleShare": "E-postayla gönderilenler",
     "titleInvite": "E-postayla davet edilenler",
-    "noSmtp": "Bu sunucuda e-posta ayarlı değil, bu yüzden link e-postayla gönderilemez. Yönetici Ayarlar bölümünden SMTP ayarlayabilir.",
+    "noSmtp": "Bu sunucuda e-posta yapılandırılmamış, bu yüzden linkler e-postayla gönderilemez. Bir yönetici Ayarlar bölümünden SMTP'yi yapılandırabilir.",
+    "disabled": "Bu sunucuda linkleri e-postayla göndermek kapalı. Linki başka bir yolla paylaşın.",
     "passwordNote": "Linkin şifresi e-postaya asla yazılmaz. Şifreyi alıcılara başka bir yolla iletin.",
     "add": "E-posta adresleri",
     "placeholder": "ad@ornek.com, diger@ornek.com",
     "send": "Gönder",
     "required": "En az bir e-posta adresi girin.",
     "invalid": "Bir veya daha fazla adres geçersiz (kırmızıyla gösterilenler).",
-    "tooMany": "Bir link en fazla {{n}} adrese gönderilebilir.",
+    "tooMany_one": "Bu linke en fazla {{n}} adres daha ekleyebilirsiniz.",
+    "tooMany_other": "Bu linke en fazla {{n}} adres daha ekleyebilirsiniz.",
     "empty": "Henüz kimseye gönderilmedi.",
     "notSent": "Gönderilmedi",
-    "sentAt": "Son gönderim {{date}} (toplam {{count}})",
+    "notSentCooldown": "Gönderilmedi: bu adrese kısa süre önce e-posta gönderildi. Daha sonra yeniden gönderin.",
+    "sentAt_one": "Son gönderim {{date}} (toplam {{count}} kez)",
+    "sentAt_other": "Son gönderim {{date}} (toplam {{count}} kez)",
     "resend": "Tekrar gönder",
     "remove": "Kaldır",
-    "cancel": "Vazgeç",
+    "cancel": "İptal",
     "removeLabel": "{{email}} adresini kaldır",
     "removeConfirm": "{{email}} listeden kaldırılsın mı? Gönderilmiş e-postalar geri alınmaz.",
     "state": {
@@ -56,5 +60,8 @@
       "failed": "Gönderilemedi",
       "skipped_no_smtp": "Gönderilmedi (SMTP yok)"
     }
+  },
+  "search": {
+    "submit": "Ara"
   }
 }

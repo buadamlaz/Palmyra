@@ -2,17 +2,21 @@ import { ConfigProvider, theme } from "antd";
 import type { ReactNode, ThHTMLAttributes } from "react";
 
 /**
- * The frame every list table uses: a soft border, a light header row and no
- * column separators. Wrap an antd Table and pass `headerCell` to its
- * `components.header.cell` so the header text matches the other pages.
+ * The frame every list table uses: a soft border and shadow, a light header
+ * row and no column separators. Wrap an antd Table and pass
+ * `TableHeaderCell` to its `components.header.cell` so the header text
+ * matches the other pages. Both are module-level components, so the header
+ * cells are not remounted on every render.
  */
-export function TableFrame({ children }: { children: ReactNode }) {
+export function TableFrame({ children, testId }: { children: ReactNode; testId?: string }) {
   const { token } = theme.useToken();
   return (
     <div
+      {...(testId === undefined ? {} : { "data-testid": testId })}
       style={{
         border: `${String(token.lineWidth)}px ${token.lineType} ${token.colorBorderSecondary}`,
         borderRadius: token.borderRadiusLG,
+        boxShadow: token.boxShadowTertiary,
         overflow: "hidden",
       }}
     >

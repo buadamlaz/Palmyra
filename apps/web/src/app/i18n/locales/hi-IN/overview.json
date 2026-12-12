@@ -26,12 +26,16 @@
   },
   "stats": {
     "files": "फ़ाइलें",
-    "filesNote": "इस सप्ताह {{n}} जोड़ी गईं",
+    "filesNote_one": "इस सप्ताह {{n}} जोड़ी गई",
+    "filesNote_other": "इस सप्ताह {{n}} जोड़ी गईं",
     "shares": "सक्रिय शेयर",
-    "sharesNote": "{{n}} की मियाद 7 दिनों में खत्म हो रही है",
+    "sharesNote_one": "{{n}} की मियाद 7 दिनों में खत्म हो रही है",
+    "sharesNote_other": "{{n}} की मियाद 7 दिनों में खत्म हो रही है",
     "downloads": "डाउनलोड",
-    "downloadsNote": "कुल {{n}} पेज व्यू",
+    "downloadsNote_one": "कुल {{n}} पेज व्यू",
+    "downloadsNote_other": "कुल {{n}} पेज व्यू",
     "received": "प्राप्त फ़ाइलें",
-    "receivedNote": "{{n}} प्राप्ति लिंक सक्रिय"
+    "receivedNote_one": "{{n}} प्राप्ति लिंक सक्रिय",
+    "receivedNote_other": "{{n}} प्राप्ति लिंक सक्रिय"
   }
 }

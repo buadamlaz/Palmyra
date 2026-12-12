@@ -5,8 +5,10 @@
   "expires": "Expira: {{date}}",
   "folder": "Pasta",
   "root": "Raiz",
-  "search": "Buscar arquivos...",
-  "selected": "{{count}} selecionados",
+  "search": "Pesquisar arquivos…",
+  "selected_one": "{{count}} selecionado",
+  "selected_many": "{{count}} selecionados",
+  "selected_other": "{{count}} selecionados",
   "grantLost": "Seu acesso a este compartilhamento terminou. Abra-o novamente para continuar.",
   "view": {
     "table": "Tabela",
@@ -36,6 +38,7 @@
   "empty": {
     "title": "Este compartilhamento não tem arquivos",
     "text": "Quem compartilhou pode ter removido os arquivos.",
+    "folder": "Esta pasta está vazia",
     "search": "Nenhum arquivo correspondente"
   },
   "password": {
@@ -57,7 +60,9 @@
     "rules": {
       "types": "Aceitos: {{list}}",
       "size": "Até {{size}} por arquivo",
-      "files": "Mais {{n}} arquivos",
+      "files_one": "Mais {{n}} arquivo",
+      "files_many": "Mais {{n}} arquivos",
+      "files_other": "Mais {{n}} arquivos",
       "total": "Restam {{size}}",
       "expires": "Aberto até {{date}}"
     },
@@ -78,23 +83,34 @@
       "type": "Este tipo de arquivo não é aceito.",
       "size": "Maior que {{size}}.",
       "empty": "Arquivos vazios não podem ser enviados.",
-      "files": "Este link aceita apenas mais {{n}} arquivos.",
+      "files_one": "Este link aceita apenas mais {{n}} arquivo.",
+      "files_many": "Este link aceita apenas mais {{n}} arquivos.",
+      "files_other": "Este link aceita apenas mais {{n}} arquivos.",
       "total": "A seleção é maior que os {{size}} que este link ainda aceita."
     },
     "send": "Enviar",
-    "sendCount": "Enviar {{n}} arquivos",
+    "sendCount_one": "Enviar {{n}} arquivo",
+    "sendCount_many": "Enviar {{n}} arquivos",
+    "sendCount_other": "Enviar {{n}} arquivos",
     "progress": {
       "title": "Enviando: {{sent}} de {{total}}"
     },
     "done": {
       "title": "Arquivos enviados",
       "partial": "Alguns arquivos não puderam ser enviados",
-      "text": "{{n}} arquivos foram entregues.",
+      "text_one": "{{n}} arquivo foi entregue.",
+      "text_many": "{{n}} arquivos foram entregues.",
+      "text_other": "{{n}} arquivos foram entregues.",
       "again": "Enviar mais arquivos"
     },
     "unavailable": {
       "title": "Este link de envio não está disponível",
       "text": "Ele pode ter expirado, atingido o limite ou sido desativado pelo dono. Peça um novo link a quem o enviou."
+    },
+    "failed": {
+      "title": "Seus arquivos não foram enviados",
+      "text": "Nenhum dos arquivos chegou. Verifique a mensagem abaixo e tente novamente.",
+      "retry": "Tentar novamente"
     }
   }
 }

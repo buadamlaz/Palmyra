@@ -17,21 +17,25 @@
     },
     "shares": {
       "title": "Mina delningar",
-      "description": "Skapa och hantera fildelningar"
+      "description": "Skapa och hantera dina delningar"
     },
     "receive": {
-      "title": "Mottagningslänkar",
+      "title": "Mottagarlänkar",
       "description": "Skapa länkar som andra kan använda för att skicka filer till dig"
     }
   },
   "stats": {
     "files": "Filer",
-    "filesNote": "{{n}} tillagda den här veckan",
+    "filesNote_one": "{{n}} tillagd den här veckan",
+    "filesNote_other": "{{n}} tillagda den här veckan",
     "shares": "Aktiva delningar",
-    "sharesNote": "{{n}} går ut inom 7 dagar",
+    "sharesNote_one": "{{n}} går ut inom 7 dagar",
+    "sharesNote_other": "{{n}} går ut inom 7 dagar",
     "downloads": "Nedladdningar",
-    "downloadsNote": "{{n}} sidvisningar totalt",
+    "downloadsNote_one": "{{n}} sidvisning totalt",
+    "downloadsNote_other": "{{n}} sidvisningar totalt",
     "received": "Mottagna filer",
-    "receivedNote": "{{n}} mottagningslänkar aktiva"
+    "receivedNote_one": "{{n}} mottagarlänk aktiv",
+    "receivedNote_other": "{{n}} mottagarlänkar aktiva"
   }
 }

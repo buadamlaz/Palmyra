@@ -118,7 +118,9 @@ async fn it_migrate_up_from_empty() {
             "0010_relative_path_exact_dot_segments.sql",
             "0011_reverse_share_password_failures.sql",
             "0012_reverse_share_total_bytes.sql",
-            "0013_reverse_share_invites.sql"
+            "0013_reverse_share_invites.sql",
+            "0014_reverse_share_lifecycle.sql",
+            "0015_lockout_per_client_and_link_mail_limits.sql"
         ]
     );
     assert_eq!(
@@ -173,6 +175,14 @@ async fn it_migrate_up_from_empty() {
         files[12].1,
         include_str!("../../../migrations/0013_reverse_share_invites.sql")
     );
+    assert_eq!(
+        files[13].1,
+        include_str!("../../../migrations/0014_reverse_share_lifecycle.sql")
+    );
+    assert_eq!(
+        files[14].1,
+        include_str!("../../../migrations/0015_lockout_per_client_and_link_mail_limits.sql")
+    );
 
     let data = TempDir::new().unwrap();
     let pools = open_pools(data.path()).await;
@@ -182,8 +192,8 @@ async fn it_migrate_up_from_empty() {
     assert_eq!(
         first,
         MigrationStatus {
-            applied: 13,
-            version: Some(13),
+            applied: 15,
+            version: Some(15),
         }
     );
     let again = pools.migrate(&MIGRATOR).await.unwrap();
@@ -191,7 +201,7 @@ async fn it_migrate_up_from_empty() {
         again,
         MigrationStatus {
             applied: 0,
-            version: Some(13),
+            version: Some(15),
         }
     );
     pools.shutdown().await.checkpoint.unwrap();
@@ -201,7 +211,7 @@ async fn it_migrate_up_from_empty() {
         reopened.migrate(&MIGRATOR).await.unwrap(),
         MigrationStatus {
             applied: 0,
-            version: Some(13),
+            version: Some(15),
         }
     );
     reopened.shutdown().await.checkpoint.unwrap();
@@ -261,8 +271,8 @@ async fn it_migrate_from_0001_derives_email_linking_by_protocol() {
     assert_eq!(
         pools.migrate(&MIGRATOR).await.unwrap(),
         MigrationStatus {
-            applied: 12,
-            version: Some(13),
+            applied: 14,
+            version: Some(15),
         }
     );
     pools.shutdown().await.checkpoint.unwrap();
@@ -303,7 +313,9 @@ async fn it_migrate_from_0001_derives_email_linking_by_protocol() {
             (10, true),
             (11, true),
             (12, true),
-            (13, true)
+            (13, true),
+            (14, true),
+            (15, true)
         ]
     );
     connection.close().await.unwrap();
@@ -369,8 +381,8 @@ async fn it_migrate_oauth_requests_to_reauth_and_extended_path() {
     assert_eq!(
         pools.migrate(&MIGRATOR).await.unwrap(),
         MigrationStatus {
-            applied: 11,
-            version: Some(13),
+            applied: 13,
+            version: Some(15),
         }
     );
     pools.shutdown().await.checkpoint.unwrap();
@@ -640,8 +652,8 @@ async fn it_migrate_session_revoked_reason_accepts_identity_unlink() {
     assert_eq!(
         pools.migrate(&MIGRATOR).await.unwrap(),
         MigrationStatus {
-            applied: 10,
-            version: Some(13),
+            applied: 12,
+            version: Some(15),
         }
     );
     pools.shutdown().await.checkpoint.unwrap();
@@ -802,8 +814,8 @@ async fn it_migrate_password_login_enabled_defaults_on_and_preserves_settings() 
     assert_eq!(
         pools.migrate(&MIGRATOR).await.unwrap(),
         MigrationStatus {
-            applied: 9,
-            version: Some(13),
+            applied: 11,
+            version: Some(15),
         }
     );
     pools.shutdown().await.checkpoint.unwrap();
@@ -834,7 +846,8 @@ async fn it_migrate_password_login_enabled_defaults_on_and_preserves_settings() 
     );
     let after: Vec<(String, Option<String>)> = sqlx::query_as(
         "SELECT key, value_json FROM app_settings
-          WHERE key NOT IN ('password_login_enabled', 'reverse_share_default_max_total_bytes')
+          WHERE key NOT IN ('password_login_enabled', 'reverse_share_default_max_total_bytes',
+                            'link_mail_enabled', 'link_mail_instance_hourly_limit')
           ORDER BY key",
     )
     .fetch_all(&mut connection)
@@ -889,8 +902,8 @@ async fn it_migrate_deletion_lifecycle_keeps_existing_folders_live_and_checksums
     assert_eq!(
         pools.migrate(&MIGRATOR).await.unwrap(),
         MigrationStatus {
-            applied: 8,
-            version: Some(13),
+            applied: 10,
+            version: Some(15),
         }
     );
     pools.shutdown().await.checkpoint.unwrap();
@@ -1078,8 +1091,8 @@ async fn it_migrate_idempotency_envelope_bound_keeps_records_and_counts_bytes() 
     assert_eq!(
         pools.migrate(&MIGRATOR).await.unwrap(),
         MigrationStatus {
-            applied: 7,
-            version: Some(13),
+            applied: 9,
+            version: Some(15),
         }
     );
     pools.shutdown().await.checkpoint.unwrap();
@@ -1227,7 +1240,10 @@ async fn transfer_shape(connection: &mut SqliteConnection) -> Vec<String> {
         let indexes: Vec<(String, Option<String>)> =
             sqlx::query_as(crate::infra::db::composed_sql(format!(
                 "SELECT name, sql FROM sqlite_schema WHERE type = 'index' AND tbl_name = '{table}'
-                AND sql IS NOT NULL ORDER BY name"
+                AND sql IS NOT NULL
+                -- added by 0014, after the rebuild under test
+                AND name <> 'ix_tus_uploads_rs_session'
+                ORDER BY name"
             )))
             .fetch_all(&mut *connection)
             .await
@@ -1327,8 +1343,8 @@ async fn it_migrate_relative_path_exact_dot_segments_rebuilds_transfer_tables_wi
     assert_eq!(
         pools.migrate(&MIGRATOR).await.unwrap(),
         MigrationStatus {
-            applied: 4,
-            version: Some(13),
+            applied: 6,
+            version: Some(15),
         }
     );
     pools.shutdown().await.checkpoint.unwrap();

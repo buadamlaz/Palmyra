@@ -46,8 +46,9 @@ const PATH: &str = "/api/v1/settings/effective";
 const BODY_CAP: usize = 64 * 1024;
 const GIB: u64 = 1024 * 1024 * 1024;
 const LOCAL_PASSWORD_HASH: &str = "$argon2id$v=19$m=19456,t=2,p=1$c2V0dGluZ3M$Zml4dHVyZQ";
-const EFFECTIVE_FIELDS: [&str; 14] = [
+const EFFECTIVE_FIELDS: [&str; 15] = [
     "aliasPattern",
+    "linkMailEnabled",
     "maxConcurrentTransfers",
     "maxFileSizeBytes",
     "maxPublicLinkLifetimeDays",
@@ -284,6 +285,7 @@ async fn it_settings_effective_shape_and_no_secrets() {
             "receivedRetentionMaxDays": 90,
             "reverseShareDefaultMaxTotalBytes": GIB,
             "smtpConfigured": true,
+            "linkMailEnabled": true,
             "storageProvider": "local",
             "maxConcurrentTransfers": 5,
             "aliasPattern": "^[A-Za-z0-9_-]{3,64}$"

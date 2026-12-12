@@ -24,7 +24,8 @@
     "actions": "Åtgärder"
   },
   "search": {
-    "label": "Sök delningar"
+    "label": "Sök delningar",
+    "placeholder": "Sök delningar…"
   },
   "filter": {
     "label": "Visa",
@@ -61,7 +62,8 @@
     "maxLifetime": "Din administratör begränsar länkar till {{days}} dagar.",
     "password": "Lösenord",
     "passwordHelp": "Besökare anger lösenordet innan de ser filerna.",
-    "passwordMin": "Minst {{n}} tecken.",
+    "passwordMin_one": "Minst {{n}} tecken.",
+    "passwordMin_other": "Minst {{n}} tecken.",
     "passwordMix": "Lösenordet måste innehålla minst en bokstav och en siffra.",
     "generate": "Generera",
     "maxViews": "Visningsgräns",
@@ -90,12 +92,14 @@
   },
   "created": {
     "title": "Delningslänk",
-    "downloads": "{{n}} nedladdningar",
+    "downloads_one": "{{n}} nedladdning",
+    "downloads_other": "{{n}} nedladdningar",
     "until": "Till {{date}}",
     "ready": "Din delningslänk är klar:",
     "close": "Stäng",
-    "downloadQr": "Ladda ner QR-kod",
-    "qr": "QR-kod för delningslänken"
+    "downloadQr": "Ladda ned QR-kod",
+    "qr": "QR-kod för delningslänken",
+    "qrFailed": "QR-koden kunde inte sparas. Försök igen."
   },
   "detail": {
     "title": "Delningsdetaljer",

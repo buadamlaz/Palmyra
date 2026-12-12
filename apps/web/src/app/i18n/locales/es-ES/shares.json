@@ -1,7 +1,7 @@
 {
   "pageTitle": "Mis enlaces compartidos",
   "actions": {
-    "create": "Crear enlace",
+    "create": "Crear enlace compartido",
     "share": "Compartir",
     "copy": "Copiar enlace",
     "copied": "Enlace copiado",
@@ -10,7 +10,7 @@
     "disable": "Desactivar",
     "enable": "Activar",
     "delete": "Eliminar",
-    "more": "Acciones de {{name}}",
+    "more": "Acciones para {{name}}",
     "retry": "Reintentar",
     "loadMore": "Cargar más"
   },
@@ -24,7 +24,8 @@
     "actions": "Acciones"
   },
   "search": {
-    "label": "Buscar enlaces"
+    "label": "Buscar enlaces compartidos",
+    "placeholder": "Buscar enlaces compartidos…"
   },
   "filter": {
     "label": "Mostrar",
@@ -48,20 +49,22 @@
     "open": "Público"
   },
   "empty": {
-    "title": "Aún no hay enlaces",
+    "title": "Aún no hay enlaces compartidos",
     "text": "Elige algo en Mis archivos y pulsa «Compartir»; tú defines el enlace, la caducidad y la contraseña.",
-    "filtered": "Ningún enlace coincide"
+    "filtered": "Ningún enlace compartido coincide"
   },
   "form": {
-    "title": "Crear enlace",
-    "editTitle": "Editar enlace",
+    "title": "Crear enlace compartido",
+    "editTitle": "Editar enlace compartido",
     "name": "Nombre del enlace",
     "nameRequired": "El nombre del enlace es obligatorio.",
     "expiry": "Caduca",
     "maxLifetime": "Tu administrador limita los enlaces a {{days}} días.",
     "password": "Contraseña",
     "passwordHelp": "Los visitantes introducen esta contraseña antes de ver los archivos.",
-    "passwordMin": "Mínimo {{n}} caracteres.",
+    "passwordMin_one": "Mínimo {{n}} carácter.",
+    "passwordMin_many": "Mínimo {{n}} caracteres.",
+    "passwordMin_other": "Mínimo {{n}} caracteres.",
     "passwordMix": "La contraseña debe incluir al menos una letra y un número.",
     "generate": "Generar",
     "maxViews": "Límite de vistas",
@@ -73,7 +76,7 @@
     "description": "Descripción",
     "showOwner": "Mostrar mi nombre en la página del enlace",
     "cancel": "Cancelar",
-    "submit": "Crear enlace",
+    "submit": "Crear enlace compartido",
     "save": "Guardar",
     "descriptionPlaceholder": "Descripción opcional",
     "expiryPlaceholder": "Déjalo vacío para que no caduque",
@@ -85,28 +88,31 @@
     "passwordKeep": "Déjalo vacío para conservar la contraseña actual.",
     "advanced": "Opciones avanzadas",
     "recipients": "Enviar por correo",
-    "recipientsHelp": "Cada dirección recibe el enlace en cuanto se crea el recurso compartido. La contraseña nunca se incluye.",
+    "recipientsHelp": "Cada dirección recibe el enlace en cuanto se crea el enlace compartido. La contraseña nunca se incluye.",
     "recipientsNoSmtp": "El correo no está configurado en este servidor."
   },
   "created": {
-    "title": "Enlace para compartir",
-    "downloads": "{{n}} descargas",
+    "title": "Enlace compartido",
+    "downloads_one": "{{n}} descarga",
+    "downloads_many": "{{n}} descargas",
+    "downloads_other": "{{n}} descargas",
     "until": "Hasta el {{date}}",
-    "ready": "Tu enlace para compartir está listo:",
+    "ready": "Tu enlace compartido está listo:",
     "close": "Cerrar",
     "downloadQr": "Descargar código QR",
-    "qr": "Código QR del enlace"
+    "qr": "Código QR del enlace compartido",
+    "qrFailed": "No se pudo guardar el código QR. Vuelve a intentarlo."
   },
   "detail": {
-    "title": "Detalles del enlace",
+    "title": "Detalles del enlace compartido",
     "created": "Creado",
     "lastAccess": "Última apertura",
     "never": "Nunca",
     "items": "Archivos",
-    "remove": "Quitar {{name}} del enlace"
+    "remove": "Quitar {{name}} del enlace compartido"
   },
   "delete": {
-    "title": "¿Eliminar este enlace?",
+    "title": "¿Eliminar este enlace compartido?",
     "text": "El enlace deja de funcionar al instante. Tus archivos y carpetas no se tocan.",
     "confirm": "Eliminar"
   },

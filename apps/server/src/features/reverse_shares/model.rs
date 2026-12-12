@@ -563,16 +563,21 @@ pub fn bounded_text(
 ) -> Result<Option<String>, ReverseShareError> {
     let Some(text) = text else { return Ok(None) };
     let trimmed = text.trim();
-    let control = trimmed
-        .chars()
-        .any(|c| c.is_control() && !(multiline && matches!(c, '\n' | '\r' | '\t')));
+    let control = trimmed.chars().any(|c| {
+        (c.is_control() && !(multiline && matches!(c, '\n' | '\r' | '\t')))
+            || crate::domain::naming::is_invisible_format(c)
+    });
     if control || trimmed.chars().count() > max_chars {
         return Err(ReverseShareError::invalid(&[field]));
     }
     Ok((!trimmed.is_empty()).then(|| trimmed.to_owned()))
 }
 
+/// Aliases starting with two hyphens are kept for links being deleted.
 pub fn parse_alias(alias: &str) -> Result<Alias, ReverseShareError> {
+    if alias.starts_with("--") {
+        return Err(ReverseShareError::invalid(&["alias"]));
+    }
     Alias::parse(alias).map_err(|_| ReverseShareError::invalid(&["alias"]))
 }
 

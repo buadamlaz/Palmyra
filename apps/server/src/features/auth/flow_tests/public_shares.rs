@@ -476,16 +476,64 @@ async fn it_public_share_password_failure_budget_is_per_share() {
             ))
             .await;
     }
-    let refused = stack
-        .authorize(&alias_of(&share), Some("open sesame 7"), HOST_OTHER_VISITOR)
-        .await;
-    assert_code(&refused, StatusCode::TOO_MANY_REQUESTS, "RATE_LIMITED");
-    assert_eq!(refused.retry_after(), Some(1800));
-    stack.clock.advance(Duration::from_secs(1801));
+    // Past its budget the share slows down instead of locking everyone out:
+    // with no recent wrong guess the right password still opens it.
+    let alias = alias_of(&share);
     let fetched = stack
-        .authorize(&alias_of(&share), Some("open sesame 7"), HOST_OTHER_VISITOR)
+        .authorize(&alias, Some("open sesame 7"), HOST_OTHER_VISITOR)
         .await;
     assert_eq!(fetched.status, StatusCode::NO_CONTENT, "{}", fetched.text());
+    // A right password is not counted as a failure.
+    let failures = format!(
+        "SELECT COUNT(*) FROM share_access_events WHERE share_id = '{id}' AND kind = 'password_fail'"
+    );
+    assert_eq!(stack.scalar_i64(&failures).await, 50);
+    // Right after a wrong guess every client waits a few seconds.
+    let wrong = stack
+        .authorize(&alias, Some("wrong guess"), HOST_VISITOR)
+        .await;
+    assert_code(&wrong, StatusCode::UNAUTHORIZED, "SHARE_PASSWORD_INVALID");
+    let refused = stack
+        .authorize(&alias, Some("open sesame 7"), HOST_OTHER_VISITOR)
+        .await;
+    assert_code(&refused, StatusCode::TOO_MANY_REQUESTS, "RATE_LIMITED");
+    let wait = refused.retry_after().unwrap();
+    assert!((1..=3).contains(&wait), "{wait}");
+    stack.clock.advance(Duration::from_secs(4));
+    let fetched = stack
+        .authorize(&alias, Some("open sesame 7"), HOST_OTHER_VISITOR)
+        .await;
+    assert_eq!(fetched.status, StatusCode::NO_CONTENT, "{}", fetched.text());
+}
+
+#[tokio::test]
+async fn it_public_share_parallel_wrong_passwords_cannot_overrun_the_budget() {
+    let root = TempDir::new().unwrap();
+    let stack = Stack::start(root.path(), &TestClock::new(START)).await;
+    let alice = stack.member("alice", HOST_A).await;
+    let file = stack.stored_file(alice.id, None, "a.txt", 1).await;
+    let share = stack
+        .make_share(
+            &alice,
+            &json!({ "fileIds": [file], "password": "open sesame 7" }),
+        )
+        .await;
+    let alias = alias_of(&share);
+    let results = futures_util::future::join_all(
+        (0..10).map(|_| stack.authorize(&alias, Some("wrong guess"), HOST_VISITOR)),
+    )
+    .await;
+    let refused = results
+        .iter()
+        .filter(|fetched| fetched.status == StatusCode::UNAUTHORIZED)
+        .count();
+    let limited = results
+        .iter()
+        .filter(|fetched| fetched.status == StatusCode::TOO_MANY_REQUESTS)
+        .count();
+    assert_eq!((refused, limited), (5, 5));
+    let failures = "SELECT COUNT(*) FROM share_access_events WHERE kind = 'password_fail'";
+    assert_eq!(stack.scalar_i64(failures).await, 5);
 }
 
 #[tokio::test]

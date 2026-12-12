@@ -1,11 +1,8 @@
 {
-  "title": "הגדרות",
   "sections": {
-    "label": "מקטעי הגדרות",
     "profile": "פרופיל",
     "appearance": "מראה",
-    "security": "אבטחה",
-    "sessions": "הפעלות"
+    "security": "אבטחה"
   },
   "profile": {
     "title": "פרופיל",

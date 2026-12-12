@@ -346,7 +346,6 @@ mod tests {
             SenderFieldPolicy::Optional
         );
         assert!(documented.reverse_share_owner_notification);
-        assert!(documented.share_recipient_notification);
         assert!(!documented.provider_auto_provision);
 
         assert_eq!(settings.smtp.port, 587);

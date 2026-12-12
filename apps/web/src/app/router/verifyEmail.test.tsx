@@ -55,14 +55,14 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-describe("the e-mailed verification link", () => {
+describe("the emailed verification link", () => {
   test("the exact T05 URL shape /verify-email/{token} is a public route, not a 404", async () => {
     const settings = anonymous();
     const verify = installVerify(settings);
     const { router } = start(`/verify-email/${TOKEN}`);
 
     expect(
-      await screen.findByRole("heading", { level: 1, name: "Confirm your new e-mail address" }),
+      await screen.findByRole("heading", { level: 1, name: "Confirm your new email address" }),
     ).toBeDefined();
     expect(router.state.location.pathname).toBe(`/verify-email/${TOKEN}`);
     expect(screen.queryByText("Page not found")).toBeNull();
@@ -79,7 +79,7 @@ describe("the e-mailed verification link", () => {
 
     expect(await screen.findByTestId("verify-email-success")).toBeDefined();
     expect(
-      screen.getByRole("heading", { level: 1, name: "E-mail address confirmed" }),
+      screen.getByRole("heading", { level: 1, name: "Email address confirmed" }),
     ).toBeDefined();
     expect(verify.bodies).toEqual([{ token: TOKEN }]);
     expect(document.body.textContent).not.toContain(TOKEN);
@@ -114,7 +114,7 @@ describe("the e-mailed verification link", () => {
     expect(
       screen.getByRole("heading", { level: 1, name: "This verification link isn't valid" }),
     ).toBeDefined();
-    expect(screen.getByText(/e-mail verification link isn't valid/)).toBeDefined();
+    expect(screen.getByText(/email verification link isn't valid/)).toBeDefined();
     expect(document.body.textContent).not.toContain(TOKEN);
   });
 
@@ -145,7 +145,7 @@ describe("the e-mailed verification link", () => {
     expect(
       await screen.findByRole("heading", { level: 1, name: "This address is no longer available" }),
     ).toBeDefined();
-    expect(screen.getByText("This e-mail address is already in use.")).toBeDefined();
+    expect(screen.getByText("This email address is already in use.")).toBeDefined();
   });
 
   test("a missing or malformed token is handled locally and never sent", async () => {

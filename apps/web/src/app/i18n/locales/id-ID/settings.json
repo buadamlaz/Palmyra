@@ -1,18 +1,15 @@
 {
-  "title": "Pengaturan",
   "sections": {
-    "label": "Bagian pengaturan",
     "profile": "Profil",
     "appearance": "Tampilan",
-    "security": "Keamanan",
-    "sessions": "Sesi"
+    "security": "Keamanan"
   },
   "profile": {
     "title": "Profil",
     "description": "Nama Anda sebagaimana terlihat oleh orang lain di instans ini.",
     "firstName": "Nama depan",
     "lastName": "Nama belakang",
-    "managedByAdmin": "Alamat e-mail, nama pengguna, dan peran Anda hanya dapat diubah oleh administrator.",
+    "managedByAdmin": "Alamat email, nama pengguna, dan peran Anda hanya dapat diubah oleh administrator.",
     "save": "Simpan perubahan",
     "saved": "Profil disimpan.",
     "validation": {

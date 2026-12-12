@@ -3,6 +3,7 @@ pub mod intake;
 pub mod model;
 mod public;
 pub mod public_routes;
+pub mod reaper;
 pub mod repo;
 pub mod routes;
 mod service;

@@ -166,7 +166,7 @@ impl Stack {
                                            locked_until, lock_count, updated_at)
              VALUES ('{user}', 5, '2026-09-25T11:59:00.000Z', '2026-09-25T12:00:00.000Z',
                      '{LOCKED_UNTIL}', 1, '2026-09-25T12:00:00.000Z')
-             ON CONFLICT (user_id) DO UPDATE SET failed_count = 5,
+             ON CONFLICT (user_id, client_ip) DO UPDATE SET failed_count = 5,
                  locked_until = '{LOCKED_UNTIL}', lock_count = lock_count + 1"
         ))
         .await;

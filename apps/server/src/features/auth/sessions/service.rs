@@ -91,11 +91,11 @@ impl SessionService {
     }
 
     pub fn client(request: &Request) -> SessionClient {
-        let ip_address = request
-            .extensions()
-            .get::<ResolvedClient>()
+        let resolved = request.extensions().get::<ResolvedClient>();
+        let ip_address = resolved
             .filter(|client| client.via_trusted_proxy())
             .map(|client| client.ip().to_string());
+        let lock_address = resolved.map(|client| client.ip().to_string());
         let user_agent = request
             .headers()
             .get(USER_AGENT)
@@ -104,6 +104,7 @@ impl SessionService {
         SessionClient {
             ip_address,
             user_agent,
+            lock_address,
         }
     }
 

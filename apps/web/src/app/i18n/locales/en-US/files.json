@@ -1,6 +1,5 @@
 {
   "pageTitle": "My Files",
-  "title": "My Files",
   "actions": {
     "createFolder": "Create folder",
     "preview": "Preview",
@@ -24,7 +23,6 @@
     "description": "Description"
   },
   "breadcrumb": {
-    "label": "Folder path",
     "root": "My Files"
   },
   "search": {
@@ -47,7 +45,8 @@
   },
   "name": {
     "label": "Name",
-    "required": "Enter a name."
+    "required": "Enter a name.",
+    "renamed": "That name was taken, so it was saved as “{{name}}”."
   },
   "create": {
     "title": "Create folder",
@@ -65,7 +64,11 @@
   },
   "delete": {
     "title": "Delete items",
-    "summary": "This deletes {{files}} file(s) and {{folders}} folder(s), {{size}} in total.",
+    "summary": "This deletes {{files}} and {{folders}}, {{size}} in total.",
+    "files_one": "{{count}} file",
+    "files_other": "{{count}} files",
+    "folders_one": "{{count}} folder",
+    "folders_other": "{{count}} folders",
     "permanent": "Deleted items cannot be restored.",
     "sharesWarning": "These shares will lose items:",
     "partial": "Some items could not be deleted. The list has been refreshed.",
@@ -115,10 +118,13 @@
       "canceled": "Canceled"
     },
     "dock": {
-      "active": "Uploading {{n}} file(s) · {{percent}}",
+      "active_one": "Uploading {{n}} file · {{percent}}",
+      "active_other": "Uploading {{n}} files · {{percent}}",
       "eta": "About {{time}} left",
-      "done": "{{n}} file(s) uploaded",
-      "failed": "{{n}} failed",
+      "done_one": "{{n}} file uploaded",
+      "done_other": "{{n}} files uploaded",
+      "failed_one": "{{n}} failed",
+      "failed_other": "{{n}} failed",
       "open": "Show",
       "close": "Close"
     }
@@ -136,5 +142,6 @@
       "size": "Size",
       "added": "Added"
     }
-  }
+  },
+  "shareHint": "To create a share, select the files and folders to share, then choose Share in the bar above the list."
 }

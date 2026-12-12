@@ -1,8 +1,7 @@
 {
   "pageTitle": "マイファイル",
-  "title": "マイファイル",
   "actions": {
-    "createFolder": "フォルダを作成",
+    "createFolder": "フォルダーを作成",
     "preview": "プレビュー",
     "download": "ダウンロード",
     "rename": "名前を変更",
@@ -24,7 +23,6 @@
     "description": "説明"
   },
   "breadcrumb": {
-    "label": "フォルダのパス",
     "root": "マイファイル"
   },
   "search": {
@@ -38,7 +36,7 @@
     "grid": "グリッド"
   },
   "empty": {
-    "folder": "このフォルダは空です。",
+    "folder": "このフォルダーは空です。",
     "search": "「{{query}}」に一致するファイルはありません。"
   },
   "selection": {
@@ -47,10 +45,11 @@
   },
   "name": {
     "label": "名前",
-    "required": "名前を入力してください。"
+    "required": "名前を入力してください。",
+    "renamed": "その名前は既に使われていたため、「{{name}}」として保存しました。"
   },
   "create": {
-    "title": "フォルダを作成",
+    "title": "フォルダーを作成",
     "submit": "作成"
   },
   "rename": {
@@ -59,15 +58,17 @@
   },
   "move": {
     "title": "項目を移動",
-    "target": "移動先フォルダ",
-    "placeholder": "フォルダを選択",
+    "target": "移動先フォルダー",
+    "placeholder": "フォルダーを選択",
     "submit": "移動"
   },
   "delete": {
     "title": "項目を削除",
-    "summary": "{{files}} 個のファイルと {{folders}} 個のフォルダ(合計 {{size}})を削除します。",
+    "summary": "{{files}}と {{folders}}(合計 {{size}})を削除します。",
+    "files_other": "{{count}} 個のファイル",
+    "folders_other": "{{count}} 個のフォルダー",
     "permanent": "削除した項目は復元できません。",
-    "sharesWarning": "次の共有から項目が失われます:",
+    "sharesWarning": "次の共有リンクから項目が失われます:",
     "partial": "一部の項目を削除できませんでした。リストを更新しました。",
     "submit": "削除"
   },
@@ -115,10 +116,10 @@
       "canceled": "キャンセルしました"
     },
     "dock": {
-      "active": "{{n}}個のファイルをアップロード中 · {{percent}}",
+      "active_other": "{{n}}個のファイルをアップロード中 · {{percent}}",
       "eta": "残り約{{time}}",
-      "done": "{{n}}個のファイルをアップロードしました",
-      "failed": "{{n}}件失敗",
+      "done_other": "{{n}}個のファイルをアップロードしました",
+      "failed_other": "{{n}}件失敗",
       "open": "表示",
       "close": "閉じる"
     }
@@ -136,5 +137,6 @@
       "size": "サイズ",
       "added": "追加日"
     }
-  }
+  },
+  "shareHint": "共有リンクを作成するには、共有するファイルやフォルダーを選択し、一覧の上のバーで「共有」を選んでください。"
 }

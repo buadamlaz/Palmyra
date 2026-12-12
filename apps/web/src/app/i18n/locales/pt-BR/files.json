@@ -1,6 +1,5 @@
 {
   "pageTitle": "Meus arquivos",
-  "title": "Meus arquivos",
   "actions": {
     "createFolder": "Criar pasta",
     "preview": "Visualizar",
@@ -24,7 +23,6 @@
     "description": "Descrição"
   },
   "breadcrumb": {
-    "label": "Caminho da pasta",
     "root": "Meus arquivos"
   },
   "search": {
@@ -47,7 +45,8 @@
   },
   "name": {
     "label": "Nome",
-    "required": "Digite um nome."
+    "required": "Digite um nome.",
+    "renamed": "Esse nome já existia, então foi salvo como “{{name}}”."
   },
   "create": {
     "title": "Criar pasta",
@@ -65,7 +64,13 @@
   },
   "delete": {
     "title": "Excluir itens",
-    "summary": "Isto excluirá {{files}} arquivo(s) e {{folders}} pasta(s), {{size}} no total.",
+    "summary": "Isto excluirá {{files}} e {{folders}}, {{size}} no total.",
+    "files_one": "{{count}} arquivo",
+    "files_many": "{{count}} arquivos",
+    "files_other": "{{count}} arquivos",
+    "folders_one": "{{count}} pasta",
+    "folders_many": "{{count}} pastas",
+    "folders_other": "{{count}} pastas",
     "permanent": "Os itens excluídos não podem ser restaurados.",
     "sharesWarning": "Estes compartilhamentos perderão itens:",
     "partial": "Não foi possível excluir alguns itens. A lista foi atualizada.",
@@ -115,10 +120,16 @@
       "canceled": "Cancelado"
     },
     "dock": {
-      "active": "Enviando arquivos: {{n}} · {{percent}}",
+      "active_one": "Enviando {{n}} arquivo · {{percent}}",
+      "active_many": "Enviando {{n}} arquivos · {{percent}}",
+      "active_other": "Enviando {{n}} arquivos · {{percent}}",
       "eta": "Faltam cerca de {{time}}",
-      "done": "Arquivos enviados: {{n}}",
-      "failed": "Falhas: {{n}}",
+      "done_one": "{{n}} arquivo enviado",
+      "done_many": "{{n}} arquivos enviados",
+      "done_other": "{{n}} arquivos enviados",
+      "failed_one": "Falhas: {{n}}",
+      "failed_many": "Falhas: {{n}}",
+      "failed_other": "Falhas: {{n}}",
       "open": "Mostrar",
       "close": "Fechar"
     }
@@ -136,5 +147,6 @@
       "size": "Tamanho",
       "added": "Adicionado"
     }
-  }
+  },
+  "shareHint": "Para criar um compartilhamento, selecione os arquivos e pastas e escolha Compartilhar na barra acima da lista."
 }

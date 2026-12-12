@@ -635,10 +635,19 @@ fn flood_subject(index: u32) -> Subject {
         .with_scope(Some(PublicScope::alias(&format!("flood-{index}"))))
 }
 
+/// A distinct documentation-range address per index.
+fn flood_peer(index: u32) -> String {
+    format!("10.77.{}.{}", index / 256, index % 256)
+}
+
 #[tokio::test]
 async fn it_rate_limit_keyspace_bounded() {
     let app = harness();
     let class = RateLimitClass::PublicRead;
+    // Every public bucket keeps its own bounded store: one per link and
+    // address, one per address.
+    let stores = class.buckets().len();
+    assert_eq!(stores, 2);
     let flood = u32::try_from(MAX_TRACKED_KEYS * 3).unwrap();
 
     let mut peak = 0;
@@ -648,21 +657,24 @@ async fn it_rate_limit_keyspace_bounded() {
             .unwrap();
         peak = peak.max(app.limiter.tracked_keys(class));
     }
-    assert!(peak <= MAX_TRACKED_KEYS, "peak {peak}");
-    assert!(app.limiter.tracked_keys(class) <= MAX_TRACKED_KEYS);
+    assert!(peak <= MAX_TRACKED_KEYS * stores, "peak {peak}");
+    assert!(app.limiter.tracked_keys(class) <= MAX_TRACKED_KEYS * stores);
     assert!(app.limiter.tracked_keys(class) > 0);
 
     app.clock.advance(Duration::from_secs(60) + SWEEP_INTERVAL);
     app.limiter
         .admit(class, Stage::Edge, &flood_subject(flood))
         .unwrap();
-    assert_eq!(app.limiter.tracked_keys(class), 1);
+    assert_eq!(app.limiter.tracked_keys(class), stores);
 
     for index in 0..2_000_u32 {
         let uri = format!("/test/rl/public/http-flood-{index}");
-        assert_eq!(app.status(get(&uri, CLIENT_A)).await, StatusCode::OK);
+        assert_eq!(
+            app.status(get(&uri, &flood_peer(index))).await,
+            StatusCode::OK
+        );
     }
-    assert_eq!(app.limiter.tracked_keys(class), 2_001);
+    assert_eq!(app.limiter.tracked_keys(class), 2_000 * stores + stores);
 
     app.clock.advance(Duration::from_secs(30));
     assert_eq!(
@@ -670,14 +682,67 @@ async fn it_rate_limit_keyspace_bounded() {
             .await,
         StatusCode::OK
     );
-    assert_eq!(app.limiter.tracked_keys(class), 2_002);
+    assert_eq!(app.limiter.tracked_keys(class), 2_001 * stores + stores);
 
     app.clock.advance(Duration::from_secs(60) + SWEEP_INTERVAL);
     assert_eq!(
         app.status(get("/test/rl/public/settled", CLIENT_B)).await,
         StatusCode::OK
     );
-    assert_eq!(app.limiter.tracked_keys(class), 1);
+    assert_eq!(app.limiter.tracked_keys(class), stores);
+}
+
+#[tokio::test]
+async fn svc_public_classes_bound_one_address_across_aliases() {
+    let app = harness();
+    // Aliases differing only in case share one bucket.
+    for alias in ["Mixed", "MIXED", "mixed"] {
+        let _ = app
+            .status(post(
+                &format!("/test/rl/public/{alias}/authorize"),
+                CLIENT_A,
+            ))
+            .await;
+    }
+    // A fresh alias per attempt no longer buys a fresh budget: the address
+    // as a whole stops at 30 password attempts per minute.
+    for index in 0..27 {
+        assert_eq!(
+            app.status(post(
+                &format!("/test/rl/public/guess-{index}/authorize"),
+                CLIENT_A
+            ))
+            .await,
+            StatusCode::OK,
+            "attempt {index}"
+        );
+    }
+    assert_throttled(
+        app.send(post("/test/rl/public/one-more/authorize", CLIENT_A))
+            .await,
+        RateLimitClass::PublicPassword,
+    )
+    .await;
+    assert_eq!(
+        app.status(post("/test/rl/public/one-more/authorize", CLIENT_B))
+            .await,
+        StatusCode::OK
+    );
+
+    // Reads: 600 per address per minute over any number of links.
+    for index in 0..600 {
+        assert_eq!(
+            app.status(get(&format!("/test/rl/public/page-{index}"), CLIENT_A))
+                .await,
+            StatusCode::OK,
+            "read {index}"
+        );
+    }
+    assert_throttled(
+        app.send(get("/test/rl/public/page-final", CLIENT_A)).await,
+        RateLimitClass::PublicRead,
+    )
+    .await;
 }
 
 #[tokio::test]

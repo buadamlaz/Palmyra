@@ -160,6 +160,8 @@ export function defaultSettings() {
   };
   const quotas: Quotas = { defaultUserQuotaBytes: 10 * GIB, maxFileSizeBytes: null };
   const publicLinks: PublicLinks = {
+    linkMailEnabled: true,
+    linkMailInstanceHourlyLimit: 100,
     maxPublicLinkLifetimeDays: null,
     reverseShareDefaultMaxTotalBytes: GIB,
   };

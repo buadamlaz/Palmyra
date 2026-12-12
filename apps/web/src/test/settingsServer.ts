@@ -84,6 +84,7 @@ export interface SettingsServerState {
 function effectiveSettings(): EffectiveSettings {
   return {
     aliasPattern: "^[A-Za-z0-9_-]{3,64}$",
+    linkMailEnabled: true,
     maxConcurrentTransfers: 3,
     maxFileSizeBytes: null,
     maxPublicLinkLifetimeDays: null,

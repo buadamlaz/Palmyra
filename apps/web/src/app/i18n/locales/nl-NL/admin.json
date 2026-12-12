@@ -1,11 +1,7 @@
 {
-  "title": "Beheer",
   "sections": {
-    "label": "Beheersecties",
     "users": "Gebruikers",
-    "security": "Beveiliging",
-    "smtp": "SMTP",
-    "providers": "Providers"
+    "security": "Beveiliging"
   },
   "common": {
     "cancel": "Annuleren",
@@ -44,7 +40,8 @@
     "attempts": "pogingen",
     "minutes": "minuten",
     "hours": "uur",
-    "days": "dagen"
+    "days": "dagen",
+    "mailsPerHour": "e-mails / uur"
   },
   "quota": {
     "unlimited": "Onbeperkt"
@@ -59,6 +56,7 @@
     "required": "Dit veld is verplicht.",
     "email": "Voer een geldig e-mailadres in.",
     "integer": "Voer een geheel getal in.",
+    "between": "Voer een getal van {{min}} tot {{max}} in.",
     "quota": "Voer een waarde in tussen 0 en de maximaal ondersteunde grootte.",
     "invalid": "Deze waarde is ongeldig.",
     "passwordTooShort": "Gebruik minstens {{minLength}} tekens."
@@ -118,7 +116,7 @@
     "filters": {
       "label": "Gebruikers filteren",
       "search": "Gebruikers zoeken",
-      "searchPlaceholder": "Zoek op naam, gebruikersnaam of e-mail",
+      "searchPlaceholder": "Zoek op naam, gebruikersnaam of e-mail…",
       "role": "Rol",
       "status": "Status",
       "sort": "Gebruikers sorteren",
@@ -320,7 +318,7 @@
       "files": "Bestanden",
       "receivedFiles": "Ontvangen bestanden",
       "shares": "Shares",
-      "reverseShares": "Omgekeerde shares",
+      "reverseShares": "Ontvanglinks",
       "overrideTitle": "Quotum overschrijven",
       "saved": "Het quotum is bijgewerkt.",
       "belowUsage": {
@@ -341,7 +339,8 @@
       "description": "Waar deze gebruiker momenteel is aangemeld.",
       "none": "Deze gebruiker heeft geen actieve sessies.",
       "listLabel": "Actieve sessies",
-      "more": "En nog {{more}} sessies.",
+      "more_one": "En nog {{more}} sessie.",
+      "more_other": "En nog {{more}} sessies.",
       "unknownDevice": "Onbekend apparaat",
       "origin": {
         "password": "Wachtwoord",
@@ -440,7 +439,7 @@
       },
       "hints": {
         "passwordMinLength": "Geldt voor nieuwe wachtwoorden.",
-        "publicLinkPasswordMinLength": "Geldt voor wachtwoorden van shares en omgekeerde shares.",
+        "publicLinkPasswordMinLength": "Geldt voor wachtwoorden van shares en ontvanglinks.",
         "maxLoginAttempts": "Opeenvolgende mislukkingen voordat het account wordt geblokkeerd.",
         "loginLockoutMinutes": "Hoe lang een geblokkeerd account geblokkeerd blijft.",
         "sessionIdleDays": "Sessies eindigen na zoveel tijd zonder activiteit.",
@@ -467,10 +466,15 @@
     },
     "publicLinks": {
       "title": "Openbare links",
-      "description": "Hoe lang shares en omgekeerde shares beschikbaar mogen blijven.",
+      "description": "Hoe lang shares en ontvanglinks beschikbaar mogen blijven.",
       "noMaximum": "Geen maximale levensduur",
       "maxLifetime": "Maximale levensduur van links",
-      "hint": "Links kunnen niet met een latere vervaldatum worden aangemaakt."
+      "hint": "Links kunnen niet met een latere vervaldatum worden aangemaakt.",
+      "mailGroup": "Links per e-mail",
+      "mailEnabled": "Gebruikers mogen links per e-mail versturen",
+      "mailEnabledHint": "Ontvangers van shares en uitnodigingen voor ontvanglinks krijgen e-mail van deze server. Zet het uit om alleen het kopiëren van links toe te staan.",
+      "mailHourly": "Link-e-mails per uur (hele server)",
+      "mailHourlyHint": "Alle link-e-mails die de server in een voortschrijdend uur in de wachtrij zet, voor alle gebruikers samen. Daarboven wacht het versturen tot het uur voorbij is."
     }
   },
   "smtp": {
@@ -617,7 +621,8 @@
     "delete": {
       "title": "{{name}} verwijderen?",
       "description": "De provider wordt verwijderd en kan niet meer worden gebruikt om in te loggen. Dit kan niet ongedaan worden gemaakt.",
-      "linked": "{{total}} gekoppelde accounts gebruiken deze provider nog. Verwijder eerst die koppelingen; de provider kan niet worden verwijderd zolang ze bestaan.",
+      "linked_one": "{{total}} gekoppeld account gebruikt deze provider nog. Verwijder eerst die koppeling; de provider kan niet worden verwijderd zolang die bestaat.",
+      "linked_other": "{{total}} gekoppelde accounts gebruiken deze provider nog. Verwijder eerst die koppelingen; de provider kan niet worden verwijderd zolang ze bestaan.",
       "confirm": "Provider verwijderen",
       "done": "Provider verwijderd."
     },

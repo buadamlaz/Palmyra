@@ -24,7 +24,8 @@
     "actions": "操作"
   },
   "search": {
-    "label": "搜索分享"
+    "label": "搜索分享",
+    "placeholder": "搜索分享…"
   },
   "filter": {
     "label": "显示",
@@ -61,8 +62,8 @@
     "maxLifetime": "管理员将链接有效期限制为最多 {{days}} 天。",
     "password": "密码",
     "passwordHelp": "访问者需输入此密码才能查看文件。",
-    "passwordMin": "至少 {{n}} 个字符。",
-    "passwordMix": "密码必须至少包含一个字母和一个数字。",
+    "passwordMin_other": "至少 {{n}} 个字符。",
+    "passwordMix": "至少包含一个字母和一个数字。",
     "generate": "随机生成",
     "maxViews": "浏览次数上限",
     "maxDownloads": "下载次数上限",
@@ -81,21 +82,22 @@
     "expiryPast": "请选择将来的时间。",
     "unlimited": "不限",
     "protect": "密码保护",
-    "passwordRequired": "输入密码或自动生成。",
-    "passwordKeep": "留空以保留当前密码。",
+    "passwordRequired": "请输入密码或自动生成。",
+    "passwordKeep": "留空则保留当前密码。",
     "advanced": "高级选项",
     "recipients": "通过邮件发送",
-    "recipientsHelp": "创建分享后,每个地址会立即收到链接。密码绝不会包含在内。",
+    "recipientsHelp": "创建分享后，每个地址会立即收到链接。密码绝不会包含在内。",
     "recipientsNoSmtp": "此服务器尚未设置邮件。"
   },
   "created": {
     "title": "分享链接",
-    "downloads": "{{n}} 次下载",
+    "downloads_other": "{{n}} 次下载",
     "until": "截至 {{date}}",
-    "ready": "您的分享链接已就绪：",
+    "ready": "你的分享链接已就绪：",
     "close": "关闭",
     "downloadQr": "下载二维码",
-    "qr": "分享链接二维码"
+    "qr": "分享链接二维码",
+    "qrFailed": "无法保存二维码。请重试。"
   },
   "detail": {
     "title": "分享详情",

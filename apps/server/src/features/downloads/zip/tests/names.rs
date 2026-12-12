@@ -109,6 +109,26 @@ fn files(names: &[&str]) -> Vec<String> {
 #[case("تقرير.pdf", "تقرير.pdf")]
 #[case("📦 backup.zip", "📦 backup.zip")]
 #[case("e\u{301}\u{302}", "\u{e9}\u{302}")]
+#[case("arabic\u{061c}mark", "arabic_mark")]
+#[case("CON", "CON_")]
+#[case("con", "con_")]
+#[case("Con.txt", "Con_.txt")]
+#[case("PRN.tar.gz", "PRN_.tar.gz")]
+#[case("aux", "aux_")]
+#[case("NUL.", "NUL_")]
+#[case("nul .txt", "nul_ .txt")]
+#[case("COM1", "COM1_")]
+#[case("com9.log", "com9_.log")]
+#[case("LPT1.txt", "LPT1_.txt")]
+#[case("lpt\u{b9}", "lpt\u{b9}_")]
+#[case("CONIN$", "CONIN$_")]
+#[case("conout$.x", "conout$_.x")]
+#[case("CON. . ", "CON_")]
+#[case("CONSOLE.txt", "CONSOLE.txt")]
+#[case("COM10", "COM10")]
+#[case("LPT", "LPT")]
+#[case("my con.txt", "my con.txt")]
+#[case("x.con", "x.con")]
 fn unit_zip_sanitize_segment_table(#[case] input: &str, #[case] expected: &str) {
     let cleaned = sanitize_segment(input);
     assert_eq!(cleaned, expected, "{input:?}");
@@ -366,6 +386,9 @@ fn unit_zip_validate_entry_path_rejects_each_unsafe_shape() {
         ("a/\u{202e}b", PathViolation::ReservedCharacter),
         ("a/b.", PathViolation::TrailingSpaceOrDot),
         ("a/b ", PathViolation::TrailingSpaceOrDot),
+        ("a/CON", PathViolation::ReservedDeviceName),
+        ("lpt3.txt/b", PathViolation::ReservedDeviceName),
+        ("a/nul .txt", PathViolation::ReservedDeviceName),
     ] {
         assert_eq!(validate_entry_path(path), Err(violation), "{path:?}");
     }

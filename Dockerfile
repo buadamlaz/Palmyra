@@ -1,4 +1,5 @@
-FROM node:24-bookworm-slim AS web-builder
+# Base images are pinned by digest. Refresh with: docker pull <tag> and docker inspect --format {{index .RepoDigests 0}} <tag>
+FROM node:24-trixie-slim@sha256:dba4ec110a0d6a2f5c030319586a231e634325e344b80577e25f9cbf303aa6f7 AS web-builder
 
 WORKDIR /workspace
 
@@ -9,7 +10,7 @@ RUN corepack enable && pnpm install --frozen-lockfile
 COPY apps/web apps/web
 RUN pnpm --filter web build
 
-FROM rust:1.97.1-bookworm AS rust-builder
+FROM rust:1.97.1-trixie@sha256:b1b3c9c0d921d7fa0a6d1f9ec7e4eab87f8c8ec97644c3d791450f131dec813f AS rust-builder
 
 WORKDIR /workspace
 
@@ -21,7 +22,7 @@ COPY apps/web/public/branding apps/web/public/branding
 COPY --from=web-builder /workspace/apps/web/dist apps/web/dist
 RUN cargo build --release --locked --package palmyra-server --bin palmyra && mkdir /data-root
 
-FROM gcr.io/distroless/cc-debian12:nonroot
+FROM gcr.io/distroless/cc-debian13:nonroot@sha256:147226966a55b5d45e282d5c504872f2b0abcc2ef2a3a7eba44f8e175f872bdd
 
 COPY --from=rust-builder /workspace/target/release/palmyra /usr/local/bin/palmyra
 COPY --from=rust-builder --chown=10001:10001 /data-root /data

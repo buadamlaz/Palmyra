@@ -24,7 +24,8 @@
     "actions": "Acties"
   },
   "search": {
-    "label": "Shares zoeken"
+    "label": "Shares zoeken",
+    "placeholder": "Shares zoeken…"
   },
   "filter": {
     "label": "Tonen",
@@ -61,7 +62,8 @@
     "maxLifetime": "Je beheerder beperkt links tot {{days}} dagen.",
     "password": "Wachtwoord",
     "passwordHelp": "Bezoekers voeren dit wachtwoord in voordat ze de bestanden zien.",
-    "passwordMin": "Minstens {{n}} tekens.",
+    "passwordMin_one": "Minstens {{n}} teken.",
+    "passwordMin_other": "Minstens {{n}} tekens.",
     "passwordMix": "Het wachtwoord moet minstens één letter en één cijfer bevatten.",
     "generate": "Genereren",
     "maxViews": "Weergavelimiet",
@@ -89,17 +91,19 @@
     "recipientsNoSmtp": "E-mail is niet ingesteld op deze server."
   },
   "created": {
-    "title": "Deellink",
-    "downloads": "{{n}} downloads",
+    "title": "Sharelink",
+    "downloads_one": "{{n}} download",
+    "downloads_other": "{{n}} downloads",
     "until": "Tot {{date}}",
-    "ready": "Je deellink is klaar:",
+    "ready": "Je sharelink is klaar:",
     "close": "Sluiten",
     "downloadQr": "QR-code downloaden",
-    "qr": "QR-code van de deellink"
+    "qr": "QR-code van de sharelink",
+    "qrFailed": "De QR-code kon niet worden opgeslagen. Probeer het opnieuw."
   },
   "detail": {
     "title": "Sharedetails",
-    "created": "Gemaakt",
+    "created": "Aangemaakt",
     "lastAccess": "Laatst geopend",
     "never": "Nooit",
     "items": "Bestanden",

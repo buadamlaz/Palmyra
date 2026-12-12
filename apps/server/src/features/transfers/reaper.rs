@@ -1,3 +1,4 @@
+mod idle;
 mod retention;
 mod schedule;
 mod sessions;
@@ -13,6 +14,7 @@ use crate::domain::clock::Clock;
 use crate::domain::time::Timestamp;
 use crate::features::audit::service::AuditService;
 use crate::features::quota::service::QuotaService;
+use crate::features::reverse_shares::reaper::{self as reverse_share_reaper, LinkReapReport};
 use crate::features::settings::SettingsHandle;
 use crate::infra::db::{DbError, DbPools};
 use crate::storage::staging::StagingStorage;
@@ -89,6 +91,8 @@ pub struct ReapReport {
     pub staging_failed: u64,
     pub uploads_pruned: u64,
     pub sessions_pruned: u64,
+    pub items_idled: u64,
+    pub links: LinkReapReport,
     pub errors: u64,
     pub more: bool,
 }
@@ -103,6 +107,24 @@ pub async fn run_pass(context: &ReaperContext) -> Result<ReapReport, TransferErr
     report.more |= capped;
     let capped = retention::prune(context, &mut report).await?;
     report.more |= capped;
+    let capped = idle::expire_idle(context, &mut report).await?;
+    report.more |= capped;
+    if !context.stopping() {
+        match reverse_share_reaper::run_pass(&context.pools, context.clock.as_ref()).await {
+            Ok(links) => {
+                report.more |= links.more;
+                report.errors += links.errors;
+                report.links = links;
+            }
+            Err(error) => {
+                report.errors += 1;
+                tracing::warn!(
+                    error_kind = error.kind(),
+                    "receive link upkeep failed; the next pass retries it"
+                );
+            }
+        }
+    }
     Ok(report)
 }
 
@@ -183,6 +205,7 @@ mod tests {
             ("uploads.rs", include_str!("reaper/uploads.rs")),
             ("retention.rs", include_str!("reaper/retention.rs")),
             ("schedule.rs", include_str!("reaper/schedule.rs")),
+            ("idle.rs", include_str!("reaper/idle.rs")),
         ] {
             let source = production(source);
             for token in FORBIDDEN_IN_TRANSACTIONS {
@@ -219,6 +242,7 @@ mod tests {
             include_str!("reaper/sessions.rs"),
             include_str!("reaper/uploads.rs"),
             include_str!("reaper/retention.rs"),
+            include_str!("reaper/idle.rs"),
             include_str!("cleanup.rs"),
         ] {
             let source = production(source);

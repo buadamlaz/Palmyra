@@ -9,6 +9,7 @@ import { apiFetch } from "../../../shared/api/apiFetch";
 import { API_PREFIX, resolveApiUrl, resolveBasename } from "../../../shared/api/basePath";
 import { qk } from "../../../shared/api/query-keys";
 import type { components } from "../../../shared/api/schema";
+import { randomKey } from "../../../shared/random";
 
 export type ReverseShare = components["schemas"]["ReverseShareView"];
 export type ReverseShareState = components["schemas"]["ReverseShareState"];
@@ -88,16 +89,26 @@ export function useReceivedFiles(id: string | null) {
 }
 
 /** What the server enforces: password length, link lifetime, defaults, SMTP. */
-export function useLinkPolicy() {
+export function useLinkPolicy(enabled = true) {
   return useQuery({
     queryKey: qk.me.effectiveSettings(),
     queryFn: ({ signal }) => apiFetch("get", "/settings/effective", { signal }),
     refetchOnWindowFocus: false,
+    enabled,
   });
 }
 
+/** Receive links and their files, and the overview figures. */
 function refresh(client: QueryClient) {
-  return client.invalidateQueries({ queryKey: qk.reverseShares.all() });
+  return Promise.all([
+    client.invalidateQueries({ queryKey: qk.reverseShares.all() }),
+    client.invalidateQueries({ queryKey: qk.me.overview() }),
+  ]);
+}
+
+/** After received files are removed: the storage they used is freed too. */
+function refreshWithUsage(client: QueryClient) {
+  return Promise.all([refresh(client), client.invalidateQueries({ queryKey: qk.me.usage() })]);
 }
 
 export function useCreateReverseShare() {
@@ -105,7 +116,7 @@ export function useCreateReverseShare() {
   return useMutation({
     mutationFn: (body: CreateReverseShareRequest) =>
       apiFetch("post", "/reverse-shares", {
-        headers: { "Idempotency-Key": crypto.randomUUID() },
+        headers: { "Idempotency-Key": randomKey() },
         body,
       }),
     onSuccess: () => refresh(client),
@@ -136,7 +147,7 @@ export function useDeleteReverseShare() {
   const client = useQueryClient();
   return useMutation({
     mutationFn: (id: string) => apiFetch("delete", "/reverse-shares/{id}", { path: { id } }),
-    onSuccess: () => refresh(client),
+    onSuccess: () => refreshWithUsage(client),
   });
 }
 
@@ -144,7 +155,7 @@ export function useDeleteReceivedFile() {
   const client = useQueryClient();
   return useMutation({
     mutationFn: (id: string) => apiFetch("delete", "/received-files/{id}", { path: { id } }),
-    onSuccess: () => refresh(client),
+    onSuccess: () => refreshWithUsage(client),
   });
 }
 
@@ -154,14 +165,13 @@ export function useCopyReceivedFile() {
     mutationFn: (id: string) =>
       apiFetch("post", "/received-files/{id}/copy", {
         path: { id },
-        headers: { "Idempotency-Key": crypto.randomUUID() },
+        headers: { "Idempotency-Key": randomKey() },
         body: { folderId: null },
       }),
     onSuccess: () =>
       Promise.all([
-        refresh(client),
+        refreshWithUsage(client),
         client.invalidateQueries({ queryKey: qk.files.all() }),
-        client.invalidateQueries({ queryKey: qk.me.usage() }),
       ]),
   });
 }
@@ -186,6 +196,8 @@ export function useInviteToReverseShare() {
   return useMutation({
     mutationFn: ({ id, emails }: { id: string; emails: string[] }) =>
       apiFetch("post", "/reverse-shares/{id}/invites", { path: { id }, body: { emails } }),
+    // A mail limit lasts minutes; the error is shown at once instead of a retry.
+    retry: false,
     onSuccess: (_data, { id }) => refreshInvites(client, id),
   });
 }
@@ -197,6 +209,7 @@ export function useResendReverseShareInvite() {
       apiFetch("post", "/reverse-shares/{id}/invites/{inviteId}/resend", {
         path: { id, inviteId },
       }),
+    retry: false,
     onSuccess: (_data, { id }) => refreshInvites(client, id),
   });
 }

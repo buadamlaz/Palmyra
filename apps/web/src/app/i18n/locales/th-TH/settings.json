@@ -1,11 +1,8 @@
 {
-  "title": "การตั้งค่า",
   "sections": {
-    "label": "หมวดการตั้งค่า",
     "profile": "โปรไฟล์",
     "appearance": "รูปลักษณ์",
-    "security": "ความปลอดภัย",
-    "sessions": "เซสชัน"
+    "security": "ความปลอดภัย"
   },
   "profile": {
     "title": "โปรไฟล์",

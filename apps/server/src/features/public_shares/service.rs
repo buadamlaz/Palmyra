@@ -41,6 +41,10 @@ pub const PASSWORD_FAILURE_WINDOW: Duration = Duration::hours(1);
 /// Wrong passwords one client address may send to one share per window.
 pub const CLIENT_FAILURE_BUDGET: i64 = 5;
 pub const CLIENT_FAILURE_WINDOW: Duration = Duration::minutes(15);
+/// Once a share has had [`PASSWORD_FAILURE_BUDGET`] wrong passwords in the
+/// window it is slowed down, not locked: it takes one attempt per interval
+/// from any client, while each address keeps its own hard budget.
+pub const SHARE_SLOWDOWN: Duration = Duration::seconds(3);
 /// One grant counts at most one view per window.
 pub const VIEW_WINDOW: Duration = Duration::minutes(30);
 
@@ -202,51 +206,85 @@ impl PublicShareService {
             .find(alias)
             .await?
             .filter(|share| share.open(now) && !share.exhausted());
-        if let Some(share) = share.as_ref().filter(|share| share.password_hash.is_some()) {
-            self.check_failure_budget(share, client, now).await?;
-        }
+        // The attempt is recorded as a failure before the password is
+        // checked, in the transaction that reads the budget, so parallel
+        // guesses cannot all pass the check. A right password withdraws it.
+        let reserved = match share.as_ref().filter(|share| share.password_hash.is_some()) {
+            Some(share) => Some(self.reserve_attempt(share, client, now).await?),
+            None => None,
+        };
         let stored = share.as_ref().and_then(|share| share.password_hash.clone());
         let verified = self.verify(password, stored).await?;
         let share = share.ok_or(PublicShareError::NotAvailable)?;
         let protected = share.password_hash.is_some();
         if protected && !verified {
-            self.record(&share, EventKind::PasswordFail, None, None, client, now)
-                .await?;
             return Err(PublicShareError::PasswordInvalid);
+        }
+        if let Some(attempt) = reserved {
+            self.pools
+                .write_tx(
+                    self.clock.as_ref(),
+                    "public_shares.attempt_ok",
+                    async |tx| repo::delete_event(tx.executor(), &share.id, &attempt).await,
+                )
+                .await?;
         }
         self.issue(&share, protected, client, now).await
     }
 
-    async fn check_failure_budget(
+    /// Records one password attempt as a failure before it is checked. An
+    /// address over its own budget is refused outright; a share over its
+    /// shared budget only takes one attempt per [`SHARE_SLOWDOWN`].
+    async fn reserve_attempt(
         &self,
         share: &ShareRow,
         client: &ClientMetadata,
         now: Timestamp,
-    ) -> Result<(), PublicShareError> {
-        if let Some(ip) = client.client_ip() {
-            let since = Self::before(now, CLIENT_FAILURE_WINDOW)?;
-            let (failures, oldest) =
-                repo::password_failures_from(self.pools.reader().executor(), &share.id, ip, since)
+    ) -> Result<String, PublicShareError> {
+        let client_since = Self::before(now, CLIENT_FAILURE_WINDOW)?;
+        let share_since = Self::before(now, PASSWORD_FAILURE_WINDOW)?;
+        let event_id = Id::<EventMarker>::generate(self.clock.as_ref()).to_string();
+        self.pools
+            .write_tx(
+                self.clock.as_ref(),
+                "public_shares.password_attempt",
+                async |tx| {
+                    if let Some(ip) = client.client_ip() {
+                        let (failures, oldest) = repo::password_failures_from(
+                            tx.executor(),
+                            &share.id,
+                            ip,
+                            client_since,
+                        )
+                        .await?;
+                        if failures >= CLIENT_FAILURE_BUDGET {
+                            return Err(PublicShareError::FailureBudget {
+                                retry_after: retry_after(oldest, CLIENT_FAILURE_WINDOW, now),
+                            });
+                        }
+                    }
+                    let (failures, _) =
+                        repo::password_failures(tx.executor(), &share.id, share_since).await?;
+                    if failures >= PASSWORD_FAILURE_BUDGET {
+                        let newest =
+                            repo::newest_password_failure(tx.executor(), &share.id).await?;
+                        if let Some(newest) =
+                            newest.filter(|at| now.get() - at.get() < SHARE_SLOWDOWN)
+                        {
+                            return Err(PublicShareError::FailureBudget {
+                                retry_after: retry_after(Some(newest), SHARE_SLOWDOWN, now),
+                            });
+                        }
+                    }
+                    repo::insert_event(
+                        tx.executor(),
+                        &event(&event_id, share, EventKind::PasswordFail, now, client),
+                    )
                     .await?;
-            if failures >= CLIENT_FAILURE_BUDGET {
-                return Err(PublicShareError::FailureBudget {
-                    retry_after: retry_after(oldest, CLIENT_FAILURE_WINDOW, now),
-                });
-            }
-        }
-        let since = Self::before(now, PASSWORD_FAILURE_WINDOW)?;
-        let (failures, oldest) =
-            repo::password_failures(self.pools.reader().executor(), &share.id, since).await?;
-        if failures < PASSWORD_FAILURE_BUDGET {
-            return Ok(());
-        }
-        let retry_after = oldest
-            .map(|oldest| (oldest.get() + PASSWORD_FAILURE_WINDOW - now.get()).whole_seconds())
-            .unwrap_or(1)
-            .max(1);
-        Err(PublicShareError::FailureBudget {
-            retry_after: u64::try_from(retry_after).unwrap_or(1),
-        })
+                    Ok(event_id.clone())
+                },
+            )
+            .await
     }
 
     /// Always one Argon2id verification, against the share's hash or a dummy,
@@ -343,26 +381,6 @@ impl PublicShareService {
             token: token.encode(),
             max_age_seconds: u64::try_from(max_age).unwrap_or(1),
         })
-    }
-
-    async fn record(
-        &self,
-        share: &ShareRow,
-        kind: EventKind,
-        grant: Option<&str>,
-        file: Option<&str>,
-        client: &ClientMetadata,
-        now: Timestamp,
-    ) -> Result<(), PublicShareError> {
-        let event_id = Id::<EventMarker>::generate(self.clock.as_ref()).to_string();
-        self.pools
-            .write_tx(self.clock.as_ref(), "public_shares.event", async |tx| {
-                let mut new = event(&event_id, share, kind, now, client);
-                new.grant = grant;
-                new.file = file;
-                repo::insert_event(tx.executor(), &new).await
-            })
-            .await
     }
 
     pub async fn listing(

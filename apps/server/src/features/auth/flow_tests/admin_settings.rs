@@ -23,7 +23,7 @@ pub(super) type AuditRow = (
 
 const STORED_COUNT: i64 = u32::MAX as i64;
 
-const BOUNDS: [(&str, &str, i64, i64); 14] = [
+const BOUNDS: [(&str, &str, i64, i64); 15] = [
     ("security", "passwordMinLength", 8, STORED_COUNT),
     ("security", "publicLinkPasswordMinLength", 8, STORED_COUNT),
     ("security", "maxLoginAttempts", 3, STORED_COUNT),
@@ -43,6 +43,7 @@ const BOUNDS: [(&str, &str, i64, i64); 14] = [
         1,
         MAX_SAFE,
     ),
+    ("public-links", "linkMailInstanceHourlyLimit", 1, 100_000),
 ];
 
 impl Stack {
@@ -204,7 +205,9 @@ async fn it_settings_admin_get_and_patch_round_trip() {
             "quotas": { "defaultUserQuotaBytes": null, "maxFileSizeBytes": null },
             "public-links": {
                 "maxPublicLinkLifetimeDays": null,
-                "reverseShareDefaultMaxTotalBytes": 1_073_741_824
+                "reverseShareDefaultMaxTotalBytes": 1_073_741_824,
+                "linkMailEnabled": true,
+                "linkMailInstanceHourlyLimit": 500
             },
             "smtp": {
                 "enabled": false,
@@ -288,7 +291,12 @@ async fn it_settings_admin_get_and_patch_round_trip() {
         .await;
     assert_eq!(
         links,
-        json!({ "maxPublicLinkLifetimeDays": 30, "reverseShareDefaultMaxTotalBytes": 1_073_741_824 })
+        json!({
+            "maxPublicLinkLifetimeDays": 30,
+            "reverseShareDefaultMaxTotalBytes": 1_073_741_824,
+            "linkMailEnabled": true,
+            "linkMailInstanceHourlyLimit": 500
+        })
     );
 
     let all = stack
@@ -751,7 +759,12 @@ async fn it_settings_patch_absent_vs_null() {
         .await;
     assert_eq!(
         links,
-        json!({ "maxPublicLinkLifetimeDays": null, "reverseShareDefaultMaxTotalBytes": 1_073_741_824 })
+        json!({
+            "maxPublicLinkLifetimeDays": null,
+            "reverseShareDefaultMaxTotalBytes": 1_073_741_824,
+            "linkMailEnabled": true,
+            "linkMailInstanceHourlyLimit": 500
+        })
     );
     assert_eq!(
         stack

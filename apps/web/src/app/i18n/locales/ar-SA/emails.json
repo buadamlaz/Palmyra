@@ -20,8 +20,8 @@
   "reverse_share_invite.password": "صفحة الرفع هذه محمية بكلمة مرور. اطلبها من المُرسِل؛ لا تُرسَل كلمات المرور عبر البريد الإلكتروني أبدًا.",
   "reverse_share_invite.subject": "دعاك {{ sender_name }} إلى رفع ملفات على {{ app_name }}",
   "reverse_share_owner_notify.action": "مراجعة الملفات المرفوعة",
-  "reverse_share_owner_notify.body": "رفع {{ uploader_name }} ملفات إلى مشاركتك العكسية «{{ link_name }}».",
-  "reverse_share_owner_notify.files": "{{ file_count }} ملف/ملفات: {{ file_names }}",
+  "reverse_share_owner_notify.body": "رفع {{ uploader_name }} ملفات إلى رابط الاستلام «{{ link_name }}» الخاص بك.",
+  "reverse_share_owner_notify.files": "الملفات ({{ file_count }}): {{ file_names }}",
   "reverse_share_owner_notify.subject": "رفع جديد إلى «{{ link_name }}» على {{ app_name }}",
   "security_notification.action": "مراجعة أمان الحساب",
   "security_notification.event.password_changed": "تم تغيير كلمة مرور {{ app_name }} الخاصة بك.",
@@ -31,7 +31,7 @@
   "security_notification.subject": "إشعار أمني لحسابك في {{ app_name }}",
   "share_recipient_notify.action": "فتح الملفات المشاركة",
   "share_recipient_notify.body": "شارك {{ sender_name }} «{{ share_name }}» معك.",
-  "share_recipient_notify.files": "{{ file_count }} ملف/ملفات: {{ file_names }}",
+  "share_recipient_notify.files": "الملفات ({{ file_count }}): {{ file_names }}",
   "share_recipient_notify.password": "هذا الرابط محمي بكلمة مرور. اطلبها من المُرسِل؛ لا تُرسَل كلمات المرور عبر البريد الإلكتروني أبدًا.",
   "share_recipient_notify.subject": "شارك {{ sender_name }} ملفات معك على {{ app_name }}"
 }

@@ -1,11 +1,7 @@
 {
-  "title": "Administracja",
   "sections": {
-    "label": "Sekcje administracji",
     "users": "Użytkownicy",
-    "security": "Bezpieczeństwo",
-    "smtp": "SMTP",
-    "providers": "Dostawcy"
+    "security": "Bezpieczeństwo"
   },
   "common": {
     "cancel": "Anuluj",
@@ -44,7 +40,8 @@
     "attempts": "prób",
     "minutes": "minut",
     "hours": "godzin",
-    "days": "dni"
+    "days": "dni",
+    "mailsPerHour": "e-maile / godz."
   },
   "quota": {
     "unlimited": "Bez limitu"
@@ -59,6 +56,7 @@
     "required": "To pole jest wymagane.",
     "email": "Podaj prawidłowy adres e-mail.",
     "integer": "Podaj liczbę całkowitą.",
+    "between": "Wpisz liczbę od {{min}} do {{max}}.",
     "quota": "Podaj wartość od 0 do maksymalnego obsługiwanego rozmiaru.",
     "invalid": "Ta wartość jest nieprawidłowa.",
     "passwordTooShort": "Użyj co najmniej {{minLength}} znaków."
@@ -118,7 +116,7 @@
     "filters": {
       "label": "Filtruj użytkowników",
       "search": "Szukaj użytkowników",
-      "searchPlaceholder": "Szukaj według imienia, nazwy użytkownika lub e-maila",
+      "searchPlaceholder": "Szukaj według imienia, nazwy użytkownika lub e-maila…",
       "role": "Rola",
       "status": "Status",
       "sort": "Sortuj użytkowników",
@@ -320,7 +318,7 @@
       "files": "Pliki",
       "receivedFiles": "Odebrane pliki",
       "shares": "Udostępnienia",
-      "reverseShares": "Odwrotne udostępnienia",
+      "reverseShares": "Linki do odbioru",
       "overrideTitle": "Własny limit",
       "saved": "Limit został zaktualizowany.",
       "belowUsage": {
@@ -341,7 +339,10 @@
       "description": "Gdzie ten użytkownik jest obecnie zalogowany.",
       "none": "Ten użytkownik nie ma aktywnych sesji.",
       "listLabel": "Aktywne sesje",
-      "more": "Oraz {{more}} kolejnych sesji.",
+      "more_one": "Oraz {{more}} kolejna sesja.",
+      "more_few": "Oraz {{more}} kolejne sesje.",
+      "more_many": "Oraz {{more}} kolejnych sesji.",
+      "more_other": "Oraz {{more}} kolejnej sesji.",
       "unknownDevice": "Nieznane urządzenie",
       "origin": {
         "password": "Hasło",
@@ -440,7 +441,7 @@
       },
       "hints": {
         "passwordMinLength": "Dotyczy nowych haseł.",
-        "publicLinkPasswordMinLength": "Dotyczy haseł udostępnień i odwrotnych udostępnień.",
+        "publicLinkPasswordMinLength": "Dotyczy haseł udostępnień i linków do odbioru.",
         "maxLoginAttempts": "Kolejne niepowodzenia, po których konto zostaje zablokowane.",
         "loginLockoutMinutes": "Jak długo zablokowane konto pozostaje zablokowane.",
         "sessionIdleDays": "Sesje kończą się po tak długiej bezczynności.",
@@ -467,10 +468,15 @@
     },
     "publicLinks": {
       "title": "Linki publiczne",
-      "description": "Jak długo udostępnienia i odwrotne udostępnienia mogą pozostawać dostępne.",
+      "description": "Jak długo udostępnienia i linki do odbioru mogą pozostawać dostępne.",
       "noMaximum": "Bez maksymalnego czasu życia",
       "maxLifetime": "Maksymalny czas życia linku",
-      "hint": "Nie można tworzyć linków z późniejszym terminem wygaśnięcia."
+      "hint": "Nie można tworzyć linków z późniejszym terminem wygaśnięcia.",
+      "mailGroup": "Linki e-mailem",
+      "mailEnabled": "Użytkownicy mogą wysyłać linki e-mailem",
+      "mailEnabledHint": "Odbiorcy udostępnień oraz osoby zapraszane przez linki do odbioru otrzymują e-maile z tego serwera. Wyłącz, aby pozwolić tylko na kopiowanie linków.",
+      "mailHourly": "E-maile z linkami na godzinę (cały serwer)",
+      "mailHourlyHint": "Wszystkie e-maile z linkami, które serwer kolejkuje w ruchomej godzinie, łącznie dla wszystkich użytkowników. Po przekroczeniu wysyłanie czeka, aż godzina minie."
     }
   },
   "smtp": {
@@ -617,7 +623,10 @@
     "delete": {
       "title": "Usunąć {{name}}?",
       "description": "Dostawca zostanie usunięty i nie będzie można go już używać do logowania. Tej operacji nie można cofnąć.",
-      "linked": "Z tego dostawcy nadal korzystają powiązane konta ({{total}}). Najpierw usuń te powiązania; dostawcy nie można usunąć, dopóki istnieją.",
+      "linked_one": "Z tego dostawcy nadal korzystają powiązane konta ({{total}}). Najpierw usuń te powiązania; dostawcy nie można usunąć, dopóki istnieją.",
+      "linked_few": "Z tego dostawcy nadal korzystają powiązane konta ({{total}}). Najpierw usuń te powiązania; dostawcy nie można usunąć, dopóki istnieją.",
+      "linked_many": "Z tego dostawcy nadal korzystają powiązane konta ({{total}}). Najpierw usuń te powiązania; dostawcy nie można usunąć, dopóki istnieją.",
+      "linked_other": "Z tego dostawcy nadal korzystają powiązane konta ({{total}}). Najpierw usuń te powiązania; dostawcy nie można usunąć, dopóki istnieją.",
       "confirm": "Usuń dostawcę",
       "done": "Usunięto dostawcę."
     },

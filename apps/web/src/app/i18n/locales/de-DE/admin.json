@@ -1,11 +1,7 @@
 {
-  "title": "Verwaltung",
   "sections": {
-    "label": "Verwaltungsbereiche",
     "users": "Benutzer",
-    "security": "Sicherheit",
-    "smtp": "SMTP",
-    "providers": "Anbieter"
+    "security": "Sicherheit"
   },
   "common": {
     "cancel": "Abbrechen",
@@ -31,10 +27,10 @@
   },
   "secret": {
     "done": "Fertig",
-    "notShownAgain": "Dies wird nicht noch einmal angezeigt. Kopiere es jetzt und bewahre es sicher auf.",
+    "notShownAgain": "Dies wird nicht noch einmal angezeigt. Kopieren Sie es jetzt und bewahren Sie es sicher auf.",
     "copy": "Kopieren",
     "copied": "In die Zwischenablage kopiert.",
-    "copyFailed": "Automatisches Kopieren ist fehlgeschlagen. Markiere den Text und kopiere ihn manuell."
+    "copyFailed": "Automatisches Kopieren ist fehlgeschlagen. Markieren Sie den Text und kopieren Sie ihn manuell."
   },
   "bytes": {
     "unit": "Einheit"
@@ -44,7 +40,8 @@
     "attempts": "Versuche",
     "minutes": "Minuten",
     "hours": "Stunden",
-    "days": "Tage"
+    "days": "Tage",
+    "mailsPerHour": "E-Mails / Stunde"
   },
   "quota": {
     "unlimited": "Unbegrenzt"
@@ -57,11 +54,12 @@
   },
   "validation": {
     "required": "Dieses Feld ist erforderlich.",
-    "email": "Gib eine gültige E-Mail-Adresse ein.",
-    "integer": "Gib eine ganze Zahl ein.",
-    "quota": "Gib einen Wert zwischen 0 und der maximal unterstützten Größe ein.",
+    "email": "Geben Sie eine gültige E-Mail-Adresse ein.",
+    "integer": "Geben Sie eine ganze Zahl ein.",
+    "between": "Geben Sie eine Zahl von {{min}} bis {{max}} ein.",
+    "quota": "Geben Sie einen Wert zwischen 0 und der maximal unterstützten Größe ein.",
     "invalid": "Dieser Wert ist ungültig.",
-    "passwordTooShort": "Verwende mindestens {{minLength}} Zeichen."
+    "passwordTooShort": "Verwenden Sie mindestens {{minLength}} Zeichen."
   },
   "pager": {
     "showing": "{{shown}} angezeigt",
@@ -102,7 +100,7 @@
     },
     "deactivate": {
       "title": "{{name}} deaktivieren?",
-      "description": "Die Person wird überall abgemeldet und kann sich erst wieder anmelden, wenn du das Konto reaktivierst. Dateien und Freigaben bleiben erhalten.",
+      "description": "Die Person wird überall abgemeldet und kann sich erst wieder anmelden, wenn Sie das Konto reaktivieren. Dateien und Freigaben bleiben erhalten.",
       "confirm": "Deaktivieren"
     },
     "notice": {
@@ -118,7 +116,7 @@
     "filters": {
       "label": "Benutzer filtern",
       "search": "Benutzer suchen",
-      "searchPlaceholder": "Nach Name, Benutzername oder E-Mail suchen",
+      "searchPlaceholder": "Nach Name, Benutzername oder E-Mail suchen…",
       "role": "Rolle",
       "status": "Status",
       "sort": "Benutzer sortieren",
@@ -146,7 +144,7 @@
       "locale": "Sprache",
       "instanceLocale": "Instanzstandard",
       "password": "Temporäres Passwort",
-      "passwordHintLocal": "Die Person meldet sich mit diesem Passwort an. Gib es über einen sicheren Kanal weiter.",
+      "passwordHintLocal": "Die Person meldet sich mit diesem Passwort an. Geben Sie es über einen sicheren Kanal weiter.",
       "passwordHintSso": "Optional. Leer lassen, um ein Konto ohne lokales Passwort für die Anmeldung über einen externen Anbieter anzulegen.",
       "requirePasswordChange": "Beim ersten Anmelden ein neues Passwort verlangen",
       "active": "Konto ist aktiv",
@@ -168,7 +166,7 @@
       "createdBy": "Erstellt von",
       "created": "Erstellt",
       "expires": "Läuft ab",
-      "lastSent": "Zuletzt gemailt",
+      "lastSent": "Zuletzt per E-Mail gesendet",
       "actions": "Aktionen"
     },
     "status": {
@@ -191,7 +189,7 @@
       "revoked": "Die Einladung wurde widerrufen."
     },
     "empty": {
-      "none": "Noch keine Einladungen. Lade jemanden ein, um Zugriff zu gewähren.",
+      "none": "Noch keine Einladungen. Laden Sie jemanden ein, um Zugriff zu gewähren.",
       "filtered": "Keine Einladungen mit diesem Status."
     },
     "revoke": {
@@ -208,18 +206,18 @@
       "expiryHint": "Leer lassen, um die Gültigkeit der Instanz zu verwenden.",
       "sendEmail": "Einladung per E-Mail senden",
       "sendEmailHint": "Palmyra sendet den Link an die oben genannte Adresse.",
-      "sendEmailOff": "E-Mail ist nicht eingerichtet, daher erhältst du einen Link, den du selbst weitergibst.",
+      "sendEmailOff": "E-Mail ist nicht eingerichtet, daher erhalten Sie einen Link, den Sie selbst weitergeben.",
       "submit": "Einladung erstellen"
     },
     "link": {
       "title": "Einladungslink",
-      "description": "Sende diesen Link an die eingeladene Person. Jeder mit dem Link kann das Konto erstellen.",
+      "description": "Senden Sie diesen Link an die eingeladene Person. Jeder mit dem Link kann das Konto erstellen.",
       "label": "Einladungslink"
     }
   },
   "detail": {
     "back": "← Alle Benutzer",
-    "loading": "Benutzer wird geladen …",
+    "loading": "Benutzer wird geladen…",
     "notFound": "Benutzer nicht gefunden",
     "failed": "Dieser Benutzer konnte nicht geladen werden",
     "subtitle": "@{{username}} · {{email}}",
@@ -243,7 +241,7 @@
       "request": "E-Mail-Änderung starten",
       "resend": "Bestätigung erneut senden",
       "cancel": "Änderung abbrechen",
-      "pendingTitle": "Warte auf die Bestätigung von {{email}}",
+      "pendingTitle": "Bestätigung von {{email}} ausstehend",
       "pendingDescription": "{{email}} bleibt die aktive Adresse, bis die neue bestätigt ist.",
       "notice": {
         "requested": "Bestätigung angefordert. Die Adresse ändert sich erst nach der Bestätigung.",
@@ -307,7 +305,7 @@
       },
       "resetResult": {
         "title": "Temporäres Passwort",
-        "description": "Gib dieses Passwort über einen sicheren Kanal an {{name}} weiter. Es muss bei der Anmeldung geändert werden.",
+        "description": "Geben Sie dieses Passwort über einen sicheren Kanal an {{name}} weiter. Es muss bei der Anmeldung geändert werden.",
         "label": "Temporäres Passwort"
       }
     },
@@ -320,7 +318,7 @@
       "files": "Dateien",
       "receivedFiles": "Empfangene Dateien",
       "shares": "Freigaben",
-      "reverseShares": "Reverse-Freigaben",
+      "reverseShares": "Upload-Links",
       "overrideTitle": "Kontingent überschreiben",
       "saved": "Das Kontingent wurde aktualisiert.",
       "belowUsage": {
@@ -341,7 +339,8 @@
       "description": "Wo diese Person aktuell angemeldet ist.",
       "none": "Diese Person hat keine aktiven Sitzungen.",
       "listLabel": "Aktive Sitzungen",
-      "more": "Und {{more}} weitere Sitzungen.",
+      "more_one": "Und {{more}} weitere Sitzung.",
+      "more_other": "Und {{more}} weitere Sitzungen.",
       "unknownDevice": "Unbekanntes Gerät",
       "origin": {
         "password": "Passwort",
@@ -365,7 +364,7 @@
         "description": "Meldet die Person überall ab und sperrt die Anmeldung. Dateien und Freigaben bleiben erhalten.",
         "action": "Benutzer deaktivieren",
         "dialogTitle": "{{name}} deaktivieren?",
-        "dialogDescription": "Die Person wird überall abgemeldet und kann sich erst wieder anmelden, wenn du das Konto reaktivierst.",
+        "dialogDescription": "Die Person wird überall abgemeldet und kann sich erst wieder anmelden, wenn Sie das Konto reaktivieren.",
         "confirm": "Deaktivieren"
       },
       "activate": {
@@ -440,7 +439,7 @@
       },
       "hints": {
         "passwordMinLength": "Gilt für neue Passwörter.",
-        "publicLinkPasswordMinLength": "Gilt für Passwörter von Freigaben und Reverse-Freigaben.",
+        "publicLinkPasswordMinLength": "Gilt für Passwörter von Freigaben und Upload-Links.",
         "maxLoginAttempts": "Aufeinanderfolgende Fehlversuche, bevor das Konto gesperrt wird.",
         "loginLockoutMinutes": "Wie lange ein gesperrtes Konto gesperrt bleibt.",
         "sessionIdleDays": "Sitzungen enden nach dieser Zeit ohne Aktivität.",
@@ -467,10 +466,15 @@
     },
     "publicLinks": {
       "title": "Öffentliche Links",
-      "description": "Wie lange Freigaben und Reverse-Freigaben verfügbar bleiben dürfen.",
+      "description": "Wie lange Freigaben und Upload-Links verfügbar bleiben dürfen.",
       "noMaximum": "Keine maximale Laufzeit",
       "maxLifetime": "Maximale Link-Laufzeit",
-      "hint": "Links können nicht mit einem späteren Ablauf erstellt werden."
+      "hint": "Links können nicht mit einem späteren Ablauf erstellt werden.",
+      "mailGroup": "Links per E-Mail",
+      "mailEnabled": "Benutzer dürfen Links per E-Mail senden",
+      "mailEnabledHint": "Freigabelinks an Empfänger und Einladungen zu Upload-Links werden von diesem Server per E-Mail verschickt. Schalten Sie die Option aus, um nur das Kopieren von Links zu erlauben.",
+      "mailHourly": "Link-E-Mails pro Stunde (gesamter Server)",
+      "mailHourlyHint": "Alle Link-E-Mails, die der Server in einer gleitenden Stunde für alle Benutzer zusammen einreiht. Darüber hinaus wartet das Senden, bis die Stunde vorbei ist."
     }
   },
   "smtp": {
@@ -492,7 +496,7 @@
       "fromName": "Absendername",
       "fromEmail": "Absenderadresse",
       "allowSelfSigned": "Selbstsigniertes Zertifikat erlauben",
-      "allowSelfSignedHint": "Nur für Server, die du selbst betreibst. Schwächt die Zertifikatsprüfung."
+      "allowSelfSignedHint": "Nur für Server, die Sie selbst betreiben. Schwächt die Zertifikatsprüfung."
     },
     "security": {
       "starttls": "STARTTLS",
@@ -508,7 +512,7 @@
       "undoClear": "Gespeichertes Passwort behalten",
       "clearDialog": {
         "title": "Gespeichertes Passwort löschen?",
-        "description": "Das Passwort wird beim Speichern entfernt. E-Mails, die eine Authentifizierung brauchen, funktionieren erst wieder, wenn du ein neues eingibst.",
+        "description": "Das Passwort wird beim Speichern entfernt. E-Mails, die eine Authentifizierung brauchen, funktionieren erst wieder, wenn Sie ein neues eingeben.",
         "confirm": "Passwort löschen"
       }
     },
@@ -518,8 +522,8 @@
       "recipient": "Test senden an",
       "saved": "Gespeicherte Einstellungen testen",
       "unsaved": "Aktuelle Formularwerte testen",
-      "unsavedHint": "Beim Test der Formularwerte werden diese nicht gespeichert, und das gespeicherte Passwort wird nie verwendet. Gib das Passwort oben ein, falls der Server eines verlangt.",
-      "unsavedIncomplete": "Gib Host, Port und Absenderadresse ein, um die Formularwerte zu testen.",
+      "unsavedHint": "Beim Test der Formularwerte werden diese nicht gespeichert, und das gespeicherte Passwort wird nie verwendet. Geben Sie das Passwort oben ein, falls der Server eines verlangt.",
+      "unsavedIncomplete": "Geben Sie Host, Port und Absenderadresse ein, um die Formularwerte zu testen.",
       "mode": {
         "saved": "gespeicherten Einstellungen",
         "unsaved": "Formularwerten"
@@ -541,7 +545,7 @@
   },
   "providers": {
     "title": "Identitätsanbieter",
-    "description": "Lass Personen sich mit OpenID-Connect- oder OAuth2-Anbietern anmelden. Client-Geheimnisse sind nur schreibbar und werden nie wieder angezeigt.",
+    "description": "Ermöglichen Sie die Anmeldung über OpenID-Connect- oder OAuth2-Anbieter. Client-Geheimnisse können nur geschrieben werden und werden nie wieder angezeigt.",
     "add": "Anbieter hinzufügen",
     "global": {
       "label": "Externe Anmeldung erlauben",
@@ -550,7 +554,7 @@
     },
     "empty": {
       "title": "Noch keine Anbieter",
-      "description": "Füge eine Vorlage oder einen benutzerdefinierten OpenID-Connect- oder OAuth2-Anbieter hinzu, um Single Sign-on zu aktivieren."
+      "description": "Fügen Sie eine Vorlage oder einen benutzerdefinierten OpenID-Connect- oder OAuth2-Anbieter hinzu, um Single Sign-on zu aktivieren."
     },
     "list": {
       "title": "Anbieter",
@@ -617,7 +621,8 @@
     "delete": {
       "title": "{{name}} löschen?",
       "description": "Der Anbieter wird entfernt und kann nicht mehr zur Anmeldung genutzt werden. Das lässt sich nicht rückgängig machen.",
-      "linked": "{{total}} verknüpfte Konten nutzen diesen Anbieter noch. Entferne zuerst diese Verknüpfungen; der Anbieter kann nicht gelöscht werden, solange sie bestehen.",
+      "linked_one": "{{total}} verknüpftes Konto nutzt diesen Anbieter noch. Entfernen Sie zuerst diese Verknüpfung; der Anbieter kann nicht gelöscht werden, solange sie besteht.",
+      "linked_other": "{{total}} verknüpfte Konten nutzen diesen Anbieter noch. Entfernen Sie zuerst diese Verknüpfungen; der Anbieter kann nicht gelöscht werden, solange sie bestehen.",
       "confirm": "Anbieter löschen",
       "done": "Anbieter gelöscht."
     },
@@ -642,7 +647,7 @@
     },
     "form": {
       "preset": "Anbietertyp",
-      "presetHint": "Vorlagen füllen die üblichen Einstellungen aus. Du kannst vor dem Speichern alles anpassen.",
+      "presetHint": "Vorlagen füllen die üblichen Einstellungen aus. Sie können vor dem Speichern alles anpassen.",
       "presetPlaceholder": "Anbietertyp wählen",
       "presets": {
         "custom": {
@@ -658,8 +663,8 @@
       "clientId": "Client-ID",
       "clientSecret": "Client-Geheimnis",
       "secretWriteOnly": "Verschlüsselt gespeichert und nie wieder angezeigt.",
-      "secretKeepHint": "Leer lassen, um das gespeicherte Geheimnis zu behalten. Gib einen neuen Wert ein, um es zu ersetzen.",
-      "secretPlaceholderConfigured": "Konfiguriert. Gib ein neues Geheimnis ein, um es zu ersetzen",
+      "secretKeepHint": "Leer lassen, um das gespeicherte Geheimnis zu behalten. Geben Sie einen neuen Wert ein, um es zu ersetzen.",
+      "secretPlaceholderConfigured": "Konfiguriert. Geben Sie ein neues Geheimnis ein, um es zu ersetzen",
       "clearSecret": "Gespeichertes Client-Geheimnis entfernen",
       "tokenAuthMethod": "Authentifizierung am Token-Endpunkt",
       "tokenMethods": {
@@ -668,7 +673,7 @@
         "none": "Keine (öffentlicher Client)"
       },
       "scopes": "Scopes",
-      "scopesHint": "Gib einen Scope ein und drücke die Eingabetaste. OpenID-Connect-Anbieter müssen openid anfordern.",
+      "scopesHint": "Geben Sie einen Scope ein und drücken Sie die Eingabetaste. OpenID-Connect-Anbieter müssen openid anfordern.",
       "endpoints": {
         "title": "Endpunkte",
         "advanced": "Erweitert: Endpunkte überschreiben",
@@ -710,8 +715,8 @@
       "create": "Anbieter hinzufügen",
       "save": "Änderungen speichern",
       "validation": {
-        "url": "Gib eine gültige https://-URL ein.",
-        "slug": "Verwende 2–40 Kleinbuchstaben, Ziffern, Bindestriche oder Unterstriche.",
+        "url": "Geben Sie eine gültige https://-URL ein.",
+        "slug": "Verwenden Sie 2–40 Kleinbuchstaben, Ziffern, Bindestriche oder Unterstriche.",
         "openid": "OpenID-Connect-Anbieter müssen den Scope openid enthalten.",
         "slugTaken": "Dieser Slug wird bereits von einem anderen Anbieter verwendet.",
         "rejected": "Der Server hat diesen Wert abgelehnt."
@@ -720,7 +725,7 @@
   },
   "passwordLogin": {
     "title": "Anmeldung mit Passwort",
-    "description": "Deaktiviere die lokale Passwortanmeldung, damit diese Instanz nur noch Single Sign-on nutzt.",
+    "description": "Deaktivieren Sie die lokale Passwortanmeldung, damit diese Instanz nur noch Single Sign-on nutzt.",
     "state": "Lokale Passwortanmeldung",
     "on": "An",
     "off": "Aus",
@@ -738,15 +743,15 @@
       "notValidated": "Nicht kürzlich getestet"
     },
     "disable": {
-      "action": "Passwortanmeldung deaktivieren …",
+      "action": "Passwortanmeldung deaktivieren…",
       "title": "Passwortanmeldung deaktivieren?",
       "confirm": "Passwortanmeldung deaktivieren",
-      "intro": "Prüfe diese Folgen, bevor du fortfährst.",
+      "intro": "Prüfen Sie diese Folgen, bevor Sie fortfahren.",
       "points": {
-        "unavailable": "Die lokale Passwortanmeldung steht für alle nicht mehr zur Verfügung, auch für dich.",
-        "admission": "Palmyra erlaubt das nur, wenn ein aktivierter Anbieter in den letzten 24 Stunden erfolgreich getestet wurde und mit einem aktiven Administrator verknüpft ist, dich eingeschlossen.",
+        "unavailable": "Die lokale Passwortanmeldung steht für alle nicht mehr zur Verfügung, auch für Sie.",
+        "admission": "Palmyra erlaubt das nur, wenn ein aktivierter Anbieter in den letzten 24 Stunden erfolgreich getestet wurde und mit einem aktiven Administrator verknüpft ist, Sie eingeschlossen.",
         "standing": "Danach werden Änderungen abgelehnt, die den letzten Anmeldeweg eines Administrators über einen Anbieter entfernen würden.",
-        "recovery": "Falls du ausgesperrt wirst, kann ein Operator den Zugriff über die Befehlszeile wiederherstellen."
+        "recovery": "Falls Sie ausgesperrt werden, kann ein Operator den Zugriff über die Befehlszeile wiederherstellen."
       },
       "understood": "Ich verstehe, dass die Passwortanmeldung nicht mehr funktioniert."
     },

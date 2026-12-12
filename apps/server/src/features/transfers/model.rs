@@ -387,6 +387,12 @@ pub struct TransferFileView {
     /// The resulting file. Non-null only once the item is `completed` and its file row exists.
     #[schema(required = true)]
     pub file_id: Option<String>,
+    /// The name the file was saved under in My Files: `name` with a ` (1)` style suffix when
+    /// that name was already taken in the target folder. Present only once the item is
+    /// `completed`, and never for an upload into a receive link, whose uploader must not learn
+    /// which names the owner already received.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub stored_name: Option<String>,
     /// The item's own recorded failure while it is `failed`; `null` otherwise, and cleared again
     /// when the item is retried.
     #[schema(required = true)]

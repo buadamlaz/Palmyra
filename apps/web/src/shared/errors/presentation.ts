@@ -124,6 +124,7 @@ export const ERROR_PRESENTATION: Readonly<Record<ErrorCode, ErrorPresentation>> 
   REVERSE_SHARE_FILE_TYPE_NOT_ALLOWED: entry("message.reverseShareFileType", inline()),
   REVERSE_SHARE_LIMIT_REACHED: entry("message.reverseShareLimit", inline("warning")),
   REVERSE_SHARE_SESSION_REQUIRED: entry("message.reverseShareSession", inline("warning")),
+  LINK_MAIL_DISABLED: entry("message.linkMailDisabled", inline("warning")),
   RANGE_NOT_SATISFIABLE: entry("message.rangeNotSatisfiable", inline()),
   PREVIEW_UNSUPPORTED: entry("message.previewUnsupported", inline("info")),
   PREVIEW_TOO_LARGE: entry("message.previewTooLarge", inline("info")),
@@ -212,6 +213,16 @@ export const ERROR_PRESENTATION: Readonly<Record<ErrorCode, ErrorPresentation>> 
   CLIENT_PROXY_TIMEOUT: entry("message.proxyTimeout", toast("error", true)),
   CLIENT_RATE_LIMITED: entry("message.rateLimited", { ...inline("warning"), retryable: true }),
   CLIENT_UNEXPECTED_RESPONSE: entry("message.unexpectedResponse", modal(false)),
+};
+
+/**
+ * `RATE_LIMITED` scopes (`details.scope`) whose cause the user can act on:
+ * they get their own title instead of the generic rate-limit message.
+ */
+export const RATE_LIMIT_SCOPE_MESSAGES: Readonly<Record<string, ErrorMessageKey>> = {
+  "link_mail.recipient_cooldown": "message.linkMailCooldown",
+  "link_mail.user_hourly": "message.linkMailHourly",
+  "link_mail.instance_hourly": "message.linkMailInstanceHourly",
 };
 
 export const UNKNOWN_ERROR_PRESENTATION: ErrorPresentation = entry(

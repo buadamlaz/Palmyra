@@ -1,6 +1,5 @@
 {
   "pageTitle": "Mis archivos",
-  "title": "Mis archivos",
   "actions": {
     "createFolder": "Crear carpeta",
     "preview": "Vista previa",
@@ -24,7 +23,6 @@
     "description": "Descripción"
   },
   "breadcrumb": {
-    "label": "Ruta de la carpeta",
     "root": "Mis archivos"
   },
   "search": {
@@ -43,11 +41,12 @@
   },
   "selection": {
     "count": "Seleccionados: {{count}}",
-    "clear": "Borrar selección"
+    "clear": "Quitar selección"
   },
   "name": {
     "label": "Nombre",
-    "required": "Introduce un nombre."
+    "required": "Introduce un nombre.",
+    "renamed": "Ese nombre ya existía, así que se guardó como «{{name}}»."
   },
   "create": {
     "title": "Crear carpeta",
@@ -65,9 +64,15 @@
   },
   "delete": {
     "title": "Eliminar elementos",
-    "summary": "Se eliminarán {{files}} archivo(s) y {{folders}} carpeta(s), {{size}} en total.",
+    "summary": "Se eliminarán {{files}} y {{folders}}, {{size}} en total.",
+    "files_one": "{{count}} archivo",
+    "files_many": "{{count}} archivos",
+    "files_other": "{{count}} archivos",
+    "folders_one": "{{count}} carpeta",
+    "folders_many": "{{count}} carpetas",
+    "folders_other": "{{count}} carpetas",
     "permanent": "Los elementos eliminados no se pueden restaurar.",
-    "sharesWarning": "Estos recursos compartidos perderán elementos:",
+    "sharesWarning": "Estos enlaces compartidos perderán elementos:",
     "partial": "No se pudieron eliminar algunos elementos. La lista se ha actualizado.",
     "submit": "Eliminar"
   },
@@ -115,10 +120,16 @@
       "canceled": "Cancelado"
     },
     "dock": {
-      "active": "Subiendo archivos: {{n}} · {{percent}}",
+      "active_one": "Subiendo {{n}} archivo · {{percent}}",
+      "active_many": "Subiendo {{n}} archivos · {{percent}}",
+      "active_other": "Subiendo {{n}} archivos · {{percent}}",
       "eta": "Faltan unos {{time}}",
-      "done": "Archivos subidos: {{n}}",
-      "failed": "Fallidos: {{n}}",
+      "done_one": "{{n}} archivo subido",
+      "done_many": "{{n}} archivos subidos",
+      "done_other": "{{n}} archivos subidos",
+      "failed_one": "Fallidos: {{n}}",
+      "failed_many": "Fallidos: {{n}}",
+      "failed_other": "Fallidos: {{n}}",
       "open": "Mostrar",
       "close": "Cerrar"
     }
@@ -136,5 +147,6 @@
       "size": "Tamaño",
       "added": "Añadido"
     }
-  }
+  },
+  "shareHint": "Para crear un enlace compartido, selecciona los archivos y carpetas y luego elige Compartir en la barra sobre la lista."
 }

@@ -6,7 +6,7 @@
     "unlimited": "ללא הגבלה",
     "used": "{{size}} בשימוש",
     "available": "{{size}} פנויים",
-    "retry": "לנסות שוב",
+    "retry": "נסו שוב",
     "short": "אחסון",
     "usedOf": "{{used}} / {{total}} בשימוש"
   },
@@ -26,12 +26,20 @@
   },
   "stats": {
     "files": "קבצים",
-    "filesNote": "{{n}} נוספו השבוע",
+    "filesNote_one": "{{n}} נוסף השבוע",
+    "filesNote_two": "{{n}} נוספו השבוע",
+    "filesNote_other": "{{n}} נוספו השבוע",
     "shares": "שיתופים פעילים",
-    "sharesNote": "{{n}} יפוגו בתוך 7 ימים",
+    "sharesNote_one": "{{n}} יפוג בתוך 7 ימים",
+    "sharesNote_two": "{{n}} יפוגו בתוך 7 ימים",
+    "sharesNote_other": "{{n}} יפוגו בתוך 7 ימים",
     "downloads": "הורדות",
-    "downloadsNote": "{{n}} צפיות בדף בסך הכול",
+    "downloadsNote_one": "צפייה אחת בדף בסך הכול",
+    "downloadsNote_two": "{{n}} צפיות בדף בסך הכול",
+    "downloadsNote_other": "{{n}} צפיות בדף בסך הכול",
     "received": "קבצים שהתקבלו",
-    "receivedNote": "{{n}} קישורי קבלה פעילים"
+    "receivedNote_one": "קישור קבלה אחד פעיל",
+    "receivedNote_two": "{{n}} קישורי קבלה פעילים",
+    "receivedNote_other": "{{n}} קישורי קבלה פעילים"
   }
 }

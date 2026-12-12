@@ -355,6 +355,32 @@ describe("quotas and public links", () => {
     expect(state.settingsPatches["public-links"]?.[1]).toEqual({ maxPublicLinkLifetimeDays: null });
   });
 
+  test("link mail can be turned off and its hourly limit changed", async () => {
+    const { state, user } = await openSecurity();
+    const form = publicLinks();
+    const limit = within(form).getByLabelText("Link emails per hour (whole server)");
+    await user.clear(limit);
+    await user.type(limit, "250");
+    await user.click(within(form).getByRole("switch", { name: "Users may send links by email" }));
+    await user.click(within(form).getByRole("button", { name: "Save changes" }));
+    await waitFor(() => {
+      expect(state.settingsPatches["public-links"]).toEqual([
+        { linkMailEnabled: false, linkMailInstanceHourlyLimit: 250 },
+      ]);
+    });
+  });
+
+  test("an hourly link mail limit outside 1 to 100000 is refused before sending", async () => {
+    const { state, user } = await openSecurity();
+    const form = publicLinks();
+    const limit = within(form).getByLabelText("Link emails per hour (whole server)");
+    await user.clear(limit);
+    await user.type(limit, "0");
+    await user.click(within(form).getByRole("button", { name: "Save changes" }));
+    expect(await within(form).findByText("Enter a number from 1 to 100000.")).toBeDefined();
+    expect(state.settingsPatches["public-links"]).toBeUndefined();
+  });
+
   test("without any change the public link panel sends nothing", async () => {
     const { state, user } = await openSecurity();
 

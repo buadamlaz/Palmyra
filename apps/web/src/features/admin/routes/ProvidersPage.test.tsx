@@ -102,7 +102,7 @@ describe("component_admin_providers_list", () => {
       "true",
     );
     expect(within(google).getByText("Auto-provision off")).toBeDefined();
-    expect(within(google).getByText("E-mail linking on")).toBeDefined();
+    expect(within(google).getByText("Email linking on")).toBeDefined();
 
     const company = await rowOf("Company SSO");
     expect(within(company).getByTestId("provider-enabled").getAttribute("data-enabled")).toBe(
@@ -112,7 +112,7 @@ describe("component_admin_providers_list", () => {
 
     const github = await rowOf("GitHub");
     expect(within(github).getByText("OAuth2")).toBeDefined();
-    expect(within(github).getByText("E-mail linking off")).toBeDefined();
+    expect(within(github).getByText("Email linking off")).toBeDefined();
   });
 
   test("validation is never claimed without a recorded successful test, and failed checks are listed from the stored summary", async () => {
@@ -458,7 +458,7 @@ describe("component_provider_edit", () => {
     expect(await rowOf("Acme SSO")).toBeDefined();
   });
 
-  test("the e-mail linking and auto-provision switches reflect the API and explain themselves", async () => {
+  test("the email linking and auto-provision switches reflect the API and explain themselves", async () => {
     const { user } = renderProviders();
     const row = await rowOf("GitHub");
     await user.click(within(row).getByRole("button", { name: "Edit GitHub" }));
@@ -471,7 +471,7 @@ describe("component_provider_edit", () => {
       within(form).getByTestId("provider-flag-auto-provision").getAttribute("aria-checked"),
     ).toBe("false");
     expect(
-      within(form).getByText(/only when the provider states the e-mail is verified/),
+      within(form).getByText(/only when the provider states the email is verified/),
     ).toBeDefined();
     expect(within(form).getByText(/connect this provider manually/)).toBeDefined();
     expect(within(form).queryByTestId("provider-flag-enabled")).toBeNull();

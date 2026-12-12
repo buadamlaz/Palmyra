@@ -1,5 +1,5 @@
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Button, Flex, Form, InputNumber, Switch, theme } from "antd";
+import { Button, Divider, Flex, Form, InputNumber, Switch, theme, Typography } from "antd";
 import type { TFunction } from "i18next";
 import { useId, useMemo } from "react";
 import { Controller, useForm, useWatch } from "react-hook-form";
@@ -14,12 +14,26 @@ import { mapSettingsError } from "./settingsErrors";
 interface PublicLinkValues {
   unlimited: boolean;
   days: number | null;
+  mailEnabled: boolean;
+  mailHourly: number | null;
 }
+
+/** The server's bounds for the instance-wide hourly link mail limit. */
+export const LINK_MAIL_HOURLY_MIN = 1;
+export const LINK_MAIL_HOURLY_MAX = 100_000;
+
+const FIELD_OF: Readonly<Record<string, "days" | "mailEnabled" | "mailHourly">> = {
+  maxPublicLinkLifetimeDays: "days",
+  linkMailEnabled: "mailEnabled",
+  linkMailInstanceHourlyLimit: "mailHourly",
+};
 
 function valuesOf(settings: PublicLinkSettings): PublicLinkValues {
   return {
     unlimited: settings.maxPublicLinkLifetimeDays === null,
     days: settings.maxPublicLinkLifetimeDays,
+    mailEnabled: settings.linkMailEnabled,
+    mailHourly: settings.linkMailInstanceHourlyLimit,
   };
 }
 
@@ -27,14 +41,49 @@ export function publicLinkPatchOf(
   current: PublicLinkSettings,
   values: PublicLinkValues,
 ): PublicLinkPatch {
+  const patch: PublicLinkPatch = {};
   const next = values.unlimited ? null : values.days;
-  return next === current.maxPublicLinkLifetimeDays ? {} : { maxPublicLinkLifetimeDays: next };
+  if (next !== current.maxPublicLinkLifetimeDays) {
+    patch.maxPublicLinkLifetimeDays = next;
+  }
+  if (values.mailEnabled !== current.linkMailEnabled) {
+    patch.linkMailEnabled = values.mailEnabled;
+  }
+  if (values.mailHourly !== null && values.mailHourly !== current.linkMailInstanceHourlyLimit) {
+    patch.linkMailInstanceHourlyLimit = values.mailHourly;
+  }
+  return patch;
 }
 
 function publicLinkSchema(t: TFunction<"admin">) {
   return z
-    .object({ unlimited: z.boolean(), days: z.number().nullable() })
+    .object({
+      unlimited: z.boolean(),
+      days: z.number().nullable(),
+      mailEnabled: z.boolean(),
+      mailHourly: z.number().nullable(),
+    })
     .superRefine((values, context) => {
+      if (values.mailHourly === null) {
+        context.addIssue({
+          code: "custom",
+          path: ["mailHourly"],
+          message: t("validation.required"),
+        });
+      } else if (
+        !Number.isInteger(values.mailHourly) ||
+        values.mailHourly < LINK_MAIL_HOURLY_MIN ||
+        values.mailHourly > LINK_MAIL_HOURLY_MAX
+      ) {
+        context.addIssue({
+          code: "custom",
+          path: ["mailHourly"],
+          message: t("validation.between", {
+            min: LINK_MAIL_HOURLY_MIN,
+            max: LINK_MAIL_HOURLY_MAX,
+          }),
+        });
+      }
       if (values.unlimited) {
         return;
       }
@@ -66,6 +115,7 @@ export function PublicLinkSettingsForm({ settings }: { settings: PublicLinkSetti
     defaultValues: valuesOf(settings),
   });
   const unlimited = useWatch({ control, name: "unlimited" });
+  const mailEnabled = useWatch({ control, name: "mailEnabled" });
 
   function submit(values: PublicLinkValues) {
     if (update.isPending) {
@@ -82,7 +132,7 @@ export function PublicLinkSettingsForm({ settings }: { settings: PublicLinkSetti
         feedback.succeed("saved");
       },
       onError: (error) => {
-        const failure = mapSettingsError(error, t, ["maxPublicLinkLifetimeDays"]);
+        const failure = mapSettingsError(error, t, Object.keys(FIELD_OF));
         if (failure === null) {
           return;
         }
@@ -90,8 +140,9 @@ export function PublicLinkSettingsForm({ settings }: { settings: PublicLinkSetti
           feedback.fail(failure.error);
           return;
         }
-        setError("days", { type: "server", message: failure.message });
-        setFocus("days");
+        const field = FIELD_OF[failure.key] ?? "days";
+        setError(field, { type: "server", message: failure.message });
+        setFocus(field);
       },
     });
   }
@@ -142,6 +193,53 @@ export function PublicLinkSettingsForm({ settings }: { settings: PublicLinkSetti
                     value={field.value}
                     onChange={field.onChange}
                     suffix={t("units.days")}
+                    style={{ width: "100%" }}
+                  />
+                )}
+              />
+            )}
+          </FormField>
+          <Divider titlePlacement="start" style={{ marginBlock: token.marginSM }}>
+            {t("settings.publicLinks.mailGroup")}
+          </Divider>
+          <Controller
+            name="mailEnabled"
+            control={control}
+            render={({ field }) => (
+              <Flex vertical gap={2} style={{ marginBottom: token.marginSM }}>
+                <Flex align="center" gap={token.marginXS}>
+                  <Switch
+                    id={id("mailEnabled")}
+                    checked={field.value}
+                    onChange={field.onChange}
+                    disabled={pending}
+                  />
+                  <label htmlFor={id("mailEnabled")}>{t("settings.publicLinks.mailEnabled")}</label>
+                </Flex>
+                <Typography.Text type="secondary" style={{ fontSize: token.fontSizeSM }}>
+                  {t("settings.publicLinks.mailEnabledHint")}
+                </Typography.Text>
+              </Flex>
+            )}
+          />
+          <FormField
+            id={id("mailHourly")}
+            label={t("settings.publicLinks.mailHourly")}
+            error={errors.mailHourly?.message}
+            extra={t("settings.publicLinks.mailHourlyHint")}
+          >
+            {(control_) => (
+              <Controller
+                name="mailHourly"
+                control={control}
+                render={({ field }) => (
+                  <InputNumber
+                    {...control_}
+                    precision={0}
+                    disabled={!mailEnabled || pending}
+                    value={field.value}
+                    onChange={field.onChange}
+                    suffix={t("units.mailsPerHour")}
                     style={{ width: "100%" }}
                   />
                 )}

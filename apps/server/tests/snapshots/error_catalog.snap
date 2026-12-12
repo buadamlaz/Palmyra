@@ -223,6 +223,11 @@ source: apps/server/src/domain/error_code.rs
     "retryable": false
   },
   {
+    "code": "LINK_MAIL_DISABLED",
+    "status": 403,
+    "retryable": false
+  },
+  {
     "code": "METHOD_NOT_ALLOWED",
     "status": 405,
     "retryable": false

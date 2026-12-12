@@ -1,11 +1,7 @@
 {
-  "title": "Administration",
   "sections": {
-    "label": "Administration sections",
     "users": "Users",
-    "security": "Security",
-    "smtp": "SMTP",
-    "providers": "Providers"
+    "security": "Security"
   },
   "common": {
     "cancel": "Cancel",
@@ -44,7 +40,8 @@
     "attempts": "attempts",
     "minutes": "minutes",
     "hours": "hours",
-    "days": "days"
+    "days": "days",
+    "mailsPerHour": "emails / hour"
   },
   "quota": {
     "unlimited": "Unlimited"
@@ -57,8 +54,9 @@
   },
   "validation": {
     "required": "This field is required.",
-    "email": "Enter a valid e-mail address.",
+    "email": "Enter a valid email address.",
     "integer": "Enter a whole number.",
+    "between": "Enter a number from {{min}} to {{max}}.",
     "quota": "Enter an amount between 0 and the maximum supported size.",
     "invalid": "This value isn't valid.",
     "passwordTooShort": "Use at least {{minLength}} characters."
@@ -118,7 +116,7 @@
     "filters": {
       "label": "Filter users",
       "search": "Search users",
-      "searchPlaceholder": "Search by name, username or e-mail",
+      "searchPlaceholder": "Search by name, username or email…",
       "role": "Role",
       "status": "Status",
       "sort": "Sort users",
@@ -130,8 +128,8 @@
       "oldest": "Oldest first",
       "usernameAsc": "Username A–Z",
       "usernameDesc": "Username Z–A",
-      "emailAsc": "E-mail A–Z",
-      "emailDesc": "E-mail Z–A",
+      "emailAsc": "Email A–Z",
+      "emailDesc": "Email Z–A",
       "storageDesc": "Most storage used",
       "storageAsc": "Least storage used"
     },
@@ -141,7 +139,7 @@
       "firstName": "First name",
       "lastName": "Last name",
       "username": "Username",
-      "email": "E-mail address",
+      "email": "Email address",
       "role": "Role",
       "locale": "Language",
       "instanceLocale": "Instance default",
@@ -162,13 +160,13 @@
   "invites": {
     "tableLabel": "Invites",
     "columns": {
-      "email": "E-mail",
+      "email": "Email",
       "role": "Role",
       "status": "Status",
       "createdBy": "Created by",
       "created": "Created",
       "expires": "Expires",
-      "lastSent": "Last e-mailed",
+      "lastSent": "Last emailed",
       "actions": "Actions"
     },
     "status": {
@@ -187,7 +185,7 @@
       "allStatuses": "All statuses"
     },
     "notice": {
-      "resent": "The invite e-mail was queued for delivery.",
+      "resent": "The invite email was queued for delivery.",
       "revoked": "The invite was revoked."
     },
     "empty": {
@@ -202,13 +200,13 @@
     "create": {
       "open": "Invite user",
       "title": "Invite a user",
-      "email": "E-mail address",
+      "email": "Email address",
       "role": "Role",
       "expiry": "Valid for",
       "expiryHint": "Leave empty to use the instance's invite validity.",
-      "sendEmail": "Send the invite by e-mail",
-      "sendEmailHint": "Palmyra e-mails the link to the address above.",
-      "sendEmailOff": "E-mail isn't configured, so you'll get a link to share yourself.",
+      "sendEmail": "Send the invite by email",
+      "sendEmailHint": "Palmyra emails the link to the address above.",
+      "sendEmailOff": "Email isn't configured, so you'll get a link to share yourself.",
       "submit": "Create invite"
     },
     "link": {
@@ -226,7 +224,7 @@
     "inactiveNotice": "This account is deactivated. The user can't sign in until it is reactivated.",
     "identity": {
       "title": "Identity",
-      "description": "Name and username. The e-mail address and role are managed separately.",
+      "description": "Name and username. The email address and role are managed separately.",
       "firstName": "First name",
       "lastName": "Last name",
       "username": "Username",
@@ -235,12 +233,12 @@
       "saved": "Identity saved."
     },
     "email": {
-      "title": "E-mail address",
+      "title": "Email address",
       "description": "Changing the address requires verification. The current address keeps working until then.",
       "current": "Current address",
-      "newLabel": "New e-mail address",
+      "newLabel": "New email address",
       "hint": "A verification link is sent to the new address. Nothing changes until it is confirmed.",
-      "request": "Start e-mail change",
+      "request": "Start email change",
       "resend": "Resend verification",
       "cancel": "Cancel change",
       "pendingTitle": "Waiting for verification of {{email}}",
@@ -248,7 +246,7 @@
       "notice": {
         "requested": "Verification requested. The address changes only after it is confirmed.",
         "resent": "A new verification message was queued.",
-        "cancelled": "The pending e-mail change was cancelled."
+        "cancelled": "The pending email change was canceled."
       },
       "cancelDialog": {
         "title": "Cancel the pending change?",
@@ -284,7 +282,7 @@
         "suspended": "Suspended"
       },
       "linkMethod": {
-        "auto_verified_email": "Linked by verified e-mail",
+        "auto_verified_email": "Linked by verified email",
         "manual": "Linked manually",
         "auto_provision": "Created at first sign-in"
       },
@@ -320,7 +318,7 @@
       "files": "Files",
       "receivedFiles": "Received files",
       "shares": "Shares",
-      "reverseShares": "Reverse Shares",
+      "reverseShares": "Receive links",
       "overrideTitle": "Quota override",
       "saved": "The quota was updated.",
       "belowUsage": {
@@ -341,7 +339,8 @@
       "description": "Where this user is currently signed in.",
       "none": "This user has no active sessions.",
       "listLabel": "Active sessions",
-      "more": "And {{more}} more sessions.",
+      "more_one": "And {{more}} more session.",
+      "more_other": "And {{more}} more sessions.",
       "unknownDevice": "Unknown device",
       "origin": {
         "password": "Password",
@@ -440,13 +439,13 @@
       },
       "hints": {
         "passwordMinLength": "Applies to new passwords.",
-        "publicLinkPasswordMinLength": "Applies to passwords on Shares and Reverse Shares.",
+        "publicLinkPasswordMinLength": "Applies to passwords on shares and receive links.",
         "maxLoginAttempts": "Consecutive failures before the account is locked.",
         "loginLockoutMinutes": "How long a locked account stays locked.",
         "sessionIdleDays": "Sessions end after this much inactivity.",
         "sessionAbsoluteDays": "Sessions end after this long, however active.",
         "recentAuthMinutes": "How long a confirmed password counts for sensitive actions.",
-        "passwordResetValidityMinutes": "How long an e-mailed reset link works.",
+        "passwordResetValidityMinutes": "How long an emailed reset link works.",
         "inviteValidityHours": "Used when an invite doesn't set its own expiry.",
         "trustedDeviceDurationDays": "How long a trusted device skips the second factor.",
         "twoFactorRequired": "Local accounts must enroll before they can use Palmyra.",
@@ -467,21 +466,26 @@
     },
     "publicLinks": {
       "title": "Public links",
-      "description": "How long Shares and Reverse Shares may stay available.",
+      "description": "How long shares and receive links may stay available.",
       "noMaximum": "No maximum lifetime",
       "maxLifetime": "Maximum link lifetime",
-      "hint": "Links can't be created with a longer expiry."
+      "hint": "Links can't be created with a longer expiry.",
+      "mailGroup": "Links by email",
+      "mailEnabled": "Users may send links by email",
+      "mailEnabledHint": "Share recipients and receive link invitations are emailed from this server. Turn it off to allow copying links only.",
+      "mailHourly": "Link emails per hour (whole server)",
+      "mailHourlyHint": "All link emails the server queues in a rolling hour, for every user together. Past it, sending waits until the hour has passed."
     }
   },
   "smtp": {
     "pageTitle": "SMTP",
-    "pageDescription": "Outgoing e-mail for invitations, password resets and notifications.",
+    "pageDescription": "Outgoing email for invitations, password resets and notifications.",
     "title": "Mail server",
-    "description": "Palmyra works without e-mail. Features that need it stay unavailable until it is configured.",
+    "description": "Palmyra works without email. Features that need it stay unavailable until it is configured.",
     "enabledTag": "Enabled",
     "disabledTag": "Disabled",
     "fields": {
-      "enabled": "Send e-mail through this server",
+      "enabled": "Send email through this server",
       "host": "Host",
       "port": "Port",
       "security": "Connection security",
@@ -508,12 +512,12 @@
       "undoClear": "Keep saved password",
       "clearDialog": {
         "title": "Clear the saved password?",
-        "description": "The password is removed when you save. E-mail that needs authentication stops working until you enter a new one.",
+        "description": "The password is removed when you save. Email that needs authentication stops working until you enter a new one.",
         "confirm": "Clear password"
       }
     },
     "test": {
-      "title": "Send a test e-mail",
+      "title": "Send a test email",
       "description": "Checks the connection, TLS, sign-in and delivery.",
       "recipient": "Send the test to",
       "saved": "Test saved settings",
@@ -533,7 +537,7 @@
       "stagesLabel": "Test stages",
       "stageOk": "Passed",
       "stageFailed": "Failed",
-      "succeeded": "The test e-mail was sent using the {{mode}}.",
+      "succeeded": "The test email was sent using the {{mode}}.",
       "incomplete": "The test did not complete using the {{mode}}.",
       "duration": "Finished in {{ms}} ms.",
       "failedAt": "Stopped at: {{stage}} (testing the {{mode}})."
@@ -578,8 +582,8 @@
         "off": "Auto-provision off"
       },
       "emailLinking": {
-        "on": "E-mail linking on",
-        "off": "E-mail linking off"
+        "on": "Email linking on",
+        "off": "Email linking off"
       },
       "linkedUsers": "Linked accounts: {{total}}",
       "drag": "Drag to reorder",
@@ -617,7 +621,8 @@
     "delete": {
       "title": "Delete {{name}}?",
       "description": "The provider is removed and can no longer be used to sign in. This can't be undone.",
-      "linked": "{{total}} linked accounts still use this provider. Remove those links first; the provider can't be deleted while they exist.",
+      "linked_one": "{{total}} linked account still uses this provider. Remove that link first; the provider can't be deleted while it exists.",
+      "linked_other": "{{total}} linked accounts still use this provider. Remove those links first; the provider can't be deleted while they exist.",
       "confirm": "Delete provider",
       "done": "Provider deleted."
     },
@@ -680,8 +685,8 @@
       "claims": {
         "title": "Advanced: claim mapping",
         "subject": "Subject claim",
-        "email": "E-mail claim",
-        "emailVerified": "E-mail verified claim",
+        "email": "Email claim",
+        "emailVerified": "Email verified claim",
         "username": "Username claim",
         "name": "Name claim",
         "picture": "Picture claim"
@@ -692,8 +697,8 @@
           "hint": "Eligible new people get an account the first time they sign in. These accounts are always regular users, never administrators."
         },
         "allowEmailLinking": {
-          "label": "Link by verified e-mail",
-          "hint": "A sign-in is linked to the existing account with the same e-mail only when the provider states the e-mail is verified."
+          "label": "Link by verified email",
+          "hint": "A sign-in is linked to the existing account with the same email only when the provider states the email is verified."
         },
         "enabled": {
           "label": "Enable now",
@@ -703,7 +708,7 @@
       "consequences": {
         "title": "What these settings do",
         "autoProvision": "Automatic account creation only applies to people who don't have an account yet.",
-        "emailLinking": "E-mail linking never applies to unverified e-mail addresses.",
+        "emailLinking": "Email linking never applies to unverified email addresses.",
         "manualLinking": "People can always connect this provider manually from their security settings, whatever these settings say."
       },
       "redirectAfterCreate": "The redirect URI is shown after the provider is created.",

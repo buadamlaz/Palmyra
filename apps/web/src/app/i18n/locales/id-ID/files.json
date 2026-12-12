@@ -1,6 +1,5 @@
 {
   "pageTitle": "File Saya",
-  "title": "File Saya",
   "actions": {
     "createFolder": "Buat folder",
     "preview": "Pratinjau",
@@ -24,7 +23,6 @@
     "description": "Deskripsi"
   },
   "breadcrumb": {
-    "label": "Jalur folder",
     "root": "File Saya"
   },
   "search": {
@@ -47,7 +45,8 @@
   },
   "name": {
     "label": "Nama",
-    "required": "Masukkan nama."
+    "required": "Masukkan nama.",
+    "renamed": "Nama itu sudah dipakai, jadi disimpan sebagai “{{name}}”."
   },
   "create": {
     "title": "Buat folder",
@@ -65,9 +64,11 @@
   },
   "delete": {
     "title": "Hapus item",
-    "summary": "Ini akan menghapus {{files}} file dan {{folders}} folder, total {{size}}.",
+    "summary": "Ini akan menghapus {{files}} dan {{folders}}, total {{size}}.",
+    "files_other": "{{count}} file",
+    "folders_other": "{{count}} folder",
     "permanent": "Item yang dihapus tidak dapat dipulihkan.",
-    "sharesWarning": "Berbagi ini akan kehilangan item:",
+    "sharesWarning": "Tautan berbagi ini akan kehilangan item:",
     "partial": "Beberapa item tidak dapat dihapus. Daftar telah diperbarui.",
     "submit": "Hapus"
   },
@@ -115,10 +116,10 @@
       "canceled": "Dibatalkan"
     },
     "dock": {
-      "active": "Mengunggah file: {{n}} · {{percent}}",
+      "active_other": "Mengunggah {{n}} file · {{percent}}",
       "eta": "Sekitar {{time}} lagi",
-      "done": "File terunggah: {{n}}",
-      "failed": "Gagal: {{n}}",
+      "done_other": "{{n}} file terunggah",
+      "failed_other": "Gagal: {{n}}",
       "open": "Tampilkan",
       "close": "Tutup"
     }
@@ -136,5 +137,6 @@
       "size": "Ukuran",
       "added": "Ditambahkan"
     }
-  }
+  },
+  "shareHint": "Untuk membuat tautan berbagi, pilih file dan folder yang ingin dibagikan, lalu pilih Bagikan di bilah di atas daftar."
 }

@@ -1,11 +1,8 @@
 {
-  "title": "Ρυθμίσεις",
   "sections": {
-    "label": "Ενότητες ρυθμίσεων",
     "profile": "Προφίλ",
     "appearance": "Εμφάνιση",
-    "security": "Ασφάλεια",
-    "sessions": "Συνεδρίες"
+    "security": "Ασφάλεια"
   },
   "profile": {
     "title": "Προφίλ",

@@ -20,8 +20,8 @@
   "reverse_share_invite.password": "Diese Upload-Seite ist mit einem Passwort geschützt. Fragen Sie den Absender danach; Passwörter werden nie per E-Mail verschickt.",
   "reverse_share_invite.subject": "{{ sender_name }} hat Sie eingeladen, Dateien auf {{ app_name }} hochzuladen",
   "reverse_share_owner_notify.action": "Uploads prüfen",
-  "reverse_share_owner_notify.body": "{{ uploader_name }} hat Dateien in Ihre Reverse-Freigabe „{{ link_name }}“ hochgeladen.",
-  "reverse_share_owner_notify.files": "{{ file_count }} Datei(en): {{ file_names }}",
+  "reverse_share_owner_notify.body": "{{ uploader_name }} hat Dateien über Ihren Upload-Link „{{ link_name }}“ hochgeladen.",
+  "reverse_share_owner_notify.files": "Dateien ({{ file_count }}): {{ file_names }}",
   "reverse_share_owner_notify.subject": "Neuer Upload zu „{{ link_name }}“ auf {{ app_name }}",
   "security_notification.action": "Kontosicherheit prüfen",
   "security_notification.event.password_changed": "Ihr {{ app_name }}-Passwort wurde geändert.",
@@ -31,7 +31,7 @@
   "security_notification.subject": "Sicherheitshinweis zu Ihrem {{ app_name }}-Konto",
   "share_recipient_notify.action": "Geteilte Dateien öffnen",
   "share_recipient_notify.body": "{{ sender_name }} hat „{{ share_name }}“ mit Ihnen geteilt.",
-  "share_recipient_notify.files": "{{ file_count }} Datei(en): {{ file_names }}",
+  "share_recipient_notify.files": "Dateien ({{ file_count }}): {{ file_names }}",
   "share_recipient_notify.password": "Dieser Link ist mit einem Passwort geschützt. Fragen Sie den Absender danach; Passwörter werden nie per E-Mail verschickt.",
   "share_recipient_notify.subject": "{{ sender_name }} hat Dateien mit Ihnen auf {{ app_name }} geteilt"
 }

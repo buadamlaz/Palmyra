@@ -5,6 +5,7 @@ use utoipa::ToSchema;
 use crate::domain::alias::Alias;
 use crate::domain::email::Email;
 use crate::domain::id::Id;
+use crate::domain::naming::is_forbidden_in_name;
 use crate::domain::time::Timestamp;
 use crate::features::email::link_mail::{parse_addresses, AddressRow, LinkMailState};
 use crate::features::files::FileId;
@@ -523,7 +524,7 @@ fn bounded_text(
 ) -> Result<Option<String>, ShareError> {
     let Some(text) = text else { return Ok(None) };
     let trimmed = text.trim();
-    if trimmed.chars().any(char::is_control) && field == "name" {
+    if trimmed.chars().any(is_forbidden_in_name) && field == "name" {
         return Err(ShareError::invalid(&[field]));
     }
     if trimmed.chars().count() > max_chars {
@@ -693,6 +694,26 @@ impl ShareChange {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn unit_share_name_refuses_bidi_and_zero_width_characters() {
+        assert_eq!(
+            parse_name(Some(" Q4 plan ".to_owned())).unwrap().as_deref(),
+            Some("Q4 plan")
+        );
+        for hostile in [
+            "invoice\u{202e}fdp.exe",
+            "a\u{2066}b\u{2069}",
+            "a\u{200b}b",
+            "a\u{200d}b",
+            "a\u{200e}b",
+            "a\u{061c}b",
+            "a\u{2060}b",
+            "a\u{feff}b",
+        ] {
+            assert!(parse_name(Some(hostile.to_owned())).is_err(), "{hostile:?}");
+        }
+    }
 
     #[test]
     fn unit_share_password_bounds() {

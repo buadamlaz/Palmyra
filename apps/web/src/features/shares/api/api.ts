@@ -50,16 +50,21 @@ export function useShare(id: string | null) {
 }
 
 /** The policy the server enforces on links: password length and maximum lifetime. */
-export function useLinkPolicy() {
+export function useLinkPolicy(enabled = true) {
   return useQuery({
     queryKey: qk.me.effectiveSettings(),
     queryFn: ({ signal }) => apiFetch("get", "/settings/effective", { signal }),
     refetchOnWindowFocus: false,
+    enabled,
   });
 }
 
+/** Share lists, details and recent shares, and the overview figures. */
 function refresh(client: QueryClient) {
-  return client.invalidateQueries({ queryKey: qk.shares.all() });
+  return Promise.all([
+    client.invalidateQueries({ queryKey: qk.shares.all() }),
+    client.invalidateQueries({ queryKey: qk.me.overview() }),
+  ]);
 }
 
 export function useCreateShare() {
@@ -117,6 +122,8 @@ export function useAddShareRecipients() {
         path: { id },
         body: { emails, notify: true },
       }),
+    // A mail limit lasts minutes; the error is shown at once instead of a retry.
+    retry: false,
     onSuccess: () => refresh(client),
   });
 }
@@ -128,6 +135,7 @@ export function useNotifyShareRecipient() {
       apiFetch("post", "/shares/{id}/recipients/{recipientId}/notify", {
         path: { id, recipientId },
       }),
+    retry: false,
     onSuccess: () => refresh(client),
   });
 }

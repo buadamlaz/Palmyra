@@ -23,7 +23,8 @@
     "actions": "Thao tác"
   },
   "search": {
-    "label": "Tìm liên kết nhận tệp"
+    "label": "Tìm liên kết nhận tệp",
+    "placeholder": "Tìm liên kết nhận tệp…"
   },
   "filter": {
     "label": "Hiển thị",
@@ -62,7 +63,7 @@
   "layout": {
     "standard": "Bố cục mặc định",
     "standardHelp": "Một thẻ tải lên đơn giản.",
-    "hero": "Kiểu WeTransfer",
+    "hero": "Nền toàn trang",
     "heroHelp": "Nền toàn trang với thẻ tải lên ở trên."
   },
   "summary": {
@@ -90,7 +91,7 @@
     "passwordHelp": "Người tải lên nhập mật khẩu này trước khi gửi được tệp.",
     "passwordKeep": "Để trống để giữ mật khẩu hiện tại.",
     "passwordRequired": "Nhập mật khẩu hoặc tạo tự động.",
-    "passwordMin": "Ít nhất {{n}} ký tự.",
+    "passwordMin_other": "Ít nhất {{n}} ký tự.",
     "passwordMix": "Dùng ít nhất một chữ cái và một chữ số.",
     "generate": "Tạo tự động",
     "maxFiles": "Số tệp tối đa",
@@ -118,7 +119,7 @@
     "otherPlaceholder": "vd: dwg, psd, ai",
     "otherRequired": "Nhập ít nhất một phần mở rộng.",
     "otherInvalid": "Chỉ dùng chữ cái và chữ số, tối đa 16 ký tự mỗi phần.",
-    "tooMany": "Tối đa {{n}} phần mở rộng."
+    "tooMany_other": "Tối đa {{n}} phần mở rộng."
   },
   "fields": {
     "help": "Những gì trang tải lên yêu cầu.",
@@ -138,7 +139,8 @@
     "total": "Tối đa {{size}}",
     "close": "Đóng",
     "downloadQr": "Tải mã QR",
-    "qr": "Mã QR của liên kết nhận tệp"
+    "qr": "Mã QR của liên kết nhận tệp",
+    "qrFailed": "Không thể lưu mã QR. Hãy thử lại."
   },
   "detail": {
     "title": "Chi tiết liên kết nhận tệp",

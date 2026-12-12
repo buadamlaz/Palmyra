@@ -4,9 +4,10 @@ import { createI18n } from "./i18n/i18n";
 import { browserLanguages } from "./i18n/resolveLocale";
 import { createAppRouter } from "./router/routes";
 import { createSessionCoordinator } from "./session/sessionCoordinator";
-import { readCspNonce } from "./theme/cspNonce";
+import { adoptStyleNonce, readCspNonce } from "./theme/cspNonce";
 
 const cspNonce = readCspNonce();
+adoptStyleNonce(cspNonce);
 const session = createSessionCoordinator();
 const queryClient = createQueryClient({ onError: session.handleError });
 const i18n = createI18n();

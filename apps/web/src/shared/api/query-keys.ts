@@ -68,6 +68,14 @@ export const qk = {
     all: () => ["public"] as const,
     invite: (instance: string) => ["public", "invite", instance] as const,
     passwordReset: (instance: string) => ["public", "password-reset", instance] as const,
+    /** Everything a visitor of one share link has loaded. */
+    share: (alias: string) => ["public", "share", alias] as const,
+    shareMeta: (alias: string) => ["public", "share", alias, "meta"] as const,
+    shareItems: (alias: string, folder: string | null) =>
+      ["public", "share", alias, "items", folder ?? "root"] as const,
+    shareOpenGrant: (alias: string) => ["public", "share", alias, "open-grant"] as const,
+    previewText: (url: string) => ["public", "preview-text", url] as const,
+    receive: (alias: string) => ["public", "receive", alias] as const,
   },
 } as const;
 

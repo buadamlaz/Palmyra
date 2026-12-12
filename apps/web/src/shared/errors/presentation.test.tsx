@@ -7,7 +7,12 @@ import { loadedI18n } from "../../test/renderRouter";
 import { ApiError } from "./ApiError";
 import type { ErrorCode } from "./codes";
 import { ErrorAlert } from "./ErrorView";
-import { ERROR_PRESENTATION, presentError, UNKNOWN_ERROR_PRESENTATION } from "./presentation";
+import {
+  ERROR_PRESENTATION,
+  presentError,
+  RATE_LIMIT_SCOPE_MESSAGES,
+  UNKNOWN_ERROR_PRESENTATION,
+} from "./presentation";
 
 const webRoot = resolve(import.meta.dirname, "../../..");
 const localesRoot = join(webRoot, "src/app/i18n/locales");
@@ -100,11 +105,12 @@ describe("unit_every_error_code_has_i18n_key", () => {
 
   test("no orphan message keys: every en-US message is used by a presentation entry", () => {
     const english = readErrors("en-US");
-    const used = new Set(
-      [...Object.values(ERROR_PRESENTATION), UNKNOWN_ERROR_PRESENTATION].map(
+    const used = new Set([
+      ...[...Object.values(ERROR_PRESENTATION), UNKNOWN_ERROR_PRESENTATION].map(
         ({ i18nKey }) => i18nKey,
       ),
-    );
+      ...Object.values(RATE_LIMIT_SCOPE_MESSAGES),
+    ]);
     const defined = Object.keys(english.message as Record<string, string>).map(
       (key) => `message.${key}`,
     );
@@ -172,6 +178,41 @@ describe("unit_every_error_code_has_i18n_key", () => {
     expect(alert.textContent).toContain("Palmyra couldn't complete this action.");
     expect(alert.textContent).not.toContain("undefined is not a function");
     expect(alert.textContent).not.toContain("Request ID");
+  });
+});
+
+describe("component_error_rate_limit_scope", () => {
+  test("a link mail cooldown says what happened and when to try again", async () => {
+    await renderAlert(
+      new ApiError({
+        code: "RATE_LIMITED",
+        status: 429,
+        requestId: "req-429",
+        details: { scope: "link_mail.recipient_cooldown" },
+        request: { method: "POST", path: "/shares/{id}/recipients/{recipientId}/notify" },
+        serverMessage: "RATE_LIMITED",
+        retryAfterSeconds: 600,
+      }),
+    );
+
+    const alert = screen.getByRole("alert");
+    expect(alert.textContent).toContain("This address was emailed a few minutes ago.");
+    expect(alert.textContent).toContain("You can try again in 10 minutes.");
+  });
+
+  test("an unknown scope keeps the generic rate-limit message", async () => {
+    await renderAlert(
+      new ApiError({
+        code: "RATE_LIMITED",
+        status: 429,
+        requestId: null,
+        details: { scope: "rl.other" },
+        request: { method: "POST", path: "/probe" },
+        serverMessage: "RATE_LIMITED",
+      }),
+    );
+
+    expect(screen.getByRole("alert").textContent).toContain("Too many attempts.");
   });
 });
 

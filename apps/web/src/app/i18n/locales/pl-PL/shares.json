@@ -24,7 +24,8 @@
     "actions": "Akcje"
   },
   "search": {
-    "label": "Szukaj udostępnień"
+    "label": "Szukaj udostępnień",
+    "placeholder": "Szukaj udostępnień…"
   },
   "filter": {
     "label": "Pokaż",
@@ -61,7 +62,10 @@
     "maxLifetime": "Administrator ogranicza ważność linków do {{days}} dni.",
     "password": "Hasło",
     "passwordHelp": "Odwiedzający wpisują to hasło, zanim zobaczą pliki.",
-    "passwordMin": "Co najmniej znaków: {{n}}.",
+    "passwordMin_one": "Co najmniej {{n}} znak.",
+    "passwordMin_few": "Co najmniej {{n}} znaki.",
+    "passwordMin_many": "Co najmniej {{n}} znaków.",
+    "passwordMin_other": "Co najmniej {{n}} znaku.",
     "passwordMix": "Hasło musi zawierać co najmniej jedną literę i jedną cyfrę.",
     "generate": "Generuj",
     "maxViews": "Limit wyświetleń",
@@ -90,12 +94,16 @@
   },
   "created": {
     "title": "Link udostępniania",
-    "downloads": "Pobrania: {{n}}",
+    "downloads_one": "{{n}} pobranie",
+    "downloads_few": "{{n}} pobrania",
+    "downloads_many": "{{n}} pobrań",
+    "downloads_other": "{{n}} pobrania",
     "until": "Do {{date}}",
     "ready": "Twój link udostępniania jest gotowy:",
     "close": "Zamknij",
     "downloadQr": "Pobierz kod QR",
-    "qr": "Kod QR linku"
+    "qr": "Kod QR linku udostępniania",
+    "qrFailed": "Nie udało się zapisać kodu QR. Spróbuj ponownie."
   },
   "detail": {
     "title": "Szczegóły udostępnienia",

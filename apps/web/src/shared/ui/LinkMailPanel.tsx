@@ -1,6 +1,5 @@
 import { IconMail, IconRefresh, IconSend, IconX } from "@tabler/icons-react";
 import { Alert, Button, Flex, Form, Popconfirm, Tag, theme, Typography } from "antd";
-import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ErrorAlert } from "../errors";
 import { formatDateTime } from "../format/dateTime";
@@ -33,9 +32,11 @@ const STATE_COLOR: Record<LinkMailState, string> = {
 export function LinkMailPanel({
   rows,
   smtp,
+  enabled,
   passwordProtected,
   title,
-  busy,
+  adding,
+  resendingId,
   error,
   onAdd,
   onResend,
@@ -43,9 +44,14 @@ export function LinkMailPanel({
 }: {
   rows: readonly LinkMailRow[];
   smtp: boolean;
+  /** The administrator lets users mail their links (the server's `linkMailEnabled`). */
+  enabled: boolean;
   passwordProtected: boolean;
   title: string;
-  busy: boolean;
+  /** True while new addresses are being added and mailed. */
+  adding: boolean;
+  /** The row whose "send again" request is running. */
+  resendingId: string | null;
   error: unknown;
   onAdd: (emails: string[]) => Promise<unknown>;
   onResend: (id: string) => void;
@@ -54,8 +60,9 @@ export function LinkMailPanel({
   const { t, i18n } = useTranslation("common");
   const { token } = theme.useToken();
   const [form] = Form.useForm<{ emails: string[] }>();
-  const [resending, setResending] = useState<string | null>(null);
   const room = MAX_LINK_RECIPIENTS - rows.length;
+  const tooMany = t("linkMail.tooMany", { n: room, count: room });
+  const canSend = smtp && enabled;
 
   return (
     <Flex vertical gap={token.marginXS} data-testid="link-mail">
@@ -66,14 +73,15 @@ export function LinkMailPanel({
         </Flex>
       </Typography.Title>
 
-      {smtp ? null : <Alert type="info" showIcon title={t("linkMail.noSmtp")} />}
-      {smtp && passwordProtected ? (
+      {enabled ? null : <Alert type="info" showIcon title={t("linkMail.disabled")} />}
+      {enabled && !smtp ? <Alert type="info" showIcon title={t("linkMail.noSmtp")} /> : null}
+      {canSend && passwordProtected ? (
         <Typography.Text type="secondary" style={{ fontSize: token.fontSizeSM }}>
           {t("linkMail.passwordNote")}
         </Typography.Text>
       ) : null}
 
-      {smtp && room > 0 ? (
+      {canSend && room > 0 ? (
         <Form<{ emails: string[] }>
           form={form}
           initialValues={{ emails: [] }}
@@ -93,13 +101,13 @@ export function LinkMailPanel({
                 { required: true, type: "array", min: 1, message: t("linkMail.required") },
                 emailListRule({
                   invalid: t("linkMail.invalid"),
-                  tooMany: t("linkMail.tooMany", { n: MAX_LINK_RECIPIENTS }),
+                  tooMany,
                 }),
                 {
                   validator: async (_rule: unknown, value: string[] | undefined) => {
                     await Promise.resolve();
                     if ((value?.length ?? 0) > room) {
-                      throw new Error(t("linkMail.tooMany", { n: MAX_LINK_RECIPIENTS }));
+                      throw new Error(tooMany);
                     }
                   },
                 },
@@ -110,7 +118,7 @@ export function LinkMailPanel({
                 placeholder={t("linkMail.placeholder")}
               />
             </Form.Item>
-            <Button type="primary" htmlType="submit" loading={busy} icon={<IconSend {...ICON} />}>
+            <Button type="primary" htmlType="submit" loading={adding} icon={<IconSend {...ICON} />}>
               {t("linkMail.send")}
             </Button>
           </Flex>
@@ -134,8 +142,12 @@ export function LinkMailPanel({
             <Flex vertical style={{ flex: 1, minWidth: 180 }}>
               <Typography.Text ellipsis>{row.email}</Typography.Text>
               <Typography.Text type="secondary" style={{ fontSize: token.fontSizeSM }}>
+                {/* No state and no mail: the address was added while it was still
+                    in its cooldown, so nothing was queued for it. */}
                 {row.lastSentAt === null
-                  ? t("linkMail.notSent")
+                  ? row.state === null
+                    ? t("linkMail.notSentCooldown")
+                    : t("linkMail.notSent")
                   : t("linkMail.sentAt", {
                       date: formatDateTime(row.lastSentAt, i18n.language),
                       count: row.count,
@@ -148,10 +160,9 @@ export function LinkMailPanel({
             <Button
               size="small"
               icon={<IconRefresh {...ICON} width={14} height={14} />}
-              disabled={!smtp}
-              loading={busy && resending === row.id}
+              disabled={!canSend}
+              loading={resendingId === row.id}
               onClick={() => {
-                setResending(row.id);
                 onResend(row.id);
               }}
             >

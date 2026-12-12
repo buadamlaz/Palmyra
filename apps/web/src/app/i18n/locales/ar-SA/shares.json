@@ -24,7 +24,8 @@
     "actions": "الإجراءات"
   },
   "search": {
-    "label": "البحث في المشاركات"
+    "label": "البحث في المشاركات",
+    "placeholder": "البحث في المشاركات…"
   },
   "filter": {
     "label": "عرض",
@@ -61,7 +62,12 @@
     "maxLifetime": "يحدّد المسؤول مدة الروابط بـ {{days}} يومًا كحد أقصى.",
     "password": "كلمة المرور",
     "passwordHelp": "يُدخل الزوار كلمة المرور هذه قبل رؤية الملفات.",
-    "passwordMin": "{{n}} أحرف على الأقل.",
+    "passwordMin_zero": "{{n}} حرف على الأقل.",
+    "passwordMin_one": "حرف واحد على الأقل.",
+    "passwordMin_two": "حرفان على الأقل.",
+    "passwordMin_few": "{{n}} أحرف على الأقل.",
+    "passwordMin_many": "{{n}} حرفًا على الأقل.",
+    "passwordMin_other": "{{n}} حرف على الأقل.",
     "passwordMix": "يجب أن تحتوي كلمة المرور على حرف ورقم على الأقل.",
     "generate": "إنشاء تلقائي",
     "maxViews": "حد المشاهدات",
@@ -90,12 +96,18 @@
   },
   "created": {
     "title": "رابط المشاركة",
-    "downloads": "{{n}} تنزيل",
+    "downloads_zero": "{{n}} تنزيل",
+    "downloads_one": "تنزيل واحد",
+    "downloads_two": "تنزيلان",
+    "downloads_few": "{{n}} تنزيلات",
+    "downloads_many": "{{n}} تنزيلًا",
+    "downloads_other": "{{n}} تنزيل",
     "until": "حتى {{date}}",
     "ready": "رابط المشاركة جاهز:",
     "close": "إغلاق",
     "downloadQr": "تنزيل رمز QR",
-    "qr": "رمز QR لرابط المشاركة"
+    "qr": "رمز QR لرابط المشاركة",
+    "qrFailed": "تعذّر حفظ رمز QR. حاول مرة أخرى."
   },
   "detail": {
     "title": "تفاصيل المشاركة",

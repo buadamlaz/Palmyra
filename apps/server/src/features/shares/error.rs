@@ -22,6 +22,8 @@ pub enum ShareError {
         state: ShareState,
     },
     MailLimited(LinkMailLimit),
+    /// The administrator turned link mails off.
+    MailDisabled,
     FileNotFound,
     FolderNotFound,
     FolderDeleting,
@@ -56,6 +58,7 @@ impl ShareError {
             Self::RecipientNotFound => "share_recipient_not_found",
             Self::NotAvailable { .. } => "share_not_available",
             Self::MailLimited(_) => "share_mail_limited",
+            Self::MailDisabled => "share_mail_disabled",
             Self::FileNotFound => "share_file_not_found",
             Self::FolderNotFound => "share_folder_not_found",
             Self::FolderDeleting => "share_folder_deleting",
@@ -91,6 +94,7 @@ impl ShareError {
             Self::MailLimited(limit) => {
                 ApiError::new(ErrorCode::RateLimited).with_detail("scope", limit.scope)
             }
+            Self::MailDisabled => ApiError::new(ErrorCode::LinkMailDisabled),
             Self::FileNotFound => ApiError::new(ErrorCode::FileNotFound),
             Self::FolderNotFound => ApiError::new(ErrorCode::FolderNotFound),
             Self::FolderDeleting => ApiError::new(ErrorCode::FolderDeleting),
@@ -119,6 +123,7 @@ impl fmt::Display for ShareError {
                 write!(f, "the share is {} and cannot be mailed", state.as_str())
             }
             Self::MailLimited(limit) => write!(f, "share mail refused: {limit}"),
+            Self::MailDisabled => f.write_str("link mails are turned off on this instance"),
             Self::FileNotFound => f.write_str("a selected file does not exist for this owner"),
             Self::FolderNotFound => f.write_str("a selected folder does not exist for this owner"),
             Self::FolderDeleting => f.write_str("a selected item is being deleted"),

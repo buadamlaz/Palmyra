@@ -76,7 +76,10 @@ export function SessionsCard({ userId }: { userId: string }) {
           </ul>
           {total > items.length ? (
             <Typography.Text type="secondary">
-              {t("detail.sessions.more", { more: total - items.length })}
+              {t("detail.sessions.more", {
+                more: total - items.length,
+                count: total - items.length,
+              })}
             </Typography.Text>
           ) : null}
         </>

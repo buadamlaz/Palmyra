@@ -21,7 +21,9 @@ use crate::infra::http::json::{JsonField, JsonKind, JsonRequest};
 use crate::infra::ratelimit::RetryAfter;
 
 use super::error::LoginError;
-use super::lockout::{self, AttemptClient, AttemptMethod, AttemptResult, LockState, LockoutPolicy};
+use super::lockout::{
+    self, AttemptClient, AttemptMethod, AttemptResult, LockKey, LockState, LockoutPolicy,
+};
 use super::model::{AccountView, LoginResponse};
 use super::repo;
 use super::service::{remaining, AuthService, IssueSession, LoggedIn, Refusal, SessionIssue};
@@ -308,7 +310,7 @@ impl AuthService {
             mfa_token_hash: digest,
         };
 
-        if let Some(until) = lockout::state_in_tx(tx, user.id)
+        if let Some(until) = lockout::state_in_tx(tx, LockKey::of(user.id, &context.attempt))
             .await?
             .and_then(|state| state.active_until(now))
         {

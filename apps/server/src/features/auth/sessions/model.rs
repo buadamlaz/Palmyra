@@ -137,6 +137,10 @@ pub struct NewSession {
 pub struct SessionClient {
     pub ip_address: Option<String>,
     pub user_agent: Option<String>,
+    /// The address the request came from, trusted proxy or not: the direct
+    /// peer, or the forwarded client behind a trusted proxy. Only keys the
+    /// login lockout; never stored with the session.
+    pub lock_address: Option<String>,
 }
 
 impl SessionClient {

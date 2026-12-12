@@ -23,17 +23,18 @@ const INSERT_ATTEMPT: &str = "INSERT INTO login_attempts (
     ) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9)";
 
 const SELECT_STATE: &str = "SELECT failed_count, locked_until, lock_count
-    FROM account_lockouts WHERE user_id = ?1";
+    FROM account_lockouts WHERE user_id = ?1 AND client_ip = ?2";
 
 const RECORD_FAILURE: &str = "INSERT INTO account_lockouts (
-        user_id, failed_count, first_failed_at, last_failed_at, locked_until, lock_count, updated_at
+        user_id, client_ip, failed_count, first_failed_at, last_failed_at, locked_until,
+        lock_count, updated_at
     ) VALUES (
-        ?1, 1, ?2, ?2,
+        ?1, ?5, 1, ?2, ?2,
         CASE WHEN 1 >= ?3 THEN ?4 ELSE NULL END,
         CASE WHEN 1 >= ?3 THEN 1 ELSE 0 END,
         ?2
     )
-    ON CONFLICT (user_id) DO UPDATE SET
+    ON CONFLICT (user_id, client_ip) DO UPDATE SET
         failed_count = CASE
             WHEN locked_until > ?2 THEN failed_count
             WHEN locked_until IS NOT NULL THEN 1
@@ -59,7 +60,13 @@ const RECORD_FAILURE: &str = "INSERT INTO account_lockouts (
 const RESET: &str = "UPDATE account_lockouts
     SET failed_count = 0, first_failed_at = NULL, last_failed_at = NULL, locked_until = NULL,
         updated_at = ?2
-    WHERE user_id = ?1";
+    WHERE user_id = ?1 AND client_ip = ?3";
+
+// Rows of other client addresses that are neither locked nor touched for a
+// day carry nothing worth keeping; dropping them bounds the table.
+const PRUNE_STALE: &str = "DELETE FROM account_lockouts
+    WHERE user_id = ?1 AND client_ip <> ?2
+      AND (locked_until IS NULL OR locked_until <= ?3) AND updated_at < ?4";
 
 const CLEAR: &str = "UPDATE account_lockouts
     SET failed_count = 0, first_failed_at = NULL, last_failed_at = NULL, locked_until = NULL,
@@ -147,6 +154,41 @@ pub struct AttemptClient {
     pub ip: Option<String>,
     pub user_agent: Option<String>,
     pub request_id: Option<String>,
+    /// The client address the lockout is keyed by (see
+    /// `SessionClient::lock_address`); not recorded with the attempt.
+    pub lock_address: Option<String>,
+}
+
+/// What a lockout counts against: one account as seen from one client
+/// address. Failures from one address never lock the account for another,
+/// so nobody can lock a stranger out from afar. An unknown address counts
+/// as the empty address.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct LockKey<'a> {
+    pub user_id: UserId,
+    client_ip: &'a str,
+}
+
+impl<'a> LockKey<'a> {
+    pub fn new(user_id: UserId, client_ip: Option<&'a str>) -> Self {
+        let client_ip = client_ip.unwrap_or_default();
+        let end = client_ip
+            .char_indices()
+            .nth(MAX_IP_CHARS)
+            .map_or(client_ip.len(), |(at, _)| at);
+        Self {
+            user_id,
+            client_ip: &client_ip[..end],
+        }
+    }
+
+    pub fn of(user_id: UserId, client: &'a AttemptClient) -> Self {
+        Self::new(user_id, client.lock_address.as_deref())
+    }
+
+    pub const fn client_ip(&self) -> &str {
+        self.client_ip
+    }
 }
 
 pub struct LoginAttempt<'a> {
@@ -205,10 +247,11 @@ pub async fn record_attempt(
 
 pub async fn state_in_tx(
     tx: &mut WriteTx<'_>,
-    user_id: UserId,
+    key: LockKey<'_>,
 ) -> Result<Option<LockState>, LoginError> {
     let row = sqlx::query(SELECT_STATE)
-        .bind(user_id.to_string())
+        .bind(key.user_id.to_string())
+        .bind(key.client_ip)
         .fetch_optional(tx.executor())
         .await?;
     row.as_ref().map(state_from).transpose()
@@ -216,16 +259,29 @@ pub async fn state_in_tx(
 
 pub async fn record_failure(
     tx: &mut WriteTx<'_>,
-    user_id: UserId,
+    key: LockKey<'_>,
     now: Timestamp,
     policy: LockoutPolicy,
 ) -> Result<FailureOutcome, LoginError> {
-    let prior = state_in_tx(tx, user_id).await?;
+    let stale_before = now
+        .get()
+        .checked_sub(Duration::days(1))
+        .and_then(|at| Timestamp::try_from(at).ok())
+        .unwrap_or(now);
+    sqlx::query(PRUNE_STALE)
+        .bind(key.user_id.to_string())
+        .bind(key.client_ip)
+        .bind(now.to_string())
+        .bind(stale_before.to_string())
+        .execute(tx.executor())
+        .await?;
+    let prior = state_in_tx(tx, key).await?;
     let row = sqlx::query(RECORD_FAILURE)
-        .bind(user_id.to_string())
+        .bind(key.user_id.to_string())
         .bind(now.to_string())
         .bind(i64::from(policy.max_attempts))
         .bind(policy.locked_until(now).to_string())
+        .bind(key.client_ip)
         .fetch_one(tx.executor())
         .await?;
     let state = state_from(&row)?;
@@ -237,19 +293,23 @@ pub async fn record_failure(
     }
 }
 
+/// Clears the failures of one client address after it proved the
+/// credentials; other addresses keep theirs.
 pub async fn reset(
     tx: &mut WriteTx<'_>,
-    user_id: UserId,
+    key: LockKey<'_>,
     now: Timestamp,
 ) -> Result<(), LoginError> {
     sqlx::query(RESET)
-        .bind(user_id.to_string())
+        .bind(key.user_id.to_string())
         .bind(now.to_string())
+        .bind(key.client_ip)
         .execute(tx.executor())
         .await?;
     Ok(())
 }
 
+/// Clears the account's failures and locks for every client address.
 pub async fn clear(
     tx: &mut WriteTx<'_>,
     user_id: UserId,
@@ -262,7 +322,7 @@ pub async fn clear(
         .bind(cleared_by.map(|id| id.to_string()))
         .execute(tx.executor())
         .await?;
-    Ok(updated.rows_affected() == 1)
+    Ok(updated.rows_affected() > 0)
 }
 
 fn state_from(row: &SqliteRow) -> Result<LockState, LoginError> {
@@ -310,5 +370,25 @@ mod tests {
             policy.locked_until(now).get(),
             time::macros::datetime!(2026-01-01 00:10 UTC)
         );
+    }
+
+    #[test]
+    fn unit_lock_key_bounds_the_client_address_and_maps_unknown_to_empty() {
+        let user: UserId = "01890000-0000-7000-8000-000000000000".parse().unwrap();
+        assert_eq!(LockKey::new(user, None).client_ip(), "");
+        assert_eq!(
+            LockKey::new(user, Some("203.0.113.7")).client_ip(),
+            "203.0.113.7"
+        );
+        let long = "a".repeat(80);
+        assert_eq!(
+            LockKey::new(user, Some(&long)).client_ip().chars().count(),
+            MAX_IP_CHARS
+        );
+        let client = AttemptClient {
+            lock_address: Some("2001:db8::1".to_owned()),
+            ..AttemptClient::default()
+        };
+        assert_eq!(LockKey::of(user, &client).client_ip(), "2001:db8::1");
     }
 }

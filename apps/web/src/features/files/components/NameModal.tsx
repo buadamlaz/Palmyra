@@ -1,7 +1,8 @@
-import { Input, Modal } from "antd";
-import { useId, useState } from "react";
+import { Input, type InputRef, Modal } from "antd";
+import { useId, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ErrorAlert } from "../../../shared/errors";
+import { useFocusOnOpen } from "../../../shared/ui/dialogFocus";
 
 export const NAME_MAX_LENGTH = 255;
 
@@ -9,15 +10,26 @@ interface NameModalProps {
   title: string;
   okText: string;
   initialName: string;
+  /** Selects the name without its extension when the dialog opens (renaming a file). */
+  selectStem?: boolean;
   /** Resolves once saved; a rejection is shown in the dialog. */
   onSubmit: (name: string) => Promise<unknown>;
   onClose: () => void;
 }
 
 /** Asks for one name: a new folder, or a new name for a file or folder. Mount it to open it. */
-export function NameModal({ title, okText, initialName, onSubmit, onClose }: NameModalProps) {
+export function NameModal({
+  title,
+  okText,
+  initialName,
+  selectStem = false,
+  onSubmit,
+  onClose,
+}: NameModalProps) {
   const { t } = useTranslation("files");
   const inputId = useId();
+  const input = useRef<InputRef>(null);
+  const focusName = useFocusOnOpen(input, selectStem ? "stem" : "all");
   const [name, setName] = useState(initialName);
   const [touched, setTouched] = useState(false);
   const [pending, setPending] = useState(false);
@@ -53,6 +65,7 @@ export function NameModal({ title, okText, initialName, onSubmit, onClose }: Nam
         void submit();
       }}
       onCancel={onClose}
+      afterOpenChange={focusName}
       destroyOnHidden
     >
       {failure === null ? null : <ErrorAlert error={failure} />}
@@ -60,6 +73,7 @@ export function NameModal({ title, okText, initialName, onSubmit, onClose }: Nam
         {t("name.label")}
       </label>
       <Input
+        ref={input}
         id={inputId}
         value={name}
         maxLength={NAME_MAX_LENGTH}

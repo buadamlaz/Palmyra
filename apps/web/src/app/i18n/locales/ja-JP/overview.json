@@ -16,22 +16,22 @@
       "description": "ファイルをアップロード・整理・管理します"
     },
     "shares": {
-      "title": "マイ共有",
-      "description": "ファイル共有を作成・管理します"
+      "title": "共有リンク",
+      "description": "ファイルの共有リンクを作成・管理します"
     },
     "receive": {
-      "title": "受信リンク",
+      "title": "受け取りリンク",
       "description": "他の人があなたにファイルを送れるリンクを作成します"
     }
   },
   "stats": {
     "files": "ファイル",
-    "filesNote": "今週 {{n}} 件追加",
-    "shares": "有効な共有",
-    "sharesNote": "{{n}} 件が7日以内に期限切れ",
+    "filesNote_other": "今週 {{n}} 件追加",
+    "shares": "有効な共有リンク",
+    "sharesNote_other": "{{n}} 件が7日以内に期限切れ",
     "downloads": "ダウンロード",
-    "downloadsNote": "ページ表示は合計 {{n}} 回",
-    "received": "受信したファイル",
-    "receivedNote": "有効な受信リンク {{n}} 件"
+    "downloadsNote_other": "ページ表示は合計 {{n}} 回",
+    "received": "受け取ったファイル",
+    "receivedNote_other": "有効な受け取りリンク {{n}} 件"
   }
 }

@@ -2,8 +2,8 @@
   "pageTitle": "Dosya alma linkleri",
   "actions": {
     "create": "Dosya alma linki oluştur",
-    "copy": "Bağlantıyı kopyala",
-    "copied": "Bağlantı kopyalandı",
+    "copy": "Linki kopyala",
+    "copied": "Link kopyalandı",
     "open": "Ayrıntılar",
     "openPage": "Yükleme sayfasını aç",
     "edit": "Düzenle",
@@ -23,13 +23,14 @@
     "actions": "İşlemler"
   },
   "search": {
-    "label": "Dosya alma linklerinde ara"
+    "label": "Dosya alma linklerinde ara",
+    "placeholder": "Dosya alma linklerinde ara…"
   },
   "filter": {
     "label": "Göster",
     "all": "Tümü",
     "active": "Etkin",
-    "ended": "Sona erenler"
+    "ended": "Süresi dolanlar"
   },
   "state": {
     "active": "Etkin",
@@ -52,9 +53,9 @@
   },
   "sections": {
     "layout": "Sayfa düzeni",
-    "expiry": "Son kullanım",
-    "password": "Şifre ile koru",
-    "limits": "Limitler",
+    "expiry": "Son kullanma tarihi",
+    "password": "Şifre koruması",
+    "limits": "Sınırlar",
     "types": "İzin verilen dosya türleri",
     "fields": "Yükleyen bilgileri",
     "notify": "E-posta bildirimi"
@@ -62,7 +63,7 @@
   "layout": {
     "standard": "Varsayılan düzen",
     "standardHelp": "Sade bir yükleme kartı.",
-    "hero": "WeTransfer tarzı",
+    "hero": "Tam arka plan",
     "heroHelp": "Tam sayfa arka plan ve üzerinde yükleme kartı."
   },
   "summary": {
@@ -75,41 +76,42 @@
   "form": {
     "title": "Dosya alma linki oluştur",
     "editTitle": "Dosya alma linkini düzenle",
-    "name": "Bağlantı adı",
+    "name": "Link adı",
     "namePlaceholder": "Örn. Proje belgeleri, Düğün fotoğrafları",
-    "nameRequired": "Bağlantı adı gereklidir.",
+    "nameRequired": "Link adı zorunludur.",
     "description": "Açıklama",
     "descriptionPlaceholder": "İsteğe bağlı: yükleyenlere gösterilir",
-    "expiryHelp": "Boş bırakırsanız bağlantının süresi dolmaz.",
+    "expiryHelp": "Boş bırakırsanız linkin süresi dolmaz.",
     "expiryPlaceholder": "Süresiz",
-    "expiryRequired": "Yöneticiniz bir son kullanım tarihi zorunlu tutuyor.",
-    "expiryPast": "İleri bir zaman seçin.",
-    "maxLifetime": "Yöneticiniz bağlantıları {{days}} günle sınırlıyor.",
+    "expiryRequired": "Yöneticiniz bir son kullanma tarihi zorunlu tutuyor.",
+    "expiryPast": "Gelecekte bir zaman seçin.",
+    "maxLifetime": "Yöneticiniz linkleri en fazla {{days}} gün ile sınırladı.",
     "protect": "Yükleyenlerden şifre iste",
     "password": "Şifre",
     "passwordHelp": "Yükleyenler dosya göndermeden önce bu şifreyi girer.",
     "passwordKeep": "Mevcut şifreyi korumak için boş bırakın.",
     "passwordRequired": "Bir şifre girin veya oluşturun.",
-    "passwordMin": "Şifre en az {{n}} karakter olmalıdır.",
+    "passwordMin_one": "Şifre en az {{n}} karakter olmalıdır.",
+    "passwordMin_other": "Şifre en az {{n}} karakter olmalıdır.",
     "passwordMix": "Şifre en az bir harf ve bir rakam içermelidir.",
-    "generate": "Oluştur",
-    "maxFiles": "Maksimum dosya sayısı",
-    "maxFileSize": "Dosya başına maksimum boyut",
-    "maxTotal": "Toplam yükleme limiti",
-    "maxTotalHelp": "Bu bağlantı üzerinden yüklenenlerin toplamı. Gelen dosyalar sizin depolama kotanızdan düşer.",
+    "generate": "Rastgele oluştur",
+    "maxFiles": "En fazla dosya sayısı",
+    "maxFileSize": "Dosya başına en büyük boyut",
+    "maxTotal": "Toplam yükleme sınırı",
+    "maxTotalHelp": "Bu link üzerinden yüklenen her şeyin toplamı. Alınan dosyalar depolama kotanızdan düşer.",
     "unit": "Birim",
     "unlimited": "Sınırsız",
     "notify": "Dosya gelince bana e-posta gönder",
     "notifyHelp": "Yükleyen işini bitirdiğinde size bir e-posta gelir.",
-    "notifyNoSmtp": "Bu sunucuda e-posta ayarlı değil, bu yüzden bildirimler kapalı.",
-    "openWarning": "Bağlantıya sahip herkes şifresiz ve toplam limit olmadan yükleme yapabilir. Bir şifre veya limit koymayı düşünün.",
+    "notifyNoSmtp": "Bu sunucuda e-posta yapılandırılmamış, bu yüzden bildirimler kapalı.",
+    "openWarning": "Linke sahip herkes şifresiz ve toplam sınır olmadan yükleme yapabilir. Bir şifre veya sınır koymayı düşünün.",
     "cancel": "İptal",
-    "submit": "Bağlantı oluştur",
+    "submit": "Link oluştur",
     "save": "Kaydet"
   },
   "types": {
     "help": "Tüm dosya türlerini kabul etmek için hiçbirini işaretlemeyin.",
-    "document": "Belge",
+    "document": "Belgeler",
     "documentHelp": "PDF, Word, Excel, PowerPoint, metin, ZIP, RAR, 7z",
     "media": "Medya",
     "mediaHelp": "Fotoğraf, video ve ses",
@@ -118,7 +120,8 @@
     "otherPlaceholder": "Örn. dwg, psd, ai",
     "otherRequired": "En az bir uzantı girin.",
     "otherInvalid": "Yalnızca harf ve rakam kullanın, her biri en fazla 16 karakter.",
-    "tooMany": "Toplamda en fazla {{n}} uzantı."
+    "tooMany_one": "Toplamda en fazla {{n}} uzantı.",
+    "tooMany_other": "Toplamda en fazla {{n}} uzantı."
   },
   "fields": {
     "help": "Yükleme sayfasının sorduğu bilgiler.",
@@ -138,16 +141,17 @@
     "total": "En fazla {{size}}",
     "close": "Kapat",
     "downloadQr": "QR kodu indir",
-    "qr": "Dosya alma linkinin QR kodu"
+    "qr": "Dosya alma linkinin QR kodu",
+    "qrFailed": "QR kodu kaydedilemedi. Tekrar deneyin."
   },
   "detail": {
     "title": "Dosya alma linki ayrıntıları",
-    "created": "Oluşturulma",
-    "files": "Gelen dosyalar",
+    "created": "Oluşturulma tarihi",
+    "files": "Alınan dosyalar",
     "from": "Gönderen",
     "anonymous": "Anonim",
-    "receivedAt": "Alınma",
-    "noFiles": "Henüz dosya gelmedi",
+    "receivedAt": "Alınma tarihi",
+    "noFiles": "Henüz dosya alınmadı",
     "preview": "Aç",
     "previewNamed": "{{name}} dosyasını aç",
     "download": "İndir",
@@ -163,7 +167,7 @@
   },
   "delete": {
     "title": "Bu dosya alma linki silinsin mi?",
-    "text": "Bağlantı hemen çalışmayı durdurur ve bu bağlantıyla gelen dosyalar silinir. Dosyalarım'a kopyaladıklarınız korunur.",
+    "text": "Link hemen çalışmaz hale gelir ve bu link üzerinden alınan dosyalar silinir. Dosyalarım'a kopyaladıklarınız korunur.",
     "confirm": "Sil"
   }
 }

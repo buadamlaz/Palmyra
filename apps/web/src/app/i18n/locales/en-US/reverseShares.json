@@ -23,7 +23,8 @@
     "actions": "Actions"
   },
   "search": {
-    "label": "Search receive links"
+    "label": "Search receive links",
+    "placeholder": "Search receive links…"
   },
   "filter": {
     "label": "Show",
@@ -62,7 +63,7 @@
   "layout": {
     "standard": "Default layout",
     "standardHelp": "A plain upload card.",
-    "hero": "WeTransfer style",
+    "hero": "Full background",
     "heroHelp": "A full-page background with the upload card on top."
   },
   "summary": {
@@ -90,7 +91,8 @@
     "passwordHelp": "Uploaders enter this password before they can send files.",
     "passwordKeep": "Leave empty to keep the current password.",
     "passwordRequired": "Enter a password or generate one.",
-    "passwordMin": "At least {{n}} characters.",
+    "passwordMin_one": "At least {{n}} character.",
+    "passwordMin_other": "At least {{n}} characters.",
     "passwordMix": "Use at least one letter and one digit.",
     "generate": "Generate",
     "maxFiles": "Maximum number of files",
@@ -118,7 +120,8 @@
     "otherPlaceholder": "e.g. dwg, psd, ai",
     "otherRequired": "Enter at least one extension.",
     "otherInvalid": "Use letters and digits only, up to 16 each.",
-    "tooMany": "At most {{n}} extensions in total."
+    "tooMany_one": "At most {{n}} extension in total.",
+    "tooMany_other": "At most {{n}} extensions in total."
   },
   "fields": {
     "help": "What the upload page asks for.",
@@ -138,7 +141,8 @@
     "total": "Up to {{size}}",
     "close": "Close",
     "downloadQr": "Download QR code",
-    "qr": "QR code of the receive link"
+    "qr": "QR code of the receive link",
+    "qrFailed": "The QR code could not be saved. Try again."
   },
   "detail": {
     "title": "Receive link details",

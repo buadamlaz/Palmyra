@@ -326,7 +326,7 @@ async fn get_public_links(
     request_body(
         content = PublicLinkPatch,
         content_type = "application/json",
-        description = "The `public-links` members. An absent member is left unchanged; an explicit `null` removes the maximum. Validated before anything is written; a changed member is written and audited in one transaction and takes effect on the next request. A member equal to its current value is not written and not audited."
+        description = "The `public-links` members. An absent member is left unchanged; an explicit `null` removes the maximum of a nullable member (`linkMailEnabled` and `linkMailInstanceHourlyLimit` are not nullable). `linkMailEnabled: false` makes share-recipient mails and receive-link invites answer `LINK_MAIL_DISABLED`. Validated before anything is written; a changed member is written and audited in one transaction and takes effect on the next request. A member equal to its current value is not written and not audited."
     ),
     responses(
         (status = 200, description = "The group after the change.", body = PublicLinkSettings),

@@ -16,22 +16,26 @@
       "description": "Upload, orden en beheer je bestanden"
     },
     "shares": {
-      "title": "Mijn gedeelde links",
-      "description": "Maak en beheer gedeelde bestanden"
+      "title": "Mijn shares",
+      "description": "Maak en beheer je shares"
     },
     "receive": {
-      "title": "Ontvangstlinks",
+      "title": "Ontvanglinks",
       "description": "Maak links waarmee anderen je bestanden kunnen sturen"
     }
   },
   "stats": {
     "files": "Bestanden",
-    "filesNote": "{{n}} deze week toegevoegd",
+    "filesNote_one": "{{n}} deze week toegevoegd",
+    "filesNote_other": "{{n}} deze week toegevoegd",
     "shares": "Actieve shares",
-    "sharesNote": "{{n}} verlopen binnen 7 dagen",
+    "sharesNote_one": "{{n}} verloopt binnen 7 dagen",
+    "sharesNote_other": "{{n}} verlopen binnen 7 dagen",
     "downloads": "Downloads",
-    "downloadsNote": "{{n}} paginaweergaven in totaal",
+    "downloadsNote_one": "{{n}} paginaweergave in totaal",
+    "downloadsNote_other": "{{n}} paginaweergaven in totaal",
     "received": "Ontvangen bestanden",
-    "receivedNote": "{{n}} ontvangstlinks actief"
+    "receivedNote_one": "{{n}} ontvanglink actief",
+    "receivedNote_other": "{{n}} ontvanglinks actief"
   }
 }

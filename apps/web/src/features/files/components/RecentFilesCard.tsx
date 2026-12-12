@@ -10,11 +10,12 @@ import {
   Typography,
 } from "antd";
 import { useTranslation } from "react-i18next";
-import { useNavigate } from "react-router";
+import { Link, useNavigate } from "react-router";
 import type { components } from "../../../shared/api/schema";
 import { ErrorAlert } from "../../../shared/errors";
 import { formatBytes } from "../../../shared/format/bytes";
 import { formatDateTime } from "../../../shared/format/dateTime";
+import { PATHS } from "../../../shared/paths";
 import { DashboardCard } from "../../../shared/ui/DashboardCard";
 import { FileTypeIcon } from "../../../shared/ui/FileTypeIcon";
 import { TableFrame, TableHeaderCell } from "../../../shared/ui/TableFrame";
@@ -26,7 +27,9 @@ const ICON = { "aria-hidden": true, focusable: "false", width: 20, height: 20 } 
 const LIMIT = 5;
 
 function folderLink(file: RecentFile): string {
-  return file.folderId === null ? "/files" : `/files?folder=${encodeURIComponent(file.folderId)}`;
+  return file.folderId === null
+    ? PATHS.files
+    : `${PATHS.files}?folder=${encodeURIComponent(file.folderId)}`;
 }
 
 /** The overview's "recent uploads": the newest files anywhere in My Files. */
@@ -44,9 +47,12 @@ export function RecentFilesCard() {
         <Flex align="center" gap={token.marginSM} style={{ minWidth: 0 }}>
           <FileTypeIcon contentType={file.contentType} size={32} />
           <Flex vertical style={{ minWidth: 0 }}>
-            <Typography.Text strong ellipsis>
-              {file.name}
-            </Typography.Text>
+            {/* A real link: reachable with Tab, opens with Enter, middle-click works. */}
+            <Link to={folderLink(file)} title={file.name} style={{ minWidth: 0 }}>
+              <Typography.Text strong ellipsis style={{ color: "inherit" }}>
+                {file.name}
+              </Typography.Text>
+            </Link>
             <Typography.Text type="secondary" ellipsis style={{ fontSize: token.fontSizeSM }}>
               {file.path.length === 0
                 ? t("recent.root")
@@ -92,7 +98,14 @@ export function RecentFilesCard() {
 
   const body = () => {
     if (recent.isError) {
-      return <ErrorAlert error={recent.error} />;
+      return (
+        <ErrorAlert
+          error={recent.error}
+          onRetry={() => {
+            void recent.refetch();
+          }}
+        />
+      );
     }
     if (recent.data === undefined) {
       return <Skeleton active paragraph={{ rows: 3 }} />;
@@ -112,7 +125,7 @@ export function RecentFilesCard() {
             type="primary"
             icon={<IconCloudUpload {...ICON} width={16} height={16} />}
             onClick={() => {
-              void navigate("/files");
+              void navigate(PATHS.files);
             }}
           >
             {t("recent.upload")}
@@ -147,7 +160,7 @@ export function RecentFilesCard() {
       icon={<IconFolders {...ICON} />}
       title={t("recent.title")}
       allLabel={t("recent.all")}
-      allTo="/files"
+      allTo={PATHS.files}
     >
       {body()}
     </DashboardCard>

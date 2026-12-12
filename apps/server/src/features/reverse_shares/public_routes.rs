@@ -1,6 +1,7 @@
 use axum::body::Body;
 use axum::extract::{Extension, Path, Request};
 use axum::response::{IntoResponse, Response};
+use http::header::CACHE_CONTROL;
 use http::StatusCode;
 use http_body_util::BodyExt;
 use utoipa_axum::routes;
@@ -89,6 +90,7 @@ pub fn routes() -> Routes<AppState> {
         .route(CONTROL_ROUTE, routes!(finish_upload_session))
         .route(CONTROL_ROUTE, routes!(create_reverse_share_transfer))
         .route(CONTROL_ROUTE, routes!(complete_reverse_share_transfer))
+        .route(CONTROL_ROUTE, routes!(cancel_reverse_share_transfer))
         .route(TUS_CREATE_ROUTE, routes!(create_reverse_share_upload))
         .route(TUS_CONTROL_ROUTE, routes!(head_reverse_share_upload))
         .route(TUS_PATCH_ROUTE, routes!(patch_reverse_share_upload))
@@ -140,7 +142,7 @@ async fn public_reverse_share(
         (status = 410, description = "`REVERSE_SHARE_INACTIVE` or `REVERSE_SHARE_EXPIRED`.", body = ApiErrorBody),
         (status = 415, description = "The request is not JSON.", body = ApiErrorBody),
         (status = 422, description = "`VALIDATION_ERROR` naming the field that breaks the link's rules or an invalid email or locale.", body = ApiErrorBody),
-        (status = 429, description = "Rate limited, or `RATE_LIMITED` with `details.scope = reverse_share.password.failures` when the link has had too many recent wrong passwords.", body = ApiErrorBody,
+        (status = 429, description = "Rate limited, or `RATE_LIMITED` with `details.scope = reverse_share.password.failures`: this client sent 5 wrong passwords for the link in 15 minutes (`Retry-After` until the oldest leaves the window), or the link has had 20 wrong passwords from all clients in the last hour and takes one attempt every 3 seconds until that falls (`Retry-After` of a few seconds). A right password never counts.", body = ApiErrorBody,
             headers(("Retry-After" = i64, description = "Seconds to wait."))),
     )
 )]
@@ -181,11 +183,11 @@ async fn start_upload_session(
     tag = "public-reverse-shares",
     params(("alias" = String, Path, description = "The link segment")),
     responses(
-        (status = 200, description = "The upload session is finished and its cookie is cleared. When the link asks for it and at least one file arrived, the owner is emailed.", body = UploadSessionView),
+        (status = 200, description = "The upload session is finished and its cookie is cleared. Files of the session that never arrived are given up and the room they held on the link and the owner's quota is released in the same transaction. When the link asks for it and at least one file arrived, the owner is emailed, at most once per link every 10 minutes; a later mail lists every file received since the last one.", body = UploadSessionView),
         (status = 401, description = "`REVERSE_SHARE_SESSION_REQUIRED`: no open upload session for this link.", body = ApiErrorBody),
         (status = 403, description = "The CSRF proof or origin is missing or not allowed.", body = ApiErrorBody),
         (status = 404, description = "`REVERSE_SHARE_NOT_FOUND`.", body = ApiErrorBody),
-        (status = 409, description = "`TRANSFER_SESSION_STATE_INVALID`: a file is still uploading.", body = ApiErrorBody),
+        (status = 409, description = "`TRANSFER_SESSION_STATE_INVALID`: a file has been fully sent and is still being stored; retry shortly.", body = ApiErrorBody),
         (status = 410, description = "`REVERSE_SHARE_INACTIVE` or `REVERSE_SHARE_EXPIRED`.", body = ApiErrorBody),
         (status = 429, description = "Rate limited.", body = ApiErrorBody),
     )
@@ -259,10 +261,11 @@ async fn create_reverse_share_transfer(
         Ok(body) => body,
         Err(error) => return tag_error(error, request_id.as_ref()).into_response(),
     };
-    match service.create_transfer(&opened, body).await {
+    let response = match service.create_transfer(&opened, body).await {
         Ok(view) => json_response(StatusCode::CREATED, &view, request_id.as_ref()),
         Err(error) => failure(&error, request_id.as_ref()),
-    }
+    };
+    renewed(&service, &opened, response)
 }
 
 #[utoipa::path(
@@ -301,10 +304,55 @@ async fn complete_reverse_share_transfer(
             request_id.as_ref(),
         );
     };
-    match service.complete_transfer(&opened, id).await {
+    let response = match service.complete_transfer(&opened, id).await {
         Ok(view) => json_response(StatusCode::OK, &view, request_id.as_ref()),
         Err(error) => failure(&error, request_id.as_ref()),
-    }
+    };
+    renewed(&service, &opened, response)
+}
+
+#[utoipa::path(
+    delete,
+    path = "/api/v1/public/reverse-shares/{alias}/transfers/{id}",
+    tag = "public-reverse-shares",
+    params(
+        ("alias" = String, Path, description = "The link segment"),
+        ("id" = String, Path, description = "Transfer session UUIDv7"),
+    ),
+    responses(
+        (status = 204, description = "One of this upload session's own transfers is canceled, as for `DELETE /api/v1/transfers/sessions/{id}`: unfinished files end and the room they held on the link and the owner's quota is released at once. Files that already arrived stay. Canceling an already canceled transfer is also `204`."),
+        (status = 401, description = "`REVERSE_SHARE_SESSION_REQUIRED`.", body = ApiErrorBody),
+        (status = 403, description = "The CSRF proof or origin is missing or not allowed.", body = ApiErrorBody),
+        (status = 404, description = "`REVERSE_SHARE_NOT_FOUND` or `TRANSFER_SESSION_NOT_FOUND`, including a transfer of another upload session.", body = ApiErrorBody),
+        (status = 409, description = "`TRANSFER_SESSION_STATE_INVALID`: the transfer is `completed` or `expired`.", body = ApiErrorBody),
+        (status = 410, description = "`REVERSE_SHARE_INACTIVE` or `REVERSE_SHARE_EXPIRED`.", body = ApiErrorBody),
+        (status = 429, description = "Rate limited.", body = ApiErrorBody),
+    )
+)]
+async fn cancel_reverse_share_transfer(
+    Extension(service): Extension<PublicReverseShareService>,
+    Path((alias, id)): Path<(String, String)>,
+    request: Request,
+) -> Response {
+    let request_id = RequestId::of(&request);
+    let opened = match service.open(&alias, request.headers()).await {
+        Ok(opened) => opened,
+        Err(error) => return failure(&error, request_id.as_ref()),
+    };
+    let Ok(id) = id.parse::<TransferSessionId>() else {
+        return failure(
+            &ReverseShareError::Transfer(
+                crate::features::transfers::error::TransferError::SessionNotFound,
+            ),
+            request_id.as_ref(),
+        );
+    };
+    let client = client_metadata(&request);
+    let response = match service.cancel_transfer(&opened, id, client).await {
+        Ok(()) => (StatusCode::NO_CONTENT, [(CACHE_CONTROL, "no-store")]).into_response(),
+        Err(error) => failure(&error, request_id.as_ref()),
+    };
+    renewed(&service, &opened, response)
 }
 
 #[utoipa::path(
@@ -347,7 +395,9 @@ async fn create_reverse_share_upload(
         Ok(opened) => opened,
         Err(error) => return failure(&error, request_id.as_ref()),
     };
-    tus::create_response(&uploads, opened.owner(), Some(opened.mount()), request).await
+    let response =
+        tus::create_response(&uploads, opened.owner(), Some(opened.mount()), request).await;
+    renewed(&service, &opened, response)
 }
 
 #[utoipa::path(
@@ -379,10 +429,11 @@ async fn head_reverse_share_upload(
         Ok(opened) => opened,
         Err(error) => return failure(&error, request_id.as_ref()),
     };
-    match tus::head(&uploads, opened.owner(), &id, request.headers()).await {
+    let response = match tus::head(&uploads, opened.owner(), &id, request.headers()).await {
         Ok(response) => response,
         Err(error) => tus::failure(&error, request_id.as_ref()),
-    }
+    };
+    renewed(&service, &opened, response)
 }
 
 #[utoipa::path(
@@ -421,7 +472,7 @@ async fn patch_reverse_share_upload(
         Err(error) => return failure(&error, request_id.as_ref()),
     };
     let (parts, body) = request.into_parts();
-    match tus::patch(
+    let response = match tus::patch(
         &uploads,
         opened.owner(),
         &id,
@@ -433,7 +484,8 @@ async fn patch_reverse_share_upload(
     {
         Ok(response) => response,
         Err(error) => tus::failure(&error, request_id.as_ref()),
-    }
+    };
+    renewed(&service, &opened, response)
 }
 
 #[utoipa::path(
@@ -465,10 +517,11 @@ async fn terminate_reverse_share_upload(
         Err(error) => return failure(&error, request_id.as_ref()),
     };
     let caller = uploader(&opened, client_metadata(&request));
-    match tus::terminate(&uploads, &caller, &id, request.headers()).await {
+    let response = match tus::terminate(&uploads, &caller, &id, request.headers()).await {
         Ok(response) => response,
         Err(error) => tus::failure(&error, request_id.as_ref()),
-    }
+    };
+    renewed(&service, &opened, response)
 }
 
 #[utoipa::path(
@@ -501,10 +554,35 @@ async fn override_reverse_share_upload(
         Err(error) => return failure(&error, request_id.as_ref()),
     };
     let owner = opened.owner();
-    tus::override_response(&uploads, owner, &id, request, |client| {
+    let response = tus::override_response(&uploads, owner, &id, request, |client| {
         uploader(&opened, client)
     })
-    .await
+    .await;
+    renewed(&service, &opened, response)
+}
+
+/// Sends the session cookie again when this request moved its expiry, so
+/// that the browser keeps it as long as the server does.
+fn renewed(
+    service: &PublicReverseShareService,
+    opened: &Opened,
+    mut response: Response,
+) -> Response {
+    if let Some(cookie) = &opened.refreshed {
+        if service
+            .cookie_policy()
+            .append_reverse_share_session(
+                response.headers_mut(),
+                &cookie.name,
+                &cookie.token,
+                cookie.max_age_seconds,
+            )
+            .is_err()
+        {
+            tracing::error!("the upload session cookie could not be renewed");
+        }
+    }
+    response
 }
 
 fn uploader(opened: &Opened, client: ClientMetadata) -> TransferCaller {

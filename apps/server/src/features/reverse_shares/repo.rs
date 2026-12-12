@@ -76,26 +76,31 @@ const INVALIDATE_SESSIONS: &str = "UPDATE reverse_share_upload_sessions \
     SET state = 'invalidated', completed_at = COALESCE(completed_at, ?2) \
     WHERE reverse_share_id = ?1 AND state = 'active'";
 
+/// Hides the link and gives its alias back at once. A link already being
+/// deleted matches again, so that an interrupted delete can be resumed.
 const MARK_DELETING: &str = "UPDATE reverse_shares SET is_active = 0, \
-    suspended_at = COALESCE(suspended_at, ?3), suspended_reason = 'deleting', updated_at = ?3 \
-    WHERE id = ?1 AND owner_id = ?2 \
-      AND (suspended_reason IS NULL OR suspended_reason <> 'deleting')";
+    suspended_at = COALESCE(suspended_at, ?3), suspended_reason = 'deleting', updated_at = ?3, \
+    alias = ?4 WHERE id = ?1 AND owner_id = ?2";
 
-/// Files the link holds plus every item still on its way in. Counted inside
-/// the admitting transaction so that parallel sessions cannot overshoot.
-/// Files and bytes the link holds or has promised: what it received plus
-/// every upload still on its way (counted at its declared size).
+/// Files and bytes the link holds or has promised: its received counters
+/// plus every upload still on its way (counted at its declared size). Only
+/// transfers that are still open are visited. Counted inside the admitting
+/// transaction so that parallel sessions cannot overshoot.
 const COMMITTED_AND_IN_FLIGHT: &str = "SELECT \
-    (SELECT COUNT(*) FROM received_files r WHERE r.reverse_share_id = ?1) + \
-    (SELECT COUNT(*) FROM transfer_session_files f \
-       JOIN transfer_sessions ts ON ts.id = f.transfer_session_id \
-       JOIN reverse_share_upload_sessions s ON s.id = ts.reverse_share_upload_session_id \
-      WHERE s.reverse_share_id = ?1 AND f.state IN ('pending','uploading','finalizing')), \
-    (SELECT COALESCE(SUM(r.size_bytes), 0) FROM received_files r WHERE r.reverse_share_id = ?1) + \
-    (SELECT COALESCE(SUM(f.declared_size_bytes), 0) FROM transfer_session_files f \
-       JOIN transfer_sessions ts ON ts.id = f.transfer_session_id \
-       JOIN reverse_share_upload_sessions s ON s.id = ts.reverse_share_upload_session_id \
-      WHERE s.reverse_share_id = ?1 AND f.state IN ('pending','uploading','finalizing'))";
+    rs.file_count + (SELECT COUNT(*) FROM reverse_share_upload_sessions s \
+       JOIN transfer_sessions ts ON ts.reverse_share_upload_session_id = s.id \
+        AND ts.state IN ('created','uploading','finalizing','failed') \
+       JOIN transfer_session_files f ON f.transfer_session_id = ts.id \
+        AND f.state IN ('pending','uploading','finalizing') \
+      WHERE s.reverse_share_id = rs.id), \
+    rs.total_bytes + (SELECT COALESCE(SUM(f.declared_size_bytes), 0) \
+       FROM reverse_share_upload_sessions s \
+       JOIN transfer_sessions ts ON ts.reverse_share_upload_session_id = s.id \
+        AND ts.state IN ('created','uploading','finalizing','failed') \
+       JOIN transfer_session_files f ON f.transfer_session_id = ts.id \
+        AND f.state IN ('pending','uploading','finalizing') \
+      WHERE s.reverse_share_id = rs.id) \
+    FROM reverse_shares rs WHERE rs.id = ?1";
 
 const RECEIVED_TOTALS: &str = "SELECT COUNT(*), COALESCE(SUM(size_bytes), 0) \
     FROM received_files WHERE reverse_share_id = ?1";
@@ -118,6 +123,21 @@ const FIND_SESSION_BY_ID: &str = "SELECT id, state, uploader_name, uploader_emai
 const TOUCH_SESSION: &str = "UPDATE reverse_share_upload_sessions \
     SET expires_at = ?2, last_activity_at = ?3 WHERE id = ?1 AND state = 'active'";
 
+/// Open transfers of an upload session follow its expiry, and so do the
+/// quota holds they took: an anonymous transfer never outlives its session.
+const EXTEND_TRANSFERS: &str = "UPDATE transfer_sessions SET expires_at = ?2 \
+    WHERE reverse_share_upload_session_id = ?1 \
+      AND state IN ('created','uploading','finalizing','failed') AND expires_at < ?2";
+
+const EXTEND_HOLDS: &str = "UPDATE quota_reservations SET expires_at = ?2 \
+    WHERE state = 'held' AND expires_at < ?2 AND transfer_session_id IN \
+      (SELECT id FROM transfer_sessions WHERE reverse_share_upload_session_id = ?1 \
+          AND state IN ('created','uploading','finalizing','failed'))";
+
+const SESSION_LIVE_TRANSFERS: &str = "SELECT id FROM transfer_sessions \
+    WHERE reverse_share_upload_session_id = ?1 \
+      AND state IN ('created','uploading','finalizing','failed') ORDER BY id LIMIT 1000";
+
 const COMPLETE_SESSION: &str = "UPDATE reverse_share_upload_sessions \
     SET state = 'completed', completed_at = ?2, last_activity_at = ?2 \
     WHERE id = ?1 AND state = 'active'";
@@ -129,9 +149,13 @@ const SESSION_UPLOADED: &str = "UPDATE reverse_share_upload_sessions \
 const SESSION_FILE_NAMES: &str = "SELECT name FROM received_files \
     WHERE upload_session_id = ?1 ORDER BY received_at, id LIMIT ?2";
 
-const LIVE_TRANSFER_ITEMS: &str = "SELECT COUNT(*) FROM transfer_session_files f \
-    JOIN transfer_sessions ts ON ts.id = f.transfer_session_id \
-    WHERE ts.reverse_share_upload_session_id = ?1 AND f.state IN ('pending','uploading','finalizing')";
+/// Files of a link received after its last owner notification.
+const LINK_FILE_NAMES_SINCE: &str = "SELECT name FROM received_files \
+    WHERE reverse_share_id = ?1 AND received_at > ?2 ORDER BY received_at, id LIMIT ?3";
+
+const OWNER_NOTIFIED_AT: &str = "SELECT owner_notified_at FROM reverse_shares WHERE id = ?1";
+
+const SET_OWNER_NOTIFIED: &str = "UPDATE reverse_shares SET owner_notified_at = ?2 WHERE id = ?1";
 
 const COUNT_FAILURES: &str =
     "SELECT COUNT(*), MIN(occurred_at) FROM reverse_share_password_failures \
@@ -140,6 +164,11 @@ const COUNT_FAILURES: &str =
 const COUNT_FAILURES_FROM: &str =
     "SELECT COUNT(*), MIN(occurred_at) FROM reverse_share_password_failures \
     WHERE reverse_share_id = ?1 AND ip = ?2 AND occurred_at > ?3";
+
+const NEWEST_FAILURE: &str = "SELECT MAX(occurred_at) FROM reverse_share_password_failures \
+    WHERE reverse_share_id = ?1";
+
+const DELETE_FAILURE: &str = "DELETE FROM reverse_share_password_failures WHERE id = ?1";
 
 const INSERT_FAILURE: &str = "INSERT INTO reverse_share_password_failures \
     (id, reverse_share_id, occurred_at, ip) VALUES (?1, ?2, ?3, ?4)";
@@ -165,6 +194,7 @@ const LIST_RECEIVED: &str = concat!(
     received_columns!(),
     " FROM received_files r JOIN storage_objects o ON o.id = r.storage_object_id \
       WHERE r.reverse_share_id = ?1 AND r.owner_id = ?2 AND o.state = 'active' \
+        AND (r.expires_at IS NULL OR r.expires_at > ?3) \
       ORDER BY r.received_at DESC, r.id DESC"
 );
 
@@ -175,12 +205,14 @@ const FIND_RECEIVED: &str = concat!(
       FROM received_files r JOIN storage_objects o ON o.id = r.storage_object_id \
       JOIN reverse_shares rs ON rs.id = r.reverse_share_id \
       WHERE r.id = ?1 AND r.owner_id = ?2 AND o.state = 'active' \
+        AND (r.expires_at IS NULL OR r.expires_at > ?3) \
         AND (rs.suspended_reason IS NULL OR rs.suspended_reason <> 'deleting')"
 );
 
 const ARCHIVE_ENTRIES: &str = "SELECT r.name, r.size_bytes, o.object_key, o.provider \
     FROM received_files r JOIN storage_objects o ON o.id = r.storage_object_id \
     WHERE r.reverse_share_id = ?1 AND r.owner_id = ?2 AND o.state = 'active' \
+      AND (r.expires_at IS NULL OR r.expires_at > ?4) \
     ORDER BY r.received_at, r.id LIMIT ?3";
 
 const DOOMED_RECEIVED: &str = "SELECT id, storage_object_id, size_bytes FROM received_files \
@@ -200,7 +232,7 @@ const TRANSFER_REFERENCES: &str = "SELECT \
 
 const LIVE_TRANSFER_SESSIONS: &str = "SELECT ts.id FROM transfer_sessions ts \
     JOIN reverse_share_upload_sessions s ON s.id = ts.reverse_share_upload_session_id \
-    WHERE s.reverse_share_id = ?1 AND ts.state IN ('created','uploading','finalizing')";
+    WHERE s.reverse_share_id = ?1 AND ts.state IN ('created','uploading','finalizing','failed')";
 
 const PURGE_SESSIONS: &str =
     "DELETE FROM reverse_share_upload_sessions WHERE reverse_share_id = ?1";
@@ -331,6 +363,12 @@ pub async fn invalidate_sessions(
         .rows_affected())
 }
 
+/// The alias a link being deleted moves to, so that its own alias can be
+/// taken again at once. Owner-chosen aliases never start with two hyphens.
+pub fn tombstone_alias(id: ReverseShareId) -> String {
+    format!("--{id}")
+}
+
 pub async fn mark_deleting(
     connection: &mut SqliteConnection,
     owner: UserId,
@@ -341,6 +379,7 @@ pub async fn mark_deleting(
         .bind(id.to_string())
         .bind(owner.to_string())
         .bind(at.to_string())
+        .bind(tombstone_alias(id))
         .execute(connection)
         .await?
         .rows_affected();
@@ -448,10 +487,11 @@ pub async fn committed_and_in_flight<'e, E>(
 where
     E: sqlx::Executor<'e, Database = Sqlite>,
 {
-    let (files, bytes): (i64, i64) = sqlx::query_as(COMMITTED_AND_IN_FLIGHT)
+    let row: Option<(i64, i64)> = sqlx::query_as(COMMITTED_AND_IN_FLIGHT)
         .bind(id.to_string())
-        .fetch_one(executor)
+        .fetch_optional(executor)
         .await?;
+    let (files, bytes) = row.unwrap_or((0, 0));
     Ok(LinkUsage { files, bytes })
 }
 
@@ -569,6 +609,36 @@ pub async fn touch_session(
     Ok(())
 }
 
+/// Moves the open transfers of an upload session, and their quota holds,
+/// to the session's new expiry.
+pub async fn extend_transfers(
+    connection: &mut SqliteConnection,
+    id: UploadSessionId,
+    expires_at: Timestamp,
+) -> Result<(), ReverseShareError> {
+    sqlx::query(EXTEND_TRANSFERS)
+        .bind(id.to_string())
+        .bind(expires_at.to_string())
+        .execute(&mut *connection)
+        .await?;
+    sqlx::query(EXTEND_HOLDS)
+        .bind(id.to_string())
+        .bind(expires_at.to_string())
+        .execute(connection)
+        .await?;
+    Ok(())
+}
+
+pub async fn session_live_transfers(
+    connection: &mut SqliteConnection,
+    id: UploadSessionId,
+) -> Result<Vec<String>, ReverseShareError> {
+    Ok(sqlx::query_scalar(SESSION_LIVE_TRANSFERS)
+        .bind(id.to_string())
+        .fetch_all(connection)
+        .await?)
+}
+
 pub async fn complete_session(
     connection: &mut SqliteConnection,
     id: UploadSessionId,
@@ -610,14 +680,44 @@ pub async fn session_file_names(
         .await?)
 }
 
-pub async fn live_transfer_items(
+pub async fn link_file_names_since(
     connection: &mut SqliteConnection,
-    id: UploadSessionId,
-) -> Result<i64, ReverseShareError> {
-    Ok(sqlx::query_scalar(LIVE_TRANSFER_ITEMS)
+    id: ReverseShareId,
+    since: Timestamp,
+    limit: i64,
+) -> Result<Vec<String>, ReverseShareError> {
+    Ok(sqlx::query_scalar(LINK_FILE_NAMES_SINCE)
         .bind(id.to_string())
-        .fetch_one(connection)
+        .bind(since.to_string())
+        .bind(limit)
+        .fetch_all(connection)
         .await?)
+}
+
+pub async fn owner_notified_at(
+    connection: &mut SqliteConnection,
+    id: ReverseShareId,
+) -> Result<Option<Timestamp>, ReverseShareError> {
+    let at: Option<Option<String>> = sqlx::query_scalar(OWNER_NOTIFIED_AT)
+        .bind(id.to_string())
+        .fetch_optional(connection)
+        .await?;
+    at.flatten()
+        .map(|text| text.parse().map_err(|_| invariant("owner_notified_at")))
+        .transpose()
+}
+
+pub async fn set_owner_notified(
+    connection: &mut SqliteConnection,
+    id: ReverseShareId,
+    at: Timestamp,
+) -> Result<(), ReverseShareError> {
+    sqlx::query(SET_OWNER_NOTIFIED)
+        .bind(id.to_string())
+        .bind(at.to_string())
+        .execute(connection)
+        .await?;
+    Ok(())
 }
 
 // ---- password failure budget ----
@@ -662,6 +762,33 @@ where
         .map(|text| text.parse().map_err(|_| invariant("occurred_at")))
         .transpose()?;
     Ok((count, oldest))
+}
+
+/// The most recent failed (or still pending) attempt on a link.
+pub async fn newest_failure(
+    connection: &mut SqliteConnection,
+    id: ReverseShareId,
+) -> Result<Option<Timestamp>, ReverseShareError> {
+    let newest: Option<String> = sqlx::query_scalar(NEWEST_FAILURE)
+        .bind(id.to_string())
+        .fetch_one(connection)
+        .await?;
+    newest
+        .map(|text| text.parse().map_err(|_| invariant("occurred_at")))
+        .transpose()
+}
+
+/// Withdraws an attempt that was reserved before the password was checked
+/// and turned out right.
+pub async fn delete_failure(
+    connection: &mut SqliteConnection,
+    failure: PasswordFailureId,
+) -> Result<(), ReverseShareError> {
+    sqlx::query(DELETE_FAILURE)
+        .bind(failure.to_string())
+        .execute(connection)
+        .await?;
+    Ok(())
 }
 
 pub async fn record_failure(
@@ -721,6 +848,7 @@ pub async fn list_received<'e, E>(
     executor: E,
     owner: UserId,
     id: ReverseShareId,
+    now: Timestamp,
 ) -> Result<Vec<ReceivedFileRecord>, ReverseShareError>
 where
     E: sqlx::Executor<'e, Database = Sqlite>,
@@ -728,6 +856,7 @@ where
     let rows = sqlx::query(LIST_RECEIVED)
         .bind(id.to_string())
         .bind(owner.to_string())
+        .bind(now.to_string())
         .fetch_all(executor)
         .await?;
     rows.iter().map(received_from).collect()
@@ -746,6 +875,7 @@ pub async fn find_received<'e, E>(
     executor: E,
     owner: UserId,
     id: ReceivedFileId,
+    now: Timestamp,
 ) -> Result<Option<ReceivedObject>, ReverseShareError>
 where
     E: sqlx::Executor<'e, Database = Sqlite>,
@@ -753,6 +883,7 @@ where
     let row = sqlx::query(FIND_RECEIVED)
         .bind(id.to_string())
         .bind(owner.to_string())
+        .bind(now.to_string())
         .fetch_optional(executor)
         .await?;
     row.as_ref()
@@ -781,6 +912,7 @@ pub async fn archive_entries<'e, E>(
     owner: UserId,
     id: ReverseShareId,
     limit: i64,
+    now: Timestamp,
 ) -> Result<Vec<ArchiveEntry>, ReverseShareError>
 where
     E: sqlx::Executor<'e, Database = Sqlite>,
@@ -789,6 +921,7 @@ where
         .bind(id.to_string())
         .bind(owner.to_string())
         .bind(limit)
+        .bind(now.to_string())
         .fetch_all(executor)
         .await?;
     Ok(rows

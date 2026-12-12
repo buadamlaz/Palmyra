@@ -24,7 +24,8 @@
     "actions": "Tindakan"
   },
   "search": {
-    "label": "Cari tautan berbagi"
+    "label": "Cari tautan berbagi",
+    "placeholder": "Cari tautan berbagi…"
   },
   "filter": {
     "label": "Tampilkan",
@@ -50,7 +51,7 @@
   "empty": {
     "title": "Belum ada tautan berbagi",
     "text": "Pilih sesuatu di File Saya lalu klik “Bagikan”; Anda yang mengatur tautan, masa berlaku, dan kata sandi.",
-    "filtered": "Tidak ada tautan yang cocok"
+    "filtered": "Tidak ada tautan berbagi yang cocok"
   },
   "form": {
     "title": "Buat tautan berbagi",
@@ -58,11 +59,11 @@
     "name": "Nama tautan berbagi",
     "nameRequired": "Nama tautan berbagi wajib diisi.",
     "expiry": "Kedaluwarsa",
-    "maxLifetime": "Administrator membatasi tautan maksimal {{days}} hari.",
+    "maxLifetime": "Administrator Anda membatasi tautan hingga {{days}} hari.",
     "password": "Kata sandi",
     "passwordHelp": "Pengunjung memasukkan kata sandi ini sebelum melihat file.",
-    "passwordMin": "Minimal {{n}} karakter.",
-    "passwordMix": "Kata sandi harus berisi setidaknya satu huruf dan satu angka.",
+    "passwordMin_other": "Minimal {{n}} karakter.",
+    "passwordMix": "Gunakan setidaknya satu huruf dan satu angka.",
     "generate": "Buat otomatis",
     "maxViews": "Batas dilihat",
     "maxDownloads": "Batas unduhan",
@@ -71,7 +72,7 @@
     "aliasHelpEdit": "Mengubahnya membuat tautan lama tidak berfungsi.",
     "aliasInvalid": "Gunakan 3–64 huruf, angka, _ atau -.",
     "description": "Deskripsi",
-    "showOwner": "Tampilkan nama saya di halaman berbagi",
+    "showOwner": "Tampilkan nama saya di halaman tautan berbagi",
     "cancel": "Batal",
     "submit": "Buat tautan berbagi",
     "save": "Simpan",
@@ -81,21 +82,22 @@
     "expiryPast": "Pilih waktu di masa depan.",
     "unlimited": "Tanpa batas",
     "protect": "Perlindungan kata sandi",
-    "passwordRequired": "Masukkan kata sandi atau buat satu.",
-    "passwordKeep": "Kosongkan untuk mempertahankan kata sandi saat ini.",
+    "passwordRequired": "Masukkan kata sandi atau buat otomatis.",
+    "passwordKeep": "Biarkan kosong untuk mempertahankan kata sandi saat ini.",
     "advanced": "Opsi lanjutan",
     "recipients": "Kirim lewat email",
-    "recipientsHelp": "Setiap alamat menerima tautan segera setelah berbagi dibuat. Kata sandi tidak pernah disertakan.",
+    "recipientsHelp": "Setiap alamat menerima tautan segera setelah tautan berbagi dibuat. Kata sandi tidak pernah disertakan.",
     "recipientsNoSmtp": "Email belum diatur di server ini."
   },
   "created": {
     "title": "Tautan berbagi",
-    "downloads": "{{n}} unduhan",
+    "downloads_other": "{{n}} unduhan",
     "until": "Hingga {{date}}",
     "ready": "Tautan berbagi Anda siap:",
     "close": "Tutup",
     "downloadQr": "Unduh kode QR",
-    "qr": "Kode QR tautan berbagi"
+    "qr": "Kode QR tautan berbagi",
+    "qrFailed": "Kode QR tidak dapat disimpan. Coba lagi."
   },
   "detail": {
     "title": "Detail tautan berbagi",
@@ -111,11 +113,11 @@
     "confirm": "Hapus"
   },
   "recent": {
-    "title": "Berbagi terbaru",
+    "title": "Tautan berbagi terbaru",
     "all": "Lihat semua",
     "created": "Dibuat",
     "toFiles": "Buka File Saya",
-    "emptyTitle": "Belum ada yang dibagikan",
+    "emptyTitle": "Belum ada tautan berbagi",
     "emptyText": "Pilih file di File Saya lalu bagikan dengan tautan."
   }
 }

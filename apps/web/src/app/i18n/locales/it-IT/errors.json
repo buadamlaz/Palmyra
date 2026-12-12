@@ -10,7 +10,9 @@
   },
   "details": {
     "requestId": "ID richiesta: {{requestId}}",
-    "errorCode": "Codice errore: {{code}}"
+    "errorCode": "Codice errore: {{code}}",
+    "retryAfter": "Potrai riprovare tra {{time}}.",
+    "retry": "Riprova"
   },
   "message": {
     "validation": "Alcune informazioni inserite non sono valide. Controllale e riprova.",
@@ -23,6 +25,10 @@
     "serviceUnavailable": "Palmyra è temporaneamente non disponibile. Riprova tra poco.",
     "listingChanged": "Questo elenco è cambiato mentre navigavi. Ricaricalo per continuare.",
     "rateLimited": "Troppi tentativi. Attendi un momento e riprova.",
+    "linkMailCooldown": "A questo indirizzo è stata inviata un’email pochi minuti fa. Riprova più tardi.",
+    "linkMailHourly": "Hai raggiunto il numero massimo orario di email con link. Riprova più tardi.",
+    "linkMailInstanceHourly": "Questo server ha raggiunto il numero massimo orario di email con link. Riprova più tardi.",
+    "linkMailDisabled": "L’invio di link via email è disattivato su questo server.",
     "securityCheckFailed": "Palmyra non è riuscito a verificare questa richiesta. Ricarica la pagina e riprova.",
     "idempotencyConflict": "Questa richiesta è già stata inviata con dati diversi. Ricarica la pagina e riprova.",
     "requestInProgress": "Questa richiesta è ancora in elaborazione. Attendi un momento prima di riprovare.",

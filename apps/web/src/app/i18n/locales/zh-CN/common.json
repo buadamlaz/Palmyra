@@ -2,12 +2,12 @@
   "status": {
     "notFound": {
       "title": "页面未找到",
-      "description": "您要查找的页面不存在或可能已被移动。",
+      "description": "你要查找的页面不存在或可能已被移动。",
       "action": "前往首页"
     },
     "forbidden": {
       "title": "访问被拒绝",
-      "description": "您没有权限查看此页面。",
+      "description": "你没有权限查看此页面。",
       "action": "前往概览"
     }
   },
@@ -35,16 +35,18 @@
     "titleShare": "已通过邮件发送",
     "titleInvite": "已通过邮件邀请",
     "noSmtp": "此服务器尚未设置邮件,因此无法通过邮件发送链接。管理员可以在设置中配置 SMTP。",
+    "disabled": "此服务器已关闭通过电子邮件发送链接的功能。请通过其他方式分享链接。",
     "passwordNote": "链接密码绝不会写入邮件。请通过其他方式告知收件人密码。",
     "add": "邮箱地址",
     "placeholder": "name@example.com, another@example.com",
     "send": "发送",
     "required": "请至少输入一个邮箱地址。",
     "invalid": "有一个或多个地址无效(以红色显示)。",
-    "tooMany": "一个链接最多可发送给 {{n}} 个地址。",
+    "tooMany_other": "此链接还可以添加 {{n}} 个地址。",
     "empty": "尚未发送给任何人。",
     "notSent": "未发送",
-    "sentAt": "上次发送 {{date}}(共 {{count}} 次)",
+    "notSentCooldown": "未发送：最近已向此地址发送过邮件。请稍后再发送。",
+    "sentAt_other": "上次发送 {{date}}(共 {{count}} 次)",
     "resend": "再次发送",
     "remove": "移除",
     "cancel": "取消",
@@ -56,5 +58,8 @@
       "failed": "失败",
       "skipped_no_smtp": "未发送(无 SMTP)"
     }
+  },
+  "search": {
+    "submit": "搜索"
   }
 }

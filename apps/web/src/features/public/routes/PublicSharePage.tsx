@@ -14,11 +14,11 @@ import {
   Breadcrumb,
   Button,
   Card,
-  ConfigProvider,
   Empty,
   Flex,
   Form,
   Input,
+  type InputRef,
   Modal,
   Segmented,
   Skeleton,
@@ -27,10 +27,13 @@ import {
   theme,
   Typography,
 } from "antd";
-import { type ReactNode, type ThHTMLAttributes, useMemo, useState } from "react";
+import { type ReactNode, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useSearchParams } from "react-router";
+import { qk } from "../../../shared/api/query-keys";
 import { ApiError, ErrorAlert } from "../../../shared/errors";
+import { TableFrame, TableHeaderCell } from "../../../shared/ui/TableFrame";
+import { ActionLink } from "../../../shared/ui/ActionLink";
 import { formatBytes } from "../../../shared/format/bytes";
 import { formatDateTime } from "../../../shared/format/dateTime";
 import { FileTypeIcon, previewKind } from "../../../shared/ui/FileTypeIcon";
@@ -125,6 +128,11 @@ function PasswordGate({ share, alias }: { share: PublicShare; alias: string }) {
   const { token } = theme.useToken();
   const authorize = useAuthorizeShare(alias);
   const wrong = statusOf(authorize.error) === 401;
+  // The gate is the whole page: the password field takes the keyboard at once.
+  const password = useRef<InputRef>(null);
+  useEffect(() => {
+    password.current?.focus({ preventScroll: true });
+  }, []);
   return (
     <Panel testId="share-password">
       <Flex vertical gap={token.margin}>
@@ -166,7 +174,7 @@ function PasswordGate({ share, alias }: { share: PublicShare; alias: string }) {
             rules={[{ required: true, message: t("password.required") }]}
             {...(wrong ? { validateStatus: "error" as const, help: t("password.wrong") } : {})}
           >
-            <Input.Password autoComplete="off" maxLength={256} />
+            <Input.Password ref={password} autoComplete="off" maxLength={256} />
           </Form.Item>
           {authorize.error !== null && !wrong ? (
             <div style={{ marginBottom: token.margin }}>
@@ -185,7 +193,7 @@ function PasswordGate({ share, alias }: { share: PublicShare; alias: string }) {
 function TextPreview({ url }: { url: string }) {
   const { token } = theme.useToken();
   const text = useQuery({
-    queryKey: ["public-share", "preview-text", url],
+    queryKey: qk.public.previewText(url),
     queryFn: async ({ signal }) => {
       const response = await fetch(url, { credentials: "same-origin", signal });
       if (!response.ok) {
@@ -231,6 +239,8 @@ function PreviewModal({
   onClose: () => void;
 }) {
   const { t } = useTranslation("public");
+  // Keyboard users land on Download, not on the close (X) button.
+  const download = useRef<HTMLButtonElement>(null);
   const url = sharedPreviewUrl(alias, file.id);
   const media = { maxWidth: "100%", maxHeight: "70vh", display: "block", margin: "0 auto" };
   const body = () => {
@@ -272,9 +282,15 @@ function PreviewModal({
       title={file.name}
       width={960}
       onCancel={onClose}
+      afterOpenChange={(open) => {
+        if (open) {
+          download.current?.focus({ preventScroll: true });
+        }
+      }}
       destroyOnHidden
       footer={[
         <Button
+          ref={download}
           key="download"
           icon={<IconDownload {...ICON} />}
           onClick={() => {
@@ -427,7 +443,7 @@ function Listing({
     <Flex align="center" gap={token.marginSM} style={{ minWidth: 0 }}>
       <FileTypeIcon contentType={item.kind === "folder" ? null : (item.mimeType ?? "")} size={22} />
       {item.kind === "folder" ? (
-        <Typography.Link
+        <ActionLink
           strong
           ellipsis
           style={{ color: token.colorText }}
@@ -436,7 +452,7 @@ function Listing({
           }}
         >
           {item.name}
-        </Typography.Link>
+        </ActionLink>
       ) : (
         <Typography.Text strong ellipsis title={item.name}>
           {item.name}
@@ -519,9 +535,13 @@ function Listing({
             color={token.colorTextQuaternary}
           />
           <Typography.Text strong>
-            {needle === "" ? t("empty.title") : t("empty.search")}
+            {needle !== ""
+              ? t("empty.search")
+              : folder === null
+                ? t("empty.title")
+                : t("empty.folder")}
           </Typography.Text>
-          {needle === "" ? (
+          {needle === "" && folder === null ? (
             <Typography.Text type="secondary">{t("empty.text")}</Typography.Text>
           ) : null}
         </Flex>
@@ -565,59 +585,30 @@ function Listing({
         </div>
       );
     }
-    const headerCell = {
-      fontSize: token.fontSizeSM,
-      fontWeight: 600,
-      color: token.colorTextSecondary,
-      borderBottom: `${String(token.lineWidth)}px ${token.lineType} ${token.colorBorderSecondary}`,
-    };
-    const HeaderCell = (props: ThHTMLAttributes<HTMLTableCellElement>) => (
-      <th {...props} style={{ ...props.style, ...headerCell }} />
-    );
+
     return (
-      <div
-        style={{
-          border: `${String(token.lineWidth)}px ${token.lineType} ${token.colorBorderSecondary}`,
-          borderRadius: token.borderRadiusLG,
-          boxShadow: token.boxShadowTertiary,
-          overflow: "hidden",
-        }}
-      >
-        <ConfigProvider
-          theme={{
-            components: {
-              Table: {
-                headerBg: token.colorFillQuaternary,
-                headerSplitColor: "transparent",
-                borderColor: "transparent",
-                rowHoverBg: token.colorFillTertiary,
-                headerBorderRadius: 0,
-              },
+      <TableFrame>
+        <Table<PublicShareEntry>
+          data-testid="share-items"
+          rowKey={entryKey}
+          columns={columns}
+          components={{ header: { cell: TableHeaderCell } }}
+          dataSource={visible}
+          pagination={false}
+          size="middle"
+          rowSelection={{
+            selectedRowKeys: selected,
+            onChange: (keys) => {
+              setSelected(keys.map(String));
             },
           }}
-        >
-          <Table<PublicShareEntry>
-            data-testid="share-items"
-            rowKey={entryKey}
-            columns={columns}
-            components={{ header: { cell: HeaderCell } }}
-            dataSource={visible}
-            pagination={false}
-            size="middle"
-            rowSelection={{
-              selectedRowKeys: selected,
-              onChange: (keys) => {
-                setSelected(keys.map(String));
-              },
-            }}
-            onRow={(item) => ({
-              onDoubleClick: () => {
-                activate(item);
-              },
-            })}
-          />
-        </ConfigProvider>
-      </div>
+          onRow={(item) => ({
+            onDoubleClick: () => {
+              activate(item);
+            },
+          })}
+        />
+      </TableFrame>
     );
   };
 
@@ -682,7 +673,7 @@ function Listing({
                 {
                   key: "root",
                   title: (
-                    <Typography.Link
+                    <ActionLink
                       onClick={() => {
                         open(null);
                       }}
@@ -690,7 +681,7 @@ function Listing({
                     >
                       <IconShare {...ICON} />
                       {t("root")}
-                    </Typography.Link>
+                    </ActionLink>
                   ),
                 },
                 ...(data?.path ?? []).map((step, index, path) => ({
@@ -699,13 +690,13 @@ function Listing({
                     index === path.length - 1 ? (
                       <span aria-current="page">{step.name}</span>
                     ) : (
-                      <Typography.Link
+                      <ActionLink
                         onClick={() => {
                           open(step.id);
                         }}
                       >
                         {step.name}
-                      </Typography.Link>
+                      </ActionLink>
                     ),
                 })),
               ]}
@@ -833,7 +824,7 @@ export function PublicSharePage({ alias, onHome }: PublicSharePageProps) {
       alias={alias}
       onGrantLost={() => {
         // The grant expired or the owner changed the password: start again.
-        void client.invalidateQueries({ queryKey: ["public-share", alias] });
+        void client.invalidateQueries({ queryKey: qk.public.share(alias) });
       }}
     />
   );

@@ -19,7 +19,9 @@ use crate::features::email::model::{
     DisplayText, FileNames, LocalePreference, MailKind, MailParams, NewMail, Recipient,
 };
 use crate::features::email::EmailService;
+use crate::features::quota::service::QuotaService;
 use crate::features::settings::SettingsHandle;
+use crate::features::transfers::cancel::{close_live_session, Closing, TransferCaller};
 use crate::features::transfers::model::{
     CreateTransferSessionRequest, TransferOwner, TransferSessionId, TransferSessionView,
     TransferTarget, TransferTargetKind, ValidatedSession, SESSION_TTL,
@@ -46,6 +48,14 @@ use super::repo::{self, NewUploadSession, UploadSessionRecord};
 
 /// File names listed in the owner notification.
 const NOTIFY_FILE_NAMES: i64 = 50;
+/// At most one "files arrived" mail per link in this interval. A finished
+/// upload inside it sends nothing; the next mail lists every file received
+/// since the last one.
+pub const NOTIFY_INTERVAL: time::Duration = time::Duration::minutes(10);
+/// Once a link has had [`PASSWORD_FAILURE_BUDGET`] wrong passwords in the
+/// window, it takes at most one password attempt in this interval, from any
+/// client. Each client address stays bound by its own hard budget.
+pub const LINK_SLOWDOWN: time::Duration = time::Duration::seconds(3);
 /// Activity moves the session expiry at most this often.
 const TOUCH_INTERVAL: time::Duration = time::Duration::minutes(5);
 
@@ -54,6 +64,17 @@ const TOUCH_INTERVAL: time::Duration = time::Duration::minutes(5);
 pub struct Opened {
     pub record: ReverseShareRecord,
     pub session: UploadSessionRecord,
+    /// Set when this request moved the session expiry: the cookie is sent
+    /// again with the new lifetime.
+    pub refreshed: Option<RefreshedCookie>,
+}
+
+/// The session cookie again, with the lifetime the session now has.
+#[derive(Debug, Clone)]
+pub struct RefreshedCookie {
+    pub name: String,
+    pub token: Secret<String>,
+    pub max_age_seconds: u64,
 }
 
 impl Opened {
@@ -90,6 +111,7 @@ pub struct PublicReverseShareService {
     storage: Arc<dyn StorageProvider>,
     cookies: CookiePolicy,
     dummy: Arc<DummyPasswordHash>,
+    quota: QuotaService,
 }
 
 pub struct PublicReverseShareParts {
@@ -105,7 +127,9 @@ pub struct PublicReverseShareParts {
 
 impl PublicReverseShareService {
     pub fn new(parts: PublicReverseShareParts) -> Result<Self, CryptoError> {
+        let quota = QuotaService::new(parts.settings.clone(), Arc::clone(&parts.clock));
         Ok(Self {
+            quota,
             pools: parts.pools,
             clock: parts.clock,
             settings: parts.settings,
@@ -155,7 +179,7 @@ impl PublicReverseShareService {
         record: &ReverseShareRecord,
         headers: &HeaderMap,
         now: Timestamp,
-    ) -> Result<Option<UploadSessionRecord>, ReverseShareError> {
+    ) -> Result<Option<(UploadSessionRecord, Secret<String>)>, ReverseShareError> {
         let Ok(Some(value)) = cookies::read(headers, &cookie_name(&record.public_id)) else {
             return Ok(None);
         };
@@ -168,7 +192,9 @@ impl PublicReverseShareService {
             record.id,
         )
         .await?;
-        Ok(session.filter(|session| session.state == "active" && session.expires_at > now))
+        Ok(session
+            .filter(|session| session.state == "active" && session.expires_at > now)
+            .map(|session| (session, Secret::new(value))))
     }
 
     pub async fn meta(
@@ -215,12 +241,16 @@ impl PublicReverseShareService {
         let found = self.find(alias).await?.filter(|(record, owner_active)| {
             intake::ensure_open(record, *owner_active, now).is_ok()
         });
-        if let Some((record, _)) = found
+        // The attempt is counted before the password is checked, in the same
+        // transaction that reads the budget, so parallel guesses cannot all
+        // pass the check. A right password withdraws it again.
+        let reserved = match found
             .as_ref()
             .filter(|(record, _)| record.password_hash.is_some())
         {
-            self.check_failure_budget(record, client, now).await?;
-        }
+            Some((record, _)) => Some(self.reserve_attempt(record, client, now).await?),
+            None => None,
+        };
         let stored = found
             .as_ref()
             .and_then(|(record, _)| record.password_hash.clone());
@@ -232,8 +262,10 @@ impl PublicReverseShareService {
         };
         let protected = record.password_hash.is_some();
         if protected && !verified {
-            self.record_failure(&record, client, now).await?;
             return Err(ReverseShareError::PasswordInvalid);
+        }
+        if let Some(attempt) = reserved {
+            self.withdraw_attempt(attempt).await?;
         }
         let details = Details::parse(&record, request)?;
         let token = Token::mint().map_err(|_| ReverseShareError::Crypto)?;
@@ -301,66 +333,67 @@ impl PublicReverseShareService {
         record.expires_at.map_or(end, |at| at.min(end))
     }
 
-    async fn check_failure_budget(
+    /// Counts one password attempt against the link before it is checked.
+    /// A client address over its own budget is refused outright. A link
+    /// over its shared budget is only slowed down: it takes one attempt per
+    /// [`LINK_SLOWDOWN`], so that wrong guesses from elsewhere cannot lock
+    /// the people who know the password out.
+    async fn reserve_attempt(
         &self,
         record: &ReverseShareRecord,
         client: &ClientMetadata,
         now: Timestamp,
-    ) -> Result<(), ReverseShareError> {
-        if let Some(ip) = client.client_ip() {
-            let since = before(now, CLIENT_FAILURE_WINDOW)?;
-            let (failures, oldest) =
-                repo::failures_from(self.pools.reader().executor(), record.id, ip, since).await?;
-            if failures >= CLIENT_FAILURE_BUDGET {
-                let retry_after = oldest
-                    .map(|oldest| {
-                        (oldest.get() + CLIENT_FAILURE_WINDOW - now.get()).whole_seconds()
-                    })
-                    .unwrap_or(1)
-                    .max(1);
-                return Err(ReverseShareError::FailureBudget {
-                    retry_after: u64::try_from(retry_after).unwrap_or(1),
-                });
-            }
-        }
-        let since = before(now, PASSWORD_FAILURE_WINDOW)?;
-        let (failures, oldest) =
-            repo::failures_since(self.pools.reader().executor(), record.id, since).await?;
-        if failures < PASSWORD_FAILURE_BUDGET {
-            return Ok(());
-        }
-        let retry_after = oldest
-            .map(|oldest| (oldest.get() + PASSWORD_FAILURE_WINDOW - now.get()).whole_seconds())
-            .unwrap_or(1)
-            .max(1);
-        Err(ReverseShareError::FailureBudget {
-            retry_after: u64::try_from(retry_after).unwrap_or(1),
-        })
-    }
-
-    async fn record_failure(
-        &self,
-        record: &ReverseShareRecord,
-        client: &ClientMetadata,
-        now: Timestamp,
-    ) -> Result<(), ReverseShareError> {
+    ) -> Result<PasswordFailureId, ReverseShareError> {
         let id = PasswordFailureId::generate(self.clock.as_ref());
-        let prune_before = before(now, PASSWORD_FAILURE_WINDOW)?;
+        let link_since = before(now, PASSWORD_FAILURE_WINDOW)?;
+        let client_since = before(now, CLIENT_FAILURE_WINDOW)?;
         self.pools
             .write_tx(
                 self.clock.as_ref(),
-                "reverse_shares.password_failure",
+                "reverse_shares.password_attempt",
                 async |tx| {
+                    if let Some(ip) = client.client_ip() {
+                        let (failures, oldest) =
+                            repo::failures_from(tx.executor(), record.id, ip, client_since).await?;
+                        if failures >= CLIENT_FAILURE_BUDGET {
+                            return Err(ReverseShareError::FailureBudget {
+                                retry_after: seconds_until(oldest, CLIENT_FAILURE_WINDOW, now),
+                            });
+                        }
+                    }
+                    let (failures, _) =
+                        repo::failures_since(tx.executor(), record.id, link_since).await?;
+                    if failures >= PASSWORD_FAILURE_BUDGET {
+                        let newest = repo::newest_failure(tx.executor(), record.id).await?;
+                        if let Some(newest) =
+                            newest.filter(|at| now.get() - at.get() < LINK_SLOWDOWN)
+                        {
+                            return Err(ReverseShareError::FailureBudget {
+                                retry_after: seconds_until(Some(newest), LINK_SLOWDOWN, now),
+                            });
+                        }
+                    }
                     repo::record_failure(
                         tx.executor(),
                         id,
                         record.id,
                         now,
                         client.client_ip(),
-                        prune_before,
+                        link_since,
                     )
-                    .await
+                    .await?;
+                    Ok(id)
                 },
+            )
+            .await
+    }
+
+    async fn withdraw_attempt(&self, attempt: PasswordFailureId) -> Result<(), ReverseShareError> {
+        self.pools
+            .write_tx(
+                self.clock.as_ref(),
+                "reverse_shares.password_attempt_ok",
+                async |tx| repo::delete_failure(tx.executor(), attempt).await,
             )
             .await
     }
@@ -405,10 +438,11 @@ impl PublicReverseShareService {
     ) -> Result<Opened, ReverseShareError> {
         let now = self.now()?;
         let record = self.open_link(alias, now).await?;
-        let session = self
+        let (mut session, token) = self
             .presented(&record, headers, now)
             .await?
             .ok_or(ReverseShareError::SessionRequired)?;
+        let mut refreshed = None;
         if now.get() - session.last_activity_at.get() >= TOUCH_INTERVAL {
             let expires_at = self.session_expiry(&record, now);
             self.pools
@@ -416,12 +450,24 @@ impl PublicReverseShareService {
                     self.clock.as_ref(),
                     "reverse_shares.touch_session",
                     async |tx| {
-                        repo::touch_session(tx.executor(), session.id, expires_at, now).await
+                        repo::touch_session(tx.executor(), session.id, expires_at, now).await?;
+                        repo::extend_transfers(tx.executor(), session.id, expires_at).await
                     },
                 )
                 .await?;
+            session.expires_at = expires_at;
+            session.last_activity_at = now;
+            refreshed = Some(RefreshedCookie {
+                name: cookie_name(&record.public_id),
+                token,
+                max_age_seconds: max_age(now, expires_at),
+            });
         }
-        Ok(Opened { record, session })
+        Ok(Opened {
+            record,
+            session,
+            refreshed,
+        })
     }
 
     /// Plans an upload batch for the session's link. Every limit is checked
@@ -457,7 +503,10 @@ impl PublicReverseShareService {
             }
         }
         let now = self.now()?;
-        let expires_at = Timestamp::try_from(now.get() + SESSION_TTL)?;
+        // An anonymous transfer lives no longer than the upload session that
+        // opened it; activity moves both forward together.
+        let expires_at =
+            Timestamp::try_from(now.get() + SESSION_TTL)?.min(opened.session.expires_at);
         let id = TransferSessionId::generate(self.clock.as_ref());
         let owner = opened.owner();
         let count = i64::try_from(validated.files.len()).unwrap_or(i64::MAX);
@@ -515,8 +564,30 @@ impl PublicReverseShareService {
         Ok(public_view(view, &opened.mount()))
     }
 
-    /// Ends the upload session once nothing is still uploading, and tells
-    /// the owner when the link asks for it.
+    /// Cancels one of the visitor's own transfers: its unfinished files end
+    /// and the room they held on the link and the owner's quota is released.
+    pub async fn cancel_transfer(
+        &self,
+        opened: &Opened,
+        id: TransferSessionId,
+        client: ClientMetadata,
+    ) -> Result<(), ReverseShareError> {
+        let caller = TransferCaller {
+            owner: opened.owner(),
+            username: opened
+                .session
+                .uploader_name
+                .clone()
+                .unwrap_or_else(|| "reverse_share_uploader".to_owned()),
+            client,
+        };
+        Ok(self.transfers.cancel(&caller, id).await?)
+    }
+
+    /// Ends the upload session and tells the owner when the link asks for
+    /// it. Files of the session that never arrived are given up, and the
+    /// room they held is released, in the same transaction; a file that is
+    /// still being stored is waited for (`TRANSFER_SESSION_STATE_INVALID`).
     pub async fn finish(
         &self,
         opened: &Opened,
@@ -529,10 +600,23 @@ impl PublicReverseShareService {
                 "reverse_shares.finish_session",
                 async |tx| {
                     let record = self.recheck(tx, opened, now).await?;
-                    if repo::live_transfer_items(tx.executor(), opened.session.id).await? > 0 {
-                        return Err(ReverseShareError::Transfer(
-                            crate::features::transfers::error::TransferError::StateInvalid,
-                        ));
+                    for transfer in
+                        repo::session_live_transfers(tx.executor(), opened.session.id).await?
+                    {
+                        let transfer = transfer.parse::<TransferSessionId>().map_err(|_| {
+                            ReverseShareError::RepositoryInvariant {
+                                column: "transfer_session_id",
+                            }
+                        })?;
+                        close_live_session(
+                            tx,
+                            self.clock.as_ref(),
+                            &self.quota,
+                            transfer,
+                            Closing::Finished,
+                            now,
+                        )
+                        .await?;
                     }
                     let session = repo::find_session_by_id(tx.executor(), opened.session.id)
                         .await?
@@ -543,7 +627,7 @@ impl PublicReverseShareService {
                     let files = u64::try_from(session.files_uploaded).unwrap_or(0);
                     let notify = record.notify_owner && files > 0;
                     let notified = if notify {
-                        self.notify_owner(tx, &record, &session).await?
+                        self.notify_owner(tx, &record, &session, now).await?
                     } else {
                         false
                     };
@@ -577,11 +661,23 @@ impl PublicReverseShareService {
         tx: &mut WriteTx<'_>,
         record: &ReverseShareRecord,
         session: &UploadSessionRecord,
+        now: Timestamp,
     ) -> Result<bool, ReverseShareError> {
+        let last = repo::owner_notified_at(tx.executor(), record.id).await?;
+        if last.is_some_and(|last| now.get() - last.get() < NOTIFY_INTERVAL) {
+            // Throttled: the next mail lists these files too.
+            return Ok(false);
+        }
         let Some(owner) = owner_contact(tx, record.owner).await? else {
             return Ok(false);
         };
-        let names = repo::session_file_names(tx.executor(), session.id, NOTIFY_FILE_NAMES).await?;
+        let names = match last {
+            Some(since) => {
+                repo::link_file_names_since(tx.executor(), record.id, since, NOTIFY_FILE_NAMES)
+                    .await?
+            }
+            None => repo::session_file_names(tx.executor(), session.id, NOTIFY_FILE_NAMES).await?,
+        };
         let uploader = session
             .uploader_name
             .as_deref()
@@ -599,6 +695,7 @@ impl PublicReverseShareService {
             },
         );
         self.email.enqueue(tx, mail).await?;
+        repo::set_owner_notified(tx.executor(), record.id, now).await?;
         Ok(true)
     }
 }
@@ -736,6 +833,15 @@ fn before(now: Timestamp, span: time::Duration) -> Result<Timestamp, ReverseShar
         .checked_sub(span)
         .ok_or(ReverseShareError::RepositoryInvariant { column: "at" })?;
     Ok(Timestamp::try_from(at)?)
+}
+
+/// Seconds until `window` has passed since `from`, at least one.
+fn seconds_until(from: Option<Timestamp>, window: time::Duration, now: Timestamp) -> u64 {
+    let seconds = from
+        .map(|from| (from.get() + window - now.get()).whole_seconds())
+        .unwrap_or(1)
+        .max(1);
+    u64::try_from(seconds).unwrap_or(1)
 }
 
 fn max_age(now: Timestamp, expires_at: Timestamp) -> u64 {

@@ -27,6 +27,7 @@ export {
   type PresentedError,
   presentError,
   presentErrorCode,
+  RATE_LIMIT_SCOPE_MESSAGES,
   type ReportedError,
   reportedError,
   UNKNOWN_ERROR_PRESENTATION,

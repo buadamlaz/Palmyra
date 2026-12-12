@@ -23,7 +23,8 @@
     "actions": "操作"
   },
   "search": {
-    "label": "受け取りリンクを検索"
+    "label": "受け取りリンクを検索",
+    "placeholder": "受け取りリンクを検索…"
   },
   "filter": {
     "label": "表示",
@@ -62,7 +63,7 @@
   "layout": {
     "standard": "標準レイアウト",
     "standardHelp": "シンプルなアップロードカードです。",
-    "hero": "WeTransfer 風",
+    "hero": "全面背景",
     "heroHelp": "全面の背景の上にアップロードカードを表示します。"
   },
   "summary": {
@@ -90,7 +91,7 @@
     "passwordHelp": "アップロードする人は、ファイルを送る前にこのパスワードを入力します。",
     "passwordKeep": "空欄のままにすると現在のパスワードを維持します。",
     "passwordRequired": "パスワードを入力するか、生成してください。",
-    "passwordMin": "{{n}} 文字以上で入力してください。",
+    "passwordMin_other": "{{n}} 文字以上で入力してください。",
     "passwordMix": "英字と数字をそれぞれ 1 文字以上使用してください。",
     "generate": "生成",
     "maxFiles": "最大ファイル数",
@@ -118,7 +119,7 @@
     "otherPlaceholder": "例: dwg, psd, ai",
     "otherRequired": "拡張子を 1 つ以上入力してください。",
     "otherInvalid": "英数字のみ、各 16 文字までです。",
-    "tooMany": "拡張子は合計 {{n}} 個までです。"
+    "tooMany_other": "拡張子は合計 {{n}} 個までです。"
   },
   "fields": {
     "help": "アップロードページで入力を求める項目です。",
@@ -138,15 +139,16 @@
     "total": "最大 {{size}}",
     "close": "閉じる",
     "downloadQr": "QR コードをダウンロード",
-    "qr": "受け取りリンクの QR コード"
+    "qr": "受け取りリンクの QR コード",
+    "qrFailed": "QR コードを保存できませんでした。もう一度お試しください。"
   },
   "detail": {
     "title": "受け取りリンクの詳細",
     "created": "作成日",
-    "files": "受信したファイル",
+    "files": "受け取ったファイル",
     "from": "送信者",
     "anonymous": "匿名",
-    "receivedAt": "受信日時",
+    "receivedAt": "受け取り日時",
     "noFiles": "まだ何も届いていません",
     "preview": "開く",
     "previewNamed": "{{name}} を開く",
@@ -158,11 +160,11 @@
     "copied": "{{name}} をマイファイルに追加しました。",
     "deleteFile": "削除",
     "deleteNamed": "{{name}} を削除",
-    "deleteFileTitle": "このファイルを削除しますか?",
+    "deleteFileTitle": "このファイルを削除しますか？",
     "deleteFileText": "{{name}} は完全に削除され、ストレージ容量にも含まれなくなります。"
   },
   "delete": {
-    "title": "この受け取りリンクを削除しますか?",
+    "title": "この受け取りリンクを削除しますか？",
     "text": "リンクはすぐに使えなくなり、このリンクで受け取ったファイルも削除されます。マイファイルにコピーしたものは残ります。",
     "confirm": "削除"
   }

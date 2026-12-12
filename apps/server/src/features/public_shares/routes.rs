@@ -164,7 +164,7 @@ async fn public_share(
         (status = 404, description = "`SHARE_NOT_AVAILABLE`, also when the view or download limit is reached: no new grant is issued then.", body = ApiErrorBody),
         (status = 415, description = "A body that is not JSON.", body = ApiErrorBody),
         (status = 422, description = "`VALIDATION_ERROR`: an unknown member, or a password longer than 256 bytes.", body = ApiErrorBody),
-        (status = 429, description = "`RATE_LIMITED`: too many attempts from this client, or too many failed attempts on this share from all clients in the last hour.", body = ApiErrorBody,
+        (status = 429, description = "`RATE_LIMITED`: this client had 5 wrong passwords in the last 15 minutes (refused until the window ends), or the share had 20 wrong passwords from all clients in the last hour, after which it takes one attempt every 3 seconds. `Retry-After` says when to try again.", body = ApiErrorBody,
             headers(("Retry-After" = i64, description = "Seconds to wait."))),
     )
 )]

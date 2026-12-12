@@ -1,11 +1,8 @@
 {
-  "title": "تنظیمات",
   "sections": {
-    "label": "بخش‌های تنظیمات",
     "profile": "نمایه",
     "appearance": "ظاهر",
-    "security": "امنیت",
-    "sessions": "نشست‌ها"
+    "security": "امنیت"
   },
   "profile": {
     "title": "نمایه",

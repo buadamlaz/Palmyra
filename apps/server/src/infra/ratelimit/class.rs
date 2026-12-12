@@ -100,8 +100,16 @@ const AUTH_RESET: [BucketSpec; 2] = [
     BucketSpec::per_hour(Dimension::NormalizedAccount, 3),
 ];
 const AUTH_TOKEN: [BucketSpec; 1] = [BucketSpec::per_hour(Dimension::ResolvedIp, 20)];
-const PUBLIC_READ: [BucketSpec; 1] = [BucketSpec::per_minute(Dimension::IpAndPublicScope, 120)];
-const PUBLIC_PASSWORD: [BucketSpec; 1] = [BucketSpec::per_minute(Dimension::IpAndPublicScope, 10)];
+/// Public routes are limited per address and link, and per address across
+/// all links: a client cannot get fresh buckets by trying many aliases.
+const PUBLIC_READ: [BucketSpec; 2] = [
+    BucketSpec::per_minute(Dimension::IpAndPublicScope, 120),
+    BucketSpec::per_minute(Dimension::ResolvedIp, 600),
+];
+const PUBLIC_PASSWORD: [BucketSpec; 2] = [
+    BucketSpec::per_minute(Dimension::IpAndPublicScope, 10),
+    BucketSpec::per_minute(Dimension::ResolvedIp, 30),
+];
 const PUBLIC_SESSION: [BucketSpec; 1] = [BucketSpec::per_hour(Dimension::ResolvedIp, 20)];
 const TRANSFER_CONTROL: [BucketSpec; 1] =
     [BucketSpec::per_minute(Dimension::SessionOrGrantOrIp, 600)];
@@ -215,8 +223,20 @@ mod tests {
         ]
     )]
     #[case::auth_token(RateLimitClass::AuthToken, &[(Dimension::ResolvedIp, Quota::per_hour(burst(20)))])]
-    #[case::public_read(RateLimitClass::PublicRead, &[(Dimension::IpAndPublicScope, Quota::per_minute(burst(120)))])]
-    #[case::public_password(RateLimitClass::PublicPassword, &[(Dimension::IpAndPublicScope, Quota::per_minute(burst(10)))])]
+    #[case::public_read(
+        RateLimitClass::PublicRead,
+        &[
+            (Dimension::IpAndPublicScope, Quota::per_minute(burst(120))),
+            (Dimension::ResolvedIp, Quota::per_minute(burst(600))),
+        ]
+    )]
+    #[case::public_password(
+        RateLimitClass::PublicPassword,
+        &[
+            (Dimension::IpAndPublicScope, Quota::per_minute(burst(10))),
+            (Dimension::ResolvedIp, Quota::per_minute(burst(30))),
+        ]
+    )]
     #[case::public_session(RateLimitClass::PublicSession, &[(Dimension::ResolvedIp, Quota::per_hour(burst(20)))])]
     #[case::transfer_control(RateLimitClass::TransferControl, &[(Dimension::SessionOrGrantOrIp, Quota::per_minute(burst(600)))])]
     #[case::email_test(RateLimitClass::EmailTest, &[(Dimension::InstanceWide, Quota::per_hour(burst(5)))])]

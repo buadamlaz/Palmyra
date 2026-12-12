@@ -252,7 +252,10 @@ export function ProviderList({ providers, onEdit }: ProviderListProps) {
               <Alert
                 type="warning"
                 showIcon
-                title={t("providers.delete.linked", { total: deleting.linkedUserCount })}
+                title={t("providers.delete.linked", {
+                  total: deleting.linkedUserCount,
+                  count: deleting.linkedUserCount,
+                })}
               />
             ) : null}
           </Flex>

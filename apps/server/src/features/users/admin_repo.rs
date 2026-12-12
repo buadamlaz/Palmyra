@@ -30,7 +30,9 @@ macro_rules! select_admin_user {
                 l.failed_count AS lock_failed_count, l.lock_count AS lock_lock_count,
                 l.locked_until AS lock_locked_until
              FROM users u
-             LEFT JOIN account_lockouts l ON l.user_id = u.id",
+             LEFT JOIN (SELECT user_id, MAX(failed_count) AS failed_count,
+                    SUM(lock_count) AS lock_count, MAX(locked_until) AS locked_until
+                    FROM account_lockouts GROUP BY user_id) l ON l.user_id = u.id",
             $tail
         )
     };

@@ -67,7 +67,7 @@ describe("component_admin_users_table_usage", () => {
     expect(within(row).getByText("0 B · Unlimited")).toBeDefined();
   });
 
-  test("account details surface pending e-mail, locked, forced-change and 2FA states", async () => {
+  test("account details surface pending email, locked, forced-change and 2FA states", async () => {
     renderAdmin("/admin/users", {
       users: [
         userFixture({
@@ -224,7 +224,7 @@ describe("create user", () => {
     await user.type(within(dialog).getByLabelText("Last name"), overrides.last ?? "Liskov");
     await user.type(within(dialog).getByLabelText("Username"), overrides.username ?? "barbara");
     await user.type(
-      within(dialog).getByLabelText("E-mail address"),
+      within(dialog).getByLabelText("Email address"),
       overrides.email ?? "barbara@example.test",
     );
   }
@@ -295,21 +295,21 @@ describe("create user", () => {
     expect(state.createUserBodies[0]).toMatchObject({ quotaBytes: 5 * GIB });
   });
 
-  test("duplicate e-mail and username are mapped onto their own fields", async () => {
+  test("duplicate email and username are mapped onto their own fields", async () => {
     const { user } = renderAdmin("/admin/users");
     const dialog = await openCreate(user);
     await fillIdentity(dialog, user, { email: "GRACE@example.test", username: "newname" });
     await user.click(within(dialog).getByRole("button", { name: "Create user" }));
 
-    expect(await within(dialog).findByText("This e-mail address is already in use.")).toBeDefined();
-    expect(within(dialog).getByLabelText("E-mail address").getAttribute("aria-invalid")).toBe(
+    expect(await within(dialog).findByText("This email address is already in use.")).toBeDefined();
+    expect(within(dialog).getByLabelText("Email address").getAttribute("aria-invalid")).toBe(
       "true",
     );
 
     const username = within(dialog).getByLabelText("Username");
     await user.clear(username);
     await user.type(username, "Grace");
-    const email = within(dialog).getByLabelText("E-mail address");
+    const email = within(dialog).getByLabelText("Email address");
     await user.clear(email);
     await user.type(email, "fresh@example.test");
     await user.click(within(dialog).getByRole("button", { name: "Create user" }));

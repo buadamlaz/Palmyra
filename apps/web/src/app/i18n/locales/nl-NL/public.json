@@ -5,8 +5,9 @@
   "expires": "Verloopt: {{date}}",
   "folder": "Map",
   "root": "Hoofdmap",
-  "search": "Bestanden zoeken...",
-  "selected": "{{count}} geselecteerd",
+  "search": "Bestanden zoeken…",
+  "selected_one": "{{count}} geselecteerd",
+  "selected_other": "{{count}} geselecteerd",
   "grantLost": "Je toegang tot deze share is beëindigd. Open hem opnieuw om door te gaan.",
   "view": {
     "table": "Tabel",
@@ -16,7 +17,7 @@
     "name": "Naam",
     "description": "Beschrijving",
     "size": "Grootte",
-    "created": "Gemaakt",
+    "created": "Aangemaakt",
     "updated": "Bijgewerkt",
     "actions": "Acties"
   },
@@ -36,6 +37,7 @@
   "empty": {
     "title": "Deze share bevat geen bestanden",
     "text": "De persoon die hem deelde, heeft ze mogelijk verwijderd.",
+    "folder": "Deze map is leeg",
     "search": "Geen overeenkomende bestanden"
   },
   "password": {
@@ -57,7 +59,8 @@
     "rules": {
       "types": "Toegestaan: {{list}}",
       "size": "Tot {{size}} per bestand",
-      "files": "Nog {{n}} bestanden",
+      "files_one": "Nog {{n}} bestand",
+      "files_other": "Nog {{n}} bestanden",
       "total": "Nog {{size}} over",
       "expires": "Open tot {{date}}"
     },
@@ -78,23 +81,31 @@
       "type": "Dit bestandstype wordt niet geaccepteerd.",
       "size": "Groter dan {{size}}.",
       "empty": "Lege bestanden kunnen niet worden verstuurd.",
-      "files": "Deze link accepteert nog maar {{n}} bestanden.",
+      "files_one": "Deze link accepteert nog maar {{n}} bestand.",
+      "files_other": "Deze link accepteert nog maar {{n}} bestanden.",
       "total": "De selectie is groter dan de {{size}} die deze link nog accepteert."
     },
     "send": "Versturen",
-    "sendCount": "{{n}} bestanden versturen",
+    "sendCount_one": "{{n}} bestand versturen",
+    "sendCount_other": "{{n}} bestanden versturen",
     "progress": {
       "title": "Uploaden: {{sent}} van {{total}}"
     },
     "done": {
       "title": "Bestanden verstuurd",
       "partial": "Sommige bestanden konden niet worden verstuurd",
-      "text": "{{n}} bestanden zijn afgeleverd.",
+      "text_one": "{{n}} bestand is afgeleverd.",
+      "text_other": "{{n}} bestanden zijn afgeleverd.",
       "again": "Meer bestanden versturen"
     },
     "unavailable": {
-      "title": "Deze uploadlink is niet beschikbaar",
+      "title": "Deze ontvanglink is niet beschikbaar",
       "text": "Hij is mogelijk verlopen, heeft zijn limiet bereikt of is door de eigenaar uitgeschakeld. Vraag de persoon die hem stuurde om een nieuwe link."
+    },
+    "failed": {
+      "title": "Je bestanden zijn niet verstuurd",
+      "text": "Geen van de bestanden is aangekomen. Bekijk de melding hieronder en probeer het opnieuw.",
+      "retry": "Opnieuw proberen"
     }
   }
 }

@@ -4,10 +4,11 @@
   "created": "Erstellt: {{date}}",
   "expires": "Läuft ab: {{date}}",
   "folder": "Ordner",
-  "root": "Stamm",
-  "search": "Dateien suchen...",
-  "selected": "{{count}} ausgewählt",
-  "grantLost": "Dein Zugriff auf diese Freigabe ist beendet. Öffne sie erneut, um fortzufahren.",
+  "root": "Stammordner",
+  "search": "Dateien durchsuchen…",
+  "selected_one": "{{count}} ausgewählt",
+  "selected_other": "{{count}} ausgewählt",
+  "grantLost": "Ihr Zugriff auf diese Freigabe ist beendet. Öffnen Sie sie erneut, um fortzufahren.",
   "view": {
     "table": "Tabelle",
     "grid": "Raster"
@@ -31,25 +32,26 @@
     "clearSelection": "Auswahl aufheben"
   },
   "preview": {
-    "unavailable": "Diese Datei kann hier nicht angezeigt werden. Lade sie stattdessen herunter."
+    "unavailable": "Diese Datei kann hier nicht angezeigt werden. Laden Sie sie stattdessen herunter."
   },
   "empty": {
     "title": "Diese Freigabe enthält keine Dateien",
     "text": "Die Person, die sie geteilt hat, hat sie möglicherweise entfernt.",
+    "folder": "Dieser Ordner ist leer",
     "search": "Keine passenden Dateien"
   },
   "password": {
     "title": "Diese Freigabe ist passwortgeschützt",
-    "text": "Gib das Passwort ein, um „{{name}}“ zu sehen.",
-    "textUnnamed": "Gib das Passwort ein, um die freigegebenen Dateien zu sehen.",
+    "text": "Geben Sie das Passwort ein, um „{{name}}“ zu sehen.",
+    "textUnnamed": "Geben Sie das Passwort ein, um die freigegebenen Dateien zu sehen.",
     "label": "Passwort",
-    "required": "Gib das Passwort ein.",
-    "wrong": "Falsches Passwort. Bitte versuche es erneut.",
+    "required": "Geben Sie das Passwort ein.",
+    "wrong": "Falsches Passwort. Bitte versuchen Sie es erneut.",
     "submit": "Entsperren"
   },
   "unavailable": {
     "title": "Dieser Link ist nicht verfügbar",
-    "text": "Die Freigabe ist möglicherweise abgelaufen, hat ihr Download-Limit erreicht oder wurde vom Besitzer entfernt. Wenn du die Dateien weiterhin brauchst, bitte die Person, die sie geteilt hat, um einen neuen Link.",
+    "text": "Die Freigabe ist möglicherweise abgelaufen, hat ihr Download-Limit erreicht oder wurde vom Eigentümer entfernt. Wenn Sie die Dateien weiterhin brauchen, bitten Sie die Person, die sie geteilt hat, um einen neuen Link.",
     "home": "Zur Startseite"
   },
   "receive": {
@@ -57,7 +59,8 @@
     "rules": {
       "types": "Akzeptiert: {{list}}",
       "size": "Bis zu {{size}} pro Datei",
-      "files": "Noch {{n}} Dateien",
+      "files_one": "Noch {{n}} Datei",
+      "files_other": "Noch {{n}} Dateien",
       "total": "Noch {{size}}",
       "expires": "Offen bis {{date}}"
     },
@@ -78,23 +81,31 @@
       "type": "Dieser Dateityp wird nicht akzeptiert.",
       "size": "Größer als {{size}}.",
       "empty": "Leere Dateien können nicht gesendet werden.",
-      "files": "Dieser Link akzeptiert nur noch {{n}} Dateien.",
+      "files_one": "Dieser Link akzeptiert nur noch {{n}} Datei.",
+      "files_other": "Dieser Link akzeptiert nur noch {{n}} Dateien.",
       "total": "Die Auswahl ist größer als die {{size}}, die dieser Link noch annimmt."
     },
     "send": "Senden",
-    "sendCount": "{{n}} Dateien senden",
+    "sendCount_one": "{{n}} Datei senden",
+    "sendCount_other": "{{n}} Dateien senden",
     "progress": {
       "title": "Hochladen: {{sent}} von {{total}}"
     },
     "done": {
       "title": "Dateien gesendet",
       "partial": "Einige Dateien konnten nicht gesendet werden",
-      "text": "{{n}} Dateien wurden zugestellt.",
+      "text_one": "{{n}} Datei wurde zugestellt.",
+      "text_other": "{{n}} Dateien wurden zugestellt.",
       "again": "Weitere Dateien senden"
     },
     "unavailable": {
       "title": "Dieser Upload-Link ist nicht verfügbar",
       "text": "Er ist möglicherweise abgelaufen, hat sein Limit erreicht oder wurde vom Eigentümer deaktiviert. Bitten Sie die Person, die ihn geschickt hat, um einen neuen Link."
+    },
+    "failed": {
+      "title": "Ihre Dateien wurden nicht gesendet",
+      "text": "Keine der Dateien ist angekommen. Prüfen Sie die Meldung unten und versuchen Sie es erneut.",
+      "retry": "Erneut versuchen"
     }
   }
 }

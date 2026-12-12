@@ -29,7 +29,4 @@ export function detailText(error: ApiError, key: string): string | null {
   return typeof value === "string" ? value : null;
 }
 
-export function newIdempotencyKey(): string {
-  const bytes = crypto.getRandomValues(new Uint8Array(16));
-  return Array.from(bytes, (byte) => byte.toString(16).padStart(2, "0")).join("");
-}
+export { randomKey as newIdempotencyKey } from "../../../shared/random";

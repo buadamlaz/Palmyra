@@ -1,6 +1,7 @@
-import { Flex, Input, Select, theme } from "antd";
+import { Flex, Select, theme } from "antd";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { SearchInput } from "../../../shared/ui/SearchInput";
 import type { UsersListParams } from "../api/params";
 import {
   USER_ROLES,
@@ -63,7 +64,7 @@ export function UsersToolbar({ params, onSearch, onChange }: UsersToolbarProps) 
       role="search"
       aria-label={t("users.filters.label")}
     >
-      <Input.Search
+      <SearchInput
         allowClear
         value={draft}
         placeholder={t("users.filters.searchPlaceholder")}

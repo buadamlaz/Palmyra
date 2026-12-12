@@ -5,8 +5,10 @@
   "expires": "Expire : {{date}}",
   "folder": "Dossier",
   "root": "Racine",
-  "search": "Rechercher des fichiers...",
-  "selected": "{{count}} sélectionné(s)",
+  "search": "Rechercher des fichiers…",
+  "selected_one": "{{count}} sélectionné",
+  "selected_many": "{{count}} sélectionnés",
+  "selected_other": "{{count}} sélectionnés",
   "grantLost": "Votre accès à ce partage a pris fin. Rouvrez-le pour continuer.",
   "view": {
     "table": "Tableau",
@@ -36,6 +38,7 @@
   "empty": {
     "title": "Ce partage ne contient aucun fichier",
     "text": "La personne qui l’a partagé les a peut-être supprimés.",
+    "folder": "Ce dossier est vide",
     "search": "Aucun fichier correspondant"
   },
   "password": {
@@ -56,10 +59,12 @@
     "untitled": "Envoyer des fichiers",
     "rules": {
       "types": "Acceptés : {{list}}",
-      "size": "Jusqu'à {{size}} par fichier",
-      "files": "{{n}} fichiers de plus",
+      "size": "Jusqu’à {{size}} par fichier",
+      "files_one": "{{n}} fichier de plus",
+      "files_many": "{{n}} fichiers de plus",
+      "files_other": "{{n}} fichiers de plus",
       "total": "{{size}} restants",
-      "expires": "Ouvert jusqu'au {{date}}"
+      "expires": "Ouvert jusqu’au {{date}}"
     },
     "drop": {
       "title": "Déposez des fichiers ici ou cliquez pour choisir",
@@ -75,26 +80,37 @@
       "emailInvalid": "Saisissez une adresse e-mail valide."
     },
     "problem": {
-      "type": "Ce type de fichier n'est pas accepté.",
+      "type": "Ce type de fichier n’est pas accepté.",
       "size": "Supérieur à {{size}}.",
       "empty": "Les fichiers vides ne peuvent pas être envoyés.",
-      "files": "Ce lien n'accepte plus que {{n}} fichiers.",
+      "files_one": "Ce lien n’accepte plus que {{n}} fichier.",
+      "files_many": "Ce lien n’accepte plus que {{n}} fichiers.",
+      "files_other": "Ce lien n’accepte plus que {{n}} fichiers.",
       "total": "La sélection dépasse les {{size}} que ce lien accepte encore."
     },
     "send": "Envoyer",
-    "sendCount": "Envoyer {{n}} fichiers",
+    "sendCount_one": "Envoyer {{n}} fichier",
+    "sendCount_many": "Envoyer {{n}} fichiers",
+    "sendCount_other": "Envoyer {{n}} fichiers",
     "progress": {
       "title": "Envoi : {{sent}} sur {{total}}"
     },
     "done": {
       "title": "Fichiers envoyés",
-      "partial": "Certains fichiers n'ont pas pu être envoyés",
-      "text": "{{n}} fichiers ont été remis.",
-      "again": "Envoyer d'autres fichiers"
+      "partial": "Certains fichiers n’ont pas pu être envoyés",
+      "text_one": "{{n}} fichier a été remis.",
+      "text_many": "{{n}} fichiers ont été remis.",
+      "text_other": "{{n}} fichiers ont été remis.",
+      "again": "Envoyer d’autres fichiers"
     },
     "unavailable": {
-      "title": "Ce lien d'envoi n'est pas disponible",
-      "text": "Il a peut-être expiré, atteint sa limite ou été désactivé par son propriétaire. Demandez un nouveau lien à la personne qui vous l'a envoyé."
+      "title": "Ce lien de réception n’est pas disponible",
+      "text": "Il a peut-être expiré, atteint sa limite ou été désactivé par son propriétaire. Demandez un nouveau lien à la personne qui vous l’a envoyé."
+    },
+    "failed": {
+      "title": "Vos fichiers n’ont pas été envoyés",
+      "text": "Aucun fichier n’est arrivé. Consultez le message ci-dessous, puis réessayez.",
+      "retry": "Réessayer"
     }
   }
 }

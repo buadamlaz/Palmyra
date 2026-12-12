@@ -9,7 +9,7 @@
   "firstName": "First name",
   "lastName": "Last name",
   "username": "Username",
-  "email": "E-mail",
+  "email": "Email",
   "password": "Password",
   "passwordHint": "Use at least {{minLength}} characters.",
   "submit": "Complete setup",
@@ -18,7 +18,7 @@
     "required": "This field is required.",
     "tooLong": "Use {{max}} characters or fewer.",
     "usernameLength": "Use between {{min}} and {{max}} characters.",
-    "email": "Enter a valid e-mail address.",
+    "email": "Enter a valid email address.",
     "passwordLength": "Use at least {{minLength}} characters.",
     "invalid": "Check this value."
   }

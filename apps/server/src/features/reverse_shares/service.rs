@@ -21,7 +21,8 @@ use crate::features::downloads::archive::{ArchivePlan, ArchiveSource, PlanError,
 use crate::features::downloads::zip::sanitize_segment;
 use crate::features::downloads::{Delivery, DownloadError, DownloadRequest, DownloadService};
 use crate::features::email::link_mail::{
-    cooldown, hourly_room, sender_name, LinkMail, MAX_LINK_ADDRESSES, REVERSE_SHARE_INVITES,
+    self, address_cooldown, hourly_room, sender_name, LinkMail, MAX_LINK_ADDRESSES,
+    REVERSE_SHARE_INVITES,
 };
 use crate::features::email::model::{DisplayText, MailParams};
 use crate::features::email::EmailService;
@@ -30,6 +31,8 @@ use crate::features::files::FileId;
 use crate::features::folders::{resolve_writable_folder, FolderError, FolderId};
 use crate::features::quota::service::{decrement_used, increment_used, QuotaService};
 use crate::features::settings::SettingsHandle;
+use crate::features::transfers::cancel::{close_live_session, Closing};
+use crate::features::transfers::model::TransferSessionId;
 use crate::features::users::model::UserId;
 use crate::infra::crypto::hkdf::KeyRing;
 use crate::infra::crypto::password::hash_password;
@@ -54,6 +57,7 @@ use super::model::{
     ReverseShareChange, ReverseShareId, ReverseShareInviteId, ReverseShareInviteView,
     ReverseShareRecord, ReverseShareView, DELETE_BATCH, PUBLIC_ID_LEN,
 };
+use super::reaper::remove_link_batch;
 use super::repo::{self, InsertReverseShare, StoredReverseShare};
 
 static SORT_FIELDS: [SortField; 2] = [
@@ -476,6 +480,10 @@ impl ReverseShareService {
                     .await?
                     .ok_or(ReverseShareError::NotFound)?;
                 ensure_mailable(&record, now)?;
+                let settings = self.settings.load();
+                if !link_mail::enabled(&settings) {
+                    return Err(link_mail_disabled());
+                }
                 let parent = id.to_string();
                 let existing = REVERSE_SHARE_INVITES.list(tx.executor(), &parent).await?;
                 let mut fresh: Vec<&Email> = Vec::new();
@@ -486,10 +494,16 @@ impl ReverseShareService {
                         .find(|row| row.email_normalized == email.normalized())
                     {
                         None => fresh.push(email),
-                        Some(row) if cooldown(row.last_mailed_at, now).is_none() => {
-                            again.push((row.id.clone(), row.email.clone()));
+                        // Mailed again only once the owner's cooldown for
+                        // the address has passed, otherwise left alone.
+                        Some(row) => {
+                            if address_cooldown(tx.executor(), caller.owner, email, now)
+                                .await?
+                                .is_none()
+                            {
+                                again.push((row.id.clone(), row.email.clone()));
+                            }
                         }
-                        Some(_) => {}
                     }
                 }
                 if existing.len() + fresh.len() > MAX_LINK_ADDRESSES {
@@ -502,10 +516,11 @@ impl ReverseShareService {
                         .map(ReverseShareInviteView::from)
                         .collect());
                 }
-                let smtp = self.settings.load().smtp.is_available();
+                let smtp = settings.smtp.is_available();
                 if smtp {
+                    let cap = settings.public_links.link_mail_instance_hourly_limit;
                     if let Some(limit) =
-                        hourly_room(tx.executor(), caller.owner, now, needed).await?
+                        hourly_room(tx.executor(), caller.owner, now, needed, cap).await?
                     {
                         return Err(ReverseShareError::MailLimited(limit));
                     }
@@ -579,19 +594,25 @@ impl ReverseShareService {
                         .await?
                         .ok_or(ReverseShareError::InviteNotFound)?;
                     ensure_mailable(&record, now)?;
-                    let smtp = self.settings.load().smtp.is_available();
+                    let settings = self.settings.load();
+                    if !link_mail::enabled(&settings) {
+                        return Err(link_mail_disabled());
+                    }
+                    let smtp = settings.smtp.is_available();
+                    let email = Email::parse(&row.email)
+                        .map_err(|_| ReverseShareError::RepositoryInvariant { column: "email" })?;
                     if smtp {
-                        if let Some(limit) = cooldown(row.last_mailed_at, now) {
+                        let cooling = address_cooldown(tx.executor(), caller.owner, &email, now);
+                        if let Some(limit) = cooling.await? {
                             return Err(ReverseShareError::MailLimited(limit));
                         }
+                        let cap = settings.public_links.link_mail_instance_hourly_limit;
                         if let Some(limit) =
-                            hourly_room(tx.executor(), caller.owner, now, 1).await?
+                            hourly_room(tx.executor(), caller.owner, now, 1, cap).await?
                         {
                             return Err(ReverseShareError::MailLimited(limit));
                         }
                     }
-                    let email = Email::parse(&row.email)
-                        .map_err(|_| ReverseShareError::RepositoryInvariant { column: "email" })?;
                     let params = self.invite_params(tx, caller.owner, &record).await?;
                     let mail = LinkMail {
                         owner: caller.owner,
@@ -684,9 +705,12 @@ impl ReverseShareService {
         })
     }
 
-    /// Hides the link at once, ends its upload sessions and transfers, then
-    /// removes its received files in batches. The link row itself is purged
-    /// when no transfer history refers to it any more.
+    /// Hides the link and frees its alias at once, ends its upload sessions
+    /// and transfers (giving their quota holds back), then removes its
+    /// received files in batches. The link row itself is purged when no
+    /// transfer history refers to it any more; until then the transfer
+    /// reaper retries the purge. A delete that was interrupted is resumed by
+    /// deleting again.
     pub async fn delete(
         &self,
         caller: &ReverseShareCaller,
@@ -719,24 +743,26 @@ impl ReverseShareService {
                 },
             )
             .await?;
-        if !live.is_empty() {
-            // The finalizer refuses every item of a link that is being
-            // deleted; marking the sessions canceled stops new bytes.
+        for session in &live {
+            // Every live transfer ends now: its items are canceled, staged
+            // bytes are released for cleanup and its quota hold is settled.
+            let Ok(session) = session.parse::<TransferSessionId>() else {
+                continue;
+            };
             self.pools
                 .write_tx(
                     self.clock.as_ref(),
                     "reverse_shares.delete_cancel",
                     async |tx| {
-                        for session in &live {
-                            sqlx::query(
-                                "UPDATE transfer_sessions SET cancel_requested = 1, updated_at = ?2
-                              WHERE id = ?1 AND state IN ('created','uploading','finalizing')",
-                            )
-                            .bind(session)
-                            .bind(now.to_string())
-                            .execute(tx.executor())
-                            .await?;
-                        }
+                        close_live_session(
+                            tx,
+                            self.clock.as_ref(),
+                            &self.quota,
+                            session,
+                            Closing::Withdrawn,
+                            now,
+                        )
+                        .await?;
                         Ok::<_, ReverseShareError>(())
                     },
                 )
@@ -750,7 +776,7 @@ impl ReverseShareService {
                 .write_tx(
                     self.clock.as_ref(),
                     "reverse_shares.delete_files",
-                    async |tx| self.remove_batch(tx, caller.owner, id).await,
+                    async |tx| remove_link_batch(tx, self.clock.as_ref(), caller.owner, id).await,
                 )
                 .await?;
             files += removed.0;
@@ -780,54 +806,17 @@ impl ReverseShareService {
             .await
     }
 
-    async fn remove_batch(
-        &self,
-        tx: &mut WriteTx<'_>,
-        owner: UserId,
-        id: ReverseShareId,
-    ) -> Result<(u64, u64), ReverseShareError> {
-        let limit = i64::try_from(DELETE_BATCH).unwrap_or(i64::MAX);
-        let doomed = repo::doomed_received(tx.executor(), id, limit).await?;
-        if doomed.is_empty() {
-            return Ok((0, 0));
-        }
-        let mut bytes = ByteSize::ZERO;
-        for file in &doomed {
-            if !repo::delete_received(tx.executor(), owner, &file.id).await? {
-                return Err(ReverseShareError::RepositoryInvariant {
-                    column: "received_files",
-                });
-            }
-            bytes = bytes
-                .checked_add(size_of(file.size_bytes)?)
-                .ok_or(ReverseShareError::RepositoryInvariant { column: "size" })?;
-        }
-        let objects: Vec<StorageObjectId> =
-            doomed.iter().map(|file| file.storage_object_id).collect();
-        tombstone(
-            tx,
-            self.clock.as_ref(),
-            &objects,
-            DeletionReason::ReverseShareDeleted,
-        )
-        .await?;
-        decrement_used(tx, owner, bytes).await?;
-        let count = i64::try_from(doomed.len()).unwrap_or(i64::MAX);
-        repo::remove_received_counters(tx.executor(), &id.to_string(), count, bytes.to_i64())
-            .await?;
-        Ok((u64::try_from(doomed.len()).unwrap_or(u64::MAX), bytes.get()))
-    }
-
     pub async fn files(
         &self,
         owner: UserId,
         id: ReverseShareId,
     ) -> Result<Vec<ReceivedFileView>, ReverseShareError> {
+        let now = self.now()?;
         let reader = self.pools.reader().executor();
         repo::find_owned(reader, owner, id)
             .await?
             .ok_or(ReverseShareError::NotFound)?;
-        let records = repo::list_received(reader, owner, id).await?;
+        let records = repo::list_received(reader, owner, id, now).await?;
         Ok(records.into_iter().map(ReceivedFileView::from).collect())
     }
 
@@ -841,7 +830,7 @@ impl ReverseShareService {
             .await?
             .ok_or(ReverseShareError::NotFound)?;
         let limit = i64::from(self.zip_max_entries).saturating_add(1);
-        let entries = repo::archive_entries(reader, owner, id, limit).await?;
+        let entries = repo::archive_entries(reader, owner, id, limit, self.now()?).await?;
         if entries.is_empty() {
             return Err(ReverseShareError::ReceivedNotFound);
         }
@@ -882,6 +871,7 @@ impl ReverseShareService {
         disposition: DispositionType,
         headers: &HeaderMap,
     ) -> Result<Delivery, DownloadError> {
+        self.ensure_retained(owner, id).await?;
         self.downloads
             .deliver(DownloadRequest {
                 owner,
@@ -898,7 +888,29 @@ impl ReverseShareService {
         id: ReceivedFileId,
         headers: &HeaderMap,
     ) -> Result<Delivery, DownloadError> {
+        self.ensure_retained(owner, id).await?;
         self.downloads.preview(owner, id, headers).await
+    }
+
+    /// A received file past its retention is gone for its owner even before
+    /// the reaper removes it.
+    async fn ensure_retained(
+        &self,
+        owner: UserId,
+        id: ReceivedFileId,
+    ) -> Result<(), DownloadError> {
+        let now = self.now().map_err(|_| DownloadError::NotFound)?;
+        match repo::find_received(self.pools.reader().executor(), owner, id, now).await {
+            Ok(Some(_)) => Ok(()),
+            Ok(None) => Err(DownloadError::NotFound),
+            Err(error) => {
+                tracing::error!(
+                    kind = error.kind(),
+                    "a received file could not be looked up"
+                );
+                Err(DownloadError::NotFound)
+            }
+        }
     }
 
     pub async fn delete_received(
@@ -909,7 +921,7 @@ impl ReverseShareService {
         let now = self.now()?;
         self.pools
             .write_tx(self.clock.as_ref(), "received_files.delete", async |tx| {
-                let found = repo::find_received(tx.executor(), caller.owner, id)
+                let found = repo::find_received(tx.executor(), caller.owner, id, now)
                     .await?
                     .ok_or(ReverseShareError::ReceivedNotFound)?;
                 if !repo::delete_received(tx.executor(), caller.owner, &id.to_string()).await? {
@@ -959,9 +971,14 @@ impl ReverseShareService {
         folder: Option<FolderId>,
         claim: &Claim,
     ) -> Result<CopiedFileView, ReverseShareError> {
-        let source = repo::find_received(self.pools.reader().executor(), caller.owner, id)
-            .await?
-            .ok_or(ReverseShareError::ReceivedNotFound)?;
+        let source = repo::find_received(
+            self.pools.reader().executor(),
+            caller.owner,
+            id,
+            self.now()?,
+        )
+        .await?
+        .ok_or(ReverseShareError::ReceivedNotFound)?;
         let configured = self.storage.describe().provider;
         let provider = parse_provider(&source.provider)
             .ok_or(ReverseShareError::RepositoryInvariant { column: "provider" })?;
@@ -1296,6 +1313,13 @@ async fn hash(password: String) -> Result<Secret<String>, ReverseShareError> {
         .await
         .map_err(|_| ReverseShareError::Crypto)?
         .map_err(ReverseShareError::from)
+}
+
+/// The administrator turned link mails off.
+fn link_mail_disabled() -> ReverseShareError {
+    ReverseShareError::Api(ApiError::new(
+        crate::domain::error_code::ErrorCode::LinkMailDisabled,
+    ))
 }
 
 #[cfg(test)]

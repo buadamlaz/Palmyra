@@ -61,7 +61,7 @@ function installMfaServer({
 }
 
 async function passwordStep(user: User) {
-  await user.type(await screen.findByLabelText("E-mail or username"), "ada");
+  await user.type(await screen.findByLabelText("Email or username"), "ada");
   await user.type(screen.getByLabelText("Password"), "correct horse battery");
   await user.click(screen.getByRole("button", { name: "Sign in" }));
   return screen.findByRole("heading", { level: 1, name: "Two-factor authentication" });

@@ -5,9 +5,12 @@
   "expires": "Wygasa: {{date}}",
   "folder": "Folder",
   "root": "Katalog główny",
-  "search": "Szukaj plików...",
-  "selected": "Zaznaczono: {{count}}",
-  "grantLost": "Twój dostęp do tego udziału wygasł. Otwórz go ponownie, aby kontynuować.",
+  "search": "Szukaj plików…",
+  "selected_one": "Zaznaczono {{count}} element",
+  "selected_few": "Zaznaczono {{count}} elementy",
+  "selected_many": "Zaznaczono {{count}} elementów",
+  "selected_other": "Zaznaczono {{count}} elementu",
+  "grantLost": "Twój dostęp do tego udostępnienia wygasł. Otwórz je ponownie, aby kontynuować.",
   "view": {
     "table": "Tabela",
     "grid": "Siatka"
@@ -34,12 +37,13 @@
     "unavailable": "Tego pliku nie można tu wyświetlić. Pobierz go zamiast tego."
   },
   "empty": {
-    "title": "Ten udział nie zawiera plików",
-    "text": "Osoba, która go udostępniła, mogła je usunąć.",
+    "title": "To udostępnienie nie zawiera plików",
+    "text": "Osoba, która je udostępniła, mogła usunąć pliki.",
+    "folder": "Ten folder jest pusty",
     "search": "Brak pasujących plików"
   },
   "password": {
-    "title": "Ten udział jest chroniony hasłem",
+    "title": "To udostępnienie jest chronione hasłem",
     "text": "Wpisz hasło, aby zobaczyć „{{name}}”.",
     "textUnnamed": "Wpisz hasło, aby zobaczyć udostępnione pliki.",
     "label": "Hasło",
@@ -49,7 +53,7 @@
   },
   "unavailable": {
     "title": "Ten link jest niedostępny",
-    "text": "Udział mógł wygasnąć, osiągnąć limit pobrań lub zostać usunięty przez właściciela. Jeśli nadal potrzebujesz plików, poproś osobę, która je udostępniła, o nowy link.",
+    "text": "Udostępnienie mogło wygasnąć, osiągnąć limit pobrań lub zostać usunięte przez właściciela. Jeśli nadal potrzebujesz plików, poproś osobę, która je udostępniła, o nowy link.",
     "home": "Przejdź do strony głównej"
   },
   "receive": {
@@ -57,13 +61,16 @@
     "rules": {
       "types": "Akceptowane: {{list}}",
       "size": "Do {{size}} na plik",
-      "files": "Jeszcze {{n}} plików",
+      "files_one": "Jeszcze {{n}} plik",
+      "files_few": "Jeszcze {{n}} pliki",
+      "files_many": "Jeszcze {{n}} plików",
+      "files_other": "Jeszcze {{n}} pliku",
       "total": "Zostało {{size}}",
       "expires": "Otwarte do {{date}}"
     },
     "drop": {
       "title": "Upuść pliki tutaj lub kliknij, aby wybrać",
-      "text": "Twoje pliki trafiają prosto do osoby, która przesłała ci ten link."
+      "text": "Twoje pliki trafiają prosto do osoby, która przesłała Ci ten link."
     },
     "remove": "Usuń {{name}}",
     "fields": {
@@ -78,23 +85,37 @@
       "type": "Ten typ pliku nie jest akceptowany.",
       "size": "Większy niż {{size}}.",
       "empty": "Pustych plików nie można wysłać.",
-      "files": "Ten link przyjmie jeszcze tylko {{n}} plików.",
+      "files_one": "Ten link przyjmie jeszcze tylko {{n}} plik.",
+      "files_few": "Ten link przyjmie jeszcze tylko {{n}} pliki.",
+      "files_many": "Ten link przyjmie jeszcze tylko {{n}} plików.",
+      "files_other": "Ten link przyjmie jeszcze tylko {{n}} pliku.",
       "total": "Wybrane pliki są większe niż {{size}}, które ten link jeszcze przyjmuje."
     },
     "send": "Wyślij",
-    "sendCount": "Wyślij pliki: {{n}}",
+    "sendCount_one": "Wyślij {{n}} plik",
+    "sendCount_few": "Wyślij {{n}} pliki",
+    "sendCount_many": "Wyślij {{n}} plików",
+    "sendCount_other": "Wyślij {{n}} pliku",
     "progress": {
       "title": "Przesyłanie: {{sent}} z {{total}}"
     },
     "done": {
       "title": "Pliki wysłane",
       "partial": "Nie udało się wysłać niektórych plików",
-      "text": "Dostarczono pliki: {{n}}.",
+      "text_one": "Dostarczono {{n}} plik.",
+      "text_few": "Dostarczono {{n}} pliki.",
+      "text_many": "Dostarczono {{n}} plików.",
+      "text_other": "Dostarczono {{n}} pliku.",
       "again": "Wyślij więcej plików"
     },
     "unavailable": {
-      "title": "Ten link do przesyłania jest niedostępny",
+      "title": "Ten link do odbioru jest niedostępny",
       "text": "Mógł wygasnąć, osiągnąć limit lub zostać wyłączony przez właściciela. Poproś osobę, która go wysłała, o nowy link."
+    },
+    "failed": {
+      "title": "Twoje pliki nie zostały wysłane",
+      "text": "Żaden z plików nie dotarł. Sprawdź komunikat poniżej i spróbuj ponownie.",
+      "retry": "Spróbuj ponownie"
     }
   }
 }

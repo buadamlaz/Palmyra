@@ -1,11 +1,7 @@
 {
-  "title": "Yönetim",
   "sections": {
-    "label": "Yönetim bölümleri",
     "users": "Kullanıcılar",
-    "security": "Güvenlik",
-    "smtp": "SMTP",
-    "providers": "Sağlayıcılar"
+    "security": "Güvenlik"
   },
   "common": {
     "cancel": "İptal",
@@ -25,12 +21,12 @@
   },
   "tags": {
     "locked": "Kilitli",
-    "mustChangePassword": "Parolayı değiştirmeli",
+    "mustChangePassword": "Şifreyi değiştirmeli",
     "ssoOnly": "Yalnızca SSO",
     "twoFactor": "2FA açık"
   },
   "secret": {
-    "done": "Bitti",
+    "done": "Tamam",
     "notShownAgain": "Bu bir daha gösterilmeyecek. Şimdi kopyalayın ve güvenli bir yerde saklayın.",
     "copy": "Kopyala",
     "copied": "Panoya kopyalandı.",
@@ -44,7 +40,8 @@
     "attempts": "deneme",
     "minutes": "dakika",
     "hours": "saat",
-    "days": "gün"
+    "days": "gün",
+    "mailsPerHour": "e-posta / saat"
   },
   "quota": {
     "unlimited": "Sınırsız"
@@ -59,6 +56,7 @@
     "required": "Bu alan zorunludur.",
     "email": "Geçerli bir e-posta adresi girin.",
     "integer": "Tam sayı girin.",
+    "between": "{{min}} ile {{max}} arasında bir sayı girin.",
     "quota": "0 ile desteklenen en büyük boyut arasında bir değer girin.",
     "invalid": "Bu değer geçerli değil.",
     "passwordTooShort": "En az {{minLength}} karakter kullanın."
@@ -74,7 +72,7 @@
   },
   "users": {
     "title": "Kullanıcılar",
-    "description": "Hesap oluşturun, erişimi yönetin ve bu örneğin depolamasını izleyin.",
+    "description": "Hesap oluşturun, erişimi yönetin ve bu sunucudaki depolama kullanımını izleyin.",
     "views": {
       "label": "Kullanıcılar veya davetler",
       "users": "Kullanıcılar",
@@ -118,7 +116,7 @@
     "filters": {
       "label": "Kullanıcıları filtrele",
       "search": "Kullanıcı ara",
-      "searchPlaceholder": "Ad, kullanıcı adı veya e-posta ile ara",
+      "searchPlaceholder": "Ad, kullanıcı adı veya e-posta ile ara…",
       "role": "Rol",
       "status": "Durum",
       "sort": "Kullanıcıları sırala",
@@ -139,19 +137,19 @@
       "open": "Kullanıcı oluştur",
       "title": "Kullanıcı oluştur",
       "firstName": "Ad",
-      "lastName": "Soyad",
+      "lastName": "Soyadı",
       "username": "Kullanıcı adı",
       "email": "E-posta adresi",
       "role": "Rol",
       "locale": "Dil",
-      "instanceLocale": "Örnek varsayılanı",
-      "password": "Geçici parola",
-      "passwordHintLocal": "Kullanıcı bu parolayla oturum açar. Güvenli bir kanaldan paylaşın.",
-      "passwordHintSso": "İsteğe bağlı. Harici bir sağlayıcıyla oturum açmak üzere yerel parolası olmayan bir hesap oluşturmak için boş bırakın.",
-      "requirePasswordChange": "İlk oturum açmada yeni parola iste",
+      "instanceLocale": "Sunucu varsayılanı",
+      "password": "Geçici şifre",
+      "passwordHintLocal": "Kullanıcı bu şifreyle oturum açar. Güvenli bir kanaldan paylaşın.",
+      "passwordHintSso": "İsteğe bağlı. Harici bir sağlayıcıyla oturum açmak üzere yerel şifresi olmayan bir hesap oluşturmak için boş bırakın.",
+      "requirePasswordChange": "İlk oturum açmada yeni şifre iste",
       "active": "Hesap etkin",
       "quota": "Depolama kotası",
-      "quotaInherit": "Örnek varsayılanı",
+      "quotaInherit": "Sunucu varsayılanı",
       "quotaCustom": "Özel miktar",
       "quotaAmount": "Kota",
       "submit": "Kullanıcı oluştur",
@@ -166,8 +164,8 @@
       "role": "Rol",
       "status": "Durum",
       "createdBy": "Oluşturan",
-      "created": "Oluşturulma",
-      "expires": "Bitiş",
+      "created": "Oluşturulma tarihi",
+      "expires": "Son kullanma tarihi",
       "lastSent": "Son gönderim",
       "actions": "İşlemler"
     },
@@ -196,7 +194,7 @@
     },
     "revoke": {
       "title": "Bu davet iptal edilsin mi?",
-      "description": "{{email}} için davet bağlantısı hemen çalışmayı bırakır.",
+      "description": "{{email}} için davet linki hemen çalışmaz hale gelir.",
       "confirm": "Daveti iptal et"
     },
     "create": {
@@ -205,16 +203,16 @@
       "email": "E-posta adresi",
       "role": "Rol",
       "expiry": "Geçerlilik süresi",
-      "expiryHint": "Örneğin davet geçerlilik süresini kullanmak için boş bırakın.",
+      "expiryHint": "Sunucunun varsayılan davet geçerlilik süresini kullanmak için boş bırakın.",
       "sendEmail": "Daveti e-postayla gönder",
-      "sendEmailHint": "Palmyra bağlantıyı yukarıdaki adrese e-postayla gönderir.",
-      "sendEmailOff": "E-posta yapılandırılmadığı için kendiniz paylaşacağınız bir bağlantı alacaksınız.",
+      "sendEmailHint": "Palmyra linki yukarıdaki adrese e-postayla gönderir.",
+      "sendEmailOff": "E-posta yapılandırılmadığı için kendiniz paylaşacağınız bir link alacaksınız.",
       "submit": "Davet oluştur"
     },
     "link": {
-      "title": "Davet bağlantısı",
-      "description": "Bu bağlantıyı davet ettiğiniz kişiye gönderin. Bağlantıya sahip herkes hesabı oluşturabilir.",
-      "label": "Davet bağlantısı"
+      "title": "Davet linki",
+      "description": "Bu linki davet ettiğiniz kişiye gönderin. Linke sahip herkes hesabı oluşturabilir.",
+      "label": "Davet linki"
     }
   },
   "detail": {
@@ -228,7 +226,7 @@
       "title": "Kimlik",
       "description": "Ad ve kullanıcı adı. E-posta adresi ve rol ayrı yönetilir.",
       "firstName": "Ad",
-      "lastName": "Soyad",
+      "lastName": "Soyadı",
       "username": "Kullanıcı adı",
       "memberSince": "{{date}} tarihinden beri üye",
       "save": "Değişiklikleri kaydet",
@@ -239,7 +237,7 @@
       "description": "Adres değişikliği doğrulama gerektirir. O zamana kadar mevcut adres çalışmaya devam eder.",
       "current": "Mevcut adres",
       "newLabel": "Yeni e-posta adresi",
-      "hint": "Yeni adrese bir doğrulama bağlantısı gönderilir. Onaylanana kadar hiçbir şey değişmez.",
+      "hint": "Yeni adrese bir doğrulama linki gönderilir. Onaylanana kadar hiçbir şey değişmez.",
       "request": "E-posta değişikliğini başlat",
       "resend": "Doğrulamayı yeniden gönder",
       "cancel": "Değişikliği iptal et",
@@ -252,7 +250,7 @@
       },
       "cancelDialog": {
         "title": "Bekleyen değişiklik iptal edilsin mi?",
-        "description": "{{email}} için doğrulama bağlantısı çalışmayı bırakır. Mevcut adres değişmez.",
+        "description": "{{email}} için doğrulama linki çalışmaz hale gelir. Mevcut adres değişmez.",
         "confirm": "Değişikliği iptal et"
       }
     },
@@ -263,10 +261,10 @@
       "roleSelect": "Yeni rol",
       "roleSave": "Rolü değiştir",
       "status": "Durum",
-      "localPassword": "Parola",
-      "passwordLocal": "Yerel parola ayarlı",
-      "passwordSso": "Yerel parola yok (yalnızca SSO)",
-      "mustChange": "Parolayı değiştirmeli",
+      "localPassword": "Şifre",
+      "passwordLocal": "Yerel şifre ayarlı",
+      "passwordSso": "Yerel şifre yok (yalnızca SSO)",
+      "mustChange": "Şifreyi değiştirmeli",
       "twoFactor": "İki adımlı doğrulama",
       "twoFactorOn": "Açık",
       "twoFactorOff": "Kapalı",
@@ -277,7 +275,7 @@
       "unlock": "Kilidi aç",
       "lockoutCounters": "{{failed}} başarısız deneme · şimdiye kadar {{locks}} kilit",
       "sessions": "Etkin oturumlar",
-      "trustedDevices": "Güvenilen cihazlar",
+      "trustedDevices": "Güvenilir cihazlar",
       "identityLinks": "Bağlı kimlikler ({{links}})",
       "linkState": {
         "active": "Etkin",
@@ -289,8 +287,8 @@
         "auto_provision": "İlk oturum açmada oluşturuldu"
       },
       "linkLastLogin": "son oturum açma {{date}}",
-      "resetPassword": "Parolayı sıfırla",
-      "noLocalPasswordHint": "Bu hesap harici bir sağlayıcıyla oturum açar ve sıfırlanacak yerel parolası yoktur.",
+      "resetPassword": "Şifreyi sıfırla",
+      "noLocalPasswordHint": "Bu hesap harici bir sağlayıcıyla oturum açar ve sıfırlanacak yerel şifresi yoktur.",
       "notice": {
         "roleChanged": "Rol değiştirildi. Kullanıcının her yerdeki oturumu kapatıldı.",
         "unlocked": "Hesabın kilidi açıldı."
@@ -301,14 +299,14 @@
         "confirm": "Rolü değiştir"
       },
       "resetDialog": {
-        "title": "{{name}} kullanıcısının parolası sıfırlansın mı?",
-        "description": "Bir kez gösterilecek geçici bir parola oluşturulur. Kullanıcının her yerdeki oturumu kapatılır ve bir sonraki oturum açışında yeni parola seçmesi gerekir.",
-        "confirm": "Parolayı sıfırla"
+        "title": "{{name}} kullanıcısının şifresi sıfırlansın mı?",
+        "description": "Bir kez gösterilecek geçici bir şifre oluşturulur. Kullanıcının her yerdeki oturumu kapatılır ve bir sonraki oturum açışında yeni şifre seçmesi gerekir.",
+        "confirm": "Şifreyi sıfırla"
       },
       "resetResult": {
-        "title": "Geçici parola",
-        "description": "Bu parolayı {{name}} ile güvenli bir kanaldan paylaşın. Oturum açarken değiştirmesi gerekir.",
-        "label": "Geçici parola"
+        "title": "Geçici şifre",
+        "description": "Bu şifreyi {{name}} ile güvenli bir kanaldan paylaşın. Oturum açarken değiştirmesi gerekir.",
+        "label": "Geçici şifre"
       }
     },
     "storage": {
@@ -316,11 +314,11 @@
       "description": "Dosyalarım ve Alınanlar'daki kullanım ile bu kullanıcıya uygulanan kota.",
       "used": "Kullanılan depolama",
       "effective": "Geçerli kota",
-      "instanceDefault": "Örnek varsayılanı",
+      "instanceDefault": "Sunucu varsayılanı",
       "files": "Dosyalar",
       "receivedFiles": "Alınan dosyalar",
       "shares": "Paylaşımlar",
-      "reverseShares": "Ters paylaşımlar",
+      "reverseShares": "Dosya alma linkleri",
       "overrideTitle": "Kota geçersiz kılma",
       "saved": "Kota güncellendi.",
       "belowUsage": {
@@ -328,7 +326,7 @@
         "description": "Hiçbir şey silinmez. Kullanım kotanın altına düşene kadar kullanıcı yeni dosya ekleyemez."
       },
       "modes": {
-        "inherit": "Örnek varsayılanını kullan ({{value}})",
+        "inherit": "Sunucu varsayılanını kullan ({{value}})",
         "unlimited": "Sınırsız",
         "bytes": "Özel miktar"
       },
@@ -341,10 +339,11 @@
       "description": "Bu kullanıcının şu anda oturum açtığı yerler.",
       "none": "Bu kullanıcının etkin oturumu yok.",
       "listLabel": "Etkin oturumlar",
-      "more": "Ve {{more}} oturum daha.",
+      "more_one": "Ve {{more}} oturum daha.",
+      "more_other": "Ve {{more}} oturum daha.",
       "unknownDevice": "Bilinmeyen cihaz",
       "origin": {
-        "password": "Parola",
+        "password": "Şifre",
         "external": "Harici sağlayıcı"
       },
       "ip": "IP {{ip}}",
@@ -356,7 +355,7 @@
       "title": "Etkisi yüksek işlemler",
       "description": "Bu işlemler hemen yürürlüğe girer.",
       "notice": {
-        "deactivated": "Kullanıcı devre dışı bırakıldı ve her yerden çıkış yaptırıldı.",
+        "deactivated": "Kullanıcı devre dışı bırakıldı ve tüm oturumları kapatıldı.",
         "activated": "Kullanıcı yeniden etkinleştirildi.",
         "sessionsRevoked": "Bu kullanıcının tüm oturumları kapatıldı."
       },
@@ -370,22 +369,22 @@
       },
       "activate": {
         "title": "Bu kullanıcıyı yeniden etkinleştir",
-        "description": "Kullanıcının yeniden oturum açmasına izin verir. Daha önce iptal edilen oturumlar iptal kalır.",
+        "description": "Kullanıcı yeniden oturum açabilir. Daha önce kapatılan oturumlar kapalı kalır.",
         "action": "Kullanıcıyı yeniden etkinleştir"
       },
       "revoke": {
         "title": "Tüm oturumları kapat",
-        "description": "Bu kullanıcının her oturumunu sonlandırır. Güvenilen cihazlar korunur.",
-        "action": "Her yerden çıkış yaptır",
-        "dialogTitle": "{{name}} her yerden çıkış yaptırılsın mı?",
-        "dialogDescription": "Bu kullanıcının her oturumu hemen sona erer ve yeniden oturum açması gerekir.",
-        "confirm": "Her yerden çıkış yaptır"
+        "description": "Bu kullanıcının tüm oturumlarını sonlandırır. Güvenilir cihazlar korunur.",
+        "action": "Tüm oturumları kapat",
+        "dialogTitle": "{{name}} için tüm oturumlar kapatılsın mı?",
+        "dialogDescription": "Bu kullanıcının tüm oturumları hemen sona erer ve yeniden oturum açması gerekir.",
+        "confirm": "Tüm oturumları kapat"
       }
     }
   },
   "settings": {
     "title": "Güvenlik ve ilkeler",
-    "description": "Tüm örneği kapsayan ilkeler. Her bölüm ayrı kaydedilir.",
+    "description": "Sunucu genelindeki ilkeler. Her bölüm ayrı kaydedilir.",
     "save": "Değişiklikleri kaydet",
     "saved": "Ayarlar kaydedildi.",
     "errors": {
@@ -397,12 +396,12 @@
     },
     "general": {
       "title": "Genel",
-      "description": "Örnek adı, varsayılan dil ve ziyaretçilerin alt bilgide gördükleri.",
-      "appName": "Örnek adı",
+      "description": "Sunucu adı, varsayılan dil ve ziyaretçilerin alt bilgide gördükleri.",
+      "appName": "Sunucu adı",
       "appDescription": "Açıklama",
       "defaultLocale": "Varsayılan dil",
       "thumbnailSourceLimit": "Küçük resim kaynak sınırı",
-      "thumbnailSourceLimitHint": "Palmyra'ın küçük resim oluşturduğu en büyük görsel.",
+      "thumbnailSourceLimitHint": "Palmyra'nın küçük resim oluşturduğu en büyük görsel.",
       "thumbnailLimits": {
         "64MiB": "64 MiB",
         "128MiB": "128 MiB",
@@ -415,42 +414,42 @@
     },
     "security": {
       "title": "Oturum açma ve oturumlar",
-      "description": "Parola kuralları, kilitleme, oturum süresi ve iki adımlı doğrulama ilkesi.",
+      "description": "Şifre kuralları, kilitleme, oturum süresi ve iki adımlı doğrulama ilkesi.",
       "groups": {
-        "passwords": "Parolalar",
+        "passwords": "Şifreler",
         "signIn": "Oturum açma koruması",
         "sessions": "Oturumlar",
-        "links": "Bağlantılar ve davetler",
+        "links": "Linkler ve davetler",
         "twoFactor": "İki adımlı doğrulama",
-        "trustedDevices": "Güvenilen cihazlar"
+        "trustedDevices": "Güvenilir cihazlar"
       },
       "fields": {
-        "passwordMinLength": "Hesap parolası en az uzunluğu",
-        "publicLinkPasswordMinLength": "Herkese açık bağlantı parolası en az uzunluğu",
-        "maxLoginAttempts": "Kilitlenmeden önceki başarısız oturum açma",
+        "passwordMinLength": "Hesap şifresi için en az karakter sayısı",
+        "publicLinkPasswordMinLength": "Link şifresi için en az karakter sayısı",
+        "maxLoginAttempts": "Kilitlenmeden önce izin verilen başarısız oturum açma sayısı",
         "loginLockoutMinutes": "Kilit süresi",
         "sessionIdleDays": "Oturum boşta kalma süresi",
         "sessionAbsoluteDays": "En uzun oturum süresi",
         "recentAuthMinutes": "Yeniden doğrulama penceresi",
-        "passwordResetValidityMinutes": "Parola sıfırlama bağlantısı geçerliliği",
-        "inviteValidityHours": "Varsayılan davet geçerliliği",
-        "trustedDeviceDurationDays": "Güvenilen cihaz süresi",
+        "passwordResetValidityMinutes": "Şifre sıfırlama linkinin geçerlilik süresi",
+        "inviteValidityHours": "Varsayılan davet geçerlilik süresi",
+        "trustedDeviceDurationDays": "Güvenilir cihaz süresi",
         "twoFactorRequired": "Yerel hesaplar için iki adımlı doğrulamayı zorunlu kıl",
-        "trustedDevicesEnabled": "Güvenilen cihazlara izin ver"
+        "trustedDevicesEnabled": "Güvenilir cihazlara izin ver"
       },
       "hints": {
-        "passwordMinLength": "Yeni parolalar için geçerlidir.",
-        "publicLinkPasswordMinLength": "Paylaşımların ve ters paylaşımların parolaları için geçerlidir.",
+        "passwordMinLength": "Yeni şifreler için geçerlidir.",
+        "publicLinkPasswordMinLength": "Paylaşım ve dosya alma linklerinin şifreleri için geçerlidir.",
         "maxLoginAttempts": "Hesap kilitlenmeden önceki art arda başarısız deneme sayısı.",
         "loginLockoutMinutes": "Kilitlenen bir hesabın ne kadar süre kilitli kalacağı.",
         "sessionIdleDays": "Oturumlar bu kadar etkinlik olmadan sona erer.",
         "sessionAbsoluteDays": "Oturumlar ne kadar etkin olursa olsun bu süre sonunda biter.",
-        "recentAuthMinutes": "Doğrulanan bir parolanın hassas işlemler için ne kadar geçerli sayılacağı.",
-        "passwordResetValidityMinutes": "E-postayla gönderilen sıfırlama bağlantısının ne kadar çalışacağı.",
-        "inviteValidityHours": "Bir davetin kendi bitiş zamanı yoksa kullanılır.",
-        "trustedDeviceDurationDays": "Güvenilen bir cihazın ikinci adımı ne kadar atlayacağı.",
-        "twoFactorRequired": "Yerel hesapların Palmyra'ı kullanabilmek için önce kurulum yapması gerekir.",
-        "trustedDevicesEnabled": "İnsanların güvendikleri cihazlarda ikinci adımı atlamasına izin verir."
+        "recentAuthMinutes": "Doğrulanan bir şifrenin hassas işlemler için ne kadar geçerli sayılacağı.",
+        "passwordResetValidityMinutes": "E-postayla gönderilen sıfırlama linkinin ne kadar süre çalışacağı.",
+        "inviteValidityHours": "Kendi son kullanma tarihi olmayan davetler için kullanılır.",
+        "trustedDeviceDurationDays": "Güvenilir bir cihazın ikinci adımı ne kadar süre atlayacağı.",
+        "twoFactorRequired": "Yerel hesapların Palmyra'yı kullanabilmek için önce iki adımlı doğrulamayı kurması gerekir.",
+        "trustedDevicesEnabled": "Kullanıcıların güvendikleri cihazlarda ikinci adımı atlamasına izin verir."
       }
     },
     "quotas": {
@@ -466,16 +465,21 @@
       }
     },
     "publicLinks": {
-      "title": "Herkese açık bağlantılar",
-      "description": "Paylaşımların ve ters paylaşımların ne kadar süre erişilebilir kalabileceği.",
-      "noMaximum": "En uzun ömür yok",
-      "maxLifetime": "Bağlantının en uzun ömrü",
-      "hint": "Daha uzun bitiş süresine sahip bağlantılar oluşturulamaz."
+      "title": "Herkese açık linkler",
+      "description": "Paylaşımların ve dosya alma linklerinin ne kadar süre erişilebilir kalabileceği.",
+      "noMaximum": "Geçerlilik süresi sınırı yok",
+      "maxLifetime": "Linklerin en uzun geçerlilik süresi",
+      "hint": "Daha uzun geçerlilik süresine sahip linkler oluşturulamaz.",
+      "mailGroup": "E-postayla linkler",
+      "mailEnabled": "Kullanıcılar linkleri e-postayla gönderebilir",
+      "mailEnabledHint": "Paylaşım alıcılarına ve dosya alma linki davetlerine bu sunucudan e-posta gönderilir. Yalnızca link kopyalamaya izin vermek için kapatın.",
+      "mailHourly": "Saatlik link e-postası (tüm sunucu)",
+      "mailHourlyHint": "Sunucunun tüm kullanıcılar için kayan bir saat içinde sıraya aldığı link e-postalarının toplamı. Sınır aşılınca gönderim saat dolana kadar bekler."
     }
   },
   "smtp": {
     "pageTitle": "SMTP",
-    "pageDescription": "Davetler, parola sıfırlamaları ve bildirimler için giden e-posta.",
+    "pageDescription": "Davetler, şifre sıfırlamaları ve bildirimler için giden e-posta.",
     "title": "E-posta sunucusu",
     "description": "Palmyra e-posta olmadan da çalışır. E-posta gerektiren özellikler yapılandırılana kadar kullanılamaz.",
     "enabledTag": "Etkin",
@@ -487,8 +491,8 @@
       "security": "Bağlantı güvenliği",
       "noAuth": "Sunucu kimlik doğrulaması gerektirmiyor",
       "username": "Kullanıcı adı",
-      "password": "Parola",
-      "passwordPlaceholder": "Değiştirmek için yeni bir parola girin",
+      "password": "Şifre",
+      "passwordPlaceholder": "Değiştirmek için yeni bir şifre girin",
       "fromName": "Gönderen adı",
       "fromEmail": "Gönderen adresi",
       "allowSelfSigned": "Kendinden imzalı sertifikaya izin ver",
@@ -500,16 +504,16 @@
       "none": "Yok"
     },
     "password": {
-      "configured": "Parola yapılandırıldı",
-      "notConfigured": "Kayıtlı parola yok",
+      "configured": "Şifre yapılandırıldı",
+      "notConfigured": "Kayıtlı şifre yok",
       "willClear": "Kaydettiğinizde kaldırılacak",
       "willReplace": "Kaydettiğinizde değiştirilecek",
-      "clear": "Kayıtlı parolayı temizle",
-      "undoClear": "Kayıtlı parolayı koru",
+      "clear": "Kayıtlı şifreyi temizle",
+      "undoClear": "Kayıtlı şifreyi koru",
       "clearDialog": {
-        "title": "Kayıtlı parola temizlensin mi?",
-        "description": "Parola kaydettiğinizde kaldırılır. Kimlik doğrulaması gerektiren e-postalar, yenisini girene kadar çalışmaz.",
-        "confirm": "Parolayı temizle"
+        "title": "Kayıtlı şifre temizlensin mi?",
+        "description": "Şifre kaydettiğinizde kaldırılır. Kimlik doğrulaması gerektiren e-postalar, yenisini girene kadar çalışmaz.",
+        "confirm": "Şifreyi temizle"
       }
     },
     "test": {
@@ -518,7 +522,7 @@
       "recipient": "Testin gönderileceği adres",
       "saved": "Kayıtlı ayarları test et",
       "unsaved": "Formdaki güncel değerleri test et",
-      "unsavedHint": "Form değerlerini test etmek onları kaydetmez ve kayıtlı parolayı asla kullanmaz. Sunucu parola gerektiriyorsa parolayı yukarıya girin.",
+      "unsavedHint": "Form değerlerini test etmek onları kaydetmez ve kayıtlı şifreyi asla kullanmaz. Sunucu şifre gerektiriyorsa şifreyi yukarıya girin.",
       "unsavedIncomplete": "Form değerlerini test etmek için ana bilgisayar, bağlantı noktası ve gönderen adresi girin.",
       "mode": {
         "saved": "kayıtlı ayarlar",
@@ -533,10 +537,10 @@
       "stagesLabel": "Test aşamaları",
       "stageOk": "Başarılı",
       "stageFailed": "Başarısız",
-      "succeeded": "Test e-postası gönderildi (test: {{mode}}).",
-      "incomplete": "Test tamamlanmadı (test: {{mode}}).",
+      "succeeded": "Test e-postası {{mode}} kullanılarak gönderildi.",
+      "incomplete": "{{mode}} ile yapılan test tamamlanmadı.",
       "duration": "{{ms}} ms içinde tamamlandı.",
-      "failedAt": "Şu aşamada durdu: {{stage}} (test: {{mode}})."
+      "failedAt": "Şu aşamada durdu: {{stage}} ({{mode}} test ediliyordu)."
     }
   },
   "providers": {
@@ -617,7 +621,8 @@
     "delete": {
       "title": "{{name}} silinsin mi?",
       "description": "Sağlayıcı kaldırılır ve artık oturum açmak için kullanılamaz. Bu işlem geri alınamaz.",
-      "linked": "{{total}} bağlı hesap bu sağlayıcıyı hâlâ kullanıyor. Önce bu bağlantıları kaldırın; bağlantılar varken sağlayıcı silinemez.",
+      "linked_one": "{{total}} bağlı hesap bu sağlayıcıyı hâlâ kullanıyor. Önce bu bağlantıyı kaldırın; bağlantı varken sağlayıcı silinemez.",
+      "linked_other": "{{total}} bağlı hesap bu sağlayıcıyı hâlâ kullanıyor. Önce bu bağlantıları kaldırın; bağlantılar varken sağlayıcı silinemez.",
       "confirm": "Sağlayıcıyı sil",
       "done": "Sağlayıcı silindi."
     },
@@ -629,7 +634,7 @@
       "run": "Ayarları keşfet",
       "title": "Keşfedilen ayarlar",
       "apply": "Bu değerleri kullan",
-      "issuer": "Veren",
+      "issuer": "Yayımcı (issuer)",
       "endpoints": {
         "authorization": "Yetkilendirme uç noktası",
         "token": "Belirteç uç noktası",
@@ -653,7 +658,7 @@
       "displayName": "Görünen ad",
       "slug": "Slug",
       "slugHint": "2–40 küçük harf, rakam, tire veya alt çizgi. Yönlendirme URI'sinin parçası olur ve sonradan değiştirilemez.",
-      "issuerUrl": "Veren URL'si",
+      "issuerUrl": "Yayımcı (issuer) URL'si",
       "issuerHint": "Palmyra sağlayıcının ayarlarını bu adresten okur.",
       "clientId": "İstemci kimliği",
       "clientSecret": "İstemci gizli anahtarı",
@@ -719,43 +724,43 @@
     }
   },
   "passwordLogin": {
-    "title": "Parolayla oturum açma",
-    "description": "Bu örneği yalnızca çoklu oturum açma kullanır hale getirmek için yerel parolayla oturum açmayı kapatın.",
-    "state": "Yerel parolayla oturum açma",
+    "title": "Şifreyle oturum açma",
+    "description": "Bu sunucuda yalnızca çoklu oturum açmanın (SSO) kullanılması için yerel şifreyle oturum açmayı kapatın.",
+    "state": "Yerel şifreyle oturum açma",
     "on": "Açık",
     "off": "Kapalı",
-    "explainOn": "Parolası olanlar onunla oturum açabilir. Kapatmak yalnızca bir yönetici test edilmiş bir sağlayıcı üzerinden hâlâ oturum açabiliyorsa mümkündür.",
+    "explainOn": "Şifresi olanlar onunla oturum açabilir. Kapatmak yalnızca bir yönetici test edilmiş bir sağlayıcı üzerinden hâlâ oturum açabiliyorsa mümkündür.",
     "explainOff": "Oturum açmak için yalnızca harici sağlayıcılar kullanılabilir. Tüm sağlayıcılar kullanılamaz hale gelirse bir operatör erişimi komut satırından kurtarabilir.",
     "blockers": {
-      "title": "Parolayla oturum açma henüz kapatılamaz"
+      "title": "Şifreyle oturum açma henüz kapatılamaz"
     },
     "paths": {
       "title": "Yöneticilerin oturum açma yolları",
-      "description": "Etkin bir sağlayıcıya bağlı aktif yöneticiler. Parolayla oturum açmayı kapatmak için ayrıca son 24 saatte başarıyla test edilmiş bir sağlayıcı gerekir. Kapatıldıktan sonra bu yolların sonuncusunu kaldıracak değişiklikler reddedilir.",
-      "empty": "Etkin bir sağlayıcıya bağlı aktif yönetici yok.",
+      "description": "Etkin bir sağlayıcıya bağlı etkin yöneticiler. Şifreyle oturum açmayı kapatmak için ayrıca son 24 saatte başarıyla test edilmiş bir sağlayıcı gerekir. Kapatıldıktan sonra bu yolların sonuncusunu kaldıracak değişiklikler reddedilir.",
+      "empty": "Etkin bir sağlayıcıya bağlı etkin yönetici yok.",
       "entry": "{{provider}} üzerinden {{username}}",
       "validated": "Son 24 saatte test edildi",
       "notValidated": "Yakın zamanda test edilmedi"
     },
     "disable": {
-      "action": "Parolayla oturum açmayı kapat…",
-      "title": "Parolayla oturum açma kapatılsın mı?",
-      "confirm": "Parolayla oturum açmayı kapat",
+      "action": "Şifreyle oturum açmayı kapat…",
+      "title": "Şifreyle oturum açma kapatılsın mı?",
+      "confirm": "Şifreyle oturum açmayı kapat",
       "intro": "Devam etmeden önce bu sonuçları gözden geçirin.",
       "points": {
-        "unavailable": "Yerel parolayla oturum açma, siz dahil herkes için kullanılamaz hale gelir.",
-        "admission": "Palmyra buna yalnızca etkin bir sağlayıcı son 24 saatte başarıyla test edilmişse ve siz dahil aktif bir yöneticiye bağlıysa izin verir.",
+        "unavailable": "Yerel şifreyle oturum açma, siz dahil herkes için kullanılamaz hale gelir.",
+        "admission": "Palmyra buna yalnızca etkin bir sağlayıcı son 24 saatte başarıyla test edilmişse ve siz dahil etkin bir yöneticiye bağlıysa izin verir.",
         "standing": "Sonrasında, bir yöneticinin bir sağlayıcı üzerinden son oturum açma yolunu kaldıracak değişiklikler reddedilir.",
         "recovery": "Erişiminizi kaybederseniz bir operatör bunu komut satırından kurtarabilir."
       },
-      "understood": "Parolayla oturum açmanın çalışmayacağını anlıyorum."
+      "understood": "Şifreyle oturum açmanın çalışmayacağını anlıyorum."
     },
     "enable": {
-      "action": "Parolayla oturum açmayı yeniden aç"
+      "action": "Şifreyle oturum açmayı yeniden aç"
     },
     "notice": {
-      "disabled": "Parolayla oturum açma kapalı.",
-      "enabled": "Parolayla oturum açma açık."
+      "disabled": "Şifreyle oturum açma kapalı.",
+      "enabled": "Şifreyle oturum açma açık."
     }
   }
 }

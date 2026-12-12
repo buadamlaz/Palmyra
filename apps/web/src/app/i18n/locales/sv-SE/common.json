@@ -35,16 +35,20 @@
     "titleShare": "Skickat via e-post",
     "titleInvite": "Inbjudna via e-post",
     "noSmtp": "E-post är inte konfigurerad på den här servern, så länkar kan inte skickas via e-post. En administratör kan konfigurera SMTP under Inställningar.",
+    "disabled": "Att skicka länkar via e-post är avstängt på den här servern. Dela länken på annat sätt.",
     "passwordNote": "Länkens lösenord skrivs aldrig in i e-postmeddelandet. Ge mottagarna lösenordet på annat sätt.",
     "add": "E-postadresser",
     "placeholder": "namn@example.com, annan@example.com",
     "send": "Skicka",
     "required": "Ange minst en e-postadress.",
     "invalid": "En eller flera adresser är ogiltiga (markerade i rött).",
-    "tooMany": "En länk kan skickas till högst {{n}} adresser.",
+    "tooMany_one": "Du kan lägga till {{n}} adress till på den här länken.",
+    "tooMany_other": "Du kan lägga till {{n}} adresser till på den här länken.",
     "empty": "Inte skickat till någon ännu.",
-    "notSent": "Ej skickat",
-    "sentAt": "Senast skickat {{date}} (totalt {{count}})",
+    "notSent": "Inte skickat",
+    "notSentCooldown": "Inte skickat: den här adressen fick ett e-postmeddelande nyligen. Skicka igen senare.",
+    "sentAt_one": "Senast skickat {{date}} (totalt {{count}})",
+    "sentAt_other": "Senast skickat {{date}} (totalt {{count}})",
     "resend": "Skicka igen",
     "remove": "Ta bort",
     "cancel": "Avbryt",
@@ -54,7 +58,10 @@
       "pending": "I kö",
       "sent": "Skickat",
       "failed": "Misslyckades",
-      "skipped_no_smtp": "Ej skickat (ingen SMTP)"
+      "skipped_no_smtp": "Inte skickat (ingen SMTP)"
     }
+  },
+  "search": {
+    "submit": "Sök"
   }
 }

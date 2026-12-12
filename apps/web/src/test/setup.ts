@@ -23,8 +23,10 @@ if (typeof window !== "undefined") {
   if (typeof window.matchMedia !== "function") {
     Object.defineProperty(window, "matchMedia", {
       writable: true,
+      // A wide desktop window: min-width queries match, so responsive table
+      // columns render as on a laptop; a test can stub its own matchMedia.
       value: (query: string) => ({
-        matches: false,
+        matches: query.includes("min-width") && !query.includes("max-width"),
         media: query,
         onchange: null,
         addEventListener: () => undefined,
@@ -47,13 +49,28 @@ if (typeof window !== "undefined") {
 // fails interaction-heavy tests on loaded machines without a real defect.
 configure({ asyncUtilTimeout: 5_000 });
 
+// A request no handler answers fails the test that made it, instead of
+// surfacing only as a network error the page may quietly swallow.
+const unhandled: string[] = [];
+
 beforeAll(() => {
-  server.listen({ onUnhandledRequest: "error" });
+  server.listen({
+    onUnhandledRequest: (request, print) => {
+      unhandled.push(`${request.method} ${new URL(request.url).pathname}`);
+      // Fail the request at once, as the "error" strategy does, instead of
+      // letting it reach the real network.
+      print.error();
+    },
+  });
 });
 
 afterEach(() => {
   cleanup();
   server.resetHandlers();
+  if (unhandled.length > 0) {
+    const requests = unhandled.splice(0).join(", ");
+    throw new Error(`Unhandled requests: ${requests}`);
+  }
 });
 
 afterAll(() => {

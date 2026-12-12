@@ -1,11 +1,7 @@
 {
-  "title": "Administration",
   "sections": {
-    "label": "Administrationsavsnitt",
     "users": "Användare",
-    "security": "Säkerhet",
-    "smtp": "SMTP",
-    "providers": "Leverantörer"
+    "security": "Säkerhet"
   },
   "common": {
     "cancel": "Avbryt",
@@ -44,7 +40,8 @@
     "attempts": "försök",
     "minutes": "minuter",
     "hours": "timmar",
-    "days": "dagar"
+    "days": "dagar",
+    "mailsPerHour": "e-post / timme"
   },
   "quota": {
     "unlimited": "Obegränsad"
@@ -59,6 +56,7 @@
     "required": "Det här fältet är obligatoriskt.",
     "email": "Ange en giltig e-postadress.",
     "integer": "Ange ett heltal.",
+    "between": "Ange ett tal från {{min}} till {{max}}.",
     "quota": "Ange ett värde mellan 0 och den största storlek som stöds.",
     "invalid": "Värdet är inte giltigt.",
     "passwordTooShort": "Använd minst {{minLength}} tecken."
@@ -118,7 +116,7 @@
     "filters": {
       "label": "Filtrera användare",
       "search": "Sök användare",
-      "searchPlaceholder": "Sök på namn, användarnamn eller e-post",
+      "searchPlaceholder": "Sök på namn, användarnamn eller e-post…",
       "role": "Roll",
       "status": "Status",
       "sort": "Sortera användare",
@@ -320,7 +318,7 @@
       "files": "Filer",
       "receivedFiles": "Mottagna filer",
       "shares": "Delningar",
-      "reverseShares": "Omvända delningar",
+      "reverseShares": "Mottagarlänkar",
       "overrideTitle": "Kvotåsidosättning",
       "saved": "Kvoten har uppdaterats.",
       "belowUsage": {
@@ -341,7 +339,8 @@
       "description": "Var användaren är inloggad just nu.",
       "none": "Användaren har inga aktiva sessioner.",
       "listLabel": "Aktiva sessioner",
-      "more": "Och {{more}} sessioner till.",
+      "more_one": "Och {{more}} session till.",
+      "more_other": "Och {{more}} sessioner till.",
       "unknownDevice": "Okänd enhet",
       "origin": {
         "password": "Lösenord",
@@ -440,7 +439,7 @@
       },
       "hints": {
         "passwordMinLength": "Gäller nya lösenord.",
-        "publicLinkPasswordMinLength": "Gäller lösenord på delningar och omvända delningar.",
+        "publicLinkPasswordMinLength": "Gäller lösenord på delningar och mottagarlänkar.",
         "maxLoginAttempts": "Antal misslyckanden i följd innan kontot spärras.",
         "loginLockoutMinutes": "Hur länge ett spärrat konto förblir spärrat.",
         "sessionIdleDays": "Sessioner avslutas efter så här lång inaktivitet.",
@@ -467,10 +466,15 @@
     },
     "publicLinks": {
       "title": "Publika länkar",
-      "description": "Hur länge delningar och omvända delningar får vara tillgängliga.",
+      "description": "Hur länge delningar och mottagarlänkar får vara tillgängliga.",
       "noMaximum": "Ingen längsta livslängd",
       "maxLifetime": "Längsta livslängd för länkar",
-      "hint": "Länkar kan inte skapas med ett senare utgångsdatum."
+      "hint": "Länkar kan inte skapas med ett senare utgångsdatum.",
+      "mailGroup": "Länkar via e-post",
+      "mailEnabled": "Användare får skicka länkar via e-post",
+      "mailEnabledHint": "Mottagare av delningar och inbjudningar till mottagarlänkar får e-post från den här servern. Stäng av för att bara tillåta kopiering av länkar.",
+      "mailHourly": "Länkmejl per timme (hela servern)",
+      "mailHourlyHint": "Alla länkmejl som servern köar under en rullande timme, för alla användare tillsammans. Över gränsen väntar utskicket tills timmen har gått."
     }
   },
   "smtp": {
@@ -617,7 +621,8 @@
     "delete": {
       "title": "Ta bort {{name}}?",
       "description": "Leverantören tas bort och kan inte längre användas för inloggning. Det går inte att ångra.",
-      "linked": "{{total}} länkade konton använder fortfarande den här leverantören. Ta bort dessa länkar först; leverantören kan inte tas bort så länge de finns.",
+      "linked_one": "{{total}} länkat konto använder fortfarande den här leverantören. Ta bort den länken först; leverantören kan inte tas bort så länge den finns.",
+      "linked_other": "{{total}} länkade konton använder fortfarande den här leverantören. Ta bort dessa länkar först; leverantören kan inte tas bort så länge de finns.",
       "confirm": "Ta bort leverantör",
       "done": "Leverantören togs bort."
     },

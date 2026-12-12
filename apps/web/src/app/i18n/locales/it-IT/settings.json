@@ -1,11 +1,8 @@
 {
-  "title": "Impostazioni",
   "sections": {
-    "label": "Sezioni delle impostazioni",
     "profile": "Profilo",
     "appearance": "Aspetto",
-    "security": "Sicurezza",
-    "sessions": "Sessioni"
+    "security": "Sicurezza"
   },
   "profile": {
     "title": "Profilo",

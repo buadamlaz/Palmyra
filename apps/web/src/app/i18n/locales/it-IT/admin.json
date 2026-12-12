@@ -1,11 +1,7 @@
 {
-  "title": "Amministrazione",
   "sections": {
-    "label": "Sezioni di amministrazione",
     "users": "Utenti",
-    "security": "Sicurezza",
-    "smtp": "SMTP",
-    "providers": "Provider"
+    "security": "Sicurezza"
   },
   "common": {
     "cancel": "Annulla",
@@ -44,7 +40,8 @@
     "attempts": "tentativi",
     "minutes": "minuti",
     "hours": "ore",
-    "days": "giorni"
+    "days": "giorni",
+    "mailsPerHour": "email / ora"
   },
   "quota": {
     "unlimited": "Illimitato"
@@ -59,6 +56,7 @@
     "required": "Questo campo è obbligatorio.",
     "email": "Inserisci un indirizzo e-mail valido.",
     "integer": "Inserisci un numero intero.",
+    "between": "Inserisci un numero da {{min}} a {{max}}.",
     "quota": "Inserisci un valore compreso tra 0 e la dimensione massima supportata.",
     "invalid": "Questo valore non è valido.",
     "passwordTooShort": "Usa almeno {{minLength}} caratteri."
@@ -118,7 +116,7 @@
     "filters": {
       "label": "Filtra utenti",
       "search": "Cerca utenti",
-      "searchPlaceholder": "Cerca per nome, nome utente o e-mail",
+      "searchPlaceholder": "Cerca per nome, nome utente o e-mail…",
       "role": "Ruolo",
       "status": "Stato",
       "sort": "Ordina utenti",
@@ -320,7 +318,7 @@
       "files": "File",
       "receivedFiles": "File ricevuti",
       "shares": "Condivisioni",
-      "reverseShares": "Condivisioni inverse",
+      "reverseShares": "Link di ricezione",
       "overrideTitle": "Quota personalizzata",
       "saved": "La quota è stata aggiornata.",
       "belowUsage": {
@@ -341,7 +339,9 @@
       "description": "Dove questo utente è attualmente connesso.",
       "none": "Questo utente non ha sessioni attive.",
       "listLabel": "Sessioni attive",
-      "more": "E altre {{more}} sessioni.",
+      "more_one": "E {{more}} altra sessione.",
+      "more_many": "E altre {{more}} sessioni.",
+      "more_other": "E altre {{more}} sessioni.",
       "unknownDevice": "Dispositivo sconosciuto",
       "origin": {
         "password": "Password",
@@ -440,7 +440,7 @@
       },
       "hints": {
         "passwordMinLength": "Vale per le nuove password.",
-        "publicLinkPasswordMinLength": "Vale per le password di condivisioni e condivisioni inverse.",
+        "publicLinkPasswordMinLength": "Vale per le password di condivisioni e link di ricezione.",
         "maxLoginAttempts": "Fallimenti consecutivi prima che l'account venga bloccato.",
         "loginLockoutMinutes": "Per quanto tempo un account bloccato resta bloccato.",
         "sessionIdleDays": "Le sessioni terminano dopo questo periodo di inattività.",
@@ -467,10 +467,15 @@
     },
     "publicLinks": {
       "title": "Link pubblici",
-      "description": "Per quanto tempo condivisioni e condivisioni inverse possono restare disponibili.",
+      "description": "Per quanto tempo condivisioni e link di ricezione possono restare disponibili.",
       "noMaximum": "Nessuna durata massima",
       "maxLifetime": "Durata massima del link",
-      "hint": "Non è possibile creare link con una scadenza più lontana."
+      "hint": "Non è possibile creare link con una scadenza più lontana.",
+      "mailGroup": "Link via email",
+      "mailEnabled": "Gli utenti possono inviare link via email",
+      "mailEnabledHint": "I destinatari delle condivisioni e gli inviti ai link di ricezione ricevono un’email da questo server. Disattivalo per consentire solo la copia dei link.",
+      "mailHourly": "Email di link all’ora (intero server)",
+      "mailHourlyHint": "Tutte le email di link che il server mette in coda in un’ora mobile, per tutti gli utenti insieme. Oltre il limite, l’invio attende che passi l’ora."
     }
   },
   "smtp": {
@@ -617,7 +622,9 @@
     "delete": {
       "title": "Eliminare {{name}}?",
       "description": "Il provider viene rimosso e non può più essere usato per accedere. L'operazione non può essere annullata.",
-      "linked": "{{total}} account collegati usano ancora questo provider. Rimuovi prima quei collegamenti; il provider non può essere eliminato finché esistono.",
+      "linked_one": "{{total}} account collegato usa ancora questo provider. Rimuovi prima quel collegamento; il provider non può essere eliminato finché esiste.",
+      "linked_many": "{{total}} account collegati usano ancora questo provider. Rimuovi prima quei collegamenti; il provider non può essere eliminato finché esistono.",
+      "linked_other": "{{total}} account collegati usano ancora questo provider. Rimuovi prima quei collegamenti; il provider non può essere eliminato finché esistono.",
       "confirm": "Elimina provider",
       "done": "Provider eliminato."
     },

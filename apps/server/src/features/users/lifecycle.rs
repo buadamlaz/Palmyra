@@ -1,6 +1,7 @@
 use crate::domain::role::Role;
 use crate::domain::secret::Secret;
 use crate::domain::time::Timestamp;
+use crate::features::email::link_mail;
 use crate::infra::db::WriteTx;
 
 use super::error::UserError;
@@ -60,6 +61,9 @@ pub(super) async fn deactivate(
         .bind(by.to_string())
         .execute(tx.executor())
         .await?;
+    // Mails the account queued about its links are not sent once it is
+    // deactivated; activating it again does not bring them back.
+    link_mail::cancel_owner_queued(tx.executor(), target, at).await?;
     Ok(updated.rows_affected() == 1)
 }
 

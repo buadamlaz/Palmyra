@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { apiFetch } from "../../../shared/api/apiFetch";
 import { resolveApiUrl } from "../../../shared/api/basePath";
+import { qk } from "../../../shared/api/query-keys";
 import type { components } from "../../../shared/api/schema";
 
 export type PublicShare = components["schemas"]["PublicShare"];
@@ -8,9 +9,8 @@ export type PublicShareListing = components["schemas"]["PublicShareListing"];
 export type PublicShareEntry = components["schemas"]["PublicShareEntry"];
 
 const key = {
-  meta: (alias: string) => ["public-share", alias, "meta"] as const,
-  items: (alias: string, folder: string | null) =>
-    ["public-share", alias, "items", folder ?? "root"] as const,
+  meta: qk.public.shareMeta,
+  items: qk.public.shareItems,
 };
 
 /** What a visitor may know before opening the share; a 404 means "not available". */
@@ -32,7 +32,7 @@ export function useAuthorizeShare(alias: string) {
         path: { alias },
         body: password === null ? {} : { password },
       }),
-    onSuccess: () => client.invalidateQueries({ queryKey: ["public-share", alias] }),
+    onSuccess: () => client.invalidateQueries({ queryKey: qk.public.share(alias) }),
   });
 }
 
@@ -43,7 +43,7 @@ export function useAuthorizeShare(alias: string) {
 export function useOpenGrant(alias: string, enabled: boolean) {
   const client = useQueryClient();
   return useQuery({
-    queryKey: ["public-share", alias, "open-grant"],
+    queryKey: qk.public.shareOpenGrant(alias),
     queryFn: async () => {
       await apiFetch("post", "/public/shares/{alias}/authorize", { path: { alias }, body: {} });
       await client.invalidateQueries({ queryKey: key.meta(alias), exact: true });

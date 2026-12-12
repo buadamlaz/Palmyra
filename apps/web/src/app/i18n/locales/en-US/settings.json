@@ -1,18 +1,15 @@
 {
-  "title": "Settings",
   "sections": {
-    "label": "Settings sections",
     "profile": "Profile",
     "appearance": "Appearance",
-    "security": "Security",
-    "sessions": "Sessions"
+    "security": "Security"
   },
   "profile": {
     "title": "Profile",
     "description": "Your name as it appears to other people on this instance.",
     "firstName": "First name",
     "lastName": "Last name",
-    "managedByAdmin": "Your e-mail address, username and role can only be changed by an administrator.",
+    "managedByAdmin": "Your email address, username and role can only be changed by an administrator.",
     "save": "Save changes",
     "saved": "Profile saved.",
     "validation": {

@@ -35,16 +35,20 @@
     "titleShare": "Per e-mail verstuurd",
     "titleInvite": "Per e-mail uitgenodigd",
     "noSmtp": "E-mail is niet ingesteld op deze server, dus links kunnen niet per e-mail worden verstuurd. Een beheerder kan SMTP instellen bij Instellingen.",
+    "disabled": "Links per e-mail versturen is op deze server uitgeschakeld. Deel de link op een andere manier.",
     "passwordNote": "Het wachtwoord van de link wordt nooit in de e-mail gezet. Geef het wachtwoord op een andere manier door aan de ontvangers.",
     "add": "E-mailadressen",
     "placeholder": "naam@example.com, ander@example.com",
-    "send": "Verzenden",
+    "send": "Versturen",
     "required": "Voer minstens één e-mailadres in.",
     "invalid": "Eén of meer adressen zijn ongeldig (rood weergegeven).",
-    "tooMany": "Een link kan naar maximaal {{n}} adressen worden verstuurd.",
+    "tooMany_one": "Je kunt nog {{n}} adres aan deze link toevoegen.",
+    "tooMany_other": "Je kunt nog {{n}} adressen aan deze link toevoegen.",
     "empty": "Nog naar niemand verstuurd.",
     "notSent": "Niet verstuurd",
-    "sentAt": "Laatst verstuurd {{date}} (totaal {{count}})",
+    "notSentCooldown": "Niet verstuurd: dit adres is onlangs gemaild. Verstuur later opnieuw.",
+    "sentAt_one": "Laatst verstuurd {{date}} (totaal {{count}})",
+    "sentAt_other": "Laatst verstuurd {{date}} (totaal {{count}})",
     "resend": "Opnieuw versturen",
     "remove": "Verwijderen",
     "cancel": "Annuleren",
@@ -56,5 +60,8 @@
       "failed": "Mislukt",
       "skipped_no_smtp": "Niet verstuurd (geen SMTP)"
     }
+  },
+  "search": {
+    "submit": "Zoeken"
   }
 }

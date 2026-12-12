@@ -22,7 +22,13 @@ export const myFilesBackend: UploadBackend = {
       },
     }),
   complete: async (sessionId) => {
-    await apiFetch("post", "/transfers/sessions/{id}/complete", { path: { id: sessionId } });
+    const session = await apiFetch("post", "/transfers/sessions/{id}/complete", {
+      path: { id: sessionId },
+    });
+    return session.files.flatMap((file) => {
+      const stored = file.storedName ?? file.name;
+      return stored === file.name ? [] : [stored];
+    });
   },
   cancel: async (sessionId) => {
     await apiFetch("delete", "/transfers/sessions/{id}", { path: { id: sessionId } });

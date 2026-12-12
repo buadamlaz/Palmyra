@@ -10,7 +10,9 @@
   },
   "details": {
     "requestId": "ID da requisição: {{requestId}}",
-    "errorCode": "Código do erro: {{code}}"
+    "errorCode": "Código do erro: {{code}}",
+    "retryAfter": "Você poderá tentar novamente em {{time}}.",
+    "retry": "Tentar novamente"
   },
   "message": {
     "validation": "Algumas informações inseridas não são válidas. Revise-as e tente novamente.",
@@ -23,6 +25,10 @@
     "serviceUnavailable": "O Palmyra está temporariamente indisponível. Tente novamente em instantes.",
     "listingChanged": "Esta lista mudou enquanto você navegava. Recarregue-a para continuar.",
     "rateLimited": "Muitas tentativas. Aguarde um momento e tente novamente.",
+    "linkMailCooldown": "Um e-mail foi enviado para este endereço há poucos minutos. Tente novamente mais tarde.",
+    "linkMailHourly": "Você atingiu o limite de e-mails de link por hora. Tente novamente mais tarde.",
+    "linkMailInstanceHourly": "Este servidor atingiu o limite de e-mails de link por hora. Tente novamente mais tarde.",
+    "linkMailDisabled": "O envio de links por e-mail está desativado neste servidor.",
     "securityCheckFailed": "O Palmyra não conseguiu verificar esta requisição. Recarregue a página e tente novamente.",
     "idempotencyConflict": "Esta requisição já foi enviada com dados diferentes. Recarregue a página e tente novamente.",
     "requestInProgress": "Esta requisição ainda está sendo processada. Aguarde um momento antes de tentar novamente.",

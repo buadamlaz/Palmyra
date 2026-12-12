@@ -1,4 +1,5 @@
 import { ApiError } from "../errors";
+import { randomKey as newKey } from "../random";
 import { ChunkError, createUpload, readOffset, sendChunk, terminate } from "./tus";
 
 /** Bytes per PATCH: small enough to resume cheaply, large enough to stay fast. */
@@ -66,8 +67,12 @@ export interface PlanRequest {
  */
 export interface UploadBackend {
   plan(request: PlanRequest): Promise<{ id: string; files: readonly PlannedFile[] }>;
-  /** Finishes a session; throws the server's error while files still finalize. */
-  complete(sessionId: string): Promise<void>;
+  /**
+   * Finishes a session; throws the server's error while files still finalize.
+   * Resolves with the names files were saved under when a name was taken
+   * (`report (1).pdf`), so the user can be told.
+   */
+  complete(sessionId: string): Promise<readonly string[]>;
   cancel(sessionId: string): Promise<void>;
   /** Extra TUS metadata pairs for every file. */
   tusMetadata?: () => readonly (readonly [string, string])[];
@@ -97,25 +102,35 @@ export function isActive(entry: UploadEntry): boolean {
   return ACTIVE.has(entry.state);
 }
 
+const COMPLETE_ATTEMPTS = 20;
+
+/** 250 ms, 500 ms, 1 s, 2 s, then every 4 s. */
+export function completePause(attempt: number): number {
+  return Math.min(250 * 2 ** attempt, 4000);
+}
+
 function wait(ms: number): Promise<void> {
   return new Promise((resolve) => {
     setTimeout(resolve, ms);
   });
 }
 
-function aborted(signal: AbortSignal): boolean {
-  return signal.aborted;
+/**
+ * The error code that decides whether a failure is worth another attempt. A
+ * rejected fetch (TypeError) is a dropped connection, like an XHR error.
+ */
+function retryCode(error: unknown): string {
+  if (error instanceof ChunkError) {
+    return error.error.code;
+  }
+  if (error instanceof ApiError) {
+    return error.code;
+  }
+  return error instanceof TypeError ? "CLIENT_NETWORK_ERROR" : "";
 }
 
-/**
- * A random key. `crypto.randomUUID` exists only in secure contexts (HTTPS or
- * localhost), so an instance reached over plain HTTP on a LAN address would
- * fail; `getRandomValues` works everywhere.
- */
-function newKey(): string {
-  const bytes = new Uint8Array(16);
-  crypto.getRandomValues(bytes);
-  return Array.from(bytes, (byte) => byte.toString(16).padStart(2, "0")).join("");
+function aborted(signal: AbortSignal): boolean {
+  return signal.aborted;
 }
 
 /**
@@ -134,6 +149,7 @@ export class UploadManager {
   private readonly runtime = new Map<string, Runtime>();
   private readonly listeners = new Set<() => void>();
   private readonly settledListeners = new Set<() => void>();
+  private readonly renamedListeners = new Set<(names: readonly string[]) => void>();
   private readonly closedBatches = new Set<string>();
 
   subscribe = (listener: () => void): (() => void) => {
@@ -153,6 +169,14 @@ export class UploadManager {
     };
   }
 
+  /** Called with the names of files saved under another name than the one sent. */
+  onFilesRenamed(listener: (names: readonly string[]) => void): () => void {
+    this.renamedListeners.add(listener);
+    return () => {
+      this.renamedListeners.delete(listener);
+    };
+  }
+
   private emit(next: Partial<UploadSnapshot>) {
     this.snapshot = { ...this.snapshot, ...next };
     for (const listener of this.listeners) {
@@ -161,10 +185,19 @@ export class UploadManager {
   }
 
   private patch(key: string, change: Partial<UploadEntry>) {
+    this.patchMany(new Map([[key, change]]));
+  }
+
+  /** Applies several row changes with one new snapshot and one notification. */
+  private patchMany(changes: ReadonlyMap<string, Partial<UploadEntry>>) {
+    if (changes.size === 0) {
+      return;
+    }
     this.emit({
-      entries: this.snapshot.entries.map((entry) =>
-        entry.key === key ? { ...entry, ...change } : entry,
-      ),
+      entries: this.snapshot.entries.map((entry) => {
+        const change = changes.get(entry.key);
+        return change === undefined ? entry : { ...entry, ...change };
+      }),
     });
   }
 
@@ -236,6 +269,7 @@ export class UploadManager {
           ...(entry.contentType === "" ? {} : { declaredContentType: entry.contentType }),
         })),
       });
+      const changes = new Map<string, Partial<UploadEntry>>();
       for (const item of session.files) {
         const runtime = this.runtime.get(item.clientId);
         if (runtime === undefined) {
@@ -243,17 +277,33 @@ export class UploadManager {
         }
         runtime.sessionId = session.id;
         runtime.itemId = item.itemId;
+        // A row canceled while the batch was being planned stays canceled.
+        if (this.entry(item.clientId)?.state !== "preparing") {
+          continue;
+        }
         if (item.protocol === "tus" && item.tus) {
           runtime.createUrl = item.tus.createUrl;
-          this.patch(item.clientId, { state: "queued" });
+          changes.set(item.clientId, { state: "queued" });
         } else {
-          this.patch(item.clientId, { state: "error", error: "unsupported" });
+          changes.set(item.clientId, { state: "error", error: "unsupported" });
         }
       }
-    } catch (error) {
-      for (const entry of added) {
-        this.patch(entry.key, { state: "error", error });
+      this.patchMany(changes);
+      const batch = this.snapshot.entries.filter((entry) => entry.batchId === batchId);
+      if (batch.every((entry) => entry.state === "canceled")) {
+        // Everything was canceled before it started: release the reserved quota now.
+        this.closedBatches.add(batchId);
+        void this.backend.cancel(session.id).catch(() => undefined);
+        return;
       }
+    } catch (error) {
+      const changes = new Map<string, Partial<UploadEntry>>();
+      for (const entry of added) {
+        if (this.entry(entry.key)?.state === "preparing") {
+          changes.set(entry.key, { state: "error", error });
+        }
+      }
+      this.patchMany(changes);
       return;
     }
     this.pump();
@@ -317,8 +367,8 @@ export class UploadManager {
     const next = this.snapshot.entries
       .filter((entry) => entry.state === "queued")
       .slice(0, Math.max(0, PARALLEL - running));
+    this.patchMany(new Map(next.map((entry) => [entry.key, { state: "uploading" as const }])));
     for (const entry of next) {
-      this.patch(entry.key, { state: "uploading" });
       void this.send(entry.key);
     }
     this.closeSettledBatches();
@@ -356,10 +406,18 @@ export class UploadManager {
       let sent = this.entry(key)?.sent ?? 0;
       runtime.lastTick = performance.now();
       runtime.lastSent = sent;
+      // After a failure the server's offset is read back before the next chunk.
+      let recheck = false;
       while (sent < entry.size) {
-        const end = Math.min(entry.size, sent + CHUNK_BYTES);
-        const from = sent;
         try {
+          if (recheck) {
+            sent = await readOffset(runtime.uploadUrl, signal);
+            recheck = false;
+            this.progress(key, sent);
+            continue;
+          }
+          const end = Math.min(entry.size, sent + CHUNK_BYTES);
+          const from = sent;
           const result = await sendChunk(
             runtime.uploadUrl,
             from,
@@ -383,8 +441,7 @@ export class UploadManager {
             sent = error.offset;
             continue;
           }
-          const code = error instanceof ChunkError ? error.error.code : "";
-          if (!RETRYABLE.has(code) || attempt >= RETRIES) {
+          if (!RETRYABLE.has(retryCode(error)) || attempt >= RETRIES) {
             throw error instanceof ChunkError ? error.error : error;
           }
           attempt += 1;
@@ -398,7 +455,7 @@ export class UploadManager {
           if (aborted(signal)) {
             return;
           }
-          sent = await readOffset(runtime.uploadUrl, signal);
+          recheck = true;
         }
       }
       this.patch(key, { state: "done", sent: entry.size, speed: 0 });
@@ -441,7 +498,12 @@ export class UploadManager {
   private closeSettledBatches() {
     const batches = new Map<string, UploadEntry[]>();
     for (const entry of this.snapshot.entries) {
-      batches.set(entry.batchId, [...(batches.get(entry.batchId) ?? []), entry]);
+      const batch = batches.get(entry.batchId);
+      if (batch === undefined) {
+        batches.set(entry.batchId, [entry]);
+      } else {
+        batch.push(entry);
+      }
     }
     for (const [batchId, entries] of batches) {
       const open = entries.some((entry) => ACTIVE.has(entry.state) || entry.state === "paused");
@@ -459,18 +521,27 @@ export class UploadManager {
     }
   }
 
-  /** Completing waits until the server has finalized every file. */
+  /**
+   * Completing waits until the server has finalized every file: while the
+   * last file is still being stored it answers TRANSFER_SESSION_STATE_INVALID,
+   * so the request is repeated with a growing pause (about a minute in all).
+   */
   private async complete(sessionId: string | null) {
     if (sessionId !== null) {
-      for (let attempt = 0; attempt < 30; attempt += 1) {
+      for (let attempt = 0; attempt < COMPLETE_ATTEMPTS; attempt += 1) {
         try {
-          await this.backend.complete(sessionId);
+          const renamed = await this.backend.complete(sessionId);
+          if (renamed.length > 0) {
+            for (const listener of this.renamedListeners) {
+              listener(renamed);
+            }
+          }
           break;
         } catch (error) {
           if (!(error instanceof ApiError) || error.code !== "TRANSFER_SESSION_STATE_INVALID") {
             break;
           }
-          await wait(1000);
+          await wait(completePause(attempt));
         }
       }
     }

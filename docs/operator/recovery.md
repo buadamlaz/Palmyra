@@ -18,7 +18,7 @@ The command makes the account an active Admin:
 
 - promotes it to Admin if it is a regular user;
 - reactivates it if it is deactivated;
-- clears its login lockout;
+- clears its login lockout for every client address;
 - re-enables password login for the instance if it was disabled: the persisted `password_login_enabled` setting is set back to `true`, which is the only way to turn it back on without a signed-in Admin. An Admin who can still sign in through the identity provider re-enables it from the web interface instead (it needs recent authentication and no provider precondition).
 
 When the account is promoted, every session it had is signed out, so no session created as a regular user gains Admin rights. Running the command on an account that is already an active Admin changes nothing else and is safe to repeat.
@@ -40,7 +40,7 @@ The command replaces the account's password with a new random temporary password
 - requires the user to choose a new password at the next login;
 - signs out every session of the account;
 - revokes every trusted device of the account;
-- clears the account's login lockout.
+- clears the account's login lockout for every client address.
 
 It also works for an account that signs in only through an external identity provider: the account gains a local password. It does not re-enable password login for the instance; use `palmyra admin recover` for that.
 

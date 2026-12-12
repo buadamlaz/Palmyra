@@ -1210,3 +1210,586 @@ async fn it_rs_total_size_is_checked_again_when_a_file_is_stored() {
         10
     );
 }
+
+// ---- receive-link lifecycle ----
+
+const MINUTE: Duration = Duration::from_secs(60);
+
+impl Stack {
+    async fn rs_meta(&self, alias: &str) -> Value {
+        let meta = self
+            .anonymous(Method::GET, &format!("{PUBLIC}/{alias}"), None, None)
+            .await;
+        assert_eq!(meta.status, StatusCode::OK, "{}", meta.text());
+        meta.json()
+    }
+
+    /// Sends every byte of one planned item over TUS.
+    async fn rs_send_item(
+        &self,
+        alias: &str,
+        visitor: &Visitor,
+        transfer: &Value,
+        index: usize,
+        data: &[u8],
+    ) {
+        let session = id_of(transfer);
+        let item = transfer["files"][index]["itemId"]
+            .as_str()
+            .unwrap()
+            .to_owned();
+        let name = transfer["files"][index]["name"]
+            .as_str()
+            .unwrap_or("file.bin")
+            .to_owned();
+        let mount = format!("{PUBLIC}/{alias}/uploads/tus");
+        let created = self
+            .tus_send(
+                TusReq::anonymous(Method::POST, &mount)
+                    .header("cookie", &visitor.cookie())
+                    .header("x-palmyra-csrf", &visitor.csrf)
+                    .header("upload-length", &data.len().to_string())
+                    .header("upload-metadata", &metadata(&session, &item, &name, &[])),
+            )
+            .await;
+        assert_eq!(created.status, StatusCode::CREATED, "{}", created.text());
+        let upload = upload_id_of(&created);
+        let patched = self
+            .tus_send(
+                TusReq::anonymous(Method::PATCH, &format!("{mount}/{upload}"))
+                    .header("cookie", &visitor.cookie())
+                    .header("x-palmyra-csrf", &visitor.csrf)
+                    .header("upload-offset", "0")
+                    .bytes(data),
+            )
+            .await;
+        assert_eq!(patched.status, StatusCode::NO_CONTENT, "{}", patched.text());
+    }
+
+    async fn rs_finish(&self, alias: &str, visitor: &Visitor) -> Fetched {
+        self.anonymous(
+            Method::POST,
+            &format!("{PUBLIC}/{alias}/sessions/current/complete"),
+            Some(visitor),
+            None,
+        )
+        .await
+    }
+
+    async fn rs_text(&self, sql: &str) -> String {
+        sqlx::query_scalar(sqlx::AssertSqlSafe(sql.to_owned()))
+            .fetch_one(self.pools.reader().executor())
+            .await
+            .unwrap()
+    }
+
+    async fn rs_held(&self, transfer: &str) -> i64 {
+        self.rs_scalar(&format!(
+            "SELECT COUNT(*) FROM quota_reservations
+              WHERE transfer_session_id = '{transfer}' AND state = 'held'"
+        ))
+        .await
+    }
+}
+
+#[tokio::test]
+async fn it_rs_idle_planned_files_give_their_room_back() {
+    let rig = Rig::new().await;
+    let stack = &rig.stack;
+    let view = stack
+        .rs_create(&rig.alice, &json!({ "maxTotalBytes": 100 }))
+        .await;
+    let alias = alias_of(&view);
+    let visitor = stack.rs_opened(&alias, &json!({})).await;
+    let planned = stack
+        .rs_transfer(&alias, &visitor, &[("big.bin", 100)])
+        .await;
+    assert_eq!(planned.status, StatusCode::CREATED, "{}", planned.text());
+    let transfer = id_of(&planned.json());
+    assert_eq!(stack.rs_meta(&alias).await["remainingBytes"], 0);
+    assert_eq!(stack.rs_held(&transfer).await, 1);
+
+    // An anonymous transfer never outlives the upload session that opened it.
+    let expiry_sql = format!(
+        "SELECT ts.expires_at <= s.expires_at FROM transfer_sessions ts
+           JOIN reverse_share_upload_sessions s ON s.id = ts.reverse_share_upload_session_id
+          WHERE ts.id = '{transfer}'"
+    );
+    assert_eq!(stack.rs_scalar(&expiry_sql).await, 1);
+
+    // Twenty silent minutes are not yet idle.
+    stack.clock.advance(20 * MINUTE);
+    assert_eq!(super::transfer_reaper::pass(&rig).await.items_idled, 0);
+    assert_eq!(stack.rs_meta(&alias).await["remainingBytes"], 0);
+
+    // Any request of the session keeps it alive and renews the cookie.
+    let touched = stack
+        .rs_transfer(&alias, &visitor, &[("more.bin", 1)])
+        .await;
+    assert_code(
+        &touched,
+        StatusCode::CONFLICT,
+        "REVERSE_SHARE_LIMIT_REACHED",
+    );
+    let renewed = touched
+        .set_cookies()
+        .into_iter()
+        .find(|cookie| cookie.starts_with("palmyra_rs_"))
+        .expect("the session cookie is sent again when its expiry moves");
+    assert!(renewed.contains("Max-Age=86400"), "{renewed}");
+    assert!(renewed.contains("HttpOnly"), "{renewed}");
+    assert_eq!(stack.rs_scalar(&expiry_sql).await, 1);
+    let followed = format!(
+        "SELECT ts.expires_at = s.expires_at FROM transfer_sessions ts
+           JOIN reverse_share_upload_sessions s ON s.id = ts.reverse_share_upload_session_id
+          WHERE ts.id = '{transfer}'"
+    );
+    assert_eq!(
+        stack.rs_scalar(&followed).await,
+        1,
+        "the transfer follows its session"
+    );
+
+    stack.clock.advance(25 * MINUTE);
+    assert_eq!(super::transfer_reaper::pass(&rig).await.items_idled, 0);
+
+    // Thirty minutes after the last request the unsent file is given up.
+    stack.clock.advance(6 * MINUTE);
+    let report = super::transfer_reaper::pass(&rig).await;
+    assert_eq!(report.items_idled, 1, "{report:?}");
+    assert_eq!(report.errors, 0, "{report:?}");
+    assert_eq!(stack.rs_meta(&alias).await["remainingBytes"], 100);
+    assert_eq!(stack.rs_held(&transfer).await, 0);
+    assert_eq!(
+        stack
+            .rs_text(&format!(
+                "SELECT state FROM transfer_sessions WHERE id = '{transfer}'"
+            ))
+            .await,
+        "expired"
+    );
+    // The session itself is still open and can plan again.
+    let again = stack
+        .rs_transfer(&alias, &visitor, &[("big.bin", 100)])
+        .await;
+    assert_eq!(again.status, StatusCode::CREATED, "{}", again.text());
+}
+
+#[tokio::test]
+async fn it_rs_visitor_cancels_only_its_own_transfer() {
+    let rig = Rig::new().await;
+    let stack = &rig.stack;
+    let view = stack.rs_create(&rig.alice, &json!({ "maxFiles": 1 })).await;
+    let alias = alias_of(&view);
+    let visitor = stack.rs_opened(&alias, &json!({})).await;
+    let planned = stack.rs_transfer(&alias, &visitor, &[("a.txt", 3)]).await;
+    assert_eq!(planned.status, StatusCode::CREATED, "{}", planned.text());
+    let transfer = id_of(&planned.json());
+    assert_eq!(stack.rs_meta(&alias).await["remainingFiles"], 0);
+
+    let path = format!("{PUBLIC}/{alias}/transfers/{transfer}");
+    let stranger = stack.rs_opened(&alias, &json!({})).await;
+    assert_code(
+        &stack
+            .anonymous(Method::DELETE, &path, Some(&stranger), None)
+            .await,
+        StatusCode::NOT_FOUND,
+        "TRANSFER_SESSION_NOT_FOUND",
+    );
+    assert_ne!(
+        stack
+            .anonymous(Method::DELETE, &path, None, None)
+            .await
+            .status,
+        StatusCode::NO_CONTENT
+    );
+
+    for _ in 0..2 {
+        let canceled = stack
+            .anonymous(Method::DELETE, &path, Some(&visitor), None)
+            .await;
+        assert_eq!(
+            canceled.status,
+            StatusCode::NO_CONTENT,
+            "{}",
+            canceled.text()
+        );
+    }
+    assert_eq!(stack.rs_meta(&alias).await["remainingFiles"], 1);
+    assert_eq!(stack.rs_held(&transfer).await, 0);
+    assert_eq!(
+        stack
+            .rs_text(&format!(
+                "SELECT state FROM transfer_sessions WHERE id = '{transfer}'"
+            ))
+            .await,
+        "canceled"
+    );
+}
+
+#[tokio::test]
+async fn it_rs_finish_gives_up_unsent_files_and_notifies_the_owner() {
+    let rig = Rig::new().await;
+    let stack = &rig.stack;
+    let view = stack.rs_create(&rig.alice, &json!({ "maxFiles": 5 })).await;
+    let alias = alias_of(&view);
+    let visitor = stack
+        .rs_opened(&alias, &json!({ "uploaderName": "Eve" }))
+        .await;
+    let planned = stack
+        .rs_transfer(&alias, &visitor, &[("sent.txt", 5), ("never.txt", 5)])
+        .await;
+    assert_eq!(planned.status, StatusCode::CREATED, "{}", planned.text());
+    let transfer = planned.json();
+    let transfer_id = id_of(&transfer);
+    stack
+        .rs_send_item(&alias, &visitor, &transfer, 0, b"12345")
+        .await;
+    rig.settle().await;
+    assert_eq!(stack.rs_meta(&alias).await["remainingFiles"], 3);
+
+    // The second file never comes; finishing does not wait for it.
+    let finished = stack.rs_finish(&alias, &visitor).await;
+    assert_eq!(finished.status, StatusCode::OK, "{}", finished.text());
+    assert_eq!(finished.json()["filesUploaded"], 1);
+    assert_eq!(
+        stack
+            .rs_scalar(
+                "SELECT COUNT(*) FROM email_outbox WHERE kind = 'reverse_share_owner_notify'"
+            )
+            .await,
+        1
+    );
+    assert_eq!(
+        stack
+            .rs_text(&format!(
+                "SELECT state FROM transfer_sessions WHERE id = '{transfer_id}'"
+            ))
+            .await,
+        "completed"
+    );
+    let never = transfer["files"][1]["itemId"].as_str().unwrap();
+    assert_eq!(
+        stack
+            .rs_text(&format!(
+                "SELECT state FROM transfer_session_files WHERE id = '{never}'"
+            ))
+            .await,
+        "canceled"
+    );
+    assert_eq!(stack.rs_held(&transfer_id).await, 0);
+    assert_eq!(stack.rs_meta(&alias).await["remainingFiles"], 4);
+}
+
+#[tokio::test]
+async fn it_rs_owner_mail_is_sent_at_most_every_ten_minutes_per_link() {
+    let rig = Rig::new().await;
+    let stack = &rig.stack;
+    let view = stack.rs_create(&rig.alice, &json!({})).await;
+    let alias = alias_of(&view);
+    let mails = "SELECT COUNT(*) FROM email_outbox WHERE kind = 'reverse_share_owner_notify'";
+
+    for (name, expected) in [("one.txt", 1), ("two.txt", 1)] {
+        let visitor = stack.rs_opened(&alias, &json!({})).await;
+        stack.rs_upload(&alias, &visitor, name, b"data").await;
+        rig.settle().await;
+        let finished = stack.rs_finish(&alias, &visitor).await;
+        assert_eq!(finished.status, StatusCode::OK, "{}", finished.text());
+        assert_eq!(stack.rs_scalar(mails).await, expected, "{name}");
+        stack.clock.advance(MINUTE);
+    }
+
+    stack.clock.advance(9 * MINUTE);
+    let visitor = stack.rs_opened(&alias, &json!({})).await;
+    stack
+        .rs_upload(&alias, &visitor, "three.txt", b"data")
+        .await;
+    rig.settle().await;
+    let finished = stack.rs_finish(&alias, &visitor).await;
+    assert_eq!(finished.status, StatusCode::OK, "{}", finished.text());
+    assert_eq!(stack.rs_scalar(mails).await, 2);
+    // The next mail summarises what arrived while mails were held back.
+    let latest = stack
+        .rs_text(
+            "SELECT params_json FROM email_outbox WHERE kind = 'reverse_share_owner_notify'
+              ORDER BY created_at DESC, id DESC LIMIT 1",
+        )
+        .await;
+    assert!(latest.contains("two.txt"), "{latest}");
+    assert!(latest.contains("three.txt"), "{latest}");
+    assert!(!latest.contains("one.txt"), "{latest}");
+}
+
+#[tokio::test]
+async fn it_rs_parallel_wrong_passwords_cannot_overrun_the_budget() {
+    let rig = Rig::new().await;
+    let stack = &rig.stack;
+    let view = stack
+        .rs_create(&rig.alice, &json!({ "password": "open sesame 7" }))
+        .await;
+    let alias = alias_of(&view);
+    let visitor = stack.visit(&alias).await;
+    let wrong = json!({ "password": "wrong guess" });
+    let results =
+        futures_util::future::join_all((0..10).map(|_| stack.rs_start(&alias, &visitor, &wrong)))
+            .await;
+    let refused = results
+        .iter()
+        .filter(|fetched| fetched.status == StatusCode::UNAUTHORIZED)
+        .count();
+    let limited = results
+        .iter()
+        .filter(|fetched| fetched.status == StatusCode::TOO_MANY_REQUESTS)
+        .count();
+    assert_eq!((refused, limited), (5, 5));
+    assert_eq!(
+        stack
+            .rs_scalar("SELECT COUNT(*) FROM reverse_share_password_failures")
+            .await,
+        5
+    );
+}
+
+#[tokio::test]
+async fn it_rs_link_budget_slows_down_instead_of_locking_everyone_out() {
+    let rig = Rig::new().await;
+    let stack = &rig.stack;
+    let view = stack
+        .rs_create(&rig.alice, &json!({ "password": "open sesame 7" }))
+        .await;
+    let alias = alias_of(&view);
+    let id = id_of(&view);
+    let failure_at = |offset: Duration| {
+        Timestamp::try_from(stack.clock.now() - offset)
+            .unwrap()
+            .to_string()
+    };
+    // Twenty wrong guesses from elsewhere during the last hour.
+    let earlier = failure_at(Duration::from_secs(60));
+    for _ in 0..20 {
+        stack
+            .execute(&format!(
+                "INSERT INTO reverse_share_password_failures (id, reverse_share_id, occurred_at, ip)
+                 VALUES ('{}', '{id}', '{earlier}', '203.0.113.7')",
+                stack.fresh_id()
+            ))
+            .await;
+    }
+    let visitor = stack.visit(&alias).await;
+    let right = json!({ "password": "open sesame 7" });
+    let opened = stack.rs_start(&alias, &visitor, &right).await;
+    assert_eq!(opened.status, StatusCode::CREATED, "{}", opened.text());
+    // A right password is never counted.
+    assert_eq!(
+        stack
+            .rs_scalar("SELECT COUNT(*) FROM reverse_share_password_failures")
+            .await,
+        20
+    );
+
+    // Right after another wrong guess the link asks for a short pause.
+    let now = failure_at(Duration::ZERO);
+    stack
+        .execute(&format!(
+            "INSERT INTO reverse_share_password_failures (id, reverse_share_id, occurred_at, ip)
+             VALUES ('{}', '{id}', '{now}', '203.0.113.8')",
+            stack.fresh_id()
+        ))
+        .await;
+    let paused = stack.rs_start(&alias, &visitor, &right).await;
+    assert_code(&paused, StatusCode::TOO_MANY_REQUESTS, "RATE_LIMITED");
+    let wait = paused.retry_after().unwrap();
+    assert!((1..=3).contains(&wait), "{wait}");
+    stack.clock.advance(Duration::from_secs(4));
+    let later = stack.rs_start(&alias, &visitor, &right).await;
+    assert_eq!(later.status, StatusCode::CREATED, "{}", later.text());
+}
+
+#[tokio::test]
+async fn it_rs_delete_ends_live_transfers_frees_the_alias_and_is_purged_later() {
+    let rig = Rig::new().await;
+    let stack = &rig.stack;
+    let view = stack
+        .rs_create(&rig.alice, &json!({ "alias": "drop-box" }))
+        .await;
+    let id = id_of(&view);
+    let visitor = stack.rs_opened("drop-box", &json!({})).await;
+    stack
+        .rs_upload("drop-box", &visitor, "kept.txt", b"12345")
+        .await;
+    rig.settle().await;
+    let planned = stack
+        .rs_transfer("drop-box", &visitor, &[("later.bin", 50)])
+        .await;
+    assert_eq!(planned.status, StatusCode::CREATED, "{}", planned.text());
+    let live = id_of(&planned.json());
+    assert_eq!(stack.rs_held(&live).await, 1);
+
+    let path = format!("{OWNER_API}/{id}");
+    let deleted = stack.api(Method::DELETE, &path, &rig.alice, None).await;
+    assert_eq!(deleted.status, StatusCode::NO_CONTENT, "{}", deleted.text());
+    // The live transfer ended and gave its hold back in the delete.
+    assert_eq!(stack.rs_held(&live).await, 0);
+    assert_eq!(
+        stack
+            .rs_text(&format!(
+                "SELECT state FROM transfer_sessions WHERE id = '{live}'"
+            ))
+            .await,
+        "canceled"
+    );
+    assert_eq!(
+        stack
+            .rs_scalar("SELECT COUNT(*) FROM quota_reservations WHERE state = 'held'")
+            .await,
+        0
+    );
+    // Transfer history keeps a tombstone, but the alias is free at once.
+    assert_eq!(
+        stack
+            .rs_text(&format!(
+                "SELECT alias FROM reverse_shares WHERE id = '{id}'"
+            ))
+            .await,
+        format!("--{id}")
+    );
+    let reused = stack
+        .rs_create(&rig.alice, &json!({ "alias": "drop-box" }))
+        .await;
+    assert_eq!(reused["alias"], "drop-box");
+    // Owners cannot pick tombstone aliases.
+    let reserved = stack
+        .api(
+            Method::POST,
+            OWNER_API,
+            &rig.alice,
+            Some(&json!({ "alias": "--mine" })),
+        )
+        .await;
+    assert_code(
+        &reserved,
+        StatusCode::UNPROCESSABLE_ENTITY,
+        "VALIDATION_ERROR",
+    );
+    // An interrupted delete can be sent again.
+    let again = stack.api(Method::DELETE, &path, &rig.alice, None).await;
+    assert_eq!(again.status, StatusCode::NO_CONTENT, "{}", again.text());
+
+    // Once the transfer history is gone the reaper purges the tombstone.
+    stack.clock.advance(Duration::from_secs(31 * 24 * 60 * 60));
+    stack
+        .execute("DELETE FROM quota_reservations WHERE state <> 'held'")
+        .await;
+    super::transfer_reaper::pass(&rig).await;
+    stack.clock.advance(Duration::from_secs(8 * 24 * 60 * 60));
+    let report = super::transfer_reaper::pass(&rig).await;
+    assert_eq!(report.links.links_purged, 1, "{report:?}");
+    assert_eq!(
+        stack
+            .rs_scalar(&format!(
+                "SELECT COUNT(*) FROM reverse_shares WHERE id = '{id}'"
+            ))
+            .await,
+        0
+    );
+}
+
+#[tokio::test]
+async fn it_rs_received_files_past_retention_are_hidden_then_removed() {
+    let rig = Rig::new().await;
+    let stack = &rig.stack;
+    let view = stack.rs_create(&rig.alice, &json!({})).await;
+    let alias = alias_of(&view);
+    let id = id_of(&view);
+    let visitor = stack.rs_opened(&alias, &json!({})).await;
+    stack.rs_upload(&alias, &visitor, "old.txt", b"12345").await;
+    rig.settle().await;
+    let files = stack
+        .read(&format!("{OWNER_API}/{id}/files"), &rig.alice)
+        .await
+        .json();
+    let received = files[0]["id"].as_str().unwrap().to_owned();
+    let used = format!("SELECT used_bytes FROM users WHERE id = '{}'", rig.alice.id);
+    let used_before = stack.rs_scalar(&used).await;
+
+    stack
+        .execute("UPDATE received_files SET expires_at = '2000-01-01T00:00:00.000Z'")
+        .await;
+    assert_eq!(
+        stack
+            .read(&format!("{OWNER_API}/{id}/files"), &rig.alice)
+            .await
+            .json(),
+        json!([])
+    );
+    assert_code(
+        &stack
+            .read(&format!("{RECEIVED}/{received}/content"), &rig.alice)
+            .await,
+        StatusCode::NOT_FOUND,
+        "FILE_NOT_FOUND",
+    );
+    assert_eq!(
+        stack
+            .read(&format!("{OWNER_API}/{id}/archive"), &rig.alice)
+            .await
+            .status,
+        StatusCode::NOT_FOUND
+    );
+
+    let report = super::transfer_reaper::pass(&rig).await;
+    assert_eq!(report.links.received_expired, 1, "{report:?}");
+    assert_eq!(
+        stack.rs_scalar("SELECT COUNT(*) FROM received_files").await,
+        0
+    );
+    assert_eq!(
+        stack
+            .rs_scalar("SELECT COUNT(*) FROM storage_objects WHERE state = 'tombstoned'")
+            .await,
+        1
+    );
+    assert_eq!(stack.rs_scalar(&used).await, used_before - 5);
+    assert_eq!(
+        stack
+            .rs_scalar(&format!(
+                "SELECT file_count + total_bytes FROM reverse_shares WHERE id = '{id}'"
+            ))
+            .await,
+        0
+    );
+}
+
+#[tokio::test]
+async fn it_rs_upload_sessions_expire_and_old_ones_are_removed() {
+    let rig = Rig::new().await;
+    let stack = &rig.stack;
+    let view = stack.rs_create(&rig.alice, &json!({})).await;
+    let alias = alias_of(&view);
+    let visitor = stack.rs_opened(&alias, &json!({})).await;
+
+    stack.clock.advance(Duration::from_secs(25 * 60 * 60));
+    let report = super::transfer_reaper::pass(&rig).await;
+    assert_eq!(report.links.sessions_expired, 1, "{report:?}");
+    assert_eq!(
+        stack
+            .rs_scalar("SELECT COUNT(*) FROM reverse_share_upload_sessions WHERE state = 'expired'")
+            .await,
+        1
+    );
+    assert_code(
+        &stack.rs_transfer(&alias, &visitor, &[("a.txt", 1)]).await,
+        StatusCode::UNAUTHORIZED,
+        "REVERSE_SHARE_SESSION_REQUIRED",
+    );
+
+    stack.clock.advance(Duration::from_secs(31 * 24 * 60 * 60));
+    let report = super::transfer_reaper::pass(&rig).await;
+    assert_eq!(report.links.sessions_removed, 1, "{report:?}");
+    assert_eq!(
+        stack
+            .rs_scalar("SELECT COUNT(*) FROM reverse_share_upload_sessions")
+            .await,
+        0
+    );
+}

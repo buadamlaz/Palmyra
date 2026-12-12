@@ -102,6 +102,7 @@ export const RETRY_CLASS: Readonly<Record<ErrorCode, RetryClass>> = {
   REVERSE_SHARE_FILE_TYPE_NOT_ALLOWED: "never",
   REVERSE_SHARE_LIMIT_REACHED: "never",
   REVERSE_SHARE_SESSION_REQUIRED: "never",
+  LINK_MAIL_DISABLED: "never",
   RANGE_NOT_SATISFIABLE: "never",
   PREVIEW_UNSUPPORTED: "never",
   PREVIEW_TOO_LARGE: "never",
@@ -185,8 +186,24 @@ export function retryClassOf(error: unknown): RetryClass {
   return RETRY_CLASS[error.code];
 }
 
+/**
+ * A limit that lasts longer than the retry cap (a per-recipient cooldown, an
+ * hourly quota) is not worth waiting for: retrying early only fails again
+ * and keeps the action spinning.
+ */
+function waitsTooLong(error: unknown): boolean {
+  return (
+    error instanceof ApiError &&
+    error.retryAfterSeconds !== null &&
+    error.retryAfterSeconds * 1_000 > RETRY_AFTER_CAP_MS
+  );
+}
+
 export function shouldRetry(operation: RetryOperation, failureCount: number, error: unknown) {
   const retryClass = retryClassOf(error);
+  if (retryClass === "rateLimited" && waitsTooLong(error)) {
+    return false;
+  }
   return ALLOWED_CLASSES[operation].has(retryClass) && failureCount < MAX_RETRIES[retryClass];
 }
 

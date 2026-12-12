@@ -35,16 +35,24 @@
     "titleShare": "Wysłano e-mailem",
     "titleInvite": "Zaproszono e-mailem",
     "noSmtp": "Na tym serwerze nie skonfigurowano poczty e-mail, więc nie można wysyłać linków e-mailem. Administrator może skonfigurować SMTP w Ustawieniach.",
+    "disabled": "Wysyłanie linków e-mailem jest wyłączone na tym serwerze. Udostępnij link w inny sposób.",
     "passwordNote": "Hasło do linku nigdy nie jest umieszczane w wiadomości. Przekaż je odbiorcom inną drogą.",
     "add": "Adresy e-mail",
     "placeholder": "imie@example.com, inny@example.com",
     "send": "Wyślij",
     "required": "Podaj co najmniej jeden adres e-mail.",
     "invalid": "Co najmniej jeden adres jest nieprawidłowy (zaznaczono na czerwono).",
-    "tooMany": "Link można wysłać na maksymalnie {{n}} adresów.",
+    "tooMany_one": "Do tego linku możesz dodać jeszcze {{n}} adres.",
+    "tooMany_few": "Do tego linku możesz dodać jeszcze {{n}} adresy.",
+    "tooMany_many": "Do tego linku możesz dodać jeszcze {{n}} adresów.",
+    "tooMany_other": "Do tego linku możesz dodać jeszcze {{n}} adresu.",
     "empty": "Nikomu jeszcze nie wysłano.",
     "notSent": "Nie wysłano",
-    "sentAt": "Ostatnio wysłano {{date}} (łącznie {{count}})",
+    "notSentCooldown": "Nie wysłano: na ten adres niedawno wysłano e-mail. Wyślij ponownie później.",
+    "sentAt_one": "Ostatnio wysłano {{date}} (łącznie {{count}})",
+    "sentAt_few": "Ostatnio wysłano {{date}} (łącznie {{count}})",
+    "sentAt_many": "Ostatnio wysłano {{date}} (łącznie {{count}})",
+    "sentAt_other": "Ostatnio wysłano {{date}} (łącznie {{count}})",
     "resend": "Wyślij ponownie",
     "remove": "Usuń",
     "cancel": "Anuluj",
@@ -56,5 +64,8 @@
       "failed": "Niepowodzenie",
       "skipped_no_smtp": "Nie wysłano (brak SMTP)"
     }
+  },
+  "search": {
+    "submit": "Szukaj"
   }
 }

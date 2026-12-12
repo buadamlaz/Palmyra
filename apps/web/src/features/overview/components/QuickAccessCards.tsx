@@ -2,6 +2,7 @@ import { Card, Flex, theme, Typography } from "antd";
 import { type Icon, IconFolders, IconInbox, IconShare2 } from "@tabler/icons-react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
+import { PATHS } from "../../../shared/paths";
 
 type Tone = "primary" | "orange" | "blue";
 
@@ -14,9 +15,9 @@ interface QuickAccessItem {
 
 // The same three doors as Palmr v3's dashboard, each with its own colour.
 const ITEMS: readonly QuickAccessItem[] = [
-  { key: "files", icon: IconFolders, path: "/files", tone: "primary" },
-  { key: "shares", icon: IconShare2, path: "/shares", tone: "orange" },
-  { key: "receive", icon: IconInbox, path: "/reverse-shares", tone: "blue" },
+  { key: "files", icon: IconFolders, path: PATHS.files, tone: "primary" },
+  { key: "shares", icon: IconShare2, path: PATHS.shares, tone: "orange" },
+  { key: "receive", icon: IconInbox, path: PATHS.reverseShares, tone: "blue" },
 ];
 
 function QuickAccessCard({ item }: { item: QuickAccessItem }) {

@@ -1,15 +1,12 @@
 {
-  "title": "Ayarlar",
   "sections": {
-    "label": "Ayar bölümleri",
     "profile": "Profil",
     "appearance": "Görünüm",
-    "security": "Güvenlik",
-    "sessions": "Oturumlar"
+    "security": "Güvenlik"
   },
   "profile": {
     "title": "Profil",
-    "description": "Bu örnekte diğer kişilere görünen adınız.",
+    "description": "Bu sunucudaki diğer kişilere görünen adınız.",
     "firstName": "Ad",
     "lastName": "Soyadı",
     "managedByAdmin": "E-posta adresiniz, kullanıcı adınız ve rolünüz yalnızca bir yönetici tarafından değiştirilebilir.",
@@ -37,7 +34,7 @@
     "accent": {
       "label": "Vurgu rengi",
       "options": {
-        "default": "Örnek varsayılanı",
+        "default": "Sunucu varsayılanı",
         "blue": "Mavi",
         "violet": "Mor",
         "emerald": "Zümrüt",
@@ -52,25 +49,25 @@
   },
   "security": {
     "password": {
-      "title": "Parola",
-      "description": "Oturum açmak için kullandığınız parolayı değiştirin.",
-      "current": "Mevcut parola",
-      "new": "Yeni parola",
-      "confirm": "Yeni parolayı onaylayın",
+      "title": "Şifre",
+      "description": "Oturum açmak için kullandığınız şifreyi değiştirin.",
+      "current": "Mevcut şifre",
+      "new": "Yeni şifre",
+      "confirm": "Yeni şifreyi onaylayın",
       "hint": "En az {{minLength}} karakter kullanın.",
-      "consequence": "Parolanızı değiştirmek diğer tüm oturumlarınızı kapatır.",
-      "submit": "Parolayı değiştir",
-      "changed": "Parola değiştirildi.",
+      "consequence": "Şifrenizi değiştirmek diğer tüm oturumlarınızı kapatır.",
+      "submit": "Şifreyi değiştir",
+      "changed": "Şifre değiştirildi.",
       "changedDescription": "Diğer oturumlarınız kapatıldı. Bu tarayıcıda oturumunuz açık kalır.",
       "validation": {
         "required": "Bu alan zorunludur.",
         "tooShort": "En az {{minLength}} karakter kullanın.",
-        "mismatch": "Parolalar eşleşmiyor.",
-        "invalid": "Geçerli bir parola girin."
+        "mismatch": "Şifreler eşleşmiyor.",
+        "invalid": "Geçerli bir şifre girin."
       },
       "unavailable": {
-        "disabled": "Bu örnekte parolayla oturum açma devre dışı olduğundan parola burada değiştirilemez.",
-        "external": "Bu hesap harici bir sağlayıcıyla oturum açar ve değiştirilecek bir parolası yoktur."
+        "disabled": "Bu sunucuda şifreyle oturum açma devre dışı olduğundan şifre burada değiştirilemez.",
+        "external": "Bu hesap harici bir sağlayıcıyla oturum açar ve değiştirilecek bir şifresi yoktur."
       }
     }
   },
@@ -80,7 +77,7 @@
     "listLabel": "Etkin oturumlar",
     "current": "Geçerli oturum",
     "origin": {
-      "password": "Parola",
+      "password": "Şifre",
       "external": "Harici sağlayıcı"
     },
     "device": {
@@ -91,7 +88,7 @@
     "ipUnavailable": "IP adresi kullanılamıyor",
     "lastActive": "Son etkinlik: {{date}}",
     "signedIn": "Oturum açma: {{date}}",
-    "expires": "Sona erme: {{date}}",
+    "expires": "Son kullanma tarihi: {{date}}",
     "cancel": "İptal",
     "loadMore": "Daha fazla oturum göster",
     "revoke": {

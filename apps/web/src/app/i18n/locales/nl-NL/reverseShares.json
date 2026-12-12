@@ -23,7 +23,8 @@
     "actions": "Acties"
   },
   "search": {
-    "label": "Ontvanglinks zoeken"
+    "label": "Ontvanglinks zoeken",
+    "placeholder": "Ontvanglinks zoeken…"
   },
   "filter": {
     "label": "Tonen",
@@ -62,7 +63,7 @@
   "layout": {
     "standard": "Standaardlay-out",
     "standardHelp": "Een eenvoudige uploadkaart.",
-    "hero": "WeTransfer-stijl",
+    "hero": "Volledige achtergrond",
     "heroHelp": "Een achtergrond over de hele pagina met de uploadkaart erbovenop."
   },
   "summary": {
@@ -90,7 +91,8 @@
     "passwordHelp": "Uploaders voeren dit wachtwoord in voordat ze bestanden kunnen versturen.",
     "passwordKeep": "Laat leeg om het huidige wachtwoord te behouden.",
     "passwordRequired": "Voer een wachtwoord in of genereer er een.",
-    "passwordMin": "Minstens {{n}} tekens.",
+    "passwordMin_one": "Minstens {{n}} teken.",
+    "passwordMin_other": "Minstens {{n}} tekens.",
     "passwordMix": "Gebruik minstens één letter en één cijfer.",
     "generate": "Genereren",
     "maxFiles": "Maximum aantal bestanden",
@@ -118,7 +120,8 @@
     "otherPlaceholder": "bijv. dwg, psd, ai",
     "otherRequired": "Voer minstens één extensie in.",
     "otherInvalid": "Alleen letters en cijfers, maximaal 16 per extensie.",
-    "tooMany": "Maximaal {{n}} extensies in totaal."
+    "tooMany_one": "Maximaal {{n}} extensie in totaal.",
+    "tooMany_other": "Maximaal {{n}} extensies in totaal."
   },
   "fields": {
     "help": "Wat de uploadpagina vraagt.",
@@ -138,7 +141,8 @@
     "total": "Tot {{size}}",
     "close": "Sluiten",
     "downloadQr": "QR-code downloaden",
-    "qr": "QR-code van de ontvanglink"
+    "qr": "QR-code van de ontvanglink",
+    "qrFailed": "De QR-code kon niet worden opgeslagen. Probeer het opnieuw."
   },
   "detail": {
     "title": "Details van de ontvanglink",

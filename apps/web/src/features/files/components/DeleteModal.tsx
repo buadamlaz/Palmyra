@@ -58,8 +58,8 @@ export function DeleteModal({ selection, onClose, onDeleted }: DeleteModalProps)
           <>
             <Typography.Text>
               {t("delete.summary", {
-                files: impact.data.files,
-                folders: impact.data.folders,
+                files: t("delete.files", { count: impact.data.files }),
+                folders: t("delete.folders", { count: impact.data.folders }),
                 size: formatBytes(impact.data.totalBytes, i18n.language),
               })}
             </Typography.Text>

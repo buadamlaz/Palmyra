@@ -1,11 +1,7 @@
 {
-  "title": "Administrasi",
   "sections": {
-    "label": "Bagian administrasi",
     "users": "Pengguna",
-    "security": "Keamanan",
-    "smtp": "SMTP",
-    "providers": "Penyedia"
+    "security": "Keamanan"
   },
   "common": {
     "cancel": "Batal",
@@ -44,7 +40,8 @@
     "attempts": "percobaan",
     "minutes": "menit",
     "hours": "jam",
-    "days": "hari"
+    "days": "hari",
+    "mailsPerHour": "email / jam"
   },
   "quota": {
     "unlimited": "Tanpa batas"
@@ -57,8 +54,9 @@
   },
   "validation": {
     "required": "Kolom ini wajib diisi.",
-    "email": "Masukkan alamat e-mail yang valid.",
+    "email": "Masukkan alamat email yang valid.",
     "integer": "Masukkan bilangan bulat.",
+    "between": "Masukkan angka dari {{min}} sampai {{max}}.",
     "quota": "Masukkan jumlah antara 0 dan ukuran maksimum yang didukung.",
     "invalid": "Nilai ini tidak valid.",
     "passwordTooShort": "Gunakan minimal {{minLength}} karakter."
@@ -102,7 +100,7 @@
     },
     "deactivate": {
       "title": "Nonaktifkan {{name}}?",
-      "description": "Orang ini dikeluarkan dari semua tempat dan tidak dapat masuk sampai Anda mengaktifkan akun kembali. File dan berbagi tetap tersimpan.",
+      "description": "Orang ini dikeluarkan dari semua tempat dan tidak dapat masuk sampai Anda mengaktifkan akun kembali. File dan tautan berbagi tetap tersimpan.",
       "confirm": "Nonaktifkan"
     },
     "notice": {
@@ -118,7 +116,7 @@
     "filters": {
       "label": "Filter pengguna",
       "search": "Cari pengguna",
-      "searchPlaceholder": "Cari berdasarkan nama, nama pengguna, atau e-mail",
+      "searchPlaceholder": "Cari berdasarkan nama, nama pengguna, atau email…",
       "role": "Peran",
       "status": "Status",
       "sort": "Urutkan pengguna",
@@ -130,8 +128,8 @@
       "oldest": "Terlama dulu",
       "usernameAsc": "Nama pengguna A–Z",
       "usernameDesc": "Nama pengguna Z–A",
-      "emailAsc": "E-mail A–Z",
-      "emailDesc": "E-mail Z–A",
+      "emailAsc": "Email A–Z",
+      "emailDesc": "Email Z–A",
       "storageDesc": "Penyimpanan terbanyak",
       "storageAsc": "Penyimpanan tersedikit"
     },
@@ -141,7 +139,7 @@
       "firstName": "Nama depan",
       "lastName": "Nama belakang",
       "username": "Nama pengguna",
-      "email": "Alamat e-mail",
+      "email": "Alamat email",
       "role": "Peran",
       "locale": "Bahasa",
       "instanceLocale": "Default instans",
@@ -162,7 +160,7 @@
   "invites": {
     "tableLabel": "Undangan",
     "columns": {
-      "email": "E-mail",
+      "email": "Email",
       "role": "Peran",
       "status": "Status",
       "createdBy": "Dibuat oleh",
@@ -187,7 +185,7 @@
       "allStatuses": "Semua status"
     },
     "notice": {
-      "resent": "E-mail undangan telah dimasukkan ke antrean pengiriman.",
+      "resent": "Email undangan telah dimasukkan ke antrean pengiriman.",
       "revoked": "Undangan dicabut."
     },
     "empty": {
@@ -202,13 +200,13 @@
     "create": {
       "open": "Undang pengguna",
       "title": "Undang pengguna",
-      "email": "Alamat e-mail",
+      "email": "Alamat email",
       "role": "Peran",
       "expiry": "Berlaku selama",
       "expiryHint": "Biarkan kosong untuk memakai masa berlaku undangan instans.",
-      "sendEmail": "Kirim undangan lewat e-mail",
+      "sendEmail": "Kirim undangan lewat email",
       "sendEmailHint": "Palmyra mengirim tautan ke alamat di atas.",
-      "sendEmailOff": "E-mail belum dikonfigurasi, jadi Anda akan mendapat tautan untuk dibagikan sendiri.",
+      "sendEmailOff": "Email belum dikonfigurasi, jadi Anda akan mendapat tautan untuk dibagikan sendiri.",
       "submit": "Buat undangan"
     },
     "link": {
@@ -226,7 +224,7 @@
     "inactiveNotice": "Akun ini dinonaktifkan. Pengguna tidak dapat masuk sampai akun diaktifkan kembali.",
     "identity": {
       "title": "Identitas",
-      "description": "Nama dan nama pengguna. Alamat e-mail dan peran dikelola terpisah.",
+      "description": "Nama dan nama pengguna. Alamat email dan peran dikelola terpisah.",
       "firstName": "Nama depan",
       "lastName": "Nama belakang",
       "username": "Nama pengguna",
@@ -235,12 +233,12 @@
       "saved": "Identitas disimpan."
     },
     "email": {
-      "title": "Alamat e-mail",
+      "title": "Alamat email",
       "description": "Mengubah alamat memerlukan verifikasi. Sampai saat itu, alamat saat ini tetap berfungsi.",
       "current": "Alamat saat ini",
-      "newLabel": "Alamat e-mail baru",
+      "newLabel": "Alamat email baru",
       "hint": "Tautan verifikasi dikirim ke alamat baru. Tidak ada yang berubah sampai dikonfirmasi.",
-      "request": "Mulai perubahan e-mail",
+      "request": "Mulai perubahan email",
       "resend": "Kirim ulang verifikasi",
       "cancel": "Batalkan perubahan",
       "pendingTitle": "Menunggu verifikasi {{email}}",
@@ -248,7 +246,7 @@
       "notice": {
         "requested": "Verifikasi diminta. Alamat baru berubah hanya setelah dikonfirmasi.",
         "resent": "Pesan verifikasi baru telah dimasukkan ke antrean.",
-        "cancelled": "Perubahan e-mail yang tertunda dibatalkan."
+        "cancelled": "Perubahan email yang tertunda dibatalkan."
       },
       "cancelDialog": {
         "title": "Batalkan perubahan yang tertunda?",
@@ -284,7 +282,7 @@
         "suspended": "Ditangguhkan"
       },
       "linkMethod": {
-        "auto_verified_email": "Dihubungkan lewat e-mail terverifikasi",
+        "auto_verified_email": "Dihubungkan lewat email terverifikasi",
         "manual": "Dihubungkan manual",
         "auto_provision": "Dibuat saat masuk pertama kali"
       },
@@ -319,8 +317,8 @@
       "instanceDefault": "Default instans",
       "files": "File",
       "receivedFiles": "File diterima",
-      "shares": "Berbagi",
-      "reverseShares": "Berbagi terbalik",
+      "shares": "Tautan berbagi",
+      "reverseShares": "Tautan penerimaan",
       "overrideTitle": "Penggantian kuota",
       "saved": "Kuota diperbarui.",
       "belowUsage": {
@@ -341,7 +339,7 @@
       "description": "Tempat pengguna ini sedang masuk saat ini.",
       "none": "Pengguna ini tidak memiliki sesi aktif.",
       "listLabel": "Sesi aktif",
-      "more": "Dan {{more}} sesi lainnya.",
+      "more_other": "Dan {{more}} sesi lainnya.",
       "unknownDevice": "Perangkat tidak dikenal",
       "origin": {
         "password": "Kata sandi",
@@ -362,7 +360,7 @@
       },
       "deactivate": {
         "title": "Nonaktifkan pengguna ini",
-        "description": "Mengeluarkan pengguna dari semua tempat dan memblokir masuk. File dan berbagi tetap tersimpan.",
+        "description": "Mengeluarkan pengguna dari semua tempat dan memblokir masuk. File dan tautan berbagi tetap tersimpan.",
         "action": "Nonaktifkan pengguna",
         "dialogTitle": "Nonaktifkan {{name}}?",
         "dialogDescription": "Orang ini dikeluarkan dari semua tempat dan tidak dapat masuk sampai Anda mengaktifkan akun kembali.",
@@ -440,13 +438,13 @@
       },
       "hints": {
         "passwordMinLength": "Berlaku untuk kata sandi baru.",
-        "publicLinkPasswordMinLength": "Berlaku untuk kata sandi Berbagi dan Berbagi Terbalik.",
+        "publicLinkPasswordMinLength": "Berlaku untuk kata sandi tautan berbagi dan tautan penerimaan.",
         "maxLoginAttempts": "Kegagalan berturut-turut sebelum akun dikunci.",
         "loginLockoutMinutes": "Berapa lama akun yang terkunci tetap terkunci.",
         "sessionIdleDays": "Sesi berakhir setelah selama ini tanpa aktivitas.",
         "sessionAbsoluteDays": "Sesi berakhir setelah selama ini, seaktif apa pun.",
         "recentAuthMinutes": "Berapa lama kata sandi yang dikonfirmasi dianggap sah untuk tindakan sensitif.",
-        "passwordResetValidityMinutes": "Berapa lama tautan atur ulang yang dikirim lewat e-mail berfungsi.",
+        "passwordResetValidityMinutes": "Berapa lama tautan atur ulang yang dikirim lewat email berfungsi.",
         "inviteValidityHours": "Dipakai saat undangan tidak menetapkan masa berlakunya sendiri.",
         "trustedDeviceDurationDays": "Berapa lama perangkat tepercaya melewati faktor kedua.",
         "twoFactorRequired": "Akun lokal harus menyiapkannya sebelum dapat memakai Palmyra.",
@@ -467,21 +465,26 @@
     },
     "publicLinks": {
       "title": "Tautan publik",
-      "description": "Berapa lama Berbagi dan Berbagi Terbalik boleh tetap tersedia.",
+      "description": "Berapa lama tautan berbagi dan tautan penerimaan boleh tetap tersedia.",
       "noMaximum": "Tanpa masa aktif maksimum",
       "maxLifetime": "Masa aktif tautan maksimum",
-      "hint": "Tautan tidak dapat dibuat dengan kedaluwarsa yang lebih lama."
+      "hint": "Tautan tidak dapat dibuat dengan kedaluwarsa yang lebih lama.",
+      "mailGroup": "Tautan lewat email",
+      "mailEnabled": "Pengguna boleh mengirim tautan lewat email",
+      "mailEnabledHint": "Penerima tautan berbagi dan undangan tautan penerimaan dikirimi email dari server ini. Nonaktifkan untuk hanya mengizinkan penyalinan tautan.",
+      "mailHourly": "Email tautan per jam (seluruh server)",
+      "mailHourlyHint": "Semua email tautan yang diantrekan server dalam satu jam bergulir, untuk semua pengguna bersama. Jika terlampaui, pengiriman menunggu hingga jam berlalu."
     }
   },
   "smtp": {
     "pageTitle": "SMTP",
-    "pageDescription": "E-mail keluar untuk undangan, atur ulang kata sandi, dan notifikasi.",
-    "title": "Server e-mail",
-    "description": "Palmyra tetap berfungsi tanpa e-mail. Fitur yang membutuhkannya tidak tersedia sampai dikonfigurasi.",
+    "pageDescription": "Email keluar untuk undangan, atur ulang kata sandi, dan notifikasi.",
+    "title": "Server email",
+    "description": "Palmyra tetap berfungsi tanpa email. Fitur yang membutuhkannya tidak tersedia sampai dikonfigurasi.",
     "enabledTag": "Aktif",
     "disabledTag": "Nonaktif",
     "fields": {
-      "enabled": "Kirim e-mail melalui server ini",
+      "enabled": "Kirim email melalui server ini",
       "host": "Host",
       "port": "Port",
       "security": "Keamanan koneksi",
@@ -508,12 +511,12 @@
       "undoClear": "Pertahankan kata sandi tersimpan",
       "clearDialog": {
         "title": "Hapus kata sandi tersimpan?",
-        "description": "Kata sandi dihapus saat Anda menyimpan. E-mail yang memerlukan autentikasi berhenti berfungsi sampai Anda memasukkan yang baru.",
+        "description": "Kata sandi dihapus saat Anda menyimpan. Email yang memerlukan autentikasi berhenti berfungsi sampai Anda memasukkan yang baru.",
         "confirm": "Hapus kata sandi"
       }
     },
     "test": {
-      "title": "Kirim e-mail uji",
+      "title": "Kirim email uji",
       "description": "Memeriksa koneksi, TLS, proses masuk, dan pengiriman.",
       "recipient": "Kirim uji ke",
       "saved": "Uji pengaturan tersimpan",
@@ -533,7 +536,7 @@
       "stagesLabel": "Tahap pengujian",
       "stageOk": "Lolos",
       "stageFailed": "Gagal",
-      "succeeded": "E-mail uji terkirim (uji dengan {{mode}}).",
+      "succeeded": "Email uji terkirim (uji dengan {{mode}}).",
       "incomplete": "Pengujian tidak selesai (uji dengan {{mode}}).",
       "duration": "Selesai dalam {{ms}} md.",
       "failedAt": "Berhenti di: {{stage}} (uji dengan {{mode}})."
@@ -578,8 +581,8 @@
         "off": "Pembuatan otomatis nonaktif"
       },
       "emailLinking": {
-        "on": "Penautan e-mail aktif",
-        "off": "Penautan e-mail nonaktif"
+        "on": "Penautan email aktif",
+        "off": "Penautan email nonaktif"
       },
       "linkedUsers": "Akun tertaut: {{total}}",
       "drag": "Seret untuk mengurutkan ulang",
@@ -588,7 +591,7 @@
       "toggle": "Aktifkan {{name}}",
       "test": "Uji",
       "testLabel": "Uji {{name}}",
-      "edit": "Edit",
+      "edit": "Ubah",
       "editLabel": "Edit {{name}}",
       "delete": "Hapus",
       "deleteLabel": "Hapus {{name}}"
@@ -617,7 +620,7 @@
     "delete": {
       "title": "Hapus {{name}}?",
       "description": "Penyedia akan dihapus dan tidak dapat lagi digunakan untuk masuk. Tindakan ini tidak dapat dibatalkan.",
-      "linked": "{{total}} akun tertaut masih menggunakan penyedia ini. Hapus dulu tautan tersebut; penyedia tidak dapat dihapus selama tautan masih ada.",
+      "linked_other": "{{total}} akun tertaut masih menggunakan penyedia ini. Hapus dulu tautan tersebut; penyedia tidak dapat dihapus selama tautan masih ada.",
       "confirm": "Hapus penyedia",
       "done": "Penyedia dihapus."
     },
@@ -680,8 +683,8 @@
       "claims": {
         "title": "Lanjutan: pemetaan claim",
         "subject": "Claim subjek",
-        "email": "Claim e-mail",
-        "emailVerified": "Claim e-mail terverifikasi",
+        "email": "Claim email",
+        "emailVerified": "Claim email terverifikasi",
         "username": "Claim nama pengguna",
         "name": "Claim nama",
         "picture": "Claim gambar"
@@ -692,8 +695,8 @@
           "hint": "Orang baru yang memenuhi syarat mendapat akun saat pertama kali masuk. Akun ini selalu pengguna biasa, tidak pernah administrator."
         },
         "allowEmailLinking": {
-          "label": "Tautkan lewat e-mail terverifikasi",
-          "hint": "Login hanya ditautkan ke akun yang ada dengan e-mail yang sama jika penyedia menyatakan e-mail tersebut terverifikasi."
+          "label": "Tautkan lewat email terverifikasi",
+          "hint": "Login hanya ditautkan ke akun yang ada dengan email yang sama jika penyedia menyatakan email tersebut terverifikasi."
         },
         "enabled": {
           "label": "Aktifkan sekarang",
@@ -703,7 +706,7 @@
       "consequences": {
         "title": "Fungsi pengaturan ini",
         "autoProvision": "Pembuatan akun otomatis hanya berlaku untuk orang yang belum punya akun.",
-        "emailLinking": "Penautan e-mail tidak pernah berlaku untuk alamat e-mail yang belum terverifikasi.",
+        "emailLinking": "Penautan email tidak pernah berlaku untuk alamat email yang belum terverifikasi.",
         "manualLinking": "Orang selalu dapat menghubungkan penyedia ini secara manual dari pengaturan keamanan mereka, apa pun pengaturan ini."
       },
       "redirectAfterCreate": "URI pengalihan ditampilkan setelah penyedia dibuat.",

@@ -5,9 +5,11 @@
   "expires": "Caduca: {{date}}",
   "folder": "Carpeta",
   "root": "Raíz",
-  "search": "Buscar archivos...",
-  "selected": "{{count}} seleccionados",
-  "grantLost": "Tu acceso a este recurso compartido ha terminado. Ábrelo de nuevo para continuar.",
+  "search": "Buscar archivos…",
+  "selected_one": "{{count}} seleccionado",
+  "selected_many": "{{count}} seleccionados",
+  "selected_other": "{{count}} seleccionados",
+  "grantLost": "Tu acceso a este enlace compartido ha terminado. Ábrelo de nuevo para continuar.",
   "view": {
     "table": "Tabla",
     "grid": "Cuadrícula"
@@ -34,12 +36,13 @@
     "unavailable": "Este archivo no se puede mostrar aquí. Descárgalo en su lugar."
   },
   "empty": {
-    "title": "Este recurso compartido no tiene archivos",
+    "title": "Este enlace compartido no tiene archivos",
     "text": "Puede que quien lo compartió los haya eliminado.",
+    "folder": "Esta carpeta está vacía",
     "search": "No hay archivos que coincidan"
   },
   "password": {
-    "title": "Este recurso compartido está protegido con contraseña",
+    "title": "Este enlace compartido está protegido con contraseña",
     "text": "Introduce la contraseña para ver «{{name}}».",
     "textUnnamed": "Introduce la contraseña para ver los archivos compartidos.",
     "label": "Contraseña",
@@ -49,7 +52,7 @@
   },
   "unavailable": {
     "title": "Este enlace no está disponible",
-    "text": "Puede que el recurso compartido haya caducado, alcanzado su límite de descargas o que su propietario lo haya eliminado. Si todavía necesitas los archivos, pide un enlace nuevo a quien los compartió.",
+    "text": "Puede que el enlace compartido haya caducado, alcanzado su límite de descargas o que su propietario lo haya eliminado. Si todavía necesitas los archivos, pide un enlace nuevo a quien los compartió.",
     "home": "Ir a la página de inicio"
   },
   "receive": {
@@ -57,7 +60,9 @@
     "rules": {
       "types": "Se aceptan: {{list}}",
       "size": "Hasta {{size}} por archivo",
-      "files": "{{n}} archivos más",
+      "files_one": "{{n}} archivo más",
+      "files_many": "{{n}} archivos más",
+      "files_other": "{{n}} archivos más",
       "total": "Quedan {{size}}",
       "expires": "Abierto hasta el {{date}}"
     },
@@ -78,23 +83,34 @@
       "type": "Este tipo de archivo no se acepta.",
       "size": "Supera {{size}}.",
       "empty": "No se pueden enviar archivos vacíos.",
-      "files": "Este enlace solo acepta {{n}} archivos más.",
+      "files_one": "Este enlace solo acepta {{n}} archivo más.",
+      "files_many": "Este enlace solo acepta {{n}} archivos más.",
+      "files_other": "Este enlace solo acepta {{n}} archivos más.",
       "total": "La selección supera los {{size}} que este enlace aún acepta."
     },
     "send": "Enviar",
-    "sendCount": "Enviar {{n}} archivos",
+    "sendCount_one": "Enviar {{n}} archivo",
+    "sendCount_many": "Enviar {{n}} archivos",
+    "sendCount_other": "Enviar {{n}} archivos",
     "progress": {
       "title": "Subiendo: {{sent}} de {{total}}"
     },
     "done": {
       "title": "Archivos enviados",
       "partial": "No se pudieron enviar algunos archivos",
-      "text": "Se entregaron {{n}} archivos.",
+      "text_one": "Se entregó {{n}} archivo.",
+      "text_many": "Se entregaron {{n}} archivos.",
+      "text_other": "Se entregaron {{n}} archivos.",
       "again": "Enviar más archivos"
     },
     "unavailable": {
-      "title": "Este enlace de subida no está disponible",
+      "title": "Este enlace de recepción no está disponible",
       "text": "Puede que haya caducado, alcanzado su límite o que su propietario lo haya desactivado. Pide un enlace nuevo a quien te lo envió."
+    },
+    "failed": {
+      "title": "Tus archivos no se enviaron",
+      "text": "No llegó ninguno de los archivos. Revisa el mensaje de abajo y vuelve a intentarlo.",
+      "retry": "Reintentar"
     }
   }
 }

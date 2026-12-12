@@ -101,6 +101,7 @@ async fn login(Extension(service): Extension<AuthService>, request: Request) -> 
         attempt: AttemptClient {
             ip: session.ip_address.clone(),
             user_agent: session.user_agent.clone(),
+            lock_address: session.lock_address.clone(),
             request_id: request_id.as_ref().map(|id| id.as_str().to_owned()),
         },
         session,
@@ -178,6 +179,7 @@ async fn login_totp(
         attempt: AttemptClient {
             ip: session.ip_address.clone(),
             user_agent: session.user_agent.clone(),
+            lock_address: session.lock_address.clone(),
             request_id: request_id.as_ref().map(|id| id.as_str().to_owned()),
         },
         session,
@@ -331,6 +333,7 @@ async fn reauthenticate(
         attempt: AttemptClient {
             ip: client.ip_address,
             user_agent: client.user_agent,
+            lock_address: client.lock_address,
             request_id: request_id.as_ref().map(|id| id.as_str().to_owned()),
         },
         audit: client_metadata(&request),

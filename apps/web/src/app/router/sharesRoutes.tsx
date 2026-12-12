@@ -16,7 +16,8 @@ function SharesRoute() {
         <AppPageHeader icon={<IconShare {...ICON} />} title={t("pageTitle")} actions={actions} />
       )}
       onCreate={() => {
-        void navigate(PATHS.files);
+        // Shares start from a selection in My Files; the page explains that there.
+        void navigate(`${PATHS.files}?pick=share`);
       }}
     />
   );

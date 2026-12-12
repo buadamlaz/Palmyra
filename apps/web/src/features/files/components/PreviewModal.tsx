@@ -1,6 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { Button, Empty, Modal, Skeleton, theme } from "antd";
 import { IconDownload } from "@tabler/icons-react";
+import { useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { ErrorAlert } from "../../../shared/errors";
 import type { FileItem } from "../types";
@@ -85,15 +86,23 @@ function PreviewBody({ file }: { file: FileItem }) {
 /** Shows a file in the page when the browser can, with a download button. Mount it to open it. */
 export function PreviewModal({ file, onClose }: { file: FileItem; onClose: () => void }) {
   const { t } = useTranslation("files");
+  // Keyboard users land on Download, not on the close (X) button.
+  const download = useRef<HTMLButtonElement>(null);
   return (
     <Modal
       open
       title={file.name}
       width={960}
       onCancel={onClose}
+      afterOpenChange={(open) => {
+        if (open) {
+          download.current?.focus({ preventScroll: true });
+        }
+      }}
       destroyOnHidden
       footer={[
         <Button
+          ref={download}
           key="download"
           icon={<IconDownload {...ICON} />}
           onClick={() => {

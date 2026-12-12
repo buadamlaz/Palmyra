@@ -6,7 +6,7 @@
     "unlimited": "Sınırsız",
     "used": "{{size}} kullanıldı",
     "available": "{{size}} boş",
-    "retry": "Yeniden dene",
+    "retry": "Tekrar dene",
     "short": "Depolama",
     "usedOf": "{{used}} / {{total}} kullanıldı"
   },
@@ -26,12 +26,16 @@
   },
   "stats": {
     "files": "Dosyalar",
-    "filesNote": "Bu hafta {{n}} eklendi",
-    "shares": "Aktif paylaşımlar",
-    "sharesNote": "{{n}} tanesi 7 gün içinde bitiyor",
+    "filesNote_one": "Bu hafta {{n}} dosya eklendi",
+    "filesNote_other": "Bu hafta {{n}} dosya eklendi",
+    "shares": "Etkin paylaşımlar",
+    "sharesNote_one": "{{n}} paylaşımın süresi 7 gün içinde doluyor",
+    "sharesNote_other": "{{n}} paylaşımın süresi 7 gün içinde doluyor",
     "downloads": "İndirmeler",
-    "downloadsNote": "Toplam {{n}} görüntüleme",
+    "downloadsNote_one": "Toplam {{n}} görüntüleme",
+    "downloadsNote_other": "Toplam {{n}} görüntüleme",
     "received": "Alınan dosyalar",
-    "receivedNote": "{{n}} dosya alma linki aktif"
+    "receivedNote_one": "{{n}} dosya alma linki etkin",
+    "receivedNote_other": "{{n}} dosya alma linki etkin"
   }
 }

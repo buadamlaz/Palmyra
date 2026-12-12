@@ -45,6 +45,8 @@ test("unit_authenticated_query_key_classifier", () => {
   expect(isAuthenticatedQueryKey(qk.bootstrap())).toBe(false);
   expect(isAuthenticatedQueryKey(qk.public.all())).toBe(false);
   expect(isAuthenticatedQueryKey(["public", "share", "abc"])).toBe(false);
+  expect(isAuthenticatedQueryKey(qk.public.receive("teslim"))).toBe(false);
+  expect(isAuthenticatedQueryKey(qk.public.shareMeta("teslim"))).toBe(false);
   expect(isAuthenticatedQueryKey(qk.me.current())).toBe(false);
 
   expect(isAuthenticatedQueryKey(qk.me.all())).toBe(true);

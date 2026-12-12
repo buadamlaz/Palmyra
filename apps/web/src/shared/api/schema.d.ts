@@ -1332,6 +1332,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/public/reverse-shares/{alias}/transfers/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete: operations["cancel_reverse_share_transfer"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/public/reverse-shares/{alias}/transfers/{id}/complete": {
         parameters: {
             query?: never;
@@ -2759,6 +2775,11 @@ export interface components {
         };
         EffectiveSettings: {
             aliasPattern: string;
+            /**
+             * @description The administrator lets users mail their links. Mails are only sent
+             *     when `smtpConfigured` is also true.
+             */
+            linkMailEnabled: boolean;
             /** Format: int32 */
             maxConcurrentTransfers: number;
             /** Format: int64 */
@@ -2856,7 +2877,7 @@ export interface components {
             leafFolderId: string;
         };
         /** @enum {string} */
-        ErrorCode: "VALIDATION_ERROR" | "INVALID_JSON" | "NOT_FOUND" | "METHOD_NOT_ALLOWED" | "FORBIDDEN" | "UNSUPPORTED_MEDIA_TYPE" | "REQUEST_BODY_TOO_LARGE" | "REQUEST_TIMEOUT" | "INTERNAL_ERROR" | "SERVICE_UNAVAILABLE" | "CURSOR_INVALID" | "RATE_LIMITED" | "CSRF_TOKEN_MISSING" | "CSRF_TOKEN_INVALID" | "ORIGIN_NOT_ALLOWED" | "IDEMPOTENCY_KEY_CONFLICT" | "IDEMPOTENCY_REQUEST_IN_PROGRESS" | "BATCH_TOO_LARGE" | "BATCH_DELETE_FAILED" | "FEATURE_UNAVAILABLE_SMTP" | "SETUP_ALREADY_COMPLETED" | "AUTH_REQUIRED" | "AUTH_INVALID_CREDENTIALS" | "AUTH_LOCKED" | "AUTH_PASSWORD_LOGIN_DISABLED" | "AUTH_RECENT_AUTH_REQUIRED" | "AUTH_PASSWORD_CHANGE_REQUIRED" | "AUTH_2FA_ENROLLMENT_REQUIRED" | "AUTH_2FA_REQUIRED" | "AUTH_2FA_INVALID" | "AUTH_2FA_CHALLENGE_EXPIRED" | "BACKUP_CODE_INVALID" | "TOTP_CODE_REPLAYED" | "TOTP_ALREADY_ENABLED" | "TOTP_NOT_ENROLLED" | "TOTP_REQUIRED_BY_POLICY" | "TOTP_ENROLLMENT_PENDING_MISSING" | "SESSION_NOT_FOUND" | "TRUSTED_DEVICE_DISABLED" | "TRUSTED_DEVICE_NOT_FOUND" | "PASSWORD_CURRENT_INVALID" | "PASSWORD_POLICY_VIOLATION" | "RESET_TOKEN_INVALID" | "RESET_TOKEN_EXPIRED" | "RESET_TOKEN_USED" | "EMAIL_VERIFICATION_TOKEN_INVALID" | "EMAIL_VERIFICATION_TOKEN_EXPIRED" | "EMAIL_VERIFICATION_NOT_PENDING" | "INVITE_NOT_FOUND" | "INVITE_EXPIRED" | "INVITE_ALREADY_USED" | "INVITE_REVOKED" | "USER_NOT_FOUND" | "USER_EMAIL_TAKEN" | "USER_USERNAME_TAKEN" | "LAST_ADMIN_PROTECTED" | "USER_HAS_NO_LOCAL_AUTH" | "DATABASE_BUSY" | "FILE_NOT_FOUND" | "FILE_NAME_CONFLICT" | "FOLDER_NOT_FOUND" | "FOLDER_DEPTH_EXCEEDED" | "FOLDER_CYCLE" | "FOLDER_DELETING" | "SHARE_NOT_FOUND" | "SHARE_ALIAS_TAKEN" | "SHARE_NOT_AVAILABLE" | "SHARE_GRANT_REQUIRED" | "SHARE_PASSWORD_INVALID" | "REVERSE_SHARE_NOT_FOUND" | "REVERSE_SHARE_INACTIVE" | "REVERSE_SHARE_EXPIRED" | "REVERSE_SHARE_FILE_TYPE_NOT_ALLOWED" | "REVERSE_SHARE_LIMIT_REACHED" | "REVERSE_SHARE_SESSION_REQUIRED" | "NAME_INVALID" | "RANGE_NOT_SATISFIABLE" | "PREVIEW_TOO_LARGE" | "PREVIEW_UNSUPPORTED" | "ARCHIVE_TOO_LARGE" | "STORAGE_UNAVAILABLE" | "QUOTA_EXCEEDED" | "STORAGE_FULL" | "FILE_TOO_LARGE" | "TRANSFER_SESSION_NOT_FOUND" | "TRANSFER_SESSION_STATE_INVALID" | "TRANSFER_SESSION_EXPIRED" | "TUS_VERSION_UNSUPPORTED" | "TUS_EXTENSION_UNSUPPORTED" | "UPLOAD_METADATA_INVALID" | "UPLOAD_SESSION_EXPIRED" | "UPLOAD_LENGTH_MISMATCH" | "UPLOAD_OFFSET_MISMATCH" | "UPLOAD_LOCKED" | "UPLOAD_CHECKSUM_MISMATCH" | "TRANSFER_BACKPRESSURE" | "MULTIPART_NOT_FOUND" | "MULTIPART_ALREADY_CREATED" | "MULTIPART_ALREADY_COMPLETED" | "MULTIPART_INCOMPLETE" | "MULTIPART_PART_INVALID" | "MULTIPART_PART_REJECTED" | "PRESIGN_BATCH_TOO_LARGE" | "STORAGE_UPSTREAM_ERROR" | "STORAGE_WRITE_FAILED" | "TRANSFER_IDLE_TIMEOUT" | "STORAGE_PROVIDER_MISMATCH" | "STORAGE_PERMISSION_DENIED" | "STORAGE_SIZE_MISMATCH" | "STORAGE_OBJECT_MISSING" | "SETTING_UNKNOWN" | "SETTING_VALUE_INVALID" | "SETTING_BELOW_FLOOR" | "BRANDING_ASSET_UNKNOWN" | "SMTP_TEST_FAILED" | "PROVIDER_NOT_FOUND" | "PROVIDER_DISABLED" | "PROVIDER_SLUG_TAKEN" | "PROVIDER_DISCOVERY_FAILED" | "PROVIDER_VALIDATION_FAILED" | "PROVIDER_HAS_LINKS" | "PROVIDER_ID_TOKEN_INVALID" | "PROVIDER_USERINFO_FAILED" | "PROVIDER_SUBJECT_MISSING" | "PROVIDER_STATE_INVALID" | "PROVIDER_AUTH_DENIED" | "PROVIDER_CODE_EXCHANGE_FAILED" | "PROVIDER_EMAIL_UNVERIFIED" | "PROVIDER_AUTO_PROVISION_DISABLED" | "PROVIDER_IDENTITY_ALREADY_LINKED" | "PROVIDER_LINK_NOT_FOUND" | "IDENTITY_LINK_LAST_LOGIN_PATH" | "PASSWORD_LOGIN_DISABLE_UNSAFE" | "NO_VALIDATED_PROVIDER" | "AUTH_ACCOUNT_INACTIVE" | "AUTH_EXTERNAL_AMBIGUOUS_IDENTITY" | "AUTH_EXTERNAL_USERNAME_UNAVAILABLE";
+        ErrorCode: "VALIDATION_ERROR" | "INVALID_JSON" | "NOT_FOUND" | "METHOD_NOT_ALLOWED" | "FORBIDDEN" | "UNSUPPORTED_MEDIA_TYPE" | "REQUEST_BODY_TOO_LARGE" | "REQUEST_TIMEOUT" | "INTERNAL_ERROR" | "SERVICE_UNAVAILABLE" | "CURSOR_INVALID" | "RATE_LIMITED" | "CSRF_TOKEN_MISSING" | "CSRF_TOKEN_INVALID" | "ORIGIN_NOT_ALLOWED" | "IDEMPOTENCY_KEY_CONFLICT" | "IDEMPOTENCY_REQUEST_IN_PROGRESS" | "BATCH_TOO_LARGE" | "BATCH_DELETE_FAILED" | "FEATURE_UNAVAILABLE_SMTP" | "SETUP_ALREADY_COMPLETED" | "AUTH_REQUIRED" | "AUTH_INVALID_CREDENTIALS" | "AUTH_LOCKED" | "AUTH_PASSWORD_LOGIN_DISABLED" | "AUTH_RECENT_AUTH_REQUIRED" | "AUTH_PASSWORD_CHANGE_REQUIRED" | "AUTH_2FA_ENROLLMENT_REQUIRED" | "AUTH_2FA_REQUIRED" | "AUTH_2FA_INVALID" | "AUTH_2FA_CHALLENGE_EXPIRED" | "BACKUP_CODE_INVALID" | "TOTP_CODE_REPLAYED" | "TOTP_ALREADY_ENABLED" | "TOTP_NOT_ENROLLED" | "TOTP_REQUIRED_BY_POLICY" | "TOTP_ENROLLMENT_PENDING_MISSING" | "SESSION_NOT_FOUND" | "TRUSTED_DEVICE_DISABLED" | "TRUSTED_DEVICE_NOT_FOUND" | "PASSWORD_CURRENT_INVALID" | "PASSWORD_POLICY_VIOLATION" | "RESET_TOKEN_INVALID" | "RESET_TOKEN_EXPIRED" | "RESET_TOKEN_USED" | "EMAIL_VERIFICATION_TOKEN_INVALID" | "EMAIL_VERIFICATION_TOKEN_EXPIRED" | "EMAIL_VERIFICATION_NOT_PENDING" | "INVITE_NOT_FOUND" | "INVITE_EXPIRED" | "INVITE_ALREADY_USED" | "INVITE_REVOKED" | "USER_NOT_FOUND" | "USER_EMAIL_TAKEN" | "USER_USERNAME_TAKEN" | "LAST_ADMIN_PROTECTED" | "USER_HAS_NO_LOCAL_AUTH" | "DATABASE_BUSY" | "FILE_NOT_FOUND" | "FILE_NAME_CONFLICT" | "FOLDER_NOT_FOUND" | "FOLDER_DEPTH_EXCEEDED" | "FOLDER_CYCLE" | "FOLDER_DELETING" | "SHARE_NOT_FOUND" | "SHARE_ALIAS_TAKEN" | "SHARE_NOT_AVAILABLE" | "SHARE_GRANT_REQUIRED" | "SHARE_PASSWORD_INVALID" | "REVERSE_SHARE_NOT_FOUND" | "REVERSE_SHARE_INACTIVE" | "REVERSE_SHARE_EXPIRED" | "REVERSE_SHARE_FILE_TYPE_NOT_ALLOWED" | "REVERSE_SHARE_LIMIT_REACHED" | "REVERSE_SHARE_SESSION_REQUIRED" | "LINK_MAIL_DISABLED" | "NAME_INVALID" | "RANGE_NOT_SATISFIABLE" | "PREVIEW_TOO_LARGE" | "PREVIEW_UNSUPPORTED" | "ARCHIVE_TOO_LARGE" | "STORAGE_UNAVAILABLE" | "QUOTA_EXCEEDED" | "STORAGE_FULL" | "FILE_TOO_LARGE" | "TRANSFER_SESSION_NOT_FOUND" | "TRANSFER_SESSION_STATE_INVALID" | "TRANSFER_SESSION_EXPIRED" | "TUS_VERSION_UNSUPPORTED" | "TUS_EXTENSION_UNSUPPORTED" | "UPLOAD_METADATA_INVALID" | "UPLOAD_SESSION_EXPIRED" | "UPLOAD_LENGTH_MISMATCH" | "UPLOAD_OFFSET_MISMATCH" | "UPLOAD_LOCKED" | "UPLOAD_CHECKSUM_MISMATCH" | "TRANSFER_BACKPRESSURE" | "MULTIPART_NOT_FOUND" | "MULTIPART_ALREADY_CREATED" | "MULTIPART_ALREADY_COMPLETED" | "MULTIPART_INCOMPLETE" | "MULTIPART_PART_INVALID" | "MULTIPART_PART_REJECTED" | "PRESIGN_BATCH_TOO_LARGE" | "STORAGE_UPSTREAM_ERROR" | "STORAGE_WRITE_FAILED" | "TRANSFER_IDLE_TIMEOUT" | "STORAGE_PROVIDER_MISMATCH" | "STORAGE_PERMISSION_DENIED" | "STORAGE_SIZE_MISMATCH" | "STORAGE_OBJECT_MISSING" | "SETTING_UNKNOWN" | "SETTING_VALUE_INVALID" | "SETTING_BELOW_FLOOR" | "BRANDING_ASSET_UNKNOWN" | "SMTP_TEST_FAILED" | "PROVIDER_NOT_FOUND" | "PROVIDER_DISABLED" | "PROVIDER_SLUG_TAKEN" | "PROVIDER_DISCOVERY_FAILED" | "PROVIDER_VALIDATION_FAILED" | "PROVIDER_HAS_LINKS" | "PROVIDER_ID_TOKEN_INVALID" | "PROVIDER_USERINFO_FAILED" | "PROVIDER_SUBJECT_MISSING" | "PROVIDER_STATE_INVALID" | "PROVIDER_AUTH_DENIED" | "PROVIDER_CODE_EXCHANGE_FAILED" | "PROVIDER_EMAIL_UNVERIFIED" | "PROVIDER_AUTO_PROVISION_DISABLED" | "PROVIDER_IDENTITY_ALREADY_LINKED" | "PROVIDER_LINK_NOT_FOUND" | "IDENTITY_LINK_LAST_LOGIN_PATH" | "PASSWORD_LOGIN_DISABLE_UNSAFE" | "NO_VALIDATED_PROVIDER" | "AUTH_ACCOUNT_INACTIVE" | "AUTH_EXTERNAL_AMBIGUOUS_IDENTITY" | "AUTH_EXTERNAL_USERNAME_UNAVAILABLE";
         ExternalReauthResponse: {
             accepted: boolean;
             /**
@@ -3725,6 +3746,9 @@ export interface components {
             validatedAt: string;
         };
         PublicLinkPatch: {
+            linkMailEnabled?: boolean;
+            /** Format: int32 */
+            linkMailInstanceHourlyLimit?: number;
             /**
              * Format: int32
              * @description Absent leaves the value unchanged; explicit `null` removes the maximum.
@@ -3737,6 +3761,18 @@ export interface components {
             reverseShareDefaultMaxTotalBytes?: number | null;
         };
         PublicLinkSettings: {
+            /**
+             * @description Users may send their share links and receive-link invites by e-mail.
+             *     When off, those requests answer `LINK_MAIL_DISABLED`.
+             */
+            linkMailEnabled: boolean;
+            /**
+             * Format: int32
+             * @description Link mails (share recipients and receive-link invites) the whole
+             *     instance queues per rolling hour; past it a request answers
+             *     `RATE_LIMITED` with scope `link_mail.instance_hourly`.
+             */
+            linkMailInstanceHourlyLimit: number;
             /**
              * Format: int32
              * @description `null` means no maximum.
@@ -4055,7 +4091,7 @@ export interface components {
             loginLockoutMinutes?: number;
             /**
              * Format: int32
-             * @description Platform floor 3.
+             * @description Platform floor 3. Counted per account and client address.
              */
             maxLoginAttempts?: number;
             /**
@@ -4085,9 +4121,18 @@ export interface components {
             authProvidersEnabled: boolean;
             /** Format: int32 */
             inviteValidityHours: number;
-            /** Format: int32 */
+            /**
+             * Format: int32
+             * @description How long a locked client address stays locked out of the account.
+             */
             loginLockoutMinutes: number;
-            /** Format: int32 */
+            /**
+             * Format: int32
+             * @description Failed sign-ins one client address may make against one account
+             *     before that address is locked out of it. Other addresses keep
+             *     signing in, and a locked address gets the same answer as a wrong
+             *     password, so the lock reveals nothing about the account.
+             */
             maxLoginAttempts: number;
             /** Format: int32 */
             passwordMinLength: number;
@@ -4395,6 +4440,13 @@ export interface components {
             sizeBytes: null | components["schemas"]["ByteCount"];
             /** @description `created` is the durable `pending` state: planned, with no protocol resource yet. */
             state: components["schemas"]["TransferItemState"];
+            /**
+             * @description The name the file was saved under in My Files: `name` with a ` (1)` style suffix when
+             *     that name was already taken in the target folder. Present only once the item is
+             *     `completed`, and never for an upload into a receive link, whose uploader must not learn
+             *     which names the owner already received.
+             */
+            storedName?: string | null;
             tus?: null | components["schemas"]["TransferTusPlan"];
             /** @description Persisted, authoritative progress. It is `0` until a protocol resource records bytes. */
             uploadedBytes: components["schemas"]["ByteCount"];
@@ -5974,7 +6026,7 @@ export interface operations {
             path?: never;
             cookie?: never;
         };
-        /** @description The `public-links` members. An absent member is left unchanged; an explicit `null` removes the maximum. Validated before anything is written; a changed member is written and audited in one transaction and takes effect on the next request. A member equal to its current value is not written and not audited. */
+        /** @description The `public-links` members. An absent member is left unchanged; an explicit `null` removes the maximum of a nullable member (`linkMailEnabled` and `linkMailInstanceHourlyLimit` are not nullable). `linkMailEnabled: false` makes share-recipient mails and receive-link invites answer `LINK_MAIL_DISABLED`. Validated before anything is written; a changed member is written and audited in one transaction and takes effect on the next request. A member equal to its current value is not written and not audited. */
         requestBody: {
             content: {
                 "application/json": components["schemas"]["PublicLinkPatch"];
@@ -11882,7 +11934,7 @@ export interface operations {
                     "application/json": components["schemas"]["ApiErrorBody"];
                 };
             };
-            /** @description Rate limited, or `RATE_LIMITED` with `details.scope = reverse_share.password.failures` when the link has had too many recent wrong passwords. */
+            /** @description Rate limited, or `RATE_LIMITED` with `details.scope = reverse_share.password.failures`: this client sent 5 wrong passwords for the link in 15 minutes (`Retry-After` until the oldest leaves the window), or the link has had 20 wrong passwords from all clients in the last hour and takes one attempt every 3 seconds until that falls (`Retry-After` of a few seconds). A right password never counts. */
             429: {
                 headers: {
                     /** @description Seconds to wait. */
@@ -11907,7 +11959,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description The upload session is finished and its cookie is cleared. When the link asks for it and at least one file arrived, the owner is emailed. */
+            /** @description The upload session is finished and its cookie is cleared. Files of the session that never arrived are given up and the room they held on the link and the owner's quota is released in the same transaction. When the link asks for it and at least one file arrived, the owner is emailed, at most once per link every 10 minutes; a later mail lists every file received since the last one. */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -11943,7 +11995,7 @@ export interface operations {
                     "application/json": components["schemas"]["ApiErrorBody"];
                 };
             };
-            /** @description `TRANSFER_SESSION_STATE_INVALID`: a file is still uploading. */
+            /** @description `TRANSFER_SESSION_STATE_INVALID`: a file has been fully sent and is still being stored; retry shortly. */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -12090,6 +12142,83 @@ export interface operations {
             };
             /** @description `QUOTA_EXCEEDED`: the owner's quota cannot hold the batch. */
             507: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+        };
+    };
+    cancel_reverse_share_transfer: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The link segment */
+                alias: string;
+                /** @description Transfer session UUIDv7 */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description One of this upload session's own transfers is canceled, as for `DELETE /api/v1/transfers/sessions/{id}`: unfinished files end and the room they held on the link and the owner's quota is released at once. Files that already arrived stay. Canceling an already canceled transfer is also `204`. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description `REVERSE_SHARE_SESSION_REQUIRED`. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description The CSRF proof or origin is missing or not allowed. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description `REVERSE_SHARE_NOT_FOUND` or `TRANSFER_SESSION_NOT_FOUND`, including a transfer of another upload session. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description `TRANSFER_SESSION_STATE_INVALID`: the transfer is `completed` or `expired`. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description `REVERSE_SHARE_INACTIVE` or `REVERSE_SHARE_EXPIRED`. */
+            410: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description Rate limited. */
+            429: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -12811,7 +12940,7 @@ export interface operations {
                     "application/json": components["schemas"]["ApiErrorBody"];
                 };
             };
-            /** @description `RATE_LIMITED`: too many attempts from this client, or too many failed attempts on this share from all clients in the last hour. */
+            /** @description `RATE_LIMITED`: this client had 5 wrong passwords in the last 15 minutes (refused until the window ends), or the share had 20 wrong passwords from all clients in the last hour, after which it takes one attempt every 3 seconds. `Retry-After` says when to try again. */
             429: {
                 headers: {
                     /** @description Seconds to wait. */

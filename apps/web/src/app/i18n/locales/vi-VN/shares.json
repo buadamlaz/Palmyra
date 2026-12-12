@@ -24,7 +24,8 @@
     "actions": "Thao tác"
   },
   "search": {
-    "label": "Tìm chia sẻ"
+    "label": "Tìm chia sẻ",
+    "placeholder": "Tìm chia sẻ…"
   },
   "filter": {
     "label": "Hiển thị",
@@ -61,7 +62,7 @@
     "maxLifetime": "Quản trị viên giới hạn liên kết tối đa {{days}} ngày.",
     "password": "Mật khẩu",
     "passwordHelp": "Người truy cập nhập mật khẩu này trước khi xem tệp.",
-    "passwordMin": "Ít nhất {{n}} ký tự.",
+    "passwordMin_other": "Ít nhất {{n}} ký tự.",
     "passwordMix": "Mật khẩu phải có ít nhất một chữ cái và một chữ số.",
     "generate": "Tạo ngẫu nhiên",
     "maxViews": "Giới hạn lượt xem",
@@ -90,12 +91,13 @@
   },
   "created": {
     "title": "Liên kết chia sẻ",
-    "downloads": "{{n}} lượt tải",
+    "downloads_other": "{{n}} lượt tải",
     "until": "Đến {{date}}",
     "ready": "Liên kết chia sẻ của bạn đã sẵn sàng:",
     "close": "Đóng",
     "downloadQr": "Tải mã QR",
-    "qr": "Mã QR của liên kết"
+    "qr": "Mã QR của liên kết",
+    "qrFailed": "Không thể lưu mã QR. Hãy thử lại."
   },
   "detail": {
     "title": "Chi tiết chia sẻ",

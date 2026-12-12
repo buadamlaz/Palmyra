@@ -57,7 +57,7 @@ export function ShellFooter({ style }: ShellFooterProps) {
               border: `${String(token.lineWidth)}px ${token.lineType} ${token.colorBorderSecondary}`,
             }}
           >
-            {version}
+            <bdi dir="ltr">{version}</bdi>
           </Typography.Text>
         ) : null}
         {showPoweredBy ? (

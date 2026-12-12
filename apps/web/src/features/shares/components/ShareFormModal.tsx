@@ -10,12 +10,14 @@ import {
   IconShare,
 } from "@tabler/icons-react";
 import {
+  Alert,
   Button,
   Checkbox,
   DatePicker,
   Flex,
   Form,
   Input,
+  type InputRef,
   InputNumber,
   Modal,
   QRCode,
@@ -28,6 +30,7 @@ import dayjs, { type Dayjs } from "dayjs";
 import { type ReactNode, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ErrorAlert } from "../../../shared/errors";
+import { useFocusOnOpen } from "../../../shared/ui/dialogFocus";
 import {
   EmailTagsInput,
   emailListRule,
@@ -68,7 +71,13 @@ interface Values {
 }
 
 type Props =
-  | { mode: "create"; items: readonly ShareableItem[]; onClose: () => void }
+  | {
+      mode: "create";
+      items: readonly ShareableItem[];
+      /** Called once the share exists, e.g. to clear the file selection. */
+      onCreated?: () => void;
+      onClose: () => void;
+    }
   | { mode: "edit"; share: ShareDetail; onClose: () => void };
 
 function Label({ icon, children }: { icon: ReactNode; children: ReactNode }) {
@@ -96,6 +105,9 @@ export function ShareFormModal(props: Props) {
   const minPassword = Math.max(8, policy.data?.publicLinkPasswordMinLength ?? 8);
   const [advanced, setAdvanced] = useState(false);
   const [created, setCreated] = useState<ShareDetail | null>(null);
+  const [qrFailed, setQrFailed] = useState(false);
+  const nameInput = useRef<InputRef>(null);
+  const focusName = useFocusOnOpen(nameInput);
   // Undefined until the form mounts; the initial value is the share's own.
   const watched = Form.useWatch("protect", form) as boolean | undefined;
   const protect = watched ?? hadPassword;
@@ -103,6 +115,15 @@ export function ShareFormModal(props: Props) {
   const busy = create.isPending || update.isPending || password.isPending;
   const limited = maxDays > 0;
   const smtp = policy.data?.smtpConfigured ?? false;
+  const linkMail = policy.data?.linkMailEnabled ?? true;
+  // Recipients are mailed only when a mail server is set up and the
+  // administrator lets users mail their links.
+  const canMail = smtp && linkMail;
+  const recipientsHelp = !linkMail
+    ? t("common:linkMail.disabled")
+    : smtp
+      ? t("form.recipientsHelp")
+      : t("form.recipientsNoSmtp");
 
   const initial: Values = editing
     ? {
@@ -147,9 +168,10 @@ export function ShareFormModal(props: Props) {
         ...(description === "" ? {} : { description }),
         ...(values.protect ? { password: values.password } : {}),
         ...(alias === "" ? {} : { alias }),
-        ...(smtp && values.recipients.length > 0 ? { recipients: values.recipients } : {}),
+        ...(canMail && values.recipients.length > 0 ? { recipients: values.recipients } : {}),
       });
       setCreated(share);
+      props.onCreated?.();
       return;
     }
     const { share } = props;
@@ -200,7 +222,14 @@ export function ShareFormModal(props: Props) {
               type="primary"
               icon={<IconDownload {...ICON} />}
               onClick={() => {
-                void downloadQr(qrBox.current, created.name ?? created.alias);
+                downloadQr(qrBox.current, created.name ?? created.alias).then(
+                  () => {
+                    setQrFailed(false);
+                  },
+                  () => {
+                    setQrFailed(true);
+                  },
+                );
               }}
             >
               {t("created.downloadQr")}
@@ -219,6 +248,7 @@ export function ShareFormModal(props: Props) {
               aria-label={t("created.qr")}
             />
           </Flex>
+          {qrFailed ? <Alert type="warning" showIcon title={t("created.qrFailed")} /> : null}
           <Typography.Text type="secondary">{t("created.ready")}</Typography.Text>
           <Flex gap={token.marginXS}>
             <Input readOnly value={shareUrl(created.alias)} aria-label={t("form.alias")} />
@@ -236,7 +266,9 @@ export function ShareFormModal(props: Props) {
               </Tag>
             ) : null}
             {created.maxDownloads === null ? null : (
-              <Tag>{t("created.downloads", { n: created.maxDownloads })}</Tag>
+              <Tag>
+                {t("created.downloads", { n: created.maxDownloads, count: created.maxDownloads })}
+              </Tag>
             )}
             {created.recipients.length === 0 ? null : (
               <Tag color="processing" icon={<IconMail {...ICON} width={12} height={12} />}>
@@ -259,6 +291,7 @@ export function ShareFormModal(props: Props) {
       okText={editing ? t("form.save") : t("form.submit")}
       cancelText={t("form.cancel")}
       okButtonProps={{ loading: busy, htmlType: "submit", form: "share-form" }}
+      afterOpenChange={focusName}
       styles={{ body: { maxHeight: "calc(100vh - 180px)", overflowY: "auto" } }}
       destroyOnHidden
     >
@@ -282,13 +315,14 @@ export function ShareFormModal(props: Props) {
           label={t("form.name")}
           rules={[{ required: true, whitespace: true, message: t("form.nameRequired") }]}
         >
-          <Input maxLength={255} autoComplete="off" />
+          <Input ref={nameInput} maxLength={255} autoComplete="off" />
         </Form.Item>
 
         <Form.Item name="description" label={t("form.description")}>
+          {/* Fixed rows, not autoSize: its hidden measuring textarea is styled through an inline style attribute, which the strict CSP blocks, so it showed up on the page. */}
           <Input.TextArea
             maxLength={2000}
-            autoSize={{ minRows: 1, maxRows: 4 }}
+            rows={2}
             placeholder={t("form.descriptionPlaceholder")}
           />
         </Form.Item>
@@ -377,7 +411,10 @@ export function ShareFormModal(props: Props) {
                 noStyle
                 rules={[
                   ...(hadPassword ? [] : [{ required: true, message: t("form.passwordRequired") }]),
-                  { min: minPassword, message: t("form.passwordMin", { n: minPassword }) },
+                  {
+                    min: minPassword,
+                    message: t("form.passwordMin", { n: minPassword, count: minPassword }),
+                  },
                   { max: 256 },
                   {
                     validator: (_rule, value: unknown) =>
@@ -409,11 +446,14 @@ export function ShareFormModal(props: Props) {
           <Form.Item
             name="recipients"
             label={<Label icon={<IconMail {...ICON} />}>{t("form.recipients")}</Label>}
-            extra={smtp ? t("form.recipientsHelp") : t("form.recipientsNoSmtp")}
+            extra={recipientsHelp}
             rules={[
               emailListRule({
                 invalid: t("common:linkMail.invalid"),
-                tooMany: t("common:linkMail.tooMany", { n: MAX_LINK_RECIPIENTS }),
+                tooMany: t("common:linkMail.tooMany", {
+                  n: MAX_LINK_RECIPIENTS,
+                  count: MAX_LINK_RECIPIENTS,
+                }),
               }),
             ]}
             style={{ marginTop: token.margin, marginBottom: 0 }}
@@ -421,7 +461,7 @@ export function ShareFormModal(props: Props) {
             <EmailTagsInput
               ariaLabel={t("form.recipients")}
               placeholder={t("common:linkMail.placeholder")}
-              disabled={!smtp}
+              disabled={!canMail}
             />
           </Form.Item>
         )}
@@ -443,7 +483,8 @@ export function ShareFormModal(props: Props) {
             name="alias"
             label={t("form.alias")}
             extra={editing ? t("form.aliasHelpEdit") : t("form.aliasHelp")}
-            rules={[{ pattern: /^[A-Za-z0-9_-]{3,64}$/, message: t("form.aliasInvalid") }]}
+            // The server also refuses a leading "--" (it reads like an option).
+            rules={[{ pattern: /^(?!--)[A-Za-z0-9_-]{3,64}$/, message: t("form.aliasInvalid") }]}
           >
             <Input prefix="/s/" maxLength={64} autoComplete="off" />
           </Form.Item>

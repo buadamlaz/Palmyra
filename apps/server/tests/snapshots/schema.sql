@@ -1,15 +1,17 @@
 -- table account_lockouts
-CREATE TABLE account_lockouts (
-    user_id        TEXT    NOT NULL PRIMARY KEY,
-    failed_count   INTEGER NOT NULL DEFAULT 0 CHECK (failed_count >= 0),
-    first_failed_at TEXT   NULL,
-    last_failed_at TEXT    NULL,
-    locked_until   TEXT    NULL,
-    lock_count     INTEGER NOT NULL DEFAULT 0 CHECK (lock_count >= 0),
-    cleared_at     TEXT    NULL,
-    cleared_by     TEXT    NULL,
-    updated_at     TEXT    NOT NULL,
+CREATE TABLE "account_lockouts" (
+    user_id         TEXT    NOT NULL,
+    client_ip       TEXT    NOT NULL DEFAULT '' CHECK (length(client_ip) <= 45),
+    failed_count    INTEGER NOT NULL DEFAULT 0 CHECK (failed_count >= 0),
+    first_failed_at TEXT    NULL,
+    last_failed_at  TEXT    NULL,
+    locked_until    TEXT    NULL,
+    lock_count      INTEGER NOT NULL DEFAULT 0 CHECK (lock_count >= 0),
+    cleared_at      TEXT    NULL,
+    cleared_by      TEXT    NULL,
+    updated_at      TEXT    NOT NULL,
 
+    PRIMARY KEY (user_id, client_ip),
     FOREIGN KEY (user_id)    REFERENCES users(id) ON DELETE CASCADE,
     FOREIGN KEY (cleared_by) REFERENCES users(id) ON DELETE SET NULL
 );
@@ -684,7 +686,7 @@ CREATE TABLE reverse_shares (
     total_bytes            INTEGER NOT NULL DEFAULT 0 CHECK (total_bytes >= 0),
     created_at             TEXT    NOT NULL,
     updated_at             TEXT    NOT NULL, max_total_bytes INTEGER NULL
-        CHECK (max_total_bytes IS NULL OR max_total_bytes > 0),
+        CHECK (max_total_bytes IS NULL OR max_total_bytes > 0), owner_notified_at TEXT NULL,
 
     CHECK ( (suspended_at IS NULL AND suspended_reason IS NULL)
          OR (suspended_at IS NOT NULL AND suspended_reason IS NOT NULL) ),
@@ -1197,6 +1199,10 @@ CREATE INDEX ix_email_outbox_deliver    ON email_outbox(scheduled_at) WHERE stat
 -- index ix_email_outbox_kind_state
 CREATE INDEX ix_email_outbox_kind_state ON email_outbox(kind, state, created_at DESC);
 
+-- index ix_email_outbox_link_mail
+CREATE INDEX ix_email_outbox_link_mail ON email_outbox(created_at)
+    WHERE batch_key GLOB 'link-mail:*';
+
 -- index ix_email_verifications_expiry
 CREATE INDEX ix_email_verifications_expiry ON email_verifications(expires_at);
 
@@ -1308,6 +1314,10 @@ CREATE INDEX ix_received_share         ON received_files(reverse_share_id, recei
 CREATE INDEX ix_reverse_share_invites_share
     ON reverse_share_invites(reverse_share_id, invited_at);
 
+-- index ix_reverse_shares_deleting
+CREATE INDEX ix_reverse_shares_deleting
+    ON reverse_shares(suspended_at) WHERE suspended_reason = 'deleting';
+
 -- index ix_reverse_shares_expiry
 CREATE INDEX ix_reverse_shares_expiry    ON reverse_shares(expires_at) WHERE expires_at IS NOT NULL;
 
@@ -1324,6 +1334,10 @@ CREATE INDEX ix_rs_password_failures_share
 -- index ix_rs_upload_sessions_batch
 CREATE INDEX ix_rs_upload_sessions_batch
     ON reverse_share_upload_sessions(reverse_share_id, uploader_email_normalized) WHERE state IN ('active','completed');
+
+-- index ix_rs_upload_sessions_ended
+CREATE INDEX ix_rs_upload_sessions_ended
+    ON reverse_share_upload_sessions(expires_at) WHERE state <> 'active';
 
 -- index ix_rs_upload_sessions_expiry
 CREATE INDEX ix_rs_upload_sessions_expiry ON reverse_share_upload_sessions(expires_at) WHERE state = 'active';
@@ -1422,6 +1436,12 @@ CREATE INDEX ix_transfer_sessions_retention ON transfer_sessions(completed_at)
 CREATE INDEX ix_transfer_sessions_rs     ON transfer_sessions(reverse_share_upload_session_id)
     WHERE reverse_share_upload_session_id IS NOT NULL;
 
+-- index ix_transfer_sessions_rs_live
+CREATE INDEX ix_transfer_sessions_rs_live
+    ON transfer_sessions(reverse_share_upload_session_id)
+    WHERE reverse_share_upload_session_id IS NOT NULL
+      AND state IN ('created','uploading','finalizing','failed');
+
 -- index ix_transfer_sessions_user
 CREATE INDEX ix_transfer_sessions_user   ON transfer_sessions(user_id, created_at DESC) WHERE user_id IS NOT NULL;
 
@@ -1458,6 +1478,11 @@ CREATE INDEX ix_tus_uploads_owner   ON tus_uploads(owner_user_id, created_at DES
 -- index ix_tus_uploads_retention
 CREATE INDEX ix_tus_uploads_retention ON tus_uploads(staging_removed_at)
     WHERE staging_removed_at IS NOT NULL;
+
+-- index ix_tus_uploads_rs_session
+CREATE INDEX ix_tus_uploads_rs_session
+    ON tus_uploads(reverse_share_upload_session_id, updated_at)
+    WHERE reverse_share_upload_session_id IS NOT NULL;
 
 -- index ix_tus_uploads_terminated
 CREATE INDEX ix_tus_uploads_terminated ON tus_uploads(id) WHERE state = 'terminated';

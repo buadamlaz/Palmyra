@@ -117,6 +117,52 @@ pub async fn settle_if_held(
     Ok(true)
 }
 
+/// Why a live transfer is closed from outside its own routes.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Closing {
+    /// The uploader is done: files still on their way are given up and the
+    /// transfer keeps what arrived. A file being stored is waited for.
+    Finished,
+    /// The receive link is going away: everything still live ends now.
+    Withdrawn,
+}
+
+/// Closes a live session inside the caller's transaction, whoever opened
+/// it: ends its live items, closes it and settles its quota hold. Returns
+/// the number of items ended, or `None` when the session was not live.
+pub async fn close_live_session(
+    tx: &mut WriteTx<'_>,
+    clock: &dyn Clock,
+    quota: &QuotaService,
+    id: TransferSessionId,
+    closing: Closing,
+    now: Timestamp,
+) -> Result<Option<u64>, TransferError> {
+    let Some(session) = repo::find_session_unowned(tx.executor(), id).await? else {
+        return Ok(None);
+    };
+    if session.state.is_terminal() {
+        return Ok(None);
+    }
+    if closing == Closing::Finished && repo::finalizing_items(tx.executor(), id).await? > 0 {
+        return Err(TransferError::StateInvalid);
+    }
+    let live = repo::live_items(tx.executor(), id).await?;
+    let ended = end_items(tx, clock, session.provider, &live, Ending::Canceled, now).await?;
+    let to = if closing == Closing::Finished && session.completed_file_count > 0 {
+        TransferSessionState::Completed
+    } else {
+        TransferSessionState::Canceled
+    };
+    if !repo::close_session_unowned(tx.executor(), id, session.state, to, now).await? {
+        return Err(TransferError::Invariant {
+            what: "session_state",
+        });
+    }
+    settle_if_held(tx, quota, &session, ReleaseReason::Canceled).await?;
+    Ok(Some(ended))
+}
+
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
 pub struct ExpiredShare {
     pub session_closed: bool,

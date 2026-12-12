@@ -84,7 +84,11 @@ function transferServer({
     }),
     http.post(`*/api/v1/transfers/sessions/${SESSION}/complete`, () => {
       seen.completed += 1;
-      return HttpResponse.json({ id: SESSION });
+      // The name was taken in the folder: the file was saved with a suffix.
+      return HttpResponse.json({
+        id: SESSION,
+        files: [{ itemId: "item-0", name: "Rapor ğüş.txt", storedName: "Rapor ğüş (1).txt" }],
+      });
     }),
     http.delete(`*/api/v1/transfers/sessions/${SESSION}`, () => {
       seen.deleted += 1;
@@ -108,6 +112,8 @@ describe("UploadManager", () => {
     const manager = new UploadManager(myFilesBackend);
     const landed = vi.fn();
     manager.onFilesLanded(landed);
+    const renamed = vi.fn();
+    manager.onFilesRenamed(renamed);
     const file = new File(["hello palmyra"], "Rapor ğüş.txt", { type: "text/plain" });
 
     await manager.add([file], TARGET);
@@ -134,6 +140,7 @@ describe("UploadManager", () => {
     expect(seen.patches).toEqual([{ offset: "0", bytes: 13 }]);
     expect(seen.completed).toBe(1);
     expect(onlyEntry(manager).sent).toBe(13);
+    expect(renamed).toHaveBeenCalledWith(["Rapor ğüş (1).txt"]);
   });
 
   test("unit_upload_resumes_from_the_offset_the_server_reports_on_a_mismatch", async () => {

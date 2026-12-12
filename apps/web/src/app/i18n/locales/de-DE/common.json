@@ -35,16 +35,20 @@
     "titleShare": "Per E-Mail gesendet",
     "titleInvite": "Per E-Mail eingeladen",
     "noSmtp": "Auf diesem Server ist keine E-Mail eingerichtet, daher können Links nicht per E-Mail gesendet werden. Ein Administrator kann SMTP in den Einstellungen einrichten.",
+    "disabled": "Das Versenden von Links per E-Mail ist auf diesem Server deaktiviert. Teilen Sie den Link auf anderem Weg.",
     "passwordNote": "Das Passwort des Links wird nie in die E-Mail geschrieben. Teilen Sie es den Empfängern auf anderem Weg mit.",
     "add": "E-Mail-Adressen",
     "placeholder": "name@example.com, weitere@example.com",
     "send": "Senden",
     "required": "Geben Sie mindestens eine E-Mail-Adresse ein.",
     "invalid": "Eine oder mehrere Adressen sind ungültig (rot markiert).",
-    "tooMany": "Ein Link kann an höchstens {{n}} Adressen gesendet werden.",
+    "tooMany_one": "Sie können diesem Link noch {{n}} Adresse hinzufügen.",
+    "tooMany_other": "Sie können diesem Link noch {{n}} Adressen hinzufügen.",
     "empty": "Noch an niemanden gesendet.",
     "notSent": "Nicht gesendet",
-    "sentAt": "Zuletzt gesendet {{date}} (insgesamt {{count}})",
+    "notSentCooldown": "Nicht gesendet: An diese Adresse wurde kürzlich eine E-Mail geschickt. Versuchen Sie es später erneut.",
+    "sentAt_one": "Zuletzt gesendet {{date}} (insgesamt {{count}}-mal)",
+    "sentAt_other": "Zuletzt gesendet {{date}} (insgesamt {{count}}-mal)",
     "resend": "Erneut senden",
     "remove": "Entfernen",
     "cancel": "Abbrechen",
@@ -56,5 +60,8 @@
       "failed": "Fehlgeschlagen",
       "skipped_no_smtp": "Nicht gesendet (kein SMTP)"
     }
+  },
+  "search": {
+    "submit": "Suchen"
   }
 }

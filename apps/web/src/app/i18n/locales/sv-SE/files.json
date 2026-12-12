@@ -1,6 +1,5 @@
 {
   "pageTitle": "Mina filer",
-  "title": "Mina filer",
   "actions": {
     "createFolder": "Skapa mapp",
     "preview": "Förhandsgranska",
@@ -24,7 +23,6 @@
     "description": "Beskrivning"
   },
   "breadcrumb": {
-    "label": "Mappsökväg",
     "root": "Mina filer"
   },
   "search": {
@@ -47,7 +45,8 @@
   },
   "name": {
     "label": "Namn",
-    "required": "Ange ett namn."
+    "required": "Ange ett namn.",
+    "renamed": "Namnet var upptaget, så det sparades som ”{{name}}”."
   },
   "create": {
     "title": "Skapa mapp",
@@ -65,7 +64,11 @@
   },
   "delete": {
     "title": "Ta bort objekt",
-    "summary": "Detta tar bort {{files}} fil(er) och {{folders}} mapp(ar), totalt {{size}}.",
+    "summary": "Detta tar bort {{files}} och {{folders}}, totalt {{size}}.",
+    "files_one": "{{count}} fil",
+    "files_other": "{{count}} filer",
+    "folders_one": "{{count}} mapp",
+    "folders_other": "{{count}} mappar",
     "permanent": "Borttagna objekt kan inte återställas.",
     "sharesWarning": "Dessa delningar kommer att förlora objekt:",
     "partial": "Vissa objekt kunde inte tas bort. Listan har uppdaterats.",
@@ -115,10 +118,13 @@
       "canceled": "Avbruten"
     },
     "dock": {
-      "active": "Laddar upp filer: {{n}} · {{percent}}",
+      "active_one": "Laddar upp {{n}} fil · {{percent}}",
+      "active_other": "Laddar upp {{n}} filer · {{percent}}",
       "eta": "Cirka {{time}} kvar",
-      "done": "Uppladdade filer: {{n}}",
-      "failed": "Misslyckade: {{n}}",
+      "done_one": "{{n}} fil uppladdad",
+      "done_other": "{{n}} filer uppladdade",
+      "failed_one": "Misslyckade: {{n}}",
+      "failed_other": "Misslyckade: {{n}}",
       "open": "Visa",
       "close": "Stäng"
     }
@@ -136,5 +142,6 @@
       "size": "Storlek",
       "added": "Tillagd"
     }
-  }
+  },
+  "shareHint": "Skapa en delning genom att markera filerna och mapparna och sedan välja Dela i fältet ovanför listan."
 }
