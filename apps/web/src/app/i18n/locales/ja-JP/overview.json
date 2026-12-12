@@ -11,7 +11,6 @@
     "usedOf": "{{used}} / {{total}} 使用中"
   },
   "quick": {
-    "soon": "近日公開",
     "files": {
       "title": "マイファイル",
       "description": "ファイルをアップロード・整理・管理します"
@@ -24,5 +23,15 @@
       "title": "受信リンク",
       "description": "他の人があなたにファイルを送れるリンクを作成します"
     }
+  },
+  "stats": {
+    "files": "ファイル",
+    "filesNote": "今週 {{n}} 件追加",
+    "shares": "有効な共有",
+    "sharesNote": "{{n}} 件が7日以内に期限切れ",
+    "downloads": "ダウンロード",
+    "downloadsNote": "ページ表示は合計 {{n}} 回",
+    "received": "受信したファイル",
+    "receivedNote": "有効な受信リンク {{n}} 件"
   }
 }

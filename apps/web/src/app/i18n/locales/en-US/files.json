@@ -122,5 +122,19 @@
       "open": "Show",
       "close": "Close"
     }
+  },
+  "recent": {
+    "title": "Recent uploads",
+    "all": "See all",
+    "root": "My Files",
+    "upload": "Upload files",
+    "emptyTitle": "No files yet",
+    "emptyText": "Upload your first file; your newest files will show up here.",
+    "columns": {
+      "name": "Name",
+      "description": "Description",
+      "size": "Size",
+      "added": "Added"
+    }
   }
 }

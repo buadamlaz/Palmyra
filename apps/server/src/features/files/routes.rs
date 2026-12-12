@@ -20,7 +20,8 @@ use super::delete::{BatchDeleteResult, BatchSelection, BatchSelectionRequest, De
 use super::error::FileError;
 use super::model::{
     BatchMove, BatchMoveRequest, BatchMoveResult, BrowseItem, FileChange, FileId, FileItem,
-    FileMove, FileResult, FilesPage, MoveFileRequest, NameCheck, SearchFileItem, UpdateFileRequest,
+    FileMove, FileResult, FilesPage, MoveFileRequest, NameCheck, RecentFile, SearchFileItem,
+    UpdateFileRequest,
 };
 use super::service::FileService;
 use crate::features::auth::sessions::routes::client_metadata;
@@ -65,6 +66,10 @@ pub fn routes() -> Routes<AppState> {
         .route(
             READ_ROUTE,
             with_query_parameters(routes!(name_check), &FileService::name_check_parameters()),
+        )
+        .route(
+            READ_ROUTE,
+            with_query_parameters(routes!(recent_files), &FileService::recent_parameters()),
         )
         .route(READ_ROUTE, routes!(get_file))
         .route(WRITE_ROUTE, routes!(update_file))
@@ -134,6 +139,35 @@ async fn name_check(
     };
     match service.name_check(principal.user_id, query).await {
         Ok(check) => json_response(StatusCode::OK, &check, request_id.as_ref()),
+        Err(error) => file_error(&error, request_id.as_ref()),
+    }
+}
+
+#[utoipa::path(
+    get,
+    path = "/api/v1/files/recent",
+    tag = "files",
+    responses(
+        (status = 200, description = "The caller's newest files across the whole My Files tree, newest `createdAt` first (ties broken by id), at most `limit` of them. Each is a file item plus `path`, the folders that contain it from the root down (empty at the My Files root). Received files and files inside a folder that is being deleted are never listed.", body = Vec<RecentFile>),
+        (status = 401, description = "Authentication required.", body = ApiErrorBody),
+        (status = 403, description = "The session is restricted.", body = ApiErrorBody),
+        (status = 422, description = "`VALIDATION_ERROR` for a `limit` outside 1 to 20, not a number, or repeated (`details.fields = [\"limit\"]`).", body = ApiErrorBody),
+        (status = 429, description = "Rate limited.", body = ApiErrorBody),
+    )
+)]
+async fn recent_files(
+    Extension(service): Extension<FileService>,
+    Authenticated(principal): Authenticated,
+    RawQuery(raw_query): RawQuery,
+    request: Request,
+) -> Response {
+    let request_id = RequestId::of(&request);
+    let limit = match FileService::recent_query(raw_query.as_deref()) {
+        Ok(limit) => limit,
+        Err(error) => return tag_error(error, request_id.as_ref()).into_response(),
+    };
+    match service.recent(principal.user_id, limit).await {
+        Ok(files) => json_response(StatusCode::OK, &files, request_id.as_ref()),
         Err(error) => file_error(&error, request_id.as_ref()),
     }
 }

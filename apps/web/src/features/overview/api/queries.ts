@@ -22,3 +22,10 @@ export function useServerDisk(enabled: boolean) {
     refetchInterval: enabled ? 5 * 60_000 : false,
   });
 }
+
+export function useOverview() {
+  return useQuery({
+    queryKey: qk.me.overview(),
+    queryFn: ({ signal }) => apiFetch("get", "/profile/overview", { signal }),
+  });
+}

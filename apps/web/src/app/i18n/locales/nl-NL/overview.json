@@ -11,7 +11,6 @@
     "usedOf": "{{used}} / {{total}} gebruikt"
   },
   "quick": {
-    "soon": "Binnenkort",
     "files": {
       "title": "Mijn bestanden",
       "description": "Upload, orden en beheer je bestanden"
@@ -24,5 +23,15 @@
       "title": "Ontvangstlinks",
       "description": "Maak links waarmee anderen je bestanden kunnen sturen"
     }
+  },
+  "stats": {
+    "files": "Bestanden",
+    "filesNote": "{{n}} deze week toegevoegd",
+    "shares": "Actieve shares",
+    "sharesNote": "{{n}} verlopen binnen 7 dagen",
+    "downloads": "Downloads",
+    "downloadsNote": "{{n}} paginaweergaven in totaal",
+    "received": "Ontvangen bestanden",
+    "receivedNote": "{{n}} ontvangstlinks actief"
   }
 }

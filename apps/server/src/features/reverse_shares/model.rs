@@ -226,6 +226,29 @@ impl ReverseShareRecord {
     }
 }
 
+/// The SQL twin of `ReverseShareRecord::state(now) == ReverseShareState::Active`
+/// over the `reverse_shares` row aliased `$link`, with `$now` the canonical
+/// timestamp text. Keep both in step.
+macro_rules! reverse_share_active_sql {
+    ($link:literal, $now:literal) => {
+        concat!(
+            "(",
+            $link,
+            ".suspended_reason IS NULL AND ",
+            $link,
+            ".is_active = 1 AND (",
+            $link,
+            ".expires_at IS NULL OR ",
+            $link,
+            ".expires_at > ",
+            $now,
+            "))"
+        )
+    };
+}
+
+pub(crate) use reverse_share_active_sql;
+
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
 pub struct ReverseShareView {

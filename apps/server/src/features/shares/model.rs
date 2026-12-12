@@ -113,6 +113,42 @@ impl ShareRecord {
     }
 }
 
+/// The SQL twin of `ShareRecord::state(now) == ShareState::Active` over the
+/// `shares` row aliased `$share`, with `$now` the canonical timestamp text.
+/// Keep both in step: the overview counts shares with it, and its flow test
+/// compares the count with the states `GET /api/v1/shares` reports.
+macro_rules! share_active_sql {
+    ($share:literal, $now:literal) => {
+        concat!(
+            "(",
+            $share,
+            ".suspended_at IS NULL AND ",
+            $share,
+            ".is_active = 1 AND (",
+            $share,
+            ".expires_at IS NULL OR ",
+            $share,
+            ".expires_at > ",
+            $now,
+            ") AND (",
+            $share,
+            ".max_views IS NULL OR ",
+            $share,
+            ".view_count < ",
+            $share,
+            ".max_views) AND (",
+            $share,
+            ".max_downloads IS NULL OR ",
+            $share,
+            ".download_count < ",
+            $share,
+            ".max_downloads))"
+        )
+    };
+}
+
+pub(crate) use share_active_sql;
+
 #[derive(Debug, Clone)]
 pub struct ShareItemRecord {
     pub id: ShareItemId,

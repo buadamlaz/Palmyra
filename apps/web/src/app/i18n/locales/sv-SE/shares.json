@@ -109,5 +109,13 @@
     "title": "Ta bort den här delningen?",
     "text": "Länken slutar fungera direkt. Dina filer och mappar påverkas inte.",
     "confirm": "Ta bort"
+  },
+  "recent": {
+    "title": "Senaste delningar",
+    "all": "Visa alla",
+    "created": "Skapad",
+    "toFiles": "Gå till Mina filer",
+    "emptyTitle": "Inga delningar ännu",
+    "emptyText": "Välj filer i Mina filer och dela dem med en länk."
   }
 }

@@ -1,6 +1,7 @@
 import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { http, HttpResponse } from "msw";
+import { MemoryRouter } from "react-router";
 import { describe, expect, test, vi } from "vitest";
 import { renderFeature } from "../../../test/renderFeature";
 import { server } from "../../../test/server";
@@ -55,7 +56,9 @@ function sharesServer() {
 
 async function renderPage(onCreate = vi.fn()) {
   await renderFeature(
-    <SharesPage header={(actions) => <div>{actions}</div>} onCreate={onCreate} />,
+    <MemoryRouter>
+      <SharesPage header={(actions) => <div>{actions}</div>} onCreate={onCreate} />
+    </MemoryRouter>,
   );
   return screen.findByTestId("shares-table");
 }
@@ -108,7 +111,11 @@ describe("SharesPage", () => {
       ),
     );
     const onCreate = vi.fn();
-    await renderFeature(<SharesPage header={() => null} onCreate={onCreate} />);
+    await renderFeature(
+      <MemoryRouter>
+        <SharesPage header={() => null} onCreate={onCreate} />
+      </MemoryRouter>,
+    );
     expect(await screen.findByText("No shares yet")).toBeDefined();
     await userEvent.click(screen.getByRole("button", { name: "Create share" }));
     expect(onCreate).toHaveBeenCalledOnce();

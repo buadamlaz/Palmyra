@@ -11,7 +11,6 @@
     "usedOf": "{{used}} / {{total}} usados"
   },
   "quick": {
-    "soon": "Próximamente",
     "files": {
       "title": "Mis archivos",
       "description": "Sube, organiza y gestiona tus archivos"
@@ -24,5 +23,15 @@
       "title": "Enlaces de recepción",
       "description": "Crea enlaces para que otros te envíen archivos"
     }
+  },
+  "stats": {
+    "files": "Archivos",
+    "filesNote": "{{n}} añadidos esta semana",
+    "shares": "Enlaces compartidos activos",
+    "sharesNote": "{{n}} caducan en 7 días",
+    "downloads": "Descargas",
+    "downloadsNote": "{{n}} visitas a la página en total",
+    "received": "Archivos recibidos",
+    "receivedNote": "{{n}} enlaces de recepción activos"
   }
 }

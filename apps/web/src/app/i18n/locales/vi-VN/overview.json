@@ -11,7 +11,6 @@
     "usedOf": "Đã dùng {{used}} / {{total}}"
   },
   "quick": {
-    "soon": "Sắp ra mắt",
     "files": {
       "title": "Tệp của tôi",
       "description": "Tải lên, sắp xếp và quản lý tệp của bạn"
@@ -24,5 +23,15 @@
       "title": "Liên kết nhận tệp",
       "description": "Tạo liên kết để người khác gửi tệp cho bạn"
     }
+  },
+  "stats": {
+    "files": "Tệp",
+    "filesNote": "Tuần này thêm {{n}} tệp",
+    "shares": "Chia sẻ đang hoạt động",
+    "sharesNote": "{{n}} sẽ hết hạn trong 7 ngày",
+    "downloads": "Lượt tải xuống",
+    "downloadsNote": "Tổng {{n}} lượt xem trang",
+    "received": "Tệp đã nhận",
+    "receivedNote": "{{n}} liên kết nhận tệp đang hoạt động"
   }
 }

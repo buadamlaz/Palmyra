@@ -1094,6 +1094,12 @@ fn unit_file_routes_are_declared_with_their_classes() {
         ),
         (
             Method::GET,
+            format!("{FILES}/recent"),
+            AuthClass::Authenticated,
+            RateLimitClass::Read,
+        ),
+        (
+            Method::GET,
             format!("{FILES}/{{id}}"),
             AuthClass::Authenticated,
             RateLimitClass::Read,

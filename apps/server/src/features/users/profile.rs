@@ -36,6 +36,7 @@ use crate::storage::caps::StorageCapabilities;
 
 use super::error::UserError;
 use super::model::{display_text, User, UserId};
+use super::overview::{self, OverviewResponse};
 use super::preferences::{self, Preferences, PreferencesChange, PreferencesRequest};
 use super::repo as users;
 use super::service::{effective_quota, AccountPasswordPolicy};
@@ -418,6 +419,18 @@ impl ProfileService {
             effective_max_file_size_bytes: max_file_size.map(safe_limit),
             used_bytes_exact: !clamp.clamped,
         })
+    }
+
+    pub async fn overview(
+        &self,
+        principal: &AuthenticatedPrincipal,
+    ) -> Result<OverviewResponse, ProfileError> {
+        Ok(overview::load(
+            self.pools.reader().executor(),
+            principal.user_id,
+            self.clock.now(),
+        )
+        .await?)
     }
 
     pub async fn change_password(

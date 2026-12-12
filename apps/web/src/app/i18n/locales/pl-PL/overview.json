@@ -11,7 +11,6 @@
     "usedOf": "Użyto {{used}} / {{total}}"
   },
   "quick": {
-    "soon": "Wkrótce",
     "files": {
       "title": "Moje pliki",
       "description": "Przesyłaj, porządkuj i zarządzaj plikami"
@@ -24,5 +23,15 @@
       "title": "Linki odbiorcze",
       "description": "Twórz linki, przez które inni mogą wysłać Ci pliki"
     }
+  },
+  "stats": {
+    "files": "Pliki",
+    "filesNote": "{{n}} dodano w tym tygodniu",
+    "shares": "Aktywne udostępnienia",
+    "sharesNote": "{{n}} wygasa w ciągu 7 dni",
+    "downloads": "Pobrania",
+    "downloadsNote": "Łącznie {{n}} wyświetleń strony",
+    "received": "Odebrane pliki",
+    "receivedNote": "Aktywne linki odbiorcze: {{n}}"
   }
 }

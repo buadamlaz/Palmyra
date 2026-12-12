@@ -11,7 +11,6 @@
     "usedOf": "{{used}} / {{total}} used"
   },
   "quick": {
-    "soon": "Coming soon",
     "files": {
       "title": "My files",
       "description": "Upload, organise and manage your files"
@@ -24,5 +23,15 @@
       "title": "Receive links",
       "description": "Create links others can use to send you files"
     }
+  },
+  "stats": {
+    "files": "Files",
+    "filesNote": "{{n}} added this week",
+    "shares": "Active shares",
+    "sharesNote": "{{n}} expire within 7 days",
+    "downloads": "Downloads",
+    "downloadsNote": "{{n}} page views in total",
+    "received": "Received files",
+    "receivedNote": "{{n}} receive links active"
   }
 }

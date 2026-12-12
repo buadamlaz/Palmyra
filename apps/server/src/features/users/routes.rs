@@ -15,6 +15,7 @@ use crate::infra::http::extractors::{Authenticated, PasswordChangeCaller};
 use crate::infra::http::json;
 use crate::infra::http::request_id::{tag_error, RequestId};
 
+use super::overview::OverviewResponse;
 use super::preferences::{Preferences, PreferencesRequest};
 use super::profile::{
     PasswordChangeRequest, ProfileChange, ProfileError, ProfileRequest, ProfileService,
@@ -50,6 +51,7 @@ pub fn routes() -> Routes<AppState> {
         .route(PROFILE_WRITE_ROUTE, routes!(update_preferences))
         .route(PASSWORD_CHANGE_ROUTE, routes!(change_password))
         .route(PROFILE_READ_ROUTE, routes!(get_usage))
+        .route(PROFILE_READ_ROUTE, routes!(get_overview))
 }
 
 #[utoipa::path(
@@ -240,6 +242,29 @@ async fn get_usage(
     let request_id = RequestId::of(&request);
     match service.usage(&principal, state.storage().caps()).await {
         Ok(usage) => json_ok(&usage, request_id.as_ref()),
+        Err(error) => profile_error(&error, request_id.as_ref()),
+    }
+}
+
+#[utoipa::path(
+    get,
+    path = "/api/v1/profile/overview",
+    tag = "profile",
+    responses(
+        (status = 200, description = "The caller's dashboard counters, read in one statement from the caller's own data only: My Files (files inside a folder that is being deleted are not counted; received files are counted separately), Shares with their summed view and download counts, and receive links with the files they received. `activeShares` and `activeReceiveLinks` count exactly the items whose `state` is `active` in `GET /api/v1/shares` and `GET /api/v1/reverse-shares`. The recent and expiring windows are 7 days from the request time; `sharesExpiringSoon` counts active shares whose `expiresAt` is at most 7 days away.", body = OverviewResponse),
+        (status = 401, description = "Authentication required.", body = ApiErrorBody),
+        (status = 403, description = "The session is restricted.", body = ApiErrorBody),
+        (status = 429, description = "Rate limited.", body = ApiErrorBody),
+    )
+)]
+async fn get_overview(
+    Extension(service): Extension<ProfileService>,
+    Authenticated(principal): Authenticated,
+    request: Request,
+) -> Response {
+    let request_id = RequestId::of(&request);
+    match service.overview(&principal).await {
+        Ok(overview) => json_ok(&overview, request_id.as_ref()),
         Err(error) => profile_error(&error, request_id.as_ref()),
     }
 }

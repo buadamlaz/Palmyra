@@ -109,6 +109,16 @@ pub struct SearchFileItem {
     pub path: Vec<FolderPathItem>,
 }
 
+/// A recently added file, with the folders that contain it.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, ToSchema)]
+#[serde(rename_all = "camelCase")]
+pub struct RecentFile {
+    #[serde(flatten)]
+    pub file: FileItem,
+    /// The folders that contain the file, from the root-level ancestor down to the containing folder. Empty for a file at the My Files root. The file itself is not part of the path.
+    pub path: Vec<FolderPathItem>,
+}
+
 /// The page `GET /files` returns: a browse page without `q`, a search page with it.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, ToSchema)]
 #[serde(untagged)]

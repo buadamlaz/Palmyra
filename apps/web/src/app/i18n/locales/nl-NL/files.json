@@ -122,5 +122,19 @@
       "open": "Tonen",
       "close": "Sluiten"
     }
+  },
+  "recent": {
+    "title": "Recente uploads",
+    "all": "Alles bekijken",
+    "root": "Mijn bestanden",
+    "upload": "Bestanden uploaden",
+    "emptyTitle": "Nog geen bestanden",
+    "emptyText": "Upload je eerste bestand; je nieuwste bestanden verschijnen hier.",
+    "columns": {
+      "name": "Naam",
+      "description": "Beschrijving",
+      "size": "Grootte",
+      "added": "Toegevoegd"
+    }
   }
 }

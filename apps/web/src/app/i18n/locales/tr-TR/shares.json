@@ -109,5 +109,13 @@
     "title": "Bu paylaşım silinsin mi?",
     "text": "Link hemen çalışmaz olur. Dosyalarınıza ve klasörlerinize dokunulmaz.",
     "confirm": "Sil"
+  },
+  "recent": {
+    "title": "Son paylaşımlar",
+    "all": "Tümünü gör",
+    "created": "Oluşturulma",
+    "toFiles": "Dosyalarıma git",
+    "emptyTitle": "Henüz paylaşım yok",
+    "emptyText": "Dosyalarım'da dosya seçip bir linkle paylaşın."
   }
 }

@@ -109,5 +109,13 @@
     "title": "Hapus tautan berbagi ini?",
     "text": "Tautan langsung berhenti berfungsi. File dan folder Anda tidak terpengaruh.",
     "confirm": "Hapus"
+  },
+  "recent": {
+    "title": "Berbagi terbaru",
+    "all": "Lihat semua",
+    "created": "Dibuat",
+    "toFiles": "Buka File Saya",
+    "emptyTitle": "Belum ada yang dibagikan",
+    "emptyText": "Pilih file di File Saya lalu bagikan dengan tautan."
   }
 }

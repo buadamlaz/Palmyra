@@ -109,5 +109,13 @@
     "title": "Delete this share?",
     "text": "The link stops working at once. Your files and folders are not touched.",
     "confirm": "Delete"
+  },
+  "recent": {
+    "title": "Recent shares",
+    "all": "See all",
+    "created": "Created",
+    "toFiles": "Go to My Files",
+    "emptyTitle": "No shares yet",
+    "emptyText": "Pick files in My Files and share them with a link."
   }
 }

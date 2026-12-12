@@ -916,6 +916,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/files/recent": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["recent_files"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/files/{id}": {
         parameters: {
             query?: never;
@@ -1138,6 +1154,22 @@ export interface paths {
         options?: never;
         head?: never;
         patch: operations["update_profile"];
+        trace?: never;
+    };
+    "/api/v1/profile/overview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["get_overview"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
         trace?: never;
     };
     "/api/v1/profile/password": {
@@ -3187,6 +3219,69 @@ export interface components {
             /** @description Every provider id exactly once, in the new display order. */
             order: string[];
         };
+        /** @description The caller's dashboard counters. Every count is the caller's own data only. */
+        OverviewResponse: {
+            /**
+             * Format: int64
+             * @description Receive links whose `state` is `active`.
+             * @example 2
+             */
+            activeReceiveLinks: number;
+            /**
+             * Format: int64
+             * @description Shares whose `state` is `active`, the same state `GET /api/v1/shares` reports.
+             * @example 3
+             */
+            activeShares: number;
+            /**
+             * Format: int64
+             * @description Files in My Files, excluding received files and files inside a folder that is being deleted.
+             * @example 128
+             */
+            fileCount: number;
+            /**
+             * Format: int64
+             * @description Files in My Files created within the last 7 days.
+             * @example 6
+             */
+            filesAddedLast7Days: number;
+            /**
+             * Format: int64
+             * @description Folders in My Files, excluding folders that are being deleted.
+             * @example 14
+             */
+            folderCount: number;
+            /**
+             * Format: int64
+             * @description Files received through the caller's receive links that still exist.
+             * @example 9
+             */
+            receivedFiles: number;
+            /**
+             * Format: int64
+             * @description Received files that arrived within the last 7 days.
+             * @example 4
+             */
+            receivedLast7Days: number;
+            /**
+             * Format: int64
+             * @description The download counts of all the caller's shares, summed.
+             * @example 42
+             */
+            shareDownloads: number;
+            /**
+             * Format: int64
+             * @description The view counts of all the caller's shares, summed.
+             * @example 97
+             */
+            shareViews: number;
+            /**
+             * Format: int64
+             * @description Active shares that expire within the next 7 days (inclusive).
+             * @example 1
+             */
+            sharesExpiringSoon: number;
+        };
         Page_AdminUserItem: {
             items: {
                 counts: components["schemas"]["AdminUserCounts"];
@@ -3821,6 +3916,11 @@ export interface components {
             sizeBytes: number;
             uploaderEmail: string | null;
             uploaderName: string | null;
+        };
+        /** @description A recently added file, with the folders that contain it. */
+        RecentFile: components["schemas"]["FileItem"] & {
+            /** @description The folders that contain the file, from the root-level ancestor down to the containing folder. Empty for a file at the My Files root. The file itself is not part of the path. */
+            path: components["schemas"]["FolderPathItem"][];
         };
         ReportPartsRequest: {
             /** @description One to 1 000 parts the storage provider acknowledged. A hint only: reconciliation against the provider decides what exists. */
@@ -9478,6 +9578,65 @@ export interface operations {
             };
         };
     };
+    recent_files: {
+        parameters: {
+            query?: {
+                /** @description How many files to return: 1 to 20. Anything else, or a repeated `limit`, is `VALIDATION_ERROR`. */
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The caller's newest files across the whole My Files tree, newest `createdAt` first (ties broken by id), at most `limit` of them. Each is a file item plus `path`, the folders that contain it from the root down (empty at the My Files root). Received files and files inside a folder that is being deleted are never listed. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RecentFile"][];
+                };
+            };
+            /** @description Authentication required. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description The session is restricted. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description `VALIDATION_ERROR` for a `limit` outside 1 to 20, not a number, or repeated (`details.fields = ["limit"]`). */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description Rate limited. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+        };
+    };
     get_file: {
         parameters: {
             query?: never;
@@ -11131,6 +11290,53 @@ export interface operations {
             };
             /** @description The request failed validation. */
             422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+        };
+    };
+    get_overview: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The caller's dashboard counters, read in one statement from the caller's own data only: My Files (files inside a folder that is being deleted are not counted; received files are counted separately), Shares with their summed view and download counts, and receive links with the files they received. `activeShares` and `activeReceiveLinks` count exactly the items whose `state` is `active` in `GET /api/v1/shares` and `GET /api/v1/reverse-shares`. The recent and expiring windows are 7 days from the request time; `sharesExpiringSoon` counts active shares whose `expiresAt` is at most 7 days away. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OverviewResponse"];
+                };
+            };
+            /** @description Authentication required. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description The session is restricted. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description Rate limited. */
+            429: {
                 headers: {
                     [name: string]: unknown;
                 };

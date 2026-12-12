@@ -9,6 +9,7 @@ pub mod email_change_routes;
 pub mod error;
 pub mod lifecycle;
 pub mod model;
+pub mod overview;
 pub mod preferences;
 pub mod profile;
 pub mod repo;

@@ -109,5 +109,13 @@
     "title": "Supprimer ce partage ?",
     "text": "Le lien cesse de fonctionner immédiatement. Vos fichiers et dossiers ne sont pas touchés.",
     "confirm": "Supprimer"
+  },
+  "recent": {
+    "title": "Partages récents",
+    "all": "Tout afficher",
+    "created": "Créé",
+    "toFiles": "Aller à Mes fichiers",
+    "emptyTitle": "Aucun partage pour l’instant",
+    "emptyText": "Sélectionnez des fichiers dans Mes fichiers et partagez-les avec un lien."
   }
 }

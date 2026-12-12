@@ -122,5 +122,19 @@
       "open": "显示",
       "close": "关闭"
     }
+  },
+  "recent": {
+    "title": "最近上传",
+    "all": "查看全部",
+    "root": "我的文件",
+    "upload": "上传文件",
+    "emptyTitle": "还没有文件",
+    "emptyText": "上传你的第一个文件，最新文件会显示在这里。",
+    "columns": {
+      "name": "名称",
+      "description": "描述",
+      "size": "大小",
+      "added": "添加时间"
+    }
   }
 }

@@ -142,3 +142,11 @@ export function useRemoveShareRecipient() {
     onSuccess: () => refresh(client),
   });
 }
+
+export function useRecentShares(limit: number) {
+  return useQuery({
+    queryKey: qk.shares.recent(limit),
+    queryFn: ({ signal }) =>
+      apiFetch("get", "/shares", { query: { limit, sort: "createdAt:desc" }, signal }),
+  });
+}

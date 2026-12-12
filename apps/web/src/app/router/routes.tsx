@@ -1,6 +1,8 @@
 import type { QueryClient } from "@tanstack/react-query";
 import { createBrowserRouter, type RouteObject, useRouteError } from "react-router";
+import { RecentFilesCard } from "../../features/files";
 import { OverviewPage } from "../../features/overview";
+import { RecentSharesCard } from "../../features/shares";
 import { useBootState } from "../bootstrap/bootState";
 import { RouteErrorView } from "../error/RouteErrorBoundary";
 import { authenticatedRoutes } from "../guards/chain";
@@ -20,7 +22,13 @@ import { NotFoundPanel } from "./StatusPanel";
 
 function OverviewRoute() {
   const { me } = useBootState();
-  return <OverviewPage isAdmin={me?.user.role === "admin"} />;
+  return (
+    <OverviewPage
+      isAdmin={me?.user.role === "admin"}
+      recentFiles={<RecentFilesCard />}
+      recentShares={<RecentSharesCard />}
+    />
+  );
 }
 
 function RouteErrorElement() {

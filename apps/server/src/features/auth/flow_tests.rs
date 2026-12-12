@@ -2075,6 +2075,7 @@ mod admin_users;
 mod authorize;
 mod callback;
 mod checksum_gate;
+mod dashboard;
 mod deletion_tests;
 mod directory_tree;
 mod file_search;

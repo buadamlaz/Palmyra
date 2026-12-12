@@ -30,6 +30,7 @@ import {
 } from "antd";
 import { type ReactNode, type ThHTMLAttributes, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { useSearchParams } from "react-router";
 import { ErrorAlert } from "../../../shared/errors";
 import { formatBytes } from "../../../shared/format/bytes";
 import { formatDateTime } from "../../../shared/format/dateTime";
@@ -73,7 +74,8 @@ export function SharesPage({ header, onCreate }: SharesPageProps) {
   const remove = useDeleteShare();
   const [filter, setFilter] = useState<Filter>("all");
   const [query, setQuery] = useState("");
-  const [openId, setOpenId] = useState<string | null>(null);
+  const [params, setParams] = useSearchParams();
+  const [openId, setOpenId] = useState<string | null>(() => params.get("open"));
   const [editId, setEditId] = useState<string | null>(null);
   const [deleting, setDeleting] = useState<ShareSummary | null>(null);
 
@@ -348,6 +350,9 @@ export function SharesPage({ header, onCreate }: SharesPageProps) {
         id={openId}
         onClose={() => {
           setOpenId(null);
+          if (params.has("open")) {
+            setParams({}, { replace: true });
+          }
         }}
         onEdit={(id) => {
           setEditId(id);

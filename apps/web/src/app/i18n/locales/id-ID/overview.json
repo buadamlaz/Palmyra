@@ -11,7 +11,6 @@
     "usedOf": "{{used}} / {{total}} terpakai"
   },
   "quick": {
-    "soon": "Segera hadir",
     "files": {
       "title": "File saya",
       "description": "Unggah, atur, dan kelola file Anda"
@@ -24,5 +23,15 @@
       "title": "Tautan penerimaan",
       "description": "Buat tautan agar orang lain dapat mengirimi Anda file"
     }
+  },
+  "stats": {
+    "files": "File",
+    "filesNote": "{{n}} ditambahkan minggu ini",
+    "shares": "Tautan aktif",
+    "sharesNote": "{{n}} kedaluwarsa dalam 7 hari",
+    "downloads": "Unduhan",
+    "downloadsNote": "Total {{n}} tayangan halaman",
+    "received": "File diterima",
+    "receivedNote": "{{n}} tautan penerimaan aktif"
   }
 }
