@@ -575,8 +575,6 @@
       "failedAt": "Interrotta a: {{stage}} (test con {{mode}})."
     },
     "groups": {
-      "server": "Server",
-      "serverHint": "Dove si connette Palmyra per inviare e-mail.",
       "auth": "Autenticazione",
       "authHint": "L'account con cui Palmyra accede al server di posta.",
       "sender": "Mittente",

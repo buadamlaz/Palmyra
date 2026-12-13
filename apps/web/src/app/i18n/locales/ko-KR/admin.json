@@ -573,8 +573,6 @@
       "failedAt": "다음 단계에서 중단됨: {{stage}}(테스트 대상: {{mode}})."
     },
     "groups": {
-      "server": "서버",
-      "serverHint": "Palmyra가 이메일을 보내기 위해 연결하는 곳입니다.",
       "auth": "인증",
       "authHint": "Palmyra가 메일 서버에 로그인할 때 쓰는 계정입니다.",
       "sender": "발신자",

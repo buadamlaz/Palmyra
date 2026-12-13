@@ -404,6 +404,21 @@ describe("smtp test", () => {
     expect(within(result).getAllByRole("listitem").length).toBe(4);
   });
 
+  test("the self-signed switch shows only for an encrypted connection", async () => {
+    const { user } = await openSmtp();
+    const selfSigned = () =>
+      within(form()).queryByRole("switch", { name: "Allow a self-signed certificate" });
+    expect(selfSigned()).not.toBeNull();
+
+    await chooseOption(
+      user,
+      within(form()).getByRole("combobox", { name: "Connection security" }),
+      "None (unencrypted)",
+    );
+
+    expect(selfSigned()).toBeNull();
+  });
+
   test("SMTP_TEST_FAILED is mapped, shows the failed stage and never the transport text", async () => {
     const { user } = await openSmtp({
       failures: {

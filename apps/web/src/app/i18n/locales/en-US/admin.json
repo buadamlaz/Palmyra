@@ -574,8 +574,6 @@
       "failedAt": "Stopped at: {{stage}} (testing the {{mode}})."
     },
     "groups": {
-      "server": "Server",
-      "serverHint": "Where Palmyra connects to send email.",
       "auth": "Authentication",
       "authHint": "The account Palmyra signs in with on the mail server.",
       "sender": "Sender",

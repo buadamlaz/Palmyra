@@ -573,8 +573,6 @@
       "failedAt": "Berhenti di: {{stage}} (uji dengan {{mode}})."
     },
     "groups": {
-      "server": "Server",
-      "serverHint": "Tempat Palmyra terhubung untuk mengirim email.",
       "auth": "Autentikasi",
       "authHint": "Akun yang digunakan Palmyra untuk masuk ke server email.",
       "sender": "Pengirim",

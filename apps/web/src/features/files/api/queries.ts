@@ -86,15 +86,19 @@ export function useFolderTree(enabled: boolean) {
   });
 }
 
-/** What a deletion would remove, and which shares would lose items. */
-export function useDeletionImpact(selection: Selection | null) {
+/**
+ * What a deletion would remove, and which shares would lose items. Once the
+ * deletion has started the answer is frozen: refetching it for items that
+ * no longer exist would only produce a 404.
+ */
+export function useDeletionImpact(selection: Selection | null, frozen = false) {
   return useQuery({
     queryKey: qk.files.impact(selection?.fileIds ?? [], selection?.folderIds ?? []),
     queryFn: () =>
       apiFetch("post", "/files/batch/deletion-impact", {
         body: { fileIds: selection?.fileIds ?? [], folderIds: selection?.folderIds ?? [] },
       }),
-    enabled: selection !== null,
+    enabled: selection !== null && !frozen,
     gcTime: 0,
     staleTime: 0,
   });

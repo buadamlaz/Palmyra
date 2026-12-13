@@ -575,8 +575,6 @@
       "failedAt": "Se detuvo en: {{stage}} (prueba con los {{mode}})."
     },
     "groups": {
-      "server": "Servidor",
-      "serverHint": "Dónde se conecta Palmyra para enviar correo.",
       "auth": "Autenticación",
       "authHint": "La cuenta con la que Palmyra inicia sesión en el servidor de correo.",
       "sender": "Remitente",

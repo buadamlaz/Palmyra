@@ -573,8 +573,6 @@
       "failedAt": "停在：{{stage}}（测试对象：{{mode}}）。"
     },
     "groups": {
-      "server": "服务器",
-      "serverHint": "Palmyra 发送邮件时连接的服务器。",
       "auth": "身份验证",
       "authHint": "Palmyra 登录邮件服务器所用的账户。",
       "sender": "发件人",

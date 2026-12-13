@@ -574,8 +574,6 @@
       "failedAt": "Stoppade vid: {{stage}} (test med {{mode}})."
     },
     "groups": {
-      "server": "Server",
-      "serverHint": "Dit Palmyra ansluter för att skicka e-post.",
       "auth": "Autentisering",
       "authHint": "Kontot som Palmyra loggar in med på e-postservern.",
       "sender": "Avsändare",

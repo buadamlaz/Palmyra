@@ -10,7 +10,7 @@ import { FormActions } from "../../../shared/ui/FormActions";
 import { FormField } from "../../../shared/ui/FormField";
 import { useUpdateSecuritySettings } from "../api/mutations";
 import type { SecurityPatch, SecuritySettings } from "../types";
-import { FeedbackAlerts, useActionFeedback } from "./ActionFeedback";
+import { FeedbackAlerts, SavedStatus, useActionFeedback } from "./ActionFeedback";
 import { requiredInteger } from "./fieldSchemas";
 import { changedKeys, mapSettingsError } from "./settingsErrors";
 
@@ -262,7 +262,7 @@ export function SecuritySettingsForm({ settings }: SecuritySettingsFormProps) {
     >
       <Form layout="vertical" component={false} requiredMark={false} disabled={pending}>
         <Flex vertical gap={token.marginXXS}>
-          <FeedbackAlerts feedback={feedback} noticeKey={() => "settings.saved"} />
+          <FeedbackAlerts feedback={feedback} />
           {GROUPS.map((group) => (
             <div key={group.key}>
               <Divider titlePlacement="start" style={{ marginBlock: token.marginSM }}>
@@ -286,6 +286,7 @@ export function SecuritySettingsForm({ settings }: SecuritySettingsFormProps) {
           ) : null}
           <div style={{ marginTop: token.marginSM }}>
             <FormActions>
+              <SavedStatus feedback={feedback} dirty={isDirty} noticeKey="settings.saved" />
               <Button
                 icon={<IconDeviceFloppy {...ICON} />}
                 type="primary"

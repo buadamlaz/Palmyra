@@ -10,7 +10,7 @@ import { FormActions } from "../../../shared/ui/FormActions";
 import { FormField } from "../../../shared/ui/FormField";
 import { useUpdatePublicLinkSettings } from "../api/mutations";
 import type { PublicLinkPatch, PublicLinkSettings } from "../types";
-import { FeedbackAlerts, useActionFeedback } from "./ActionFeedback";
+import { FeedbackAlerts, SavedStatus, useActionFeedback } from "./ActionFeedback";
 import { mapSettingsError } from "./settingsErrors";
 
 const ICON = { "aria-hidden": true, focusable: "false", width: 16, height: 16 } as const;
@@ -163,7 +163,7 @@ export function PublicLinkSettingsForm({ settings }: { settings: PublicLinkSetti
     >
       <Form layout="vertical" component={false} requiredMark={false} disabled={pending}>
         <Flex vertical gap={token.marginXS}>
-          <FeedbackAlerts feedback={feedback} noticeKey={() => "settings.saved"} />
+          <FeedbackAlerts feedback={feedback} />
           <Controller
             name="unlimited"
             control={control}
@@ -251,6 +251,7 @@ export function PublicLinkSettingsForm({ settings }: { settings: PublicLinkSetti
             )}
           </FormField>
           <FormActions>
+            <SavedStatus feedback={feedback} dirty={isDirty} noticeKey="settings.saved" />
             <Button
               icon={<IconDeviceFloppy {...ICON} />}
               type="primary"
