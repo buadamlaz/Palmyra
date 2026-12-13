@@ -53,6 +53,32 @@ The version is a small monospace chip (`fontFamilyCode`, `colorFillQuaternary`);
 - Settings forms save one group each and send only the keys that changed. Nullable settings (`null` = Unlimited / no maximum) are distinct from `0`. SMTP password is write-only: the field is blank on load, omitted when untouched, sent when typed and `null` only through the explicit Clear action.
 - Quota override has three states (`inherit`, `unlimited`, `bytes`). The user detail response does not carry the override mode, so the form infers it from `quotaBytes`, `effectiveQuotaBytes` and the instance default; the mode returned by a save is authoritative.
 
+## Design integrity
+
+Palmr v3 is the reference for look and behaviour, and a change is made to the
+whole app at once: when one card, button row or field changes, every place
+with the same pattern changes with it.
+
+- **Action rows sit on the right.** Every card or form action row goes through
+  `shared/ui/FormActions`; a note or picker for the left side goes in its
+  `start` slot. Dialog footers stay antd's (also on the right).
+- **Cards use their full width.** A card with an action row has no `maxWidth`
+  wrapper, so its buttons reach the card edge.
+- **One password field.** Password inputs are `shared/ui/PasswordInput`
+  (Tabler `IconEyeClosed` / `IconEye`), never `Input.Password` directly.
+- **One icon per action, taken from v3:** save `IconDeviceFloppy`, create
+  `IconPlus`, edit and rename `IconEdit`, delete `IconTrash`, refresh
+  `IconRefresh`, upload `IconCloudUpload`, download `IconDownload`, move
+  `IconArrowsMove`, profile save `IconUserEdit`, password `IconLock`,
+  two-factor `IconShield`.
+- **Edit in place like v3.** File names and descriptions use
+  `features/files/components/InlineEdit` (pencil on hover, check and cross).
+
+`pnpm check:structure` runs `scripts/check-web-design.mjs`, which enforces the
+password field, the retired icons, submit buttons inside `FormActions` and the
+width rule. A deliberate exception carries a `design-ok: <reason>` comment on
+the same or the previous line.
+
 ## Visual validation
 
 Component tests cannot see layout. For any change to the shell, run the real backend against a throwaway data directory and capture desktop (1440 × 900), tablet (834 × 1112) and phone (390 × 844) in both colour schemes, plus the expanded account, language and theme menus.

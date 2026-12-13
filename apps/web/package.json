@@ -12,7 +12,7 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "test": "vitest run",
-    "check:structure": "node ../../scripts/check-web-structure.mjs",
+    "check:structure": "node ../../scripts/check-web-structure.mjs && node ../../scripts/check-web-design.mjs",
     "check:i18n": "node scripts/check-i18n-parity.mjs",
     "i18n:pseudo": "node scripts/generate-pseudolocale.mjs"
   },
