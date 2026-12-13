@@ -6,6 +6,10 @@
   "appName": "Nazwa instancji",
   "locale": "Język",
   "localeHelp": "Stanie się domyślnym językiem tej instancji i Twojego konta. Każdy z nich możesz później zmienić osobno.",
+  "publicUrl": "Adres publiczny (opcjonalnie)",
+  "publicUrlHint": "Wypełniono adresem, pod którym otwarto tę stronę. Udostępniane linki używają tego adresu; dostęp lokalny działa w każdym przypadku.",
+  "publicUrlLockedHint": "Ustawiony przez PALMYRA_BASE_URL w środowisku serwera.",
+  "publicUrlHttpWarning": "Ta strona została otwarta przez nieszyfrowane http pod adresem internetowym. Dostęp z internetu wymaga adresu https (np. przez Caddy lub Cloudflare); po konfiguracji ten adres przestanie działać.",
   "firstName": "Imię",
   "lastName": "Nazwisko",
   "username": "Nazwa użytkownika",
@@ -20,6 +24,7 @@
     "usernameLength": "Użyj od {{min}} do {{max}} znaków.",
     "email": "Wpisz prawidłowy adres e-mail.",
     "passwordLength": "Użyj co najmniej {{minLength}} znaków.",
-    "invalid": "Sprawdź tę wartość."
+    "invalid": "Sprawdź tę wartość.",
+    "publicUrl": "Wpisz adres bez ścieżki, np. https://files.example.com. Nieszyfrowane http jest dozwolone tylko w sieci lokalnej."
   }
 }

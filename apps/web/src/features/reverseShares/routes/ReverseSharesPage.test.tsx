@@ -2,6 +2,7 @@ import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { http, HttpResponse } from "msw";
 import { describe, expect, test } from "vitest";
+import { setPublicUrl } from "../../../shared/api/publicOrigin";
 import { renderFeature } from "../../../test/renderFeature";
 import { server } from "../../../test/server";
 import { ReverseSharesPage } from "./ReverseSharesPage";
@@ -158,6 +159,21 @@ describe("ReverseSharesPage", () => {
     expect(body.allowedExtensions).not.toContain("jpg");
     expect(body.notifyOwner).toBe(false);
     expect(body).not.toHaveProperty("password");
+  });
+
+  test("component_receive_created_link_uses_the_configured_public_address", async () => {
+    receiveServer();
+    setPublicUrl("https://files.example.com");
+    await renderPage();
+    await screen.findByTestId("receive-table");
+    await userEvent.click(screen.getByRole("button", { name: "Create receive link" }));
+    const dialog = await screen.findByRole("dialog");
+    await userEvent.type(within(dialog).getByLabelText("Link name"), "Project documents");
+    await userEvent.click(within(dialog).getByRole("button", { name: "Create link" }));
+    const created = await screen.findByTestId("receive-created");
+    expect(
+      within(created).getByDisplayValue(/^https:\/\/files\.example\.com\/r\/[^/]+$/),
+    ).toBeDefined();
   });
 
   test("component_receive_warns_when_public_and_unlimited", async () => {

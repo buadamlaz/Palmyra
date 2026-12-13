@@ -42,10 +42,13 @@
         "rose": "Merah muda",
         "slate": "Abu batu"
       }
-    },
-    "locale": {
-      "label": "Bahasa"
     }
+  },
+  "language": {
+    "title": "Bahasa",
+    "description": "Bahasa yang digunakan Palmyra untuk Anda di semua perangkat dan email.",
+    "label": "Bahasa",
+    "siteDefault": "Bawaan situs ({{name}})"
   },
   "security": {
     "password": {

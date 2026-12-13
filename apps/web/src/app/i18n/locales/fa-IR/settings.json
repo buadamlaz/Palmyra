@@ -42,10 +42,13 @@
         "rose": "صورتی",
         "slate": "خاکستری سنگی"
       }
-    },
-    "locale": {
-      "label": "زبان"
     }
+  },
+  "language": {
+    "title": "زبان",
+    "description": "زبانی که Palmyra در همه دستگاه‌ها و ایمیل‌ها برای شما به کار می‌برد.",
+    "label": "زبان",
+    "siteDefault": "پیش‌فرض سایت ({{name}})"
   },
   "security": {
     "password": {

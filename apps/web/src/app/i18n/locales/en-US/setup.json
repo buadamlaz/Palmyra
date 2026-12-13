@@ -6,6 +6,10 @@
   "appName": "Instance name",
   "locale": "Language",
   "localeHelp": "Becomes the default language for this instance and for your account. You can change each one later.",
+  "publicUrl": "Public address (optional)",
+  "publicUrlHint": "Filled in with the address you opened this page with. Links you share use this address; local access keeps working either way.",
+  "publicUrlLockedHint": "Set by PALMYRA_BASE_URL in the server environment.",
+  "publicUrlHttpWarning": "You opened this page over plain http on an internet address. Access from the internet needs an https address (for example through Caddy or Cloudflare); after setup this address stops working.",
   "firstName": "First name",
   "lastName": "Last name",
   "username": "Username",
@@ -20,6 +24,7 @@
     "usernameLength": "Use between {{min}} and {{max}} characters.",
     "email": "Enter a valid email address.",
     "passwordLength": "Use at least {{minLength}} characters.",
-    "invalid": "Check this value."
+    "invalid": "Check this value.",
+    "publicUrl": "Enter an address without a path, such as https://files.example.com. Plain http is allowed only on the local network."
   }
 }

@@ -2,7 +2,6 @@
   "pageTitle": "Mes fichiers",
   "actions": {
     "createFolder": "Créer un dossier",
-    "preview": "Aperçu",
     "download": "Télécharger",
     "rename": "Renommer",
     "move": "Déplacer",
@@ -41,7 +40,8 @@
   },
   "selection": {
     "count": "Sélectionnés : {{count}}",
-    "clear": "Effacer la sélection"
+    "clear": "Effacer la sélection",
+    "label": "Actions pour la sélection"
   },
   "name": {
     "label": "Nom",
@@ -75,9 +75,6 @@
     "sharesWarning": "Ces partages perdront des éléments :",
     "partial": "Certains éléments n’ont pas pu être supprimés. La liste a été actualisée.",
     "submit": "Supprimer"
-  },
-  "preview": {
-    "unavailable": "Ce type de fichier ne peut pas être prévisualisé. Téléchargez-le pour l’ouvrir."
   },
   "description": {
     "label": "Description de {{name}}",

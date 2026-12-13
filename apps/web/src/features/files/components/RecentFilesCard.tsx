@@ -3,6 +3,7 @@ import {
   Button,
   Empty,
   Flex,
+  Grid,
   Skeleton,
   Table,
   type TableColumnsType,
@@ -38,6 +39,8 @@ export function RecentFilesCard() {
   const { token } = theme.useToken();
   const navigate = useNavigate();
   const recent = useRecentFiles(LIMIT);
+  // A phone keeps the name only; size and date move under it.
+  const phone = Grid.useBreakpoint().sm !== true;
 
   const columns: TableColumnsType<RecentFile> = [
     {
@@ -54,9 +57,11 @@ export function RecentFilesCard() {
               </Typography.Text>
             </Link>
             <Typography.Text type="secondary" ellipsis style={{ fontSize: token.fontSizeSM }}>
-              {file.path.length === 0
-                ? t("recent.root")
-                : file.path.map((step) => step.name).join(" / ")}
+              {phone
+                ? `${formatBytes(file.sizeBytes, i18n.language)} · ${formatDateTime(file.createdAt, i18n.language)}`
+                : file.path.length === 0
+                  ? t("recent.root")
+                  : file.path.map((step) => step.name).join(" / ")}
             </Typography.Text>
           </Flex>
         </Flex>
@@ -138,6 +143,7 @@ export function RecentFilesCard() {
         <Table<RecentFile>
           data-testid="recent-files-table"
           rowKey="id"
+          tableLayout="fixed"
           size="middle"
           columns={columns}
           components={{ header: { cell: TableHeaderCell } }}

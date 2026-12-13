@@ -3,7 +3,6 @@ import {
   IconDots,
   IconDownload,
   IconExternalLink,
-  IconEye,
   IconFileZip,
   IconInbox,
   IconPencil,
@@ -496,17 +495,6 @@ function DetailsModal({
       align: "end",
       render: (_, file) => (
         <Flex justify="end" gap={2}>
-          <Tooltip title={t("detail.preview")}>
-            <Button
-              type="text"
-              size="small"
-              icon={<IconEye {...ICON} />}
-              aria-label={t("detail.previewNamed", { name: file.name })}
-              onClick={() => {
-                window.open(receivedContentUrl(file.id, "inline"), "_blank", "noopener");
-              }}
-            />
-          </Tooltip>
           <Tooltip title={t("detail.download")}>
             <Button
               type="text"
@@ -514,7 +502,7 @@ function DetailsModal({
               icon={<IconDownload {...ICON} />}
               aria-label={t("detail.downloadNamed", { name: file.name })}
               onClick={() => {
-                startDownload(receivedContentUrl(file.id, "attachment"));
+                startDownload(receivedContentUrl(file.id));
               }}
             />
           </Tooltip>
@@ -556,6 +544,8 @@ function DetailsModal({
       open={id !== null}
       onCancel={onClose}
       width={880}
+      centered
+      styles={{ body: { maxHeight: "calc(100vh - 220px)", overflowY: "auto" } }}
       title={
         <Flex vertical gap={2}>
           <span>{t("detail.title")}</span>
@@ -684,7 +674,10 @@ function DetailsModal({
             passwordProtected={data.passwordProtected}
             adding={invite.isPending}
             resendingId={resend.isPending ? resend.variables.inviteId : null}
-            error={invites.error ?? invite.error ?? resend.error ?? removeInvite.error}
+            rowError={
+              resend.isError ? { id: resend.variables.inviteId, error: resend.error } : null
+            }
+            error={invites.error ?? invite.error ?? removeInvite.error}
             onAdd={(emails) => invite.mutateAsync({ id: data.id, emails })}
             onResend={(inviteId) => {
               resend.mutate({ id: data.id, inviteId });

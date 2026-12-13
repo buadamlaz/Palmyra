@@ -2,7 +2,6 @@
   "pageTitle": "Mis archivos",
   "actions": {
     "createFolder": "Crear carpeta",
-    "preview": "Vista previa",
     "download": "Descargar",
     "rename": "Cambiar nombre",
     "move": "Mover",
@@ -41,7 +40,8 @@
   },
   "selection": {
     "count": "Seleccionados: {{count}}",
-    "clear": "Quitar selección"
+    "clear": "Quitar selección",
+    "label": "Acciones para la selección"
   },
   "name": {
     "label": "Nombre",
@@ -75,9 +75,6 @@
     "sharesWarning": "Estos enlaces compartidos perderán elementos:",
     "partial": "No se pudieron eliminar algunos elementos. La lista se ha actualizado.",
     "submit": "Eliminar"
-  },
-  "preview": {
-    "unavailable": "No se puede previsualizar este tipo de archivo. Descárgalo para abrirlo."
   },
   "description": {
     "label": "Descripción de {{name}}",

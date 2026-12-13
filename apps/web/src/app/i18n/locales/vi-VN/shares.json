@@ -85,9 +85,9 @@
     "passwordRequired": "Nhập mật khẩu hoặc tạo một mật khẩu.",
     "passwordKeep": "Để trống để giữ mật khẩu hiện tại.",
     "advanced": "Tùy chọn nâng cao",
-    "recipients": "Gửi qua email",
+    "recipients": "Gửi qua e-mail",
     "recipientsHelp": "Mỗi địa chỉ nhận được liên kết ngay khi chia sẻ được tạo. Mật khẩu không bao giờ được đính kèm.",
-    "recipientsNoSmtp": "Máy chủ này chưa thiết lập email."
+    "recipientsNoSmtp": "Máy chủ này chưa thiết lập e-mail."
   },
   "created": {
     "title": "Liên kết chia sẻ",

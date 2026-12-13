@@ -12,6 +12,10 @@ const STATUS_URL = "*/api/v1/setup/status";
 const SETUP_URL = "*/api/v1/setup";
 const LOCALES = ["de-DE", "en-US", "pt-BR"];
 const SERVER_PROSE = "UNIQUE constraint failed: users.username_normalized";
+// jsdom serves the page from this origin; setup offers it as the public address.
+const PAGE_ORIGIN = "http://localhost:3000";
+const INVALID_ADDRESS =
+  "Enter an address without a path, such as https://files.example.com. Plain http is allowed only on the local network.";
 
 const ADMIN = {
   firstName: "Ada",
@@ -64,6 +68,12 @@ async function fillAdmin(user: ReturnType<typeof userEvent.setup>, values = ADMI
   await user.type(screen.getByLabelText("Password"), values.password);
 }
 
+async function typeAddress(user: ReturnType<typeof userEvent.setup>, value: string) {
+  const field = screen.getByLabelText("Public address (optional)");
+  await user.clear(field);
+  await user.type(field, value);
+}
+
 async function submitButton() {
   const button = screen.getByRole<HTMLButtonElement>("button", { name: "Complete setup" });
   await waitFor(() => {
@@ -87,10 +97,21 @@ describe("component_setup_form_prefills_palmyra", () => {
     await renderSetup();
 
     expect(screen.getByLabelText<HTMLInputElement>("Instance name").value).toBe("Palmyra");
-    for (const label of ["Language", "First name", "Last name", "Username", "Email", "Password"]) {
+    for (const label of [
+      "Language",
+      "Public address (optional)",
+      "First name",
+      "Last name",
+      "Username",
+      "Email",
+      "Password",
+    ]) {
       expect(screen.getByLabelText(label)).toBeDefined();
     }
-    expect(document.querySelectorAll("form input")).toHaveLength(7);
+    expect(screen.getByLabelText<HTMLInputElement>("Public address (optional)").value).toBe(
+      PAGE_ORIGIN,
+    );
+    expect(document.querySelectorAll("form input")).toHaveLength(8);
     expect(screen.queryByLabelText(/smtp|description|token|confirm/i)).toBeNull();
     expect(screen.queryByRole("link")).toBeNull();
   });
@@ -115,7 +136,91 @@ describe("component_setup_form_prefills_palmyra", () => {
     await waitFor(() => {
       expect(onSetupFinished).toHaveBeenCalledTimes(1);
     });
-    expect(bodies).toEqual([{ appName: "Palmyra", ...ADMIN, locale: "pt-BR" }]);
+    expect(bodies).toEqual([
+      { appName: "Palmyra", ...ADMIN, locale: "pt-BR", publicUrl: PAGE_ORIGIN },
+    ]);
+  });
+});
+
+describe("component_setup_public_address", () => {
+  const created = () =>
+    HttpResponse.json(
+      {
+        user: { id: "u1", username: "ada", email: "ada@example.test", role: "admin" },
+        mustChangePassword: false,
+      },
+      { status: 201 },
+    );
+
+  test("a typed public address is sent normalized next to the setup fields", async () => {
+    serveStatus();
+    const bodies = captureSetup(created);
+    const { user, onSetupFinished } = await renderSetup();
+
+    expect(
+      screen.getByText(
+        "Filled in with the address you opened this page with. Links you share use this address; local access keeps working either way.",
+      ),
+    ).toBeDefined();
+    await typeAddress(user, "https://files.example.com/");
+    await fillAdmin(user);
+    await user.click(await submitButton());
+
+    await waitFor(() => {
+      expect(onSetupFinished).toHaveBeenCalledTimes(1);
+    });
+    expect(bodies).toEqual([
+      { appName: "Palmyra", ...ADMIN, locale: "en-US", publicUrl: "https://files.example.com" },
+    ]);
+  });
+
+  test("clearing the offered address sends the setup fields without publicUrl", async () => {
+    serveStatus();
+    const bodies = captureSetup(created);
+    const { user, onSetupFinished } = await renderSetup();
+
+    await user.clear(screen.getByLabelText("Public address (optional)"));
+    await fillAdmin(user);
+    await user.click(await submitButton());
+
+    await waitFor(() => {
+      expect(onSetupFinished).toHaveBeenCalledTimes(1);
+    });
+    expect(bodies).toEqual([{ appName: "Palmyra", ...ADMIN, locale: "en-US" }]);
+  });
+
+  test("an address with a path is refused before anything is sent", async () => {
+    serveStatus();
+    const bodies = captureSetup(created);
+    const { user } = await renderSetup();
+
+    await typeAddress(user, "https://files.example.com/palmyra");
+    await fillAdmin(user);
+    await user.click(await submitButton());
+
+    expect(await screen.findByText(INVALID_ADDRESS)).toBeDefined();
+    expect(bodies).toHaveLength(0);
+  });
+
+  test("422 VALIDATION_ERROR on publicUrl lands on the field", async () => {
+    serveStatus();
+    const bodies = captureSetup(() =>
+      errorEnvelope("VALIDATION_ERROR", 422, "req-setup-url", {
+        details: { fields: ["publicUrl"] },
+      }),
+    );
+    const { user } = await renderSetup();
+
+    await typeAddress(user, "https://files.example.com");
+    await fillAdmin(user);
+    await user.click(await submitButton());
+
+    const field = screen.getByLabelText("Public address (optional)");
+    await waitFor(() => {
+      expect(field.getAttribute("aria-invalid")).toBe("true");
+    });
+    expect(screen.getByText(INVALID_ADDRESS)).toBeDefined();
+    expect(bodies).toHaveLength(1);
   });
 });
 

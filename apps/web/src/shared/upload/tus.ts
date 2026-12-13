@@ -1,5 +1,5 @@
 import { resolveApiUrl } from "../api/basePath";
-import { CSRF_COOKIE, CSRF_HEADER, readCookie } from "../api/csrf";
+import { CSRF_HEADER, readCsrfToken } from "../api/csrf";
 import { ApiError, type ErrorCode } from "../errors";
 
 /**
@@ -51,7 +51,7 @@ function metadata(target: TusTarget): string {
 }
 
 function csrf(): string {
-  return readCookie(CSRF_COOKIE) ?? "";
+  return readCsrfToken() ?? "";
 }
 
 /** Resolves a server path such as `/api/v1/uploads/tus` against the app's base. */

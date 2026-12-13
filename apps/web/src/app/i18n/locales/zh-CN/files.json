@@ -2,7 +2,6 @@
   "pageTitle": "我的文件",
   "actions": {
     "createFolder": "新建文件夹",
-    "preview": "预览",
     "download": "下载",
     "rename": "重命名",
     "move": "移动",
@@ -41,7 +40,8 @@
   },
   "selection": {
     "count": "已选择:{{count}}",
-    "clear": "清除选择"
+    "clear": "清除选择",
+    "label": "所选项目的操作"
   },
   "name": {
     "label": "名称",
@@ -71,9 +71,6 @@
     "sharesWarning": "这些分享将丢失项目：",
     "partial": "部分项目无法删除。列表已刷新。",
     "submit": "删除"
-  },
-  "preview": {
-    "unavailable": "无法预览此文件类型。请下载后打开。"
   },
   "description": {
     "label": "{{name}}的描述",

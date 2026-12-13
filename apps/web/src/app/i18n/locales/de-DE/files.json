@@ -2,7 +2,6 @@
   "pageTitle": "Meine Dateien",
   "actions": {
     "createFolder": "Ordner erstellen",
-    "preview": "Vorschau",
     "download": "Herunterladen",
     "rename": "Umbenennen",
     "move": "Verschieben",
@@ -41,7 +40,8 @@
   },
   "selection": {
     "count": "Ausgewählt: {{count}}",
-    "clear": "Auswahl aufheben"
+    "clear": "Auswahl aufheben",
+    "label": "Aktionen für die Auswahl"
   },
   "name": {
     "label": "Name",
@@ -73,9 +73,6 @@
     "sharesWarning": "Diese Freigaben verlieren Elemente:",
     "partial": "Einige Elemente konnten nicht gelöscht werden. Die Liste wurde aktualisiert.",
     "submit": "Löschen"
-  },
-  "preview": {
-    "unavailable": "Dieser Dateityp kann nicht in der Vorschau angezeigt werden. Laden Sie die Datei herunter, um sie zu öffnen."
   },
   "description": {
     "label": "Beschreibung von {{name}}",

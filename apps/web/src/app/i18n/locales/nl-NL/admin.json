@@ -47,7 +47,7 @@
     "unlimited": "Onbeperkt"
   },
   "storage": {
-    "usedOf": "{{used}} van {{quota}}",
+    "usedOf": "{{used}} / {{quota}}",
     "usedOfUnlimited": "{{used}} · Onbeperkt",
     "overQuota": "Quotum overschreden",
     "usageLabel": "Opslaggebruik"
@@ -65,14 +65,12 @@
     "showing": "{{shown}} getoond",
     "showingOf": "{{shown}} van {{total}} getoond",
     "pageSize": "Rijen per pagina",
-    "perPage": "{{size}} per pagina",
+    "perPage": "{{size}} / pagina",
     "first": "Eerste pagina",
     "previous": "Vorige",
     "next": "Volgende"
   },
   "users": {
-    "title": "Gebruikers",
-    "description": "Maak accounts aan, beheer toegang en houd de opslag van deze instantie in de gaten.",
     "views": {
       "label": "Gebruikers of uitnodigingen",
       "users": "Gebruikers",
@@ -84,9 +82,9 @@
     "neverSignedIn": "Nooit",
     "columns": {
       "user": "Gebruiker",
+      "email": "E-mail",
       "role": "Rol",
       "status": "Status",
-      "security": "Account",
       "storage": "Opslag",
       "lastSignIn": "Laatste aanmelding",
       "actions": "Acties"
@@ -94,6 +92,8 @@
     "actions": {
       "label": "Acties voor {{name}}",
       "view": "Details bekijken",
+      "makeAdmin": "Beheerder maken",
+      "makeUser": "Gewone gebruiker maken",
       "activate": "Opnieuw activeren",
       "deactivate": "Deactiveren",
       "unlock": "Ontgrendelen"
@@ -106,7 +106,8 @@
     "notice": {
       "activated": "De gebruiker is opnieuw geactiveerd.",
       "deactivated": "De gebruiker is gedeactiveerd.",
-      "unlocked": "Het account is ontgrendeld."
+      "unlocked": "Het account is ontgrendeld.",
+      "roleChanged": "De rol is gewijzigd. De gebruiker is overal afgemeld."
     },
     "empty": {
       "filtered": "Geen gebruikers voldoen aan deze filters.",
@@ -144,8 +145,7 @@
       "locale": "Taal",
       "instanceLocale": "Standaard van de instantie",
       "password": "Tijdelijk wachtwoord",
-      "passwordHintLocal": "De gebruiker meldt zich met dit wachtwoord aan. Deel het via een veilig kanaal.",
-      "passwordHintSso": "Optioneel. Laat leeg om een account zonder lokaal wachtwoord aan te maken, voor aanmelden via een externe provider.",
+      "passwordHintLocal": "Verplicht. De gebruiker meldt zich aan met dit tijdelijke wachtwoord; deel het via een veilig kanaal.",
       "requirePasswordChange": "Nieuw wachtwoord vereisen bij de eerste aanmelding",
       "active": "Account is actief",
       "quota": "Opslagquotum",
@@ -383,7 +383,6 @@
     }
   },
   "settings": {
-    "title": "Beveiliging en beleid",
     "description": "Beleid voor de hele instantie. Elke sectie wordt apart opgeslagen.",
     "save": "Wijzigingen opslaan",
     "saved": "Instellingen opgeslagen.",
@@ -400,17 +399,30 @@
       "appName": "Naam van de instantie",
       "appDescription": "Beschrijving",
       "defaultLocale": "Standaardtaal",
-      "thumbnailSourceLimit": "Bronlimiet voor miniaturen",
-      "thumbnailSourceLimitHint": "De grootste afbeelding waarvoor Palmyra een miniatuur maakt.",
-      "thumbnailLimits": {
-        "64MiB": "64 MiB",
-        "128MiB": "128 MiB",
-        "256MiB": "256 MiB",
-        "512MiB": "512 MiB",
-        "unlimited": "Geen limiet"
-      },
       "showVersion": "Het Palmyra-versienummer tonen",
       "poweredByVisible": "“Powered by Palmyra” tonen"
+    },
+    "network": {
+      "title": "Openbaar adres",
+      "description": "Het adres waarmee links worden gemaakt, en toegang vanaf je lokale netwerk.",
+      "publicUrl": "Openbare URL",
+      "publicUrlHint": "Deel-, e-mail- en SSO-links worden met dit adres gemaakt. Toegang via het lokale netwerk blijft werken.",
+      "lockedHint": "Ingesteld door PALMYRA_BASE_URL in de serveromgeving.",
+      "proxyHint": "Achter Cloudflare Tunnel of een reverse proxy: behoud de oorspronkelijke Host-header en stel PALMYRA_TRUST_PROXY in op het adres van de proxy.",
+      "lanAccess": "Toegang via lokaal netwerk",
+      "lanAccessHint": "Privé-IP-adressen worden automatisch geaccepteerd. Lokale verbindingen kunnen onversleuteld http gebruiken.",
+      "lanLockedHint": "Ingesteld door PALMYRA_LAN_ACCESS in de serveromgeving.",
+      "lanHostnames": "Extra lokale namen",
+      "lanHostnamesHint": "Namen zoals palmyra.lan die op je netwerk naar deze server leiden. Maximaal 10.",
+      "invalidUrl": "Voer een adres zonder pad in, zoals https://files.example.com. Onversleuteld http is alleen toegestaan op het lokale netwerk.",
+      "lockedError": "Het openbare adres wordt ingesteld door PALMYRA_BASE_URL en kan hier niet worden gewijzigd.",
+      "confirm": {
+        "title": "Dit adres werkt dan niet meer",
+        "publicBody": "Je bent verbonden via {{origin}}. Na het opslaan opent dit adres niet meer. Links die ermee gedeeld zijn werken niet meer, en lopende uploads en onvoltooide SSO-aanmeldingen worden afgebroken.",
+        "localBody": "Je bent verbonden via {{origin}}. Na het opslaan opent dit adres niet meer. Je bereikt Palmyra via het openbare adres ({{publicUrl}}). Sluit je jezelf buiten, zet dan PALMYRA_LAN_ACCESS=on in de serveromgeving en herstart (zie de herstelgids).",
+        "localBodyNoPublic": "Je bent verbonden via {{origin}}. Na het opslaan opent dit adres niet meer. Sluit je jezelf buiten, zet dan PALMYRA_LAN_ACCESS=on in de serveromgeving en herstart (zie de herstelgids).",
+        "ok": "Toch opslaan"
+      }
     },
     "security": {
       "title": "Aanmelden en sessies",
@@ -475,20 +487,41 @@
       "mailEnabledHint": "Ontvangers van shares en uitnodigingen voor ontvanglinks krijgen e-mail van deze server. Zet het uit om alleen het kopiëren van links toe te staan.",
       "mailHourly": "Link-e-mails per uur (hele server)",
       "mailHourlyHint": "Alle link-e-mails die de server in een voortschrijdend uur in de wachtrij zet, voor alle gebruikers samen. Daarboven wacht het versturen tot het uur voorbij is."
+    },
+    "logo": {
+      "title": "Logo",
+      "description": "Wordt getoond in de zijbalk, op de aanmeldpagina's en op openbare links.",
+      "preview": "Huidig logo",
+      "upload": "Logo uploaden",
+      "uploadHint": "PNG, JPEG of WebP, maximaal 1 MiB. Een vierkante afbeelding werkt het best.",
+      "faviconHint": "Het logo wordt ook gebruikt als favicon in het browsertabblad.",
+      "reset": "Standaard herstellen",
+      "uploaded": "Logo bijgewerkt.",
+      "restored": "Standaardlogo hersteld.",
+      "resetDialog": {
+        "title": "Het standaardlogo herstellen?",
+        "description": "Het geüploade logo wordt verwijderd en het standaardlogo wordt weer gebruikt, ook als favicon.",
+        "confirm": "Herstellen"
+      },
+      "errors": {
+        "type": "Kies een PNG-, JPEG- of WebP-afbeelding.",
+        "size": "De afbeelding is groter dan {{max}}. Kies een kleiner bestand.",
+        "empty": "Het bestand is leeg. Kies een afbeelding.",
+        "unreadable": "De afbeelding kan niet worden gelezen. Het bestand is mogelijk beschadigd; probeer een ander.",
+        "typeMismatch": "De inhoud van het bestand ({{detected}}) past niet bij het type. Sla het op als PNG, JPEG of WebP en probeer het opnieuw.",
+        "dimensions": "De afbeelding is {{width}} × {{height}} pixels. Elke zijde moet tussen {{min}} en {{max}} pixels liggen."
+      }
     }
   },
   "smtp": {
-    "pageTitle": "SMTP",
+    "pageTitle": "E-mail / SMTP",
     "pageDescription": "Uitgaande e-mail voor uitnodigingen, wachtwoordresets en meldingen.",
-    "title": "Mailserver",
-    "description": "Palmyra werkt ook zonder e-mail. Functies die e-mail nodig hebben blijven niet beschikbaar totdat het is ingesteld.",
-    "enabledTag": "Ingeschakeld",
-    "disabledTag": "Uitgeschakeld",
     "fields": {
-      "enabled": "E-mail verzenden via deze server",
+      "enabled": "E-mail verzenden (SMTP)",
       "host": "Host",
       "port": "Poort",
       "security": "Verbindingsbeveiliging",
+      "securityNone": "Geen (onversleuteld)",
       "noAuth": "De server vereist geen authenticatie",
       "username": "Gebruikersnaam",
       "password": "Wachtwoord",
@@ -496,12 +529,10 @@
       "fromName": "Naam van afzender",
       "fromEmail": "Afzenderadres",
       "allowSelfSigned": "Zelfondertekend certificaat toestaan",
-      "allowSelfSignedHint": "Alleen voor servers die je zelf beheert. Verzwakt de certificaatcontrole."
-    },
-    "security": {
-      "starttls": "STARTTLS",
-      "implicit": "Impliciete TLS",
-      "none": "Geen"
+      "allowSelfSignedHint": "Alleen voor servers die je zelf beheert. Verzwakt de certificaatcontrole.",
+      "enabledHint": "Als dit aan staat, verstuurt Palmyra e-mail via je SMTP-server.",
+      "hostHint": "Naam of IP-adres van de mailserver, bijvoorbeeld smtp.example.com.",
+      "fromEmailHint": "Veel servers accepteren alleen een adres dat bij het account hierboven hoort."
     },
     "password": {
       "configured": "Wachtwoord ingesteld",
@@ -541,12 +572,19 @@
       "incomplete": "De test is niet voltooid (test met {{mode}}).",
       "duration": "Voltooid in {{ms}} ms.",
       "failedAt": "Gestopt bij: {{stage}} (test met {{mode}})."
+    },
+    "groups": {
+      "server": "Server",
+      "serverHint": "Waar Palmyra verbinding mee maakt om e-mail te verzenden.",
+      "auth": "Authenticatie",
+      "authHint": "Het account waarmee Palmyra zich aanmeldt bij de mailserver.",
+      "sender": "Afzender",
+      "senderHint": "Hoe berichten van Palmyra in de inbox van ontvangers verschijnen."
     }
   },
   "providers": {
     "title": "Identiteitsproviders",
     "description": "Laat mensen inloggen met OpenID Connect- of OAuth2-providers. Clientgeheimen zijn alleen schrijfbaar en worden nooit meer getoond.",
-    "add": "Provider toevoegen",
     "global": {
       "label": "Extern inloggen toestaan",
       "hint": "Als dit uit staat, wordt op de inlogpagina geen provider aangeboden.",
@@ -558,10 +596,10 @@
     },
     "list": {
       "title": "Providers",
-      "label": "Identiteitsproviders"
+      "label": "Identiteitsproviders",
+      "available": "Ingebouwde providers"
     },
     "row": {
-      "position": "Positie {{position}} van {{total}}",
       "protocol": {
         "oidc": "OpenID Connect",
         "oauth2": "OAuth2"
@@ -577,25 +615,16 @@
         "configured": "Clientgeheim geconfigureerd",
         "missing": "Geen clientgeheim"
       },
-      "autoProvision": {
-        "on": "Automatisch aanmaken aan",
-        "off": "Automatisch aanmaken uit"
-      },
-      "emailLinking": {
-        "on": "Koppelen via e-mail aan",
-        "off": "Koppelen via e-mail uit"
-      },
-      "linkedUsers": "Gekoppelde accounts: {{total}}",
       "drag": "Sleep om te herschikken",
       "moveUp": "{{name}} omhoog verplaatsen",
       "moveDown": "{{name}} omlaag verplaatsen",
       "toggle": "{{name}} inschakelen",
-      "test": "Testen",
       "testLabel": "{{name}} testen",
       "edit": "Bewerken",
       "editLabel": "{{name}} bewerken",
-      "delete": "Verwijderen",
-      "deleteLabel": "{{name}} verwijderen"
+      "deleteLabel": "{{name}} verwijderen",
+      "more": "Meer acties voor {{name}}",
+      "notConfigured": "Niet ingesteld"
     },
     "redirectUri": {
       "label": "Redirect-URI",
@@ -627,8 +656,7 @@
       "done": "Provider verwijderd."
     },
     "editor": {
-      "createTitle": "Provider toevoegen",
-      "editTitle": "{{name}} bewerken"
+      "createTitle": "Provider toevoegen"
     },
     "discovery": {
       "run": "Instellingen ophalen",
@@ -712,6 +740,7 @@
         "manualLinking": "Mensen kunnen deze provider altijd handmatig koppelen via hun beveiligingsinstellingen, wat deze instellingen ook zeggen."
       },
       "redirectAfterCreate": "De redirect-URI wordt getoond nadat de provider is aangemaakt.",
+      "createdNotice": "{{name}} is toegevoegd. Vul de redirect-URI hieronder in bij je provider.",
       "create": "Provider toevoegen",
       "save": "Wijzigingen opslaan",
       "validation": {
@@ -721,7 +750,8 @@
         "slugTaken": "Deze slug wordt al door een andere provider gebruikt.",
         "rejected": "De server heeft deze waarde geweigerd."
       }
-    }
+    },
+    "addCustom": "Aangepaste provider toevoegen"
   },
   "passwordLogin": {
     "title": "Inloggen met wachtwoord",

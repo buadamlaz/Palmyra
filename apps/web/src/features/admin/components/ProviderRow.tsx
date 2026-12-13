@@ -1,6 +1,16 @@
-import { IconChevronDown, IconChevronUp, IconGripVertical } from "@tabler/icons-react";
-import { Button, Flex, Switch, Tag, theme, Typography } from "antd";
-import type { DragEventHandler } from "react";
+import {
+  IconBrandAuth0,
+  IconBrandDiscord,
+  IconBrandGithub,
+  IconBrandGoogle,
+  IconDots,
+  IconEdit,
+  IconGripVertical,
+  IconKey,
+  IconShieldLock,
+} from "@tabler/icons-react";
+import { Button, Dropdown, Flex, Switch, theme, Tooltip, Typography } from "antd";
+import { type DragEventHandler, type KeyboardEvent, useEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { formatDateTime } from "../../../shared/format/dateTime";
 import type { Provider } from "../types";
@@ -24,6 +34,8 @@ interface ProviderRowProps {
   busy: boolean;
   testing: boolean;
   checks: readonly CheckLine[] | null;
+  /** Just added: scrolled into view and shows the redirect URI to copy. */
+  justCreated?: boolean;
   drag: ProviderDragProps;
   onEdit: (provider: Provider) => void;
   onTest: (provider: Provider) => void;
@@ -32,36 +44,64 @@ interface ProviderRowProps {
   onMove: (provider: Provider, delta: -1 | 1) => void;
 }
 
-function ValidationTag({ provider }: { provider: Provider }) {
+const ICON = { "aria-hidden": true, focusable: "false", width: "1em", height: "1em" } as const;
+
+export function PresetIcon({ preset }: { preset: Provider["preset"] }) {
+  switch (preset) {
+    case "google":
+      return <IconBrandGoogle {...ICON} />;
+    case "github":
+      return <IconBrandGithub {...ICON} />;
+    case "discord":
+      return <IconBrandDiscord {...ICON} />;
+    case "auth0":
+      return <IconBrandAuth0 {...ICON} />;
+    case "generic":
+      return <IconShieldLock {...ICON} />;
+    default:
+      return <IconKey {...ICON} />;
+  }
+}
+
+function ValidationText({ provider }: { provider: Provider }) {
   const { t, i18n } = useTranslation("admin");
+  const { token } = theme.useToken();
   if (provider.validatedAt !== null && provider.validationError === null) {
     return (
-      <Tag
-        color="success"
-        variant="filled"
+      <span
         data-testid="provider-validation"
         data-state="validated"
+        style={{ color: token.colorSuccess }}
       >
         {t("providers.row.validation.validated", {
           date: formatDateTime(provider.validatedAt, i18n.language),
         })}
-      </Tag>
+      </span>
     );
   }
   if (provider.validationError !== null) {
     return (
-      <Tag color="error" variant="filled" data-testid="provider-validation" data-state="failed">
+      <span
+        data-testid="provider-validation"
+        data-state="failed"
+        style={{ color: token.colorError }}
+      >
         {t("providers.row.validation.failed")}
-      </Tag>
+      </span>
     );
   }
   return (
-    <Tag variant="filled" data-testid="provider-validation" data-state="untested">
+    <span data-testid="provider-validation" data-state="untested">
       {t("providers.row.validation.untested")}
-    </Tag>
+    </span>
   );
 }
 
+/**
+ * One provider as in Palmr v3: a drag handle, the name with its state, and on
+ * the right the switch and the edit pencil. Testing, moving by keyboard and
+ * deleting sit in the row's menu.
+ */
 export function ProviderRow({
   provider,
   position,
@@ -69,6 +109,7 @@ export function ProviderRow({
   busy,
   testing,
   checks,
+  justCreated = false,
   drag,
   onEdit,
   onTest,
@@ -88,8 +129,31 @@ export function ProviderRow({
           ok: false,
           detail: failure.reason,
         })));
+  const name = provider.displayName;
+  const row = useRef<HTMLLIElement>(null);
+  useEffect(() => {
+    const element = row.current;
+    if (justCreated && element !== null && typeof element.scrollIntoView === "function") {
+      element.scrollIntoView({ block: "center" });
+    }
+  }, [justCreated]);
+
+  function onHandleKey(event: KeyboardEvent<HTMLElement>) {
+    if (busy) {
+      return;
+    }
+    if (event.key === "ArrowUp" && position > 1) {
+      event.preventDefault();
+      onMove(provider, -1);
+    } else if (event.key === "ArrowDown" && position < total) {
+      event.preventDefault();
+      onMove(provider, 1);
+    }
+  }
+
   return (
     <li
+      ref={row}
       data-testid="provider-row"
       data-provider-id={provider.id}
       data-provider-slug={provider.slug}
@@ -98,8 +162,8 @@ export function ProviderRow({
       onDrop={drag.onDrop}
       style={{
         listStyle: "none",
-        padding: token.padding,
-        marginBottom: token.marginSM,
+        padding: `${String(token.paddingSM)}px ${String(token.padding)}px`,
+        marginBottom: token.marginXS,
         border: `${String(token.lineWidth)}px ${token.lineType} ${
           drag.over ? token.colorPrimary : token.colorBorderSecondary
         }`,
@@ -108,146 +172,137 @@ export function ProviderRow({
         opacity: drag.dragging ? 0.55 : 1,
       }}
     >
-      <Flex gap={token.margin} align="flex-start" wrap>
-        <Flex vertical align="center" gap={token.marginXXS} style={{ flex: "none" }}>
-          <Button
-            type="text"
-            size="small"
-            aria-label={t("providers.row.moveUp", { name: provider.displayName })}
-            disabled={busy || position === 1}
-            icon={<IconChevronUp aria-hidden="true" focusable="false" width="1em" height="1em" />}
-            onClick={() => {
-              onMove(provider, -1);
-            }}
-          />
+      <Flex align="center" gap={token.marginSM}>
+        <Tooltip title={t("providers.row.drag")}>
           <span
-            role="presentation"
-            title={t("providers.row.drag")}
+            role="button"
+            tabIndex={0}
+            aria-label={t("providers.row.drag")}
             data-testid="provider-drag-handle"
-            draggable
+            draggable={!busy}
             onDragStart={drag.onDragStart}
             onDragEnd={drag.onDragEnd}
-            style={{ cursor: "grab", fontSize: 18, color: token.colorTextTertiary, lineHeight: 1 }}
-          >
-            <IconGripVertical aria-hidden="true" focusable="false" width="1em" height="1em" />
-          </span>
-          <Button
-            type="text"
-            size="small"
-            aria-label={t("providers.row.moveDown", { name: provider.displayName })}
-            disabled={busy || position === total}
-            icon={<IconChevronDown aria-hidden="true" focusable="false" width="1em" height="1em" />}
-            onClick={() => {
-              onMove(provider, 1);
+            onKeyDown={onHandleKey}
+            style={{
+              cursor: busy ? "default" : "grab",
+              fontSize: 18,
+              color: token.colorTextTertiary,
+              lineHeight: 1,
+              display: "inline-flex",
+              flex: "none",
             }}
-          />
-        </Flex>
-        <Flex vertical gap={token.marginXS} style={{ flex: "1 1 320px", minWidth: 0 }}>
-          <Flex align="center" gap={token.marginXS} wrap>
-            <Typography.Text strong style={{ fontSize: token.fontSizeLG }}>
-              {provider.displayName}
-            </Typography.Text>
-            <Tag variant="filled" style={{ marginInlineEnd: 0 }}>
-              {t(`providers.row.protocol.${provider.protocol}`)}
-            </Tag>
-            <Typography.Text type="secondary" code>
-              {provider.slug}
-            </Typography.Text>
-            <Typography.Text type="secondary" style={{ fontSize: token.fontSizeSM }}>
-              {t("providers.row.position", { position, total })}
-            </Typography.Text>
-          </Flex>
-          <Flex gap={token.marginXXS} wrap>
-            <Tag
-              color={provider.enabled ? "processing" : "default"}
-              variant="filled"
+          >
+            <IconGripVertical {...ICON} />
+          </span>
+        </Tooltip>
+        <span style={{ fontSize: 22, lineHeight: 1, display: "inline-flex", flex: "none" }}>
+          <PresetIcon preset={provider.preset} />
+        </span>
+        <Flex vertical gap={2} style={{ flex: 1, minWidth: 0 }}>
+          <Flex align="center" gap={token.marginXS} style={{ minWidth: 0 }}>
+            <span
               data-testid="provider-enabled"
               data-enabled={provider.enabled ? "true" : "false"}
-            >
-              {t(provider.enabled ? "providers.row.enabled" : "providers.row.disabled")}
-            </Tag>
-            <ValidationTag provider={provider} />
-            <Tag
-              variant="filled"
-              data-testid="provider-secret"
-              data-configured={provider.clientSecretConfigured ? "true" : "false"}
-            >
-              {t(
-                provider.clientSecretConfigured
-                  ? "providers.row.secret.configured"
-                  : "providers.row.secret.missing",
-              )}
-            </Tag>
-            <Tag variant="filled" data-testid="provider-auto-provision">
-              {t(
-                provider.autoProvision
-                  ? "providers.row.autoProvision.on"
-                  : "providers.row.autoProvision.off",
-              )}
-            </Tag>
-            <Tag variant="filled" data-testid="provider-email-linking">
-              {t(
-                provider.allowEmailLinking
-                  ? "providers.row.emailLinking.on"
-                  : "providers.row.emailLinking.off",
-              )}
-            </Tag>
-            <Tag variant="filled">
-              {t("providers.row.linkedUsers", { total: provider.linkedUserCount })}
-            </Tag>
-          </Flex>
-          <RedirectUri value={provider.redirectUri} />
-          {shownChecks === null ? null : (
-            <ProviderChecks
-              checks={shownChecks}
-              label={t("providers.checks.title", { name: provider.displayName })}
-            />
-          )}
-        </Flex>
-        <Flex vertical align="flex-end" gap={token.marginXS} style={{ flex: "none" }}>
-          <Flex align="center" gap={token.marginXS}>
-            <Switch
-              checked={provider.enabled}
-              disabled={busy}
-              aria-label={t("providers.row.toggle", { name: provider.displayName })}
-              onChange={(checked) => {
-                onToggle(provider, checked);
+              title={t(provider.enabled ? "providers.row.enabled" : "providers.row.disabled")}
+              style={{
+                width: 8,
+                height: 8,
+                borderRadius: "50%",
+                flex: "none",
+                background: provider.enabled ? token.colorSuccess : token.colorTextQuaternary,
               }}
             />
+            <Typography.Text strong ellipsis>
+              {name}
+            </Typography.Text>
           </Flex>
-          <Flex gap={token.marginXS} wrap justify="flex-end">
-            <Button
-              loading={testing}
-              disabled={busy}
-              aria-label={t("providers.row.testLabel", { name: provider.displayName })}
-              onClick={() => {
-                onTest(provider);
-              }}
-            >
-              {t("providers.row.test")}
-            </Button>
-            <Button
-              disabled={busy}
-              aria-label={t("providers.row.editLabel", { name: provider.displayName })}
-              onClick={() => {
-                onEdit(provider);
-              }}
-            >
-              {t("providers.row.edit")}
-            </Button>
-            <Button
-              danger
-              disabled={busy}
-              aria-label={t("providers.row.deleteLabel", { name: provider.displayName })}
-              onClick={() => {
-                onDelete(provider);
-              }}
-            >
-              {t("providers.row.delete")}
-            </Button>
-          </Flex>
+          <Typography.Text type="secondary" style={{ fontSize: token.fontSizeSM }}>
+            <span>{t(`providers.row.protocol.${provider.protocol}`)}</span>
+            {" · "}
+            <span>{provider.slug}</span>
+            {" · "}
+            <ValidationText provider={provider} />
+          </Typography.Text>
         </Flex>
+        <Switch
+          checked={provider.enabled}
+          disabled={busy}
+          aria-label={t("providers.row.toggle", { name })}
+          onChange={(checked) => {
+            onToggle(provider, checked);
+          }}
+        />
+        <Tooltip title={t("providers.row.edit")}>
+          <Button
+            type="text"
+            disabled={busy}
+            aria-label={t("providers.row.editLabel", { name })}
+            icon={<IconEdit {...ICON} />}
+            onClick={() => {
+              onEdit(provider);
+            }}
+          />
+        </Tooltip>
+        <Dropdown
+          trigger={["click"]}
+          disabled={busy}
+          menu={{
+            items: [
+              {
+                key: "test",
+                label: t("providers.row.testLabel", { name }),
+                disabled: testing,
+                onClick: () => {
+                  onTest(provider);
+                },
+              },
+              {
+                key: "up",
+                label: t("providers.row.moveUp", { name }),
+                disabled: position === 1,
+                onClick: () => {
+                  onMove(provider, -1);
+                },
+              },
+              {
+                key: "down",
+                label: t("providers.row.moveDown", { name }),
+                disabled: position === total,
+                onClick: () => {
+                  onMove(provider, 1);
+                },
+              },
+              { type: "divider" },
+              {
+                key: "delete",
+                danger: true,
+                label: t("providers.row.deleteLabel", { name }),
+                onClick: () => {
+                  onDelete(provider);
+                },
+              },
+            ],
+          }}
+        >
+          <Button
+            type="text"
+            loading={testing}
+            disabled={busy}
+            aria-label={t("providers.row.more", { name })}
+            icon={<IconDots {...ICON} />}
+          />
+        </Dropdown>
       </Flex>
+      {shownChecks === null ? null : (
+        <div style={{ marginTop: token.marginSM, paddingInlineStart: 56 }}>
+          <ProviderChecks checks={shownChecks} label={t("providers.checks.title", { name })} />
+        </div>
+      )}
+      {justCreated ? (
+        <div style={{ marginTop: token.marginSM, paddingInlineStart: 56 }}>
+          <RedirectUri value={provider.redirectUri} />
+        </div>
+      ) : null}
     </li>
   );
 }

@@ -20,6 +20,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/branding/logo": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["put_logo"];
+        post?: never;
+        delete: operations["delete_logo"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/invites": {
         parameters: {
             query?: never;
@@ -194,6 +210,22 @@ export interface paths {
         options?: never;
         head?: never;
         patch: operations["patch_general"];
+        trace?: never;
+    };
+    "/api/v1/admin/settings/network": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["get_network"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch: operations["patch_network"];
         trace?: never;
     };
     "/api/v1/admin/settings/public-links": {
@@ -852,6 +884,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/files/archive": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["download_archive"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/files/batch/delete": {
         parameters: {
             query?: never;
@@ -990,22 +1038,6 @@ export interface paths {
         get?: never;
         put?: never;
         post: operations["move_file"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/files/{id}/preview": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["preview_file"];
-        put?: never;
-        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -1460,22 +1492,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/public/shares/{alias}/files/{fileId}/preview": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["public_share_preview"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/api/v1/public/shares/{alias}/items": {
         parameters: {
             query?: never;
@@ -1534,22 +1550,6 @@ export interface paths {
         get?: never;
         put?: never;
         post: operations["copy_received_file"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/received-files/{id}/preview": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["received_preview"];
-        put?: never;
-        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -2245,6 +2245,29 @@ export interface components {
             /** @description Mail the newly added addresses. Default `true`. */
             notify?: boolean | null;
         };
+        /**
+         * @description The instance logo and favicon as administrators manage them. An uploaded
+         *     logo is also the favicon, so both switch to `custom` together and back to
+         *     `default` together.
+         */
+        AdminBranding: {
+            /** @description Follows `logoMode` after an upload or a reset. */
+            faviconMode: components["schemas"]["BrandingAssetMode"];
+            /**
+             * @description The public favicon URL, versioned like `logoUrl`.
+             * @example /api/v1/public/branding/favicon?v=3f2a9c0d1e4b5a6f
+             */
+            faviconUrl: string | null;
+            /** @description `custom` while an uploaded logo is active, `default` for the bundled logo. */
+            logoMode: components["schemas"]["BrandingAssetMode"];
+            /**
+             * @description The public logo URL. While a custom logo is active it carries `?v=` with
+             *     a digest prefix of the image, so it changes whenever the logo does.
+             *     `null` when the logo is disabled.
+             * @example /api/v1/public/branding/logo?v=3f2a9c0d1e4b5a6f
+             */
+            logoUrl: string | null;
+        };
         AdminIdentityLink: {
             createdAt: string;
             id: string;
@@ -2270,7 +2293,13 @@ export interface components {
             temporaryPassword: string;
         };
         AdminSettings: {
+            /**
+             * @description Read-only here: the logo is replaced with `PUT /api/v1/admin/branding/logo`
+             *     and restored with `DELETE` on the same path.
+             */
+            branding: components["schemas"]["AdminBranding"];
             general: components["schemas"]["GeneralSettings"];
+            network: components["schemas"]["NetworkSettings"];
             "public-links": components["schemas"]["PublicLinkSettings"];
             quotas: components["schemas"]["QuotaSettings"];
             security: components["schemas"]["SecuritySettings"];
@@ -2435,19 +2464,37 @@ export interface components {
             detail: string;
         };
         Bootstrap: {
+            /**
+             * @description How this request reached the instance: `public` on the public address,
+             *     `local` on `localhost`, a private IP literal or an extra local name.
+             *     While a public address is configured, single sign-on is offered only
+             *     on `public`, so `providers` is empty on `local`.
+             */
+            accessScope: components["schemas"]["BootstrapAccessScope"];
             appDescription: string;
             appName: string;
             defaultLocale: string;
+            /** @description Versioned with `?v=` while an uploaded logo is active. */
             faviconUrl: string | null;
+            /** @description Versioned with `?v=` while an uploaded logo is active. */
             logoUrl: string | null;
             passwordLoginEnabled: boolean;
             poweredByVisible: boolean;
             primaryColor: string;
             providers: components["schemas"]["BootstrapProvider"][];
+            /**
+             * @description The configured public address links are built from (`PALMYRA_BASE_URL`
+             *     or the `publicUrl` setting), without a trailing slash; `null` when
+             *     only the local default is in effect.
+             * @example https://files.example.com
+             */
+            publicUrl: string | null;
             setupCompleted: boolean;
             supportedLocales: string[];
             version: string | null;
         };
+        /** @enum {string} */
+        BootstrapAccessScope: "public" | "local";
         BootstrapProvider: {
             displayName: string;
             iconKey: string;
@@ -2455,6 +2502,8 @@ export interface components {
             /** Format: int64 */
             sortOrder: number;
         };
+        /** @enum {string} */
+        BrandingAssetMode: "default" | "custom" | "disabled";
         /** @description A folder or a file, told apart by `kind`. */
         BrowseItem: components["schemas"]["FolderItem"] | components["schemas"]["FileItem"];
         /** Format: int64 */
@@ -2726,7 +2775,9 @@ export interface components {
             locale?: string | null;
             /**
              * Format: password
-             * @description Write-only temporary password. Omitted or `null` creates an SSO-only account without a local credential.
+             * @description Write-only temporary password, always required (also when single
+             *     sign-on is configured). Omitted or `null` is a validation error on
+             *     `password`.
              */
             password?: string | null;
             /**
@@ -2735,7 +2786,7 @@ export interface components {
              * @example 5368709120
              */
             quotaBytes?: number | null;
-            /** @description Defaults to `true` when a password is supplied. `true` without a password is rejected. */
+            /** @description Defaults to `true`. */
             requirePasswordChange?: boolean | null;
             /** @example user */
             role: string;
@@ -2877,7 +2928,7 @@ export interface components {
             leafFolderId: string;
         };
         /** @enum {string} */
-        ErrorCode: "VALIDATION_ERROR" | "INVALID_JSON" | "NOT_FOUND" | "METHOD_NOT_ALLOWED" | "FORBIDDEN" | "UNSUPPORTED_MEDIA_TYPE" | "REQUEST_BODY_TOO_LARGE" | "REQUEST_TIMEOUT" | "INTERNAL_ERROR" | "SERVICE_UNAVAILABLE" | "CURSOR_INVALID" | "RATE_LIMITED" | "CSRF_TOKEN_MISSING" | "CSRF_TOKEN_INVALID" | "ORIGIN_NOT_ALLOWED" | "IDEMPOTENCY_KEY_CONFLICT" | "IDEMPOTENCY_REQUEST_IN_PROGRESS" | "BATCH_TOO_LARGE" | "BATCH_DELETE_FAILED" | "FEATURE_UNAVAILABLE_SMTP" | "SETUP_ALREADY_COMPLETED" | "AUTH_REQUIRED" | "AUTH_INVALID_CREDENTIALS" | "AUTH_LOCKED" | "AUTH_PASSWORD_LOGIN_DISABLED" | "AUTH_RECENT_AUTH_REQUIRED" | "AUTH_PASSWORD_CHANGE_REQUIRED" | "AUTH_2FA_ENROLLMENT_REQUIRED" | "AUTH_2FA_REQUIRED" | "AUTH_2FA_INVALID" | "AUTH_2FA_CHALLENGE_EXPIRED" | "BACKUP_CODE_INVALID" | "TOTP_CODE_REPLAYED" | "TOTP_ALREADY_ENABLED" | "TOTP_NOT_ENROLLED" | "TOTP_REQUIRED_BY_POLICY" | "TOTP_ENROLLMENT_PENDING_MISSING" | "SESSION_NOT_FOUND" | "TRUSTED_DEVICE_DISABLED" | "TRUSTED_DEVICE_NOT_FOUND" | "PASSWORD_CURRENT_INVALID" | "PASSWORD_POLICY_VIOLATION" | "RESET_TOKEN_INVALID" | "RESET_TOKEN_EXPIRED" | "RESET_TOKEN_USED" | "EMAIL_VERIFICATION_TOKEN_INVALID" | "EMAIL_VERIFICATION_TOKEN_EXPIRED" | "EMAIL_VERIFICATION_NOT_PENDING" | "INVITE_NOT_FOUND" | "INVITE_EXPIRED" | "INVITE_ALREADY_USED" | "INVITE_REVOKED" | "USER_NOT_FOUND" | "USER_EMAIL_TAKEN" | "USER_USERNAME_TAKEN" | "LAST_ADMIN_PROTECTED" | "USER_HAS_NO_LOCAL_AUTH" | "DATABASE_BUSY" | "FILE_NOT_FOUND" | "FILE_NAME_CONFLICT" | "FOLDER_NOT_FOUND" | "FOLDER_DEPTH_EXCEEDED" | "FOLDER_CYCLE" | "FOLDER_DELETING" | "SHARE_NOT_FOUND" | "SHARE_ALIAS_TAKEN" | "SHARE_NOT_AVAILABLE" | "SHARE_GRANT_REQUIRED" | "SHARE_PASSWORD_INVALID" | "REVERSE_SHARE_NOT_FOUND" | "REVERSE_SHARE_INACTIVE" | "REVERSE_SHARE_EXPIRED" | "REVERSE_SHARE_FILE_TYPE_NOT_ALLOWED" | "REVERSE_SHARE_LIMIT_REACHED" | "REVERSE_SHARE_SESSION_REQUIRED" | "LINK_MAIL_DISABLED" | "NAME_INVALID" | "RANGE_NOT_SATISFIABLE" | "PREVIEW_TOO_LARGE" | "PREVIEW_UNSUPPORTED" | "ARCHIVE_TOO_LARGE" | "STORAGE_UNAVAILABLE" | "QUOTA_EXCEEDED" | "STORAGE_FULL" | "FILE_TOO_LARGE" | "TRANSFER_SESSION_NOT_FOUND" | "TRANSFER_SESSION_STATE_INVALID" | "TRANSFER_SESSION_EXPIRED" | "TUS_VERSION_UNSUPPORTED" | "TUS_EXTENSION_UNSUPPORTED" | "UPLOAD_METADATA_INVALID" | "UPLOAD_SESSION_EXPIRED" | "UPLOAD_LENGTH_MISMATCH" | "UPLOAD_OFFSET_MISMATCH" | "UPLOAD_LOCKED" | "UPLOAD_CHECKSUM_MISMATCH" | "TRANSFER_BACKPRESSURE" | "MULTIPART_NOT_FOUND" | "MULTIPART_ALREADY_CREATED" | "MULTIPART_ALREADY_COMPLETED" | "MULTIPART_INCOMPLETE" | "MULTIPART_PART_INVALID" | "MULTIPART_PART_REJECTED" | "PRESIGN_BATCH_TOO_LARGE" | "STORAGE_UPSTREAM_ERROR" | "STORAGE_WRITE_FAILED" | "TRANSFER_IDLE_TIMEOUT" | "STORAGE_PROVIDER_MISMATCH" | "STORAGE_PERMISSION_DENIED" | "STORAGE_SIZE_MISMATCH" | "STORAGE_OBJECT_MISSING" | "SETTING_UNKNOWN" | "SETTING_VALUE_INVALID" | "SETTING_BELOW_FLOOR" | "BRANDING_ASSET_UNKNOWN" | "SMTP_TEST_FAILED" | "PROVIDER_NOT_FOUND" | "PROVIDER_DISABLED" | "PROVIDER_SLUG_TAKEN" | "PROVIDER_DISCOVERY_FAILED" | "PROVIDER_VALIDATION_FAILED" | "PROVIDER_HAS_LINKS" | "PROVIDER_ID_TOKEN_INVALID" | "PROVIDER_USERINFO_FAILED" | "PROVIDER_SUBJECT_MISSING" | "PROVIDER_STATE_INVALID" | "PROVIDER_AUTH_DENIED" | "PROVIDER_CODE_EXCHANGE_FAILED" | "PROVIDER_EMAIL_UNVERIFIED" | "PROVIDER_AUTO_PROVISION_DISABLED" | "PROVIDER_IDENTITY_ALREADY_LINKED" | "PROVIDER_LINK_NOT_FOUND" | "IDENTITY_LINK_LAST_LOGIN_PATH" | "PASSWORD_LOGIN_DISABLE_UNSAFE" | "NO_VALIDATED_PROVIDER" | "AUTH_ACCOUNT_INACTIVE" | "AUTH_EXTERNAL_AMBIGUOUS_IDENTITY" | "AUTH_EXTERNAL_USERNAME_UNAVAILABLE";
+        ErrorCode: "VALIDATION_ERROR" | "INVALID_JSON" | "NOT_FOUND" | "METHOD_NOT_ALLOWED" | "FORBIDDEN" | "UNSUPPORTED_MEDIA_TYPE" | "REQUEST_BODY_TOO_LARGE" | "REQUEST_TIMEOUT" | "INTERNAL_ERROR" | "SERVICE_UNAVAILABLE" | "CURSOR_INVALID" | "RATE_LIMITED" | "CSRF_TOKEN_MISSING" | "CSRF_TOKEN_INVALID" | "ORIGIN_NOT_ALLOWED" | "HOST_NOT_ALLOWED" | "IDEMPOTENCY_KEY_CONFLICT" | "IDEMPOTENCY_REQUEST_IN_PROGRESS" | "BATCH_TOO_LARGE" | "BATCH_DELETE_FAILED" | "FEATURE_UNAVAILABLE_SMTP" | "SETUP_ALREADY_COMPLETED" | "AUTH_REQUIRED" | "AUTH_INVALID_CREDENTIALS" | "AUTH_LOCKED" | "AUTH_PASSWORD_LOGIN_DISABLED" | "AUTH_RECENT_AUTH_REQUIRED" | "AUTH_PASSWORD_CHANGE_REQUIRED" | "AUTH_2FA_ENROLLMENT_REQUIRED" | "AUTH_2FA_REQUIRED" | "AUTH_2FA_INVALID" | "AUTH_2FA_CHALLENGE_EXPIRED" | "BACKUP_CODE_INVALID" | "TOTP_CODE_REPLAYED" | "TOTP_ALREADY_ENABLED" | "TOTP_NOT_ENROLLED" | "TOTP_REQUIRED_BY_POLICY" | "TOTP_ENROLLMENT_PENDING_MISSING" | "SESSION_NOT_FOUND" | "TRUSTED_DEVICE_DISABLED" | "TRUSTED_DEVICE_NOT_FOUND" | "PASSWORD_CURRENT_INVALID" | "PASSWORD_POLICY_VIOLATION" | "RESET_TOKEN_INVALID" | "RESET_TOKEN_EXPIRED" | "RESET_TOKEN_USED" | "EMAIL_VERIFICATION_TOKEN_INVALID" | "EMAIL_VERIFICATION_TOKEN_EXPIRED" | "EMAIL_VERIFICATION_NOT_PENDING" | "INVITE_NOT_FOUND" | "INVITE_EXPIRED" | "INVITE_ALREADY_USED" | "INVITE_REVOKED" | "USER_NOT_FOUND" | "USER_EMAIL_TAKEN" | "USER_USERNAME_TAKEN" | "LAST_ADMIN_PROTECTED" | "USER_HAS_NO_LOCAL_AUTH" | "DATABASE_BUSY" | "FILE_NOT_FOUND" | "FILE_NAME_CONFLICT" | "FOLDER_NOT_FOUND" | "FOLDER_DEPTH_EXCEEDED" | "FOLDER_CYCLE" | "FOLDER_DELETING" | "SHARE_NOT_FOUND" | "SHARE_ALIAS_TAKEN" | "SHARE_NOT_AVAILABLE" | "SHARE_GRANT_REQUIRED" | "SHARE_PASSWORD_INVALID" | "REVERSE_SHARE_NOT_FOUND" | "REVERSE_SHARE_INACTIVE" | "REVERSE_SHARE_EXPIRED" | "REVERSE_SHARE_FILE_TYPE_NOT_ALLOWED" | "REVERSE_SHARE_LIMIT_REACHED" | "REVERSE_SHARE_SESSION_REQUIRED" | "LINK_MAIL_DISABLED" | "NAME_INVALID" | "RANGE_NOT_SATISFIABLE" | "ARCHIVE_TOO_LARGE" | "STORAGE_UNAVAILABLE" | "QUOTA_EXCEEDED" | "STORAGE_FULL" | "FILE_TOO_LARGE" | "TRANSFER_SESSION_NOT_FOUND" | "TRANSFER_SESSION_STATE_INVALID" | "TRANSFER_SESSION_EXPIRED" | "TUS_VERSION_UNSUPPORTED" | "TUS_EXTENSION_UNSUPPORTED" | "UPLOAD_METADATA_INVALID" | "UPLOAD_SESSION_EXPIRED" | "UPLOAD_LENGTH_MISMATCH" | "UPLOAD_OFFSET_MISMATCH" | "UPLOAD_LOCKED" | "UPLOAD_CHECKSUM_MISMATCH" | "TRANSFER_BACKPRESSURE" | "MULTIPART_NOT_FOUND" | "MULTIPART_ALREADY_CREATED" | "MULTIPART_ALREADY_COMPLETED" | "MULTIPART_INCOMPLETE" | "MULTIPART_PART_INVALID" | "MULTIPART_PART_REJECTED" | "PRESIGN_BATCH_TOO_LARGE" | "STORAGE_UPSTREAM_ERROR" | "STORAGE_WRITE_FAILED" | "TRANSFER_IDLE_TIMEOUT" | "STORAGE_PROVIDER_MISMATCH" | "STORAGE_PERMISSION_DENIED" | "STORAGE_SIZE_MISMATCH" | "STORAGE_OBJECT_MISSING" | "SETTING_UNKNOWN" | "SETTING_VALUE_INVALID" | "PUBLIC_URL_LOCKED" | "SETTING_BELOW_FLOOR" | "BRANDING_ASSET_UNKNOWN" | "BRANDING_IMAGE_INVALID" | "BRANDING_IMAGE_DIMENSIONS_INVALID" | "BRANDING_IMAGE_TOO_LARGE" | "SMTP_TEST_FAILED" | "PROVIDER_NOT_FOUND" | "PROVIDER_DISABLED" | "PROVIDER_PUBLIC_URL_ONLY" | "PROVIDER_SLUG_TAKEN" | "PROVIDER_DISCOVERY_FAILED" | "PROVIDER_VALIDATION_FAILED" | "PROVIDER_HAS_LINKS" | "PROVIDER_ID_TOKEN_INVALID" | "PROVIDER_USERINFO_FAILED" | "PROVIDER_SUBJECT_MISSING" | "PROVIDER_STATE_INVALID" | "PROVIDER_AUTH_DENIED" | "PROVIDER_CODE_EXCHANGE_FAILED" | "PROVIDER_EMAIL_UNVERIFIED" | "PROVIDER_AUTO_PROVISION_DISABLED" | "PROVIDER_IDENTITY_ALREADY_LINKED" | "PROVIDER_LINK_NOT_FOUND" | "IDENTITY_LINK_LAST_LOGIN_PATH" | "PASSWORD_LOGIN_DISABLE_UNSAFE" | "NO_VALIDATED_PROVIDER" | "AUTH_ACCOUNT_INACTIVE" | "AUTH_EXTERNAL_AMBIGUOUS_IDENTITY" | "AUTH_EXTERNAL_USERNAME_UNAVAILABLE";
         ExternalReauthResponse: {
             accepted: boolean;
             /**
@@ -2988,7 +3039,6 @@ export interface components {
             defaultLocale?: string;
             hideVersion?: boolean;
             poweredByVisible?: boolean;
-            thumbnailSourceLimit?: components["schemas"]["ThumbnailSourceLimitName"];
         };
         GeneralSettings: {
             /** @example Self-hosted file transfer */
@@ -2999,7 +3049,6 @@ export interface components {
             defaultLocale: string;
             hideVersion: boolean;
             poweredByVisible: boolean;
-            thumbnailSourceLimit: components["schemas"]["ThumbnailSourceLimitName"];
         };
         /** @enum {string} */
         HealthDataPlane: "direct" | "proxied";
@@ -3185,6 +3234,8 @@ export interface components {
             lastName: string;
             /** @example pt-BR */
             locale: string;
+            /** @description The language follows the instance default instead of the user's own choice. */
+            localeFollowsDefault: boolean;
             pendingEmail: string | null;
             /** @example admin */
             role: string;
@@ -3235,6 +3286,68 @@ export interface components {
             available: boolean;
             /** @description The first currently free deterministic name when `available` is `false`; otherwise `null`. */
             suggestedName: string | null;
+        };
+        NetworkPatch: {
+            lanAccessEnabled?: boolean;
+            /**
+             * @description At most 10 DNS names, not IP literals and not the public host. Stored
+             *     lower-case without duplicates.
+             */
+            lanHostnames?: string[];
+            /**
+             * @description An origin only: `https://host[:port]` without path, query, fragment or
+             *     user information; `http` only for `localhost` and loopback addresses.
+             *     Normalised (lower-case host, default port removed). `null` or `""`
+             *     clears it. Refused with `PUBLIC_URL_LOCKED` while `PALMYRA_BASE_URL` is set.
+             * @example https://files.example.com
+             */
+            publicUrl?: string | null;
+        };
+        /**
+         * @description How the instance is reached: the public address links are built from and
+         *     which local host names may use it.
+         */
+        NetworkSettings: {
+            /**
+             * @description The base URL every link is built from right now: `PALMYRA_BASE_URL`,
+             *     else `publicUrl`, else the local default.
+             * @example https://files.example.com
+             */
+            effectivePublicUrl: string;
+            /**
+             * @description Private IP literals (`10/8`, `172.16/12`, `192.168/16`, link-local,
+             *     IPv6 `fc00::/7`) and `lanHostnames` reach the instance. `localhost` and
+             *     loopback addresses always do.
+             */
+            lanAccessEnabled: boolean;
+            /**
+             * @description `PALMYRA_LAN_ACCESS` is set: it decides local network access, which
+             *     `lanAccessEnabled` then reports, and a stored change has no effect.
+             */
+            lanAccessLocked: boolean;
+            /**
+             * @description Extra local host names such as `palmyra.lan`, lower-case, at most 10.
+             * @example [
+             *       "palmyra.lan"
+             *     ]
+             */
+            lanHostnames: string[];
+            /**
+             * @description The stored public address, an origin such as `https://files.example.com`;
+             *     `null` when unset. Ignored while `publicUrlLocked` is `true`.
+             * @example https://files.example.com
+             */
+            publicUrl: string | null;
+            /**
+             * @description `PALMYRA_BASE_URL` is set: it decides the public address and
+             *     `publicUrl` cannot be changed here.
+             */
+            publicUrlLocked: boolean;
+            /**
+             * @description `PALMYRA_TRUST_PROXY` names at least one proxy. Behind a tunnel or
+             *     reverse proxy it should name that proxy's address only.
+             */
+            trustProxyConfigured: boolean;
         };
         OrderRequest: {
             /** @description Every provider id exactly once, in the new display order. */
@@ -3644,14 +3757,21 @@ export interface components {
             accent: string;
             /** @example pt-BR */
             locale: string;
+            /** @description The language follows the instance default instead of the user's own choice. */
+            localeFollowsDefault: boolean;
             /** @example system */
             theme: string;
         };
         PreferencesRequest: {
             /** @example blue */
             accent?: string | null;
-            /** @example pt-BR */
+            /**
+             * @description Sets the user's own language. Not together with `localeFollowsDefault: true`.
+             * @example pt-BR
+             */
             locale?: string | null;
+            /** @description `true` makes the language follow the instance default from now on. */
+            localeFollowsDefault?: boolean | null;
             /** @example system */
             theme?: string | null;
         };
@@ -4182,6 +4302,13 @@ export interface components {
             locale: string;
             /** Format: password */
             password: string;
+            /**
+             * @description Optional public address, an origin such as `https://files.example.com`
+             *     (same rules as the `network` settings group). Absent, `null` or `""`
+             *     leaves it unset: the instance is then used on this network only.
+             * @example https://files.example.com
+             */
+            publicUrl?: string | null;
             username: string;
         };
         SetupResponse: {
@@ -4189,6 +4316,12 @@ export interface components {
             user: components["schemas"]["SetupUser"];
         };
         SetupStatus: {
+            /**
+             * @description While setup is open and `PALMYRA_BASE_URL` is set: the public address
+             *     it fixes. Setup shows it read-only and ignores a `publicUrl` sent.
+             * @example https://files.example.com
+             */
+            lockedPublicUrl?: string;
             /** Format: int32 */
             passwordMinLength?: number;
             setupCompleted: boolean;
@@ -4392,8 +4525,6 @@ export interface components {
         };
         /** @enum {string} */
         StorageHealthStatus: "ok" | "degraded" | "down";
-        /** @enum {string} */
-        ThumbnailSourceLimitName: "64MiB" | "128MiB" | "256MiB" | "512MiB" | "unlimited";
         /** @enum {string} */
         TokenAuthMethod: "client_secret_basic" | "client_secret_post" | "none";
         TransferFileRequest: {
@@ -4881,6 +5012,134 @@ export interface operations {
             };
         };
     };
+    put_logo: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description The raw image bytes, at most 1 MiB, with `Content-Type` `image/png`, `image/jpeg` or `image/webp`. SVG and every other type are refused. The bytes must start with the magic bytes of the declared type, and the canvas read from the image header must be between 16×16 and 2048×2048 pixels. The same image becomes both the logo and the favicon. */
+        requestBody: {
+            content: {
+                "image/jpeg": number[];
+                "image/png": number[];
+                "image/webp": number[];
+            };
+        };
+        responses: {
+            /** @description The logo was replaced. It is stored once as the logo and once as the favicon; in one transaction both become current, `logoMode` and `faviconMode` become `custom`, the previous logo and favicon objects are tombstoned and `BRANDING_LOGO_CHANGED` is recorded. `logoUrl` and `faviconUrl` carry a new `?v=` and the public routes answer with a new `ETag`. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminBranding"];
+                };
+            };
+            /** @description Authentication required. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description Administrator role required, or the CSRF proof or origin is missing or not allowed. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description `BRANDING_IMAGE_TOO_LARGE` (`details.maxBytes`) for an image over 1 MiB; a body over the 2 MiB request limit is `REQUEST_BODY_TOO_LARGE`. Nothing is stored. */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description `UNSUPPORTED_MEDIA_TYPE`: the `Content-Type` is not `image/png`, `image/jpeg` or `image/webp` (SVG included). */
+            415: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description `BRANDING_IMAGE_INVALID` (`details.reason` is `unreadable` or `type_mismatch`, the latter with `details.detected`) when the bytes are not a readable image of the declared type, or `BRANDING_IMAGE_DIMENSIONS_INVALID` (`details.width`, `details.height`, `details.minPixels`, `details.maxPixels`) when the canvas is smaller than 16×16 or larger than 2048×2048. Nothing is stored. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description Rate limited. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+        };
+    };
+    delete_logo: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The bundled logo and favicon are in effect: `logoMode` and `faviconMode` are `default`, the uploaded logo and favicon are retired and their objects tombstoned, and `BRANDING_LOGO_RESET` is recorded. Idempotent: when the defaults are already in effect nothing is written or audited. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminBranding"];
+                };
+            };
+            /** @description Authentication required. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description Administrator role required, or the CSRF proof or origin is missing or not allowed. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description Rate limited. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+        };
+    };
     list_invites: {
         parameters: {
             query?: {
@@ -5236,7 +5495,7 @@ export interface operations {
             path?: never;
             cookie?: never;
         };
-        /** @description Creates a provider; nothing is created by choosing a preset. An `oidc` provider runs discovery from `<issuerUrl>/.well-known/openid-configuration` for every endpoint the request does not supply, and the document's `issuer` must equal `issuerUrl` exactly. An `oauth2` provider requires `endpoints.authorization`, `.token` and `.userinfo`. `autoProvision` defaults to `false`; `allowEmailLinking` defaults to `true` for `oidc` and `false` for `oauth2`. The callback URI is derived from `PALMYRA_BASE_URL` and returned as `redirectUri`; it cannot be supplied. */
+        /** @description Creates a provider; nothing is created by choosing a preset. An `oidc` provider runs discovery from `<issuerUrl>/.well-known/openid-configuration` for every endpoint the request does not supply, and the document's `issuer` must equal `issuerUrl` exactly. An `oauth2` provider requires `endpoints.authorization`, `.token` and `.userinfo`. `autoProvision` defaults to `false`; `allowEmailLinking` defaults to `true` for `oidc` and `false` for `oauth2`. The callback URI is derived from the public address (the `public_url` setting, or `PALMYRA_BASE_URL` when set) and returned as `redirectUri`; it cannot be supplied. */
         requestBody: {
             content: {
                 "application/json": components["schemas"]["CreateProviderRequest"];
@@ -5953,6 +6212,141 @@ export interface operations {
                 };
             };
             /** @description `SETTING_UNKNOWN` for a member the group does not define, `SETTING_VALUE_INVALID` (`details.key`) for a wrong type, `null` or an invalid value, or `VALIDATION_ERROR` when the body is not an object. Nothing is written. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description Rate limited. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+        };
+    };
+    get_network: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The current `network` group: the stored `publicUrl`, local access, and the read-only `publicUrlLocked`, `effectivePublicUrl` and `trustProxyConfigured`. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NetworkSettings"];
+                };
+            };
+            /** @description Authentication required. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description Administrator role required. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description Rate limited. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+        };
+    };
+    patch_network: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Any subset of `publicUrl`, `lanAccessEnabled` and `lanHostnames`. An absent member is left unchanged; `publicUrl: null` (or `""`) clears the public address. Every member is validated before anything is written; the changed members are then written in one transaction, `publicUrl` audited as `PUBLIC_URL_CHANGED` (old and new origin) and the local-access members as `SECURITY_POLICY_CHANGED`, and take effect on the next request without a restart: links, the accepted `Host` names, the CSRF origin, cookie flags and HSTS all follow. A member equal to its current value is not written and not audited. */
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NetworkPatch"];
+            };
+        };
+        responses: {
+            /** @description The group after the change. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NetworkSettings"];
+                };
+            };
+            /** @description The body is not parseable JSON. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description Authentication required. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description Administrator role or recent authentication (`AUTH_RECENT_AUTH_REQUIRED`) required, or the CSRF proof or origin is missing or not allowed. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description `PUBLIC_URL_LOCKED`: `publicUrl` was given while `PALMYRA_BASE_URL` decides the public address. Nothing is written. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description The request is not JSON. */
+            415: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description `SETTING_UNKNOWN` for a member the group does not define, `SETTING_VALUE_INVALID` (`details.key`, and `details.max` for more than 10 host names) for a wrong type, a `publicUrl` that is not an origin (a path, query, fragment, user information, or `http` for a host other than `localhost` or loopback), a host name that is not a DNS name or is the public host, or `VALIDATION_ERROR` when the body is not an object. Nothing is written. */
             422: {
                 headers: {
                     [name: string]: unknown;
@@ -8697,7 +9091,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Enabled providers only, ordered by `sortOrder` with a stable tie-break. Each item carries only `slug`, `displayName` and `iconKey`; no issuer, client id, endpoint, scope, claim mapping, secret state or validation state. When the global provider toggle is off this is an empty list, not an error. */
+            /** @description Enabled providers only, ordered by `sortOrder` with a stable tie-break. Each item carries only `slug`, `displayName` and `iconKey`; no issuer, client id, endpoint, scope, claim mapping, secret state or validation state. When the global provider toggle is off, or a public address is configured and the request reached a local address, this is an empty list, not an error. */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -8727,14 +9121,14 @@ export interface operations {
             };
             cookie?: never;
         };
-        /** @description Starts an **anonymous login** only. `purpose` must be `login`; `link` and `reauth` enter through dedicated authenticated flows and are rejected here as `VALIDATION_ERROR`. `returnTo` is an optional validated relative SPA path (default `/overview`). There is no `redirectUri`/`redirect`/`next`/`callbackUrl` field: the redirect URI is always derived from `PALMYRA_BASE_URL`. */
+        /** @description Starts an **anonymous login** only. `purpose` must be `login`; `link` and `reauth` enter through dedicated authenticated flows and are rejected here as `VALIDATION_ERROR`. `returnTo` is an optional validated relative SPA path (default `/overview`). There is no `redirectUri`/`redirect`/`next`/`callbackUrl` field: the redirect URI is always derived from the public address (the `public_url` setting, or `PALMYRA_BASE_URL` when set). */
         requestBody: {
             content: {
                 "application/json": components["schemas"]["AuthorizeRequest"];
             };
         };
         responses: {
-            /** @description An authorization URL plus the `palmyra_oauth` browser-binding cookie. The exact callback URI was derived from `PALMYRA_BASE_URL`, not from the request. */
+            /** @description An authorization URL plus the `palmyra_oauth` browser-binding cookie. The exact callback URI was derived from the public address, not from the request. */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -8752,7 +9146,7 @@ export interface operations {
                     "application/json": components["schemas"]["ApiErrorBody"];
                 };
             };
-            /** @description `PROVIDER_DISABLED`: the provider is disabled or the global provider toggle is off. Nothing is persisted and no cookie is set. */
+            /** @description `PROVIDER_DISABLED`: the provider is disabled or the global provider toggle is off. `PROVIDER_PUBLIC_URL_ONLY`: a public address is configured and the request reached a local address; single sign-on runs only on the public address. Nothing is persisted and no cookie is set. */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -8820,12 +9214,21 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Always a redirect, for all three purposes; the landing is chosen by the purpose stored in the server-side authorization request, never by a client or provider parameter. `login`: on success `Location` is `PALMYRA_BASE_URL` plus the validated post-authentication path (default `/overview`) and `palmyra_session` and `palmyra_csrf` are set. `link` (started by `POST /api/v1/auth/providers/{slug}/link`): the callback additionally requires the same live Palmyra session that started it, whose recent-authentication window must still be open, and on success `Location` is `PALMYRA_BASE_URL/settings/security`; no session cookie is set or rotated. `reauth` (started by the SSO branch of `POST /api/v1/auth/reauthenticate`, normally in a popup): the callback requires the same session and proves the same provider and subject that established it; on success `last_auth_at` of that session only is stamped, the session token is not rotated and `Location` is `PALMYRA_BASE_URL/auth/reauth-complete?status=success&channel=<CHANNEL>`, a SPA completion route, not an API route. `<CHANNEL>` is the correlation identifier returned as `externalReauthChannel` when the challenge started, recovered from the same server-side authorization request, never from a callback parameter. On every success `palmyra_oauth` is cleared. On failure `Location` is `PALMYRA_BASE_URL/login?error=<CODE>&requestId=<REQUEST_ID>` for `login`, `PALMYRA_BASE_URL/settings/security?error=<CODE>&requestId=<REQUEST_ID>` for `link` and `PALMYRA_BASE_URL/auth/reauth-complete?status=error&error=<CODE>&requestId=<REQUEST_ID>&channel=<CHANNEL>` for `reauth`. The purpose is recovered only from an unexpired authorization request whose provider matches the callback and whose browser-binding cookie matches; when it cannot be established (missing, malformed, unknown, expired, already consumed or foreign state, a binding mismatch or a provider mismatch) the landing is the `login` failure form. `<REQUEST_ID>` is the `X-Request-Id` of the callback request itself and is diagnostic only; `error_description`, provider text, codes, state, tokens, subjects and e-mail addresses are never forwarded. `<CODE>` is one of `PROVIDER_STATE_INVALID`, `PROVIDER_AUTH_DENIED`, `PROVIDER_DISABLED`, `PROVIDER_CODE_EXCHANGE_FAILED`, `PROVIDER_ID_TOKEN_INVALID`, `PROVIDER_USERINFO_FAILED`, `PROVIDER_SUBJECT_MISSING`, `PROVIDER_EMAIL_UNVERIFIED`, `PROVIDER_AUTO_PROVISION_DISABLED`, `PROVIDER_IDENTITY_ALREADY_LINKED`, `PROVIDER_LINK_NOT_FOUND`, `AUTH_RECENT_AUTH_REQUIRED`, `AUTH_EXTERNAL_AMBIGUOUS_IDENTITY`, `AUTH_EXTERNAL_USERNAME_UNAVAILABLE`, `AUTH_ACCOUNT_INACTIVE`, `AUTH_LOCKED` or `INTERNAL_ERROR`; `palmyra_oauth` is cleared. No JSON body is returned. */
+            /** @description Always a redirect, for all three purposes; the landing is chosen by the purpose stored in the server-side authorization request, never by a client or provider parameter. `login`: on success `Location` is the public address (the `public_url` setting, or `PALMYRA_BASE_URL` when set) plus the validated post-authentication path (default `/overview`) and `palmyra_session` and `palmyra_csrf` are set. `link` (started by `POST /api/v1/auth/providers/{slug}/link`): the callback additionally requires the same live Palmyra session that started it, whose recent-authentication window must still be open, and on success `Location` is `<PUBLIC_ADDRESS>/settings/security`; no session cookie is set or rotated. `reauth` (started by the SSO branch of `POST /api/v1/auth/reauthenticate`, normally in a popup): the callback requires the same session and proves the same provider and subject that established it; on success `last_auth_at` of that session only is stamped, the session token is not rotated and `Location` is `<PUBLIC_ADDRESS>/auth/reauth-complete?status=success&channel=<CHANNEL>`, a SPA completion route, not an API route. `<CHANNEL>` is the correlation identifier returned as `externalReauthChannel` when the challenge started, recovered from the same server-side authorization request, never from a callback parameter. On every success `palmyra_oauth` is cleared. On failure `Location` is `<PUBLIC_ADDRESS>/login?error=<CODE>&requestId=<REQUEST_ID>` for `login`, `<PUBLIC_ADDRESS>/settings/security?error=<CODE>&requestId=<REQUEST_ID>` for `link` and `<PUBLIC_ADDRESS>/auth/reauth-complete?status=error&error=<CODE>&requestId=<REQUEST_ID>&channel=<CHANNEL>` for `reauth`. The purpose is recovered only from an unexpired authorization request whose provider matches the callback and whose browser-binding cookie matches; when it cannot be established (missing, malformed, unknown, expired, already consumed or foreign state, a binding mismatch or a provider mismatch) the landing is the `login` failure form. `<REQUEST_ID>` is the `X-Request-Id` of the callback request itself and is diagnostic only; `error_description`, provider text, codes, state, tokens, subjects and e-mail addresses are never forwarded. `<CODE>` is one of `PROVIDER_STATE_INVALID`, `PROVIDER_AUTH_DENIED`, `PROVIDER_DISABLED`, `PROVIDER_CODE_EXCHANGE_FAILED`, `PROVIDER_ID_TOKEN_INVALID`, `PROVIDER_USERINFO_FAILED`, `PROVIDER_SUBJECT_MISSING`, `PROVIDER_EMAIL_UNVERIFIED`, `PROVIDER_AUTO_PROVISION_DISABLED`, `PROVIDER_IDENTITY_ALREADY_LINKED`, `PROVIDER_LINK_NOT_FOUND`, `AUTH_RECENT_AUTH_REQUIRED`, `AUTH_EXTERNAL_AMBIGUOUS_IDENTITY`, `AUTH_EXTERNAL_USERNAME_UNAVAILABLE`, `AUTH_ACCOUNT_INACTIVE`, `AUTH_LOCKED` or `INTERNAL_ERROR`; `palmyra_oauth` is cleared. No JSON body is returned. */
             303: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            /** @description `PROVIDER_PUBLIC_URL_ONLY`: a public address is configured and the callback reached a local address. Nothing is consumed and no cookie is changed. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
             };
             /** @description Rate limited. */
             429: {
@@ -8868,7 +9271,7 @@ export interface operations {
                     "application/json": components["schemas"]["ApiErrorBody"];
                 };
             };
-            /** @description `AUTH_RECENT_AUTH_REQUIRED`, `PROVIDER_DISABLED` (the provider is disabled or the global provider toggle is off), the session is restricted, or the CSRF proof or origin is not allowed. */
+            /** @description `AUTH_RECENT_AUTH_REQUIRED`, `PROVIDER_DISABLED` (the provider is disabled or the global provider toggle is off), `PROVIDER_PUBLIC_URL_ONLY` (a public address is configured and the request reached a local address), the session is restricted, or the CSRF proof or origin is not allowed. */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -8963,7 +9366,7 @@ export interface operations {
                     "application/json": components["schemas"]["ApiErrorBody"];
                 };
             };
-            /** @description The CSRF proof or origin is missing or not allowed, the session is restricted, or `PROVIDER_DISABLED` for the SSO branch when the session's provider or the global provider toggle is off. */
+            /** @description The CSRF proof or origin is missing or not allowed, the session is restricted, or for the SSO branch `PROVIDER_DISABLED` when the session's provider or the global provider toggle is off, or `PROVIDER_PUBLIC_URL_ONLY` when a public address is configured and the request reached a local address. */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -9270,6 +9673,111 @@ export interface operations {
             /** @description Rate limited. */
             429: {
                 headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+        };
+    };
+    download_archive: {
+        parameters: {
+            query?: {
+                /** @description Comma-separated ids of the caller's files, from listings. */
+                files?: string;
+                /** @description Comma-separated ids of the caller's folders, from listings; each is archived with everything below it. At least one id and at most 1000 ids in `files` and `folders` together. */
+                folders?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The selected files and folders of My Files as one ZIP64 archive, stored without compression and streamed with an exact `Content-Length`. Each folder becomes a directory holding everything below it that is not being deleted; a selected file sits at the root. Names are made safe to extract and collisions within a directory are renamed (`name (1).ext`). An item that lies inside another selected folder is written once, inside it. The response is never cached. A plain `GET` with no side effects, so a browser can save it directly. */
+            200: {
+                headers: {
+                    /** @description `no-store`. */
+                    "Cache-Control"?: string;
+                    /** @description `attachment`, named after the folder when the selection is a single folder, else `Palmyra-YYYY-MM-DD.zip` (UTC date); RFC 6266 with an ASCII `filename` fallback and an RFC 5987 `filename*`. */
+                    "Content-Disposition"?: string;
+                    /** @description The exact size of the archive in bytes. */
+                    "Content-Length"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/zip": components["schemas"]["FileBytes"];
+                };
+            };
+            /** @description Authentication required. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description The session is restricted. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description `FILE_NOT_FOUND` or `FOLDER_NOT_FOUND`: an id is malformed, unknown, being deleted or another user's; a foreign id answers exactly like a missing one. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description `ARCHIVE_TOO_LARGE`: the archive would hold more files and folders than the server allows (`PALMYRA_ZIP_MAX_ENTRIES`); `details.maxEntries` is the limit. */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description `VALIDATION_ERROR` for an unknown or repeated query parameter, no id at all, or more than 1000 ids. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description Rate limited. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description `STORAGE_PROVIDER_MISMATCH` or `INTERNAL_ERROR`. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description `TRANSFER_BACKPRESSURE` (with `Retry-After`) while every download slot is busy. */
+            503: {
+                headers: {
+                    /** @description Seconds to wait. */
+                    "Retry-After"?: number;
                     [name: string]: unknown;
                 };
                 content: {
@@ -9907,10 +10415,7 @@ export interface operations {
     };
     download_content: {
         parameters: {
-            query?: {
-                /** @description `attachment` (default) or `inline`. A type that cannot be rendered safely on the application origin is always served as an attachment, whatever is requested. */
-                disposition?: "attachment" | "inline";
-            };
+            query?: never;
             header?: never;
             path: {
                 /** @description File UUIDv7 */
@@ -9925,7 +10430,7 @@ export interface operations {
                 headers: {
                     /** @description `bytes`. */
                     "Accept-Ranges"?: string;
-                    /** @description RFC 6266 with an ASCII `filename` fallback and an RFC 5987 `filename*`. */
+                    /** @description Always `attachment`: RFC 6266 with an ASCII `filename` fallback and an RFC 5987 `filename*`. Palmyra never serves a file inline; a `disposition` query parameter is ignored. */
                     "Content-Disposition"?: string;
                     /** @description The exact size of the file in bytes. */
                     "Content-Length"?: number;
@@ -10010,15 +10515,6 @@ export interface operations {
                 headers: {
                     /** @description `bytes *\/<size>` with the authoritative size. */
                     "Content-Range"?: string;
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiErrorBody"];
-                };
-            };
-            /** @description `VALIDATION_ERROR` for a `disposition` other than `attachment` or `inline`. */
-            422: {
-                headers: {
                     [name: string]: unknown;
                 };
                 content: {
@@ -10216,176 +10712,6 @@ export interface operations {
             /** @description Rate limited. */
             429: {
                 headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiErrorBody"];
-                };
-            };
-        };
-    };
-    preview_file: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                /** @description File UUIDv7 */
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description The whole file, inline, streamed with an exact `Content-Length` and no content encoding. `Content-Type` is the server-detected type stored at upload for an image, video, audio or PDF; text and code are always `text/plain; charset=utf-8`. `X-Content-Type-Options: nosniff` is always present, the response is `Cache-Control: private, no-cache`, and it carries a strong `ETag`. A text or code response never carries more than 5 MiB. */
-            200: {
-                headers: {
-                    /** @description `bytes`. */
-                    "Accept-Ranges"?: string;
-                    /** @description `private, no-cache`. */
-                    "Cache-Control"?: string;
-                    /** @description `inline` with an RFC 6266 ASCII `filename` fallback and an RFC 5987 `filename*`. */
-                    "Content-Disposition"?: string;
-                    /** @description The exact size of the response body in bytes. */
-                    "Content-Length"?: number;
-                    /** @description Strong validator of the stored object. */
-                    ETag?: string;
-                    /** @description When the stored object was written. */
-                    "Last-Modified"?: string;
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/octet-stream": components["schemas"]["FileBytes"];
-                };
-            };
-            /** @description The satisfiable first byte range of `Range`, honoured when `If-Range` is absent or matches; the same rules as `GET /api/v1/files/{id}/content`. A text or code range is answered only when its resolved length is at most 5 MiB; the SPA asks for `bytes=0-524287`. */
-            206: {
-                headers: {
-                    /** @description `bytes`. */
-                    "Accept-Ranges"?: string;
-                    /** @description `inline`, as for `200`. */
-                    "Content-Disposition"?: string;
-                    /** @description `last - first + 1`. */
-                    "Content-Length"?: number;
-                    /** @description `bytes <first>-<last>/<size>`, both bounds inclusive. */
-                    "Content-Range"?: string;
-                    /** @description Strong validator of the stored object. */
-                    ETag?: string;
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/octet-stream": components["schemas"]["FileBytes"];
-                };
-            };
-            /** @description S3 storage only, and only for an image, video, audio or PDF: the caller owns the file, its type is previewable, and `Location` is a presigned `GET` signed against the public S3 endpoint for 300 seconds with `response-content-disposition` (`inline`) and `response-content-type` pinned into the signature. The same conditions as `GET /api/v1/files/{id}/content` decide between this redirect and a Palmyra-streamed answer. Text and code are never redirected: their bytes are always relayed by Palmyra within the 5 MiB limit, because a presigned URL cannot enforce it. */
-            302: {
-                headers: {
-                    /** @description `no-store`. */
-                    "Cache-Control"?: string;
-                    /** @description The short-lived presigned URL; a capability, never logged or stored. */
-                    Location?: string;
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description `If-None-Match` matched the current `ETag`; evaluated only after ownership, previewability and the text size limit are established. */
-            304: {
-                headers: {
-                    /** @description `private, no-cache`. */
-                    "Cache-Control"?: string;
-                    /** @description Strong validator of the stored object. */
-                    ETag?: string;
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Authentication required. */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiErrorBody"];
-                };
-            };
-            /** @description The session is restricted. */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiErrorBody"];
-                };
-            };
-            /** @description `FILE_NOT_FOUND`: the id is malformed, unknown, deleted or another user's file. */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiErrorBody"];
-                };
-            };
-            /** @description `PREVIEW_TOO_LARGE`: a text or code response would carry more than 5 MiB, because the request has no `Range`, an open-ended or suffix `Range`, or a `Range` that resolves to more than 5 MiB. `details.prefixBytes` is the 524288-byte prefix the SPA requests with `Range: bytes=0-524287`. No file bytes are sent. */
-            413: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiErrorBody"];
-                };
-            };
-            /** @description `PREVIEW_UNSUPPORTED`: the file's stored type has no safe inline rendering (active content such as HTML, XML and SVG, or an unknown or binary type). `details.reason` is `unsafe_content` or `unsupported_type`. No file bytes are sent and no presigned URL is issued; the client offers `GET /api/v1/files/{id}/content`. */
-            415: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiErrorBody"];
-                };
-            };
-            /** @description `RANGE_NOT_SATISFIABLE`: the first range starts at or beyond the end of the file, or asks for a zero-length suffix, or the file is empty. */
-            416: {
-                headers: {
-                    /** @description `bytes *\/<size>` with the authoritative size. */
-                    "Content-Range"?: string;
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiErrorBody"];
-                };
-            };
-            /** @description Rate limited. */
-            429: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiErrorBody"];
-                };
-            };
-            /** @description `STORAGE_PERMISSION_DENIED`, `STORAGE_PROVIDER_MISMATCH`, `STORAGE_SIZE_MISMATCH` or `INTERNAL_ERROR`. */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiErrorBody"];
-                };
-            };
-            /** @description `STORAGE_OBJECT_MISSING` or `STORAGE_UPSTREAM_ERROR`. */
-            502: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiErrorBody"];
-                };
-            };
-            /** @description `STORAGE_UNAVAILABLE`, or `TRANSFER_BACKPRESSURE` (with `Retry-After`) while every download slot is busy. */
-            503: {
-                headers: {
-                    /** @description Seconds to wait; present on `TRANSFER_BACKPRESSURE`. */
-                    "Retry-After"?: number;
                     [name: string]: unknown;
                 };
                 content: {
@@ -12780,7 +13106,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description A ZIP64 archive, stored without compression, streamed with an exact `Content-Length`. Folders become directories holding everything below them that is not being deleted; names are made safe to extract and collisions within a directory are renamed (`name (1).ext`). An item that lies inside another selected folder is written once, inside it. Every file in the archive that this grant has not downloaded yet counts one download of the share, all at once and only if all of them fit the download limit. The response is never cached. */
+            /** @description A ZIP64 archive, stored without compression, streamed with an exact `Content-Length`. Folders become directories holding everything below them that is not being deleted; names are made safe to extract and collisions within a directory are renamed (`name (1).ext`). An item that lies inside another selected folder is written once, inside it. The archive counts as one download of the share when it holds a file this grant has not downloaded yet, and only if that download fits the download limit; each such file is still recorded for the statistics. The response is never cached. */
             200: {
                 headers: {
                     /** @description `no-store`. */
@@ -12955,10 +13281,7 @@ export interface operations {
     };
     public_share_content: {
         parameters: {
-            query?: {
-                /** @description `attachment` (default) or `inline`. A type that cannot be rendered safely on the application origin is always served as an attachment, whatever is requested. */
-                disposition?: "attachment" | "inline";
-            };
+            query?: never;
             header?: never;
             path: {
                 /** @description The link segment, matched case-insensitively */
@@ -13015,146 +13338,6 @@ export interface operations {
             };
             /** @description `SHARE_NOT_AVAILABLE` (also when the download limit is reached for a file not yet downloaded under this grant), or `FILE_NOT_FOUND` when the file is not part of this share. */
             404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiErrorBody"];
-                };
-            };
-            /** @description `RANGE_NOT_SATISFIABLE`. */
-            416: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiErrorBody"];
-                };
-            };
-            /** @description `VALIDATION_ERROR` for a `disposition` other than `attachment` or `inline`. */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiErrorBody"];
-                };
-            };
-            /** @description Rate limited. */
-            429: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiErrorBody"];
-                };
-            };
-            /** @description `INTERNAL_ERROR` or a storage consistency error. */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiErrorBody"];
-                };
-            };
-            /** @description `STORAGE_OBJECT_MISSING` or `STORAGE_UPSTREAM_ERROR`. */
-            502: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiErrorBody"];
-                };
-            };
-            /** @description `STORAGE_UNAVAILABLE` or `TRANSFER_BACKPRESSURE` (with `Retry-After`). */
-            503: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiErrorBody"];
-                };
-            };
-        };
-    };
-    public_share_preview: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                /** @description The link segment, matched case-insensitively */
-                alias: string;
-                /** @description A file of the share, from a listing */
-                fileId: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description The file inline, with the same type allowlist and limits as `GET /api/v1/files/{id}/preview`. A preview and a download of the same file under one grant count one download together. */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/octet-stream": components["schemas"]["FileBytes"];
-                };
-            };
-            /** @description A byte range, as for `GET /api/v1/files/{id}/preview`. */
-            206: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/octet-stream": components["schemas"]["FileBytes"];
-                };
-            };
-            /** @description S3 storage only, as for `GET /api/v1/files/{id}/preview`. */
-            302: {
-                headers: {
-                    /** @description The short-lived presigned URL. */
-                    Location?: string;
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description `If-None-Match` matched; evaluated only after authorization. */
-            304: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description `SHARE_GRANT_REQUIRED`. */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiErrorBody"];
-                };
-            };
-            /** @description `SHARE_NOT_AVAILABLE` or `FILE_NOT_FOUND`. */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiErrorBody"];
-                };
-            };
-            /** @description `PREVIEW_TOO_LARGE`. */
-            413: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiErrorBody"];
-                };
-            };
-            /** @description `PREVIEW_UNSUPPORTED`; not counted as a download. */
-            415: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -13330,10 +13513,7 @@ export interface operations {
     };
     received_content: {
         parameters: {
-            query?: {
-                /** @description `attachment` (default) or `inline`. A type that cannot be rendered safely on the application origin is always served as an attachment, whatever is requested. */
-                disposition?: "attachment" | "inline";
-            };
+            query?: never;
             header?: never;
             path: {
                 /** @description Received file UUIDv7 */
@@ -13404,15 +13584,6 @@ export interface operations {
             };
             /** @description `RANGE_NOT_SATISFIABLE`. */
             416: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiErrorBody"];
-                };
-            };
-            /** @description `VALIDATION_ERROR` for an unknown `disposition`. */
-            422: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -13539,115 +13710,6 @@ export interface operations {
             };
             /** @description `QUOTA_EXCEEDED`. */
             507: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiErrorBody"];
-                };
-            };
-        };
-    };
-    received_preview: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                /** @description Received file UUIDv7 */
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description The file inline, with the same rules as `GET /api/v1/files/{id}/preview`. */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/octet-stream": components["schemas"]["FileBytes"];
-                };
-            };
-            /** @description The first satisfiable byte range. */
-            206: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/octet-stream": components["schemas"]["FileBytes"];
-                };
-            };
-            /** @description S3 storage only: a presigned inline `GET` for media and PDF. */
-            302: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description `If-None-Match` matched. */
-            304: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Authentication required. */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiErrorBody"];
-                };
-            };
-            /** @description The session is restricted. */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiErrorBody"];
-                };
-            };
-            /** @description `FILE_NOT_FOUND`. */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiErrorBody"];
-                };
-            };
-            /** @description `PREVIEW_UNSUPPORTED`. */
-            415: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiErrorBody"];
-                };
-            };
-            /** @description `RANGE_NOT_SATISFIABLE`. */
-            416: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiErrorBody"];
-                };
-            };
-            /** @description Rate limited. */
-            429: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiErrorBody"];
-                };
-            };
-            /** @description `STORAGE_UNAVAILABLE` or `TRANSFER_BACKPRESSURE`. */
-            503: {
                 headers: {
                     [name: string]: unknown;
                 };

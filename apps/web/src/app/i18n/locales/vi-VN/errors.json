@@ -25,10 +25,10 @@
     "serviceUnavailable": "Palmyra tạm thời không khả dụng. Hãy thử lại sau giây lát.",
     "listingChanged": "Danh sách này đã thay đổi trong lúc bạn duyệt. Hãy tải lại để tiếp tục.",
     "rateLimited": "Quá nhiều lần thử. Hãy đợi một lát rồi thử lại.",
-    "linkMailCooldown": "Địa chỉ này vừa được gửi email cách đây vài phút. Hãy thử lại sau.",
-    "linkMailHourly": "Bạn đã gửi số email liên kết tối đa trong một giờ. Hãy thử lại sau.",
-    "linkMailInstanceHourly": "Máy chủ này đã gửi số email liên kết tối đa trong một giờ. Hãy thử lại sau.",
-    "linkMailDisabled": "Tính năng gửi liên kết qua email đã bị tắt trên máy chủ này.",
+    "linkMailCooldown": "Địa chỉ này vừa được gửi e-mail cách đây vài phút. Hãy thử lại sau.",
+    "linkMailHourly": "Bạn đã gửi số e-mail liên kết tối đa trong một giờ. Hãy thử lại sau.",
+    "linkMailInstanceHourly": "Máy chủ này đã gửi số e-mail liên kết tối đa trong một giờ. Hãy thử lại sau.",
+    "linkMailDisabled": "Tính năng gửi liên kết qua e-mail đã bị tắt trên máy chủ này.",
     "securityCheckFailed": "Palmyra không thể xác minh yêu cầu này. Hãy tải lại trang và thử lại.",
     "idempotencyConflict": "Yêu cầu này đã được gửi với thông tin khác. Hãy tải lại trang và thử lại.",
     "requestInProgress": "Yêu cầu này vẫn đang được xử lý. Hãy đợi một lát trước khi thử lại.",
@@ -71,8 +71,6 @@
     "reverseShareSession": "Phiên tải lên đã kết thúc. Hãy mở lại liên kết.",
     "batchDeleteFailed": "Không thể xóa bất kỳ mục nào đã chọn.",
     "rangeNotSatisfiable": "Phần tệp được yêu cầu không khả dụng. Hãy bắt đầu tải xuống lại.",
-    "previewUnsupported": "Không thể xem trước loại tệp này. Hãy tải xuống để mở.",
-    "previewTooLarge": "Tệp này quá lớn để xem trước. Hãy tải xuống để xem toàn bộ.",
     "storageUnavailable": "Kho lưu trữ tệp tạm thời không khả dụng. Hãy thử lại sau.",
     "storageFull": "Bộ nhớ lưu trữ của máy chủ đã đầy. Hãy liên hệ quản trị viên.",
     "quotaExceeded": "Thao tác này sẽ vượt quá hạn mức lưu trữ của bạn. Hãy giải phóng dung lượng hoặc nhờ quản trị viên tăng hạn mức.",
@@ -147,6 +145,12 @@
     "proxyTimeout": "Proxy đã hết thời gian chờ Palmyra. Hãy thử lại sau giây lát.",
     "unexpectedResponse": "Máy chủ gửi phản hồi mà Palmyra không mong đợi. Hãy thử lại và liên hệ quản trị viên kèm mã yêu cầu nếu lỗi vẫn tiếp diễn.",
     "unexpected": "Palmyra không thể hoàn tất thao tác này. Nếu sự cố tiếp diễn, hãy liên hệ quản trị viên và cung cấp thông tin bên dưới.",
-    "archiveTooLarge": "Lựa chọn có quá nhiều tệp cho một ZIP. Hãy chọn ít hơn."
+    "archiveTooLarge": "Lựa chọn có quá nhiều tệp cho một ZIP. Hãy chọn ít hơn.",
+    "brandingImageInvalid": "Không đọc được ảnh hoặc ảnh không đúng loại đã khai báo.",
+    "brandingImageDimensions": "Chiều rộng hoặc chiều cao của ảnh nằm ngoài phạm vi cho phép.",
+    "brandingImageTooLarge": "Ảnh lớn hơn mức máy chủ cho phép.",
+    "hostNotAllowed": "Palmyra không nhận yêu cầu tại địa chỉ này. Hãy mở qua địa chỉ công khai hoặc địa chỉ cục bộ.",
+    "publicUrlLocked": "Địa chỉ công khai được đặt trong môi trường máy chủ và không thể thay đổi tại đây.",
+    "providerPublicUrlOnly": "Đăng nhập một lần (SSO) chỉ khả dụng trên địa chỉ công khai."
   }
 }

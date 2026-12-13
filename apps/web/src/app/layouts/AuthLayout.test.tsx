@@ -2,7 +2,14 @@ import { screen } from "@testing-library/react";
 import { afterEach, expect, test } from "vitest";
 import { bootstrapFixture } from "../../test/bootFixtures";
 import { renderRouter } from "../../test/renderRouter";
-import { AUTH_BACKGROUND_POSITION, AUTH_BACKGROUND_SIZE, AuthLayout } from "./AuthLayout";
+import {
+  AUTH_BACKGROUND_POSITION,
+  AUTH_BACKGROUND_SIZE,
+  AUTH_GLOW_FALLBACK,
+  AUTH_GLOW_OPACITY,
+  AuthLayout,
+  withAlpha,
+} from "./AuthLayout";
 
 const PAGE_TITLE = "Sign in";
 
@@ -66,4 +73,31 @@ test("component_auth_layout_background_slot_uses_cover_center_center", async () 
   expect(layout?.style.backgroundImage).toContain("/api/v1/public/branding/login-background");
   expect(layout?.style.backgroundSize).toBe("cover");
   expect(layout?.style.backgroundPosition).toBe("center center");
+});
+
+test("the backdrop draws two decorative glows behind a frosted card", async () => {
+  await renderLayout();
+
+  const glows = [...document.querySelectorAll<HTMLElement>("[data-auth-glow]")];
+  expect(glows.map((glow) => glow.dataset.authGlow)).toEqual(["start", "end"]);
+  for (const glow of glows) {
+    expect(glow.getAttribute("aria-hidden")).toBe("true");
+    expect(glow.style.pointerEvents).toBe("none");
+    expect(glow.style.position).toBe("absolute");
+    expect(glow.style.width).toBe("140%");
+    expect(glow.style.height).toBe("140%");
+    expect(glow.style.opacity).toBe(String(AUTH_GLOW_OPACITY.light));
+  }
+  expect(glows[0]?.style.top).toBe("-20%");
+  expect(glows[0]?.style.left).toBe("-20%");
+  expect(glows[1]?.style.bottom).toBe("-20%");
+  expect(glows[1]?.style.right).toBe("-20%");
+  const layout = document.querySelector<HTMLElement>("[data-auth-background]");
+  expect(layout?.style.overflow).toBe("hidden");
+});
+
+test("the glow colour follows the theme primary and falls back to the v3 green", () => {
+  expect(withAlpha("#22812a", 0.08, AUTH_GLOW_FALLBACK)).toBe("rgba(34, 129, 42, 0.08)");
+  expect(withAlpha("#fff", 0.6, "white")).toBe("rgba(255, 255, 255, 0.6)");
+  expect(withAlpha("hsl(120, 50%, 50%)", 0.08, AUTH_GLOW_FALLBACK)).toBe(AUTH_GLOW_FALLBACK);
 });

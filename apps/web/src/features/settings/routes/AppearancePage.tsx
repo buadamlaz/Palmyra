@@ -6,13 +6,12 @@ import type { AccentPreset } from "../types";
 
 export interface AppearancePageProps {
   accents: readonly AccentPreset[];
-  locales: readonly string[];
 }
 
-export function AppearancePage({ accents, locales }: AppearancePageProps) {
+export function AppearancePage({ accents }: AppearancePageProps) {
   const preferences = usePreferences();
   if (preferences.data !== undefined) {
-    return <AppearanceForm preferences={preferences.data} accents={accents} locales={locales} />;
+    return <AppearanceForm preferences={preferences.data} accents={accents} />;
   }
   return preferences.isError ? <ErrorAlert error={preferences.error} /> : <Skeleton active />;
 }

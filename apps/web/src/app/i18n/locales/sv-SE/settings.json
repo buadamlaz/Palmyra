@@ -42,10 +42,13 @@
         "rose": "Rosa",
         "slate": "Skiffer"
       }
-    },
-    "locale": {
-      "label": "Språk"
     }
+  },
+  "language": {
+    "title": "Språk",
+    "description": "Språket Palmyra använder för dig på alla enheter och i dina e-postmeddelanden.",
+    "label": "Språk",
+    "siteDefault": "Webbplatsens standard ({{name}})"
   },
   "security": {
     "password": {

@@ -38,7 +38,12 @@ export function usePreferences() {
       const user = cachedMe(client)?.user;
       return user === undefined
         ? undefined
-        : { locale: user.locale, theme: user.theme, accent: user.accent };
+        : {
+            locale: user.locale,
+            localeFollowsDefault: user.localeFollowsDefault,
+            theme: user.theme,
+            accent: user.accent,
+          };
     },
     initialDataUpdatedAt: () => cachedMeUpdatedAt(client),
     refetchOnWindowFocus: false,

@@ -25,15 +25,10 @@
   "actions": {
     "download": "הורדה",
     "downloadNamed": "הורדת {{name}}",
-    "preview": "תצוגה מקדימה של {{name}}",
-    "close": "סגירה",
     "reopen": "פתיחה מחדש",
     "downloadAll": "הורדת הכול",
     "downloadSelected": "הורדת הנבחרים",
     "clearSelection": "ניקוי בחירה"
-  },
-  "preview": {
-    "unavailable": "לא ניתן להציג את הקובץ הזה כאן. הורד אותו במקום."
   },
   "empty": {
     "title": "אין קבצים בשיתוף הזה",

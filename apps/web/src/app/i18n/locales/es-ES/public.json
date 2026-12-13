@@ -25,15 +25,10 @@
   "actions": {
     "download": "Descargar",
     "downloadNamed": "Descargar {{name}}",
-    "preview": "Vista previa de {{name}}",
-    "close": "Cerrar",
     "reopen": "Abrir de nuevo",
     "downloadAll": "Descargar todo",
     "downloadSelected": "Descargar selección",
     "clearSelection": "Quitar selección"
-  },
-  "preview": {
-    "unavailable": "Este archivo no se puede mostrar aquí. Descárgalo en su lugar."
   },
   "empty": {
     "title": "Este enlace compartido no tiene archivos",

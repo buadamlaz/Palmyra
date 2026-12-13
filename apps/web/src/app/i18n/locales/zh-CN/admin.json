@@ -47,7 +47,7 @@
     "unlimited": "无限制"
   },
   "storage": {
-    "usedOf": "已用 {{used}}，共 {{quota}}",
+    "usedOf": "{{used}} / {{quota}}",
     "usedOfUnlimited": "已用 {{used}} · 无限制",
     "overQuota": "已超出配额",
     "usageLabel": "存储用量"
@@ -65,14 +65,12 @@
     "showing": "显示 {{shown}} 项",
     "showingOf": "显示 {{shown}} / {{total}} 项",
     "pageSize": "每页行数",
-    "perPage": "每页 {{size}} 项",
+    "perPage": "{{size}} 条/页",
     "first": "第一页",
     "previous": "上一页",
     "next": "下一页"
   },
   "users": {
-    "title": "用户",
-    "description": "创建账户、管理访问权限，并查看此实例的存储使用情况。",
     "views": {
       "label": "用户或邀请",
       "users": "用户",
@@ -84,9 +82,9 @@
     "neverSignedIn": "从未",
     "columns": {
       "user": "用户",
+      "email": "邮箱",
       "role": "角色",
       "status": "状态",
-      "security": "账户",
       "storage": "存储",
       "lastSignIn": "上次登录",
       "actions": "操作"
@@ -94,6 +92,8 @@
     "actions": {
       "label": "{{name}} 的操作",
       "view": "查看详情",
+      "makeAdmin": "设为管理员",
+      "makeUser": "设为普通用户",
       "activate": "重新启用",
       "deactivate": "停用",
       "unlock": "解锁"
@@ -106,7 +106,8 @@
     "notice": {
       "activated": "用户已重新启用。",
       "deactivated": "用户已停用。",
-      "unlocked": "账户已解锁。"
+      "unlocked": "账户已解锁。",
+      "roleChanged": "角色已更改。用户已在所有位置退出登录。"
     },
     "empty": {
       "filtered": "没有符合这些筛选条件的用户。",
@@ -144,8 +145,7 @@
       "locale": "语言",
       "instanceLocale": "实例默认",
       "password": "临时密码",
-      "passwordHintLocal": "用户将使用此密码登录。请通过安全渠道转交。",
-      "passwordHintSso": "可选。留空将创建没有本地密码的账户，用于通过外部提供商登录。",
+      "passwordHintLocal": "必填。用户使用此临时密码登录；请通过安全渠道告知。",
       "requirePasswordChange": "首次登录时要求设置新密码",
       "active": "账户已启用",
       "quota": "存储配额",
@@ -382,7 +382,6 @@
     }
   },
   "settings": {
-    "title": "安全与策略",
     "description": "适用于整个实例的策略。每个分区单独保存。",
     "save": "保存更改",
     "saved": "设置已保存。",
@@ -399,17 +398,30 @@
       "appName": "实例名称",
       "appDescription": "描述",
       "defaultLocale": "默认语言",
-      "thumbnailSourceLimit": "缩略图源文件上限",
-      "thumbnailSourceLimitHint": "Palmyra 会为其生成缩略图的最大图片。",
-      "thumbnailLimits": {
-        "64MiB": "64 MiB",
-        "128MiB": "128 MiB",
-        "256MiB": "256 MiB",
-        "512MiB": "512 MiB",
-        "unlimited": "无限制"
-      },
       "showVersion": "显示 Palmyra 版本号",
       "poweredByVisible": "显示“Powered by Palmyra”"
+    },
+    "network": {
+      "title": "公网地址",
+      "description": "用于生成链接的地址，以及来自本地网络的访问。",
+      "publicUrl": "公网 URL",
+      "publicUrlHint": "分享、邮件和 SSO 链接都使用此地址生成。本地网络访问仍然可用。",
+      "lockedHint": "由服务器环境中的 PALMYRA_BASE_URL 设置。",
+      "proxyHint": "在 Cloudflare Tunnel 或反向代理之后，请保留原始 Host 请求头，并将 PALMYRA_TRUST_PROXY 设为代理的地址。",
+      "lanAccess": "本地网络访问",
+      "lanAccessHint": "私有 IP 地址会被自动接受。本地连接可能使用未加密的 http。",
+      "lanLockedHint": "由服务器环境中的 PALMYRA_LAN_ACCESS 设置。",
+      "lanHostnames": "其他本地名称",
+      "lanHostnamesHint": "在你的网络中指向此服务器的名称，例如 palmyra.lan。最多 10 个。",
+      "invalidUrl": "请输入不含路径的地址，例如 https://files.example.com。未加密的 http 仅允许在本地网络中使用。",
+      "lockedError": "公网地址由 PALMYRA_BASE_URL 设置，无法在此更改。",
+      "confirm": {
+        "title": "此地址将无法使用",
+        "publicBody": "你当前通过 {{origin}} 连接。保存后此地址将无法打开。用此地址分享的链接将失效，正在进行的上传和未完成的 SSO 登录也会中断。",
+        "localBody": "你当前通过 {{origin}} 连接。保存后此地址将无法打开。你可以通过公开地址（{{publicUrl}}）访问 Palmyra。如果无法访问，请在服务器环境中设置 PALMYRA_LAN_ACCESS=on 并重启（参见恢复指南）。",
+        "localBodyNoPublic": "你当前通过 {{origin}} 连接。保存后此地址将无法打开。如果无法访问，请在服务器环境中设置 PALMYRA_LAN_ACCESS=on 并重启（参见恢复指南）。",
+        "ok": "仍然保存"
+      }
     },
     "security": {
       "title": "登录与会话",
@@ -474,20 +486,41 @@
       "mailEnabledHint": "分享收件人和接收链接邀请将由此服务器发送邮件。关闭后只能复制链接。",
       "mailHourly": "每小时链接邮件数（整个服务器）",
       "mailHourlyHint": "服务器在滚动的一小时内为所有用户合计排队的链接邮件数。超出后需等这一小时过去才能发送。"
+    },
+    "logo": {
+      "title": "徽标",
+      "description": "显示在侧边栏、登录页面和公开链接上。",
+      "preview": "当前徽标",
+      "upload": "上传徽标",
+      "uploadHint": "PNG、JPEG 或 WebP，最大 1 MiB。正方形图片效果最佳。",
+      "faviconHint": "徽标也会用作浏览器标签页中的网站图标（favicon）。",
+      "reset": "恢复默认",
+      "uploaded": "徽标已更新。",
+      "restored": "已恢复默认徽标。",
+      "resetDialog": {
+        "title": "恢复默认徽标？",
+        "description": "已上传的徽标将被删除，并重新使用默认徽标，包括作为网站图标。",
+        "confirm": "恢复"
+      },
+      "errors": {
+        "type": "请选择 PNG、JPEG 或 WebP 图片。",
+        "size": "图片超过 {{max}}。请选择更小的文件。",
+        "empty": "文件为空。请选择一张图片。",
+        "unreadable": "无法读取图片。文件可能已损坏，请换一个文件。",
+        "typeMismatch": "文件内容（{{detected}}）与文件类型不符。请另存为 PNG、JPEG 或 WebP 后重试。",
+        "dimensions": "图片尺寸为 {{width}} × {{height}} 像素。每条边须在 {{min}} 到 {{max}} 像素之间。"
+      }
     }
   },
   "smtp": {
-    "pageTitle": "SMTP",
+    "pageTitle": "邮件 / SMTP",
     "pageDescription": "用于邀请、密码重置和通知的发信服务。",
-    "title": "邮件服务器",
-    "description": "没有电子邮件，Palmyra 也能运行。需要电子邮件的功能在配置之前将不可用。",
-    "enabledTag": "已启用",
-    "disabledTag": "已停用",
     "fields": {
-      "enabled": "通过此服务器发送电子邮件",
+      "enabled": "发送邮件（SMTP）",
       "host": "主机",
       "port": "端口",
       "security": "连接安全",
+      "securityNone": "无（不加密）",
       "noAuth": "服务器不需要身份验证",
       "username": "用户名",
       "password": "密码",
@@ -495,12 +528,10 @@
       "fromName": "发件人名称",
       "fromEmail": "发件人地址",
       "allowSelfSigned": "允许自签名证书",
-      "allowSelfSignedHint": "仅用于你自己控制的服务器。会削弱证书检查。"
-    },
-    "security": {
-      "starttls": "STARTTLS",
-      "implicit": "隐式 TLS",
-      "none": "无"
+      "allowSelfSignedHint": "仅用于你自己控制的服务器。会削弱证书检查。",
+      "enabledHint": "开启后，Palmyra 将通过您的 SMTP 服务器发送邮件。",
+      "hostHint": "邮件服务器的名称或 IP 地址，例如 smtp.example.com。",
+      "fromEmailHint": "许多服务器只接受属于上方账户的地址。"
     },
     "password": {
       "configured": "已配置密码",
@@ -540,12 +571,19 @@
       "incomplete": "测试未完成（测试对象：{{mode}}）。",
       "duration": "用时 {{ms}} 毫秒。",
       "failedAt": "停在：{{stage}}（测试对象：{{mode}}）。"
+    },
+    "groups": {
+      "server": "服务器",
+      "serverHint": "Palmyra 发送邮件时连接的服务器。",
+      "auth": "身份验证",
+      "authHint": "Palmyra 登录邮件服务器所用的账户。",
+      "sender": "发件人",
+      "senderHint": "Palmyra 发出的邮件在收件人收件箱中的显示方式。"
     }
   },
   "providers": {
     "title": "身份提供商",
     "description": "允许用户通过 OpenID Connect 或 OAuth2 提供商登录。客户端密钥仅可写入，不会再次显示。",
-    "add": "添加提供商",
     "global": {
       "label": "允许外部登录",
       "hint": "关闭后，登录页面不会提供任何提供商。",
@@ -557,10 +595,10 @@
     },
     "list": {
       "title": "提供商",
-      "label": "身份提供商"
+      "label": "身份提供商",
+      "available": "内置提供商"
     },
     "row": {
-      "position": "第 {{position}} 位，共 {{total}} 位",
       "protocol": {
         "oidc": "OpenID Connect",
         "oauth2": "OAuth2"
@@ -576,25 +614,16 @@
         "configured": "已配置客户端密钥",
         "missing": "没有客户端密钥"
       },
-      "autoProvision": {
-        "on": "自动创建已开启",
-        "off": "自动创建已关闭"
-      },
-      "emailLinking": {
-        "on": "邮箱关联已开启",
-        "off": "邮箱关联已关闭"
-      },
-      "linkedUsers": "已关联账户：{{total}}",
       "drag": "拖动以重新排序",
       "moveUp": "将 {{name}} 上移",
       "moveDown": "将 {{name}} 下移",
       "toggle": "启用 {{name}}",
-      "test": "测试",
       "testLabel": "测试 {{name}}",
       "edit": "编辑",
       "editLabel": "编辑 {{name}}",
-      "delete": "删除",
-      "deleteLabel": "删除 {{name}}"
+      "deleteLabel": "删除 {{name}}",
+      "more": "{{name}} 的更多操作",
+      "notConfigured": "未配置"
     },
     "redirectUri": {
       "label": "重定向 URI",
@@ -625,8 +654,7 @@
       "done": "提供商已删除。"
     },
     "editor": {
-      "createTitle": "添加提供商",
-      "editTitle": "编辑 {{name}}"
+      "createTitle": "添加提供商"
     },
     "discovery": {
       "run": "发现设置",
@@ -710,6 +738,7 @@
         "manualLinking": "无论这些设置如何，用户始终可以在安全设置中手动连接此提供商。"
       },
       "redirectAfterCreate": "提供商创建后会显示重定向 URI。",
+      "createdNotice": "已添加 {{name}}。请在你的提供方处填写下方的重定向 URI。",
       "create": "添加提供商",
       "save": "保存更改",
       "validation": {
@@ -719,7 +748,8 @@
         "slugTaken": "此 slug 已被其他提供商使用。",
         "rejected": "服务器拒绝了此值。"
       }
-    }
+    },
+    "addCustom": "添加自定义提供商"
   },
   "passwordLogin": {
     "title": "密码登录",

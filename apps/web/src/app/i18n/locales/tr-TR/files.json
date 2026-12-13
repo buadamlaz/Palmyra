@@ -2,7 +2,6 @@
   "pageTitle": "Dosyalarım",
   "actions": {
     "createFolder": "Klasör oluştur",
-    "preview": "Önizle",
     "download": "İndir",
     "rename": "Yeniden adlandır",
     "move": "Taşı",
@@ -41,7 +40,8 @@
   },
   "selection": {
     "count": "Seçili: {{count}}",
-    "clear": "Seçimi temizle"
+    "clear": "Seçimi temizle",
+    "label": "Seçim için işlemler"
   },
   "name": {
     "label": "Ad",
@@ -73,9 +73,6 @@
     "sharesWarning": "Şu paylaşımlar öğe kaybedecek:",
     "partial": "Bazı öğeler silinemedi. Liste yenilendi.",
     "submit": "Sil"
-  },
-  "preview": {
-    "unavailable": "Bu dosya türü önizlenemiyor. Açmak için indirin."
   },
   "description": {
     "label": "{{name}} açıklaması",

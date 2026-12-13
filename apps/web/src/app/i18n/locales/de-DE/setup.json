@@ -6,6 +6,10 @@
   "appName": "Instanzname",
   "locale": "Sprache",
   "localeHelp": "Wird zur Standardsprache dieser Instanz und Ihres Kontos. Beides können Sie später getrennt ändern.",
+  "publicUrl": "Öffentliche Adresse (optional)",
+  "publicUrlHint": "Mit der Adresse ausgefüllt, über die Sie diese Seite geöffnet haben. Geteilte Links verwenden diese Adresse; der lokale Zugriff funktioniert weiterhin.",
+  "publicUrlLockedHint": "Festgelegt durch PALMYRA_BASE_URL in der Serverumgebung.",
+  "publicUrlHttpWarning": "Sie haben diese Seite über unverschlüsseltes http auf einer Internetadresse geöffnet. Für den Zugriff aus dem Internet ist eine https-Adresse nötig (z. B. über Caddy oder Cloudflare); nach der Einrichtung funktioniert diese Adresse nicht mehr.",
   "firstName": "Vorname",
   "lastName": "Nachname",
   "username": "Benutzername",
@@ -20,6 +24,7 @@
     "usernameLength": "Verwenden Sie zwischen {{min}} und {{max}} Zeichen.",
     "email": "Geben Sie eine gültige E-Mail-Adresse ein.",
     "passwordLength": "Verwenden Sie mindestens {{minLength}} Zeichen.",
-    "invalid": "Überprüfen Sie diesen Wert."
+    "invalid": "Überprüfen Sie diesen Wert.",
+    "publicUrl": "Geben Sie eine Adresse ohne Pfad ein, z. B. https://files.example.com. Unverschlüsseltes http ist nur im lokalen Netzwerk erlaubt."
   }
 }

@@ -41,13 +41,13 @@
     "minutes": "minuti",
     "hours": "ore",
     "days": "giorni",
-    "mailsPerHour": "email / ora"
+    "mailsPerHour": "e-mail / ora"
   },
   "quota": {
     "unlimited": "Illimitato"
   },
   "storage": {
-    "usedOf": "{{used}} di {{quota}}",
+    "usedOf": "{{used}} / {{quota}}",
     "usedOfUnlimited": "{{used}} · Illimitato",
     "overQuota": "Quota superata",
     "usageLabel": "Utilizzo dello spazio"
@@ -65,14 +65,12 @@
     "showing": "{{shown}} mostrati",
     "showingOf": "{{shown}} mostrati su {{total}}",
     "pageSize": "Righe per pagina",
-    "perPage": "{{size}} per pagina",
+    "perPage": "{{size}} / pagina",
     "first": "Prima pagina",
     "previous": "Precedente",
     "next": "Successiva"
   },
   "users": {
-    "title": "Utenti",
-    "description": "Crea account, gestisci gli accessi e controlla lo spazio usato in questa istanza.",
     "views": {
       "label": "Utenti o inviti",
       "users": "Utenti",
@@ -84,9 +82,9 @@
     "neverSignedIn": "Mai",
     "columns": {
       "user": "Utente",
+      "email": "E-mail",
       "role": "Ruolo",
       "status": "Stato",
-      "security": "Account",
       "storage": "Spazio",
       "lastSignIn": "Ultimo accesso",
       "actions": "Azioni"
@@ -94,6 +92,8 @@
     "actions": {
       "label": "Azioni per {{name}}",
       "view": "Mostra dettagli",
+      "makeAdmin": "Rendi amministratore",
+      "makeUser": "Rendi utente standard",
       "activate": "Riattiva",
       "deactivate": "Disattiva",
       "unlock": "Sblocca"
@@ -106,7 +106,8 @@
     "notice": {
       "activated": "L'utente è stato riattivato.",
       "deactivated": "L'utente è stato disattivato.",
-      "unlocked": "L'account è stato sbloccato."
+      "unlocked": "L'account è stato sbloccato.",
+      "roleChanged": "Il ruolo è stato cambiato. L'utente è stato disconnesso ovunque."
     },
     "empty": {
       "filtered": "Nessun utente corrisponde a questi filtri.",
@@ -144,8 +145,7 @@
       "locale": "Lingua",
       "instanceLocale": "Predefinito dell'istanza",
       "password": "Password temporanea",
-      "passwordHintLocal": "La persona accede con questa password. Condividila tramite un canale sicuro.",
-      "passwordHintSso": "Facoltativa. Lascia vuoto per creare un account senza password locale, per l'accesso tramite un provider esterno.",
+      "passwordHintLocal": "Obbligatoria. L’utente accede con questa password temporanea; condividila tramite un canale sicuro.",
       "requirePasswordChange": "Richiedi una nuova password al primo accesso",
       "active": "L'account è attivo",
       "quota": "Quota di spazio",
@@ -384,7 +384,6 @@
     }
   },
   "settings": {
-    "title": "Sicurezza e criteri",
     "description": "Criteri validi per tutta l'istanza. Ogni sezione si salva separatamente.",
     "save": "Salva modifiche",
     "saved": "Impostazioni salvate.",
@@ -401,17 +400,30 @@
       "appName": "Nome dell'istanza",
       "appDescription": "Descrizione",
       "defaultLocale": "Lingua predefinita",
-      "thumbnailSourceLimit": "Limite sorgente miniature",
-      "thumbnailSourceLimitHint": "L'immagine più grande per cui Palmyra genera una miniatura.",
-      "thumbnailLimits": {
-        "64MiB": "64 MiB",
-        "128MiB": "128 MiB",
-        "256MiB": "256 MiB",
-        "512MiB": "512 MiB",
-        "unlimited": "Nessun limite"
-      },
       "showVersion": "Mostra il numero di versione di Palmyra",
       "poweredByVisible": "Mostra «Powered by Palmyra»"
+    },
+    "network": {
+      "title": "Indirizzo pubblico",
+      "description": "L'indirizzo con cui vengono creati i link e l'accesso dalla tua rete locale.",
+      "publicUrl": "URL pubblico",
+      "publicUrlHint": "I link di condivisione, e-mail e SSO vengono creati con questo indirizzo. L'accesso dalla rete locale continua a funzionare.",
+      "lockedHint": "Impostato da PALMYRA_BASE_URL nell'ambiente del server.",
+      "proxyHint": "Dietro Cloudflare Tunnel o un reverse proxy, mantieni l'intestazione Host originale e imposta PALMYRA_TRUST_PROXY sull'indirizzo del proxy.",
+      "lanAccess": "Accesso dalla rete locale",
+      "lanAccessHint": "Gli indirizzi IP privati sono accettati automaticamente. Le connessioni locali possono usare http non cifrato.",
+      "lanLockedHint": "Impostato da PALMYRA_LAN_ACCESS nell’ambiente del server.",
+      "lanHostnames": "Nomi locali aggiuntivi",
+      "lanHostnamesHint": "Nomi come palmyra.lan che portano a questo server nella tua rete. Fino a 10.",
+      "invalidUrl": "Inserisci un indirizzo senza percorso, ad esempio https://files.example.com. L’http non cifrato è consentito solo nella rete locale.",
+      "lockedError": "L'indirizzo pubblico è impostato da PALMYRA_BASE_URL e non può essere modificato qui.",
+      "confirm": {
+        "title": "Questo indirizzo smetterà di funzionare",
+        "publicBody": "Sei connesso tramite {{origin}}. Dopo il salvataggio questo indirizzo non si aprirà più. I link condivisi con esso non funzioneranno e i caricamenti in corso e gli accessi SSO non completati verranno interrotti.",
+        "localBody": "Sei connesso tramite {{origin}}. Dopo il salvataggio questo indirizzo non si aprirà più. Puoi raggiungere Palmyra tramite l’indirizzo pubblico ({{publicUrl}}). Se perdi l’accesso, imposta PALMYRA_LAN_ACCESS=on nell’ambiente del server e riavvialo (vedi la guida al ripristino).",
+        "localBodyNoPublic": "Sei connesso tramite {{origin}}. Dopo il salvataggio questo indirizzo non si aprirà più. Se perdi l’accesso, imposta PALMYRA_LAN_ACCESS=on nell’ambiente del server e riavvialo (vedi la guida al ripristino).",
+        "ok": "Salva comunque"
+      }
     },
     "security": {
       "title": "Accesso e sessioni",
@@ -471,25 +483,46 @@
       "noMaximum": "Nessuna durata massima",
       "maxLifetime": "Durata massima del link",
       "hint": "Non è possibile creare link con una scadenza più lontana.",
-      "mailGroup": "Link via email",
-      "mailEnabled": "Gli utenti possono inviare link via email",
-      "mailEnabledHint": "I destinatari delle condivisioni e gli inviti ai link di ricezione ricevono un’email da questo server. Disattivalo per consentire solo la copia dei link.",
-      "mailHourly": "Email di link all’ora (intero server)",
-      "mailHourlyHint": "Tutte le email di link che il server mette in coda in un’ora mobile, per tutti gli utenti insieme. Oltre il limite, l’invio attende che passi l’ora."
+      "mailGroup": "Link via e-mail",
+      "mailEnabled": "Gli utenti possono inviare link via e-mail",
+      "mailEnabledHint": "I destinatari delle condivisioni e gli inviti ai link di ricezione ricevono un’e-mail da questo server. Disattivalo per consentire solo la copia dei link.",
+      "mailHourly": "E-mail di link all’ora (intero server)",
+      "mailHourlyHint": "Tutte le e-mail di link che il server mette in coda in un’ora mobile, per tutti gli utenti insieme. Oltre il limite, l’invio attende che passi l’ora."
+    },
+    "logo": {
+      "title": "Logo",
+      "description": "Mostrato nella barra laterale, nelle pagine di accesso e nei link pubblici.",
+      "preview": "Logo attuale",
+      "upload": "Carica logo",
+      "uploadHint": "PNG, JPEG o WebP, fino a 1 MiB. Un'immagine quadrata è la scelta migliore.",
+      "faviconHint": "Il logo viene usato anche come favicon nella scheda del browser.",
+      "reset": "Ripristina predefinito",
+      "uploaded": "Logo aggiornato.",
+      "restored": "Logo predefinito ripristinato.",
+      "resetDialog": {
+        "title": "Ripristinare il logo predefinito?",
+        "description": "Il logo caricato viene rimosso e si torna a usare quello predefinito, anche come favicon.",
+        "confirm": "Ripristina"
+      },
+      "errors": {
+        "type": "Scegli un'immagine PNG, JPEG o WebP.",
+        "size": "L'immagine supera {{max}}. Scegli un file più piccolo.",
+        "empty": "Il file è vuoto. Scegli un'immagine.",
+        "unreadable": "Impossibile leggere l'immagine. Il file potrebbe essere danneggiato; provane un altro.",
+        "typeMismatch": "Il contenuto del file ({{detected}}) non corrisponde al suo tipo. Salvalo come PNG, JPEG o WebP e riprova.",
+        "dimensions": "L'immagine misura {{width}} × {{height}} pixel. Ogni lato deve essere tra {{min}} e {{max}} pixel."
+      }
     }
   },
   "smtp": {
-    "pageTitle": "SMTP",
+    "pageTitle": "E-mail / SMTP",
     "pageDescription": "Posta in uscita per inviti, reimpostazioni di password e notifiche.",
-    "title": "Server di posta",
-    "description": "Palmyra funziona anche senza e-mail. Le funzioni che la richiedono restano non disponibili finché non viene configurata.",
-    "enabledTag": "Attivo",
-    "disabledTag": "Disattivato",
     "fields": {
-      "enabled": "Invia e-mail tramite questo server",
+      "enabled": "Invia e-mail (SMTP)",
       "host": "Host",
       "port": "Porta",
       "security": "Sicurezza della connessione",
+      "securityNone": "Nessuna (non cifrata)",
       "noAuth": "Il server non richiede autenticazione",
       "username": "Nome utente",
       "password": "Password",
@@ -497,12 +530,10 @@
       "fromName": "Nome del mittente",
       "fromEmail": "Indirizzo del mittente",
       "allowSelfSigned": "Consenti un certificato autofirmato",
-      "allowSelfSignedHint": "Solo per server che controlli. Indebolisce la verifica dei certificati."
-    },
-    "security": {
-      "starttls": "STARTTLS",
-      "implicit": "TLS implicito",
-      "none": "Nessuna"
+      "allowSelfSignedHint": "Solo per server che controlli. Indebolisce la verifica dei certificati.",
+      "enabledHint": "Se attivo, Palmyra invia le e-mail tramite il tuo server SMTP.",
+      "hostHint": "Nome o indirizzo IP del server di posta, ad esempio smtp.example.com.",
+      "fromEmailHint": "Molti server accettano solo un indirizzo che appartiene all'account indicato sopra."
     },
     "password": {
       "configured": "Password configurata",
@@ -542,12 +573,19 @@
       "incomplete": "La prova non è stata completata (test con {{mode}}).",
       "duration": "Completata in {{ms}} ms.",
       "failedAt": "Interrotta a: {{stage}} (test con {{mode}})."
+    },
+    "groups": {
+      "server": "Server",
+      "serverHint": "Dove si connette Palmyra per inviare e-mail.",
+      "auth": "Autenticazione",
+      "authHint": "L'account con cui Palmyra accede al server di posta.",
+      "sender": "Mittente",
+      "senderHint": "Come appaiono i messaggi di Palmyra nella posta in arrivo dei destinatari."
     }
   },
   "providers": {
     "title": "Provider di identità",
     "description": "Consenti alle persone di accedere con provider OpenID Connect o OAuth2. I segreti del client sono in sola scrittura e non vengono mai più mostrati.",
-    "add": "Aggiungi provider",
     "global": {
       "label": "Consenti l'accesso esterno",
       "hint": "Se disattivato, nella pagina di accesso non viene offerto alcun provider.",
@@ -559,10 +597,10 @@
     },
     "list": {
       "title": "Provider",
-      "label": "Provider di identità"
+      "label": "Provider di identità",
+      "available": "Provider integrati"
     },
     "row": {
-      "position": "Posizione {{position}} di {{total}}",
       "protocol": {
         "oidc": "OpenID Connect",
         "oauth2": "OAuth2"
@@ -578,25 +616,16 @@
         "configured": "Segreto del client configurato",
         "missing": "Nessun segreto del client"
       },
-      "autoProvision": {
-        "on": "Creazione automatica attiva",
-        "off": "Creazione automatica disattivata"
-      },
-      "emailLinking": {
-        "on": "Collegamento via e-mail attivo",
-        "off": "Collegamento via e-mail disattivato"
-      },
-      "linkedUsers": "Account collegati: {{total}}",
       "drag": "Trascina per riordinare",
       "moveUp": "Sposta {{name}} su",
       "moveDown": "Sposta {{name}} giù",
       "toggle": "Attiva {{name}}",
-      "test": "Testa",
       "testLabel": "Testa {{name}}",
       "edit": "Modifica",
       "editLabel": "Modifica {{name}}",
-      "delete": "Elimina",
-      "deleteLabel": "Elimina {{name}}"
+      "deleteLabel": "Elimina {{name}}",
+      "more": "Altre azioni per {{name}}",
+      "notConfigured": "Non configurato"
     },
     "redirectUri": {
       "label": "URI di reindirizzamento",
@@ -629,8 +658,7 @@
       "done": "Provider eliminato."
     },
     "editor": {
-      "createTitle": "Aggiungi provider",
-      "editTitle": "Modifica {{name}}"
+      "createTitle": "Aggiungi provider"
     },
     "discovery": {
       "run": "Rileva impostazioni",
@@ -714,6 +742,7 @@
         "manualLinking": "Le persone possono sempre collegare questo provider manualmente dalle impostazioni di sicurezza, qualunque cosa dicano queste impostazioni."
       },
       "redirectAfterCreate": "L'URI di reindirizzamento viene mostrato dopo la creazione del provider.",
+      "createdNotice": "{{name}} è stato aggiunto. Inserisci l’URI di reindirizzamento qui sotto nel tuo provider.",
       "create": "Aggiungi provider",
       "save": "Salva modifiche",
       "validation": {
@@ -723,7 +752,8 @@
         "slugTaken": "Questo slug è già usato da un altro provider.",
         "rejected": "Il server ha rifiutato questo valore."
       }
-    }
+    },
+    "addCustom": "Aggiungi provider personalizzato"
   },
   "passwordLogin": {
     "title": "Accesso con password",

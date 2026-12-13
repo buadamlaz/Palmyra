@@ -14,6 +14,7 @@ type Security = Schemas["SecuritySettings"];
 type Quotas = Schemas["QuotaSettings"];
 type PublicLinks = Schemas["PublicLinkSettings"];
 type Smtp = Schemas["SmtpSettings"];
+type Network = Schemas["NetworkSettings"];
 
 const API = "*/api/v1";
 
@@ -141,7 +142,6 @@ export function defaultSettings() {
     defaultLocale: "en-US",
     hideVersion: false,
     poweredByVisible: true,
-    thumbnailSourceLimit: "128MiB",
   };
   const security: Security = {
     passwordMinLength: 8,
@@ -177,7 +177,16 @@ export function defaultSettings() {
     allowSelfSignedCertificate: false,
     noAuth: false,
   };
-  return { general, security, quotas, "public-links": publicLinks, smtp };
+  const network: Network = {
+    publicUrl: null,
+    lanAccessEnabled: true,
+    lanHostnames: [],
+    publicUrlLocked: false,
+    lanAccessLocked: false,
+    effectivePublicUrl: "http://localhost:5487",
+    trustProxyConfigured: false,
+  };
+  return { general, security, quotas, "public-links": publicLinks, smtp, network };
 }
 
 export type SettingsGroupName = keyof ReturnType<typeof defaultSettings>;
@@ -241,6 +250,7 @@ const SENSITIVE = new Set([
   "email-cancel",
   "settings-security",
   "settings-smtp",
+  "settings-network",
   "smtp-test",
 ]);
 
@@ -391,6 +401,13 @@ export function installAdminServer({
       if (failure !== undefined) {
         return failure;
       }
+      // As the server: every account gets a local password, none is SSO-only.
+      const password = body.password;
+      if (typeof password !== "string" || password === "") {
+        return errorEnvelope("VALIDATION_ERROR", 422, "req-password-required", {
+          details: { fields: ["password"] },
+        });
+      }
       if (
         state.users.some((user) => user.email.toLowerCase() === String(body.email).toLowerCase())
       ) {
@@ -403,7 +420,7 @@ export function installAdminServer({
       ) {
         return errorEnvelope("USER_USERNAME_TAKEN", 409, "req-username-taken");
       }
-      if (typeof body.password === "string" && body.password.length < 8) {
+      if (password.length < 8) {
         return errorEnvelope("PASSWORD_POLICY_VIOLATION", 422, "req-policy", {
           details: { minLength: 8 },
         });
@@ -416,9 +433,8 @@ export function installAdminServer({
         email: String(body.email),
         role: String(body.role),
         isActive: body.isActive !== false,
-        hasLocalPassword: typeof body.password === "string",
-        mustChangePassword:
-          typeof body.password === "string" && body.requirePasswordChange !== false,
+        hasLocalPassword: true,
+        mustChangePassword: body.requirePasswordChange !== false,
         usedBytes: 0,
         sessionCount: 0,
         quotaBytes: typeof body.quotaBytes === "number" ? body.quotaBytes : null,
@@ -674,35 +690,63 @@ export function installAdminServer({
       state.actions.push("invite-revoke");
       return new HttpResponse(null, { status: 204 });
     }),
-    ...(["general", "security", "quotas", "public-links", "smtp"] as const).flatMap((group) => [
-      http.get(`${API}/admin/settings/${group}`, () => {
-        state.calls.settings[group] = (state.calls.settings[group] ?? 0) + 1;
-        return HttpResponse.json(state.settings[group]);
+    http.get(`${API}/admin/settings`, () =>
+      HttpResponse.json({
+        ...state.settings,
+        branding: {
+          logoMode: "default",
+          faviconMode: "default",
+          logoUrl: "/api/v1/public/branding/logo",
+          faviconUrl: "/api/v1/public/branding/favicon",
+        },
       }),
-      http.patch(`${API}/admin/settings/${group}`, async ({ request }) => {
-        const body = (await request.json()) as Record<string, unknown>;
-        (state.settingsPatches[group] ??= []).push(body);
-        const blocked = guard(`settings-${group}`);
-        if (blocked !== null) {
-          return blocked;
-        }
-        const failure = failures[`patch-${group}`]?.();
-        if (failure !== undefined) {
-          return failure;
-        }
-        Object.assign(state.settings[group], body);
-        if (group === "smtp") {
-          const patch = body as { password?: string | null };
-          if (typeof patch.password === "string") {
-            state.settings.smtp.passwordConfigured = true;
-          } else if (patch.password === null) {
-            state.settings.smtp.passwordConfigured = false;
+    ),
+    ...(["general", "security", "quotas", "public-links", "smtp", "network"] as const).flatMap(
+      (group) => [
+        http.get(`${API}/admin/settings/${group}`, () => {
+          state.calls.settings[group] = (state.calls.settings[group] ?? 0) + 1;
+          return HttpResponse.json(state.settings[group]);
+        }),
+        http.patch(`${API}/admin/settings/${group}`, async ({ request }) => {
+          const body = (await request.json()) as Record<string, unknown>;
+          (state.settingsPatches[group] ??= []).push(body);
+          const blocked = guard(`settings-${group}`);
+          if (blocked !== null) {
+            return blocked;
           }
-          delete (state.settings.smtp as unknown as Record<string, unknown>).password;
-        }
-        return HttpResponse.json(state.settings[group]);
-      }),
-    ]),
+          const failure = failures[`patch-${group}`]?.();
+          if (failure !== undefined) {
+            return failure;
+          }
+          if (group === "network") {
+            const network = state.settings.network;
+            if ("publicUrl" in body && network.publicUrlLocked) {
+              return errorEnvelope("PUBLIC_URL_LOCKED", 409, "req-public-url-locked");
+            }
+            if ("publicUrl" in body) {
+              const next = body.publicUrl;
+              network.publicUrl = typeof next === "string" && next !== "" ? next : null;
+              network.effectivePublicUrl = network.publicUrl ?? "http://localhost:5487";
+            }
+            const rest: Record<string, unknown> = { ...body };
+            delete rest.publicUrl;
+            Object.assign(network, rest);
+            return HttpResponse.json(network);
+          }
+          Object.assign(state.settings[group], body);
+          if (group === "smtp") {
+            const patch = body as { password?: string | null };
+            if (typeof patch.password === "string") {
+              state.settings.smtp.passwordConfigured = true;
+            } else if (patch.password === null) {
+              state.settings.smtp.passwordConfigured = false;
+            }
+            delete (state.settings.smtp as unknown as Record<string, unknown>).password;
+          }
+          return HttpResponse.json(state.settings[group]);
+        }),
+      ],
+    ),
     http.post(`${API}/admin/settings/smtp/test`, async ({ request }) => {
       const body = (await request.json()) as { to: string; useUnsavedSettings?: unknown };
       state.smtpTestBodies.push(body);

@@ -154,8 +154,6 @@
     "anonymous": "Anonyme",
     "receivedAt": "Reçu",
     "noFiles": "Rien reçu pour l’instant",
-    "preview": "Ouvrir",
-    "previewNamed": "Ouvrir {{name}}",
     "download": "Télécharger",
     "downloadNamed": "Télécharger {{name}}",
     "downloadAll": "Tout télécharger (ZIP)",

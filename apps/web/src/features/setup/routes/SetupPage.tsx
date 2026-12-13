@@ -46,6 +46,7 @@ export function SetupPage({ defaultLocale, supportedLocales, onSetupFinished }: 
         defaultLocale={defaultLocale}
         supportedLocales={supportedLocales}
         passwordMinLength={alreadyCompleted ? undefined : status.data?.passwordMinLength}
+        lockedPublicUrl={status.data?.lockedPublicUrl}
         onSetupFinished={onSetupFinished}
       />
     </>

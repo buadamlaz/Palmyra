@@ -25,15 +25,10 @@
   "actions": {
     "download": "Scarica",
     "downloadNamed": "Scarica {{name}}",
-    "preview": "Anteprima di {{name}}",
-    "close": "Chiudi",
     "reopen": "Apri di nuovo",
     "downloadAll": "Scarica tutto",
     "downloadSelected": "Scarica selezionati",
     "clearSelection": "Annulla selezione"
-  },
-  "preview": {
-    "unavailable": "Questo file non può essere mostrato qui. Scaricalo invece."
   },
   "empty": {
     "title": "Questa condivisione non contiene file",
@@ -73,11 +68,11 @@
     "remove": "Rimuovi {{name}}",
     "fields": {
       "name": "Il tuo nome",
-      "email": "La tua email",
+      "email": "La tua e-mail",
       "note": "Nota",
       "password": "Password",
       "required": "Questo campo è obbligatorio.",
-      "emailInvalid": "Inserisci un indirizzo email valido."
+      "emailInvalid": "Inserisci un indirizzo e-mail valido."
     },
     "problem": {
       "type": "Questo tipo di file non è accettato.",

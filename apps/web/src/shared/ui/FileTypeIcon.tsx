@@ -14,8 +14,6 @@ import {
 } from "@tabler/icons-react";
 import { theme } from "antd";
 
-export type PreviewKind = "image" | "video" | "audio" | "pdf" | "text";
-
 const TEXT_TYPES = new Set([
   "application/json",
   "application/xml",
@@ -37,27 +35,6 @@ const ARCHIVE_TYPES = new Set([
 
 function baseType(contentType: string): string {
   return (contentType.split(";")[0] ?? "").trim().toLowerCase();
-}
-
-/** How the browser can show a file, from the type the server stored; `null` for none. */
-export function previewKind(contentType: string): PreviewKind | null {
-  const type = baseType(contentType);
-  if (type.startsWith("image/") && type !== "image/svg+xml") {
-    return "image";
-  }
-  if (type.startsWith("video/")) {
-    return "video";
-  }
-  if (type.startsWith("audio/")) {
-    return "audio";
-  }
-  if (type === "application/pdf") {
-    return "pdf";
-  }
-  if (type.startsWith("text/") || TEXT_TYPES.has(type)) {
-    return "text";
-  }
-  return null;
 }
 
 const WORD_TYPES = new Set([
@@ -105,6 +82,26 @@ const GLYPHS: Record<Tone, Icon> = {
   other: IconFile,
 };
 
+/** The icon family of a media, PDF or text type; `null` for any other. */
+function mediaTone(type: string): Tone | null {
+  if (type.startsWith("image/") && type !== "image/svg+xml") {
+    return "image";
+  }
+  if (type.startsWith("video/")) {
+    return "video";
+  }
+  if (type.startsWith("audio/")) {
+    return "audio";
+  }
+  if (type === "application/pdf") {
+    return "pdf";
+  }
+  if (type.startsWith("text/") || TEXT_TYPES.has(type)) {
+    return "text";
+  }
+  return null;
+}
+
 function toneOf(contentType: string | null): Tone {
   if (contentType === null) {
     return "folder";
@@ -122,7 +119,7 @@ function toneOf(contentType: string | null): Tone {
   if (ARCHIVE_TYPES.has(type)) {
     return "archive";
   }
-  return previewKind(contentType) ?? "other";
+  return mediaTone(type) ?? "other";
 }
 
 /**

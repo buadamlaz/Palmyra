@@ -8,12 +8,7 @@ import { z } from "zod";
 import { localeOptions } from "../../../shared/format/locale";
 import { FormField } from "../../../shared/ui/FormField";
 import { useUpdateGeneralSettings } from "../api/mutations";
-import {
-  type GeneralPatch,
-  type GeneralSettings,
-  THUMBNAIL_LIMITS,
-  type ThumbnailSourceLimit,
-} from "../types";
+import type { GeneralPatch, GeneralSettings } from "../types";
 import { FeedbackAlerts, useActionFeedback } from "./ActionFeedback";
 import { changedKeys, mapSettingsError } from "./settingsErrors";
 
@@ -23,7 +18,6 @@ interface GeneralValues {
   defaultLocale: string;
   showVersion: boolean;
   poweredByVisible: boolean;
-  thumbnailSourceLimit: ThumbnailSourceLimit;
 }
 
 const FIELD_OF_KEY: Readonly<Record<string, keyof GeneralValues>> = {
@@ -32,7 +26,6 @@ const FIELD_OF_KEY: Readonly<Record<string, keyof GeneralValues>> = {
   defaultLocale: "defaultLocale",
   hideVersion: "showVersion",
   poweredByVisible: "poweredByVisible",
-  thumbnailSourceLimit: "thumbnailSourceLimit",
 };
 
 function valuesOf(settings: GeneralSettings): GeneralValues {
@@ -42,7 +35,6 @@ function valuesOf(settings: GeneralSettings): GeneralValues {
     defaultLocale: settings.defaultLocale,
     showVersion: !settings.hideVersion,
     poweredByVisible: settings.poweredByVisible,
-    thumbnailSourceLimit: settings.thumbnailSourceLimit,
   };
 }
 
@@ -53,7 +45,6 @@ function patchOf(current: GeneralSettings, values: GeneralValues): GeneralPatch 
     defaultLocale: values.defaultLocale,
     hideVersion: !values.showVersion,
     poweredByVisible: values.poweredByVisible,
-    thumbnailSourceLimit: values.thumbnailSourceLimit,
   });
 }
 
@@ -64,7 +55,6 @@ function generalSchema(t: TFunction<"admin">) {
     defaultLocale: z.string().min(1, t("validation.required")),
     showVersion: z.boolean(),
     poweredByVisible: z.boolean(),
-    thumbnailSourceLimit: z.enum(THUMBNAIL_LIMITS),
   });
 }
 
@@ -180,32 +170,6 @@ export function GeneralSettingsForm({ settings, locales }: GeneralSettingsFormPr
                         value={field.value}
                         onChange={field.onChange}
                         options={options}
-                      />
-                    )}
-                  />
-                )}
-              </FormField>
-            </div>
-            <div style={{ flex: "1 1 240px" }}>
-              <FormField
-                id={id("thumbnailSourceLimit")}
-                label={t("settings.general.thumbnailSourceLimit")}
-                error={errors.thumbnailSourceLimit?.message}
-                extra={t("settings.general.thumbnailSourceLimitHint")}
-              >
-                {(control_) => (
-                  <Controller
-                    name="thumbnailSourceLimit"
-                    control={control}
-                    render={({ field }) => (
-                      <Select<ThumbnailSourceLimit>
-                        {...control_}
-                        value={field.value}
-                        onChange={field.onChange}
-                        options={THUMBNAIL_LIMITS.map((limit) => ({
-                          value: limit,
-                          label: t(`settings.general.thumbnailLimits.${limit}`),
-                        }))}
                       />
                     )}
                   />

@@ -71,8 +71,6 @@
     "reverseShareSession": "Yükleme oturumunuz sona erdi. Linki yeniden açın.",
     "batchDeleteFailed": "Seçilen öğelerin hiçbiri silinemedi.",
     "rangeNotSatisfiable": "Dosyanın istenen bölümü kullanılamıyor. İndirmeyi yeniden başlatın.",
-    "previewUnsupported": "Bu dosya türü önizlenemiyor. Açmak için indirin.",
-    "previewTooLarge": "Bu dosya önizleme için çok büyük. Tamamını görmek için indirin.",
     "storageUnavailable": "Dosya depolama geçici olarak kullanılamıyor. Daha sonra tekrar deneyin.",
     "storageFull": "Sunucunun depolama alanı dolu. Yöneticinize başvurun.",
     "quotaExceeded": "Bu işlem depolama kotanızı aşardı. Yer açın veya yöneticinizden kotayı artırmasını isteyin.",
@@ -147,6 +145,12 @@
     "proxyTimeout": "Proxy, Palmyra'yı beklerken zaman aşımına uğradı. Birazdan tekrar deneyin.",
     "unexpectedResponse": "Sunucu beklenmeyen bir yanıt gönderdi. Tekrar deneyin; sorun devam ederse istek kimliğiyle birlikte yöneticinize başvurun.",
     "unexpected": "Palmyra bu işlemi tamamlayamadı. Sorun devam ederse aşağıdaki ayrıntılarla birlikte yöneticinize başvurun.",
-    "archiveTooLarge": "Seçim tek bir ZIP için çok fazla dosya içeriyor. Daha az öğe seçin."
+    "archiveTooLarge": "Seçim tek bir ZIP için çok fazla dosya içeriyor. Daha az öğe seçin.",
+    "brandingImageInvalid": "Görsel okunamadı ya da belirtilen türde değil.",
+    "brandingImageDimensions": "Görselin genişliği veya yüksekliği izin verilen aralığın dışında.",
+    "brandingImageTooLarge": "Görsel, sunucunun izin verdiğinden büyük.",
+    "hostNotAllowed": "Palmyra bu adrese gelen istekleri kabul etmiyor. Palmyra'yı dış adresinden ya da yerel ağ adresinden açın.",
+    "publicUrlLocked": "Dış adres sunucu ortamında belirlenmiş; burada değiştirilemez.",
+    "providerPublicUrlOnly": "Çoklu oturum açma (SSO) yalnızca dış adres üzerinden kullanılabilir."
   }
 }

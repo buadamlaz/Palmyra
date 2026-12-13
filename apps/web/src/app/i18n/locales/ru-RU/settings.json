@@ -42,10 +42,13 @@
         "rose": "Розовый",
         "slate": "Сланцевый"
       }
-    },
-    "locale": {
-      "label": "Язык"
     }
+  },
+  "language": {
+    "title": "Язык",
+    "description": "Язык Palmyra на всех ваших устройствах и в письмах.",
+    "label": "Язык",
+    "siteDefault": "Язык сайта по умолчанию ({{name}})"
   },
   "security": {
     "password": {

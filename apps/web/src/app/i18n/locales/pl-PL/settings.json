@@ -42,10 +42,13 @@
         "rose": "Różowy",
         "slate": "Łupkowy"
       }
-    },
-    "locale": {
-      "label": "Język"
     }
+  },
+  "language": {
+    "title": "Język",
+    "description": "Język, którego Palmyra używa na wszystkich Twoich urządzeniach i w e-mailach.",
+    "label": "Język",
+    "siteDefault": "Domyślny dla witryny ({{name}})"
   },
   "security": {
     "password": {

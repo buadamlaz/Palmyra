@@ -24,15 +24,10 @@
   "actions": {
     "download": "دانلود",
     "downloadNamed": "دانلود {{name}}",
-    "preview": "پیش‌نمایش {{name}}",
-    "close": "بستن",
     "reopen": "باز کردن دوباره",
     "downloadAll": "دانلود همه",
     "downloadSelected": "دانلود انتخاب‌شده‌ها",
     "clearSelection": "لغو انتخاب"
-  },
-  "preview": {
-    "unavailable": "این فایل را نمی‌توان اینجا نمایش داد. به‌جای آن دانلودش کنید."
   },
   "empty": {
     "title": "این اشتراک فایلی ندارد",

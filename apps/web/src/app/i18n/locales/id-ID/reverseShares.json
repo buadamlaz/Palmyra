@@ -150,8 +150,6 @@
     "anonymous": "Anonim",
     "receivedAt": "Diterima",
     "noFiles": "Belum ada yang diterima",
-    "preview": "Buka",
-    "previewNamed": "Buka {{name}}",
     "download": "Unduh",
     "downloadNamed": "Unduh {{name}}",
     "downloadAll": "Unduh semua (ZIP)",

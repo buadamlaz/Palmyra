@@ -74,6 +74,7 @@ export const RETRY_CLASS: Readonly<Record<ErrorCode, RetryClass>> = {
   CSRF_TOKEN_MISSING: "never",
   CSRF_TOKEN_INVALID: "never",
   ORIGIN_NOT_ALLOWED: "never",
+  HOST_NOT_ALLOWED: "never",
   IDEMPOTENCY_KEY_CONFLICT: "never",
   BATCH_TOO_LARGE: "never",
   BATCH_DELETE_FAILED: "never",
@@ -104,8 +105,6 @@ export const RETRY_CLASS: Readonly<Record<ErrorCode, RetryClass>> = {
   REVERSE_SHARE_SESSION_REQUIRED: "never",
   LINK_MAIL_DISABLED: "never",
   RANGE_NOT_SATISFIABLE: "never",
-  PREVIEW_UNSUPPORTED: "never",
-  PREVIEW_TOO_LARGE: "never",
   ARCHIVE_TOO_LARGE: "never",
   QUOTA_EXCEEDED: "never",
   FILE_TOO_LARGE: "never",
@@ -129,6 +128,9 @@ export const RETRY_CLASS: Readonly<Record<ErrorCode, RetryClass>> = {
   STORAGE_SIZE_MISMATCH: "never",
   STORAGE_PERMISSION_DENIED: "never",
   BRANDING_ASSET_UNKNOWN: "never",
+  BRANDING_IMAGE_INVALID: "never",
+  BRANDING_IMAGE_DIMENSIONS_INVALID: "never",
+  BRANDING_IMAGE_TOO_LARGE: "never",
   SETTING_UNKNOWN: "never",
   SETTING_VALUE_INVALID: "never",
   SETTING_BELOW_FLOOR: "never",
@@ -155,6 +157,8 @@ export const RETRY_CLASS: Readonly<Record<ErrorCode, RetryClass>> = {
   IDENTITY_LINK_LAST_LOGIN_PATH: "never",
   PASSWORD_LOGIN_DISABLE_UNSAFE: "never",
   NO_VALIDATED_PROVIDER: "never",
+  PUBLIC_URL_LOCKED: "never",
+  PROVIDER_PUBLIC_URL_ONLY: "never",
 };
 
 const MAX_RETRIES: Readonly<Record<RetryClass, number>> = {

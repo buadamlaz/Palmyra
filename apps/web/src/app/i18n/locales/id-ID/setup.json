@@ -6,6 +6,10 @@
   "appName": "Nama instans",
   "locale": "Bahasa",
   "localeHelp": "Menjadi bahasa default untuk instans ini dan akun Anda. Masing-masing dapat diubah nanti.",
+  "publicUrl": "Alamat publik (opsional)",
+  "publicUrlHint": "Diisi dengan alamat yang Anda gunakan untuk membuka halaman ini. Tautan yang Anda bagikan memakai alamat ini; akses lokal tetap berfungsi.",
+  "publicUrlLockedHint": "Ditetapkan oleh PALMYRA_BASE_URL di lingkungan server.",
+  "publicUrlHttpWarning": "Anda membuka halaman ini lewat http tanpa enkripsi di alamat internet. Akses dari internet memerlukan alamat https (misalnya lewat Caddy atau Cloudflare); setelah penyiapan, alamat ini tidak akan berfungsi lagi.",
   "firstName": "Nama depan",
   "lastName": "Nama belakang",
   "username": "Nama pengguna",
@@ -20,6 +24,7 @@
     "usernameLength": "Gunakan antara {{min}} dan {{max}} karakter.",
     "email": "Masukkan alamat email yang valid.",
     "passwordLength": "Gunakan minimal {{minLength}} karakter.",
-    "invalid": "Periksa nilai ini."
+    "invalid": "Periksa nilai ini.",
+    "publicUrl": "Masukkan alamat tanpa path, seperti https://files.example.com. http tanpa enkripsi hanya diizinkan di jaringan lokal."
   }
 }

@@ -19,6 +19,8 @@ export function bootstrapFixture(overrides: Partial<Bootstrap> = {}): Bootstrap 
     providers: [],
     poweredByVisible: true,
     version: "0.1.0",
+    publicUrl: null,
+    accessScope: "public",
     ...overrides,
   };
 }
@@ -52,6 +54,7 @@ export function meFixture({
       role,
       isActive: true,
       locale,
+      localeFollowsDefault: false,
       theme,
       accent,
       avatarUrl: null,

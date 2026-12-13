@@ -66,7 +66,7 @@ function createSchema(t: TFunction<"admin">) {
         .pipe(z.email(t("validation.email"))),
       role: z.enum(USER_ROLES),
       locale: z.string(),
-      password: z.string(),
+      password: z.string().min(1, required),
       requirePasswordChange: z.boolean(),
       isActive: z.boolean(),
       quotaMode: z.enum(["inherit", "custom"]),
@@ -96,9 +96,8 @@ function requestOf(values: CreateValues): CreateUserRequest {
     role: values.role,
     isActive: values.isActive,
     ...(values.locale === INSTANCE_LOCALE ? {} : { locale: values.locale }),
-    ...(values.password === ""
-      ? {}
-      : { password: values.password, requirePasswordChange: values.requirePasswordChange }),
+    password: values.password,
+    requirePasswordChange: values.requirePasswordChange,
     ...(quotaBytes === null ? {} : { quotaBytes }),
   };
 }
@@ -123,11 +122,20 @@ export function CreateUserModal({ open, locales, onClose, onCreated }: CreateUse
           onClose();
         }
       }}
-      footer={null}
+      // As the share dialogs: the buttons stay put and only the fields scroll.
+      footer={[
+        <Button key="cancel" onClick={onClose} disabled={submitting}>
+          {t("common.cancel")}
+        </Button>,
+        <Button key="submit" type="primary" htmlType="submit" form={formId} loading={submitting}>
+          {t("users.create.submit")}
+        </Button>,
+      ]}
       destroyOnHidden
       centered
-      width={560}
+      width={500}
       mask={{ closable: false }}
+      styles={{ body: { maxHeight: "calc(100vh - 220px)", overflowY: "auto" } }}
     >
       <CreateUserForm
         formId={formId}
@@ -164,7 +172,6 @@ function CreateUserForm({ formId, locales, onClose, onCreated, onBusy }: CreateU
     setFocus,
     formState: { errors },
   } = useForm<CreateValues>({ resolver: zodResolver(schema), defaultValues: DEFAULTS });
-  const hasPassword = useWatch({ control, name: "password" }) !== "";
   const customQuota = useWatch({ control, name: "quotaMode" }) === "custom";
   const options = useMemo(
     () => [
@@ -256,8 +263,13 @@ function CreateUserForm({ formId, locales, onClose, onCreated, onBusy }: CreateU
       }}
     >
       <Form layout="vertical" component={false} requiredMark={false} disabled={pending}>
-        <Flex vertical gap={token.marginSM}>
-          {failure === null ? null : <ErrorAlert error={failure} />}
+        {/* Each field keeps its own bottom margin, so the column adds none of its own. */}
+        <Flex vertical>
+          {failure === null ? null : (
+            <div style={{ marginBottom: token.marginSM }}>
+              <ErrorAlert error={failure} />
+            </div>
+          )}
           <Flex gap={token.marginSM} wrap>
             <div style={{ flex: "1 1 200px" }}>
               <FormField
@@ -362,9 +374,7 @@ function CreateUserForm({ formId, locales, onClose, onCreated, onBusy }: CreateU
             id={id("password")}
             label={t("users.create.password")}
             error={errors.password?.message}
-            extra={t(
-              hasPassword ? "users.create.passwordHintLocal" : "users.create.passwordHintSso",
-            )}
+            extra={t("users.create.passwordHintLocal")}
           >
             {(control_) => (
               <Controller
@@ -376,84 +386,78 @@ function CreateUserForm({ formId, locales, onClose, onCreated, onBusy }: CreateU
               />
             )}
           </FormField>
-          <Controller
-            name="requirePasswordChange"
-            control={control}
-            render={({ field }) => (
-              <Flex align="center" gap={token.marginXS}>
-                <Switch
-                  id={id("requirePasswordChange")}
-                  checked={hasPassword && field.value}
-                  disabled={!hasPassword || pending}
-                  onChange={field.onChange}
-                />
-                <label htmlFor={id("requirePasswordChange")}>
-                  {t("users.create.requirePasswordChange")}
-                </label>
-              </Flex>
-            )}
-          />
-          <Controller
-            name="isActive"
-            control={control}
-            render={({ field }) => (
-              <Flex align="center" gap={token.marginXS}>
-                <Switch
-                  id={id("isActive")}
-                  checked={field.value}
-                  disabled={pending}
-                  onChange={field.onChange}
-                />
-                <label htmlFor={id("isActive")}>{t("users.create.active")}</label>
-              </Flex>
-            )}
-          />
-          <Flex vertical gap={token.marginXS}>
-            <Typography.Text strong id={id("quotaLabel")}>
-              {t("users.create.quota")}
-            </Typography.Text>
+          <Flex vertical gap={token.marginSM}>
             <Controller
-              name="quotaMode"
+              name="requirePasswordChange"
               control={control}
               render={({ field }) => (
-                <Radio.Group
-                  aria-labelledby={id("quotaLabel")}
-                  value={field.value}
-                  onChange={field.onChange}
-                  options={[
-                    { value: "inherit", label: t("users.create.quotaInherit") },
-                    { value: "custom", label: t("users.create.quotaCustom") },
-                  ]}
-                />
+                <Flex align="center" gap={token.marginXS}>
+                  <Switch
+                    id={id("requirePasswordChange")}
+                    checked={field.value}
+                    disabled={pending}
+                    onChange={field.onChange}
+                  />
+                  <label htmlFor={id("requirePasswordChange")}>
+                    {t("users.create.requirePasswordChange")}
+                  </label>
+                </Flex>
               )}
             />
-            {customQuota ? (
-              <FormField
-                id={id("quota")}
-                label={t("users.create.quotaAmount")}
-                error={errors.quota?.message}
-                style={{ marginBottom: 0 }}
-              >
-                {(control_) => (
-                  <Controller
-                    name="quota"
-                    control={control}
-                    render={({ field }) => (
-                      <BytesInput {...control_} value={field.value} onChange={field.onChange} />
-                    )}
+            <Controller
+              name="isActive"
+              control={control}
+              render={({ field }) => (
+                <Flex align="center" gap={token.marginXS}>
+                  <Switch
+                    id={id("isActive")}
+                    checked={field.value}
+                    disabled={pending}
+                    onChange={field.onChange}
+                  />
+                  <label htmlFor={id("isActive")}>{t("users.create.active")}</label>
+                </Flex>
+              )}
+            />
+            <Flex vertical gap={token.marginXS}>
+              <Typography.Text strong id={id("quotaLabel")}>
+                {t("users.create.quota")}
+              </Typography.Text>
+              <Controller
+                name="quotaMode"
+                control={control}
+                render={({ field }) => (
+                  <Radio.Group
+                    aria-labelledby={id("quotaLabel")}
+                    value={field.value}
+                    onChange={field.onChange}
+                    options={[
+                      { value: "inherit", label: t("users.create.quotaInherit") },
+                      { value: "custom", label: t("users.create.quotaCustom") },
+                    ]}
                   />
                 )}
-              </FormField>
-            ) : null}
+              />
+              {customQuota ? (
+                <FormField
+                  id={id("quota")}
+                  label={t("users.create.quotaAmount")}
+                  error={errors.quota?.message}
+                  style={{ marginBottom: 0 }}
+                >
+                  {(control_) => (
+                    <Controller
+                      name="quota"
+                      control={control}
+                      render={({ field }) => (
+                        <BytesInput {...control_} value={field.value} onChange={field.onChange} />
+                      )}
+                    />
+                  )}
+                </FormField>
+              ) : null}
+            </Flex>
           </Flex>
-        </Flex>
-        <Flex justify="end" gap={token.marginXS} style={{ marginTop: token.marginLG }}>
-          <Button onClick={onClose} disabled={pending}>
-            {t("common.cancel")}
-          </Button>
-          <Button type="primary" htmlType="submit" loading={pending}>
-            {t("users.create.submit")}
-          </Button>
         </Flex>
       </Form>
     </form>

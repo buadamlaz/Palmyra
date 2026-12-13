@@ -1,5 +1,5 @@
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Button, Divider, Flex, Form, Input, Select, theme, Typography } from "antd";
+import { Alert, Button, Divider, Flex, Form, Input, Select, theme, Typography } from "antd";
 import type { TFunction } from "i18next";
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { Controller, type FieldPath, useForm } from "react-hook-form";
@@ -13,11 +13,28 @@ import {
   isApiErrorCode,
   presentError,
 } from "../../../shared/errors";
+import {
+  isLocalHttpHost,
+  isPublicOriginInput,
+  normalizeOriginInput,
+  suggestedPublicUrl,
+} from "../../../shared/api/publicOrigin";
+
+/**
+ * Setup opened over plain http on an internet address (a VPS by its IP):
+ * such an address cannot be the public one, so after setup it stops
+ * answering. Said up front, before the owner locks themselves out.
+ */
+function openedOverInternetHttp(location: Location = window.location): boolean {
+  return location.protocol === "http:" && !isLocalHttpHost(location.hostname);
+}
 import { localeOptions } from "../../../shared/format/locale";
 import { FormField } from "../../../shared/ui/FormField";
 import { type SetupRequest, useCompleteSetup } from "../api/mutations";
 
 export const DEFAULT_APP_NAME = "Palmyra";
+
+const PUBLIC_URL_EXAMPLE = "https://files.example.com";
 
 const DISPLAY_TEXT_MAX = 100;
 const USERNAME_MIN = 3;
@@ -25,11 +42,15 @@ const USERNAME_MAX = 64;
 const EMAIL_MAX = 254;
 const EMAIL_SHAPE = /^[^\s@]+@[^\s@]+$/;
 
-type SetupField = FieldPath<SetupRequest>;
+/** The form keeps the optional public address as text; blank means none. */
+type SetupValues = Omit<SetupRequest, "publicUrl"> & { publicUrl: string };
+
+type SetupField = FieldPath<SetupValues>;
 
 const SETUP_FIELDS: readonly SetupField[] = [
   "appName",
   "locale",
+  "publicUrl",
   "firstName",
   "lastName",
   "username",
@@ -79,7 +100,18 @@ function setupSchema(t: TFunction<"setup">, passwordMinLength: number) {
         error: t("validation.passwordLength", { minLength: passwordMinLength }),
       }),
     locale: z.string().min(1, required),
+    publicUrl: z
+      .string()
+      .refine((value) => normalizeOriginInput(value) === "" || isPublicOriginInput(value), {
+        error: t("validation.publicUrl"),
+      }),
   });
+}
+
+/** The request as sent: `publicUrl` only when one was typed. */
+function requestOf({ publicUrl, ...values }: SetupValues): SetupRequest {
+  const typed = normalizeOriginInput(publicUrl);
+  return typed === "" ? values : { ...values, publicUrl: typed };
 }
 
 function isSetupField(value: string): value is SetupField {
@@ -90,6 +122,8 @@ interface SetupFormProps {
   defaultLocale: string;
   supportedLocales: readonly string[];
   passwordMinLength: number | undefined;
+  /** `PALMYRA_BASE_URL`: shown read-only, never sent. */
+  lockedPublicUrl: string | undefined;
   onSetupFinished: () => Promise<void>;
 }
 
@@ -97,6 +131,7 @@ export function SetupForm({
   defaultLocale,
   supportedLocales,
   passwordMinLength,
+  lockedPublicUrl,
   onSetupFinished,
 }: SetupFormProps) {
   const { t } = useTranslation(["setup", "errors"]);
@@ -118,7 +153,7 @@ export function SetupForm({
     setError,
     setFocus,
     formState: { errors, isSubmitting },
-  } = useForm<SetupRequest>({
+  } = useForm<SetupValues>({
     resolver: zodResolver(schema),
     defaultValues: {
       appName: DEFAULT_APP_NAME,
@@ -128,6 +163,7 @@ export function SetupForm({
       email: "",
       password: "",
       locale: defaultLocale,
+      publicUrl: suggestedPublicUrl(),
     },
   });
 
@@ -151,7 +187,10 @@ export function SetupForm({
     if (error.code === "VALIDATION_ERROR") {
       const invalid = detailFields(error).filter(isSetupField);
       invalid.forEach((name) => {
-        setError(name, { type: "server", message: t("validation.invalid") });
+        setError(name, {
+          type: "server",
+          message: name === "publicUrl" ? t("validation.publicUrl") : t("validation.invalid"),
+        });
       });
       const [first] = invalid;
       if (first !== undefined) {
@@ -161,7 +200,7 @@ export function SetupForm({
     return false;
   }
 
-  async function submit(values: SetupRequest) {
+  async function submit(values: SetupValues) {
     if (inFlight.current) {
       return;
     }
@@ -169,7 +208,9 @@ export function SetupForm({
     setFailure(null);
     try {
       try {
-        await completeSetup.mutateAsync(values);
+        await completeSetup.mutateAsync(
+          requestOf(lockedPublicUrl === undefined ? values : { ...values, publicUrl: "" }),
+        );
       } catch (error) {
         if (isApiErrorCode(error, "SETUP_ALREADY_COMPLETED")) {
           setFailure(error);
@@ -255,6 +296,39 @@ export function SetupForm({
               />
             )}
           </FormField>
+          <FormField
+            id={id("publicUrl")}
+            label={t("publicUrl")}
+            error={errors.publicUrl?.message}
+            extra={lockedPublicUrl === undefined ? t("publicUrlHint") : t("publicUrlLockedHint")}
+          >
+            {(aria) =>
+              lockedPublicUrl !== undefined ? (
+                <Input {...aria} size="large" value={lockedPublicUrl} readOnly disabled />
+              ) : (
+                <Controller
+                  name="publicUrl"
+                  control={control}
+                  render={({ field }) => (
+                    <Input
+                      {...field}
+                      {...aria}
+                      size="large"
+                      type="url"
+                      inputMode="url"
+                      autoComplete="off"
+                      autoCapitalize="none"
+                      spellCheck={false}
+                      placeholder={PUBLIC_URL_EXAMPLE}
+                    />
+                  )}
+                />
+              )
+            }
+          </FormField>
+          {lockedPublicUrl === undefined && openedOverInternetHttp() ? (
+            <Alert type="warning" showIcon title={t("publicUrlHttpWarning")} />
+          ) : null}
         </section>
 
         <Divider style={{ marginBlock: token.marginXS, marginBlockEnd: token.marginLG }} />

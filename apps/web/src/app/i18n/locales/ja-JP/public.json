@@ -23,15 +23,10 @@
   "actions": {
     "download": "ダウンロード",
     "downloadNamed": "{{name}}をダウンロード",
-    "preview": "{{name}}をプレビュー",
-    "close": "閉じる",
     "reopen": "もう一度開く",
     "downloadAll": "すべてダウンロード",
     "downloadSelected": "選択項目をダウンロード",
     "clearSelection": "選択を解除"
-  },
-  "preview": {
-    "unavailable": "このファイルはここでは表示できません。代わりにダウンロードしてください。"
   },
   "empty": {
     "title": "この共有リンクにはファイルがありません",

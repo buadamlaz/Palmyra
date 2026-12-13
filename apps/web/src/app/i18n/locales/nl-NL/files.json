@@ -2,7 +2,6 @@
   "pageTitle": "Mijn bestanden",
   "actions": {
     "createFolder": "Map maken",
-    "preview": "Voorbeeld",
     "download": "Downloaden",
     "rename": "Hernoemen",
     "move": "Verplaatsen",
@@ -41,7 +40,8 @@
   },
   "selection": {
     "count": "Geselecteerd: {{count}}",
-    "clear": "Selectie wissen"
+    "clear": "Selectie wissen",
+    "label": "Acties voor de selectie"
   },
   "name": {
     "label": "Naam",
@@ -73,9 +73,6 @@
     "sharesWarning": "Deze shares verliezen items:",
     "partial": "Sommige items konden niet worden verwijderd. De lijst is vernieuwd.",
     "submit": "Verwijderen"
-  },
-  "preview": {
-    "unavailable": "Dit bestandstype kan niet worden bekeken. Download het om het te openen."
   },
   "description": {
     "label": "Beschrijving van {{name}}",

@@ -42,10 +42,13 @@
         "rose": "玫瑰色",
         "slate": "石板灰"
       }
-    },
-    "locale": {
-      "label": "语言"
     }
+  },
+  "language": {
+    "title": "语言",
+    "description": "Palmyra 在你所有设备和邮件中使用的语言。",
+    "label": "语言",
+    "siteDefault": "站点默认（{{name}}）"
   },
   "security": {
     "password": {

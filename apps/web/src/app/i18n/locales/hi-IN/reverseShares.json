@@ -152,8 +152,6 @@
     "anonymous": "अनाम",
     "receivedAt": "प्राप्त हुआ",
     "noFiles": "अभी तक कुछ प्राप्त नहीं हुआ",
-    "preview": "खोलें",
-    "previewNamed": "{{name}} खोलें",
     "download": "डाउनलोड करें",
     "downloadNamed": "{{name}} डाउनलोड करें",
     "downloadAll": "सभी डाउनलोड करें (ZIP)",

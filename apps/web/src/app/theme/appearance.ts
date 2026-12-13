@@ -122,12 +122,17 @@ export const PALMYRA_TOKENS = {
 /**
  * The Palmyra green per mode. Light: white text on #22812a is 4.95:1. Dark:
  * #3fae3a carries dark green text (#052e16, 5.2:1); white on it would fail AA.
+ * The dark algorithm darkens `colorPrimary` on buttons (to #399734, 4.01:1),
+ * so in dark mode the button colours are given directly: hover #4cbb46
+ * (about 5.9:1) and active #3aa535 (about 4.6:1).
  */
 export const PALMYRA_GREEN = {
   light: {
     primary: PALMYRA_PRIMARY_COLOR,
     link: "#1b6e22",
     onPrimary: null,
+    buttonHover: null,
+    buttonActive: null,
     primaryBg: "#ecf7ec",
     primaryBgHover: "#dcefdb",
   },
@@ -135,6 +140,8 @@ export const PALMYRA_GREEN = {
     primary: "#3fae3a",
     link: "#5cc755",
     onPrimary: "#052e16",
+    buttonHover: "#4cbb46",
+    buttonActive: "#3aa535",
     primaryBg: "#14281a",
     primaryBgHover: "#1a3421",
   },
@@ -144,6 +151,8 @@ export const PALMYRA_GREEN = {
     primary: string;
     link: string;
     onPrimary: string | null;
+    buttonHover: string | null;
+    buttonActive: string | null;
     primaryBg: string;
     primaryBgHover: string;
   }
@@ -171,6 +180,15 @@ export function composeTheme(
     },
     ...(green.onPrimary === null
       ? {}
-      : { components: { Button: { primaryColor: green.onPrimary } } }),
+      : {
+          components: {
+            Button: {
+              primaryColor: green.onPrimary,
+              colorPrimary: green.primary,
+              colorPrimaryHover: green.buttonHover,
+              colorPrimaryActive: green.buttonActive,
+            },
+          },
+        }),
   };
 }

@@ -71,8 +71,6 @@
     "reverseShareSession": "上传会话已结束。请重新打开链接。",
     "batchDeleteFailed": "所选项目均无法删除。",
     "rangeNotSatisfiable": "所请求的文件部分不可用。请重新开始下载。",
-    "previewUnsupported": "无法预览此类文件。请下载后打开。",
-    "previewTooLarge": "此文件太大，无法预览。请下载后查看完整内容。",
     "storageUnavailable": "文件存储暂时不可用。请稍后重试。",
     "storageFull": "服务器存储空间已满。请联系管理员。",
     "quotaExceeded": "此操作将超出你的存储配额。请释放空间，或请管理员提高配额。",
@@ -147,6 +145,12 @@
     "proxyTimeout": "代理等待 Palmyra 响应超时。请稍后重试。",
     "unexpectedResponse": "服务器返回了 Palmyra 意料之外的响应。请重试；如果问题持续存在，请携带请求 ID 联系管理员。",
     "unexpected": "Palmyra 无法完成此操作。如果问题持续存在，请联系管理员并提供以下详细信息。",
-    "archiveTooLarge": "所选文件过多，无法打包为一个 ZIP。请减少选择。"
+    "archiveTooLarge": "所选文件过多，无法打包为一个 ZIP。请减少选择。",
+    "brandingImageInvalid": "无法读取图片，或图片不是声明的类型。",
+    "brandingImageDimensions": "图片的宽度或高度超出允许范围。",
+    "brandingImageTooLarge": "图片超过服务器允许的大小。",
+    "hostNotAllowed": "Palmyra 不接受发往此地址的请求。请通过其公网地址或本地地址打开。",
+    "publicUrlLocked": "公网地址由服务器环境设置，无法在此更改。",
+    "providerPublicUrlOnly": "单点登录（SSO）仅在公网地址上可用。"
   }
 }

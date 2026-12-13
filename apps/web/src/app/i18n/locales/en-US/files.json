@@ -2,7 +2,6 @@
   "pageTitle": "My Files",
   "actions": {
     "createFolder": "Create folder",
-    "preview": "Preview",
     "download": "Download",
     "rename": "Rename",
     "move": "Move",
@@ -41,7 +40,8 @@
   },
   "selection": {
     "count": "Selected: {{count}}",
-    "clear": "Clear selection"
+    "clear": "Clear selection",
+    "label": "Actions for the selection"
   },
   "name": {
     "label": "Name",
@@ -73,9 +73,6 @@
     "sharesWarning": "These shares will lose items:",
     "partial": "Some items could not be deleted. The list has been refreshed.",
     "submit": "Delete"
-  },
-  "preview": {
-    "unavailable": "This file type cannot be previewed. Download it to open it."
   },
   "description": {
     "label": "Description of {{name}}",

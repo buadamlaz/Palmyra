@@ -47,7 +47,7 @@
     "unlimited": "Obegränsad"
   },
   "storage": {
-    "usedOf": "{{used}} av {{quota}}",
+    "usedOf": "{{used}} / {{quota}}",
     "usedOfUnlimited": "{{used}} · Obegränsad",
     "overQuota": "Över kvoten",
     "usageLabel": "Lagringsanvändning"
@@ -65,14 +65,12 @@
     "showing": "Visar {{shown}}",
     "showingOf": "Visar {{shown}} av {{total}}",
     "pageSize": "Rader per sida",
-    "perPage": "{{size}} per sida",
+    "perPage": "{{size}} / sida",
     "first": "Första sidan",
     "previous": "Föregående",
     "next": "Nästa"
   },
   "users": {
-    "title": "Användare",
-    "description": "Skapa konton, hantera åtkomst och följ lagringen i den här instansen.",
     "views": {
       "label": "Användare eller inbjudningar",
       "users": "Användare",
@@ -84,9 +82,9 @@
     "neverSignedIn": "Aldrig",
     "columns": {
       "user": "Användare",
+      "email": "E-post",
       "role": "Roll",
       "status": "Status",
-      "security": "Konto",
       "storage": "Lagring",
       "lastSignIn": "Senaste inloggning",
       "actions": "Åtgärder"
@@ -94,6 +92,8 @@
     "actions": {
       "label": "Åtgärder för {{name}}",
       "view": "Visa detaljer",
+      "makeAdmin": "Gör till administratör",
+      "makeUser": "Gör till vanlig användare",
       "activate": "Återaktivera",
       "deactivate": "Inaktivera",
       "unlock": "Lås upp"
@@ -106,7 +106,8 @@
     "notice": {
       "activated": "Användaren har återaktiverats.",
       "deactivated": "Användaren har inaktiverats.",
-      "unlocked": "Kontot har låsts upp."
+      "unlocked": "Kontot har låsts upp.",
+      "roleChanged": "Rollen har ändrats. Användaren loggades ut överallt."
     },
     "empty": {
       "filtered": "Inga användare matchar de här filtren.",
@@ -144,8 +145,7 @@
       "locale": "Språk",
       "instanceLocale": "Instansens standard",
       "password": "Tillfälligt lösenord",
-      "passwordHintLocal": "Användaren loggar in med det här lösenordet. Dela det via en säker kanal.",
-      "passwordHintSso": "Valfritt. Lämna tomt för att skapa ett konto utan lokalt lösenord, för inloggning via en extern leverantör.",
+      "passwordHintLocal": "Obligatoriskt. Användaren loggar in med det här tillfälliga lösenordet; dela det via en säker kanal.",
       "requirePasswordChange": "Kräv nytt lösenord vid första inloggningen",
       "active": "Kontot är aktivt",
       "quota": "Lagringskvot",
@@ -383,7 +383,6 @@
     }
   },
   "settings": {
-    "title": "Säkerhet och policyer",
     "description": "Policyer för hela instansen. Varje avsnitt sparas för sig.",
     "save": "Spara ändringar",
     "saved": "Inställningarna sparades.",
@@ -400,17 +399,30 @@
       "appName": "Instansens namn",
       "appDescription": "Beskrivning",
       "defaultLocale": "Standardspråk",
-      "thumbnailSourceLimit": "Källgräns för miniatyrer",
-      "thumbnailSourceLimitHint": "Den största bilden som Palmyra skapar en miniatyr för.",
-      "thumbnailLimits": {
-        "64MiB": "64 MiB",
-        "128MiB": "128 MiB",
-        "256MiB": "256 MiB",
-        "512MiB": "512 MiB",
-        "unlimited": "Ingen gräns"
-      },
       "showVersion": "Visa Palmyras versionsnummer",
       "poweredByVisible": "Visa ”Powered by Palmyra”"
+    },
+    "network": {
+      "title": "Offentlig adress",
+      "description": "Adressen som länkar skapas med, och åtkomst från ditt lokala nätverk.",
+      "publicUrl": "Offentlig URL",
+      "publicUrlHint": "Delnings-, e-post- och SSO-länkar skapas med den här adressen. Åtkomst via det lokala nätverket fortsätter att fungera.",
+      "lockedHint": "Anges av PALMYRA_BASE_URL i servermiljön.",
+      "proxyHint": "Bakom Cloudflare Tunnel eller en omvänd proxy: behåll den ursprungliga Host-headern och sätt PALMYRA_TRUST_PROXY till proxyns adress.",
+      "lanAccess": "Åtkomst via lokalt nätverk",
+      "lanAccessHint": "Privata IP-adresser godkänns automatiskt. Lokala anslutningar kan använda okrypterad http.",
+      "lanLockedHint": "Styrs av PALMYRA_LAN_ACCESS i servermiljön.",
+      "lanHostnames": "Extra lokala namn",
+      "lanHostnamesHint": "Namn som palmyra.lan som leder till den här servern i ditt nätverk. Högst 10.",
+      "invalidUrl": "Ange en adress utan sökväg, till exempel https://files.example.com. Okrypterad http tillåts bara i det lokala nätverket.",
+      "lockedError": "Den offentliga adressen anges av PALMYRA_BASE_URL och kan inte ändras här.",
+      "confirm": {
+        "title": "Den här adressen slutar fungera",
+        "publicBody": "Du är ansluten via {{origin}}. Efter att du sparat öppnas inte den här adressen. Länkar som delats med den slutar fungera, och pågående uppladdningar och ofullständiga SSO-inloggningar avbryts.",
+        "localBody": "Du är ansluten via {{origin}}. Efter att du sparat öppnas inte den här adressen. Du når Palmyra via den publika adressen ({{publicUrl}}). Om du låser ute dig själv, sätt PALMYRA_LAN_ACCESS=on i servermiljön och starta om (se återställningsguiden).",
+        "localBodyNoPublic": "Du är ansluten via {{origin}}. Efter att du sparat öppnas inte den här adressen. Om du låser ute dig själv, sätt PALMYRA_LAN_ACCESS=on i servermiljön och starta om (se återställningsguiden).",
+        "ok": "Spara ändå"
+      }
     },
     "security": {
       "title": "Inloggning och sessioner",
@@ -475,20 +487,41 @@
       "mailEnabledHint": "Mottagare av delningar och inbjudningar till mottagarlänkar får e-post från den här servern. Stäng av för att bara tillåta kopiering av länkar.",
       "mailHourly": "Länkmejl per timme (hela servern)",
       "mailHourlyHint": "Alla länkmejl som servern köar under en rullande timme, för alla användare tillsammans. Över gränsen väntar utskicket tills timmen har gått."
+    },
+    "logo": {
+      "title": "Logotyp",
+      "description": "Visas i sidofältet, på inloggningssidorna och på offentliga länkar.",
+      "preview": "Nuvarande logotyp",
+      "upload": "Ladda upp logotyp",
+      "uploadHint": "PNG, JPEG eller WebP, högst 1 MiB. En kvadratisk bild fungerar bäst.",
+      "faviconHint": "Logotypen används också som favicon i webbläsarfliken.",
+      "reset": "Återställ standard",
+      "uploaded": "Logotypen har uppdaterats.",
+      "restored": "Standardlogotypen har återställts.",
+      "resetDialog": {
+        "title": "Återställa standardlogotypen?",
+        "description": "Den uppladdade logotypen tas bort och standardlogotypen används igen, även som favicon.",
+        "confirm": "Återställ"
+      },
+      "errors": {
+        "type": "Välj en PNG-, JPEG- eller WebP-bild.",
+        "size": "Bilden är större än {{max}}. Välj en mindre fil.",
+        "empty": "Filen är tom. Välj en bild.",
+        "unreadable": "Bilden kunde inte läsas. Filen kan vara skadad; prova en annan.",
+        "typeMismatch": "Filens innehåll ({{detected}}) stämmer inte med filtypen. Spara den som PNG, JPEG eller WebP och försök igen.",
+        "dimensions": "Bilden är {{width}} × {{height}} pixlar. Varje sida måste vara mellan {{min}} och {{max}} pixlar."
+      }
     }
   },
   "smtp": {
-    "pageTitle": "SMTP",
+    "pageTitle": "E-post / SMTP",
     "pageDescription": "Utgående e-post för inbjudningar, lösenordsåterställningar och aviseringar.",
-    "title": "E-postserver",
-    "description": "Palmyra fungerar utan e-post. Funktioner som kräver e-post är otillgängliga tills den har konfigurerats.",
-    "enabledTag": "Aktiverad",
-    "disabledTag": "Inaktiverad",
     "fields": {
-      "enabled": "Skicka e-post via den här servern",
+      "enabled": "Skicka e-post (SMTP)",
       "host": "Värd",
       "port": "Port",
       "security": "Anslutningssäkerhet",
+      "securityNone": "Ingen (okrypterad)",
       "noAuth": "Servern kräver ingen autentisering",
       "username": "Användarnamn",
       "password": "Lösenord",
@@ -496,12 +529,10 @@
       "fromName": "Avsändarnamn",
       "fromEmail": "Avsändaradress",
       "allowSelfSigned": "Tillåt självsignerat certifikat",
-      "allowSelfSignedHint": "Endast för servrar du själv kontrollerar. Försvagar certifikatkontrollen."
-    },
-    "security": {
-      "starttls": "STARTTLS",
-      "implicit": "Implicit TLS",
-      "none": "Ingen"
+      "allowSelfSignedHint": "Endast för servrar du själv kontrollerar. Försvagar certifikatkontrollen.",
+      "enabledHint": "När det är på skickar Palmyra e-post via din SMTP-server.",
+      "hostHint": "E-postserverns namn eller IP-adress, till exempel smtp.example.com.",
+      "fromEmailHint": "Många servrar accepterar bara en adress som hör till kontot ovan."
     },
     "password": {
       "configured": "Lösenord konfigurerat",
@@ -541,12 +572,19 @@
       "incomplete": "Testet slutfördes inte (test med {{mode}}).",
       "duration": "Klart på {{ms}} ms.",
       "failedAt": "Stoppade vid: {{stage}} (test med {{mode}})."
+    },
+    "groups": {
+      "server": "Server",
+      "serverHint": "Dit Palmyra ansluter för att skicka e-post.",
+      "auth": "Autentisering",
+      "authHint": "Kontot som Palmyra loggar in med på e-postservern.",
+      "sender": "Avsändare",
+      "senderHint": "Hur meddelanden från Palmyra visas i mottagarnas inkorgar."
     }
   },
   "providers": {
     "title": "Identitetsleverantörer",
     "description": "Låt människor logga in med OpenID Connect- eller OAuth2-leverantörer. Klienthemligheter är skrivskyddade i efterhand och visas aldrig igen.",
-    "add": "Lägg till leverantör",
     "global": {
       "label": "Tillåt extern inloggning",
       "hint": "När det är av erbjuds ingen leverantör på inloggningssidan.",
@@ -558,10 +596,10 @@
     },
     "list": {
       "title": "Leverantörer",
-      "label": "Identitetsleverantörer"
+      "label": "Identitetsleverantörer",
+      "available": "Inbyggda leverantörer"
     },
     "row": {
-      "position": "Position {{position}} av {{total}}",
       "protocol": {
         "oidc": "OpenID Connect",
         "oauth2": "OAuth2"
@@ -577,25 +615,16 @@
         "configured": "Klienthemlighet konfigurerad",
         "missing": "Ingen klienthemlighet"
       },
-      "autoProvision": {
-        "on": "Automatiskt skapande på",
-        "off": "Automatiskt skapande av"
-      },
-      "emailLinking": {
-        "on": "E-postlänkning på",
-        "off": "E-postlänkning av"
-      },
-      "linkedUsers": "Länkade konton: {{total}}",
       "drag": "Dra för att ändra ordning",
       "moveUp": "Flytta {{name}} uppåt",
       "moveDown": "Flytta {{name}} nedåt",
       "toggle": "Aktivera {{name}}",
-      "test": "Testa",
       "testLabel": "Testa {{name}}",
       "edit": "Redigera",
       "editLabel": "Redigera {{name}}",
-      "delete": "Ta bort",
-      "deleteLabel": "Ta bort {{name}}"
+      "deleteLabel": "Ta bort {{name}}",
+      "more": "Fler åtgärder för {{name}}",
+      "notConfigured": "Inte konfigurerad"
     },
     "redirectUri": {
       "label": "Omdirigerings-URI",
@@ -627,8 +656,7 @@
       "done": "Leverantören togs bort."
     },
     "editor": {
-      "createTitle": "Lägg till leverantör",
-      "editTitle": "Redigera {{name}}"
+      "createTitle": "Lägg till leverantör"
     },
     "discovery": {
       "run": "Upptäck inställningar",
@@ -712,6 +740,7 @@
         "manualLinking": "Människor kan alltid ansluta den här leverantören manuellt i sina säkerhetsinställningar, oavsett vad de här inställningarna säger."
       },
       "redirectAfterCreate": "Omdirigerings-URI:n visas när leverantören har skapats.",
+      "createdNotice": "{{name}} har lagts till. Ange omdirigerings-URI:n nedan hos din leverantör.",
       "create": "Lägg till leverantör",
       "save": "Spara ändringar",
       "validation": {
@@ -721,7 +750,8 @@
         "slugTaken": "Den här sluggen används redan av en annan leverantör.",
         "rejected": "Servern avvisade det här värdet."
       }
-    }
+    },
+    "addCustom": "Lägg till anpassad leverantör"
   },
   "passwordLogin": {
     "title": "Inloggning med lösenord",

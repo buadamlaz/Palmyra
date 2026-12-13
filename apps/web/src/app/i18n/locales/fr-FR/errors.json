@@ -71,8 +71,6 @@
     "reverseShareSession": "Votre session d’envoi est terminée. Rouvrez le lien.",
     "batchDeleteFailed": "Aucun des éléments sélectionnés n’a pu être supprimé.",
     "rangeNotSatisfiable": "La partie demandée du fichier n’est pas disponible. Relancez le téléchargement.",
-    "previewUnsupported": "Ce type de fichier ne peut pas être prévisualisé. Téléchargez-le pour l’ouvrir.",
-    "previewTooLarge": "Ce fichier est trop volumineux pour être prévisualisé. Téléchargez-le pour le voir en entier.",
     "storageUnavailable": "Le stockage des fichiers est temporairement indisponible. Réessayez plus tard.",
     "storageFull": "Le stockage du serveur est plein. Contactez votre administrateur.",
     "quotaExceeded": "Cela dépasserait votre quota de stockage. Libérez de l’espace ou demandez à votre administrateur de l’augmenter.",
@@ -147,6 +145,12 @@
     "proxyTimeout": "Le proxy a expiré en attendant Palmyra. Réessayez dans un instant.",
     "unexpectedResponse": "Le serveur a envoyé une réponse inattendue pour Palmyra. Réessayez et, si cela persiste, contactez votre administrateur en indiquant l’ID de requête.",
     "unexpected": "Palmyra n’a pas pu terminer cette action. Si le problème persiste, contactez votre administrateur en joignant les détails ci-dessous.",
-    "archiveTooLarge": "La sélection contient trop de fichiers pour un ZIP. Choisissez-en moins."
+    "archiveTooLarge": "La sélection contient trop de fichiers pour un ZIP. Choisissez-en moins.",
+    "brandingImageInvalid": "Impossible de lire l'image, ou elle n'est pas du type annoncé.",
+    "brandingImageDimensions": "La largeur ou la hauteur de l'image est hors des limites autorisées.",
+    "brandingImageTooLarge": "L'image dépasse la taille autorisée par le serveur.",
+    "hostNotAllowed": "Palmyra n’accepte pas de requêtes à cette adresse. Ouvrez-le via son adresse publique ou locale.",
+    "publicUrlLocked": "L’adresse publique est définie dans l’environnement du serveur et ne peut pas être modifiée ici.",
+    "providerPublicUrlOnly": "L’authentification unique n’est disponible que sur l’adresse publique."
   }
 }

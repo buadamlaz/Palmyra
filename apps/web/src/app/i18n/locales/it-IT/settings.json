@@ -42,10 +42,13 @@
         "rose": "Rosa",
         "slate": "Ardesia"
       }
-    },
-    "locale": {
-      "label": "Lingua"
     }
+  },
+  "language": {
+    "title": "Lingua",
+    "description": "La lingua che Palmyra usa con te su ogni dispositivo e nelle e-mail.",
+    "label": "Lingua",
+    "siteDefault": "Predefinita del sito ({{name}})"
   },
   "security": {
     "password": {

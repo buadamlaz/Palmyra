@@ -42,10 +42,13 @@
         "rose": "Roze",
         "slate": "Leisteen"
       }
-    },
-    "locale": {
-      "label": "Taal"
     }
+  },
+  "language": {
+    "title": "Taal",
+    "description": "De taal die Palmyra voor je gebruikt op elk apparaat en in je e-mails.",
+    "label": "Taal",
+    "siteDefault": "Standaard van de site ({{name}})"
   },
   "security": {
     "password": {

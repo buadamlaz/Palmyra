@@ -24,15 +24,10 @@
   "actions": {
     "download": "Downloaden",
     "downloadNamed": "{{name}} downloaden",
-    "preview": "Voorbeeld van {{name}}",
-    "close": "Sluiten",
     "reopen": "Opnieuw openen",
     "downloadAll": "Alles downloaden",
     "downloadSelected": "Selectie downloaden",
     "clearSelection": "Selectie wissen"
-  },
-  "preview": {
-    "unavailable": "Dit bestand kan hier niet worden getoond. Download het in plaats daarvan."
   },
   "empty": {
     "title": "Deze share bevat geen bestanden",

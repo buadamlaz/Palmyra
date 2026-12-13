@@ -8,6 +8,7 @@ import type {
   CreateProviderRequest,
   CreateUserRequest,
   GeneralPatch,
+  NetworkPatch,
   PasswordLoginRequest,
   PasswordReset,
   Provider,
@@ -240,6 +241,7 @@ export interface PatchByGroup {
   quotas: QuotaPatch;
   "public-links": PublicLinkPatch;
   smtp: SmtpPatch;
+  network: NetworkPatch;
 }
 
 function settingsEffects(client: QueryClient, group: AdminSettingsGroup) {
@@ -258,6 +260,8 @@ function settingsEffects(client: QueryClient, group: AdminSettingsGroup) {
         client.invalidateQueries({ queryKey: qk.admin.passwordLogin() }),
         refetchBootstrap(client),
       ];
+    case "network":
+      return [refetchBootstrap(client)];
     case "public-links":
     case "smtp":
       return [client.invalidateQueries({ queryKey: qk.me.effectiveSettings(), exact: true })];
@@ -313,6 +317,12 @@ export function useUpdateSmtpSettings() {
     "smtp",
     (body) => apiFetch("patch", "/admin/settings/smtp", { body }),
     true,
+  );
+}
+
+export function useUpdateNetworkSettings() {
+  return useSettingsMutation("network", (body) =>
+    apiFetch("patch", "/admin/settings/network", { body }),
   );
 }
 

@@ -6,6 +6,10 @@
   "appName": "Tên phiên bản",
   "locale": "Ngôn ngữ",
   "localeHelp": "Sẽ trở thành ngôn ngữ mặc định của phiên bản này và của tài khoản bạn. Bạn có thể đổi từng mục sau.",
+  "publicUrl": "Địa chỉ công khai (không bắt buộc)",
+  "publicUrlHint": "Đã điền sẵn địa chỉ bạn dùng để mở trang này. Các liên kết bạn chia sẻ dùng địa chỉ này; truy cập nội bộ vẫn hoạt động trong mọi trường hợp.",
+  "publicUrlLockedHint": "Được đặt bởi PALMYRA_BASE_URL trong môi trường máy chủ.",
+  "publicUrlHttpWarning": "Bạn đã mở trang này qua http không mã hóa trên một địa chỉ internet. Truy cập từ internet cần địa chỉ https (ví dụ qua Caddy hoặc Cloudflare); sau khi thiết lập, địa chỉ này sẽ ngừng hoạt động.",
   "firstName": "Tên",
   "lastName": "Họ",
   "username": "Tên người dùng",
@@ -20,6 +24,7 @@
     "usernameLength": "Dùng từ {{min}} đến {{max}} ký tự.",
     "email": "Nhập địa chỉ e-mail hợp lệ.",
     "passwordLength": "Dùng ít nhất {{minLength}} ký tự.",
-    "invalid": "Kiểm tra giá trị này."
+    "invalid": "Kiểm tra giá trị này.",
+    "publicUrl": "Nhập địa chỉ không có đường dẫn, ví dụ https://files.example.com. http không mã hóa chỉ được phép trong mạng nội bộ."
   }
 }

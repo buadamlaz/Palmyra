@@ -42,10 +42,13 @@
         "rose": "ชมพู",
         "slate": "เทาหินชนวน"
       }
-    },
-    "locale": {
-      "label": "ภาษา"
     }
+  },
+  "language": {
+    "title": "ภาษา",
+    "description": "ภาษาที่ Palmyra ใช้กับคุณในทุกอุปกรณ์และในอีเมล",
+    "label": "ภาษา",
+    "siteDefault": "ค่าเริ่มต้นของเว็บไซต์ ({{name}})"
   },
   "security": {
     "password": {

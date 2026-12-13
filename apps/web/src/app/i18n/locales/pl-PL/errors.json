@@ -71,8 +71,6 @@
     "reverseShareSession": "Sesja przesyłania wygasła. Otwórz link ponownie.",
     "batchDeleteFailed": "Nie udało się usunąć żadnego z zaznaczonych elementów.",
     "rangeNotSatisfiable": "Żądana część pliku jest niedostępna. Rozpocznij pobieranie od nowa.",
-    "previewUnsupported": "Tego typu pliku nie można wyświetlić w podglądzie. Pobierz go, aby go otworzyć.",
-    "previewTooLarge": "Ten plik jest zbyt duży, aby wyświetlić podgląd. Pobierz go, aby zobaczyć całość.",
     "storageUnavailable": "Magazyn plików jest chwilowo niedostępny. Spróbuj ponownie później.",
     "storageFull": "Magazyn serwera jest pełny. Skontaktuj się z administratorem.",
     "quotaExceeded": "To przekroczyłoby Twój limit miejsca. Zwolnij miejsce lub poproś administratora o zwiększenie limitu.",
@@ -147,6 +145,12 @@
     "proxyTimeout": "Serwer proxy przekroczył czas oczekiwania na Palmyra. Spróbuj ponownie za chwilę.",
     "unexpectedResponse": "Serwer wysłał nieoczekiwaną odpowiedź. Spróbuj ponownie, a jeśli problem się powtarza, skontaktuj się z administratorem, podając identyfikator żądania.",
     "unexpected": "Palmyra nie mógł ukończyć tej czynności. Jeśli problem się powtarza, skontaktuj się z administratorem i podaj poniższe szczegóły.",
-    "archiveTooLarge": "Zaznaczenie zawiera zbyt wiele plików na jeden ZIP. Wybierz mniej."
+    "archiveTooLarge": "Zaznaczenie zawiera zbyt wiele plików na jeden ZIP. Wybierz mniej.",
+    "brandingImageInvalid": "Nie udało się odczytać obrazu lub nie jest on deklarowanego typu.",
+    "brandingImageDimensions": "Szerokość lub wysokość obrazu jest poza dozwolonym zakresem.",
+    "brandingImageTooLarge": "Obraz jest większy, niż pozwala serwer.",
+    "hostNotAllowed": "Palmyra nie przyjmuje żądań pod tym adresem. Otwórz go przez adres publiczny lub lokalny.",
+    "publicUrlLocked": "Adres publiczny jest ustawiony w środowisku serwera i nie można go tu zmienić.",
+    "providerPublicUrlOnly": "Logowanie jednokrotne jest dostępne tylko pod adresem publicznym."
   }
 }

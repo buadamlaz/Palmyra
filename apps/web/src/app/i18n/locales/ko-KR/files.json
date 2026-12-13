@@ -2,7 +2,6 @@
   "pageTitle": "내 파일",
   "actions": {
     "createFolder": "폴더 만들기",
-    "preview": "미리 보기",
     "download": "다운로드",
     "rename": "이름 바꾸기",
     "move": "이동",
@@ -41,7 +40,8 @@
   },
   "selection": {
     "count": "선택됨: {{count}}",
-    "clear": "선택 해제"
+    "clear": "선택 해제",
+    "label": "선택 항목 작업"
   },
   "name": {
     "label": "이름",
@@ -71,9 +71,6 @@
     "sharesWarning": "다음 공유에서 항목이 사라집니다:",
     "partial": "일부 항목을 삭제하지 못했습니다. 목록을 새로 고쳤습니다.",
     "submit": "삭제"
-  },
-  "preview": {
-    "unavailable": "이 파일 형식은 미리 볼 수 없습니다. 다운로드하여 여세요."
   },
   "description": {
     "label": "{{name}} 설명",

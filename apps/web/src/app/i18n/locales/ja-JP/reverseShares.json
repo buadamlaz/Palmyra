@@ -150,8 +150,6 @@
     "anonymous": "匿名",
     "receivedAt": "受け取り日時",
     "noFiles": "まだ何も届いていません",
-    "preview": "開く",
-    "previewNamed": "{{name}} を開く",
     "download": "ダウンロード",
     "downloadNamed": "{{name}} をダウンロード",
     "downloadAll": "すべてダウンロード (ZIP)",

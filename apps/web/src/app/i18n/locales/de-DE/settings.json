@@ -42,10 +42,13 @@
         "rose": "Rosa",
         "slate": "Schiefer"
       }
-    },
-    "locale": {
-      "label": "Sprache"
     }
+  },
+  "language": {
+    "title": "Sprache",
+    "description": "Die Sprache, in der Palmyra auf allen Geräten und in E-Mails mit Ihnen spricht.",
+    "label": "Sprache",
+    "siteDefault": "Standard der Website ({{name}})"
   },
   "security": {
     "password": {

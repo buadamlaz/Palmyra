@@ -24,15 +24,10 @@
   "actions": {
     "download": "Λήψη",
     "downloadNamed": "Λήψη του {{name}}",
-    "preview": "Προεπισκόπηση του {{name}}",
-    "close": "Κλείσιμο",
     "reopen": "Άνοιγμα ξανά",
     "downloadAll": "Λήψη όλων",
     "downloadSelected": "Λήψη επιλεγμένων",
     "clearSelection": "Καθαρισμός επιλογής"
-  },
-  "preview": {
-    "unavailable": "Αυτό το αρχείο δεν μπορεί να εμφανιστεί εδώ. Κατεβάστε το."
   },
   "empty": {
     "title": "Αυτή η κοινή χρήση δεν έχει αρχεία",
@@ -71,11 +66,11 @@
     "remove": "Αφαίρεση του {{name}}",
     "fields": {
       "name": "Το όνομά σας",
-      "email": "Το email σας",
+      "email": "Το e-mail σας",
       "note": "Σημείωση",
       "password": "Κωδικός",
       "required": "Αυτό το πεδίο είναι υποχρεωτικό.",
-      "emailInvalid": "Εισαγάγετε μια έγκυρη διεύθυνση email."
+      "emailInvalid": "Εισαγάγετε μια έγκυρη διεύθυνση e-mail."
     },
     "problem": {
       "type": "Αυτός ο τύπος αρχείου δεν γίνεται δεκτός.",

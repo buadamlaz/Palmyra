@@ -424,6 +424,8 @@ function ShareDetailsModal({
       open={id !== null}
       onCancel={onClose}
       width={640}
+      centered
+      styles={{ body: { maxHeight: "calc(100vh - 220px)", overflowY: "auto" } }}
       title={
         <Flex vertical gap={2}>
           <span>{t("detail.title")}</span>
@@ -568,7 +570,10 @@ function ShareDetailsModal({
             passwordProtected={data.passwordProtected}
             adding={addRecipients.isPending}
             resendingId={notify.isPending ? notify.variables.recipientId : null}
-            error={addRecipients.error ?? notify.error ?? removeRecipient.error}
+            rowError={
+              notify.isError ? { id: notify.variables.recipientId, error: notify.error } : null
+            }
+            error={addRecipients.error ?? removeRecipient.error}
             onAdd={(emails) => addRecipients.mutateAsync({ id: data.id, emails })}
             onResend={(recipientId) => {
               notify.mutate({ id: data.id, recipientId });

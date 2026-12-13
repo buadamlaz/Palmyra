@@ -1,0 +1,101 @@
+import { type QueryClient, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { apiFetch, apiSendRaw } from "../../../shared/api/apiFetch";
+import { bumpBrandingRevision } from "../../../shared/api/brandingRevision";
+import { qk } from "../../../shared/api/query-keys";
+import type { components } from "../../../shared/api/schema";
+
+export type AdminBranding = components["schemas"]["AdminBranding"];
+
+/** The instance logo, also served as the favicon. */
+export const LOGO_ROUTE = "/admin/branding/logo";
+/** Where the effective logo is served, for the preview before the branding state is known. */
+export const LOGO_PREVIEW_URL = "/api/v1/public/branding/logo";
+export const LOGO_MEDIA_TYPES = ["image/png", "image/jpeg", "image/webp"] as const;
+export const LOGO_MAX_BYTES = 1024 * 1024;
+/** The server's canvas bounds: each side from 16 to 2048 pixels. */
+export const LOGO_MIN_PIXELS = 16;
+export const LOGO_MAX_PIXELS = 2048;
+
+export type LogoProblem =
+  | { kind: "type" }
+  | { kind: "empty" }
+  | { kind: "size"; maxBytes: number }
+  | { kind: "unreadable" }
+  | { kind: "typeMismatch"; detected: string }
+  | { kind: "dimensions"; width: number; height: number; min: number; max: number };
+
+/** The checks that need no decoding: an accepted image type within the size limit. */
+export function logoProblemOf(file: Pick<File, "type" | "size">): LogoProblem | null {
+  if (!(LOGO_MEDIA_TYPES as readonly string[]).includes(file.type)) {
+    return { kind: "type" };
+  }
+  if (file.size === 0) {
+    return { kind: "empty" };
+  }
+  return file.size > LOGO_MAX_BYTES ? { kind: "size", maxBytes: LOGO_MAX_BYTES } : null;
+}
+
+/** The server's canvas rule, checked before the upload. */
+export function dimensionProblemOf(width: number, height: number): LogoProblem | null {
+  const fits = (side: number) => side >= LOGO_MIN_PIXELS && side <= LOGO_MAX_PIXELS;
+  return fits(width) && fits(height)
+    ? null
+    : { kind: "dimensions", width, height, min: LOGO_MIN_PIXELS, max: LOGO_MAX_PIXELS };
+}
+
+/**
+ * The image's size in pixels, `"unreadable"` when the browser cannot decode
+ * it, or `null` where this browser cannot tell (the server checks again).
+ */
+export async function readImageSize(
+  file: Blob,
+): Promise<{ width: number; height: number } | "unreadable" | null> {
+  if (typeof createImageBitmap !== "function") {
+    return null;
+  }
+  try {
+    const bitmap = await createImageBitmap(file);
+    const size = { width: bitmap.width, height: bitmap.height };
+    bitmap.close();
+    return size;
+  } catch {
+    return "unreadable";
+  }
+}
+
+export function useBranding() {
+  return useQuery({
+    queryKey: qk.admin.branding(),
+    queryFn: async ({ signal }) => (await apiFetch("get", "/admin/settings", { signal })).branding,
+  });
+}
+
+// The sidebar, the sign-in pages and the tab icon read the logo through the
+// bootstrap; the revision makes the browser fetch the new image at once.
+function refreshBranding(client: QueryClient, branding: AdminBranding) {
+  client.setQueryData(qk.admin.branding(), branding);
+  bumpBrandingRevision();
+  return client.invalidateQueries({ queryKey: qk.bootstrap(), exact: true });
+}
+
+export function useUploadLogo() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationKey: ["admin", "branding", "logo", "upload"],
+    // The generated client sends JSON only; the route takes the raw image.
+    mutationFn: async (file: Blob) => (await apiSendRaw("put", LOGO_ROUTE, file)) as AdminBranding,
+    gcTime: 0,
+    retry: false,
+    onSuccess: (branding) => refreshBranding(client, branding),
+  });
+}
+
+export function useResetLogo() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationKey: ["admin", "branding", "logo", "reset"],
+    mutationFn: () => apiFetch("delete", LOGO_ROUTE),
+    retry: false,
+    onSuccess: (branding) => refreshBranding(client, branding),
+  });
+}

@@ -38,14 +38,11 @@ export const NAMESPACES = [
   "files",
   "shares",
   "reverseShares",
-  "received",
-  "transfers",
   "settings",
   "admin",
   "public",
   "errors",
   "emails",
-  "validation",
 ] as const;
 
 export type Namespace = (typeof NAMESPACES)[number];

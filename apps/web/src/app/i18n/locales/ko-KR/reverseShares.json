@@ -150,8 +150,6 @@
     "anonymous": "익명",
     "receivedAt": "받은 시간",
     "noFiles": "아직 받은 파일이 없습니다",
-    "preview": "열기",
-    "previewNamed": "{{name}} 열기",
     "download": "다운로드",
     "downloadNamed": "{{name}} 다운로드",
     "downloadAll": "모두 다운로드 (ZIP)",

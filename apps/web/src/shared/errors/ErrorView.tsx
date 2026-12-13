@@ -1,3 +1,4 @@
+import { useEffect, useRef } from "react";
 import { Alert, Button, Flex, Typography } from "antd";
 import { useTranslation } from "react-i18next";
 import { ApiError } from "./ApiError";
@@ -58,6 +59,24 @@ function formatWait(seconds: number, language: string): string {
   );
 }
 
+/** Scrolls a new error alert into view and focuses it when a click left
+ * the focus on a button (or nowhere); typing in a field keeps its focus. */
+function revealAlert(element: HTMLDivElement | null) {
+  if (element === null) {
+    return;
+  }
+  if (typeof element.scrollIntoView === "function") {
+    const reduce =
+      typeof window.matchMedia === "function" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    element.scrollIntoView({ block: "nearest", behavior: reduce ? "auto" : "smooth" });
+  }
+  const active = document.activeElement;
+  if (active === null || active === document.body || active instanceof HTMLButtonElement) {
+    element.focus({ preventScroll: true });
+  }
+}
+
 function PresentedErrorAlert({
   presented,
   title,
@@ -70,6 +89,12 @@ function PresentedErrorAlert({
   onRetry?: (() => void) | undefined;
 }) {
   const { t } = useTranslation(ERRORS_NAMESPACE);
+  const box = useRef<HTMLDivElement>(null);
+  // An error shown far from the button that caused it looks like nothing
+  // happened: bring it into view, and move focus to it after a click.
+  useEffect(() => {
+    revealAlert(box.current);
+  }, []);
   if (presented.presentation.silent) {
     return null;
   }
@@ -85,22 +110,24 @@ function PresentedErrorAlert({
       </Flex>
     );
   return (
-    <Alert
-      role="alert"
-      type={presented.presentation.severity}
-      showIcon
-      title={title ?? t(presented.presentation.i18nKey)}
-      {...(description === null ? {} : { description })}
-      {...(onRetry === undefined
-        ? {}
-        : {
-            action: (
-              <Button size="small" onClick={onRetry}>
-                {t("details.retry")}
-              </Button>
-            ),
-          })}
-    />
+    <div ref={box} tabIndex={-1} style={{ outline: "none" }}>
+      <Alert
+        role="alert"
+        type={presented.presentation.severity}
+        showIcon
+        title={title ?? t(presented.presentation.i18nKey)}
+        {...(description === null ? {} : { description })}
+        {...(onRetry === undefined
+          ? {}
+          : {
+              action: (
+                <Button size="small" onClick={onRetry}>
+                  {t("details.retry")}
+                </Button>
+              ),
+            })}
+      />
+    </div>
   );
 }
 

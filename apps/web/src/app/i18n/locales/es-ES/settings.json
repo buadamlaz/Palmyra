@@ -42,10 +42,13 @@
         "rose": "Rosa",
         "slate": "Pizarra"
       }
-    },
-    "locale": {
-      "label": "Idioma"
     }
+  },
+  "language": {
+    "title": "Idioma",
+    "description": "El idioma que Palmyra usa contigo en todos tus dispositivos y correos.",
+    "label": "Idioma",
+    "siteDefault": "Predeterminado del sitio ({{name}})"
   },
   "security": {
     "password": {

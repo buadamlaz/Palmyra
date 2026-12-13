@@ -31,7 +31,6 @@ import {
 import { FeedbackAlerts, useActionFeedback } from "./ActionFeedback";
 import { ConfirmDialog } from "./ConfirmDialog";
 import { detailText } from "./feedback";
-import { requiredInteger } from "./fieldSchemas";
 import { Section } from "./Section";
 import { mapSettingsError } from "./settingsErrors";
 
@@ -63,6 +62,12 @@ const SETTING_KEYS: readonly string[] = [
   "fromEmail",
   "allowSelfSignedCertificate",
 ];
+
+/** Protocol names, shown as they are in every language; "none" is translated. */
+const SECURITY_LABELS: Readonly<Record<Exclude<SmtpSecurity, "none">, string>> = {
+  starttls: "STARTTLS",
+  implicit: "SSL/TLS",
+};
 
 const STAGE_NAMES = ["connect", "starttls", "auth", "send"] as const;
 
@@ -149,20 +154,47 @@ export function unsavedSmtpOf(values: SmtpValues): SmtpUnsavedSettings | null {
   };
 }
 
+const EMAIL_SHAPE = z.email();
+
+/**
+ * Switched off, the form saves as it is: nothing below the switch is needed.
+ * Switched on, the server must be reachable and the sender known.
+ */
 function smtpSchema(t: TFunction<"admin">) {
-  return z.object({
-    enabled: z.boolean(),
-    host: z.string(),
-    port: requiredInteger(t),
-    security: z.enum(SMTP_SECURITY_MODES),
-    username: z.string(),
-    noAuth: z.boolean(),
-    password: z.string(),
-    clearPassword: z.boolean(),
-    fromName: z.string(),
-    fromEmail: z.string(),
-    allowSelfSignedCertificate: z.boolean(),
-  });
+  return z
+    .object({
+      enabled: z.boolean(),
+      host: z.string(),
+      port: z.number().nullable(),
+      security: z.enum(SMTP_SECURITY_MODES),
+      username: z.string(),
+      noAuth: z.boolean(),
+      password: z.string(),
+      clearPassword: z.boolean(),
+      fromName: z.string(),
+      fromEmail: z.string(),
+      allowSelfSignedCertificate: z.boolean(),
+    })
+    .superRefine((values, context) => {
+      if (values.port !== null && !Number.isInteger(values.port)) {
+        context.addIssue({ code: "custom", path: ["port"], message: t("validation.integer") });
+      }
+      const fromEmail = values.fromEmail.trim();
+      if (fromEmail !== "" && !EMAIL_SHAPE.safeParse(fromEmail).success) {
+        context.addIssue({ code: "custom", path: ["fromEmail"], message: t("validation.email") });
+      }
+      if (!values.enabled) {
+        return;
+      }
+      for (const field of ["host", "fromEmail"] as const) {
+        if (values[field].trim() === "") {
+          context.addIssue({ code: "custom", path: [field], message: t("validation.required") });
+        }
+      }
+      if (values.port === null) {
+        context.addIssue({ code: "custom", path: ["port"], message: t("validation.required") });
+      }
+    });
 }
 
 type Outcome =
@@ -192,6 +224,7 @@ export function SmtpWorkspace({ settings }: { settings: SmtpSettings }) {
     getValues,
     formState: { errors, isDirty },
   } = useForm<SmtpValues>({ resolver: zodResolver(schema), defaultValues: valuesOf(settings) });
+  const enabled = useWatch({ control, name: "enabled" });
   const noAuth = useWatch({ control, name: "noAuth" });
   const clearPassword = useWatch({ control, name: "clearPassword" });
   const typedPassword = useWatch({ control, name: "password" }) !== "";
@@ -262,23 +295,45 @@ export function SmtpWorkspace({ settings }: { settings: SmtpSettings }) {
   }
 
   const pending = update.isPending;
+  const locked = pending;
+
+  const groupHeading = (key: "server" | "auth" | "sender") => (
+    <Flex vertical gap={2} style={{ marginTop: token.marginXS, marginBottom: token.marginSM }}>
+      <Typography.Text strong>{t(`smtp.groups.${key}`)}</Typography.Text>
+      <Typography.Text type="secondary" style={{ fontSize: token.fontSizeSM }}>
+        {t(`smtp.groups.${key}Hint`)}
+      </Typography.Text>
+    </Flex>
+  );
+
+  const flag = (name: "noAuth" | "allowSelfSignedCertificate", label: string, hint?: string) => (
+    <Controller
+      name={name}
+      control={control}
+      render={({ field }) => (
+        <Flex vertical gap={2} style={{ marginBottom: token.marginSM }}>
+          <Flex align="center" gap={token.marginXS}>
+            <Switch
+              id={id(name)}
+              checked={field.value}
+              onChange={field.onChange}
+              disabled={locked}
+            />
+            <label htmlFor={id(name)}>{label}</label>
+          </Flex>
+          {hint === undefined ? null : (
+            <Typography.Text type="secondary" style={{ fontSize: token.fontSizeSM }}>
+              {hint}
+            </Typography.Text>
+          )}
+        </Flex>
+      )}
+    />
+  );
 
   return (
     <Flex vertical gap={token.margin}>
-      <Section
-        title={t("smtp.title")}
-        description={t("smtp.description")}
-        testId="smtp-settings"
-        extra={
-          <Tag
-            color={settings.enabled ? "success" : "default"}
-            variant="filled"
-            style={{ marginInlineEnd: 0 }}
-          >
-            {t(settings.enabled ? "smtp.enabledTag" : "smtp.disabledTag")}
-          </Tag>
-        }
-      >
+      <Section title={t("smtp.pageTitle")} testId="smtp-settings">
         <form
           noValidate
           aria-busy={pending}
@@ -286,7 +341,7 @@ export function SmtpWorkspace({ settings }: { settings: SmtpSettings }) {
             void handleSubmit(submit)(event);
           }}
         >
-          <Form layout="vertical" component={false} requiredMark={false} disabled={pending}>
+          <Form layout="vertical" component={false} requiredMark={false} disabled={locked}>
             <Flex vertical gap={token.marginXXS}>
               <FeedbackAlerts feedback={feedback} noticeKey={() => "settings.saved"} />
               <Controller
@@ -294,272 +349,261 @@ export function SmtpWorkspace({ settings }: { settings: SmtpSettings }) {
                 control={control}
                 render={({ field }) => (
                   <Flex
-                    align="center"
-                    gap={token.marginXS}
+                    vertical
+                    gap={2}
+                    data-testid="smtp-master-switch"
                     style={{ marginBottom: token.marginSM }}
                   >
-                    <Switch
-                      id={id("enabled")}
-                      checked={field.value}
-                      onChange={field.onChange}
-                      disabled={pending}
-                    />
-                    <label htmlFor={id("enabled")}>{t("smtp.fields.enabled")}</label>
-                  </Flex>
-                )}
-              />
-              <Flex gap={token.marginSM} wrap>
-                <div style={{ flex: "2 1 260px" }}>
-                  <FormField
-                    id={id("host")}
-                    label={t("smtp.fields.host")}
-                    error={errors.host?.message}
-                  >
-                    {(control_) => (
-                      <Controller
-                        name="host"
-                        control={control}
-                        render={({ field }) => (
-                          <Input {...field} {...control_} autoComplete="off" spellCheck={false} />
-                        )}
-                      />
-                    )}
-                  </FormField>
-                </div>
-                <div style={{ flex: "1 1 120px" }}>
-                  <FormField
-                    id={id("port")}
-                    label={t("smtp.fields.port")}
-                    error={errors.port?.message}
-                  >
-                    {(control_) => (
-                      <Controller
-                        name="port"
-                        control={control}
-                        render={({ field }) => (
-                          <InputNumber
-                            {...control_}
-                            precision={0}
-                            value={field.value}
-                            onChange={field.onChange}
-                            style={{ width: "100%" }}
-                          />
-                        )}
-                      />
-                    )}
-                  </FormField>
-                </div>
-                <div style={{ flex: "1 1 180px" }}>
-                  <FormField
-                    id={id("security")}
-                    label={t("smtp.fields.security")}
-                    error={errors.security?.message}
-                  >
-                    {(control_) => (
-                      <Controller
-                        name="security"
-                        control={control}
-                        render={({ field }) => (
-                          <Select<SmtpSecurity>
-                            {...control_}
-                            value={field.value}
-                            onChange={field.onChange}
-                            options={SMTP_SECURITY_MODES.map((mode) => ({
-                              value: mode,
-                              label: t(`smtp.security.${mode}`),
-                            }))}
-                          />
-                        )}
-                      />
-                    )}
-                  </FormField>
-                </div>
-              </Flex>
-              <Controller
-                name="noAuth"
-                control={control}
-                render={({ field }) => (
-                  <Flex
-                    align="center"
-                    gap={token.marginXS}
-                    style={{ marginBottom: token.marginSM }}
-                  >
-                    <Switch
-                      id={id("noAuth")}
-                      checked={field.value}
-                      onChange={field.onChange}
-                      disabled={pending}
-                    />
-                    <label htmlFor={id("noAuth")}>{t("smtp.fields.noAuth")}</label>
-                  </Flex>
-                )}
-              />
-              <Flex gap={token.marginSM} wrap>
-                <div style={{ flex: "1 1 240px" }}>
-                  <FormField
-                    id={id("username")}
-                    label={t("smtp.fields.username")}
-                    error={errors.username?.message}
-                  >
-                    {(control_) => (
-                      <Controller
-                        name="username"
-                        control={control}
-                        render={({ field }) => (
-                          <Input
-                            {...field}
-                            {...control_}
-                            disabled={noAuth || pending}
-                            autoComplete="off"
-                          />
-                        )}
-                      />
-                    )}
-                  </FormField>
-                </div>
-                <div style={{ flex: "1 1 240px" }}>
-                  <FormField
-                    id={id("password")}
-                    label={t("smtp.fields.password")}
-                    error={errors.password?.message}
-                  >
-                    {(control_) => (
-                      <Controller
-                        name="password"
-                        control={control}
-                        render={({ field }) => (
-                          <Input.Password
-                            {...field}
-                            {...control_}
-                            disabled={noAuth || pending}
-                            autoComplete="new-password"
-                            placeholder={t("smtp.fields.passwordPlaceholder")}
-                            onChange={(event) => {
-                              field.onChange(event);
-                              if (event.target.value !== "") {
-                                setValue("clearPassword", false, { shouldDirty: true });
-                              }
-                            }}
-                          />
-                        )}
-                      />
-                    )}
-                  </FormField>
-                  <Flex
-                    align="center"
-                    gap={token.marginXS}
-                    wrap
-                    style={{ marginBottom: token.marginSM }}
-                  >
-                    {settings.passwordConfigured ? (
-                      <Tag
-                        color={clearPassword ? "warning" : "success"}
-                        variant="filled"
-                        style={{ marginInlineEnd: 0 }}
-                        data-testid="smtp-password-state"
-                      >
-                        {t(
-                          clearPassword
-                            ? "smtp.password.willClear"
-                            : typedPassword
-                              ? "smtp.password.willReplace"
-                              : "smtp.password.configured",
-                        )}
-                      </Tag>
-                    ) : (
-                      <Tag
-                        variant="filled"
-                        style={{ marginInlineEnd: 0 }}
-                        data-testid="smtp-password-state"
-                      >
-                        {t("smtp.password.notConfigured")}
-                      </Tag>
-                    )}
-                    {settings.passwordConfigured && !clearPassword ? (
-                      <Button
-                        type="link"
-                        size="small"
-                        danger
-                        disabled={pending}
-                        onClick={() => {
-                          setConfirmingClear(true);
-                        }}
-                      >
-                        {t("smtp.password.clear")}
-                      </Button>
-                    ) : null}
-                    {clearPassword ? (
-                      <Button
-                        type="link"
-                        size="small"
-                        disabled={pending}
-                        onClick={() => {
-                          setValue("clearPassword", false, { shouldDirty: true });
-                        }}
-                      >
-                        {t("smtp.password.undoClear")}
-                      </Button>
-                    ) : null}
-                  </Flex>
-                </div>
-              </Flex>
-              <Flex gap={token.marginSM} wrap>
-                <div style={{ flex: "1 1 240px" }}>
-                  <FormField
-                    id={id("fromName")}
-                    label={t("smtp.fields.fromName")}
-                    error={errors.fromName?.message}
-                  >
-                    {(control_) => (
-                      <Controller
-                        name="fromName"
-                        control={control}
-                        render={({ field }) => <Input {...field} {...control_} />}
-                      />
-                    )}
-                  </FormField>
-                </div>
-                <div style={{ flex: "1 1 240px" }}>
-                  <FormField
-                    id={id("fromEmail")}
-                    label={t("smtp.fields.fromEmail")}
-                    error={errors.fromEmail?.message}
-                  >
-                    {(control_) => (
-                      <Controller
-                        name="fromEmail"
-                        control={control}
-                        render={({ field }) => (
-                          <Input {...field} {...control_} type="email" autoComplete="off" />
-                        )}
-                      />
-                    )}
-                  </FormField>
-                </div>
-              </Flex>
-              <Controller
-                name="allowSelfSignedCertificate"
-                control={control}
-                render={({ field }) => (
-                  <Flex vertical gap={2} style={{ marginBottom: token.marginSM }}>
                     <Flex align="center" gap={token.marginXS}>
                       <Switch
-                        id={id("allowSelfSigned")}
+                        id={id("enabled")}
                         checked={field.value}
                         onChange={field.onChange}
                         disabled={pending}
                       />
-                      <label htmlFor={id("allowSelfSigned")}>
-                        {t("smtp.fields.allowSelfSigned")}
-                      </label>
+                      <label htmlFor={id("enabled")}>{t("smtp.fields.enabled")}</label>
                     </Flex>
                     <Typography.Text type="secondary" style={{ fontSize: token.fontSizeSM }}>
-                      {t("smtp.fields.allowSelfSignedHint")}
+                      {t("smtp.fields.enabledHint")}
                     </Typography.Text>
                   </Flex>
                 )}
               />
-              <div>
+              {/* Switched off, nothing below the switch is needed: the fields appear when it is on. */}
+              {enabled ? (
+                <>
+                  {groupHeading("server")}
+                  <Flex gap={token.marginSM} wrap>
+                    <div style={{ flex: "2 1 260px" }}>
+                      <FormField
+                        id={id("host")}
+                        label={t("smtp.fields.host")}
+                        error={errors.host?.message}
+                        extra={t("smtp.fields.hostHint")}
+                      >
+                        {(control_) => (
+                          <Controller
+                            name="host"
+                            control={control}
+                            render={({ field }) => (
+                              <Input
+                                {...field}
+                                {...control_}
+                                autoComplete="off"
+                                spellCheck={false}
+                              />
+                            )}
+                          />
+                        )}
+                      </FormField>
+                    </div>
+                    <div style={{ flex: "1 1 120px" }}>
+                      <FormField
+                        id={id("port")}
+                        label={t("smtp.fields.port")}
+                        error={errors.port?.message}
+                      >
+                        {(control_) => (
+                          <Controller
+                            name="port"
+                            control={control}
+                            render={({ field }) => (
+                              <InputNumber
+                                {...control_}
+                                precision={0}
+                                value={field.value}
+                                onChange={field.onChange}
+                                style={{ width: "100%" }}
+                              />
+                            )}
+                          />
+                        )}
+                      </FormField>
+                    </div>
+                    <div style={{ flex: "1 1 180px" }}>
+                      <FormField
+                        id={id("security")}
+                        label={t("smtp.fields.security")}
+                        error={errors.security?.message}
+                      >
+                        {(control_) => (
+                          <Controller
+                            name="security"
+                            control={control}
+                            render={({ field }) => (
+                              <Select<SmtpSecurity>
+                                {...control_}
+                                value={field.value}
+                                onChange={field.onChange}
+                                options={SMTP_SECURITY_MODES.map((mode) => ({
+                                  value: mode,
+                                  label:
+                                    mode === "none"
+                                      ? t("smtp.fields.securityNone")
+                                      : SECURITY_LABELS[mode],
+                                }))}
+                              />
+                            )}
+                          />
+                        )}
+                      </FormField>
+                    </div>
+                  </Flex>
+                  {flag(
+                    "allowSelfSignedCertificate",
+                    t("smtp.fields.allowSelfSigned"),
+                    t("smtp.fields.allowSelfSignedHint"),
+                  )}
+                  {groupHeading("auth")}
+                  {flag("noAuth", t("smtp.fields.noAuth"))}
+                  <Flex gap={token.marginSM} wrap>
+                    <div style={{ flex: "1 1 240px" }}>
+                      <FormField
+                        id={id("username")}
+                        label={t("smtp.fields.username")}
+                        error={errors.username?.message}
+                      >
+                        {(control_) => (
+                          <Controller
+                            name="username"
+                            control={control}
+                            render={({ field }) => (
+                              <Input
+                                {...field}
+                                {...control_}
+                                disabled={noAuth || locked}
+                                autoComplete="off"
+                              />
+                            )}
+                          />
+                        )}
+                      </FormField>
+                    </div>
+                    <div style={{ flex: "1 1 240px" }}>
+                      <FormField
+                        id={id("password")}
+                        label={t("smtp.fields.password")}
+                        error={errors.password?.message}
+                      >
+                        {(control_) => (
+                          <Controller
+                            name="password"
+                            control={control}
+                            render={({ field }) => (
+                              <Input.Password
+                                {...field}
+                                {...control_}
+                                disabled={noAuth || locked}
+                                autoComplete="new-password"
+                                placeholder={t("smtp.fields.passwordPlaceholder")}
+                                onChange={(event) => {
+                                  field.onChange(event);
+                                  if (event.target.value !== "") {
+                                    setValue("clearPassword", false, { shouldDirty: true });
+                                  }
+                                }}
+                              />
+                            )}
+                          />
+                        )}
+                      </FormField>
+                      <Flex
+                        align="center"
+                        gap={token.marginXS}
+                        wrap
+                        style={{ marginBottom: token.marginSM }}
+                      >
+                        {settings.passwordConfigured ? (
+                          <Tag
+                            color={clearPassword ? "warning" : "success"}
+                            variant="filled"
+                            style={{ marginInlineEnd: 0 }}
+                            data-testid="smtp-password-state"
+                          >
+                            {t(
+                              clearPassword
+                                ? "smtp.password.willClear"
+                                : typedPassword
+                                  ? "smtp.password.willReplace"
+                                  : "smtp.password.configured",
+                            )}
+                          </Tag>
+                        ) : (
+                          <Tag
+                            variant="filled"
+                            style={{ marginInlineEnd: 0 }}
+                            data-testid="smtp-password-state"
+                          >
+                            {t("smtp.password.notConfigured")}
+                          </Tag>
+                        )}
+                        {settings.passwordConfigured && !clearPassword ? (
+                          <Button
+                            type="link"
+                            size="small"
+                            danger
+                            disabled={locked}
+                            onClick={() => {
+                              setConfirmingClear(true);
+                            }}
+                          >
+                            {t("smtp.password.clear")}
+                          </Button>
+                        ) : null}
+                        {clearPassword ? (
+                          <Button
+                            type="link"
+                            size="small"
+                            disabled={locked}
+                            onClick={() => {
+                              setValue("clearPassword", false, { shouldDirty: true });
+                            }}
+                          >
+                            {t("smtp.password.undoClear")}
+                          </Button>
+                        ) : null}
+                      </Flex>
+                    </div>
+                  </Flex>
+                  {groupHeading("sender")}
+                  <Flex gap={token.marginSM} wrap>
+                    <div style={{ flex: "1 1 240px" }}>
+                      <FormField
+                        id={id("fromName")}
+                        label={t("smtp.fields.fromName")}
+                        error={errors.fromName?.message}
+                      >
+                        {(control_) => (
+                          <Controller
+                            name="fromName"
+                            control={control}
+                            render={({ field }) => <Input {...field} {...control_} />}
+                          />
+                        )}
+                      </FormField>
+                    </div>
+                    <div style={{ flex: "1 1 240px" }}>
+                      <FormField
+                        id={id("fromEmail")}
+                        label={t("smtp.fields.fromEmail")}
+                        error={errors.fromEmail?.message}
+                        extra={t("smtp.fields.fromEmailHint")}
+                      >
+                        {(control_) => (
+                          <Controller
+                            name="fromEmail"
+                            control={control}
+                            render={({ field }) => (
+                              <Input {...field} {...control_} type="email" autoComplete="off" />
+                            )}
+                          />
+                        )}
+                      </FormField>
+                    </div>
+                  </Flex>
+                </>
+              ) : null}
+              <div style={{ marginTop: token.marginXS }}>
                 <Button type="primary" htmlType="submit" loading={pending} disabled={!isDirty}>
                   {t("settings.save")}
                 </Button>
@@ -568,54 +612,58 @@ export function SmtpWorkspace({ settings }: { settings: SmtpSettings }) {
           </Form>
         </form>
       </Section>
-      <Section
-        title={t("smtp.test.title")}
-        description={t("smtp.test.description")}
-        testId="smtp-test"
-      >
-        <Flex vertical gap={token.marginSM} style={{ maxWidth: 520 }}>
-          <FormField
-            id={id("recipient")}
-            label={t("smtp.test.recipient")}
-            error={recipientError ?? undefined}
-            style={{ marginBottom: 0 }}
-          >
-            {(control_) => (
-              <Input
-                {...control_}
-                type="email"
-                value={recipient}
-                autoComplete="off"
-                onChange={(event) => {
-                  setRecipient(event.target.value);
+      {enabled ? (
+        <Section
+          title={t("smtp.test.title")}
+          description={t("smtp.test.description")}
+          testId="smtp-test"
+        >
+          <Flex vertical gap={token.marginSM} style={{ maxWidth: 520 }}>
+            <Form layout="vertical" component={false} requiredMark={false}>
+              <FormField
+                id={id("recipient")}
+                label={t("smtp.test.recipient")}
+                error={recipientError ?? undefined}
+                style={{ marginBottom: 0 }}
+              >
+                {(control_) => (
+                  <Input
+                    {...control_}
+                    type="email"
+                    value={recipient}
+                    autoComplete="off"
+                    onChange={(event) => {
+                      setRecipient(event.target.value);
+                    }}
+                  />
+                )}
+              </FormField>
+            </Form>
+            <Flex gap={token.marginXS} wrap>
+              <Button
+                loading={test.isPending}
+                onClick={() => {
+                  runTest("saved");
                 }}
-              />
-            )}
-          </FormField>
-          <Flex gap={token.marginXS} wrap>
-            <Button
-              loading={test.isPending}
-              onClick={() => {
-                runTest("saved");
-              }}
-            >
-              {t("smtp.test.saved")}
-            </Button>
-            <Button
-              loading={test.isPending}
-              onClick={() => {
-                runTest("unsaved");
-              }}
-            >
-              {t("smtp.test.unsaved")}
-            </Button>
+              >
+                {t("smtp.test.saved")}
+              </Button>
+              <Button
+                loading={test.isPending}
+                onClick={() => {
+                  runTest("unsaved");
+                }}
+              >
+                {t("smtp.test.unsaved")}
+              </Button>
+            </Flex>
+            <Typography.Text type="secondary" style={{ fontSize: token.fontSizeSM }}>
+              {t("smtp.test.unsavedHint")}
+            </Typography.Text>
+            {outcome === null ? null : <TestOutcome outcome={outcome} />}
           </Flex>
-          <Typography.Text type="secondary" style={{ fontSize: token.fontSizeSM }}>
-            {t("smtp.test.unsavedHint")}
-          </Typography.Text>
-          {outcome === null ? null : <TestOutcome outcome={outcome} />}
-        </Flex>
-      </Section>
+        </Section>
+      ) : null}
       <ConfirmDialog
         open={confirmingClear}
         title={t("smtp.password.clearDialog.title")}

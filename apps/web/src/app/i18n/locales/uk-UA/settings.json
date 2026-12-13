@@ -42,10 +42,13 @@
         "rose": "Рожевий",
         "slate": "Сланцевий"
       }
-    },
-    "locale": {
-      "label": "Мова"
     }
+  },
+  "language": {
+    "title": "Мова",
+    "description": "Мова Palmyra на всіх ваших пристроях і в листах.",
+    "label": "Мова",
+    "siteDefault": "Мова сайту за замовчуванням ({{name}})"
   },
   "security": {
     "password": {

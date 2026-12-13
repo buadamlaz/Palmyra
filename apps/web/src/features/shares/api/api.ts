@@ -6,7 +6,7 @@ import {
   useQueryClient,
 } from "@tanstack/react-query";
 import { apiFetch } from "../../../shared/api/apiFetch";
-import { resolveBasename } from "../../../shared/api/basePath";
+import { publicAppUrl } from "../../../shared/api/publicOrigin";
 import { qk } from "../../../shared/api/query-keys";
 import type { components } from "../../../shared/api/schema";
 
@@ -18,10 +18,9 @@ export type UpdateShareRequest = components["schemas"]["UpdateShareRequest"];
 
 const PAGE_SIZE = 200;
 
-/** The public address of a share: `/s/{alias}` under the app's base path. */
+/** The public address of a share: `/s/{alias}` on the public address, else under this page's base path. */
 export function shareUrl(alias: string): string {
-  const base = resolveBasename();
-  return `${window.location.origin}${base === "/" ? "" : base}/s/${encodeURIComponent(alias)}`;
+  return publicAppUrl(`/s/${encodeURIComponent(alias)}`);
 }
 
 export function useShares() {

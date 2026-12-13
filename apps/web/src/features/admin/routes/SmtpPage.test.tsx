@@ -37,9 +37,10 @@ describe("smtp settings", () => {
     expect(input("Username").value).toBe("mailer");
     expect(input("Sender name").value).toBe("Palmyra");
     expect(input("Sender address").value).toBe("palmyra@example.test");
-    expect(
-      within(form()).getByRole("switch", { name: "Send email through this server" }),
-    ).toHaveProperty("ariaChecked", "true");
+    expect(within(form()).getByRole("switch", { name: "Send email (SMTP)" })).toHaveProperty(
+      "ariaChecked",
+      "true",
+    );
     expect(
       within(form()).getByRole("switch", { name: "Allow a self-signed certificate" }),
     ).toHaveProperty("ariaChecked", "false");
@@ -174,18 +175,33 @@ describe("smtp settings", () => {
       failures: {
         "patch-smtp": () =>
           errorEnvelope("SETTING_VALUE_INVALID", 422, "req-smtp-required", {
-            details: { key: "fromEmail", requiredWhenEnabled: true },
+            details: { key: "username", requiredWhenEnabled: true },
           }),
       },
     });
 
-    await user.clear(input("Sender address"));
+    await user.clear(input("Username"));
     await user.click(within(form()).getByRole("button", { name: "Save changes" }));
 
     expect(
       await within(form()).findByText("Required while this feature is enabled."),
     ).toBeDefined();
+    expect(input("Username").getAttribute("aria-invalid")).toBe("true");
+  });
+
+  test("switched on, the host and sender address are required before anything is sent", async () => {
+    const { state, user } = await openSmtp();
+
+    await user.clear(input("Host"));
+    await user.clear(input("Sender address"));
+    await user.click(within(form()).getByRole("button", { name: "Save changes" }));
+
+    await waitFor(() => {
+      expect(input("Host").getAttribute("aria-invalid")).toBe("true");
+    });
     expect(input("Sender address").getAttribute("aria-invalid")).toBe("true");
+    expect(within(form()).getAllByText("This field is required.")).toHaveLength(2);
+    expect(state.settingsPatches.smtp).toBeUndefined();
   });
 
   test("a blocked save replays after recent authentication without losing the typed password", async () => {
@@ -204,6 +220,74 @@ describe("smtp settings", () => {
       { password: "replay-secret" },
     ]);
     await expectNoDialog();
+  });
+});
+
+function freshInstall() {
+  const settings = defaultSettings();
+  Object.assign(settings.smtp, {
+    enabled: false,
+    host: null,
+    username: null,
+    passwordConfigured: false,
+    fromName: null,
+    fromEmail: null,
+  });
+  return settings;
+}
+
+const masterSwitch = () => within(form()).getByRole("switch", { name: "Send email (SMTP)" });
+
+describe("smtp switch", () => {
+  test("switched off, only the switch is shown: no fields and no test panel", async () => {
+    await openSmtp({ settings: freshInstall() });
+
+    expect(masterSwitch()).toHaveProperty("ariaChecked", "false");
+    expect(masterSwitch()).toHaveProperty("disabled", false);
+    for (const label of ["Host", "Port", "Username", "Password", "Sender name", "Sender address"]) {
+      expect(within(form()).queryByLabelText(label), label).toBeNull();
+    }
+    expect(
+      within(form()).queryByRole("switch", { name: "Allow a self-signed certificate" }),
+    ).toBeNull();
+    expect(screen.queryByTestId("smtp-test")).toBeNull();
+    expect(within(form()).getByRole("button", { name: "Save changes" })).toBeDefined();
+  });
+
+  test("turning the switch on shows the fields and asks for the required ones", async () => {
+    const { state, user } = await openSmtp({ settings: freshInstall() });
+
+    await user.click(masterSwitch());
+    expect(screen.getByTestId("smtp-test")).toBeDefined();
+    expect(input("Host").disabled).toBe(false);
+    expect(input("Sender address").disabled).toBe(false);
+
+    await user.click(within(form()).getByRole("button", { name: "Save changes" }));
+    await waitFor(() => {
+      expect(input("Host").getAttribute("aria-invalid")).toBe("true");
+    });
+    expect(state.settingsPatches.smtp).toBeUndefined();
+
+    await user.type(input("Host"), "mail.example.test");
+    await user.type(input("Sender address"), "palmyra@example.test");
+    await user.click(within(form()).getByRole("button", { name: "Save changes" }));
+
+    expect(await within(form()).findByText("Settings saved.")).toBeDefined();
+    expect(state.settingsPatches.smtp).toEqual([
+      { enabled: true, host: "mail.example.test", fromEmail: "palmyra@example.test" },
+    ]);
+  });
+
+  test("switching off saves without requiring the server details", async () => {
+    const { state, user } = await openSmtp();
+
+    await user.clear(input("Host"));
+    await user.click(masterSwitch());
+    expect(within(form()).queryByLabelText("Host")).toBeNull();
+    await user.click(within(form()).getByRole("button", { name: "Save changes" }));
+
+    expect(await within(form()).findByText("Settings saved.")).toBeDefined();
+    expect(state.settingsPatches.smtp).toEqual([{ enabled: false, host: null }]);
   });
 });
 
@@ -311,7 +395,7 @@ describe("smtp test", () => {
     await chooseOption(
       user,
       within(form()).getByRole("combobox", { name: "Connection security" }),
-      "Implicit TLS",
+      "SSL/TLS",
     );
     await user.type(within(testPanel()).getByLabelText("Send the test to"), "ada@example.test");
     await user.click(within(testPanel()).getByRole("button", { name: "Test current form values" }));

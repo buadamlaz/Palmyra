@@ -2,7 +2,7 @@ import { screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { defaultSettings, GIB } from "../../../test/adminServer";
 import { errorEnvelope } from "../../../test/bootFixtures";
-import { chooseOption, expectNoDialog, findDialog, renderAdmin } from "../../../test/renderAdmin";
+import { expectNoDialog, findDialog, renderAdmin } from "../../../test/renderAdmin";
 import { resetSessionHarness, stubMatchMedia } from "../../../test/renderSession";
 
 beforeEach(() => {
@@ -377,7 +377,7 @@ describe("quotas and public links", () => {
     await user.clear(limit);
     await user.type(limit, "0");
     await user.click(within(form).getByRole("button", { name: "Save changes" }));
-    expect(await within(form).findByText("Enter a number from 1 to 100000.")).toBeDefined();
+    expect(await within(form).findByText("Enter a number from 1 to 100,000.")).toBeDefined();
     expect(state.settingsPatches["public-links"]).toBeUndefined();
   });
 
@@ -401,17 +401,10 @@ describe("general settings", () => {
     expect(within(form).queryByLabelText(/Powered by text/i)).toBeNull();
     await user.click(within(form).getByRole("switch", { name: "Show the Palmyra version number" }));
     await user.click(within(form).getByRole("switch", { name: "Show “Powered by Palmyra”" }));
-    await chooseOption(
-      user,
-      within(form).getByRole("combobox", { name: "Thumbnail source limit" }),
-      "No limit",
-    );
     await user.click(within(form).getByRole("button", { name: "Save changes" }));
 
     expect(await within(form).findByText("Settings saved.")).toBeDefined();
-    expect(state.settingsPatches.general).toEqual([
-      { hideVersion: true, poweredByVisible: false, thumbnailSourceLimit: "unlimited" },
-    ]);
+    expect(state.settingsPatches.general).toEqual([{ hideVersion: true, poweredByVisible: false }]);
   });
 
   test("an emptied description is sent as an empty string, not omitted", async () => {

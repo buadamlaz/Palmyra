@@ -6,6 +6,7 @@ import { qk } from "../../../shared/api/query-keys";
 import { BOOTSTRAP_URL, bootstrapFixture, errorEnvelope } from "../../../test/bootFixtures";
 import {
   AUTHENTIK_ID,
+  defaultProviders,
   GITHUB_ID,
   GOOGLE_ID,
   NEW_SECRET,
@@ -39,6 +40,24 @@ function rowBySlug(slug: string): HTMLElement {
       .getByTestId("provider-list")
       .querySelector<HTMLElement>(`[data-provider-slug='${slug}']`),
   );
+}
+
+async function chooseRowAction(
+  user: ReturnType<typeof renderProviders>["user"],
+  row: HTMLElement,
+  name: string,
+) {
+  await user.click(within(row).getByRole("button", { name: /^More actions for / }));
+  await user.click(await screen.findByRole("menuitem", { name }));
+}
+
+function withoutGithub() {
+  return defaultProviders().filter((provider) => provider.preset !== "github");
+}
+
+async function openPreset(user: ReturnType<typeof renderProviders>["user"], name: string) {
+  const list = await screen.findByTestId("provider-preset-list");
+  await user.click(within(list).getByRole("button", { name: `Edit ${name}` }));
 }
 
 async function rowOf(name: string): Promise<HTMLElement> {
@@ -88,7 +107,6 @@ describe("component_admin_providers_list", () => {
     renderProviders();
 
     const google = await rowOf("Google");
-    expect(within(google).getByText("Position 1 of 3")).toBeDefined();
     expect(within(google).getByText("OpenID Connect")).toBeDefined();
     expect(within(google).getByText("google")).toBeDefined();
     expect(within(google).getByTestId("provider-enabled").getAttribute("data-enabled")).toBe(
@@ -97,22 +115,14 @@ describe("component_admin_providers_list", () => {
     expect(within(google).getByTestId("provider-validation").getAttribute("data-state")).toBe(
       "validated",
     );
-    expect(within(google).getByText("Linked accounts: 4")).toBeDefined();
-    expect(within(google).getByTestId("provider-secret").getAttribute("data-configured")).toBe(
-      "true",
-    );
-    expect(within(google).getByText("Auto-provision off")).toBeDefined();
-    expect(within(google).getByText("Email linking on")).toBeDefined();
 
     const company = await rowOf("Company SSO");
     expect(within(company).getByTestId("provider-enabled").getAttribute("data-enabled")).toBe(
       "false",
     );
-    expect(within(company).getByText("Auto-provision on")).toBeDefined();
 
     const github = await rowOf("GitHub");
     expect(within(github).getByText("OAuth2")).toBeDefined();
-    expect(within(github).getByText("Email linking off")).toBeDefined();
   });
 
   test("validation is never claimed without a recorded successful test, and failed checks are listed from the stored summary", async () => {
@@ -136,10 +146,12 @@ describe("component_admin_providers_list", () => {
   });
 
   test("the redirect URI is the server value, read-only and copyable, never built from the page origin", async () => {
-    renderProviders();
+    const { user } = renderProviders();
 
     const google = await rowOf("Google");
-    const redirect = within(google).getByTestId("provider-redirect-uri");
+    await user.click(within(google).getByRole("button", { name: "Edit Google" }));
+    const form = await screen.findByTestId("provider-form");
+    const redirect = within(form).getByTestId("provider-redirect-uri");
     expect(redirect.querySelector("[data-redirect-uri]")?.getAttribute("data-redirect-uri")).toBe(
       "https://palmyra.example.test/api/v1/auth/providers/google/callback",
     );
@@ -148,11 +160,31 @@ describe("component_admin_providers_list", () => {
     expect(within(redirect).getByRole("button", { name: /copy/i })).toBeDefined();
   });
 
-  test("an empty provider list explains how to start", async () => {
-    renderProviders("/admin/providers", { providers: { providers: [] } });
+  test("built-in providers that are not set up are listed off and open the form inside the card", async () => {
+    const { user } = renderProviders("/admin/providers", { providers: { providers: [] } });
 
-    expect(await screen.findByTestId("providers-empty")).toBeDefined();
-    expect(screen.getByRole("button", { name: "Add provider" })).toBeDefined();
+    const presetList = await screen.findByTestId("provider-preset-list");
+    const presetRows = within(presetList).getAllByTestId("provider-preset-row");
+    expect(presetRows.map((row) => row.getAttribute("data-preset"))).toEqual(["google", "github"]);
+    expect(screen.queryByTestId("providers-empty")).toBeNull();
+    expect(screen.getByRole("button", { name: "Add custom provider" })).toBeDefined();
+
+    const google = must(presetRows[0]);
+    expect(within(google).getByRole("switch", { name: "Enable Google" })).toHaveProperty(
+      "ariaChecked",
+      "false",
+    );
+    await user.click(within(google).getByRole("switch", { name: "Enable Google" }));
+
+    const form = await screen.findByTestId("provider-form");
+    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(screen.queryByTestId("provider-preset-list")).toBeNull();
+    expect(within(form).queryByLabelText("Provider type")).toBeNull();
+    expect(within(form).getByLabelText<HTMLInputElement>("Display name").value).toBe("Google");
+    expect(within(form).getByTestId("provider-flag-enabled")).toHaveProperty("ariaChecked", "true");
+
+    await user.click(within(form).getByRole("button", { name: "Cancel" }));
+    expect(await screen.findByTestId("provider-preset-list")).toBeDefined();
   });
 });
 
@@ -179,7 +211,6 @@ describe("component_provider_secret_never_rendered", () => {
 
     const row = await rowOf("Google");
     expect(markerAnywhere()).toBe(false);
-    expect(within(row).getByTestId("provider-secret").getAttribute("data-configured")).toBe("true");
 
     await user.click(within(row).getByRole("button", { name: "Edit Google" }));
     const form = await screen.findByTestId("provider-form");
@@ -223,13 +254,14 @@ describe("component_provider_secret_never_rendered", () => {
 
 describe("component_provider_create", () => {
   test("presets come from the server catalogue and initialise the form", async () => {
-    const { user, providers } = renderProviders();
+    const { user, providers } = renderProviders("/admin/providers", {
+      providers: { providers: withoutGithub() },
+    });
     await rows();
 
-    await user.click(screen.getByRole("button", { name: "Add provider" }));
+    await openPreset(user, "GitHub");
     const form = await screen.findByTestId("provider-form");
-    expect(within(form).queryByLabelText("Display name")).toBeNull();
-    await chooseOption(user, within(form).getByLabelText("Provider type"), "GitHub");
+    expect(within(form).queryByLabelText("Provider type")).toBeNull();
 
     expect(providers.calls.presets).toBe(1);
     expect(within(form).getByLabelText<HTMLInputElement>("Display name").value).toBe("GitHub");
@@ -241,30 +273,33 @@ describe("component_provider_create", () => {
     expect(within(form).queryByLabelText("Issuer URL")).toBeNull();
   });
 
-  test("the catalogue offers Custom OIDC and Custom OAuth2 alongside the presets", async () => {
+  test("the custom provider form offers only Custom OIDC and Custom OAuth2", async () => {
     const { user } = renderProviders();
     await rows();
 
-    await user.click(screen.getByRole("button", { name: "Add provider" }));
+    await user.click(screen.getByRole("button", { name: "Add custom provider" }));
     const form = await screen.findByTestId("provider-form");
+    expect(within(form).queryByLabelText("Display name")).toBeNull();
     await user.click(within(form).getByLabelText("Provider type"));
 
-    for (const label of ["Google", "GitHub", "Custom OpenID Connect", "Custom OAuth2"]) {
+    for (const label of ["Custom OpenID Connect", "Custom OAuth2"]) {
       expect(await screen.findByTitle(label)).toBeDefined();
     }
+    expect(screen.queryByTitle("Google")).toBeNull();
+    expect(screen.queryByTitle("GitHub")).toBeNull();
   });
 
   test("an OAuth2 provider is created after recent auth, replayed once, and the login state is refetched", async () => {
     const { user, providers, state } = renderProviders("/admin/providers", {
       admin: { recentAuth: true },
+      providers: { providers: withoutGithub() },
     });
     await rows();
     const bootstrap = countBootstrap();
     const bootstrapBefore = bootstrap.bootstrap;
 
-    await user.click(screen.getByRole("button", { name: "Add provider" }));
+    await openPreset(user, "GitHub");
     const form = await screen.findByTestId("provider-form");
-    await chooseOption(user, within(form).getByLabelText("Provider type"), "GitHub");
     await user.type(within(form).getByLabelText("Client ID"), "gh-client");
     await user.type(within(form).getByLabelText("Client secret"), NEW_SECRET);
     await user.clear(within(form).getByLabelText("Slug"));
@@ -314,7 +349,7 @@ describe("component_provider_create", () => {
     const { user, providers } = renderProviders();
     await rows();
 
-    await user.click(screen.getByRole("button", { name: "Add provider" }));
+    await user.click(screen.getByRole("button", { name: "Add custom provider" }));
     const form = await screen.findByTestId("provider-form");
     await chooseOption(user, within(form).getByLabelText("Provider type"), "Custom OAuth2");
     await user.type(within(form).getByLabelText("Slug"), "Bad Slug!");
@@ -328,14 +363,19 @@ describe("component_provider_create", () => {
   });
 
   test("a slug that is already taken is reported on the slug field by code", async () => {
+    // A custom provider already holds the slug "google", so the Google preset is still offered.
     const { user, providers } = renderProviders("/admin/providers", {
       admin: { recentAuth: false },
+      providers: {
+        providers: defaultProviders().map((provider) =>
+          provider.slug === "google" ? { ...provider, preset: "generic" as const } : provider,
+        ),
+      },
     });
     await rows();
 
-    await user.click(screen.getByRole("button", { name: "Add provider" }));
+    await openPreset(user, "Google");
     const form = await screen.findByTestId("provider-form");
-    await chooseOption(user, within(form).getByLabelText("Provider type"), "Google");
     await user.type(within(form).getByLabelText("Client ID"), "g-client");
     await user.type(within(form).getByLabelText("Client secret"), NEW_SECRET);
     await user.click(within(form).getByRole("button", { name: "Add provider" }));
@@ -353,7 +393,7 @@ describe("component_provider_create", () => {
     });
     await rows();
 
-    await user.click(screen.getByRole("button", { name: "Add provider" }));
+    await user.click(screen.getByRole("button", { name: "Add custom provider" }));
     const form = await screen.findByTestId("provider-form");
     await chooseOption(user, within(form).getByLabelText("Provider type"), "Custom OpenID Connect");
     await user.type(
@@ -402,7 +442,7 @@ describe("component_provider_create", () => {
     });
     await rows();
 
-    await user.click(screen.getByRole("button", { name: "Add provider" }));
+    await user.click(screen.getByRole("button", { name: "Add custom provider" }));
     const form = await screen.findByTestId("provider-form");
     await chooseOption(user, within(form).getByLabelText("Provider type"), "Custom OpenID Connect");
     await user.type(within(form).getByLabelText("Issuer URL"), "https://sso.example.test/");
@@ -420,7 +460,7 @@ describe("component_provider_create", () => {
     const { user } = renderProviders();
     await rows();
 
-    await user.click(screen.getByRole("button", { name: "Add provider" }));
+    await user.click(screen.getByRole("button", { name: "Add custom provider" }));
     const form = await screen.findByTestId("provider-form");
     await chooseOption(user, within(form).getByLabelText("Provider type"), "Custom OpenID Connect");
 
@@ -520,7 +560,7 @@ describe("component_provider_test_and_state", () => {
     const row = await rowOf("Company SSO");
     const before = { ...providers.calls };
 
-    await user.click(within(row).getByRole("button", { name: "Test Company SSO" }));
+    await chooseRowAction(user, row, "Test Company SSO");
 
     const checks = await within(await rowOf("Company SSO")).findByTestId("provider-checks");
     expect(within(checks).getAllByText("Passed")).toHaveLength(2);
@@ -558,7 +598,7 @@ describe("component_provider_test_and_state", () => {
     );
     const before = { ...providers.calls };
 
-    await user.click(within(google).getByRole("button", { name: "Test Google" }));
+    await chooseRowAction(user, google, "Test Google");
 
     await waitFor(() => {
       expect(
@@ -584,7 +624,7 @@ describe("component_provider_test_and_state", () => {
     });
     const google = await rowOf("Google");
 
-    await user.click(within(google).getByRole("button", { name: "Test Google" }));
+    await chooseRowAction(user, google, "Test Google");
 
     expect(await screen.findByTestId("provider-test-failure")).toBeDefined();
     expect(
@@ -602,7 +642,7 @@ describe("component_provider_reorder", () => {
     const bootstrap = countBootstrap();
     const bootstrapBefore = bootstrap.bootstrap;
 
-    await user.click(screen.getByRole("button", { name: "Move Google down" }));
+    await chooseRowAction(user, rowBySlug("google"), "Move Google down");
 
     await waitFor(() => {
       expect(providers.orderBodies).toEqual([[AUTHENTIK_ID, GOOGLE_ID, GITHUB_ID]]);
@@ -619,15 +659,26 @@ describe("component_provider_reorder", () => {
   });
 
   test("the first row cannot move up and the last cannot move down", async () => {
-    renderProviders();
+    const { user } = renderProviders();
     await rows();
 
-    expect(screen.getByRole("button", { name: "Move Google up" }).hasAttribute("disabled")).toBe(
-      true,
+    await user.click(
+      within(rowBySlug("google")).getByRole("button", { name: "More actions for Google" }),
     );
-    expect(screen.getByRole("button", { name: "Move GitHub down" }).hasAttribute("disabled")).toBe(
-      true,
+    expect(
+      (await screen.findByRole("menuitem", { name: "Move Google up" })).getAttribute(
+        "aria-disabled",
+      ),
+    ).toBe("true");
+    await user.keyboard("{Escape}");
+    await user.click(
+      within(rowBySlug("github")).getByRole("button", { name: "More actions for GitHub" }),
     );
+    expect(
+      (await screen.findByRole("menuitem", { name: "Move GitHub down" })).getAttribute(
+        "aria-disabled",
+      ),
+    ).toBe("true");
   });
 
   test("dragging a handle onto another row reorders through the same endpoint", async () => {
@@ -666,7 +717,7 @@ describe("component_provider_reorder", () => {
     });
     await rows();
 
-    await user.click(screen.getByRole("button", { name: "Move Google down" }));
+    await chooseRowAction(user, rowBySlug("google"), "Move Google down");
 
     expect(await screen.findByText(/Some of the information entered isn't valid/)).toBeDefined();
     await waitFor(() => {
@@ -728,7 +779,7 @@ describe("component_provider_enable_and_delete", () => {
     });
     const row = await rowOf("Company SSO");
 
-    await user.click(within(row).getByRole("button", { name: "Delete Company SSO" }));
+    await chooseRowAction(user, row, "Delete Company SSO");
     const dialog = await screen.findByRole("dialog", { name: "Delete Company SSO?" });
     expect(within(dialog).getByText(/can't be undone/)).toBeDefined();
     await user.click(within(dialog).getByRole("button", { name: "Delete provider" }));
@@ -748,7 +799,7 @@ describe("component_provider_enable_and_delete", () => {
     });
     const row = await rowOf("Google");
 
-    await user.click(within(row).getByRole("button", { name: "Delete Google" }));
+    await chooseRowAction(user, row, "Delete Google");
     const dialog = await screen.findByRole("dialog", { name: "Delete Google?" });
     expect(within(dialog).getByText(/4 linked accounts still use this provider/)).toBeDefined();
     await user.click(within(dialog).getByRole("button", { name: "Delete provider" }));
@@ -764,7 +815,7 @@ describe("component_provider_enable_and_delete", () => {
     });
     const row = await rowOf("Company SSO");
 
-    await user.click(within(row).getByRole("button", { name: "Delete Company SSO" }));
+    await chooseRowAction(user, row, "Delete Company SSO");
     const dialog = await screen.findByRole("dialog", { name: "Delete Company SSO?" });
     await user.click(within(dialog).getByRole("button", { name: "Delete provider" }));
     await confirmRecentAuth(user);

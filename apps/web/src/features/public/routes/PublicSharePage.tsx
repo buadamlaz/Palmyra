@@ -1,7 +1,6 @@
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQueryClient } from "@tanstack/react-query";
 import {
   IconDownload,
-  IconEye,
   IconFolderOff,
   IconLayoutGrid,
   IconLinkOff,
@@ -14,12 +13,10 @@ import {
   Breadcrumb,
   Button,
   Card,
-  Empty,
   Flex,
   Form,
   Input,
   type InputRef,
-  Modal,
   Segmented,
   Skeleton,
   Table,
@@ -36,11 +33,10 @@ import { TableFrame, TableHeaderCell } from "../../../shared/ui/TableFrame";
 import { ActionLink } from "../../../shared/ui/ActionLink";
 import { formatBytes } from "../../../shared/format/bytes";
 import { formatDateTime } from "../../../shared/format/dateTime";
-import { FileTypeIcon, previewKind } from "../../../shared/ui/FileTypeIcon";
+import { FileTypeIcon } from "../../../shared/ui/FileTypeIcon";
 import {
   type PublicShare,
   type PublicShareEntry,
-  sharedPreviewUrl,
   startSharedArchive,
   startSharedDownload,
   useAuthorizeShare,
@@ -190,125 +186,6 @@ function PasswordGate({ share, alias }: { share: PublicShare; alias: string }) {
   );
 }
 
-function TextPreview({ url }: { url: string }) {
-  const { token } = theme.useToken();
-  const text = useQuery({
-    queryKey: qk.public.previewText(url),
-    queryFn: async ({ signal }) => {
-      const response = await fetch(url, { credentials: "same-origin", signal });
-      if (!response.ok) {
-        throw new Error(String(response.status));
-      }
-      return response.text();
-    },
-    gcTime: 0,
-    retry: false,
-  });
-  if (text.isError) {
-    return <ErrorAlert error={text.error} />;
-  }
-  if (text.data === undefined) {
-    return <Skeleton active />;
-  }
-  return (
-    <pre
-      style={{
-        margin: 0,
-        maxHeight: "65vh",
-        overflow: "auto",
-        padding: token.padding,
-        background: token.colorFillTertiary,
-        borderRadius: token.borderRadius,
-        fontSize: token.fontSizeSM,
-        whiteSpace: "pre-wrap",
-        wordBreak: "break-word",
-      }}
-    >
-      {text.data}
-    </pre>
-  );
-}
-
-function PreviewModal({
-  alias,
-  file,
-  onClose,
-}: {
-  alias: string;
-  file: PublicShareEntry;
-  onClose: () => void;
-}) {
-  const { t } = useTranslation("public");
-  // Keyboard users land on Download, not on the close (X) button.
-  const download = useRef<HTMLButtonElement>(null);
-  const url = sharedPreviewUrl(alias, file.id);
-  const media = { maxWidth: "100%", maxHeight: "70vh", display: "block", margin: "0 auto" };
-  const body = () => {
-    switch (previewKind(file.mimeType ?? "")) {
-      case "image":
-        return <img src={url} alt={file.name} style={media} />;
-      case "video":
-        return (
-          <video src={url} controls preload="metadata" style={media}>
-            <track kind="captions" />
-          </video>
-        );
-      case "audio":
-        return (
-          <audio src={url} controls preload="metadata" style={{ width: "100%" }}>
-            <track kind="captions" />
-          </audio>
-        );
-      case "pdf":
-        return (
-          <iframe
-            src={url}
-            title={file.name}
-            sandbox=""
-            style={{ width: "100%", height: "70vh", border: 0 }}
-          />
-        );
-      case "text":
-        return <TextPreview url={url} />;
-      case null:
-        return (
-          <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description={t("preview.unavailable")} />
-        );
-    }
-  };
-  return (
-    <Modal
-      open
-      title={file.name}
-      width={960}
-      onCancel={onClose}
-      afterOpenChange={(open) => {
-        if (open) {
-          download.current?.focus({ preventScroll: true });
-        }
-      }}
-      destroyOnHidden
-      footer={[
-        <Button
-          ref={download}
-          key="download"
-          icon={<IconDownload {...ICON} />}
-          onClick={() => {
-            startSharedDownload(alias, file.id);
-          }}
-        >
-          {t("actions.download")}
-        </Button>,
-        <Button key="close" type="primary" onClick={onClose}>
-          {t("actions.close")}
-        </Button>,
-      ]}
-    >
-      {body()}
-    </Modal>
-  );
-}
-
 type ViewMode = "table" | "grid";
 const VIEW_KEY = "palmyra.public.view";
 
@@ -349,7 +226,6 @@ function Listing({
   const [params, setParams] = useSearchParams();
   const folder = params.get("folder");
   const items = useShareItems(alias, folder, true);
-  const [previewing, setPreviewing] = useState<PublicShareEntry | null>(null);
   const [view, setView] = useState<ViewMode>(readViewMode);
   const [query, setQuery] = useState("");
   const [selected, setSelected] = useState<string[]>([]);
@@ -399,45 +275,27 @@ function Listing({
   const activate = (item: PublicShareEntry) => {
     if (item.kind === "folder") {
       open(item.id);
-    } else if (previewKind(item.mimeType ?? "") !== null) {
-      setPreviewing(item);
     }
   };
 
   const sizeOf = (item: PublicShareEntry) =>
     item.sizeBytes === null ? "—" : formatBytes(item.sizeBytes, language);
 
-  const actions = (item: PublicShareEntry) => {
-    const canPreview = item.kind === "file" && previewKind(item.mimeType ?? "") !== null;
-    return (
-      <Flex justify="end" gap={token.marginXXS}>
-        {canPreview ? (
-          <Button
-            type="text"
-            size="small"
-            icon={<IconEye {...ICON} />}
-            aria-label={t("actions.preview", { name: item.name })}
-            title={t("actions.preview", { name: item.name })}
-            onClick={(event) => {
-              event.stopPropagation();
-              setPreviewing(item);
-            }}
-          />
-        ) : null}
-        <Button
-          type="text"
-          size="small"
-          icon={<IconDownload {...ICON} />}
-          aria-label={t("actions.downloadNamed", { name: item.name })}
-          title={t("actions.downloadNamed", { name: item.name })}
-          onClick={(event) => {
-            event.stopPropagation();
-            download([item]);
-          }}
-        />
-      </Flex>
-    );
-  };
+  const actions = (item: PublicShareEntry) => (
+    <Flex justify="end" gap={token.marginXXS}>
+      <Button
+        type="text"
+        size="small"
+        icon={<IconDownload {...ICON} />}
+        aria-label={t("actions.downloadNamed", { name: item.name })}
+        title={t("actions.downloadNamed", { name: item.name })}
+        onClick={(event) => {
+          event.stopPropagation();
+          download([item]);
+        }}
+      />
+    </Flex>
+  );
 
   const nameCell = (item: PublicShareEntry) => (
     <Flex align="center" gap={token.marginSM} style={{ minWidth: 0 }}>
@@ -765,15 +623,6 @@ function Listing({
           {body()}
         </Flex>
       </Flex>
-      {previewing === null ? null : (
-        <PreviewModal
-          alias={alias}
-          file={previewing}
-          onClose={() => {
-            setPreviewing(null);
-          }}
-        />
-      )}
     </Panel>
   );
 }

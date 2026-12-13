@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ErrorAlert } from "../../../shared/errors";
 import { formatDateTime } from "../../../shared/format/dateTime";
+import { TableFrame, TableHeaderCell } from "../../../shared/ui/TableFrame";
 import { useResendInvite, useRevokeInvite } from "../api/mutations";
 import type { InvitesListParams } from "../api/params";
 import { useInvites } from "../api/queries";
@@ -190,26 +191,29 @@ export function InvitesPanel({
       {invites.isError && invites.data === undefined ? (
         <ErrorAlert error={invites.error} />
       ) : (
-        <Table<InviteItem>
-          rowKey="id"
-          size="middle"
-          columns={columns}
-          dataSource={[...items]}
-          loading={invites.isPending || (invites.isFetching && invites.isPlaceholderData)}
-          pagination={false}
-          scroll={{ x: 900 }}
-          aria-label={t("invites.tableLabel")}
-          locale={{
-            emptyText: (
-              <Empty
-                image={Empty.PRESENTED_IMAGE_SIMPLE}
-                description={t(
-                  params.status === null ? "invites.empty.none" : "invites.empty.filtered",
-                )}
-              />
-            ),
-          }}
-        />
+        <TableFrame testId="invites-table-frame">
+          <Table<InviteItem>
+            rowKey="id"
+            size="middle"
+            columns={columns}
+            components={{ header: { cell: TableHeaderCell } }}
+            dataSource={[...items]}
+            loading={invites.isPending || (invites.isFetching && invites.isPlaceholderData)}
+            pagination={false}
+            scroll={{ x: 900 }}
+            aria-label={t("invites.tableLabel")}
+            locale={{
+              emptyText: (
+                <Empty
+                  image={Empty.PRESENTED_IMAGE_SIMPLE}
+                  description={t(
+                    params.status === null ? "invites.empty.none" : "invites.empty.filtered",
+                  )}
+                />
+              ),
+            }}
+          />
+        </TableFrame>
       )}
       {invites.data === undefined ? null : (
         <CursorPager

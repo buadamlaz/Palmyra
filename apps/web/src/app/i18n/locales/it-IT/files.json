@@ -2,7 +2,6 @@
   "pageTitle": "I miei file",
   "actions": {
     "createFolder": "Crea cartella",
-    "preview": "Anteprima",
     "download": "Scarica",
     "rename": "Rinomina",
     "move": "Sposta",
@@ -41,7 +40,8 @@
   },
   "selection": {
     "count": "Selezionati: {{count}}",
-    "clear": "Cancella selezione"
+    "clear": "Cancella selezione",
+    "label": "Azioni per la selezione"
   },
   "name": {
     "label": "Nome",
@@ -75,9 +75,6 @@
     "sharesWarning": "Queste condivisioni perderanno degli elementi:",
     "partial": "Non è stato possibile eliminare alcuni elementi. L'elenco è stato aggiornato.",
     "submit": "Elimina"
-  },
-  "preview": {
-    "unavailable": "Non è possibile visualizzare l'anteprima di questo tipo di file. Scaricalo per aprirlo."
   },
   "description": {
     "label": "Descrizione di {{name}}",

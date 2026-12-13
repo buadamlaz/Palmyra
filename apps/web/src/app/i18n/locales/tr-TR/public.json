@@ -24,15 +24,10 @@
   "actions": {
     "download": "İndir",
     "downloadNamed": "{{name}} dosyasını indir",
-    "preview": "{{name}} dosyasını önizle",
-    "close": "Kapat",
     "reopen": "Yeniden aç",
     "downloadAll": "Tümünü indir",
     "downloadSelected": "Seçilenleri indir",
     "clearSelection": "Seçimi temizle"
-  },
-  "preview": {
-    "unavailable": "Bu dosya burada gösterilemiyor. Bunun yerine indirin."
   },
   "empty": {
     "title": "Bu paylaşımda dosya yok",

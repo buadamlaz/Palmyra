@@ -1,6 +1,7 @@
 import type { QueryKey } from "@tanstack/react-query";
 
-export type AdminSettingsGroup = "general" | "security" | "quotas" | "public-links" | "smtp";
+export type AdminSettingsGroup =
+  "general" | "security" | "quotas" | "public-links" | "smtp" | "network";
 
 export type ListParams = Readonly<Record<string, string | number | null>>;
 
@@ -31,6 +32,7 @@ export const qk = {
     invitesAll: () => ["admin", "invites"] as const,
     invites: (params: ListParams) => ["admin", "invites", params] as const,
     settings: (group: AdminSettingsGroup) => ["admin", "settings", group] as const,
+    branding: () => ["admin", "branding"] as const,
     providers: () => ["admin", "providers"] as const,
     providerPresets: () => ["admin", "provider-presets"] as const,
     passwordLogin: () => ["admin", "password-login"] as const,
@@ -74,7 +76,6 @@ export const qk = {
     shareItems: (alias: string, folder: string | null) =>
       ["public", "share", alias, "items", folder ?? "root"] as const,
     shareOpenGrant: (alias: string) => ["public", "share", alias, "open-grant"] as const,
-    previewText: (url: string) => ["public", "preview-text", url] as const,
     receive: (alias: string) => ["public", "receive", alias] as const,
   },
 } as const;

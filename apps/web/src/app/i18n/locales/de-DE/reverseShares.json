@@ -152,8 +152,6 @@
     "anonymous": "Anonym",
     "receivedAt": "Empfangen",
     "noFiles": "Noch nichts empfangen",
-    "preview": "Öffnen",
-    "previewNamed": "{{name}} öffnen",
     "download": "Herunterladen",
     "downloadNamed": "{{name}} herunterladen",
     "downloadAll": "Alle herunterladen (ZIP)",
