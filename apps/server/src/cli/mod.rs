@@ -4,6 +4,7 @@ mod db;
 #[cfg(feature = "e2e-fixture")]
 pub mod e2e_fixture;
 pub(crate) mod error;
+mod healthcheck;
 mod jobs;
 mod migrate;
 mod ownership;
@@ -35,6 +36,7 @@ pub fn execute(command: Command) -> ExitCode {
         Command::Jobs { command } => operate(Operation::Jobs(command)),
         Command::Admin { command } => operate(Operation::Admin(command)),
         Command::User { command } => operate(Operation::User(command)),
+        Command::Healthcheck => healthcheck::run(),
         #[cfg(feature = "openapi-export")]
         Command::Openapi => serve::export_openapi(),
     }

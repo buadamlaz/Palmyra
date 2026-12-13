@@ -42,6 +42,11 @@ pub enum Command {
         #[command(subcommand)]
         command: UserCommand,
     },
+    /// Probe this instance's liveness endpoint and exit 0 when it answers.
+    ///
+    /// For container health checks: the image has no shell or curl. Reads
+    /// PALMYRA_HOST and PALMYRA_PORT like the server does.
+    Healthcheck,
     /// Write this build's OpenAPI document to standard output.
     #[cfg(feature = "openapi-export")]
     #[command(hide = true)]
@@ -158,9 +163,26 @@ mod tests {
     fn unit_cli_has_no_other_commands() {
         let root = Cli::command();
         let expected: &[&str] = if cfg!(feature = "openapi-export") {
-            &["serve", "migrate", "db", "jobs", "admin", "user", "openapi"]
+            &[
+                "serve",
+                "migrate",
+                "db",
+                "jobs",
+                "admin",
+                "user",
+                "healthcheck",
+                "openapi",
+            ]
         } else {
-            &["serve", "migrate", "db", "jobs", "admin", "user"]
+            &[
+                "serve",
+                "migrate",
+                "db",
+                "jobs",
+                "admin",
+                "user",
+                "healthcheck",
+            ]
         };
         assert_eq!(subcommand_names(&root), expected);
 

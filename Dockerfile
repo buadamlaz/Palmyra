@@ -30,4 +30,7 @@ COPY --from=rust-builder --chown=10001:10001 /data-root /data
 USER 10001:10001
 EXPOSE 5487
 VOLUME ["/data"]
+# The binary probes its own /health/live: the image has no shell or curl.
+HEALTHCHECK --interval=30s --timeout=5s --start-period=30s --retries=3 \
+  CMD ["/usr/local/bin/palmyra", "healthcheck"]
 ENTRYPOINT ["/usr/local/bin/palmyra"]
