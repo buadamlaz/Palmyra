@@ -17,3 +17,37 @@ all = { level = "deny", priority = -1 }
 dbg_macro = "deny"
 unwrap_used = "warn"
 expect_used = "warn"
+
+# Password hashing and sealing are unusably slow unoptimised: a debug Argon2
+# hash takes seconds, so parallel tests hit request deadlines. Optimise just
+# these crates in dev and test builds; everything else stays fast to compile.
+
+[profile.dev.package.argon2]
+opt-level = 3
+
+[profile.dev.package.blake2]
+opt-level = 3
+
+[profile.dev.package.password-hash]
+opt-level = 3
+
+[profile.dev.package.chacha20]
+opt-level = 3
+
+[profile.dev.package.chacha20poly1305]
+opt-level = 3
+
+[profile.dev.package.poly1305]
+opt-level = 3
+
+[profile.dev.package.sha1]
+opt-level = 3
+
+[profile.dev.package.sha2]
+opt-level = 3
+
+[profile.dev.package.hmac]
+opt-level = 3
+
+[profile.dev.package.digest]
+opt-level = 3

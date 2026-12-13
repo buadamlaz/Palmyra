@@ -3,3 +3,22 @@ node_modules/
 /apps/web/dist/
 /tests/e2e/playwright-report/
 /tests/e2e/test-results/
+
+# Secrets and local state: never commit these
+.env
+.env.*
+!.env.example
+!.env.*.example
+instance.key
+*.key
+!**/fixtures/**/*.key
+/data/
+*.sqlite
+*.sqlite-wal
+*.sqlite-shm
+*.db
+*.db-wal
+*.db-shm
+*.log
+coverage/
+*-tmp.mjs
