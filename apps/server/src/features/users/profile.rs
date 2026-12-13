@@ -6,9 +6,11 @@ use utoipa::ToSchema;
 
 use crate::domain::bytes::ByteSize;
 use crate::domain::clock::Clock;
+use crate::domain::email::Email;
 use crate::domain::error_code::ErrorCode;
 use crate::domain::secret::Secret;
 use crate::domain::time::{InvalidTimestamp, Timestamp};
+use crate::domain::username::Username;
 use crate::features::audit::actions;
 use crate::features::audit::error::AuditError;
 use crate::features::audit::model::{
@@ -34,6 +36,7 @@ use crate::infra::http::error::ApiError;
 use crate::infra::http::json::{JsonField, JsonKind, JsonRequest};
 use crate::storage::caps::StorageCapabilities;
 
+use super::admin_input::UpdateInput;
 use super::error::UserError;
 use super::model::{display_text, User, UserId};
 use super::overview::{self, OverviewResponse};
@@ -44,6 +47,7 @@ use super::service::{effective_quota, AccountPasswordPolicy};
 pub const PROFILE_UPDATE_TRANSACTION: &str = "users.profile_update";
 pub const PREFERENCES_UPDATE_TRANSACTION: &str = "users.preferences_update";
 pub const PASSWORD_CHANGE_TRANSACTION: &str = "users.password_change";
+pub const ACCOUNT_UPDATE_TRANSACTION: &str = "users.account_update";
 
 pub const MAX_SAFE_JSON_INTEGER: u64 = (1 << 53) - 1;
 
@@ -87,6 +91,47 @@ impl ProfileChange {
                 first_name,
                 last_name,
             })
+        } else {
+            Err(ProfileError::Invalid { fields: invalid })
+        }
+    }
+}
+
+#[derive(Deserialize, ToSchema)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct AccountRequest {
+    #[schema(example = "ada")]
+    pub username: Option<String>,
+    #[schema(example = "ada@example.com")]
+    pub email: Option<String>,
+}
+
+impl JsonRequest for AccountRequest {
+    const FIELDS: &'static [JsonField] = &[
+        JsonField::optional("username", JsonKind::String),
+        JsonField::optional("email", JsonKind::String),
+    ];
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct AccountChange {
+    pub username: Option<Username>,
+    pub email: Option<Email>,
+}
+
+impl AccountChange {
+    pub fn parse(request: AccountRequest) -> Result<Self, ProfileError> {
+        let mut invalid = Vec::new();
+        let username = request.username.and_then(|text| {
+            Username::parse(&text)
+                .map_err(|_| invalid.push("username"))
+                .ok()
+        });
+        let email = request
+            .email
+            .and_then(|text| Email::parse(&text).map_err(|_| invalid.push("email")).ok());
+        if invalid.is_empty() {
+            Ok(Self { username, email })
         } else {
             Err(ProfileError::Invalid { fields: invalid })
         }
@@ -211,6 +256,8 @@ impl ProfileError {
             | Self::Audit(AuditError::Db(error))
             | Self::Session(SessionError::Db(error)) => ApiError::new(error.api_code()),
             Self::User(UserError::NotFound) => ApiError::new(ErrorCode::AuthRequired),
+            Self::User(UserError::UsernameTaken) => ApiError::new(ErrorCode::UserUsernameTaken),
+            Self::User(UserError::EmailTaken) => ApiError::new(ErrorCode::UserEmailTaken),
             Self::Session(error) => error.api_error(),
             Self::HashTask | Self::User(_) | Self::Audit(_) | Self::Crypto(_) | Self::Time(_) => {
                 ApiError::internal()
@@ -364,6 +411,74 @@ impl ProfileService {
                 )
                 .await?;
         }
+        self.profile(principal).await
+    }
+
+    /// Changes the caller's own username and e-mail address. The route demands a
+    /// recent authentication; an unchanged value is ignored.
+    pub async fn update_account(
+        &self,
+        principal: &AuthenticatedPrincipal,
+        change: AccountChange,
+        client: &ClientMetadata,
+    ) -> Result<MeUser, ProfileError> {
+        let current = self.account(principal.user_id).await?;
+        let username = change.username.filter(|next| {
+            Username::parse(&current.username)
+                .map_or(true, |held| held.normalized() != next.normalized())
+        });
+        let email = change.email.filter(|next| {
+            Email::parse(&current.email).map_or(true, |held| held.normalized() != next.normalized())
+        });
+        if username.is_none() && email.is_none() {
+            return self.profile(principal).await;
+        }
+        self.pools
+            .write_tx(
+                self.clock.as_ref(),
+                ACCOUNT_UPDATE_TRANSACTION,
+                async |tx| {
+                    if let Some(username) = &username {
+                        let rename = UpdateInput {
+                            first_name: None,
+                            last_name: None,
+                            username: Some(username.clone()),
+                        };
+                        users::update_identity(tx, self.clock.as_ref(), principal.user_id, &rename)
+                            .await?;
+                    }
+                    if let Some(email) = &email {
+                        users::update_own_email(tx, self.clock.as_ref(), principal.user_id, email)
+                            .await?;
+                        let now = Timestamp::try_from(self.clock.now())?;
+                        let label = username
+                            .as_ref()
+                            .map_or(current.username.as_str(), Username::as_str);
+                        let event = AuditEvent::new(
+                            actions::user_email_change_confirmed(
+                                actions::UserEmailChangeConfirmedFacts {
+                                    from_email: &current.email,
+                                    to_email: email.as_str(),
+                                    sessions_revoked: 0,
+                                    trusted_devices_revoked: 0,
+                                },
+                            ),
+                            Actor::user(&principal.user_id.to_string(), label),
+                            Outcome::Success,
+                            now,
+                        )
+                        .with_target(
+                            Target::new(TargetType::User)
+                                .id(&principal.user_id.to_string())
+                                .label(label),
+                        )
+                        .with_client(client.clone());
+                        self.audit.record_in_tx(tx, &event).await?;
+                    }
+                    Ok::<(), ProfileError>(())
+                },
+            )
+            .await?;
         self.profile(principal).await
     }
 

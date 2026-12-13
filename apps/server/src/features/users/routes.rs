@@ -11,15 +11,17 @@ use crate::app::state::AppState;
 use crate::features::auth::model::MeUser;
 use crate::features::auth::sessions::routes::client_metadata;
 use crate::infra::http::error::{ApiError, ApiErrorBody, JSON_CONTENT_TYPE};
-use crate::infra::http::extractors::{Authenticated, PasswordChangeCaller};
+use crate::infra::http::extractors::{
+    Authenticated, AuthenticatedRecentAuth, PasswordChangeCaller,
+};
 use crate::infra::http::json;
 use crate::infra::http::request_id::{tag_error, RequestId};
 
 use super::overview::OverviewResponse;
 use super::preferences::{Preferences, PreferencesRequest};
 use super::profile::{
-    PasswordChangeRequest, ProfileChange, ProfileError, ProfileRequest, ProfileService,
-    UsageResponse,
+    AccountChange, AccountRequest, PasswordChangeRequest, ProfileChange, ProfileError,
+    ProfileRequest, ProfileService, UsageResponse,
 };
 
 pub const PROFILE_READ_ROUTE: RoutePolicy = RoutePolicy::new(
@@ -30,6 +32,12 @@ pub const PROFILE_READ_ROUTE: RoutePolicy = RoutePolicy::new(
 
 pub const PROFILE_WRITE_ROUTE: RoutePolicy = RoutePolicy::new(
     AuthClass::Authenticated,
+    RateLimitClass::Write,
+    Transport::ControlPlane,
+);
+
+pub const ACCOUNT_CHANGE_ROUTE: RoutePolicy = RoutePolicy::new(
+    AuthClass::AuthenticatedRecentAuth,
     RateLimitClass::Write,
     Transport::ControlPlane,
 );
@@ -47,6 +55,7 @@ pub fn routes() -> Routes<AppState> {
     Routes::new()
         .route(PROFILE_READ_ROUTE, routes!(get_profile))
         .route(PROFILE_WRITE_ROUTE, routes!(update_profile))
+        .route(ACCOUNT_CHANGE_ROUTE, routes!(update_account))
         .route(PROFILE_READ_ROUTE, routes!(get_preferences))
         .route(PROFILE_WRITE_ROUTE, routes!(update_preferences))
         .route(PASSWORD_CHANGE_ROUTE, routes!(change_password))
@@ -108,6 +117,45 @@ async fn update_profile(
         Err(error) => return tag_error(error, request_id.as_ref()).into_response(),
     };
     match service.update_profile(&principal, change).await {
+        Ok(profile) => json_ok(&profile, request_id.as_ref()),
+        Err(error) => profile_error(&error, request_id.as_ref()),
+    }
+}
+
+#[utoipa::path(
+    patch,
+    path = "/api/v1/profile/account",
+    tag = "profile",
+    request_body(
+        content = AccountRequest,
+        content_type = "application/json",
+        description = "The caller's own `username` and `email`; an omitted or unchanged member stays as it is. Needs a recent authentication. A new e-mail address takes effect at once and is not verified, so it never links a single sign-on identity by e-mail."
+    ),
+    responses(
+        (status = 200, description = "The updated profile.", body = MeUser),
+        (status = 400, description = "The body is not parseable JSON.", body = ApiErrorBody),
+        (status = 401, description = "Authentication required.", body = ApiErrorBody),
+        (status = 403, description = "A recent authentication is required (`AUTH_RECENT_AUTH_REQUIRED`), the CSRF proof or origin is missing or not allowed, or the session is restricted.", body = ApiErrorBody),
+        (status = 409, description = "The username or e-mail address belongs to another account.", body = ApiErrorBody),
+        (status = 415, description = "The request is not JSON.", body = ApiErrorBody),
+        (status = 422, description = "The request failed validation.", body = ApiErrorBody),
+    )
+)]
+async fn update_account(
+    Extension(service): Extension<ProfileService>,
+    AuthenticatedRecentAuth(principal): AuthenticatedRecentAuth,
+    request: Request,
+) -> Response {
+    let request_id = RequestId::of(&request);
+    let client = client_metadata(&request);
+    let change = match json::read::<AccountRequest>(request.into_body()).await {
+        Ok(body) => match AccountChange::parse(body) {
+            Ok(change) => change,
+            Err(error) => return profile_error(&error, request_id.as_ref()),
+        },
+        Err(error) => return tag_error(error, request_id.as_ref()).into_response(),
+    };
+    match service.update_account(&principal, change, &client).await {
         Ok(profile) => json_ok(&profile, request_id.as_ref()),
         Err(error) => profile_error(&error, request_id.as_ref()),
     }

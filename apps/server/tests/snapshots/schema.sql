@@ -1148,7 +1148,8 @@ CREATE TABLE users (
     last_login_at             TEXT    NULL,
     created_at                TEXT    NOT NULL,
     updated_at                TEXT    NOT NULL,
-    created_by                TEXT    NULL,
+    created_by                TEXT    NULL, email_self_asserted INTEGER NOT NULL DEFAULT 0
+    CHECK (email_self_asserted IN (0, 1)),
 
     CHECK ( (quota_override_mode = 'bytes' AND quota_bytes IS NOT NULL)
          OR (quota_override_mode <> 'bytes' AND quota_bytes IS NULL) ),
