@@ -1,5 +1,5 @@
 import { act, screen, waitFor, within } from "@testing-library/react";
-import { http, HttpResponse } from "msw";
+import { http } from "msw";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { GRACE_ID } from "../../test/adminServer";
 import { errorEnvelope, meFixture } from "../../test/bootFixtures";
@@ -87,7 +87,7 @@ describe("RequireAdmin on every Admin route", () => {
     server.use(
       http.post("*/api/v1/auth/2fa/enroll", () => {
         enrollStarted = true;
-        return HttpResponse.json(errorEnvelope("INTERNAL_ERROR"), { status: 500 });
+        return errorEnvelope("INTERNAL_ERROR", 500, "req-enroll");
       }),
     );
     const { router } = renderAdmin("/admin/smtp", {
