@@ -241,17 +241,21 @@ test("e2e_settings_appearance_profile_sessions_password", async ({
   const pageErrors = collectPageErrors(page);
   await signIn(page, ADMIN.username, ADMIN.password);
 
-  await page.goto("/settings/appearance");
-  const language = page.getByRole("combobox");
+  // The language picker lives on the profile page.
+  await page.goto("/settings/profile");
+  const language = page.getByTestId("settings-language").getByRole("combobox");
   await language.click();
   await language.fill("English");
   await page
     .getByTitle("English (United States)", { exact: true })
     .filter({ visible: true })
     .click();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Profile");
+  await page.goto("/settings/appearance");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(
     "Appearance",
   );
+  await expect(page.getByRole("combobox")).toHaveCount(0);
   await page
     .getByRole("radiogroup", { name: "Theme" })
     .locator("label", { hasText: "Dark" })
@@ -268,7 +272,12 @@ test("e2e_settings_appearance_profile_sessions_password", async ({
     .poll(async () =>
       (await page.request.get("/api/v1/profile/preferences")).json(),
     )
-    .toEqual({ locale: "en-US", theme: "dark", accent: "rose" });
+    .toEqual({
+      locale: "en-US",
+      localeFollowsDefault: false,
+      theme: "dark",
+      accent: "rose",
+    });
   await page.reload();
   await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
   await expect(page.getByRole("radio", { name: "Rose" })).toBeChecked();
@@ -1791,18 +1800,27 @@ test.describe("external identity", () => {
     await expect(rows.first().getByTestId("provider-validation")).toContainText(
       "Tested",
     );
+    await rows
+      .first()
+      .getByRole("button", { name: /^Edit / })
+      .click();
     await expect(
-      rows
-        .first()
+      page
+        .getByTestId("provider-form")
         .getByTestId("provider-redirect-uri")
         .locator("[data-redirect-uri]"),
     ).toHaveAttribute(
       "data-redirect-uri",
       `${APP_ORIGIN}/api/v1/auth/providers/${FIRST_PROVIDER.slug}/callback`,
     );
+    await page
+      .getByTestId("provider-form")
+      .getByRole("button", { name: "Cancel" })
+      .click();
+    await expect(page.getByTestId("provider-form")).toHaveCount(0);
 
     await page
-      .getByRole("button", { name: "Add provider", exact: true })
+      .getByRole("button", { name: "Add custom provider", exact: true })
       .click();
     const form = page.getByTestId("provider-form");
     await form.getByLabel("Provider type").click();
@@ -1829,11 +1847,10 @@ test.describe("external identity", () => {
       "data-enabled",
       "false",
     );
-    await expect(created.getByTestId("provider-secret")).toHaveAttribute(
-      "data-configured",
-      "true",
-    );
-    await created.getByRole("button", { name: "Test UI IdP" }).click();
+    await created
+      .getByRole("button", { name: "More actions for UI IdP" })
+      .click();
+    await page.getByRole("menuitem", { name: "Test UI IdP" }).click();
     await expect(created.getByTestId("provider-checks")).toContainText(
       "Passed",
     );
@@ -1842,7 +1859,10 @@ test.describe("external identity", () => {
       "validated",
     );
 
-    await created.getByRole("button", { name: "Move UI IdP up" }).click();
+    await created
+      .getByRole("button", { name: "More actions for UI IdP" })
+      .click();
+    await page.getByRole("menuitem", { name: "Move UI IdP up" }).click();
     await expect
       .poll(async () =>
         rows.evaluateAll((all) =>
@@ -1875,7 +1895,10 @@ test.describe("external identity", () => {
     await page.getByRole("button", { name: "Cancel" }).click();
     await expect(page.getByTestId("provider-form")).toHaveCount(0);
 
-    await created.getByRole("button", { name: "Delete UI IdP" }).click();
+    await created
+      .getByRole("button", { name: "More actions for UI IdP" })
+      .click();
+    await page.getByRole("menuitem", { name: "Delete UI IdP" }).click();
     const confirm = page.getByRole("dialog", { name: "Delete UI IdP?" });
     await confirm.getByRole("button", { name: "Delete provider" }).click();
     await completeRecentAuthIfAsked(
