@@ -1,8 +1,8 @@
 # Account recovery
 
-Two commands recover access when the web interface cannot. They run in-process against the data directory, need no Palmyra session and have no HTTP equivalent. Their authority is shell access to `/data`.
+Three commands recover access when the web interface cannot. They run in-process against the data directory, need no Palmyra session and have no HTTP equivalent. Their authority is shell access to `/data`.
 
-Both commands change the database, so they refuse to run while a Palmyra server is using the data directory. Stop the server first, run the command, then start the server again. `--allow-concurrent` is not accepted.
+All three change the database, so they refuse to run while a Palmyra server is using the data directory. Stop the server first, run the command, then start the server again. `--allow-concurrent` is not accepted.
 
 Every run is recorded in the audit log with the actor `operator_cli`.
 
@@ -53,6 +53,55 @@ The user must change this password at the next login.
 ```
 
 Deliver it to the user through a channel you trust. Palmyra stores only its hash, never writes it to a log, and cannot show it again: if it is lost, run the command again. If the command fails, nothing was changed and no password is printed.
+
+## Network settings lock you out
+
+A wrong public URL, local network access turned off or an extra local name removed can leave the browser you use with `421 Misdirected Request`. There are three ways back in; pick the one that fits how Palmyra runs.
+
+### From a container panel (CasaOS, Portainer, Unraid, TrueNAS)
+
+These panels edit the container's environment variables without a terminal. Add the variable, save, and let the panel restart the container:
+
+| Problem | Variable |
+|---|---|
+| The public URL is wrong | `PALMYRA_BASE_URL=https://files.example.com` (the right address) |
+| Local network access was turned off | `PALMYRA_LAN_ACCESS=on` |
+
+While a variable is set it wins over the setting, and the setting is shown locked in Settings > General. Once you are back in and the setting is right, remove the variable and restart again so the setting decides.
+
+### With Docker Compose
+
+```sh
+docker compose stop palmyra
+docker compose run --rm palmyra admin reset-network
+docker compose start palmyra
+```
+
+`compose run` uses the service's own environment and volumes. `--rm` removes the one-off container when the command ends.
+
+### With `docker run`
+
+```sh
+docker stop palmyra
+docker run --rm -v palmyra-data:/data --env-file palmyra.env <image> admin reset-network
+docker start palmyra
+```
+
+Use the same data volume (`-v`) and environment (`--env-file`, for example S3 settings) as the server container. The image has no shell, so `docker exec` cannot be used; the one-off container runs the command instead.
+
+### What `reset-network` does
+
+```sh
+palmyra admin reset-network
+```
+
+It puts the network settings back to their defaults: it clears the public URL, turns local network access back on and clears the extra local names. Afterwards open Palmyra on its local address and set the public URL again in Settings > General. `PALMYRA_BASE_URL` and `PALMYRA_LAN_ACCESS`, when set, still win; the output says so. When every value is already at its default nothing is changed and nothing is recorded. The former name `palmyra admin reset-public-url` still works.
+
+```text
+Network settings reset: public URL cleared (was https://old.example.com); local network access turned back on. Links use http://localhost:5487 until a public URL is set. Start the server again (for example `docker compose start palmyra`), open it on its local address and set the public URL in Settings > General.
+```
+
+Like the other commands here it refuses to run while the server is using the data directory: stop the server first.
 
 ## Exit codes
 
