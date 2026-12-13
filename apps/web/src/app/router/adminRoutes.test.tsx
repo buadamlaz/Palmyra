@@ -1,9 +1,11 @@
 import { act, screen, waitFor, within } from "@testing-library/react";
+import { http, HttpResponse } from "msw";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { GRACE_ID } from "../../test/adminServer";
-import { meFixture } from "../../test/bootFixtures";
+import { errorEnvelope, meFixture } from "../../test/bootFixtures";
 import { installProviderServer } from "../../test/providerServer";
 import { renderAdmin } from "../../test/renderAdmin";
+import { server } from "../../test/server";
 import { resetSessionHarness, stubMatchMedia } from "../../test/renderSession";
 import { qk } from "../../shared/api/query-keys";
 
@@ -79,6 +81,15 @@ describe("RequireAdmin on every Admin route", () => {
   });
 
   test("an administrator that must enroll two-factor never reaches Admin", async () => {
+    // The enrollment page starts an enrollment as soon as it mounts; answer
+    // it here so the request cannot land in the next test.
+    let enrollStarted = false;
+    server.use(
+      http.post("*/api/v1/auth/2fa/enroll", () => {
+        enrollStarted = true;
+        return HttpResponse.json(errorEnvelope("INTERNAL_ERROR"), { status: 500 });
+      }),
+    );
     const { router } = renderAdmin("/admin/smtp", {
       me: meFixture({ role: "admin", restriction: "mfa_enrollment_required" }),
     });
@@ -87,6 +98,9 @@ describe("RequireAdmin on every Admin route", () => {
       expect(router.state.location.pathname).toBe("/login/enroll-2fa");
     });
     expect(screen.queryByTestId("admin-page")).toBeNull();
+    await waitFor(() => {
+      expect(enrollStarted).toBe(true);
+    });
   });
 });
 
