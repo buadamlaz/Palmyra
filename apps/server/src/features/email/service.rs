@@ -230,7 +230,9 @@ impl EmailService {
                 locale: row.locale,
                 recipient_name: row.to_name.as_ref().map(|name| name.as_str()),
                 app_name: settings.app_name(),
-                logo_url: branding_logo_url(),
+                // Emails carry no logo yet: an image only loads from a public
+                // address the instance may not have. Rendering supports it.
+                logo_url: None,
                 action_url: &action_url,
                 params: &row.params,
             })
@@ -310,10 +312,6 @@ pub fn outbox_id(payload: &Value) -> Option<OutboxId> {
 
 fn now(clock: &dyn Clock) -> Result<Timestamp, JobsError> {
     Ok(Timestamp::try_from(clock.now())?)
-}
-
-fn branding_logo_url() -> Option<&'static str> {
-    None
 }
 
 #[cfg(test)]

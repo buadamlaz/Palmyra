@@ -19,3 +19,14 @@ Kyantech.
 
 Third-party components bundled with Palmyra keep their own licenses, which
 are included alongside them (for example apps/server/vendor/).
+
+Bundled third-party components:
+
+- Scalar API Reference 1.71.0 (apps/server/vendor/scalar-api-reference-1.71.0/),
+  the file dist/browser/standalone.js of the npm package @scalar/api-reference,
+  MIT license, included alongside it.
+- Outfit font (via @fontsource/outfit 5.3.1), Copyright 2021 The Outfit
+  Project Authors, SIL Open Font License 1.1: third_party/fonts/Outfit-OFL.txt.
+- Noto Sans Arabic font (via @fontsource/noto-sans-arabic 5.3.1), Copyright
+  2022 The Noto Project Authors, SIL Open Font License 1.1:
+  third_party/fonts/NotoSansArabic-OFL.txt.
