@@ -20,7 +20,7 @@ use crate::features::identity_providers::link::{IdentityLinkItem, UnlinkCommand,
 use crate::features::identity_providers::link_routes;
 use crate::features::identity_providers::model::IdentityLinkId;
 use crate::infra::http::error::{ApiError, ApiErrorBody, JSON_CONTENT_TYPE};
-use crate::infra::http::extractors::Admin;
+use crate::infra::http::extractors::{recent_auth_required, Admin};
 use crate::infra::http::idempotency::{Admission, Claim, IdempotencyRequest};
 use crate::infra::http::json;
 use crate::infra::http::pagination::{
@@ -198,6 +198,15 @@ async fn create_user(
         }
     };
     let created = match CreateInput::parse(parsed) {
+        // A new administrator is as strong as a role change, which needs a
+        // fresh sign-in: a stale or stolen session must not mint one.
+        Ok(input) if input.role == Role::Admin => match recent_auth_required(&admin) {
+            Some(error) => {
+                release(&service, claim).await;
+                return tag_error(error, request_id.as_ref()).into_response();
+            }
+            None => service.create(&admin, input, &claim, &client).await,
+        },
         Ok(input) => service.create(&admin, input, &claim, &client).await,
         Err(error) => Err(error),
     };

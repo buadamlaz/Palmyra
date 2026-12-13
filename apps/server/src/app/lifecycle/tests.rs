@@ -113,10 +113,13 @@ fn probe_router(probe: Probe) -> axum::Router {
         .unwrap()
         .router
         .layer(Extension(probe));
+    let config = config(&[]);
+    let address = crate::features::settings::PublicAddress::fixed(config.base_url.clone());
     edge_router(
         routes,
-        &config(&[]),
+        &config,
         Arc::new(TestClock::new(datetime!(2026-09-23 12:00 UTC))),
+        address,
     )
 }
 
@@ -555,7 +558,9 @@ async fn it_health_ready_false_during_shutdown() {
             },
             hold_marked_requests,
         ));
-    let router = edge_router(routes, &config(&[]), clock);
+    let config = config(&[]);
+    let address = crate::features::settings::PublicAddress::fixed(config.base_url.clone());
+    let router = edge_router(routes, &config, clock, address);
     let listener = bind(loopback()).await.unwrap();
     let server = Server::start(listener, router, &readiness).unwrap();
     let address = server.address();

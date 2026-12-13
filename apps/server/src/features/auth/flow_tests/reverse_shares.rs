@@ -71,12 +71,8 @@ impl Stack {
             .anonymous(Method::GET, &format!("{PUBLIC}/{alias}"), None, None)
             .await;
         assert_eq!(meta.status, StatusCode::OK, "{}", meta.text());
-        let csrf = meta
-            .set_cookies()
-            .iter()
-            .find(|cookie| cookie.starts_with("palmyra_csrf="))
-            .map(|cookie| cookie_pair(cookie)["palmyra_csrf=".len()..].to_owned())
-            .expect("the page issues an anonymous CSRF cookie");
+        // The page issues an anonymous CSRF cookie.
+        let csrf = meta.cookie("palmyra_csrf");
         Visitor {
             session: None,
             csrf,
@@ -626,10 +622,6 @@ async fn it_rs_anonymous_upload_reaches_the_owner() {
         .await;
     assert_eq!(content.status, StatusCode::OK, "{}", content.text());
     assert_eq!(&content.body[..], data);
-    let preview = stack
-        .read(&format!("{RECEIVED}/{received}/preview"), &rig.alice)
-        .await;
-    assert_eq!(preview.status, StatusCode::OK, "{}", preview.text());
     let archive = stack
         .read(&format!("{OWNER_API}/{id}/archive"), &rig.alice)
         .await;
@@ -1317,12 +1309,14 @@ async fn it_rs_idle_planned_files_give_their_room_back() {
     );
     assert_eq!(stack.rs_scalar(&expiry_sql).await, 1);
 
-    // Twenty silent minutes are not yet idle.
-    stack.clock.advance(20 * MINUTE);
+    // Four silent minutes are not yet idle.
+    stack.clock.advance(4 * MINUTE);
     assert_eq!(super::transfer_reaper::pass(&rig).await.items_idled, 0);
     assert_eq!(stack.rs_meta(&alias).await["remainingBytes"], 0);
 
-    // Any request of the session keeps it alive and renews the cookie.
+    // A request of the session keeps it alive and renews the cookie (the
+    // session records activity at most every five minutes).
+    stack.clock.advance(MINUTE);
     let touched = stack
         .rs_transfer(&alias, &visitor, &[("more.bin", 1)])
         .await;
@@ -1350,11 +1344,13 @@ async fn it_rs_idle_planned_files_give_their_room_back() {
         "the transfer follows its session"
     );
 
-    stack.clock.advance(25 * MINUTE);
+    assert_eq!(super::transfer_reaper::pass(&rig).await.items_idled, 0);
+    stack.clock.advance(4 * MINUTE);
     assert_eq!(super::transfer_reaper::pass(&rig).await.items_idled, 0);
 
-    // Thirty minutes after the last request the unsent file is given up.
-    stack.clock.advance(6 * MINUTE);
+    // Five minutes after the last request the file that has not sent a byte
+    // is given up.
+    stack.clock.advance(MINUTE);
     let report = super::transfer_reaper::pass(&rig).await;
     assert_eq!(report.items_idled, 1, "{report:?}");
     assert_eq!(report.errors, 0, "{report:?}");
@@ -1373,6 +1369,123 @@ async fn it_rs_idle_planned_files_give_their_room_back() {
         .rs_transfer(&alias, &visitor, &[("big.bin", 100)])
         .await;
     assert_eq!(again.status, StatusCode::CREATED, "{}", again.text());
+}
+
+#[tokio::test]
+async fn it_rs_idle_files_with_progress_get_the_long_timeout() {
+    let rig = Rig::new().await;
+    let stack = &rig.stack;
+    let view = stack
+        .rs_create(&rig.alice, &json!({ "maxTotalBytes": 300 }))
+        .await;
+    let alias = alias_of(&view);
+    let visitor = stack.rs_opened(&alias, &json!({})).await;
+    let planned = stack
+        .rs_transfer(
+            &alias,
+            &visitor,
+            &[("signed.bin", 100), ("bare.bin", 100), ("leased.bin", 100)],
+        )
+        .await;
+    assert_eq!(planned.status, StatusCode::CREATED, "{}", planned.text());
+    let planned = planned.json();
+    let transfer = id_of(&planned);
+    let item = |index: usize| {
+        planned["files"][index]["itemId"]
+            .as_str()
+            .unwrap()
+            .to_owned()
+    };
+    let (signed, bare, leased) = (item(0), item(1), item(2));
+    let upload_session = stack
+        .rs_text(&format!(
+            "SELECT reverse_share_upload_session_id FROM transfer_sessions WHERE id = '{transfer}'"
+        ))
+        .await;
+    for id in [&signed, &bare, &leased] {
+        stack
+            .execute(&format!(
+                "UPDATE transfer_session_files SET state = 'uploading' WHERE id = '{id}'"
+            ))
+            .await;
+    }
+    // Two direct-to-S3 files: one with a part signed, one with none yet.
+    for (upload, id) in [
+        ("0192f3a7-2a01-7c4d-8e11-aa0192f3a701", &signed),
+        ("0192f3a7-2a01-7c4d-8e11-aa0192f3a702", &bare),
+    ] {
+        stack
+            .execute(&format!(
+                "INSERT INTO s3_multipart_uploads
+                        (id, transfer_session_file_id, s3_upload_id, bucket, object_key,
+                         owner_user_id, reverse_share_upload_session_id, total_size_bytes,
+                         part_size_bytes, part_count, state, created_at, updated_at, expires_at)
+                 SELECT '{upload}', t.id, 'upload-{upload}', 'palmyra', t.final_object_key,
+                        NULL, '{upload_session}', 100, 5242880, 1, 'in_progress',
+                        '2026-09-25T12:00:00.000Z', '2026-09-25T12:00:00.000Z',
+                        '2026-09-26T12:00:00.000Z'
+                   FROM transfer_session_files t WHERE t.id = '{id}'"
+            ))
+            .await;
+    }
+    stack
+        .execute(
+            "INSERT INTO s3_multipart_parts
+                    (s3_multipart_upload_id, part_number, size_bytes, state, attempts,
+                     signed_at, signed_expires_at)
+             VALUES ('0192f3a7-2a01-7c4d-8e11-aa0192f3a701', 1, 100, 'signed', 1,
+                     '2026-09-25T12:00:00.000Z', '2026-09-25T13:00:00.000Z')",
+        )
+        .await;
+    // A tus file with nothing written yet, but a PATCH holding its lease
+    // until 12:40.
+    stack
+        .execute(&format!(
+            "INSERT INTO tus_uploads
+                    (id, transfer_session_file_id, owner_user_id, reverse_share_upload_session_id,
+                     upload_length, upload_defer_length, upload_offset, staging_path, state,
+                     locked_by, lock_expires_at, created_at, updated_at, expires_at)
+             VALUES ('0192f3a7-2a01-7c4d-8e11-aa0192f3a703', '{leased}', NULL,
+                     '{upload_session}', 100, 0, 0,
+                     'uploads/0192f3a72a017c4d8e11aa0192f3a703/blob', 'in_progress',
+                     'test-instance', '2026-09-25T12:40:00.000Z',
+                     '2026-09-25T12:00:00.000Z', '2026-09-25T12:00:00.000Z',
+                     '2026-09-26T12:00:00.000Z')"
+        ))
+        .await;
+    let state_of = |id: &str| format!("SELECT state FROM transfer_session_files WHERE id = '{id}'");
+
+    // Six silent minutes: only the file without progress or lease is given up.
+    stack.clock.advance(6 * MINUTE);
+    let report = super::transfer_reaper::pass(&rig).await;
+    assert_eq!(report.items_idled, 1, "{report:?}");
+    assert_eq!(report.errors, 0, "{report:?}");
+    assert_eq!(stack.rs_text(&state_of(&bare)).await, "expired");
+    assert_eq!(stack.rs_text(&state_of(&signed)).await, "uploading");
+    assert_eq!(stack.rs_text(&state_of(&leased)).await, "uploading");
+    assert_eq!(stack.rs_meta(&alias).await["remainingBytes"], 100);
+
+    // Still short of thirty minutes: the signed part keeps its file.
+    stack.clock.advance(20 * MINUTE);
+    assert_eq!(super::transfer_reaper::pass(&rig).await.items_idled, 0);
+    assert_eq!(stack.rs_text(&state_of(&signed)).await, "uploading");
+
+    // Thirty-one silent minutes: the S3 file with parts goes too; the live
+    // tus lease still protects its file.
+    stack.clock.advance(5 * MINUTE);
+    let report = super::transfer_reaper::pass(&rig).await;
+    assert_eq!(report.items_idled, 1, "{report:?}");
+    assert_eq!(report.errors, 0, "{report:?}");
+    assert_eq!(stack.rs_text(&state_of(&signed)).await, "expired");
+    assert_eq!(stack.rs_text(&state_of(&leased)).await, "uploading");
+
+    // Once the lease lapses with nothing written, that file is given up too.
+    stack.clock.advance(10 * MINUTE);
+    let report = super::transfer_reaper::pass(&rig).await;
+    assert_eq!(report.items_idled, 1, "{report:?}");
+    assert_eq!(stack.rs_text(&state_of(&leased)).await, "expired");
+    assert_eq!(stack.rs_meta(&alias).await["remainingBytes"], 300);
+    assert_eq!(stack.rs_held(&transfer).await, 0);
 }
 
 #[tokio::test]

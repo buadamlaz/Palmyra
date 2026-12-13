@@ -17,7 +17,7 @@ use crate::app::auth_class::AuthClass;
 use crate::app::health::Health;
 use crate::app::lifecycle::Readiness;
 use crate::app::openapi::ApiDocs;
-use crate::app::router::{application_routes, with_middleware, HttpEdge, RateLimitClass};
+use crate::app::router::{application_routes, with_test_middleware, HttpEdge, RateLimitClass};
 use crate::app::state::{AppState, StorageRuntime};
 use crate::config::{EnvironmentSource, OperatorConfig, SqliteSynchronous};
 use crate::domain::bytes::ByteSize;
@@ -193,7 +193,7 @@ impl Harness {
         request.extensions_mut().insert(ConnectInfo(
             "127.0.0.1:32100".parse::<SocketAddr>().unwrap(),
         ));
-        let response = with_middleware(router, &edge)
+        let response = with_test_middleware(router, &edge)
             .oneshot(request)
             .await
             .unwrap();

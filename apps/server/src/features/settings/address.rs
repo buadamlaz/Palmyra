@@ -1,0 +1,208 @@
+//! The public address of the instance, read live.
+//!
+//! Every link the product hands out is built from [`PublicAddress::effective`]
+//! and never from a request's `Host`. The handle reads the settings snapshot
+//! on every call, so a saved `public_url` takes effect on the next request
+//! without a restart.
+
+use std::sync::Arc;
+
+use url::Url;
+
+use super::model::AppSettings;
+use super::snapshot::SettingsHandle;
+use crate::config::{PublicBaseUrl, PublicBaseUrlSource};
+
+#[derive(Clone)]
+pub struct PublicAddress {
+    operator: Arc<PublicBaseUrl>,
+    settings: SettingsHandle,
+    /// `PALMYRA_LAN_ACCESS`, which wins over the stored setting.
+    lan_access: Option<bool>,
+}
+
+impl std::fmt::Debug for PublicAddress {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("PublicAddress")
+            .field("operator", &self.operator.url().as_str())
+            .finish_non_exhaustive()
+    }
+}
+
+/// One consistent read of everything that decides a request's access scope.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct AddressSnapshot {
+    /// The operator's `PALMYRA_BASE_URL`, else the `public_url` setting.
+    pub configured: Option<Url>,
+    /// `configured`, else the defaulted base URL.
+    pub effective: Url,
+    pub lan_access_enabled: bool,
+    pub lan_hostnames: Vec<String>,
+    /// First-run setup is done. Until then every host is served, so setup can
+    /// be reached on whatever address the instance was installed with.
+    pub setup_completed: bool,
+}
+
+impl PublicAddress {
+    pub fn new(operator: PublicBaseUrl, settings: SettingsHandle) -> Self {
+        Self {
+            operator: Arc::new(operator),
+            settings,
+            lan_access: None,
+        }
+    }
+
+    /// Applies `PALMYRA_LAN_ACCESS`: when set it decides local network access.
+    #[must_use]
+    pub const fn with_lan_access(mut self, lan_access: Option<bool>) -> Self {
+        self.lan_access = lan_access;
+        self
+    }
+
+    pub const fn lan_access_locked(&self) -> bool {
+        self.lan_access.is_some()
+    }
+
+    /// An address that never changes: the operator base URL over the
+    /// documented setting defaults. For callers without a settings service.
+    pub fn fixed(operator: PublicBaseUrl) -> Self {
+        Self::new(operator, SettingsHandle::documented_defaults())
+    }
+
+    /// [`Self::fixed`] for an instance whose first-run setup is done, so
+    /// unknown hosts are refused instead of served as local addresses.
+    #[cfg(test)]
+    pub fn fixed_after_setup(operator: PublicBaseUrl) -> Self {
+        let mut settings = crate::features::settings::model::AppSettings::defaults();
+        settings.general.setup_completed = true;
+        Self::new(operator, SettingsHandle::new(settings))
+    }
+
+    pub fn operator(&self) -> &PublicBaseUrl {
+        &self.operator
+    }
+
+    /// `PALMYRA_BASE_URL` is set, so the setting is shown read-only and ignored.
+    pub fn locked(&self) -> bool {
+        self.operator.source() == PublicBaseUrlSource::Configured
+    }
+
+    pub fn configured(&self) -> Option<Url> {
+        configured(&self.operator, &self.settings.load())
+    }
+
+    /// The base URL links are built from.
+    pub fn effective(&self) -> Url {
+        self.configured()
+            .unwrap_or_else(|| self.operator.url().clone())
+    }
+
+    pub fn snapshot(&self) -> AddressSnapshot {
+        let settings = self.settings.load();
+        let configured = configured(&self.operator, &settings);
+        AddressSnapshot {
+            effective: configured
+                .clone()
+                .unwrap_or_else(|| self.operator.url().clone()),
+            configured,
+            lan_access_enabled: self
+                .lan_access
+                .unwrap_or(settings.general.lan_access_enabled),
+            lan_hostnames: settings.general.lan_hostnames.clone(),
+            setup_completed: settings.setup_completed(),
+        }
+    }
+}
+
+impl From<PublicBaseUrl> for PublicAddress {
+    fn from(operator: PublicBaseUrl) -> Self {
+        Self::fixed(operator)
+    }
+}
+
+impl From<&PublicBaseUrl> for PublicAddress {
+    fn from(operator: &PublicBaseUrl) -> Self {
+        Self::fixed(operator.clone())
+    }
+}
+
+fn configured(operator: &PublicBaseUrl, settings: &AppSettings) -> Option<Url> {
+    match operator.source() {
+        PublicBaseUrlSource::Configured => Some(operator.url().clone()),
+        PublicBaseUrlSource::Defaulted => settings.general.public_url.clone(),
+    }
+}
+
+/// A base URL as the API shows it: no trailing slash.
+pub fn display(url: &Url) -> String {
+    url.as_str().trim_end_matches('/').to_owned()
+}
+
+#[cfg(test)]
+mod tests {
+    use url::Url;
+
+    use super::{display, PublicAddress};
+    use crate::config::{EnvironmentSource, OperatorConfig};
+    use crate::features::settings::model::AppSettings;
+    use crate::features::settings::SettingsHandle;
+
+    fn operator(vars: &[(&str, &str)]) -> crate::config::PublicBaseUrl {
+        OperatorConfig::load(&EnvironmentSource::from_vars(vars.iter().copied()))
+            .unwrap()
+            .config
+            .base_url
+    }
+
+    fn with_public_url(url: Option<&str>) -> SettingsHandle {
+        let mut settings = AppSettings::defaults();
+        settings.general.public_url = url.map(|text| Url::parse(text).unwrap());
+        SettingsHandle::new(settings)
+    }
+
+    #[test]
+    fn unit_public_address_prefers_operator_then_setting_then_default() {
+        let defaulted = PublicAddress::new(operator(&[]), with_public_url(None));
+        assert!(!defaulted.locked());
+        assert_eq!(defaulted.configured(), None);
+        assert_eq!(display(&defaulted.effective()), "http://localhost:5487");
+
+        let set = PublicAddress::new(
+            operator(&[]),
+            with_public_url(Some("https://files.example.com")),
+        );
+        assert!(!set.locked());
+        assert_eq!(
+            set.configured().map(|url| display(&url)).as_deref(),
+            Some("https://files.example.com")
+        );
+        assert_eq!(display(&set.effective()), "https://files.example.com");
+
+        let locked = PublicAddress::new(
+            operator(&[("PALMYRA_BASE_URL", "https://env.example.com/palmyra")]),
+            with_public_url(Some("https://files.example.com")),
+        );
+        assert!(locked.locked());
+        assert_eq!(
+            display(&locked.effective()),
+            "https://env.example.com/palmyra"
+        );
+    }
+
+    #[test]
+    fn unit_public_address_reads_the_live_snapshot() {
+        let settings = with_public_url(None);
+        let address = PublicAddress::new(operator(&[]), settings.clone());
+        assert_eq!(address.configured(), None);
+        let mut next = AppSettings::defaults();
+        next.general.public_url = Some(Url::parse("https://files.example.com").unwrap());
+        next.general.lan_access_enabled = false;
+        settings.replace_for_test(next);
+        let snapshot = address.snapshot();
+        assert_eq!(
+            snapshot.configured.as_ref().map(display).as_deref(),
+            Some("https://files.example.com")
+        );
+        assert!(!snapshot.lan_access_enabled);
+    }
+}

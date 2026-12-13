@@ -12,7 +12,6 @@ use super::model::{
 use super::password_login::{assert_safe_sso_after_change, Projection};
 use super::provider_test::{self, ProviderTestResult};
 use super::repo::{self, ProviderWrite};
-use crate::config::PublicBaseUrl;
 use crate::domain::clock::Clock;
 use crate::domain::time::Timestamp;
 use crate::features::audit::actions::{
@@ -23,6 +22,7 @@ use crate::features::audit::model::{
 };
 use crate::features::audit::service::AuditService;
 use crate::features::auth::sessions::AuthenticatedPrincipal;
+use crate::features::settings::PublicAddress;
 use crate::features::settings::SettingsHandle;
 use crate::infra::crypto::aead::SealedSecret;
 use crate::infra::crypto::hkdf::{KeyRing, SealPurpose};
@@ -54,7 +54,7 @@ pub struct IdentityProviderService {
     keys: Arc<KeyRing>,
     audit: AuditService,
     http: ProviderHttpClient,
-    base_url: PublicBaseUrl,
+    base_url: PublicAddress,
     settings: SettingsHandle,
 }
 
@@ -78,7 +78,7 @@ impl IdentityProviderService {
         keys: Arc<KeyRing>,
         audit: AuditService,
         http: ProviderHttpClient,
-        base_url: PublicBaseUrl,
+        base_url: impl Into<PublicAddress>,
         settings: SettingsHandle,
     ) -> Self {
         Self {
@@ -87,7 +87,7 @@ impl IdentityProviderService {
             keys,
             audit,
             http,
-            base_url,
+            base_url: base_url.into(),
             settings,
         }
     }
@@ -120,8 +120,10 @@ impl IdentityProviderService {
         &self.pools
     }
 
-    pub(crate) fn base_url(&self) -> &PublicBaseUrl {
-        &self.base_url
+    /// The effective public base URL, read live: redirect URIs and landings
+    /// always use it, never the request's host.
+    pub(crate) fn base_url(&self) -> url::Url {
+        self.base_url.effective()
     }
 
     pub fn query(&self, raw_query: Option<&str>) -> Result<PageRequest, ApiError> {
@@ -382,7 +384,7 @@ impl IdentityProviderService {
             .await?
             .ok_or(ProviderError::NotFound)?;
         let provider = &record.provider;
-        let checks = provider_test::run(&self.http, provider, self.base_url.url()).await;
+        let checks = provider_test::run(&self.http, provider, &self.base_url.effective()).await;
         let failure = provider_test::summarize_failures(&checks);
         let at = Timestamp::try_from(self.clock.now())?;
         let validated_at = failure.is_none().then_some(at);
@@ -471,7 +473,7 @@ impl IdentityProviderService {
     }
 
     fn item_of(&self, record: &ProviderRecord) -> ProviderItem {
-        ProviderItem::new(record, self.base_url.url())
+        ProviderItem::new(record, &self.base_url.effective())
     }
 
     async fn record(

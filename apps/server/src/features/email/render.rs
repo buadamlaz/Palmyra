@@ -395,18 +395,27 @@ fn environment(
     }
     for (locale, json) in LOCALE_SOURCES {
         let fragments: BTreeMap<String, String> = serde_json::from_str(json)?;
-        // Plain-text parts and subjects have no markup to carry direction, so in
-        // right-to-left locales each value is isolated (FSI…PDI) and a Latin
-        // file name or address keeps its own order inside the sentence.
-        let isolate = matches!(auto_escape, AutoEscape::None)
-            && locale
-                .parse::<LocaleCode>()
-                .is_ok_and(|code| text_direction(code) == "rtl");
+        // In right-to-left locales every value keeps its own direction, so a
+        // Latin file name, link name or person's name with brackets or
+        // punctuation does not reorder inside the sentence. Plain-text parts
+        // and subjects have no markup to carry direction: each value is
+        // isolated with FSI…PDI. HTML parts wrap each value in <bdi>; the value
+        // itself is still escaped by the HTML auto-escape. The HTML <title> is
+        // plain text where a tag would show literally, so subject fragments
+        // stay as written there.
+        let rtl = locale
+            .parse::<LocaleCode>()
+            .is_ok_and(|code| text_direction(code) == "rtl");
+        let plain = matches!(auto_escape, AutoEscape::None);
         for (key, source) in fragments {
-            let source = if isolate {
-                isolate_placeholders(&source)
-            } else {
+            let source = if !rtl {
                 source
+            } else if plain {
+                isolate_placeholders(&source)
+            } else if key.ends_with(".subject") {
+                source
+            } else {
+                bdi_placeholders(&source)
             };
             environment.add_template_owned(fragment_name(locale, &key), source)?;
         }
@@ -418,6 +427,10 @@ fn isolate_placeholders(source: &str) -> String {
     source
         .replace("{{", "\u{2068}{{")
         .replace("}}", "}}\u{2069}")
+}
+
+fn bdi_placeholders(source: &str) -> String {
+    source.replace("{{", "<bdi>{{").replace("}}", "}}</bdi>")
 }
 
 /// `2026-12-31T12:00:00.000Z` reads as `2026-12-31 12:00 UTC`; anything
@@ -951,6 +964,38 @@ mod tests {
         let english = link_mail(params(), LocaleCode::EnUs);
         assert!(!english.text.contains('\u{2068}'));
         assert!(!english.subject.contains('\u{2068}'));
+    }
+
+    #[test]
+    fn unit_rtl_html_parts_wrap_values_in_bdi() {
+        let params = || MailParams::ShareRecipientNotify {
+            sender_name: DisplayText::new("Ada (QA) <b>"),
+            share_name: DisplayText::new("Q3 report [final]"),
+            share_alias: DisplayText::new("abc123"),
+            file_names: FileNames::new(["plan (v2).pdf"]),
+            password_protected: false,
+        };
+        for locale in [LocaleCode::ArSa, LocaleCode::FaIr, LocaleCode::HeIl] {
+            let rendered = link_mail(params(), locale);
+            let html = &rendered.html;
+            assert!(html.contains("<bdi>Q3 report [final]</bdi>"), "{locale}");
+            assert!(html.contains("<bdi>Ada (QA) &lt;b&gt;</bdi>"), "{locale}");
+            assert!(
+                html.contains("<bdi>\u{201c}plan (v2).pdf\u{201d}</bdi>"),
+                "{locale}"
+            );
+            assert!(!html.contains("<b>"), "{locale}");
+            let title = html
+                .split("<title>")
+                .nth(1)
+                .and_then(|rest| rest.split("</title>").next())
+                .unwrap_or_default();
+            assert!(!title.contains("bdi"), "{locale}: {title}");
+            assert!(!rendered.text.contains("<bdi>"), "{locale}");
+            assert!(!rendered.subject.contains("<bdi>"), "{locale}");
+        }
+        let english = link_mail(params(), LocaleCode::EnUs);
+        assert!(!english.html.contains("<bdi>"));
     }
 
     #[test]

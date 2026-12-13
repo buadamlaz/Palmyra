@@ -2,7 +2,10 @@ use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use utoipa::ToSchema;
 
+use url::Url;
+
 use super::error::SettingsError;
+use super::network;
 use crate::domain::bytes::ByteSize;
 use crate::domain::locale::LocaleCode;
 use crate::domain::secret::Secret;
@@ -75,13 +78,16 @@ pub enum Slot {
     DefaultLocale,
     ShowVersion,
     PoweredByVisible,
-    ThumbnailSourceLimit,
+    PublicUrl,
+    LanAccessEnabled,
+    LanHostnames,
     PrimaryColor,
     LogoMode,
     FaviconMode,
     LoginBackgroundMode,
     OgImageMode,
     EmailLogoMode,
+    LogoVersion,
     SmtpEnabled,
     SmtpHost,
     SmtpPort,
@@ -129,6 +135,8 @@ impl Slot {
                 | Self::SmtpUsername
                 | Self::SmtpFromName
                 | Self::SmtpFromEmail
+                | Self::LogoVersion
+                | Self::PublicUrl
         )
     }
 }
@@ -159,12 +167,9 @@ pub const SETTINGS_REGISTRY: &[SettingSpec] = &[
     spec!("default_locale", General, String, DefaultLocale),
     spec!("show_version", General, Boolean, ShowVersion),
     spec!("powered_by_visible", General, Boolean, PoweredByVisible),
-    spec!(
-        "thumbnail_source_limit",
-        General,
-        String,
-        ThumbnailSourceLimit
-    ),
+    spec!("public_url", General, String, PublicUrl),
+    spec!("lan_access_enabled", General, Boolean, LanAccessEnabled),
+    spec!("lan_hostnames", General, Json, LanHostnames),
     spec!("primary_color", Branding, String, PrimaryColor),
     spec!("logo_mode", Branding, String, LogoMode),
     spec!("favicon_mode", Branding, String, FaviconMode),
@@ -176,6 +181,7 @@ pub const SETTINGS_REGISTRY: &[SettingSpec] = &[
     ),
     spec!("og_image_mode", Branding, String, OgImageMode),
     spec!("email_logo_mode", Branding, String, EmailLogoMode),
+    spec!("logo_version", Branding, String, LogoVersion),
     spec!("smtp_enabled", Smtp, Boolean, SmtpEnabled),
     spec!("smtp_host", Smtp, String, SmtpHost),
     spec!("smtp_port", Smtp, Integer, SmtpPort),
@@ -290,38 +296,6 @@ pub fn spec(key: &str) -> Option<&'static SettingSpec> {
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum ThumbnailSourceLimit {
-    MiB64,
-    MiB128,
-    MiB256,
-    MiB512,
-    Unlimited,
-}
-
-impl ThumbnailSourceLimit {
-    pub const fn as_str(self) -> &'static str {
-        match self {
-            Self::MiB64 => "64MiB",
-            Self::MiB128 => "128MiB",
-            Self::MiB256 => "256MiB",
-            Self::MiB512 => "512MiB",
-            Self::Unlimited => "unlimited",
-        }
-    }
-
-    pub fn parse(text: &str) -> Option<Self> {
-        match text {
-            "64MiB" => Some(Self::MiB64),
-            "128MiB" => Some(Self::MiB128),
-            "256MiB" => Some(Self::MiB256),
-            "512MiB" => Some(Self::MiB512),
-            "unlimited" => Some(Self::Unlimited),
-            _ => None,
-        }
-    }
-}
-
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum AssetMode {
     Default,
     Custom,
@@ -425,7 +399,13 @@ pub struct GeneralSettings {
     pub default_locale: LocaleCode,
     pub show_version: bool,
     pub powered_by_visible: bool,
-    pub thumbnail_source_limit: ThumbnailSourceLimit,
+    /// The administrator-chosen public origin; `None` when unset. The
+    /// operator's `PALMYRA_BASE_URL` wins over it.
+    pub public_url: Option<Url>,
+    /// Private IP literals and the extra names below reach the instance.
+    pub lan_access_enabled: bool,
+    /// Extra local host names, normalised and unique.
+    pub lan_hostnames: Vec<String>,
 }
 
 #[derive(Debug)]
@@ -436,6 +416,8 @@ pub struct BrandingSettings {
     pub login_background_mode: AssetMode,
     pub og_image_mode: AssetMode,
     pub email_logo_mode: EmailLogoMode,
+    /// Digest prefix of the uploaded logo; `None` while no upload is active.
+    pub logo_version: Option<String>,
 }
 
 #[derive(Debug, Clone)]
@@ -559,7 +541,9 @@ impl AppSettings {
                 default_locale: LocaleCode::EnUs,
                 show_version: true,
                 powered_by_visible: true,
-                thumbnail_source_limit: ThumbnailSourceLimit::MiB64,
+                public_url: None,
+                lan_access_enabled: true,
+                lan_hostnames: Vec::new(),
             },
             branding: BrandingSettings {
                 primary_color: "#22812a".to_owned(),
@@ -568,6 +552,7 @@ impl AppSettings {
                 login_background_mode: AssetMode::Default,
                 og_image_mode: AssetMode::Default,
                 email_logo_mode: EmailLogoMode::Inherit,
+                logo_version: None,
             },
             smtp: SmtpSettings {
                 enabled: false,
@@ -667,10 +652,19 @@ pub fn apply_value(
         Slot::PoweredByVisible => {
             settings.general.powered_by_visible = value.as_bool().ok_or_else(malformed)?;
         }
-        Slot::ThumbnailSourceLimit => {
-            settings.general.thumbnail_source_limit = string(value)
-                .and_then(ThumbnailSourceLimit::parse)
+        Slot::PublicUrl => {
+            settings.general.public_url = optional_string(value)
+                .and_then(|stored| match stored {
+                    None => Some(None),
+                    Some(text) => public_url(&text).map(Some),
+                })
                 .ok_or_else(malformed)?;
+        }
+        Slot::LanAccessEnabled => {
+            settings.general.lan_access_enabled = value.as_bool().ok_or_else(malformed)?;
+        }
+        Slot::LanHostnames => {
+            settings.general.lan_hostnames = lan_hostnames(value).ok_or_else(malformed)?;
         }
         Slot::PrimaryColor => {
             settings.branding.primary_color = string(value).ok_or_else(malformed)?.to_owned();
@@ -698,6 +692,11 @@ pub fn apply_value(
         Slot::EmailLogoMode => {
             settings.branding.email_logo_mode = string(value)
                 .and_then(EmailLogoMode::parse)
+                .ok_or_else(malformed)?;
+        }
+        Slot::LogoVersion => {
+            settings.branding.logo_version = optional_string(value)
+                .filter(|version| version.as_deref().is_none_or(is_asset_version))
                 .ok_or_else(malformed)?;
         }
         Slot::SmtpEnabled => {
@@ -828,6 +827,40 @@ pub fn apply_secret(
             key: spec.key.to_owned(),
         }),
     }
+}
+
+// Lower-case hex only: the version is placed verbatim in public URLs.
+pub fn is_asset_version(text: &str) -> bool {
+    (1..=64).contains(&text.len())
+        && text
+            .bytes()
+            .all(|byte| byte.is_ascii_digit() || (b'a'..=b'f').contains(&byte))
+}
+
+// Only the exact normalised form is accepted back, so a value written by
+// anything other than the settings patch cannot widen the public address.
+fn public_url(text: &str) -> Option<Url> {
+    (network::normalize_public_url(text).as_deref() == Some(text))
+        .then(|| Url::parse(text).ok())
+        .flatten()
+}
+
+fn lan_hostnames(value: &Value) -> Option<Vec<String>> {
+    let entries = value.as_array()?;
+    if entries.len() > network::MAX_LAN_HOSTNAMES {
+        return None;
+    }
+    let mut names: Vec<String> = Vec::with_capacity(entries.len());
+    for entry in entries {
+        let text = entry.as_str()?;
+        if network::normalize_lan_hostname(text).as_deref() != Some(text)
+            || names.iter().any(|name| name == text)
+        {
+            return None;
+        }
+        names.push(text.to_owned());
+    }
+    Some(names)
 }
 
 fn string(value: &Value) -> Option<&str> {

@@ -3,13 +3,13 @@ use std::sync::Arc;
 use axum::body::Body;
 use tokio_util::sync::CancellationToken;
 
-use crate::config::PublicBaseUrl;
 use crate::domain::bytes::ByteSize;
 use crate::domain::clock::Clock;
 use crate::domain::error_code::ErrorCode;
 use crate::domain::time::Timestamp;
 use crate::features::folders::resolve_writable_folder;
 use crate::features::quota::service::QuotaService;
+use crate::features::settings::PublicAddress;
 use crate::features::settings::SettingsHandle;
 use crate::infra::db::{DbError, DbPools, WriteTx};
 use crate::storage::error::StorageError;
@@ -44,7 +44,7 @@ pub struct TusService {
     pub(super) settings: SettingsHandle,
     pub(super) storage: TransferStorage,
     pub(super) transfers: TransferService,
-    base_url: PublicBaseUrl,
+    base_url: PublicAddress,
     pub(super) streamer: Streamer,
     pub(super) holder: Arc<str>,
     pub(super) limits: TusLimits,
@@ -59,7 +59,7 @@ pub struct TusServiceParts {
     pub settings: SettingsHandle,
     pub storage: TransferStorage,
     pub transfers: TransferService,
-    pub base_url: PublicBaseUrl,
+    pub base_url: PublicAddress,
     pub holder: String,
     pub limits: TusLimits,
     pub shutdown: CancellationToken,
@@ -620,10 +620,10 @@ impl TusService {
 
     fn location(&self, mount: Option<&str>, id: TusUploadId) -> String {
         match mount {
-            None => upload_location(self.base_url.url(), &id.to_string()),
+            None => upload_location(&self.base_url.effective(), &id.to_string()),
             Some(mount) => format!(
                 "{}{mount}/{id}",
-                self.base_url.url().as_str().trim_end_matches('/')
+                self.base_url.effective().as_str().trim_end_matches('/')
             ),
         }
     }

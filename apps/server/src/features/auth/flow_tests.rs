@@ -54,8 +54,11 @@ use crate::features::identity_providers::callback::ExternalLoginService;
 use crate::features::identity_providers::{
     IdentityProviderService, PasswordLoginService, ProviderHttpClient,
 };
+use crate::features::settings::admin::NetworkContext;
 use crate::features::settings::effective::{EffectiveSettingsService, OperatorPolicy};
-use crate::features::settings::{AdminSettingsService, SettingsService, SmtpTestService};
+use crate::features::settings::{
+    AdminSettingsService, PublicAddress, SettingsService, SmtpTestService,
+};
 use crate::features::setup::SetupService;
 use crate::features::users::model::{NewUser, NormalizedIdentifier, QuotaOverride, UserId};
 use crate::features::users::repo as users;
@@ -64,9 +67,11 @@ use crate::infra::crypto::instance_key::InstanceKey;
 use crate::infra::crypto::password::{hash_password, verify_password, PasswordVerification};
 use crate::infra::crypto::token::Token;
 use crate::infra::db::{DbPools, MIGRATOR};
+use crate::infra::http::cookies;
 use crate::infra::http::csrf::{CsrfGuard, CSRF_HEADER};
 use crate::infra::http::headers::SecurityHeaders;
 use crate::infra::http::proxy::TrustedProxies;
+use crate::infra::http::scope::with_host;
 use crate::infra::ratelimit::RateLimiter;
 
 const BASE_URL: &str = "https://files.example.test";
@@ -108,6 +113,7 @@ struct Stack {
     audit: audit::service::AuditService,
     limiter: Arc<RateLimiter>,
     service: BoxedService,
+    address: PublicAddress,
 }
 
 struct TusSetup {
@@ -222,7 +228,15 @@ impl Stack {
         transfer_storage: Option<crate::features::transfers::TransferStorage>,
         tus_setup: TusSetup,
     ) -> Self {
-        let vars = std::iter::once(("PALMYRA_BASE_URL", BASE_URL)).chain(env.iter().copied());
+        // `("PALMYRA_BASE_URL", "")` starts the stack without an operator base
+        // URL, so the `public_url` setting decides the public address.
+        let unset_base =
+            |(key, value): &(&str, &str)| *key == "PALMYRA_BASE_URL" && value.is_empty();
+        let without_base = env.iter().any(unset_base);
+        let vars = (!without_base)
+            .then_some(("PALMYRA_BASE_URL", BASE_URL))
+            .into_iter()
+            .chain(env.iter().copied().filter(|pair| !unset_base(pair)));
         let config = OperatorConfig::load(&EnvironmentSource::from_vars(vars))
             .unwrap()
             .config;
@@ -239,6 +253,7 @@ impl Stack {
         )
         .await
         .unwrap();
+        let address = PublicAddress::new(config.base_url.clone(), settings.handle());
         let sessions = SessionService::new(
             pools.clone(),
             Arc::new(clock.clone()),
@@ -281,7 +296,7 @@ impl Stack {
             Arc::new(clock.clone()),
             settings.keys(),
             settings.handle(),
-            config.base_url.clone(),
+            address.clone(),
             mail.clone(),
         );
         let resets = PasswordResetService::new(
@@ -319,6 +334,7 @@ impl Stack {
                 crate::features::downloads::DownloadService::new(
                     pools.clone(),
                     Arc::clone(&provider),
+                    config.zip_max_entries,
                 ),
                 provider,
             )
@@ -391,7 +407,7 @@ impl Stack {
                 settings: settings.handle(),
                 storage: transfer_storage,
                 transfers: transfers.clone(),
-                base_url: config.base_url.clone(),
+                base_url: address.clone(),
                 holder: "test-instance".to_owned(),
                 limits: tus_setup.limits,
                 shutdown: tus_setup.shutdown.clone(),
@@ -409,7 +425,7 @@ impl Stack {
             settings.keys(),
             audit.clone(),
             ProviderHttpClient::new(),
-            config.base_url.clone(),
+            address.clone(),
             settings.handle(),
         );
         let external_login = ExternalLoginService::new(providers.clone(), auth.clone());
@@ -427,8 +443,29 @@ impl Stack {
             email.clone(),
             audit.clone(),
         );
-        let admin_settings =
-            AdminSettingsService::new(settings.clone(), Arc::new(clock.clone()), audit.clone());
+        let admin_settings = AdminSettingsService::new(
+            settings.clone(),
+            Arc::new(clock.clone()),
+            audit.clone(),
+            NetworkContext {
+                address: address.clone(),
+                trust_proxy_configured: !matches!(
+                    config.trust_proxy,
+                    crate::config::TrustProxy::Off
+                ),
+            },
+        );
+        let branding = crate::features::branding::BrandingService::new(
+            pools.reader().clone(),
+            Arc::clone(&local_provider),
+        );
+        let admin_branding = crate::features::branding::BrandingAdminService::new(
+            pools.clone(),
+            Arc::new(clock.clone()),
+            Arc::clone(&local_provider),
+            settings.clone(),
+            audit.clone(),
+        );
         let audit_handle = audit.clone();
         let reverse_shares = crate::features::reverse_shares::ReverseShareService::new(
             crate::features::reverse_shares::ReverseShareServiceParts {
@@ -464,7 +501,7 @@ impl Stack {
             clock: Arc::new(clock.clone()),
             settings: settings.handle(),
             keys: settings.keys(),
-            base_url: config.base_url.clone(),
+            base_url: address.clone(),
             auth: auth.clone(),
             email: email.clone(),
             audit,
@@ -505,6 +542,8 @@ impl Stack {
             .layer(Extension(external_login.clone()))
             .layer(Extension(password_login.clone()))
             .layer(Extension(admin_settings.clone()))
+            .layer(Extension(branding))
+            .layer(Extension(admin_branding))
             .layer(Extension(SmtpTestService::new(
                 settings.handle(),
                 mail.clone(),
@@ -524,7 +563,7 @@ impl Stack {
             Arc::new(clock.clone()),
             TrustedProxies::new(&config.trust_proxy),
             SecurityHeaders::new(&config),
-            CsrfGuard::new(&config.base_url),
+            CsrfGuard::with_address(address.clone()),
         );
         let s3_handle = s3.clone();
         let router = match &s3 {
@@ -562,6 +601,7 @@ impl Stack {
             audit: audit_handle,
             limiter: Arc::clone(edge.rate_limits()),
             service,
+            address,
         }
     }
 
@@ -570,18 +610,12 @@ impl Stack {
     }
 
     async fn send(&self, request: Request) -> Fetched {
-        let response = self.service.0.clone().oneshot(request).await.unwrap();
-        let (parts, body) = response.into_parts();
-        let body = Limited::new(body, BODY_CAP)
-            .collect()
-            .await
-            .unwrap()
-            .to_bytes();
-        Fetched {
-            status: parts.status,
-            headers: parts.headers,
-            body,
-        }
+        exchange(
+            self.service.clone(),
+            request,
+            self.address.effective().as_str(),
+        )
+        .await
     }
 
     async fn login(&self, identifier: &str, password: &str, host: u8) -> Fetched {
@@ -669,7 +703,7 @@ impl Stack {
             .write_tx(&self.clock, "auth.test_user", async |tx| {
                 let user = users::insert(tx, &self.clock, &new).await?;
                 if let Some(locale) = spec.locale {
-                    users::insert_preferences(tx, &self.clock, user.id, locale).await?;
+                    users::insert_preferences(tx, &self.clock, user.id, locale, false).await?;
                 }
                 Ok::<_, crate::features::users::error::UserError>(user.id)
             })
@@ -695,6 +729,18 @@ impl Stack {
              VALUES ('{key}', 'security', '{value_type}', '{value_json}', 0, '2026-09-25T12:00:00.000Z')
              ON CONFLICT (key) DO UPDATE SET value_json = excluded.value_json"
         ))
+        .await;
+        self.settings.reload().await.unwrap();
+    }
+
+    /// Marks the first-run setup done. Until then every host is served as a
+    /// local address, so tests about unknown hosts (421) need it first.
+    async fn complete_setup(&self) {
+        self.execute(
+            "INSERT INTO app_settings (key, group_name, value_type, value_json, is_secret, updated_at)
+             VALUES ('setup_completed', 'general', 'boolean', 'true', 0, '2026-09-25T12:00:00.000Z')
+             ON CONFLICT (key) DO UPDATE SET value_json = excluded.value_json",
+        )
         .await;
         self.settings.reload().await.unwrap();
     }
@@ -834,6 +880,34 @@ struct Fetched {
     status: StatusCode,
     headers: HeaderMap,
     body: Bytes,
+    /// The exchange ran on an https scope, where the session, CSRF and
+    /// device cookies travel under their `__Host-` names.
+    secure: bool,
+}
+
+/// Sends `request` the way a browser on `base` would: the `Host` header names
+/// the base host unless the test chose another, and on an https scope the
+/// session, CSRF and device cookies go out under their `__Host-` names, the
+/// only names the browser stores for them there.
+async fn exchange(service: BoxedService, request: Request, base: &str) -> Fetched {
+    let mut request = with_host(request, base);
+    let secure = cookies::browser::https_request_to(&request, base);
+    if secure {
+        cookies::browser::send_host_names(request.headers_mut());
+    }
+    let response = service.0.oneshot(request).await.unwrap();
+    let (parts, body) = response.into_parts();
+    let body = Limited::new(body, BODY_CAP)
+        .collect()
+        .await
+        .unwrap()
+        .to_bytes();
+    Fetched {
+        status: parts.status,
+        headers: parts.headers,
+        body,
+        secure,
+    }
 }
 
 impl Fetched {
@@ -863,8 +937,15 @@ impl Fetched {
             .collect()
     }
 
+    /// The name this response's scope gives the cookie `name`.
+    fn cookie_name(&self, name: &str) -> String {
+        cookies::browser::name(name, self.secure)
+    }
+
+    /// The value set for cookie `name`, looked up under the name the scope
+    /// uses (`__Host-<name>` on https for the host-bound cookies).
     fn cookie(&self, name: &str) -> String {
-        let prefix = format!("{name}=");
+        let prefix = format!("{}=", self.cookie_name(name));
         let matching: Vec<String> = self
             .set_cookies()
             .into_iter()
@@ -1350,12 +1431,12 @@ async fn it_logout_idempotent() {
     assert_eq!(cleared.len(), 2, "{cleared:?}");
     assert!(cleared
         .iter()
-        .any(|value| value.starts_with("palmyra_session=;")
+        .any(|value| value.starts_with("__Host-palmyra_session=;")
             && value.contains("Max-Age=0")
             && value.contains("HttpOnly")));
     assert!(cleared
         .iter()
-        .any(|value| value.starts_with("palmyra_csrf=;") && value.contains("Max-Age=0")));
+        .any(|value| value.starts_with("__Host-palmyra_csrf=;") && value.contains("Max-Age=0")));
     assert!(cleared
         .iter()
         .all(|value| !value.contains("palmyra_device")));
@@ -1660,6 +1741,7 @@ async fn it_me_reports_restriction() {
                 "isActive": true,
                 "avatarUrl": null,
                 "locale": "en-US",
+                "localeFollowsDefault": false,
                 "theme": "system",
                 "accent": "default",
                 "createdAt": "2026-09-25T12:00:00.000Z",
@@ -1799,10 +1881,12 @@ async fn it_login_replaces_presented_session() {
     assert_eq!(first_login.status, StatusCode::OK);
     let cookies = first_login.set_cookies();
     assert_eq!(cookies.len(), 2, "{cookies:?}");
-    assert!(cookies.iter().all(|value| !value.contains(", palmyra_")));
     assert!(cookies
         .iter()
-        .all(|value| !value.starts_with("palmyra_device")));
+        .all(|value| !value.contains(", palmyra_") && !value.contains(", __Host-")));
+    assert!(cookies
+        .iter()
+        .all(|value| !value.starts_with("__Host-palmyra_device")));
     let first = Credentials::from(&first_login);
     assert_ne!(first.csrf, anonymous_csrf);
 
@@ -2096,6 +2180,7 @@ async fn it_login_audit_and_attempts_never_store_secrets() {
     stack.stop().await;
 }
 
+mod admin_branding;
 mod admin_email;
 mod admin_lifecycle;
 mod admin_provider_checks;
@@ -2127,6 +2212,7 @@ mod operator_cli;
 mod password_reset;
 mod profile;
 mod public_shares;
+mod public_url;
 mod rate_limit;
 mod recent_auth;
 mod reverse_shares;

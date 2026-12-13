@@ -43,6 +43,7 @@ use crate::infra::http::panic::catch_panic;
 use crate::infra::http::path::normalize_path;
 use crate::infra::http::proxy::{resolve_client, TrustedProxies};
 use crate::infra::http::request_id::{assign_request_id, tag_error, RequestId, RequestIdSource};
+use crate::infra::http::scope::{scope_request, HostPolicy};
 use crate::infra::http::static_assets::StaticAssets;
 use crate::infra::http::trace::{record_route, trace_request, RequestLog};
 use crate::infra::ratelimit::{self, RateLimiter};
@@ -493,7 +494,7 @@ where
     S: Clone + Send + Sync + 'static,
 {
     pub fn new() -> Self {
-        Self::with_limits(ControlPlaneLimits::default())
+        Self::with_limits(ControlPlaneLimits::for_app())
     }
 
     pub fn with_limits(limits: ControlPlaneLimits) -> Self {
@@ -675,6 +676,7 @@ pub fn application_routes() -> Routes<AppState> {
         .merge(auth::totp::routes::routes())
         .merge(auth::trusted_devices::routes::routes())
         .merge(branding::routes::routes())
+        .merge(branding::admin_routes::routes())
         .merge(files::routes::routes())
         .merge(downloads::routes::routes())
         .merge(folders::routes::routes())
@@ -724,6 +726,7 @@ pub struct HttpEdge {
     security: Arc<SecurityHeaders>,
     rate_limits: Arc<RateLimiter>,
     csrf: Arc<CsrfGuard>,
+    hosts: Arc<HostPolicy>,
 }
 
 impl HttpEdge {
@@ -733,11 +736,13 @@ impl HttpEdge {
         security: SecurityHeaders,
         csrf: CsrfGuard,
     ) -> Self {
+        let hosts = Arc::new(HostPolicy::new(csrf.address().clone(), proxies.clone()));
         Self {
             rate_limits: Arc::new(RateLimiter::new(Arc::clone(&clock))),
             clock,
             proxies: Arc::new(proxies),
             security: Arc::new(security),
+            hosts,
             csrf: Arc::new(csrf),
         }
     }
@@ -751,6 +756,9 @@ impl HttpEdge {
 // the route before any `Router::layer` middleware runs. Security headers sit
 // outside panic catch so every response, including a caught panic, carries
 // them. CORS is deliberately absent because the SPA is served same-origin.
+// The host scope runs after the client is resolved (it reads the trusted
+// forwarded protocol) and before anything else: an unknown Host is refused
+// before routing, and every inner layer and handler sees the scope.
 pub fn with_middleware(
     router: axum::Router,
     edge: &HttpEdge,
@@ -771,6 +779,7 @@ pub fn with_middleware(
             Arc::clone(&edge.security),
             apply_security_headers,
         ))
+        .layer(from_fn_with_state(Arc::clone(&edge.hosts), scope_request))
         .layer(from_fn(catch_panic))
         .layer(from_fn(normalize_path))
         .service(
@@ -778,6 +787,31 @@ pub fn with_middleware(
                 .layer(Extension(Arc::clone(&edge.rate_limits)))
                 .layer(Extension(Arc::clone(&edge.csrf))),
         )
+}
+
+/// [`with_middleware`] for test harnesses whose requests carry no `Host`:
+/// each such request gets the host of the configured public address, the way
+/// a browser on that address would send it. A request that names a host keeps
+/// it, so the host policy still sees every hostile or local value a test sends.
+/// Like the browser, a request to an https public address sends the session,
+/// CSRF and device cookies under their `__Host-` names.
+#[cfg(test)]
+pub fn with_test_middleware(
+    router: axum::Router,
+    edge: &HttpEdge,
+) -> impl Service<Request, Response = Response, Error = Infallible, Future: Send + 'static>
+       + Clone
+       + Send
+       + Sync
+       + 'static {
+    let base = edge.csrf.address().effective().to_string();
+    tower::util::MapRequest::new(with_middleware(router, edge), move |request| {
+        let mut request = crate::infra::http::scope::with_host(request, &base);
+        if crate::infra::http::cookies::browser::https_request_to(&request, &base) {
+            crate::infra::http::cookies::browser::send_host_names(request.headers_mut());
+        }
+        request
+    })
 }
 
 impl RouteEntry {
@@ -828,7 +862,7 @@ mod tests {
     use utoipa_axum::routes;
 
     use super::{
-        application_routes, with_middleware, BytePath, Deadline, HttpEdge, IdempotencyMode,
+        application_routes, with_test_middleware, BytePath, Deadline, HttpEdge, IdempotencyMode,
         RateLimitClass, RequestBody, ResponseEncoding, RouteError, RouteInventory, RoutePolicy,
         Routes, Transport, TransportLayers,
     };
@@ -1697,7 +1731,7 @@ mod tests {
             SecurityHeaders::new(&config),
             CsrfGuard::new(&config.base_url),
         );
-        let router = with_middleware(sample_routes().build().unwrap().router, &edge);
+        let router = with_test_middleware(sample_routes().build().unwrap().router, &edge);
         let peer = ConnectInfo(SocketAddr::from(([198, 51, 100, 7], 40_000)));
 
         let served = router

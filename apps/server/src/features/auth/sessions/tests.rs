@@ -24,8 +24,8 @@ use crate::app::health::Health;
 use crate::app::lifecycle::Readiness;
 use crate::app::openapi::ApiDocs;
 use crate::app::router::{
-    with_middleware, BytePath, Deadline, HttpEdge, RateLimitClass, RequestBody, ResponseEncoding,
-    RoutePolicy, Routes, Transport,
+    with_test_middleware, BytePath, Deadline, HttpEdge, RateLimitClass, RequestBody,
+    ResponseEncoding, RoutePolicy, Routes, Transport,
 };
 use crate::app::state::{AppState, StorageRuntime};
 use crate::config::{EnvironmentSource, OperatorConfig, SqliteSynchronous};
@@ -1275,7 +1275,7 @@ fn app_service(
         SecurityHeaders::new(&harness.config),
         CsrfGuard::new(&harness.config.base_url),
     );
-    with_middleware(router, &edge)
+    with_test_middleware(router, &edge)
 }
 
 async fn call_sessions(
@@ -1315,8 +1315,9 @@ fn set_cookies(response: &Response) -> Vec<String> {
 fn assert_session_pair_cleared(response: &Response) {
     let cookies = set_cookies(response);
     assert_eq!(cookies.len(), 2);
-    assert!(cookies[0].starts_with("palmyra_session=;"));
-    assert!(cookies[1].starts_with("palmyra_csrf=;"));
+    // The harness serves an https public address: `__Host-` names.
+    assert!(cookies[0].starts_with("__Host-palmyra_session=;"));
+    assert!(cookies[1].starts_with("__Host-palmyra_csrf=;"));
     assert!(cookies.iter().all(|cookie| cookie.contains("; Max-Age=0")));
 }
 

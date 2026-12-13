@@ -10,11 +10,6 @@ pub const FIELDS: &[Field] = &[
     Field::new("defaultLocale", "default_locale", Kind::Locale),
     Field::new("hideVersion", "show_version", Kind::InvertedFlag),
     Field::new("poweredByVisible", "powered_by_visible", Kind::Flag),
-    Field::new(
-        "thumbnailSourceLimit",
-        "thumbnail_source_limit",
-        Kind::ThumbnailLimit,
-    ),
 ];
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, ToSchema)]
@@ -28,32 +23,10 @@ pub struct GeneralSettings {
     pub default_locale: String,
     pub hide_version: bool,
     pub powered_by_visible: bool,
-    #[schema(example = "64MiB")]
-    pub thumbnail_source_limit: ThumbnailSourceLimitName,
-}
-
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
-pub enum ThumbnailSourceLimitName {
-    #[serde(rename = "64MiB")]
-    #[schema(rename = "64MiB")]
-    MiB64,
-    #[serde(rename = "128MiB")]
-    #[schema(rename = "128MiB")]
-    MiB128,
-    #[serde(rename = "256MiB")]
-    #[schema(rename = "256MiB")]
-    MiB256,
-    #[serde(rename = "512MiB")]
-    #[schema(rename = "512MiB")]
-    MiB512,
-    #[serde(rename = "unlimited")]
-    #[schema(rename = "unlimited")]
-    Unlimited,
 }
 
 impl From<&AppSettings> for GeneralSettings {
     fn from(settings: &AppSettings) -> Self {
-        use crate::features::settings::model::ThumbnailSourceLimit as Limit;
         let general = &settings.general;
         Self {
             app_name: general.app_name.clone(),
@@ -61,13 +34,6 @@ impl From<&AppSettings> for GeneralSettings {
             default_locale: general.default_locale.as_str().to_owned(),
             hide_version: !general.show_version,
             powered_by_visible: general.powered_by_visible,
-            thumbnail_source_limit: match general.thumbnail_source_limit {
-                Limit::MiB64 => ThumbnailSourceLimitName::MiB64,
-                Limit::MiB128 => ThumbnailSourceLimitName::MiB128,
-                Limit::MiB256 => ThumbnailSourceLimitName::MiB256,
-                Limit::MiB512 => ThumbnailSourceLimitName::MiB512,
-                Limit::Unlimited => ThumbnailSourceLimitName::Unlimited,
-            },
         }
     }
 }
@@ -93,6 +59,4 @@ pub struct GeneralPatch {
     pub hide_version: Option<bool>,
     #[schema(nullable = false)]
     pub powered_by_visible: Option<bool>,
-    #[schema(nullable = false)]
-    pub thumbnail_source_limit: Option<ThumbnailSourceLimitName>,
 }

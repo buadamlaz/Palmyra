@@ -28,6 +28,7 @@ struct AdminRoute {
     method: String,
     template: String,
     class: String,
+    json_body: bool,
 }
 
 impl AdminRoute {
@@ -49,7 +50,8 @@ impl AdminRoute {
     }
 
     fn body(&self) -> Option<Value> {
-        matches!(self.method.as_str(), "POST" | "PUT" | "PATCH").then(|| json!({}))
+        (self.json_body && matches!(self.method.as_str(), "POST" | "PUT" | "PATCH"))
+            .then(|| json!({}))
     }
 
     fn label(&self) -> String {
@@ -80,6 +82,9 @@ fn admin_routes() -> Result<Vec<AdminRoute>> {
                     method: method.to_owned(),
                     template: template.clone(),
                     class: (*class).to_owned(),
+                    json_body: operation["requestBody"]["content"]
+                        .as_object()
+                        .is_none_or(|content| content.contains_key("application/json")),
                 });
             }
         }

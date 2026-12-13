@@ -5,21 +5,28 @@ use std::sync::Arc;
 use super::error::CliError;
 use super::ownership::{Access, DataAccess};
 use crate::app::lifecycle::StartupError;
-use crate::config::OperatorConfig;
+use crate::config::{OperatorConfig, PublicBaseUrlSource};
 use crate::domain::clock::Clock;
 use crate::domain::role::Role;
 use crate::domain::secret::Secret;
 use crate::domain::time::{InvalidTimestamp, Timestamp};
 use crate::features::audit;
-use crate::features::audit::actions::{self, ActionSpec, AdminRecoverFacts, PasswordResetFacts};
+use crate::features::audit::actions::{
+    self, ActionSpec, AdminRecoverFacts, PasswordResetFacts, Presence, SettingKey, SettingValue,
+};
 use crate::features::audit::error::AuditError;
 use crate::features::audit::model::{Actor, AuditEvent, Outcome, Target, TargetType};
+use crate::features::audit::repo as audit_repo;
 use crate::features::audit::service::AuditService;
 use crate::features::auth::error::LoginError;
 use crate::features::auth::sessions::{RevokedReason, SessionError, SessionService};
 use crate::features::auth::{lockout, trusted_devices};
 use crate::features::identity_providers::password_login;
-use crate::features::settings::SettingsService;
+use crate::features::settings::address::display;
+use crate::features::settings::groups::network::{
+    LAN_ACCESS_ENABLED_KEY, LAN_HOSTNAMES_KEY, PUBLIC_URL_KEY,
+};
+use crate::features::settings::{repo as settings_repo, SettingsService};
 use crate::features::users::error::UserError;
 use crate::features::users::model::{NormalizedIdentifier, User, UserId};
 use crate::features::users::repo as users;
@@ -31,8 +38,10 @@ use crate::infra::db::{DbError, DbPools, WriteTx};
 
 pub const ADMIN_RECOVER_TRANSACTION: &str = "operator.admin_recover";
 pub const PASSWORD_RESET_TRANSACTION: &str = "operator.user_reset_password";
+pub const NETWORK_RESET_TRANSACTION: &str = "operator.reset_network";
 pub const ADMIN_RECOVER_ACTOR: &str = "palmyra admin recover";
 pub const PASSWORD_RESET_ACTOR: &str = "palmyra user reset-password";
+pub const NETWORK_RESET_ACTOR: &str = "palmyra admin reset-network";
 
 #[derive(Debug)]
 pub enum RecoveryError {
@@ -146,6 +155,207 @@ pub async fn user_reset_password(
     let reset = outcome?;
     deliver(out, &reset).map_err(|_| CliError::CredentialNotDelivered { user: reset.user })?;
     Ok(reset)
+}
+
+/// What `palmyra admin reset-network` changed.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct NetworkReset {
+    /// The stored public URL before the reset; `None` when none was set.
+    pub previous_public_url: Option<String>,
+    /// Local network access was stored as off and is back on.
+    pub lan_access_restored: bool,
+    /// The extra local names that were removed.
+    pub lan_hostnames_cleared: Vec<String>,
+    /// The base URL links use once the server starts.
+    pub effective: String,
+    /// `PALMYRA_BASE_URL` decides the public address regardless of the setting.
+    pub locked: bool,
+    /// `PALMYRA_LAN_ACCESS` decides local network access regardless of the setting.
+    pub lan_access_override: Option<bool>,
+}
+
+impl NetworkReset {
+    pub fn changed(&self) -> bool {
+        self.previous_public_url.is_some()
+            || self.lan_access_restored
+            || !self.lan_hostnames_cleared.is_empty()
+    }
+}
+
+/// Puts the `network` settings back to their defaults and records one audit
+/// event per value that changed; when nothing differs it writes nothing. The
+/// settings snapshot is deliberately not loaded: this is the recovery path
+/// when a stored value is the problem.
+pub async fn reset_network(
+    config: &OperatorConfig,
+    clock: Arc<dyn Clock>,
+    out: &mut dyn Write,
+) -> Result<NetworkReset, CliError> {
+    let access = DataAccess::claim(config, Access::Exclusive, clock.as_ref())?;
+    let outcome = clear_network(config, &access, clock).await;
+    access.release();
+    let reset = outcome?;
+    let _ = writeln!(out, "{}", NetworkSummary(&reset)).and_then(|()| out.flush());
+    Ok(reset)
+}
+
+async fn clear_network(
+    config: &OperatorConfig,
+    access: &DataAccess,
+    clock: Arc<dyn Clock>,
+) -> Result<NetworkReset, CliError> {
+    access.existing_database()?;
+    let pools = DbPools::open(
+        access.root(),
+        config.db_read_connections,
+        config.db_synchronous,
+    )
+    .await
+    .map_err(StartupError::from)?;
+    let outcome = pools
+        .write_tx(clock.as_ref(), NETWORK_RESET_TRANSACTION, async |tx| {
+            commit_network_reset(tx, clock.as_ref()).await
+        })
+        .await;
+    let _ = pools.shutdown().await;
+    let stored = outcome.map_err(|source| CliError::RecoveryFailed { source })?;
+    Ok(NetworkReset {
+        previous_public_url: stored.public_url,
+        lan_access_restored: stored.lan_access_off,
+        lan_hostnames_cleared: stored.lan_hostnames,
+        effective: display(config.base_url.url()),
+        locked: config.base_url.source() == PublicBaseUrlSource::Configured,
+        lan_access_override: config.lan_access,
+    })
+}
+
+/// The stored `network` values that differ from the defaults.
+struct StoredNetwork {
+    public_url: Option<String>,
+    lan_access_off: bool,
+    lan_hostnames: Vec<String>,
+}
+
+async fn stored_json(tx: &mut WriteTx<'_>, key: &str) -> Result<Option<String>, RecoveryError> {
+    let stored: Option<Option<String>> =
+        sqlx::query_scalar("SELECT value_json FROM app_settings WHERE key = ?1")
+            .bind(key)
+            .fetch_optional(tx.executor())
+            .await?;
+    Ok(stored.flatten())
+}
+
+async fn commit_network_reset(
+    tx: &mut WriteTx<'_>,
+    clock: &dyn Clock,
+) -> Result<StoredNetwork, RecoveryError> {
+    let stored = StoredNetwork {
+        public_url: stored_json(tx, PUBLIC_URL_KEY)
+            .await?
+            .and_then(|json| serde_json::from_str::<Option<String>>(&json).ok().flatten()),
+        lan_access_off: stored_json(tx, LAN_ACCESS_ENABLED_KEY)
+            .await?
+            .and_then(|json| serde_json::from_str::<bool>(&json).ok())
+            == Some(false),
+        lan_hostnames: stored_json(tx, LAN_HOSTNAMES_KEY)
+            .await?
+            .and_then(|json| serde_json::from_str::<Vec<String>>(&json).ok())
+            .unwrap_or_default(),
+    };
+    for key in [PUBLIC_URL_KEY, LAN_ACCESS_ENABLED_KEY, LAN_HOSTNAMES_KEY] {
+        settings_repo::delete(tx, key).await?;
+    }
+    if let Some(previous) = stored.public_url.as_deref() {
+        let event = network_event(clock, actions::public_url_changed(Some(previous), None))?
+            .with_target(setting_target(PUBLIC_URL_KEY, "publicUrl"));
+        audit_repo::insert(tx, clock, &event).await?;
+    }
+    if stored.lan_access_off {
+        if let Some(key) = SettingKey::new(LAN_ACCESS_ENABLED_KEY) {
+            let spec = actions::setting_value_changed(
+                &key,
+                &SettingValue::Bool(false),
+                &SettingValue::Bool(true),
+            );
+            let event = network_event(clock, spec)?
+                .with_target(setting_target(LAN_ACCESS_ENABLED_KEY, "lanAccessEnabled"));
+            audit_repo::insert(tx, clock, &event).await?;
+        }
+    }
+    if !stored.lan_hostnames.is_empty() {
+        if let Some(key) = SettingKey::new(LAN_HOSTNAMES_KEY) {
+            let spec = actions::setting_changed(&key, Presence::Set, Presence::Unset);
+            let event = network_event(clock, spec)?
+                .with_target(setting_target(LAN_HOSTNAMES_KEY, "lanHostnames"));
+            audit_repo::insert(tx, clock, &event).await?;
+        }
+    }
+    Ok(stored)
+}
+
+fn network_event(clock: &dyn Clock, spec: ActionSpec) -> Result<AuditEvent, RecoveryError> {
+    Ok(AuditEvent::new(
+        spec,
+        Actor::operator_cli(NETWORK_RESET_ACTOR),
+        Outcome::Success,
+        Timestamp::try_from(clock.now())?,
+    ))
+}
+
+fn setting_target(key: &str, label: &str) -> Target {
+    Target::new(TargetType::Setting).id(key).label(label)
+}
+
+struct NetworkSummary<'a>(&'a NetworkReset);
+
+impl fmt::Display for NetworkSummary<'_> {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        let reset = self.0;
+        if reset.changed() {
+            let mut parts = Vec::new();
+            if let Some(previous) = &reset.previous_public_url {
+                parts.push(format!("public URL cleared (was {previous})"));
+            }
+            if reset.lan_access_restored {
+                parts.push("local network access turned back on".to_owned());
+            }
+            if !reset.lan_hostnames_cleared.is_empty() {
+                parts.push(format!(
+                    "extra local names cleared ({})",
+                    reset.lan_hostnames_cleared.join(", ")
+                ));
+            }
+            write!(f, "Network settings reset: {}.", parts.join("; "))?;
+        } else {
+            f.write_str("Network settings are already at their defaults; nothing was changed.")?;
+        }
+        if reset.locked {
+            write!(
+                f,
+                " PALMYRA_BASE_URL is set and still decides the public address: {}.",
+                reset.effective
+            )?;
+        } else {
+            write!(
+                f,
+                " Links use {} until a public URL is set.",
+                reset.effective
+            )?;
+        }
+        match reset.lan_access_override {
+            Some(false) => f.write_str(
+                " PALMYRA_LAN_ACCESS=off is set and still turns local network access off: remove it or set it to on.",
+            )?,
+            Some(true) => f.write_str(" PALMYRA_LAN_ACCESS=on keeps local network access on.")?,
+            None => {}
+        }
+        if reset.changed() {
+            f.write_str(
+                " Start the server again (for example `docker compose start palmyra`), open it on its local address and set the public URL in Settings > General.",
+            )?;
+        }
+        Ok(())
+    }
 }
 
 fn deliver(out: &mut dyn Write, reset: &PasswordReset) -> io::Result<()> {

@@ -1,7 +1,10 @@
 //! Anonymous uploads that never start. A reverse-share transfer reserves room
 //! on its link and on the owner's quota for every file it declares; files
-//! that have not received a byte while the uploader stayed silent give that
-//! room back long before the transfer itself expires.
+//! that have not received a byte while the uploader stayed silent for
+//! `UNSTARTED_ITEM_TIMEOUT` give that room back, so one visitor declaring a
+//! large file cannot hold a receive link for long. A direct-to-S3 file that
+//! already has parts is given up only after `IDLE_ITEM_TIMEOUT` of silence
+//! (the uploader then starts over); a tus file with bytes is never ended here.
 
 use std::time::Duration;
 
@@ -13,9 +16,13 @@ use super::super::model::{SessionItemId, TransferSessionId};
 use super::super::repo;
 use super::{before, ReapReport, ReaperContext, PAGE_SIZE, PASS_LIMIT};
 
-/// How long an anonymous upload session may stay silent before the files
-/// it has not started sending are given up.
+/// How long an anonymous upload session may stay silent before its
+/// direct-to-S3 files are given up, parts sent or not.
 pub const IDLE_ITEM_TIMEOUT: Duration = Duration::from_secs(30 * 60);
+
+/// How long an anonymous upload session may stay silent before the files it
+/// has not sent a byte of (and is not sending one of) are given up.
+pub const UNSTARTED_ITEM_TIMEOUT: Duration = Duration::from_secs(5 * 60);
 
 const IDLE_TRANSACTION: &str = "transfers.expire_idle_items";
 
@@ -44,16 +51,27 @@ const STILL_IDLE: &str = "SELECT EXISTS(SELECT 1
                         LIMIT 1)
      LIMIT 1)";
 
-/// Items that have not received a byte: never started, or started with
-/// nothing written yet.
-const IDLE_ITEMS: &str = "SELECT t.id
+/// Items to give up. `?2` is whether the session has also been silent for
+/// `IDLE_ITEM_TIMEOUT`, `?3` the current time. Always: never started, a tus
+/// upload with nothing written and no PATCH holding its lease, or an S3 item
+/// with no part signed, uploaded or verified. After the long silence also an
+/// S3 item that has parts.
+const IDLE_ITEMS: &str = "SELECT DISTINCT t.id, t.ordinal
       FROM transfer_session_files t
       LEFT JOIN tus_uploads tu ON tu.transfer_session_file_id = t.id
+      LEFT JOIN s3_multipart_uploads mu ON mu.transfer_session_file_id = t.id
      WHERE t.transfer_session_id = ?1
        AND (t.state = 'pending'
             OR (t.state = 'uploading'
-                AND (tu.id IS NULL
-                     OR (tu.upload_offset = 0 AND tu.state IN ('created','in_progress')))))
+                AND ((tu.id IS NOT NULL
+                      AND tu.upload_offset = 0
+                      AND tu.state IN ('created','in_progress')
+                      AND (tu.lock_expires_at IS NULL OR tu.lock_expires_at <= ?3))
+                     OR (tu.id IS NULL
+                         AND NOT EXISTS (SELECT 1 FROM s3_multipart_parts p
+                                          WHERE p.s3_multipart_upload_id = mu.id
+                                            AND p.state IN ('signed','uploaded','verified')))
+                     OR (tu.id IS NULL AND ?2))))
      ORDER BY t.ordinal
      LIMIT 2000";
 
@@ -61,7 +79,7 @@ pub(super) async fn expire_idle(
     context: &ReaperContext,
     report: &mut ReapReport,
 ) -> Result<bool, TransferError> {
-    let cutoff = before(context.now()?, IDLE_ITEM_TIMEOUT)?.to_string();
+    let cutoff = before(context.now()?, UNSTARTED_ITEM_TIMEOUT)?.to_string();
     let mut cursor = String::new();
     let mut seen = 0_u32;
     loop {
@@ -115,7 +133,8 @@ pub async fn expire_session_items(
     id: TransferSessionId,
 ) -> Result<u64, TransferError> {
     let now = context.now()?;
-    let cutoff = before(now, IDLE_ITEM_TIMEOUT)?;
+    let cutoff = before(now, UNSTARTED_ITEM_TIMEOUT)?;
+    let long_cutoff = before(now, IDLE_ITEM_TIMEOUT)?;
     let ended = context
         .pools
         .write_tx(context.clock.as_ref(), IDLE_TRANSACTION, async |tx| {
@@ -133,12 +152,19 @@ pub async fn expire_session_items(
             if !idle {
                 return Ok(None);
             }
-            let ids: Vec<String> = sqlx::query_scalar(IDLE_ITEMS)
+            let long_idle: bool = sqlx::query_scalar(STILL_IDLE)
                 .bind(id.to_string())
+                .bind(long_cutoff.to_string())
+                .fetch_one(tx.executor())
+                .await?;
+            let ids: Vec<(String, i64)> = sqlx::query_as(IDLE_ITEMS)
+                .bind(id.to_string())
+                .bind(long_idle)
+                .bind(now.to_string())
                 .fetch_all(tx.executor())
                 .await?;
             let mut items = Vec::with_capacity(ids.len());
-            for item in ids {
+            for (item, _ordinal) in ids {
                 let item = item
                     .parse::<SessionItemId>()
                     .map_err(|_| TransferError::Invariant { what: "item_id" })?;

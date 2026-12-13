@@ -291,6 +291,8 @@ async fn it_tus_method_override_is_scoped_to_the_resource_route() {
 async fn it_tus_location_is_built_only_from_the_configured_base_url() {
     let root = TempDir::new().unwrap();
     let stack = Stack::start(root.path(), &TestClock::new(START)).await;
+    // Unknown hosts are refused (421) only once setup is done.
+    stack.complete_setup().await;
     let alice = stack.member("alice", HOST_A).await;
 
     let planned = stack.planned(&alice, "a.bin", Some(10)).await;
@@ -298,7 +300,6 @@ async fn it_tus_location_is_built_only_from_the_configured_base_url() {
         .tus_send(
             stack
                 .create_req(&alice, &planned, Some(10))
-                .header("host", "evil.example")
                 .header("x-forwarded-host", "evil.example")
                 .header("x-forwarded-proto", "http")
                 .header("forwarded", "host=evil.example;proto=http")
@@ -308,6 +309,14 @@ async fn it_tus_location_is_built_only_from_the_configured_base_url() {
     assert_eq!(created.status, StatusCode::CREATED);
     let id = upload_id_of(&created);
     let location = header(&created, "location");
+    let misdirected = stack
+        .tus_send(
+            stack
+                .create_req(&alice, &planned, Some(10))
+                .header("host", "evil.example"),
+        )
+        .await;
+    assert_eq!(misdirected.status, StatusCode::MISDIRECTED_REQUEST);
     assert_eq!(
         location,
         format!("https://files.example.test/api/v1/uploads/tus/{id}")

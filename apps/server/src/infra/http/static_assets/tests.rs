@@ -26,7 +26,7 @@ use super::{accepts_html, is_non_spa_path, Asset, AssetKey, AssetSource, StaticA
 use crate::app::health::Health;
 use crate::app::lifecycle::Readiness;
 use crate::app::openapi::ApiDocs;
-use crate::app::router::{application_routes, serve_unmatched, with_middleware, HttpEdge};
+use crate::app::router::{application_routes, serve_unmatched, with_test_middleware, HttpEdge};
 use crate::app::state::AppState;
 use crate::config::{ConfigWarning, EnvironmentSource, OperatorConfig};
 use crate::domain::clock::TestClock;
@@ -140,9 +140,11 @@ fn app_with(
         clock,
         TrustedProxies::new(&config.trust_proxy),
         SecurityHeaders::new(&config),
-        CsrfGuard::new(&config.base_url),
+        CsrfGuard::with_address(crate::features::settings::PublicAddress::fixed_after_setup(
+            config.base_url.clone(),
+        )),
     );
-    with_middleware(router, &edge)
+    with_test_middleware(router, &edge)
 }
 
 struct Fetched {
@@ -748,8 +750,7 @@ async fn it_shell_base_href_from_base_url_subpath() {
             "/apps/palmyra/",
         ),
     ];
-    let hostile: [(HeaderName, &str); 9] = [
-        (HOST, "attacker.test"),
+    let hostile: [(HeaderName, &str); 8] = [
         (ORIGIN, "https://attacker.test"),
         (REFERER, "https://attacker.test/attacker-prefix/"),
         (FORWARDED, "for=203.0.113.9;host=attacker.test;proto=http"),
@@ -778,6 +779,28 @@ async fn it_shell_base_href_from_base_url_subpath() {
             assert_shell(&plain, &context);
             let nodes = shell_nodes(&plain);
             assert_eq!(base_hrefs(&nodes), [expected], "{context}");
+
+            // A Host that is not an address of this instance gets no shell.
+            let mut misdirected = request(Method::GET, path, Some(BROWSER_NAVIGATION));
+            misdirected
+                .headers_mut()
+                .insert(HOST, HeaderValue::from_static("attacker.test"));
+            let misdirected = send_to(app.clone(), misdirected).await;
+            assert_eq!(
+                misdirected.status,
+                StatusCode::MISDIRECTED_REQUEST,
+                "{context}"
+            );
+            // A navigation gets the self-contained 421 page: it names the
+            // requested host but never the public address, and is no shell.
+            assert!(misdirected.headers[CONTENT_TYPE]
+                .to_str()
+                .unwrap()
+                .starts_with("text/html"));
+            let page = std::str::from_utf8(&misdirected.body).unwrap();
+            assert!(page.contains("attacker.test"), "{context}: {page}");
+            assert!(!page.contains("example.test"), "{context}: {page}");
+            assert!(!page.contains("<base"), "{context}: {page}");
 
             let mut spoofed = request(Method::GET, path, Some(BROWSER_NAVIGATION));
             for (name, value) in &hostile {

@@ -278,6 +278,13 @@ pub trait StorageProvider: Send + Sync + 'static {
 
     async fn self_test(&self, depth: ProbeDepth) -> SelfTestReport;
 
+    /// The browser origin the self-test checks CORS for, read live; `None`
+    /// when browsers never talk to the storage directly. The health monitor
+    /// runs a full self-test again when it changes.
+    fn browser_origin(&self) -> Option<String> {
+        None
+    }
+
     fn as_multipart(&self) -> Option<&dyn MultipartStorage> {
         None
     }

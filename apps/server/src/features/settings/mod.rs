@@ -1,15 +1,18 @@
+pub mod address;
 pub mod admin;
 pub mod admin_routes;
 pub mod effective;
 pub mod error;
 pub mod groups;
 pub mod model;
+pub mod network;
 pub mod repo;
 pub mod routes;
 pub mod service;
 pub mod smtp_test;
 pub mod snapshot;
 
+pub use address::PublicAddress;
 pub use admin::AdminSettingsService;
 pub use effective::{EffectiveSettingsService, OperatorPolicy};
 pub use error::SettingsError;

@@ -243,6 +243,9 @@ async fn it_slow_write_tx_warns() {
         false,
     );
     let guard = tracing::dispatcher::set_default(&dispatch);
+    // Another thread may have cached this callsite's interest under its own
+    // filter: recompute it for this dispatcher.
+    tracing::callsite::rebuild_interest_cache();
 
     pools
         .write_tx(&clock, "test.within_budget", async |tx| {

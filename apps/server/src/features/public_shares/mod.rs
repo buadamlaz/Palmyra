@@ -1,6 +1,6 @@
 //! Anonymous access to a share through its public link: the page metadata,
 //! password authorization into a per-share grant, browsing the shared tree
-//! and downloading or previewing the files below it.
+//! and downloading the files below it, one by one or as a ZIP archive.
 
 mod error;
 mod model;

@@ -1279,6 +1279,12 @@ fn it_openapi_admin_settings_routes_declare_typed_contracts() {
             "admin",
         ),
         ("smtp", "SmtpPatch", "SmtpSettings", "admin+recent-auth"),
+        (
+            "network",
+            "NetworkPatch",
+            "NetworkSettings",
+            "admin+recent-auth",
+        ),
     ] {
         let item = &paths[format!("/api/v1/admin/settings/{group}")];
         let read = &item["get"];
@@ -1342,6 +1348,34 @@ fn it_openapi_admin_settings_routes_declare_typed_contracts() {
         .as_str()
         .unwrap();
     assert!(forbidden.contains("AUTH_RECENT_AUTH_REQUIRED"));
+    let network = &paths["/api/v1/admin/settings/network"]["patch"]["responses"];
+    assert!(network["403"]["description"]
+        .as_str()
+        .unwrap()
+        .contains("AUTH_RECENT_AUTH_REQUIRED"));
+    assert!(network["409"]["description"]
+        .as_str()
+        .unwrap()
+        .contains("PUBLIC_URL_LOCKED"));
+    let mut network_view: Vec<&str> = schemas["NetworkSettings"]["properties"]
+        .as_object()
+        .unwrap()
+        .keys()
+        .map(String::as_str)
+        .collect();
+    network_view.sort_unstable();
+    assert_eq!(
+        network_view,
+        [
+            "effectivePublicUrl",
+            "lanAccessEnabled",
+            "lanAccessLocked",
+            "lanHostnames",
+            "publicUrl",
+            "publicUrlLocked",
+            "trustProxyConfigured"
+        ]
+    );
     for group in ["security", "quotas", "public-links"] {
         let description = paths[format!("/api/v1/admin/settings/{group}")]["patch"]["responses"]
             ["422"]["description"]
@@ -1363,7 +1397,15 @@ fn it_openapi_admin_settings_routes_declare_typed_contracts() {
     names.sort_unstable();
     assert_eq!(
         names,
-        ["general", "public-links", "quotas", "security", "smtp"]
+        [
+            "branding",
+            "general",
+            "network",
+            "public-links",
+            "quotas",
+            "security",
+            "smtp"
+        ]
     );
 
     let general: Vec<&str> = schemas["GeneralPatch"]["properties"]
@@ -1378,11 +1420,10 @@ fn it_openapi_admin_settings_routes_declare_typed_contracts() {
         "defaultLocale",
         "hideVersion",
         "poweredByVisible",
-        "thumbnailSourceLimit",
     ] {
         assert!(general.contains(&name), "{name}");
     }
-    assert_eq!(general.len(), 6);
+    assert_eq!(general.len(), 5);
     assert_eq!(
         schemas["SecurityPatch"]["properties"]
             .as_object()
@@ -2239,6 +2280,7 @@ fn it_openapi_file_routes_declare_typed_contracts() {
         file_paths,
         [
             "/api/v1/files",
+            "/api/v1/files/archive",
             "/api/v1/files/batch/delete",
             "/api/v1/files/batch/deletion-impact",
             "/api/v1/files/batch/move",
@@ -2248,7 +2290,6 @@ fn it_openapi_file_routes_declare_typed_contracts() {
             "/api/v1/files/{id}/content",
             "/api/v1/files/{id}/deletion-impact",
             "/api/v1/files/{id}/move",
-            "/api/v1/files/{id}/preview",
         ]
     );
     for operation in [list, check, detail, update, moved, batch] {
@@ -3245,7 +3286,7 @@ fn it_openapi_transfer_session_contract_exposes_no_storage_identity() {
     );
 }
 
-const PUBLIC_SHARE_ROUTES: [(&str, &str, AuthClass, RateLimitClass); 6] = [
+const PUBLIC_SHARE_ROUTES: [(&str, &str, AuthClass, RateLimitClass); 5] = [
     (
         "GET",
         "/api/v1/public/shares/{alias}",
@@ -3272,12 +3313,6 @@ const PUBLIC_SHARE_ROUTES: [(&str, &str, AuthClass, RateLimitClass); 6] = [
     ),
     (
         "GET",
-        "/api/v1/public/shares/{alias}/files/{fileId}/preview",
-        AuthClass::PublicGrant,
-        RateLimitClass::TransferData,
-    ),
-    (
-        "GET",
         "/api/v1/public/shares/{alias}/archive",
         AuthClass::PublicGrant,
         RateLimitClass::TransferData,
@@ -3294,7 +3329,7 @@ fn unit_public_share_routes_are_declared_with_their_classes() {
         assert_eq!(policy.rate_limit(), rate_limit, "{method} {path}");
         assert_eq!(
             policy.transport().is_byte_path(),
-            path.ends_with("/content") || path.ends_with("/preview") || path.ends_with("/archive"),
+            path.ends_with("/content") || path.ends_with("/archive"),
             "{method} {path}"
         );
     }
@@ -3357,7 +3392,7 @@ fn it_openapi_public_share_contract_exposes_no_internal_identity() {
     }
 }
 
-const REVERSE_SHARE_ROUTES: [(&str, Method, AuthClass, RateLimitClass, bool); 28] = [
+const REVERSE_SHARE_ROUTES: [(&str, Method, AuthClass, RateLimitClass, bool); 27] = [
     (
         "/api/v1/reverse-shares/{id}/invites",
         Method::GET,
@@ -3451,13 +3486,6 @@ const REVERSE_SHARE_ROUTES: [(&str, Method, AuthClass, RateLimitClass, bool); 28
     ),
     (
         "/api/v1/received-files/{id}/content",
-        Method::GET,
-        AuthClass::Authenticated,
-        RateLimitClass::TransferData,
-        false,
-    ),
-    (
-        "/api/v1/received-files/{id}/preview",
         Method::GET,
         AuthClass::Authenticated,
         RateLimitClass::TransferData,

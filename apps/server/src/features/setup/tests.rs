@@ -17,7 +17,7 @@ use crate::app::auth_class::AuthClass;
 use crate::app::health::{Health, VERSION};
 use crate::app::lifecycle::Readiness;
 use crate::app::openapi::ApiDocs;
-use crate::app::router::{application_routes, with_middleware, HttpEdge, RateLimitClass};
+use crate::app::router::{application_routes, with_test_middleware, HttpEdge, RateLimitClass};
 use crate::app::state::{AppState, StorageRuntime};
 use crate::config::{EnvironmentSource, OperatorConfig};
 use crate::domain::clock::TestClock;
@@ -32,7 +32,8 @@ use crate::infra::http::proxy::TrustedProxies;
 
 const BOOTSTRAP_PATH: &str = "/api/v1/bootstrap";
 const BODY_CAP: usize = 64 * 1024;
-const BOOTSTRAP_FIELDS: [&str; 12] = [
+const BOOTSTRAP_FIELDS: [&str; 14] = [
+    "accessScope",
     "appDescription",
     "appName",
     "defaultLocale",
@@ -42,6 +43,7 @@ const BOOTSTRAP_FIELDS: [&str; 12] = [
     "poweredByVisible",
     "primaryColor",
     "providers",
+    "publicUrl",
     "setupCompleted",
     "supportedLocales",
     "version",
@@ -77,7 +79,7 @@ fn app(
         SecurityHeaders::new(&config),
         CsrfGuard::new(&config.base_url),
     );
-    with_middleware(router, &edge)
+    with_test_middleware(router, &edge)
 }
 
 struct Fetched {
@@ -162,7 +164,9 @@ async fn it_bootstrap_shape_matches_contract() {
             "passwordLoginEnabled": true,
             "providers": [],
             "poweredByVisible": true,
-            "version": VERSION
+            "version": VERSION,
+            "publicUrl": "https://files.example.test",
+            "accessScope": "public"
         })
     );
     assert_eq!(
@@ -295,7 +299,11 @@ async fn it_bootstrap_issues_anonymous_csrf_once() {
     let fresh = bootstrap(AppSettings::defaults()).await;
     let cookies = fresh.set_cookies();
     assert_eq!(cookies.len(), 1, "{cookies:?}");
-    assert!(cookies[0].starts_with("palmyra_csrf="), "{cookies:?}");
+    // The public address is https: the cookie carries the `__Host-` name.
+    assert!(
+        cookies[0].starts_with("__Host-palmyra_csrf="),
+        "{cookies:?}"
+    );
     assert!(cookies[0].contains("; Path=/; SameSite=Lax"));
     assert!(cookies[0].contains("; Secure"));
     assert!(!cookies[0].contains("HttpOnly"));
@@ -316,7 +324,7 @@ async fn it_bootstrap_issues_anonymous_csrf_once() {
     .await;
     let reissued = malformed.set_cookies();
     assert_eq!(reissued.len(), 1);
-    assert!(reissued[0].starts_with("palmyra_csrf="));
+    assert!(reissued[0].starts_with("__Host-palmyra_csrf="));
 }
 
 #[test]

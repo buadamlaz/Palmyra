@@ -13,7 +13,6 @@ use crate::features::folders::FolderId;
 use crate::infra::db::InstanceId;
 use crate::infra::jobs::{Claimant, Dispatcher, Jitter, JobAudit, JobKind, Registry};
 use crate::storage::key::{KeyNamespace, ObjectKey};
-use crate::storage::lifecycle::thumbnails::ThumbnailCache;
 use crate::storage::lifecycle::{
     register_jobs as register_storage_lifecycle, LifecycleContext, StorageObjectId,
 };
@@ -54,7 +53,6 @@ impl World {
             stack.pools.clone(),
             Arc::clone(&shared),
             storage,
-            ThumbnailCache::under(root.path()),
             stack.audit.clone(),
             false,
         );
@@ -1905,11 +1903,24 @@ async fn it_delete_races_moves_and_renames_through_the_writer() {
             "round {round}"
         );
         let loose_moved_in = moved["file-in"] || moved["batch-in"];
-        assert_eq!(
-            survives(loose.id.clone(), "files").await,
-            !loose_moved_in,
-            "round {round}"
-        );
+        let loose_survives = survives(loose.id.clone(), "files").await;
+        if loose_survives && loose_moved_in {
+            // Moved into Inner, and Inner moved out of Top before the delete
+            // took it: the file left the deleted tree with its folder.
+            assert!(moved["file-in"] && moved["folder-out"], "round {round}");
+            assert_eq!(
+                world
+                    .count(&format!(
+                        "SELECT COUNT(*) FROM files WHERE id = '{}' AND folder_id = '{inner}'",
+                        loose.id
+                    ))
+                    .await,
+                1,
+                "round {round}"
+            );
+        } else {
+            assert_eq!(loose_survives, !loose_moved_in, "round {round}");
+        }
         assert_eq!(
             survives(inner.clone(), "folders").await,
             moved["folder-out"],

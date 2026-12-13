@@ -13,6 +13,7 @@ const SELECT_ACCOUNT: &str = "SELECT
         u.password_hash IS NOT NULL AS has_local_password,
         u.totp_enabled, u.created_at,
         COALESCE(p.locale, 'en-US') AS locale,
+        COALESCE(p.locale_source, 'user') = 'default' AS locale_follows_default,
         COALESCE(p.theme, 'system') AS theme,
         COALESCE(p.accent, 'default') AS accent,
         (SELECT COUNT(*) FROM identity_links l WHERE l.user_id = u.id) AS identity_link_count
@@ -47,6 +48,7 @@ fn account_from(row: &SqliteRow) -> Result<AccountView, LoginError> {
         has_local_password: column(row, "has_local_password")?,
         totp_enabled: column(row, "totp_enabled")?,
         locale: column(row, "locale")?,
+        locale_follows_default: column(row, "locale_follows_default")?,
         theme: column(row, "theme")?,
         accent: column(row, "accent")?,
         created_at: parsed(row, "created_at")?,

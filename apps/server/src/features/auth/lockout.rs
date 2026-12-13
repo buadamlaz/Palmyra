@@ -22,6 +22,45 @@ const INSERT_ATTEMPT: &str = "INSERT INTO login_attempts (
         id, at, identifier_normalized, user_id, method, result, ip, user_agent, request_id
     ) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9)";
 
+/// Failed password attempts against one identifier since its last success,
+/// from any address. Drives the account-wide slowdown.
+const RECENT_FAILURES: &str = "SELECT COUNT(*) FROM login_attempts
+    WHERE identifier_normalized = ?1
+      AND at > ?2
+      AND at > COALESCE((SELECT MAX(at) FROM login_attempts
+                         WHERE identifier_normalized = ?1 AND result = 'success'), '')
+      AND result IN ('bad_credentials', 'unknown_identifier', 'locked_out', 'totp_failed')";
+
+/// Failures tolerated before the slowdown starts, the window they are
+/// counted in, and the longest pause.
+const SLOWDOWN_FREE_FAILURES: i64 = 5;
+const SLOWDOWN_WINDOW: Duration = Duration::minutes(15);
+const SLOWDOWN_MAX_SECONDS: i64 = 5;
+
+/// The pause before checking a password for an identifier that keeps failing
+/// from many addresses: one more second per failure past the free ones, at
+/// most five. It never refuses, so a stranger can slow an account down but
+/// never lock its owner out; it is counted per identifier, known or not, so
+/// it does not tell whether an account exists.
+pub fn slowdown_for(failures: i64) -> std::time::Duration {
+    let seconds = (failures - SLOWDOWN_FREE_FAILURES + 1).clamp(0, SLOWDOWN_MAX_SECONDS);
+    std::time::Duration::from_secs(seconds.unsigned_abs())
+}
+
+pub async fn recent_failures(
+    reader: &crate::infra::db::ReadPool,
+    clock: &dyn Clock,
+    identifier: &NormalizedIdentifier,
+) -> Result<i64, LoginError> {
+    let since = Timestamp::try_from(clock.now() - SLOWDOWN_WINDOW)?;
+    let count: i64 = sqlx::query_scalar(RECENT_FAILURES)
+        .bind(identifier.as_str())
+        .bind(since.to_string())
+        .fetch_one(reader.executor())
+        .await?;
+    Ok(count)
+}
+
 const SELECT_STATE: &str = "SELECT failed_count, locked_until, lock_count
     FROM account_lockouts WHERE user_id = ?1 AND client_ip = ?2";
 

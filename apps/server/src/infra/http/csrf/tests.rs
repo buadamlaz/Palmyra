@@ -29,10 +29,12 @@ use crate::app::router::{
 };
 use crate::config::{EnvironmentSource, OperatorConfig};
 use crate::domain::clock::TestClock;
+use crate::features::settings::address::AddressSnapshot;
 use crate::infra::crypto::token::{Token, ENCODED_TOKEN_LEN};
 use crate::infra::http::cookies::CookiePolicy;
 use crate::infra::http::headers::SecurityHeaders;
 use crate::infra::http::proxy::TrustedProxies;
+use crate::infra::http::scope::{classify, parse_authority, with_host, RequestScope};
 
 const BASE_URL: &str = "https://palmyra.example.com";
 const RESPONSE_READ_CAP: usize = 64 * 1024;
@@ -195,6 +197,7 @@ fn config(base_url: &str) -> OperatorConfig {
 struct App<S> {
     service: S,
     reached: Reached,
+    base_url: String,
 }
 
 fn app_for(
@@ -211,11 +214,14 @@ fn app_for(
         Arc::new(TestClock::new(datetime!(2026-09-25 12:00 UTC))),
         TrustedProxies::new(&config.trust_proxy),
         SecurityHeaders::new(&config),
-        CsrfGuard::new(&config.base_url),
+        CsrfGuard::with_address(crate::features::settings::PublicAddress::fixed_after_setup(
+            config.base_url.clone(),
+        )),
     );
     App {
         service: with_middleware(router, &edge),
         reached,
+        base_url: config.base_url.url().to_string(),
     }
 }
 
@@ -237,6 +243,11 @@ where
             .extension(ConnectInfo(SocketAddr::from(([198, 51, 100, 7], 40_000))))
             .body(body)
             .unwrap();
+        let mut request = with_host(request, &self.base_url);
+        // Like a browser, send the `__Host-` cookie names on https.
+        if crate::infra::http::cookies::browser::https_request_to(&request, &self.base_url) {
+            crate::infra::http::cookies::browser::send_host_names(request.headers_mut());
+        }
         self.service.clone().oneshot(request).await.unwrap()
     }
 }
@@ -291,7 +302,9 @@ fn csrf_set_cookies(response: &Response) -> Vec<String> {
         .get_all(SET_COOKIE)
         .iter()
         .map(|value| value.to_str().unwrap().to_owned())
-        .filter(|value| value.starts_with("palmyra_csrf="))
+        .filter(|value| {
+            value.starts_with("palmyra_csrf=") || value.starts_with("__Host-palmyra_csrf=")
+        })
         .collect()
 }
 
@@ -401,28 +414,80 @@ fn unit_content_type_required_only_when_a_body_is_declared() {
 #[case::userinfo("https://user@palmyra.example.com", false)]
 #[case::garbage("palmyra.example.com", false)]
 fn unit_origin_compares_the_origin_tuple(#[case] origin: &str, #[case] allowed: bool) {
-    let guard = CsrfGuard::new(&config(BASE_URL).base_url);
+    let scope = scope_for(BASE_URL, "palmyra.example.com");
     let mut headers = HeaderMap::new();
     headers.insert(ORIGIN, HeaderValue::from_str(origin).unwrap());
-    assert_eq!(guard.origin_allowed(&headers), allowed, "{origin}");
+    assert_eq!(
+        CsrfGuard::origin_allowed(&headers, Some(&scope)),
+        allowed,
+        "{origin}"
+    );
 }
 
 #[test]
 fn unit_origin_absent_passes_and_repeated_fails() {
-    let guard = CsrfGuard::new(&config(BASE_URL).base_url);
-    assert!(guard.origin_allowed(&HeaderMap::new()));
+    let scope = scope_for(BASE_URL, "palmyra.example.com");
+    assert!(CsrfGuard::origin_allowed(&HeaderMap::new(), Some(&scope)));
     let mut repeated = HeaderMap::new();
     repeated.append(ORIGIN, HeaderValue::from_static(BASE_URL));
     repeated.append(ORIGIN, HeaderValue::from_static(BASE_URL));
-    assert!(!guard.origin_allowed(&repeated));
+    assert!(!CsrfGuard::origin_allowed(&repeated, Some(&scope)));
 }
 
 #[test]
 fn unit_origin_ignores_base_url_path() {
-    let guard = CsrfGuard::new(&config("https://example.com/palmyra").base_url);
+    let scope = scope_for("https://example.com/palmyra", "example.com");
     let mut headers = HeaderMap::new();
     headers.insert(ORIGIN, HeaderValue::from_static("https://example.com"));
-    assert!(guard.origin_allowed(&headers));
+    assert!(CsrfGuard::origin_allowed(&headers, Some(&scope)));
+}
+
+#[test]
+fn unit_origin_without_a_scope_is_refused() {
+    let mut headers = HeaderMap::new();
+    headers.insert(ORIGIN, HeaderValue::from_static(BASE_URL));
+    assert!(!CsrfGuard::origin_allowed(&headers, None));
+    assert!(CsrfGuard::origin_allowed(&HeaderMap::new(), None));
+}
+
+#[rstest]
+#[case::public_on_public("palmyra.example.com", BASE_URL, true)]
+#[case::lan_on_lan("192.168.1.50:5487", "http://192.168.1.50:5487", true)]
+#[case::ipv6_on_ipv6("[fd00::1]:5487", "http://[fd00::1]:5487", true)]
+#[case::localhost_on_localhost("localhost:5487", "http://localhost:5487", true)]
+#[case::extra_name("palmyra.lan:5487", "http://palmyra.lan:5487", true)]
+#[case::public_into_lan("192.168.1.50:5487", BASE_URL, false)]
+#[case::lan_into_public("palmyra.example.com", "http://192.168.1.50:5487", false)]
+#[case::lan_into_other_lan("192.168.1.50:5487", "http://192.168.1.51:5487", false)]
+#[case::lan_wrong_port("192.168.1.50:5487", "http://192.168.1.50:8080", false)]
+#[case::lan_https_without_proxy("192.168.1.50:5487", "https://192.168.1.50:5487", false)]
+#[case::localhost_into_lan("192.168.1.50:5487", "http://localhost:5487", false)]
+#[case::name_into_ip("palmyra.lan:5487", "http://192.168.1.50:5487", false)]
+fn unit_origin_is_the_requests_own_scope(
+    #[case] host: &str,
+    #[case] origin: &str,
+    #[case] allowed: bool,
+) {
+    let scope = scope_for(BASE_URL, host);
+    let mut headers = HeaderMap::new();
+    headers.insert(ORIGIN, HeaderValue::from_str(origin).unwrap());
+    assert_eq!(
+        CsrfGuard::origin_allowed(&headers, Some(&scope)),
+        allowed,
+        "{host} {origin}"
+    );
+}
+
+fn scope_for(base_url: &str, host: &str) -> RequestScope {
+    let base = url::Url::parse(base_url).unwrap();
+    let snapshot = AddressSnapshot {
+        configured: Some(base.clone()),
+        effective: base,
+        lan_access_enabled: true,
+        lan_hostnames: vec!["palmyra.lan".to_owned()],
+        setup_completed: true,
+    };
+    classify(parse_authority(host).as_ref(), &snapshot, false)
 }
 
 #[test]
@@ -760,11 +825,24 @@ async fn svc_origin_checked_against_base_url() {
 #[tokio::test]
 async fn svc_origin_never_derived_from_request_headers() {
     let app = app();
+    // A Host naming the attacker is refused before the origin is even compared.
+    let misdirected = app
+        .send(
+            request(Method::POST, "/test/csrf/public")
+                .header(ORIGIN, "https://evil.test")
+                .header("host", "evil.test"),
+        )
+        .await;
+    assert_rejected(
+        misdirected,
+        StatusCode::MISDIRECTED_REQUEST,
+        "HOST_NOT_ALLOWED",
+    )
+    .await;
     let spoofed = app
         .send(
             request(Method::POST, "/test/csrf/public")
                 .header(ORIGIN, "https://evil.test")
-                .header("host", "evil.test")
                 .header("x-forwarded-host", "evil.test")
                 .header("x-forwarded-proto", "https")
                 .header("forwarded", "host=evil.test;proto=https"),
@@ -837,7 +915,7 @@ async fn it_anonymous_public_response_establishes_csrf_cookie() {
     assert_eq!(issued.len(), 1, "{issued:?}");
     let cookie = &issued[0];
     let value = cookie
-        .strip_prefix("palmyra_csrf=")
+        .strip_prefix("__Host-palmyra_csrf=")
         .and_then(|rest| rest.split(';').next())
         .unwrap();
     assert_eq!(value.len(), ENCODED_TOKEN_LEN);
@@ -868,6 +946,7 @@ async fn it_anonymous_csrf_cookie_is_not_secure_on_http_base_url() {
     let response = app.send(request(Method::GET, "/test/csrf/bootstrap")).await;
     let issued = csrf_set_cookies(&response);
     assert_eq!(issued.len(), 1);
+    assert!(issued[0].starts_with("palmyra_csrf="), "{issued:?}");
     assert!(!issued[0].contains("Secure"));
 }
 

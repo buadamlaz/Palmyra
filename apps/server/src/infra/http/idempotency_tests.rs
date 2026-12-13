@@ -34,7 +34,7 @@ use super::idempotency::{
 use super::proxy::TrustedProxies;
 use crate::app::auth_class::AuthClass;
 use crate::app::router::{
-    with_middleware, HttpEdge, IdempotencyMode, RateLimitClass, RoutePolicy, Routes, Transport,
+    with_test_middleware, HttpEdge, IdempotencyMode, RateLimitClass, RoutePolicy, Routes, Transport,
 };
 use crate::config::{EnvironmentSource, LogFormat, OperatorConfig, SqliteSynchronous};
 use crate::domain::clock::{Clock, TestClock};
@@ -339,7 +339,7 @@ impl Harness {
             pools,
             keys,
             gate,
-            service: BoxCloneSyncService::new(with_middleware(router, &edge)),
+            service: BoxCloneSyncService::new(with_test_middleware(router, &edge)),
         }
     }
 
@@ -716,6 +716,14 @@ async fn it_idempotency_key_conflict_on_different_body() {
     );
 }
 
+/// Waits for the held request to claim its key; fails instead of hanging when
+/// the request never got there (for example it failed first).
+async fn claimed(gate: &Gate) {
+    tokio::time::timeout(Duration::from_secs(60), gate.claimed.notified())
+        .await
+        .expect("the held request never claimed its idempotency key");
+}
+
 #[tokio::test]
 async fn it_idempotency_concurrent_request_in_progress() {
     let harness = Arc::new(Harness::open().await);
@@ -727,7 +735,7 @@ async fn it_idempotency_concurrent_request_in_progress() {
         let request = Call::user(ITEMS, &user, Some(KEY), &body).held().request();
         tokio::spawn(async move { read(harness.send(request).await).await })
     };
-    harness.gate.claimed.notified().await;
+    claimed(&harness.gate).await;
 
     let busy = call(&harness, &Call::user(ITEMS, &user, Some(KEY), &body)).await;
     assert_eq!(busy.status, StatusCode::CONFLICT);
@@ -759,7 +767,7 @@ async fn it_idempotency_concurrent_request_in_progress() {
             .request();
         tokio::spawn(async move { harness.send(request).await })
     };
-    harness.gate.claimed.notified().await;
+    claimed(&harness.gate).await;
     abandoned.abort();
     assert!(abandoned.await.unwrap_err().is_cancelled());
     let retry = Call::user(OTHER, &user, Some(abandoned_key), &body);
@@ -768,7 +776,8 @@ async fn it_idempotency_concurrent_request_in_progress() {
 
     harness
         .clock
-        .advance(Duration::from_secs(30) - Duration::from_millis(1));
+        // The lease lasts as long as the route's deadline (longer in tests).
+        .advance(crate::infra::http::limits::TEST_APP_DEADLINE - Duration::from_millis(1));
     assert_eq!(
         call(&harness, &retry).await.code(),
         "IDEMPOTENCY_REQUEST_IN_PROGRESS"
@@ -793,8 +802,10 @@ async fn it_idempotency_concurrent_request_in_progress() {
             .request();
         tokio::spawn(async move { read(harness.send(request).await).await })
     };
-    harness.gate.claimed.notified().await;
-    harness.clock.advance(Duration::from_secs(31));
+    claimed(&harness.gate).await;
+    harness
+        .clock
+        .advance(crate::infra::http::limits::TEST_APP_DEADLINE + Duration::from_secs(1));
     let successor = call(&harness, &Call::user(ITEMS, &user, Some(stale_key), &body)).await;
     assert_eq!(successor.status, StatusCode::CREATED);
     harness.gate.release.notify_one();
@@ -824,6 +835,9 @@ async fn it_idempotency_sealed_payload_never_plaintext() {
         false,
     );
     let _guard = tracing::dispatcher::set_default(&dispatch);
+    // Another thread may have cached this callsite's interest under its own
+    // filter: recompute it for this dispatcher.
+    tracing::callsite::rebuild_interest_cache();
     let harness = Harness::open().await;
     let link = principal(&harness.clock);
     let other_link = principal(&harness.clock);

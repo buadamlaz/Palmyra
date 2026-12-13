@@ -199,6 +199,9 @@ async fn it_provider_secret_never_returned() {
         false,
     );
     let _guard = tracing::dispatcher::set_default(&dispatch);
+    // Another thread may have cached this callsite's interest under its own
+    // filter: recompute it for this dispatcher.
+    tracing::callsite::rebuild_interest_cache();
 
     let mut responses: Vec<(String, Fetched)> = Vec::new();
     let created = stack
@@ -928,38 +931,86 @@ async fn it_provider_slug_is_unique_lowercase_and_immutable() {
 async fn it_provider_redirect_uri_is_derived_from_the_base_url_only() {
     let root = TempDir::new().unwrap();
     let stack = Stack::start(root.path(), &TestClock::new(START)).await;
+    // Unknown hosts are refused (421) only once setup is done.
+    stack.complete_setup().await;
     let (admin, _) = stack.settings_admin().await;
     let idp = FakeIdp::start().await;
     idp.serve_healthy_oidc();
 
     stack.clock.advance(Duration::from_secs(1));
-    let body = oidc_body(&idp, "authentik").to_string();
-    let hostile = Request::builder()
-        .method(Method::POST)
-        .uri(PROVIDERS)
-        .header("content-type", "application/json")
-        .header("origin", BASE_URL)
-        .header("host", "evil.example.test")
-        .header("x-forwarded-host", "evil.example.test")
-        .header("x-forwarded-proto", "http")
-        .header("forwarded", "host=evil.example.test;proto=http")
-        .header(
-            "cookie",
-            format!(
-                "palmyra_session={}; palmyra_csrf={}",
-                admin.session, admin.csrf
+    let request = |host: Option<&str>, origin: &str, body: &Value| {
+        let mut builder = Request::builder()
+            .method(Method::POST)
+            .uri(PROVIDERS)
+            .header("content-type", "application/json")
+            .header("origin", origin)
+            .header("x-forwarded-host", "evil.example.test")
+            .header("x-forwarded-proto", "http")
+            .header("forwarded", "host=evil.example.test;proto=http")
+            .header(
+                "cookie",
+                format!(
+                    "palmyra_session={}; palmyra_csrf={}",
+                    admin.session, admin.csrf
+                ),
+            )
+            .header("x-palmyra-csrf", &admin.csrf);
+        if let Some(host) = host {
+            builder = builder.header("host", host);
+        }
+        builder.body(Body::from(body.to_string())).unwrap()
+    };
+
+    // A host that is neither the public address nor a local one never reaches
+    // the handler.
+    let hostile = stack
+        .send(with_peer(
+            request(
+                Some("evil.example.test"),
+                BASE_URL,
+                &oidc_body(&idp, "authentik"),
             ),
-        )
-        .header("x-palmyra-csrf", &admin.csrf)
-        .body(Body::from(body))
-        .unwrap();
-    let created = stack.send(with_peer(hostile, 10)).await;
+            10,
+        ))
+        .await;
+    assert_code(
+        &hostile,
+        StatusCode::MISDIRECTED_REQUEST,
+        "HOST_NOT_ALLOWED",
+    );
+    assert!(!hostile.text().contains("evil.example.test"));
+
+    // Forwarded host headers do not move the redirect URI off the public address.
+    let created = stack
+        .send(with_peer(
+            request(None, BASE_URL, &oidc_body(&idp, "authentik")),
+            10,
+        ))
+        .await;
     assert_eq!(created.status, StatusCode::CREATED, "{}", created.text());
     assert_eq!(
         created.json()["redirectUri"],
         format!("{CALLBACK}/authentik/callback")
     );
     assert!(!created.text().contains("evil.example.test"));
+
+    // An administrator on a local address still gets the public callback.
+    let local = stack
+        .send(with_peer(
+            request(
+                Some("192.168.1.50:5487"),
+                "http://192.168.1.50:5487",
+                &oidc_body(&idp, "lan-made"),
+            ),
+            10,
+        ))
+        .await;
+    assert_eq!(local.status, StatusCode::CREATED, "{}", local.text());
+    assert_eq!(
+        local.json()["redirectUri"],
+        format!("{CALLBACK}/lan-made/callback")
+    );
+    assert!(!local.text().contains("192.168.1.50"));
 
     for body in [
         json!({ "redirectUri": "https://evil.example.test/cb" }),

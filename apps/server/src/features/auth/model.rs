@@ -22,6 +22,7 @@ pub struct AccountView {
     pub has_local_password: bool,
     pub totp_enabled: bool,
     pub locale: String,
+    pub locale_follows_default: bool,
     pub theme: String,
     pub accent: String,
     pub created_at: Timestamp,
@@ -113,6 +114,8 @@ pub struct MeUser {
     pub avatar_url: Option<&'static str>,
     #[schema(example = "pt-BR")]
     pub locale: String,
+    /// The language follows the instance default instead of the user's own choice.
+    pub locale_follows_default: bool,
     #[schema(example = "system")]
     pub theme: String,
     #[schema(example = "blue")]
@@ -199,6 +202,7 @@ impl From<AccountView> for MeUser {
             role: account.role.as_str(),
             is_active: account.is_active,
             locale: account.locale,
+            locale_follows_default: account.locale_follows_default,
             theme: account.theme,
             accent: account.accent,
             created_at: account.created_at.to_string(),

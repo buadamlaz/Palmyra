@@ -35,6 +35,7 @@ use crate::infra::http::extractors::Admin;
 use crate::infra::http::json;
 use crate::infra::http::pagination::{cursor_parameter, limit_parameter, Page};
 use crate::infra::http::request_id::{tag_error, RequestId};
+use crate::infra::http::scope::{public_url_only, single_sign_on_allowed};
 
 pub const READ_ROUTE: RoutePolicy = RoutePolicy::new(
     AuthClass::Admin,
@@ -111,7 +112,7 @@ fn list_parameters() -> Vec<Parameter> {
     path = "/api/v1/auth/providers",
     tag = "auth-providers",
     responses(
-        (status = 200, description = "Enabled providers only, ordered by `sortOrder` with a stable tie-break. Each item carries only `slug`, `displayName` and `iconKey`; no issuer, client id, endpoint, scope, claim mapping, secret state or validation state. When the global provider toggle is off this is an empty list, not an error.", body = PublicProviderList),
+        (status = 200, description = "Enabled providers only, ordered by `sortOrder` with a stable tie-break. Each item carries only `slug`, `displayName` and `iconKey`; no issuer, client id, endpoint, scope, claim mapping, secret state or validation state. When the global provider toggle is off, or a public address is configured and the request reached a local address, this is an empty list, not an error.", body = PublicProviderList),
         (status = 429, description = "Rate limited.", body = ApiErrorBody),
     )
 )]
@@ -120,6 +121,12 @@ async fn list_public_providers(
     request: Request,
 ) -> Response {
     let request_id = RequestId::of(&request);
+    if !single_sign_on_allowed(request.extensions()) {
+        let empty = PublicProviderList {
+            providers: Vec::new(),
+        };
+        return json_response(StatusCode::OK, &empty, request_id.as_ref());
+    }
     match service.public_providers().await {
         Ok(list) => json_response(StatusCode::OK, &list, request_id.as_ref()),
         Err(error) => provider_error(&error, request_id.as_ref()),
@@ -134,12 +141,12 @@ async fn list_public_providers(
     request_body(
         content = AuthorizeRequest,
         content_type = "application/json",
-        description = "Starts an **anonymous login** only. `purpose` must be `login`; `link` and `reauth` enter through dedicated authenticated flows and are rejected here as `VALIDATION_ERROR`. `returnTo` is an optional validated relative SPA path (default `/overview`). There is no `redirectUri`/`redirect`/`next`/`callbackUrl` field: the redirect URI is always derived from `PALMYRA_BASE_URL`."
+        description = "Starts an **anonymous login** only. `purpose` must be `login`; `link` and `reauth` enter through dedicated authenticated flows and are rejected here as `VALIDATION_ERROR`. `returnTo` is an optional validated relative SPA path (default `/overview`). There is no `redirectUri`/`redirect`/`next`/`callbackUrl` field: the redirect URI is always derived from the public address (the `public_url` setting, or `PALMYRA_BASE_URL` when set)."
     ),
     responses(
-        (status = 200, description = "An authorization URL plus the `palmyra_oauth` browser-binding cookie. The exact callback URI was derived from `PALMYRA_BASE_URL`, not from the request.", body = AuthorizeResponse),
+        (status = 200, description = "An authorization URL plus the `palmyra_oauth` browser-binding cookie. The exact callback URI was derived from the public address, not from the request.", body = AuthorizeResponse),
         (status = 400, description = "The body is not parseable JSON.", body = ApiErrorBody),
-        (status = 403, description = "`PROVIDER_DISABLED`: the provider is disabled or the global provider toggle is off. Nothing is persisted and no cookie is set.", body = ApiErrorBody),
+        (status = 403, description = "`PROVIDER_DISABLED`: the provider is disabled or the global provider toggle is off. `PROVIDER_PUBLIC_URL_ONLY`: a public address is configured and the request reached a local address; single sign-on runs only on the public address. Nothing is persisted and no cookie is set.", body = ApiErrorBody),
         (status = 404, description = "`PROVIDER_NOT_FOUND`.", body = ApiErrorBody),
         (status = 415, description = "The request is not JSON.", body = ApiErrorBody),
         (status = 422, description = "`VALIDATION_ERROR` for an undeclared/redirect field, a `purpose` other than `login`, or an unusable provider configuration.", body = ApiErrorBody),
@@ -152,6 +159,9 @@ async fn authorize_provider(
     request: Request,
 ) -> Response {
     let request_id = RequestId::of(&request);
+    if !single_sign_on_allowed(request.extensions()) {
+        return tag_error(public_url_only(), request_id.as_ref()).into_response();
+    }
     let body = match json::read::<AuthorizeRequest>(request.into_body()).await {
         Ok(body) => body,
         Err(error) => return tag_error(error, request_id.as_ref()).into_response(),
@@ -202,8 +212,9 @@ async fn authorize_provider(
     responses(
         (
             status = 303,
-            description = "Always a redirect, for all three purposes; the landing is chosen by the purpose stored in the server-side authorization request, never by a client or provider parameter. `login`: on success `Location` is `PALMYRA_BASE_URL` plus the validated post-authentication path (default `/overview`) and `palmyra_session` and `palmyra_csrf` are set. `link` (started by `POST /api/v1/auth/providers/{slug}/link`): the callback additionally requires the same live Palmyra session that started it, whose recent-authentication window must still be open, and on success `Location` is `PALMYRA_BASE_URL/settings/security`; no session cookie is set or rotated. `reauth` (started by the SSO branch of `POST /api/v1/auth/reauthenticate`, normally in a popup): the callback requires the same session and proves the same provider and subject that established it; on success `last_auth_at` of that session only is stamped, the session token is not rotated and `Location` is `PALMYRA_BASE_URL/auth/reauth-complete?status=success&channel=<CHANNEL>`, a SPA completion route, not an API route. `<CHANNEL>` is the correlation identifier returned as `externalReauthChannel` when the challenge started, recovered from the same server-side authorization request, never from a callback parameter. On every success `palmyra_oauth` is cleared. On failure `Location` is `PALMYRA_BASE_URL/login?error=<CODE>&requestId=<REQUEST_ID>` for `login`, `PALMYRA_BASE_URL/settings/security?error=<CODE>&requestId=<REQUEST_ID>` for `link` and `PALMYRA_BASE_URL/auth/reauth-complete?status=error&error=<CODE>&requestId=<REQUEST_ID>&channel=<CHANNEL>` for `reauth`. The purpose is recovered only from an unexpired authorization request whose provider matches the callback and whose browser-binding cookie matches; when it cannot be established (missing, malformed, unknown, expired, already consumed or foreign state, a binding mismatch or a provider mismatch) the landing is the `login` failure form. `<REQUEST_ID>` is the `X-Request-Id` of the callback request itself and is diagnostic only; `error_description`, provider text, codes, state, tokens, subjects and e-mail addresses are never forwarded. `<CODE>` is one of `PROVIDER_STATE_INVALID`, `PROVIDER_AUTH_DENIED`, `PROVIDER_DISABLED`, `PROVIDER_CODE_EXCHANGE_FAILED`, `PROVIDER_ID_TOKEN_INVALID`, `PROVIDER_USERINFO_FAILED`, `PROVIDER_SUBJECT_MISSING`, `PROVIDER_EMAIL_UNVERIFIED`, `PROVIDER_AUTO_PROVISION_DISABLED`, `PROVIDER_IDENTITY_ALREADY_LINKED`, `PROVIDER_LINK_NOT_FOUND`, `AUTH_RECENT_AUTH_REQUIRED`, `AUTH_EXTERNAL_AMBIGUOUS_IDENTITY`, `AUTH_EXTERNAL_USERNAME_UNAVAILABLE`, `AUTH_ACCOUNT_INACTIVE`, `AUTH_LOCKED` or `INTERNAL_ERROR`; `palmyra_oauth` is cleared. No JSON body is returned."
+            description = "Always a redirect, for all three purposes; the landing is chosen by the purpose stored in the server-side authorization request, never by a client or provider parameter. `login`: on success `Location` is the public address (the `public_url` setting, or `PALMYRA_BASE_URL` when set) plus the validated post-authentication path (default `/overview`) and `palmyra_session` and `palmyra_csrf` are set. `link` (started by `POST /api/v1/auth/providers/{slug}/link`): the callback additionally requires the same live Palmyra session that started it, whose recent-authentication window must still be open, and on success `Location` is `<PUBLIC_ADDRESS>/settings/security`; no session cookie is set or rotated. `reauth` (started by the SSO branch of `POST /api/v1/auth/reauthenticate`, normally in a popup): the callback requires the same session and proves the same provider and subject that established it; on success `last_auth_at` of that session only is stamped, the session token is not rotated and `Location` is `<PUBLIC_ADDRESS>/auth/reauth-complete?status=success&channel=<CHANNEL>`, a SPA completion route, not an API route. `<CHANNEL>` is the correlation identifier returned as `externalReauthChannel` when the challenge started, recovered from the same server-side authorization request, never from a callback parameter. On every success `palmyra_oauth` is cleared. On failure `Location` is `<PUBLIC_ADDRESS>/login?error=<CODE>&requestId=<REQUEST_ID>` for `login`, `<PUBLIC_ADDRESS>/settings/security?error=<CODE>&requestId=<REQUEST_ID>` for `link` and `<PUBLIC_ADDRESS>/auth/reauth-complete?status=error&error=<CODE>&requestId=<REQUEST_ID>&channel=<CHANNEL>` for `reauth`. The purpose is recovered only from an unexpired authorization request whose provider matches the callback and whose browser-binding cookie matches; when it cannot be established (missing, malformed, unknown, expired, already consumed or foreign state, a binding mismatch or a provider mismatch) the landing is the `login` failure form. `<REQUEST_ID>` is the `X-Request-Id` of the callback request itself and is diagnostic only; `error_description`, provider text, codes, state, tokens, subjects and e-mail addresses are never forwarded. `<CODE>` is one of `PROVIDER_STATE_INVALID`, `PROVIDER_AUTH_DENIED`, `PROVIDER_DISABLED`, `PROVIDER_CODE_EXCHANGE_FAILED`, `PROVIDER_ID_TOKEN_INVALID`, `PROVIDER_USERINFO_FAILED`, `PROVIDER_SUBJECT_MISSING`, `PROVIDER_EMAIL_UNVERIFIED`, `PROVIDER_AUTO_PROVISION_DISABLED`, `PROVIDER_IDENTITY_ALREADY_LINKED`, `PROVIDER_LINK_NOT_FOUND`, `AUTH_RECENT_AUTH_REQUIRED`, `AUTH_EXTERNAL_AMBIGUOUS_IDENTITY`, `AUTH_EXTERNAL_USERNAME_UNAVAILABLE`, `AUTH_ACCOUNT_INACTIVE`, `AUTH_LOCKED` or `INTERNAL_ERROR`; `palmyra_oauth` is cleared. No JSON body is returned."
         ),
+        (status = 403, description = "`PROVIDER_PUBLIC_URL_ONLY`: a public address is configured and the callback reached a local address. Nothing is consumed and no cookie is changed.", body = ApiErrorBody),
         (status = 429, description = "Rate limited.", body = ApiErrorBody),
     )
 )]
@@ -214,6 +225,9 @@ async fn provider_callback(
     request: Request,
 ) -> Response {
     let request_id = RequestId::of(&request);
+    if !single_sign_on_allowed(request.extensions()) {
+        return tag_error(public_url_only(), request_id.as_ref()).into_response();
+    }
     let request_id = request_id.as_ref().map(RequestId::as_str);
     let binding = cookies::read(request.headers(), OAUTH_COOKIE)
         .ok()
@@ -349,7 +363,7 @@ async fn list_providers(
     request_body(
         content = CreateProviderRequest,
         content_type = "application/json",
-        description = "Creates a provider; nothing is created by choosing a preset. An `oidc` provider runs discovery from `<issuerUrl>/.well-known/openid-configuration` for every endpoint the request does not supply, and the document's `issuer` must equal `issuerUrl` exactly. An `oauth2` provider requires `endpoints.authorization`, `.token` and `.userinfo`. `autoProvision` defaults to `false`; `allowEmailLinking` defaults to `true` for `oidc` and `false` for `oauth2`. The callback URI is derived from `PALMYRA_BASE_URL` and returned as `redirectUri`; it cannot be supplied."
+        description = "Creates a provider; nothing is created by choosing a preset. An `oidc` provider runs discovery from `<issuerUrl>/.well-known/openid-configuration` for every endpoint the request does not supply, and the document's `issuer` must equal `issuerUrl` exactly. An `oauth2` provider requires `endpoints.authorization`, `.token` and `.userinfo`. `autoProvision` defaults to `false`; `allowEmailLinking` defaults to `true` for `oidc` and `false` for `oauth2`. The callback URI is derived from the public address (the `public_url` setting, or `PALMYRA_BASE_URL` when set) and returned as `redirectUri`; it cannot be supplied."
     ),
     responses(
         (status = 201, description = "The created provider. `clientSecretConfigured` reports only whether a secret is stored.", body = ProviderItem),

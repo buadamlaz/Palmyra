@@ -6,13 +6,14 @@ use axum::middleware::{from_fn, Next};
 use axum::response::{IntoResponse, Response};
 use axum::routing::MethodRouter;
 use http::header::{
-    HeaderMap, HeaderName, HeaderValue, CONTENT_DISPOSITION, CONTENT_SECURITY_POLICY, CONTENT_TYPE,
+    HeaderMap, HeaderName, HeaderValue, CONTENT_DISPOSITION, CONTENT_SECURITY_POLICY,
     REFERRER_POLICY, STRICT_TRANSPORT_SECURITY, X_CONTENT_TYPE_OPTIONS,
 };
 use url::Url;
 
 use super::error::ApiError;
 use super::request_id::{tag_error, RequestId};
+use super::scope::RequestScope;
 use crate::config::OperatorConfig;
 use crate::storage::s3::config::effective_public_endpoint;
 
@@ -39,8 +40,8 @@ const USER_CONTENT_SANDBOX: &str = "; sandbox";
 // policy with every nonce and external origin removed, and never framable.
 const NONCE_LESS_CSP: HeaderValue = HeaderValue::from_static(
     "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; \
-     media-src 'self' blob:; font-src 'self'; connect-src 'self'; object-src 'none'; \
-     frame-src 'self'; form-action 'self'; base-uri 'self'; frame-ancestors 'none'",
+     media-src 'none'; font-src 'self'; connect-src 'self'; object-src 'none'; \
+     frame-src 'none'; form-action 'self'; base-uri 'self'; frame-ancestors 'none'",
 );
 
 const NONCE_BYTES: usize = 16;
@@ -134,7 +135,6 @@ impl StorageOrigin {
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct SecurityHeaders {
     storage_origin: Option<StorageOrigin>,
-    https: bool,
 }
 
 impl SecurityHeaders {
@@ -144,14 +144,11 @@ impl SecurityHeaders {
             if config.base_url.url().scheme() == "https" && origin.is_http() {
                 tracing::warn!(
                     s3_public_origin = origin.0.as_str(),
-                    "the S3 public endpoint uses http under an https base URL; browsers will block direct uploads and previews as mixed content"
+                    "the S3 public endpoint uses http under an https base URL; browsers will block direct uploads and downloads as mixed content"
                 );
             }
         }
-        Self {
-            storage_origin,
-            https: config.base_url.url().scheme() == "https",
-        }
+        Self { storage_origin }
     }
 
     fn content_security_policy(&self, nonce: &CspNonce, policy: SecurityPolicy) -> HeaderValue {
@@ -169,12 +166,12 @@ impl SecurityHeaders {
             "default-src 'self'; \
              script-src 'self' {nonce}; \
              style-src 'self' {nonce}; \
-             img-src 'self' data: blob:{storage}; \
-             media-src 'self' blob:{storage}; \
+             img-src 'self' data: blob:; \
+             media-src 'none'; \
              font-src 'self'; \
              connect-src 'self'{storage}; \
              object-src 'none'; \
-             frame-src 'self'; \
+             frame-src 'none'; \
              form-action 'self'; \
              base-uri 'self'; \
              frame-ancestors {frame_ancestors}"
@@ -199,9 +196,6 @@ impl SecurityHeaders {
             csp
         };
         headers.insert(CONTENT_SECURITY_POLICY, csp);
-        if self.https {
-            headers.insert(STRICT_TRANSPORT_SECURITY, ONE_YEAR_HSTS);
-        }
         headers.insert(X_CONTENT_TYPE_OPTIONS, NOSNIFF);
         headers.insert(REFERRER_POLICY, STRICT_ORIGIN_WHEN_CROSS_ORIGIN);
         headers.insert(CROSS_ORIGIN_RESOURCE_POLICY, resource_policy);
@@ -211,20 +205,11 @@ impl SecurityHeaders {
 }
 
 /// A response carrying a user's file bytes: every route that serves them
-/// (`/content`, `/preview`, public share and receive-link downloads, ZIP
-/// archives) names the file in `Content-Disposition`; no page or API
-/// response does. A PDF is left unsandboxed: browsers refuse to show a PDF
-/// in a sandboxed document, and their viewers do not run it in this origin.
+/// (`/content`, public share and receive-link downloads, ZIP archives) names
+/// the file in `Content-Disposition`, always as an attachment; no page or API
+/// response does. Every such response is sandboxed, whatever its type.
 fn serves_user_content(headers: &HeaderMap) -> bool {
-    if !headers.contains_key(CONTENT_DISPOSITION) {
-        return false;
-    }
-    let pdf = headers
-        .get(CONTENT_TYPE)
-        .and_then(|value| value.to_str().ok())
-        .and_then(|value| value.split(';').next())
-        .is_some_and(|mime| mime.trim().eq_ignore_ascii_case("application/pdf"));
-    !pdf
+    headers.contains_key(CONTENT_DISPOSITION)
 }
 
 fn sandboxed(csp: &HeaderValue) -> HeaderValue {
@@ -260,7 +245,19 @@ pub async fn apply_security_headers(
         None => SecurityPolicy::Default,
     };
     security.apply(response.headers_mut(), Some(&nonce), policy);
+    let scope = RequestScope::of(response.extensions()).cloned();
+    apply_transport_security(response.headers_mut(), scope.as_ref());
     response
+}
+
+/// HSTS only on a response to the https public address: a local plain-http
+/// address must never be pinned to https.
+fn apply_transport_security(headers: &mut HeaderMap, scope: Option<&RequestScope>) {
+    if scope.is_some_and(RequestScope::hsts) {
+        headers.insert(STRICT_TRANSPORT_SECURITY, ONE_YEAR_HSTS);
+    } else {
+        headers.remove(STRICT_TRANSPORT_SECURITY);
+    }
 }
 
 #[cfg(test)]
@@ -271,8 +268,13 @@ mod tests {
     use rstest::rstest;
     use url::Url;
 
-    use super::{CspNonce, SecurityHeaders, SecurityPolicy, StorageOrigin, NONCE_LESS_CSP};
+    use super::{
+        apply_transport_security, CspNonce, SecurityHeaders, SecurityPolicy, StorageOrigin,
+        NONCE_LESS_CSP,
+    };
     use crate::config::{EnvironmentSource, OperatorConfig};
+    use crate::features::settings::address::AddressSnapshot;
+    use crate::infra::http::scope::{classify, parse_authority};
     use http::header::{CONTENT_DISPOSITION, CONTENT_TYPE, STRICT_TRANSPORT_SECURITY};
 
     const S3: &[(&str, &str)] = &[
@@ -340,11 +342,11 @@ mod tests {
              script-src 'self' 'nonce-0123456789abcdef0123456789abcdef'; \
              style-src 'self' 'nonce-0123456789abcdef0123456789abcdef'; \
              img-src 'self' data: blob:; \
-             media-src 'self' blob:; \
+             media-src 'none'; \
              font-src 'self'; \
              connect-src 'self'; \
              object-src 'none'; \
-             frame-src 'self'; \
+             frame-src 'none'; \
              form-action 'self'; \
              base-uri 'self'; \
              frame-ancestors 'none'"
@@ -374,7 +376,8 @@ mod tests {
                 let rendered = csp(&security, &nonce(), policy);
                 assert!(!rendered.contains("unsafe-"), "{rendered}");
                 assert_eq!(directive(&rendered, "object-src"), "object-src 'none'");
-                assert_eq!(directive(&rendered, "frame-src"), "frame-src 'self'");
+                assert_eq!(directive(&rendered, "frame-src"), "frame-src 'none'");
+                assert_eq!(directive(&rendered, "media-src"), "media-src 'none'");
             }
         }
         let fallback = NONCE_LESS_CSP;
@@ -434,7 +437,7 @@ mod tests {
             directive(&rendered, "img-src"),
             "img-src 'self' data: blob:"
         );
-        assert_eq!(directive(&rendered, "media-src"), "media-src 'self' blob:");
+        assert_eq!(directive(&rendered, "media-src"), "media-src 'none'");
         assert!(!rendered.contains("http"));
     }
 
@@ -471,19 +474,13 @@ mod tests {
             directive(&rendered, "connect-src"),
             format!("connect-src 'self' {origin}")
         );
-        assert_eq!(
-            directive(&rendered, "img-src"),
-            format!("img-src 'self' data: blob: {origin}")
-        );
-        assert_eq!(
-            directive(&rendered, "media-src"),
-            format!("media-src 'self' blob: {origin}")
-        );
-        assert_eq!(rendered.matches(origin).count(), 3, "{rendered}");
+        assert_eq!(rendered.matches(origin).count(), 1, "{rendered}");
         for unrelated in [
             "default-src",
             "script-src",
             "style-src",
+            "img-src",
+            "media-src",
             "font-src",
             "object-src",
             "frame-src",
@@ -615,8 +612,8 @@ mod tests {
     #[case::inline_html("text/html", Some("inline; filename=\"a.html\""), true)]
     #[case::inline_image("image/png", Some("inline; filename=\"a.png\""), true)]
     #[case::zip("application/zip", Some("attachment; filename=\"a.zip\""), true)]
-    #[case::pdf("application/pdf", Some("inline; filename=\"a.pdf\""), false)]
-    #[case::pdf_params("Application/PDF; charset=binary", Some("inline"), false)]
+    #[case::pdf("application/pdf", Some("attachment; filename=\"a.pdf\""), true)]
+    #[case::pdf_params("Application/PDF; charset=binary", Some("inline"), true)]
     #[case::api("application/json", None, false)]
     #[case::page("text/html; charset=utf-8", None, false)]
     fn unit_user_content_responses_are_sandboxed(
@@ -640,21 +637,50 @@ mod tests {
     }
 
     #[test]
-    fn unit_hsts_is_sent_only_under_an_https_base_url() {
-        let plain = SecurityHeaders::new(&config(&[]));
-        let mut headers = HeaderMap::new();
-        plain.apply(&mut headers, Some(&nonce()), SecurityPolicy::Default);
-        assert!(headers.get(STRICT_TRANSPORT_SECURITY).is_none());
-
-        let secure = SecurityHeaders::new(&config(&[(
+    fn unit_hsts_is_sent_only_to_the_https_public_address() {
+        let security = SecurityHeaders::new(&config(&[(
             "PALMYRA_BASE_URL",
             "https://files.example.com",
         )]));
-        for nonce in [Some(nonce()), None] {
-            let mut headers = HeaderMap::new();
-            secure.apply(&mut headers, nonce.as_ref(), SecurityPolicy::Embed);
-            assert_eq!(headers[STRICT_TRANSPORT_SECURITY], "max-age=31536000");
+        let mut headers = HeaderMap::new();
+        security.apply(&mut headers, Some(&nonce()), SecurityPolicy::Default);
+        assert!(headers.get(STRICT_TRANSPORT_SECURITY).is_none());
+
+        let snapshot = |public: &str| AddressSnapshot {
+            configured: Some(Url::parse(public).unwrap()),
+            effective: Url::parse(public).unwrap(),
+            lan_access_enabled: true,
+            lan_hostnames: Vec::new(),
+            setup_completed: true,
+        };
+        let https = snapshot("https://files.example.com");
+        let http = snapshot("http://localhost:5487");
+        for (host, address, forwarded_https, expected) in [
+            ("files.example.com", &https, false, true),
+            ("files.example.com:443", &https, true, true),
+            ("192.168.1.50:5487", &https, false, false),
+            ("192.168.1.50:5487", &https, true, false),
+            ("localhost:5487", &http, false, false),
+            ("evil.example", &https, false, false),
+        ] {
+            let scope = classify(parse_authority(host).as_ref(), address, forwarded_https);
+            for nonce in [Some(nonce()), None] {
+                let mut headers = HeaderMap::new();
+                security.apply(&mut headers, nonce.as_ref(), SecurityPolicy::Embed);
+                apply_transport_security(&mut headers, Some(&scope));
+                assert_eq!(
+                    headers.get(STRICT_TRANSPORT_SECURITY).is_some(),
+                    expected,
+                    "{host}"
+                );
+                if expected {
+                    assert_eq!(headers[STRICT_TRANSPORT_SECURITY], "max-age=31536000");
+                }
+            }
         }
+        let mut headers = HeaderMap::new();
+        apply_transport_security(&mut headers, None);
+        assert!(headers.get(STRICT_TRANSPORT_SECURITY).is_none());
     }
 
     #[rstest]

@@ -8,11 +8,12 @@ use utoipa_axum::routes;
 use crate::app::auth_class::AuthClass;
 use crate::app::router::{IdempotencyMode, RateLimitClass, RoutePolicy, Routes, Transport};
 use crate::app::state::AppState;
+use crate::domain::role::Role;
 use crate::features::auth::model::LoginResponse;
 use crate::features::auth::sessions::routes::client_metadata;
 use crate::features::auth::sessions::SessionService;
 use crate::infra::http::error::{ApiError, ApiErrorBody, JSON_CONTENT_TYPE};
-use crate::infra::http::extractors::Admin;
+use crate::infra::http::extractors::{recent_auth_required, Admin};
 use crate::infra::http::idempotency::{Admission, IdempotencyRequest};
 use crate::infra::http::json;
 use crate::infra::http::pagination::Page;
@@ -153,6 +154,14 @@ async fn create_invite(
     };
     let created = match json::parse::<CreateInviteRequest>(body) {
         Ok(parsed) => match CreateInput::parse(parsed) {
+            // An administrator invite needs a fresh sign-in, like a role change.
+            Ok(input) if input.role == Role::Admin => match recent_auth_required(&admin) {
+                Some(error) => {
+                    release(&service, claim).await;
+                    return tag_error(error, request_id.as_ref()).into_response();
+                }
+                None => service.create(&admin, input, &claim, &client).await,
+            },
             Ok(input) => service.create(&admin, input, &claim, &client).await,
             Err(error) => Err(error),
         },

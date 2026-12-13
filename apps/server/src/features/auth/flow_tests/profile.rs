@@ -49,6 +49,7 @@ pub(super) struct Call<'a> {
     pub(super) csrf_cookie: Option<&'a str>,
     pub(super) csrf_header: Option<&'a str>,
     pub(super) origin: Option<&'a str>,
+    pub(super) host: Option<&'a str>,
 }
 
 impl<'a> Call<'a> {
@@ -62,6 +63,7 @@ impl<'a> Call<'a> {
             csrf_cookie: Some(&credentials.csrf),
             csrf_header: Some(&credentials.csrf),
             origin: Some(BASE_URL),
+            host: None,
         }
     }
 
@@ -85,6 +87,9 @@ impl Stack {
         if let Some(origin) = call.origin {
             builder = builder.header(ORIGIN, origin);
         }
+        if let Some(host) = call.host {
+            builder = builder.header(http::header::HOST, host);
+        }
         let mut cookies = Vec::new();
         if let Some(session) = call.session {
             cookies.push(format!("palmyra_session={session}"));
@@ -103,7 +108,7 @@ impl Stack {
             .await
     }
 
-    async fn patch(
+    pub(super) async fn patch(
         &self,
         path: &str,
         credentials: &Credentials,
@@ -444,10 +449,20 @@ async fn it_preferences_curated_accent_only() {
     assert_eq!(initial.status, StatusCode::OK, "{}", initial.text());
     assert_eq!(
         initial.json(),
-        json!({ "locale": "en-US", "theme": "system", "accent": "default" })
+        json!({
+            "locale": "en-US",
+            "localeFollowsDefault": false,
+            "theme": "system",
+            "accent": "default"
+        })
     );
 
-    let mut expected = json!({ "locale": "en-US", "theme": "system", "accent": "default" });
+    let mut expected = json!({
+        "locale": "en-US",
+        "localeFollowsDefault": false,
+        "theme": "system",
+        "accent": "default"
+    });
     for &theme in Theme::ALL {
         let saved = stack
             .patch(PREFERENCES, &creds, &json!({ "theme": theme.as_str() }), 10)
@@ -507,7 +522,12 @@ async fn it_preferences_curated_accent_only() {
         )
         .await;
     assert_eq!(combined.status, StatusCode::OK, "{}", combined.text());
-    let settled = json!({ "locale": "pt-BR", "theme": "dark", "accent": "blue" });
+    let settled = json!({
+        "locale": "pt-BR",
+        "localeFollowsDefault": false,
+        "theme": "dark",
+        "accent": "blue"
+    });
     assert_eq!(combined.json(), settled);
 
     for (invalid, fields) in [

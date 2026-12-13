@@ -166,6 +166,13 @@ impl AuthService {
             return Err(LoginError::PasswordLoginDisabled);
         }
 
+        let failures =
+            lockout::recent_failures(self.pools.reader(), self.clock.as_ref(), &input.identifier)
+                .await?;
+        let pause = lockout::slowdown_for(failures);
+        if !pause.is_zero() {
+            tokio::time::sleep(pause).await;
+        }
         let user = users::find_by_login_identifier(self.pools.reader(), &input.identifier).await?;
         let stored = user.as_ref().and_then(|user| user.password_hash.clone());
         let proof = self

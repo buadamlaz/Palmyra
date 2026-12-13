@@ -148,6 +148,10 @@ impl StorageProvider for S3Provider {
         self.run_self_test(depth).await
     }
 
+    fn browser_origin(&self) -> Option<String> {
+        Some(self.current_origin())
+    }
+
     fn as_multipart(&self) -> Option<&dyn MultipartStorage> {
         self.effective_caps().supports_multipart.then_some(self)
     }

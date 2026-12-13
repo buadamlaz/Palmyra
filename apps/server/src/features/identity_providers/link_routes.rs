@@ -21,6 +21,7 @@ use crate::infra::http::error::{ApiError, ApiErrorBody, JSON_CONTENT_TYPE};
 use crate::infra::http::extractors::{Authenticated, AuthenticatedRecentAuth};
 use crate::infra::http::pagination::{cursor_parameter, limit_parameter, Page};
 use crate::infra::http::request_id::{tag_error, RequestId};
+use crate::infra::http::scope::{public_url_only, single_sign_on_allowed};
 
 pub const LINK_ROUTE: RoutePolicy = RoutePolicy::new(
     AuthClass::AuthenticatedRecentAuth,
@@ -64,7 +65,7 @@ pub fn list_parameters() -> Vec<Parameter> {
     responses(
         (status = 200, description = "An authorization URL for linking the provider to the signed-in account, plus the `palmyra_oauth` browser-binding cookie. The request is bound to the caller and returns to `/settings/security`. No body is accepted and nothing is linked until the callback validates the provider identity.", body = AuthorizeResponse),
         (status = 401, description = "Authentication required.", body = ApiErrorBody),
-        (status = 403, description = "`AUTH_RECENT_AUTH_REQUIRED`, `PROVIDER_DISABLED` (the provider is disabled or the global provider toggle is off), the session is restricted, or the CSRF proof or origin is not allowed.", body = ApiErrorBody),
+        (status = 403, description = "`AUTH_RECENT_AUTH_REQUIRED`, `PROVIDER_DISABLED` (the provider is disabled or the global provider toggle is off), `PROVIDER_PUBLIC_URL_ONLY` (a public address is configured and the request reached a local address), the session is restricted, or the CSRF proof or origin is not allowed.", body = ApiErrorBody),
         (status = 404, description = "`PROVIDER_NOT_FOUND`.", body = ApiErrorBody),
         (status = 409, description = "`PROVIDER_IDENTITY_ALREADY_LINKED`: the account already has an identity from this provider. Nothing is persisted and no cookie is set.", body = ApiErrorBody),
         (status = 422, description = "`VALIDATION_ERROR` for an unusable provider configuration.", body = ApiErrorBody),
@@ -78,6 +79,9 @@ async fn link_provider(
     request: Request,
 ) -> Response {
     let request_id = RequestId::of(&request);
+    if !single_sign_on_allowed(request.extensions()) {
+        return tag_error(public_url_only(), request_id.as_ref()).into_response();
+    }
     match service.start_link(&principal, &slug).await {
         Ok(authorized) => {
             let mut response = json_response(

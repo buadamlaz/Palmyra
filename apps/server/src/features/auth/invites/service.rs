@@ -2,7 +2,6 @@ use std::sync::Arc;
 
 use http::StatusCode;
 
-use crate::config::PublicBaseUrl;
 use crate::domain::clock::Clock;
 use crate::domain::email::Email;
 use crate::domain::secret::Secret;
@@ -23,6 +22,7 @@ use crate::features::email::model::{
     public_link, DisplayText, LocalePreference, MailKind, MailLink, MailParams, NewMail, Recipient,
 };
 use crate::features::email::EmailService;
+use crate::features::settings::PublicAddress;
 use crate::features::settings::SettingsHandle;
 use crate::features::users::model::{NewUser, QuotaOverride, User, UserId};
 use crate::features::users::repo as users;
@@ -68,7 +68,7 @@ pub struct InviteService {
     clock: Arc<dyn Clock>,
     settings: SettingsHandle,
     keys: Arc<KeyRing>,
-    base_url: PublicBaseUrl,
+    base_url: PublicAddress,
     auth: AuthService,
     email: EmailService,
     audit: AuditService,
@@ -80,7 +80,7 @@ pub struct InviteServiceParts {
     pub clock: Arc<dyn Clock>,
     pub settings: SettingsHandle,
     pub keys: Arc<KeyRing>,
-    pub base_url: PublicBaseUrl,
+    pub base_url: PublicAddress,
     pub auth: AuthService,
     pub email: EmailService,
     pub audit: AuditService,
@@ -209,7 +209,7 @@ impl InviteService {
             encoded.expose_secret().as_bytes(),
         )?;
         let invite_url = public_link(
-            self.base_url.url(),
+            &self.base_url.effective(),
             &MailLink::Invite,
             Some(encoded.expose_secret()),
         );
@@ -460,6 +460,8 @@ impl InviteService {
             locale,
         } = input;
         let password_hash = hash_off_runtime(password).await?;
+        // The invitee keeps a language they picked; the instance language is followed.
+        let default_locale = self.settings.load().default_locale();
         let credentials = self.auth.sessions().prepare_credentials()?;
         let user_id = UserId::generate(self.clock.as_ref());
         self.pools
@@ -493,7 +495,8 @@ impl InviteService {
                     },
                 )
                 .await?;
-                users::insert_preferences(tx, clock, user.id, locale).await?;
+                users::insert_preferences(tx, clock, user.id, locale, locale == default_locale)
+                    .await?;
                 let event = AuditEvent::new(
                     actions::invite_consumed(invite.role),
                     Actor::user(&user.id.to_string(), &user.username),

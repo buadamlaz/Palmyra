@@ -1,5 +1,5 @@
 use std::fmt;
-use std::net::IpAddr;
+use std::net::{IpAddr, Ipv6Addr};
 
 use sha2::{Digest, Sha256};
 
@@ -105,6 +105,21 @@ impl MfaPendingToken {
     }
 }
 
+/// The address a limit or a lockout counts against: an IPv4 address as is,
+/// an IPv6 address by its /64 network. One subscriber gets a whole /64 and
+/// can pick any address in it, so counting single IPv6 addresses would let
+/// every attempt start from a fresh budget.
+pub fn limit_address(ip: IpAddr) -> IpAddr {
+    match ip.to_canonical() {
+        IpAddr::V4(v4) => IpAddr::V4(v4),
+        IpAddr::V6(v6) => {
+            let mut segments = v6.segments();
+            segments[4..].fill(0);
+            IpAddr::V6(Ipv6Addr::from(segments))
+        }
+    }
+}
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum RateLimitKey {
     ResolvedIp(IpAddr),
@@ -128,7 +143,7 @@ pub struct Subject {
 impl Subject {
     pub fn new(ip: IpAddr) -> Self {
         Self {
-            ip: ip.to_canonical(),
+            ip: limit_address(ip),
             principal: None,
             scope: None,
             account: None,

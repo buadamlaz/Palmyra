@@ -1720,7 +1720,6 @@ async fn it_schema_branding_current_and_object_constraints() -> Result<()> {
     );
     for mime_type in [
         "image/svg+xml",
-        "image/jpeg",
         "image/gif",
         "image/avif",
         "image/x-icon",
@@ -1746,6 +1745,11 @@ async fn it_schema_branding_current_and_object_constraints() -> Result<()> {
         db.branding("bad-flag", "logo", "logo-3", "image/webp", 2)
             .await?,
         Check
+    );
+    assert_eq!(
+        db.branding("jpeg-logo", "logo", "logo-3", "image/jpeg", 0)
+            .await?,
+        Accepted
     );
     for (column, value) in [("width", 0i64), ("height", 8193), ("size_bytes", 0)] {
         assert_eq!(
@@ -1790,6 +1794,6 @@ async fn it_schema_branding_current_and_object_constraints() -> Result<()> {
             .await?,
         0
     );
-    assert_eq!(db.count("SELECT count(*) FROM branding_assets").await?, 9);
+    assert_eq!(db.count("SELECT count(*) FROM branding_assets").await?, 10);
     database.close().await
 }

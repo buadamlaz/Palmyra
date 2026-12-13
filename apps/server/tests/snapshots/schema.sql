@@ -72,12 +72,12 @@ CREATE TABLE audit_events (
 );
 
 -- table branding_assets
-CREATE TABLE branding_assets (
+CREATE TABLE "branding_assets" (
     id                TEXT    NOT NULL PRIMARY KEY,
     kind              TEXT    NOT NULL CHECK (kind IN (
                           'logo','favicon','login_background','email_logo','og_default_image')),
     storage_object_id TEXT    NOT NULL,
-    mime_type         TEXT    NOT NULL CHECK (mime_type IN ('image/webp','image/png')),
+    mime_type         TEXT    NOT NULL CHECK (mime_type IN ('image/webp','image/png','image/jpeg')),
     size_bytes        INTEGER NOT NULL CHECK (size_bytes > 0),
     width             INTEGER NULL CHECK (width  IS NULL OR width  BETWEEN 1 AND 8192),
     height            INTEGER NULL CHECK (height IS NULL OR height BETWEEN 1 AND 8192),
@@ -1114,7 +1114,8 @@ CREATE TABLE user_preferences (
                          CHECK (files_sort_key IN ('name','size','created_at','updated_at','type')),
     files_sort_dir  TEXT NOT NULL DEFAULT 'asc' CHECK (files_sort_dir IN ('asc','desc')),
     created_at      TEXT NOT NULL,
-    updated_at      TEXT NOT NULL,
+    updated_at      TEXT NOT NULL, locale_source TEXT NOT NULL DEFAULT 'user'
+        CHECK (locale_source IN ('user', 'default')),
 
     FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
 );

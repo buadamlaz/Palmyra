@@ -33,6 +33,11 @@ impl SettingsHandle {
     pub(super) fn store(&self, settings: AppSettings) {
         self.inner.store(Arc::new(settings));
     }
+
+    #[cfg(test)]
+    pub(crate) fn replace_for_test(&self, settings: AppSettings) {
+        self.store(settings);
+    }
 }
 
 pub(crate) fn setting_aad(key: &str) -> Vec<u8> {

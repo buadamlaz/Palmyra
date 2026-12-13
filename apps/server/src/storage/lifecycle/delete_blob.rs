@@ -1,6 +1,5 @@
 use std::fmt;
 
-use super::thumbnails::ThumbnailRemoval;
 use super::{parse_provider, DeleteBlobPayload, LifecycleContext, LifecycleError, StorageObjectId};
 use crate::domain::time::{InvalidTimestamp, Timestamp};
 use crate::infra::db::DbError;
@@ -203,14 +202,6 @@ pub async fn delete_object(
 
     confirm(context, id).await?;
     tracing::info!(storage_object_id = %id, existed, "storage object deleted");
-    match context.thumbnails.remove(&key).await {
-        ThumbnailRemoval::Failed(kind) => tracing::warn!(
-            storage_object_id = %id,
-            io_error = %kind,
-            "a derived thumbnail could not be removed; it is regenerable and left for cache cleanup"
-        ),
-        ThumbnailRemoval::Removed | ThumbnailRemoval::Absent | ThumbnailRemoval::NotApplicable => {}
-    }
     Ok(DeleteOutcome::Deleted { existed })
 }
 

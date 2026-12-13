@@ -29,10 +29,12 @@ pub struct CreateUserRequest {
     pub email: String,
     #[schema(example = "user")]
     pub role: String,
-    /// Write-only temporary password. Omitted or `null` creates an SSO-only account without a local credential.
+    /// Write-only temporary password, always required (also when single
+    /// sign-on is configured). Omitted or `null` is a validation error on
+    /// `password`.
     #[schema(format = Password)]
     pub password: Option<String>,
-    /// Defaults to `true` when a password is supplied. `true` without a password is rejected.
+    /// Defaults to `true`.
     pub require_password_change: Option<bool>,
     /// Initial explicit byte quota. Omitted or `null` inherits the instance default.
     #[schema(
@@ -78,7 +80,6 @@ pub enum InitialCredential {
         password: Secret<String>,
         must_change_password: bool,
     },
-    SsoOnly,
 }
 
 impl fmt::Debug for InitialCredential {
@@ -92,7 +93,6 @@ impl fmt::Debug for InitialCredential {
                 .field("password", &REDACTED)
                 .field("must_change_password", must_change_password)
                 .finish(),
-            Self::SsoOnly => f.write_str("SsoOnly"),
         }
     }
 }
@@ -136,16 +136,17 @@ impl CreateInput {
             Some(code) => code.parse::<LocaleCode>().ok().map(Some),
         };
         let locale = checked(locale, "locale", &mut invalid);
-        let credential = match (password, require_password_change) {
-            (Some(password), require) => Some(InitialCredential::Local {
+        // An account is always created with a local password, single sign-on
+        // or not: an account nobody can sign in to is never made by mistake.
+        let credential = match password {
+            Some(password) if !password.is_empty() => Some(InitialCredential::Local {
                 password: Secret::new(password),
-                must_change_password: require.unwrap_or(true),
+                must_change_password: require_password_change.unwrap_or(true),
             }),
-            (None, Some(true)) => {
-                invalid.push("requirePasswordChange");
+            _ => {
+                invalid.push("password");
                 None
             }
-            (None, Some(false) | None) => Some(InitialCredential::SsoOnly),
         };
         match (
             first_name, last_name, username, email, role, quota, locale, credential,
@@ -396,26 +397,23 @@ mod tests {
                 ..
             }
         ));
-
-        for require in [None, Some(false)] {
-            let sso = CreateInput::parse(CreateUserRequest {
-                password: None,
-                require_password_change: require,
-                ..request()
-            })
-            .unwrap();
-            assert!(matches!(sso.credential, InitialCredential::SsoOnly));
-        }
     }
 
     #[test]
-    fn unit_admin_create_input_rejects_an_impossible_sso_only_restriction() {
-        let fields = invalid_fields(CreateUserRequest {
-            password: None,
-            require_password_change: Some(true),
-            ..request()
-        });
-        assert_eq!(fields, ["requirePasswordChange"]);
+    fn unit_admin_create_input_always_requires_a_password() {
+        for (password, require) in [
+            (None, None),
+            (None, Some(false)),
+            (None, Some(true)),
+            (Some(String::new()), None),
+        ] {
+            let fields = invalid_fields(CreateUserRequest {
+                password,
+                require_password_change: require,
+                ..request()
+            });
+            assert_eq!(fields, ["password"]);
+        }
     }
 
     #[test]

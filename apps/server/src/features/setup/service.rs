@@ -1,5 +1,6 @@
 use std::sync::Arc;
 
+use crate::config::{PublicBaseUrl, PublicBaseUrlSource};
 use crate::domain::clock::Clock;
 use crate::domain::locale::LocaleCode;
 use crate::domain::role::Role;
@@ -11,6 +12,8 @@ use crate::features::audit::model::{
 };
 use crate::features::audit::repo as audit_repo;
 use crate::features::auth::sessions::{AuthMethod, MintedSession, SessionClient, SessionService};
+use crate::features::settings::address::display;
+use crate::features::settings::groups::network::PUBLIC_URL_KEY;
 use crate::features::settings::service::SettingValueInput;
 use crate::features::settings::SettingsService;
 use crate::features::users::model::{NewUser, QuotaOverride, User};
@@ -31,6 +34,9 @@ pub struct SetupService {
     clock: Arc<dyn Clock>,
     settings: SettingsService,
     sessions: SessionService,
+    /// `PALMYRA_BASE_URL`, when set: it fixes the public address, so setup
+    /// neither asks for nor stores one.
+    locked_public_url: Option<String>,
 }
 
 pub struct CompletedSetup {
@@ -42,6 +48,7 @@ struct PreparedAdmin {
     user: NewUser,
     app_name: String,
     locale: LocaleCode,
+    public_url: Option<String>,
 }
 
 impl SetupService {
@@ -56,7 +63,20 @@ impl SetupService {
             clock,
             settings,
             sessions,
+            locked_public_url: None,
         }
+    }
+
+    /// Records the operator's base URL when `PALMYRA_BASE_URL` set it.
+    #[must_use]
+    pub fn with_operator_base_url(mut self, base_url: &PublicBaseUrl) -> Self {
+        self.locked_public_url =
+            (base_url.source() == PublicBaseUrlSource::Configured).then(|| display(base_url.url()));
+        self
+    }
+
+    pub fn locked_public_url(&self) -> Option<&str> {
+        self.locked_public_url.as_deref()
     }
 
     pub const fn sessions(&self) -> &SessionService {
@@ -93,6 +113,10 @@ impl SetupService {
             },
             app_name: input.app_name,
             locale: input.locale,
+            // Under PALMYRA_BASE_URL a public URL sent anyway is not stored.
+            public_url: input
+                .public_url
+                .filter(|_| self.locked_public_url.is_none()),
         };
 
         let completed = self
@@ -131,7 +155,8 @@ impl SetupService {
     ) -> Result<User, SetupError> {
         let clock = self.clock.as_ref();
         let user = users::insert(tx, clock, &prepared.user).await?;
-        users::insert_preferences(tx, clock, user.id, prepared.locale).await?;
+        // The first administrator follows the instance language chosen here.
+        users::insert_preferences(tx, clock, user.id, prepared.locale, true).await?;
 
         let admin_id = user.id.to_string();
         let updated_by = Some(admin_id.as_str());
@@ -165,6 +190,30 @@ impl SetupService {
         )
         .with_client(audit_client.clone());
         audit_repo::insert(tx, clock, &event).await?;
+
+        if let Some(public_url) = prepared.public_url.as_deref() {
+            self.settings
+                .write_setting(
+                    tx,
+                    PUBLIC_URL_KEY,
+                    SettingValueInput::String(public_url),
+                    updated_by,
+                )
+                .await?;
+            let event = AuditEvent::new(
+                actions::public_url_changed(None, Some(public_url)),
+                Actor::user(&admin_id, &user.username),
+                Outcome::Success,
+                Timestamp::try_from(clock.now())?,
+            )
+            .with_target(
+                Target::new(TargetType::Setting)
+                    .id(PUBLIC_URL_KEY)
+                    .label("publicUrl"),
+            )
+            .with_client(audit_client.clone());
+            audit_repo::insert(tx, clock, &event).await?;
+        }
         Ok(user)
     }
 }

@@ -259,7 +259,7 @@ async fn it_download_s3_proxy_fallback_real_minio_e2e_fixture() -> Result<()> {
     let inline = rig.get(&file, "disposition=inline", &[]).await?;
     assert!(inline
         .require("content-disposition")?
-        .starts_with("inline;"));
+        .starts_with("attachment;"));
 
     let foreign = rig
         .fetch
@@ -308,15 +308,15 @@ async fn it_download_s3_proxy_fallback_real_minio_e2e_fixture() -> Result<()> {
 #[tokio::test(flavor = "multi_thread", worker_threads = 4)]
 async fn it_download_s3_proxy_mime_and_disposition_e2e_fixture() -> Result<()> {
     let rig = rig().await?;
-    for (name, mime, safe) in [
-        ("clip.mp4", "video/mp4", true),
-        ("clip.webm", "video/webm", true),
-        ("song.mp3", "audio/mpeg", true),
-        ("song.ogg", "audio/ogg", true),
-        ("paper.pdf", "application/pdf", true),
-        ("photo.png", "image/png", true),
-        ("drawing.svg", "image/svg+xml", false),
-        ("notes.txt", "text/plain", true),
+    for (name, mime) in [
+        ("clip.mp4", "video/mp4"),
+        ("clip.webm", "video/webm"),
+        ("song.mp3", "audio/mpeg"),
+        ("song.ogg", "audio/ogg"),
+        ("paper.pdf", "application/pdf"),
+        ("photo.png", "image/png"),
+        ("drawing.svg", "image/svg+xml"),
+        ("notes.txt", "text/plain"),
     ] {
         let file = rig.upload(name, 20_000).await?;
         let stored = rig
@@ -329,7 +329,7 @@ async fn it_download_s3_proxy_mime_and_disposition_e2e_fixture() -> Result<()> {
         assert_eq!(inline.require("content-type")?, mime);
         assert_eq!(inline.require("x-content-type-options")?, "nosniff");
         let (kind, _) = disposition_name(inline.require("content-disposition")?)?;
-        assert_eq!(kind, if safe { "inline" } else { "attachment" }, "{name}");
+        assert_eq!(kind, "attachment", "{name}");
         assert_eq!(inline.body, expected_bytes(20_000, 0, 20_000)?);
     }
     Ok(())

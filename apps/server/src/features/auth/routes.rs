@@ -18,6 +18,7 @@ use crate::infra::http::error::{ApiError, ApiErrorBody, JSON_CONTENT_TYPE};
 use crate::infra::http::extractors::{Authenticated, SignOutCaller};
 use crate::infra::http::json;
 use crate::infra::http::request_id::{tag_error, RequestId};
+use crate::infra::http::scope::{public_url_only, single_sign_on_allowed};
 use crate::infra::ratelimit::{MfaPendingToken, RateLimitGate};
 
 use super::error::LoginError;
@@ -310,7 +311,7 @@ async fn me(
         ),
         (status = 400, description = "The body is not parseable JSON.", body = ApiErrorBody),
         (status = 401, description = "The credentials did not authenticate, or no session is present.", body = ApiErrorBody),
-        (status = 403, description = "The CSRF proof or origin is missing or not allowed, the session is restricted, or `PROVIDER_DISABLED` for the SSO branch when the session's provider or the global provider toggle is off.", body = ApiErrorBody),
+        (status = 403, description = "The CSRF proof or origin is missing or not allowed, the session is restricted, or for the SSO branch `PROVIDER_DISABLED` when the session's provider or the global provider toggle is off, or `PROVIDER_PUBLIC_URL_ONLY` when a public address is configured and the request reached a local address.", body = ApiErrorBody),
         (status = 404, description = "`PROVIDER_LINK_NOT_FOUND` for the SSO branch when the session has no active identity link to re-authenticate through.", body = ApiErrorBody),
         (status = 415, description = "The request is not JSON.", body = ApiErrorBody),
         (status = 422, description = "The request failed validation.", body = ApiErrorBody),
@@ -328,6 +329,7 @@ async fn reauthenticate(
         return rejection.into_response();
     }
     let request_id = RequestId::of(&request);
+    let sso_allowed = single_sign_on_allowed(request.extensions());
     let client = SessionService::client(&request);
     let context = ReauthContext {
         attempt: AttemptClient {
@@ -344,6 +346,9 @@ async fn reauthenticate(
     };
     if let Err(error) = service.reauthenticate(&principal, body, context).await {
         if matches!(error, LoginError::ExternalReauthRequired) {
+            if !sso_allowed {
+                return tag_error(public_url_only(), request_id.as_ref()).into_response();
+            }
             return external_reauthentication(&external, &principal, request_id.as_ref()).await;
         }
         return login_error(&error, request_id.as_ref());

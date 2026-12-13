@@ -188,6 +188,53 @@ pub fn mandatory_2fa_policy_changed(from: bool, to: bool) -> ActionSpec {
     ActionSpec::new(AuditAction::Mandatory2faPolicyChanged, metadata)
 }
 
+// The image itself is never recorded: only its type, canvas, size and the
+// version that the public URLs carry.
+pub fn branding_logo_changed(
+    mime_type: &'static str,
+    width: u32,
+    height: u32,
+    size_bytes: u64,
+    version: &str,
+) -> ActionSpec {
+    let metadata = Metadata::json(&[
+        ("mime_type", Value::from(mime_type)),
+        ("width", Value::from(width)),
+        ("height", Value::from(height)),
+        ("size_bytes", Value::from(size_bytes)),
+        (
+            "version",
+            Value::from(version.chars().take(64).collect::<String>()),
+        ),
+    ]);
+    ActionSpec::new(AuditAction::BrandingLogoChanged, metadata)
+}
+
+/// The public origin before and after; `None` is unset. Origins carry no
+/// secret, but are bounded like every recorded setting text.
+pub fn public_url_changed(from: Option<&str>, to: Option<&str>) -> ActionSpec {
+    let origin = |value: Option<&str>| {
+        value.map_or(Value::Null, |text| {
+            Value::from(
+                text.chars()
+                    .take(MAX_SETTING_TEXT_CHARS)
+                    .collect::<String>(),
+            )
+        })
+    };
+    let metadata = Metadata::json(&[
+        ("key", Value::from("public_url")),
+        ("from", origin(from)),
+        ("to", origin(to)),
+    ]);
+    ActionSpec::new(AuditAction::PublicUrlChanged, metadata)
+}
+
+pub fn branding_logo_reset(retired_objects: u64) -> ActionSpec {
+    let metadata = Metadata::json(&[("retired_objects", Value::from(retired_objects))]);
+    ActionSpec::new(AuditAction::BrandingLogoReset, metadata)
+}
+
 // The job payload is deliberately absent: it can carry secret-bearing
 // material, and the dead-letter record needs only the kind and outcome.
 pub fn job_dead_lettered(

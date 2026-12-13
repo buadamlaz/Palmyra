@@ -34,7 +34,7 @@ use super::router::{
 use super::state::{AppState, StorageRuntime};
 use crate::config::{
     ConfigError, ConfigWarning, EnvironmentSource, LoadedConfig, OperatorConfig, StorageConfig,
-    STARTUP_BASE_URL_DEFAULTED,
+    TrustProxy, STARTUP_BASE_URL_DEFAULTED,
 };
 use crate::domain::clock::{Clock, SystemClock};
 use crate::domain::locale::LocaleCode;
@@ -46,7 +46,7 @@ use crate::features::auth::password_reset::PasswordResetService;
 use crate::features::auth::sessions::SessionService;
 use crate::features::auth::totp::TotpService;
 use crate::features::auth::AuthService;
-use crate::features::branding::BrandingService;
+use crate::features::branding::{BrandingAdminService, BrandingService};
 use crate::features::downloads::DownloadService;
 use crate::features::email::{self, EmailService, SmtpTransport};
 use crate::features::files::FileService;
@@ -62,9 +62,10 @@ use crate::features::reverse_shares::{
     PublicReverseShareParts, PublicReverseShareService, ReverseShareService,
     ReverseShareServiceParts,
 };
+use crate::features::settings::admin::NetworkContext;
 use crate::features::settings::{
-    AdminSettingsService, EffectiveSettingsService, OperatorPolicy, SettingsError, SettingsHandle,
-    SettingsService, SmtpTestService,
+    AdminSettingsService, EffectiveSettingsService, OperatorPolicy, PublicAddress, SettingsError,
+    SettingsHandle, SettingsService, SmtpTestService,
 };
 use crate::features::setup::SetupService;
 use crate::features::shares::ShareService;
@@ -103,7 +104,7 @@ use crate::infra::jobs::{
 use crate::infra::telemetry::{self, write_startup_failure, TelemetryInitError};
 use crate::storage;
 use crate::storage::health::{Schedule, StorageMonitor, HEALTH_CHECK_PERIOD};
-use crate::storage::lifecycle::{self as storage_lifecycle, thumbnails::ThumbnailCache};
+use crate::storage::lifecycle as storage_lifecycle;
 use crate::storage::planning::DataPlaneStatus;
 use crate::storage::provider::StorageProvider;
 use crate::storage::s3::config::STORAGE_CONFIG_INVALID;
@@ -805,7 +806,12 @@ async fn initialize(
     };
     tracing::debug!("settings snapshot loaded");
     let email_keys = settings.keys();
-    let storage = match storage::build_provider(config, Arc::clone(&clock)) {
+    let address = PublicAddress::new(config.base_url.clone(), settings.handle())
+        .with_lan_access(config.lan_access);
+    let storage = match storage::build_provider_for(config, Arc::clone(&clock), {
+        let live = address.clone();
+        Arc::new(move || live.effective())
+    }) {
         Ok(storage) => storage,
         Err(error) => return Err(abandon_startup(database, instance, error.into()).await),
     };
@@ -877,7 +883,7 @@ async fn initialize(
         Arc::clone(&clock),
         Arc::clone(&email_keys),
         settings.clone(),
-        config.base_url.clone(),
+        address.clone(),
         Arc::new(SmtpTransport),
     );
     let shares = ShareService::new(
@@ -894,7 +900,11 @@ async fn initialize(
         Arc::clone(&email_keys),
         audit_service.clone(),
     );
-    let downloads = DownloadService::new(database.pools().clone(), Arc::clone(&provider));
+    let downloads = DownloadService::new(
+        database.pools().clone(),
+        Arc::clone(&provider),
+        config.zip_max_entries,
+    );
     let public_shares = match tokio::task::block_in_place(|| {
         PublicShareService::new(
             database.pools().clone(),
@@ -962,7 +972,7 @@ async fn initialize(
         settings: settings.clone(),
         storage: transfer_storage.clone(),
         transfers: transfers.clone(),
-        base_url: config.base_url.clone(),
+        base_url: address.clone(),
         holder: instance.instance_id().to_string(),
         limits: TusLimits::production(config.upload_buffer_bytes as usize),
         shutdown: uploads_stop.clone(),
@@ -973,7 +983,7 @@ async fn initialize(
         Arc::clone(&email_keys),
         audit_service.clone(),
         ProviderHttpClient::new(),
-        config.base_url.clone(),
+        address.clone(),
         settings.clone(),
     );
     let external_login = ExternalLoginService::new(identity_providers.clone(), auth.clone());
@@ -1013,7 +1023,7 @@ async fn initialize(
         clock: Arc::clone(&clock),
         settings: settings.clone(),
         keys: Arc::clone(&email_keys),
-        base_url: config.base_url.clone(),
+        base_url: address.clone(),
         auth: auth.clone(),
         email: outbox.clone(),
         audit: audit_service.clone(),
@@ -1070,6 +1080,17 @@ async fn initialize(
             settings_service.clone(),
             Arc::clone(&clock),
             audit_service.clone(),
+            NetworkContext {
+                address: address.clone(),
+                trust_proxy_configured: trust_proxy_configured(&config.trust_proxy),
+            },
+        ),
+        admin_branding: BrandingAdminService::new(
+            database.pools().clone(),
+            Arc::clone(&clock),
+            Arc::clone(&provider),
+            settings_service.clone(),
+            audit_service.clone(),
         ),
         smtp_test,
         email_change,
@@ -1081,7 +1102,8 @@ async fn initialize(
             Arc::clone(&clock),
             settings_service,
             sessions.clone(),
-        ),
+        )
+        .with_operator_base_url(&config.base_url),
         sessions,
         branding,
         effective_settings: EffectiveSettingsService::new(
@@ -1245,7 +1267,8 @@ fn start_jobs(
         Arc::clone(clock),
         Arc::clone(keys),
         settings.clone(),
-        config.base_url.clone(),
+        PublicAddress::new(config.base_url.clone(), settings.clone())
+            .with_lan_access(config.lan_access),
         Arc::new(SmtpTransport),
     );
     let registry = email::register_jobs(registry, email);
@@ -1283,7 +1306,6 @@ fn start_jobs(
             pools.clone(),
             Arc::clone(clock),
             provider,
-            ThumbnailCache::under(&config.data_dir),
             audit_service.clone(),
             config.storage_orphan_reap,
         ),
@@ -1428,6 +1450,7 @@ struct RequestServices {
     external_login: ExternalLoginService,
     password_login: PasswordLoginService,
     admin_settings: AdminSettingsService,
+    admin_branding: BrandingAdminService,
     smtp_test: SmtpTestService,
     email_change: EmailChangeService,
     totp: TotpService,
@@ -1451,6 +1474,8 @@ fn composed_router(
     let assembled = application_routes().build().map_err(StartupError::Router)?;
     let api_docs =
         ApiDocs::new(assembled.openapi, &config.base_url).map_err(StartupError::ApiDocs)?;
+    let address = PublicAddress::new(config.base_url.clone(), settings.clone())
+        .with_lan_access(config.lan_access);
     let routes = serve_unmatched(assembled.router, assets).with_state(AppState::new(
         Arc::clone(&clock),
         health,
@@ -1477,6 +1502,7 @@ fn composed_router(
             .layer(axum::Extension(services.external_login))
             .layer(axum::Extension(services.password_login))
             .layer(axum::Extension(services.admin_settings))
+            .layer(axum::Extension(services.admin_branding))
             .layer(axum::Extension(services.smtp_test))
             .layer(axum::Extension(services.email_change))
             .layer(axum::Extension(services.totp))
@@ -1488,21 +1514,30 @@ fn composed_router(
             .layer(axum::Extension(services.effective_settings)),
         None => routes,
     };
-    Ok(edge_router(routes, config, clock))
+    Ok(edge_router(routes, config, clock, address))
 }
 
 fn edge_router(
     routes: axum::Router,
     config: &OperatorConfig,
     clock: Arc<dyn Clock>,
+    address: PublicAddress,
 ) -> axum::Router {
     let edge = HttpEdge::new(
         clock,
         TrustedProxies::new(&config.trust_proxy),
         SecurityHeaders::new(config),
-        CsrfGuard::new(&config.base_url),
+        CsrfGuard::with_address(address),
     );
     axum::Router::new().fallback_service(with_middleware(routes, &edge))
+}
+
+fn trust_proxy_configured(trust_proxy: &TrustProxy) -> bool {
+    match trust_proxy {
+        TrustProxy::Auto => true,
+        TrustProxy::Off => false,
+        TrustProxy::AllowList(networks) => !networks.is_empty(),
+    }
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

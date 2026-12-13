@@ -2,6 +2,7 @@ use crate::domain::time::Timestamp;
 use crate::infra::http::proxy::ResolvedClient;
 use crate::infra::http::request_id::RequestId;
 use crate::infra::jobs::runtime::FailureClass;
+use crate::infra::ratelimit::key::limit_address;
 
 use super::actions::{ActionSpec, Metadata};
 
@@ -330,6 +331,9 @@ pub enum AuditAction {
     ReceivedFileUploaded,
     ReceivedFileDeleted,
     ReceivedFileCopied,
+    BrandingLogoChanged,
+    BrandingLogoReset,
+    PublicUrlChanged,
 }
 
 impl AuditAction {
@@ -396,6 +400,9 @@ impl AuditAction {
         Self::ReceivedFileUploaded,
         Self::ReceivedFileDeleted,
         Self::ReceivedFileCopied,
+        Self::BrandingLogoChanged,
+        Self::BrandingLogoReset,
+        Self::PublicUrlChanged,
     ];
 
     pub const fn as_str(self) -> &'static str {
@@ -462,6 +469,9 @@ impl AuditAction {
             Self::ReceivedFileUploaded => "RECEIVED_FILE_UPLOADED",
             Self::ReceivedFileDeleted => "RECEIVED_FILE_DELETED",
             Self::ReceivedFileCopied => "RECEIVED_FILE_COPIED",
+            Self::BrandingLogoChanged => "BRANDING_LOGO_CHANGED",
+            Self::BrandingLogoReset => "BRANDING_LOGO_RESET",
+            Self::PublicUrlChanged => "PUBLIC_URL_CHANGED",
         }
     }
 
@@ -528,7 +538,10 @@ impl AuditAction {
             | Self::ReverseShareInvitesChanged
             | Self::ReceivedFileUploaded
             | Self::ReceivedFileDeleted
-            | Self::ReceivedFileCopied => WritePath::InTransaction,
+            | Self::ReceivedFileCopied
+            | Self::BrandingLogoChanged
+            | Self::BrandingLogoReset
+            | Self::PublicUrlChanged => WritePath::InTransaction,
         }
     }
 }
@@ -575,6 +588,15 @@ impl ClientMetadata {
 
     pub fn client_ip(&self) -> Option<&str> {
         self.client_ip.as_deref()
+    }
+
+    /// The address a failure budget counts against: an IPv6 client by its
+    /// /64, like every rate limit (see `limit_address`).
+    pub fn limit_ip(&self) -> Option<String> {
+        self.client_ip.as_deref().map(|text| {
+            text.parse::<std::net::IpAddr>()
+                .map_or_else(|_| text.to_owned(), |ip| limit_address(ip).to_string())
+        })
     }
 
     pub fn user_agent(&self) -> Option<&str> {

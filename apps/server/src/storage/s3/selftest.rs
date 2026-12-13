@@ -117,7 +117,7 @@ impl S3Provider {
         {
             Ok(signed) => match self
                 .public_probe
-                .execute(&signed, &self.browser_origin, None)
+                .execute(&signed, &self.current_origin(), None)
                 .await
             {
                 Ok(response) if response.status.is_success() => {
@@ -282,7 +282,7 @@ impl S3Provider {
                     .public_probe
                     .execute(
                         request,
-                        &self.browser_origin,
+                        &self.current_origin(),
                         Some((body, PROBE_PART_BYTES)),
                     )
                     .await
@@ -316,7 +316,7 @@ impl S3Provider {
             _ => None,
         };
         let (status, diagnosis) = match &preflights {
-            Ok(preflights) => cors_verdict(&self.browser_origin, preflights, actual),
+            Ok(preflights) => cors_verdict(&self.current_origin(), preflights, actual),
             Err(ProbeFailure::Unreachable) => (
                 CheckStatus::Info,
                 Some(Diagnosis::PublicEndpointUnreachable),
@@ -361,7 +361,7 @@ impl S3Provider {
     }
 
     async fn preflights(&self, request: &PresignedRequest) -> Result<Preflights, ProbeFailure> {
-        let origin = &self.browser_origin;
+        let origin = &self.current_origin();
         let put = self
             .public_probe
             .preflight(request, origin, &Method::PUT)

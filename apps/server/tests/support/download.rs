@@ -86,10 +86,17 @@ impl Fetcher {
             .client
             .request(method, self.base.join(path.trim_start_matches('/'))?);
         if let Some(creds) = creds {
+            // Behind a TLS proxy the browser is on https, where it keeps the
+            // session cookies only under their `__Host-` names.
+            let tls = headers.iter().any(|(name, value)| {
+                name.eq_ignore_ascii_case("x-forwarded-proto")
+                    && value.eq_ignore_ascii_case("https")
+            });
+            let prefix = if tls { "__Host-" } else { "" };
             request = request.header(
                 COOKIE,
                 format!(
-                    "palmyra_session={}; palmyra_csrf={}",
+                    "{prefix}palmyra_session={}; {prefix}palmyra_csrf={}",
                     creds.session, creds.csrf
                 ),
             );
@@ -158,10 +165,6 @@ pub fn sha256(bytes: &[u8]) -> Vec<u8> {
 
 pub fn content_path(file_id: &str) -> String {
     format!("/api/v1/files/{file_id}/content")
-}
-
-pub fn preview_path(file_id: &str) -> String {
-    format!("/api/v1/files/{file_id}/preview")
 }
 
 pub async fn upload_local(world: &TusWorld, name: &str, size: u64) -> Result<String> {

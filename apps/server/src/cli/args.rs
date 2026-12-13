@@ -88,6 +88,15 @@ pub enum AdminCommand {
         #[arg(value_name = "USER")]
         user: String,
     },
+    /// Put the network settings back to their defaults: clear the public URL,
+    /// turn local network access back on and clear the extra local names.
+    ///
+    /// Use it when a network setting locks you out. `PALMYRA_BASE_URL` and
+    /// `PALMYRA_LAN_ACCESS`, when set, still win. Refuses to run while a
+    /// Palmyra server is using the data directory: stop it first. The former
+    /// name `reset-public-url` still works.
+    #[command(alias = "reset-public-url")]
+    ResetNetwork,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Subcommand)]
@@ -168,7 +177,7 @@ mod tests {
         let admin = root
             .find_subcommand("admin")
             .expect("admin command is registered");
-        assert_eq!(subcommand_names(admin), ["recover"]);
+        assert_eq!(subcommand_names(admin), ["recover", "reset-network"]);
 
         let user = root
             .find_subcommand("user")
@@ -204,6 +213,17 @@ mod tests {
                 }
             })
         );
+
+        for name in ["reset-network", "reset-public-url"] {
+            let network = Cli::try_parse_from(["palmyra", "admin", name]).unwrap();
+            assert_eq!(
+                network.command,
+                Some(Command::Admin {
+                    command: AdminCommand::ResetNetwork
+                }),
+                "{name}"
+            );
+        }
 
         let id = "01996fc4-6a33-7c1e-9d2b-4f1a8e3c5b7d";
         let reset = Cli::try_parse_from(["palmyra", "user", "reset-password", id]).unwrap();

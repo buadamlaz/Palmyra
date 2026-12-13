@@ -5,7 +5,9 @@ use serde::Serialize;
 use serde_json::Value;
 use utoipa::ToSchema;
 
+use super::address::{display, PublicAddress};
 use super::groups::general::GeneralSettings;
+use super::groups::network::{NetworkSettings, NetworkValues, LAN_HOSTNAMES_KEY, PUBLIC_URL_KEY};
 use super::groups::public_links::PublicLinkSettings;
 use super::groups::quotas::QuotaSettings;
 use super::groups::security::{
@@ -28,6 +30,7 @@ use crate::features::audit::model::{
 };
 use crate::features::audit::service::AuditService;
 use crate::features::auth::sessions::AuthenticatedPrincipal;
+use crate::features::branding::admin::AdminBranding;
 use crate::features::email::transport::SmtpConfig;
 use crate::features::identity_providers::password_login::{
     assert_safe_sso_after_change, Projection, SsoGuardError,
@@ -45,23 +48,16 @@ pub struct AdminSettings {
     #[schema(rename = "public-links")]
     pub public_links: PublicLinkSettings,
     pub smtp: SmtpSettings,
-}
-
-impl From<&AppSettings> for AdminSettings {
-    fn from(settings: &AppSettings) -> Self {
-        Self {
-            general: GeneralSettings::from(settings),
-            security: SecuritySettings::from(settings),
-            quotas: QuotaSettings::from(settings),
-            public_links: PublicLinkSettings::from(settings),
-            smtp: SmtpSettings::from(settings),
-        }
-    }
+    pub network: NetworkSettings,
+    /// Read-only here: the logo is replaced with `PUT /api/v1/admin/branding/logo`
+    /// and restored with `DELETE` on the same path.
+    pub branding: AdminBranding,
 }
 
 #[derive(Debug)]
 pub enum AdminSettingsError {
     Patch(PatchError),
+    PublicUrlLocked,
     SsoGuard(SsoGuardError),
     Settings(SettingsError),
     Audit(AuditError),
@@ -73,6 +69,7 @@ impl AdminSettingsError {
     pub const fn kind(&self) -> &'static str {
         match self {
             Self::Patch(_) => "admin_settings_patch_rejected",
+            Self::PublicUrlLocked => "admin_settings_public_url_locked",
             Self::SsoGuard(error) => error.kind(),
             Self::Settings(error) => error.kind(),
             Self::Audit(error) => error.kind(),
@@ -103,6 +100,7 @@ impl AdminSettingsError {
                     .with_detail("key", *field)
                     .with_detail("floor", *floor)
             }
+            Self::PublicUrlLocked => ApiError::new(ErrorCode::PublicUrlLocked),
             Self::SsoGuard(error) => error.api_error(),
             Self::Db(error)
             | Self::Settings(SettingsError::Db(error))
@@ -116,6 +114,9 @@ impl fmt::Display for AdminSettingsError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
             Self::Patch(error) => write!(f, "the settings patch was rejected: {error:?}"),
+            Self::PublicUrlLocked => {
+                f.write_str("the public URL is set by PALMYRA_BASE_URL and cannot be changed")
+            }
             Self::SsoGuard(error) => write!(f, "{error}"),
             Self::Settings(error) => write!(f, "settings operation failed: {error}"),
             Self::Audit(error) => write!(f, "settings audit failed: {error}"),
@@ -166,11 +167,20 @@ impl From<PatchError> for AdminSettingsError {
     }
 }
 
+/// What the `network` group shows beside its stored members.
+#[derive(Debug, Clone)]
+pub struct NetworkContext {
+    pub address: PublicAddress,
+    pub trust_proxy_configured: bool,
+}
+
 #[derive(Clone)]
 pub struct AdminSettingsService {
     settings: SettingsService,
     clock: Arc<dyn Clock>,
     audit: AuditService,
+    address: PublicAddress,
+    trust_proxy_configured: bool,
 }
 
 impl fmt::Debug for AdminSettingsService {
@@ -181,16 +191,54 @@ impl fmt::Debug for AdminSettingsService {
 }
 
 impl AdminSettingsService {
-    pub fn new(settings: SettingsService, clock: Arc<dyn Clock>, audit: AuditService) -> Self {
+    pub fn new(
+        settings: SettingsService,
+        clock: Arc<dyn Clock>,
+        audit: AuditService,
+        network: NetworkContext,
+    ) -> Self {
         Self {
             settings,
             clock,
             audit,
+            address: network.address,
+            trust_proxy_configured: network.trust_proxy_configured,
         }
     }
 
     pub fn all(&self) -> AdminSettings {
-        AdminSettings::from(self.settings.current().as_ref())
+        let settings = self.settings.current();
+        let settings = settings.as_ref();
+        AdminSettings {
+            general: GeneralSettings::from(settings),
+            security: SecuritySettings::from(settings),
+            quotas: QuotaSettings::from(settings),
+            public_links: PublicLinkSettings::from(settings),
+            smtp: SmtpSettings::from(settings),
+            network: self.network_of(settings),
+            branding: AdminBranding::from(settings),
+        }
+    }
+
+    pub fn network(&self) -> NetworkSettings {
+        self.network_of(self.settings.current().as_ref())
+    }
+
+    fn network_of(&self, settings: &AppSettings) -> NetworkSettings {
+        let values = NetworkValues::from(settings);
+        NetworkSettings {
+            public_url: values.public_url,
+            lan_access_enabled: if self.address.lan_access_locked() {
+                self.address.snapshot().lan_access_enabled
+            } else {
+                values.lan_access_enabled
+            },
+            lan_hostnames: values.lan_hostnames,
+            public_url_locked: self.address.locked(),
+            lan_access_locked: self.address.lan_access_locked(),
+            effective_public_url: display(&self.address.effective()),
+            trust_proxy_configured: self.trust_proxy_configured,
+        }
     }
 
     pub fn general(&self) -> GeneralSettings {
@@ -243,6 +291,9 @@ impl AdminSettingsService {
                 if group == SettingsGroup::Smtp {
                     check_smtp_usable(&rows, &keys, &effective)?;
                 }
+                if group == SettingsGroup::Network {
+                    self.check_network(&current, &effective)?;
+                }
                 let disables_providers = effective.iter().any(|transition| {
                     transition.change.field.key == AUTH_PROVIDERS_ENABLED_KEY
                         && transition.change.stored() == Stored::Flag(false)
@@ -284,8 +335,13 @@ impl AdminSettingsService {
                     Stored::Integer(number) => SettingValueInput::Integer(*number),
                     Stored::Text(text) => SettingValueInput::String(text),
                     Stored::Secret(secret) => SettingValueInput::Secret(secret.expose_secret()),
-                    Stored::Null => SettingValueInput::Null,
+                    Stored::List(_) | Stored::Null => SettingValueInput::Null,
                 };
+                let list = match &to {
+                    Stored::List(entries) => Some(Value::from(entries.clone())),
+                    _ => None,
+                };
+                let input = list.as_ref().map_or(input, SettingValueInput::Json);
                 self.settings
                     .write_setting(tx, change.field.key, input, Some(applied.admin_id))
                     .await?;
@@ -303,6 +359,57 @@ impl AdminSettingsService {
             )
             .with_client(applied.client.clone());
         self.audit.record_in_tx(tx, &event).await?;
+        Ok(())
+    }
+}
+
+impl AdminSettingsService {
+    // The operator's base URL wins, so the setting cannot be changed under it;
+    // and a local name equal to the public host would make it both.
+    fn check_network(
+        &self,
+        current: &AppSettings,
+        effective: &[Transition<'_>],
+    ) -> Result<(), AdminSettingsError> {
+        let requested = |key: &str| {
+            effective
+                .iter()
+                .find(|transition| transition.change.field.key == key)
+                .map(|transition| transition.change.stored())
+        };
+        let public_url = requested(PUBLIC_URL_KEY);
+        if public_url.is_some() && self.address.locked() {
+            return Err(AdminSettingsError::PublicUrlLocked);
+        }
+        let public_host = if self.address.locked() {
+            self.address.operator().url().host_str().map(str::to_owned)
+        } else {
+            match &public_url {
+                Some(Stored::Text(text)) => url::Url::parse(text)
+                    .ok()
+                    .and_then(|url| url.host_str().map(str::to_owned)),
+                Some(_) => None,
+                None => current
+                    .general
+                    .public_url
+                    .as_ref()
+                    .and_then(|url| url.host_str().map(str::to_owned)),
+            }
+        };
+        let hostnames_changed = requested(LAN_HOSTNAMES_KEY);
+        let hostnames = match &hostnames_changed {
+            Some(Stored::List(entries)) => entries.clone(),
+            _ => current.general.lan_hostnames.clone(),
+        };
+        let public_host = public_host.map(|host| host.trim_end_matches('.').to_ascii_lowercase());
+        if public_host.is_some_and(|host| hostnames.contains(&host)) {
+            let field = if hostnames_changed.is_some() {
+                "lanHostnames"
+            } else {
+                "publicUrl"
+            };
+            return Err(PatchError::Invalid { field }.into());
+        }
         Ok(())
     }
 }
@@ -400,7 +507,20 @@ fn audit_spec(
         (SettingsGroup::Smtp, ..) => {
             actions::smtp_settings_changed(key, &from.audit(), &to.audit())
         }
+        (SettingsGroup::Network, PUBLIC_URL_KEY, ..) => {
+            actions::public_url_changed(text_of(from), text_of(to))
+        }
+        (SettingsGroup::Network, ..) => {
+            actions::security_policy_changed(key, &from.audit(), &to.audit())
+        }
         _ => actions::setting_value_changed(key, &from.audit(), &to.audit()),
+    }
+}
+
+fn text_of(stored: &Stored) -> Option<&str> {
+    match stored {
+        Stored::Text(text) => Some(text),
+        _ => None,
     }
 }
 

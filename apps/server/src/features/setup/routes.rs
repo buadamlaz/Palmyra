@@ -7,7 +7,8 @@ use utoipa_axum::routes;
 
 use super::error::SetupError;
 use super::model::{
-    Bootstrap, BootstrapProvider, SetupInput, SetupRequest, SetupResponse, SetupStatus,
+    Bootstrap, BootstrapAccessScope, BootstrapProvider, SetupInput, SetupRequest, SetupResponse,
+    SetupStatus,
 };
 use super::service::SetupService;
 use crate::app::auth_class::AuthClass;
@@ -20,6 +21,7 @@ use crate::infra::http::error::{ApiError, ApiErrorBody, JSON_CONTENT_TYPE};
 use crate::infra::http::json;
 use crate::infra::http::proxy::ResolvedClient;
 use crate::infra::http::request_id::{tag_error, RequestId};
+use crate::infra::http::scope::{single_sign_on_allowed, AccessScope, RequestScope};
 
 pub const BOOTSTRAP_ROUTE: RoutePolicy = RoutePolicy::new(
     AuthClass::Public,
@@ -63,7 +65,17 @@ pub fn routes() -> Routes<AppState> {
 )]
 async fn bootstrap(State(state): State<AppState>, request: Request) -> Response {
     let mut payload = Bootstrap::from_settings(&state.settings().load());
-    if let Some(providers) = request.extensions().get::<IdentityProviderService>() {
+    let scope = RequestScope::of(request.extensions());
+    payload.public_url = scope.and_then(RequestScope::public_url_text);
+    payload.access_scope = match scope.map(RequestScope::access) {
+        Some(AccessScope::Public) => BootstrapAccessScope::Public,
+        _ => BootstrapAccessScope::Local,
+    };
+    let providers = request
+        .extensions()
+        .get::<IdentityProviderService>()
+        .filter(|_| single_sign_on_allowed(request.extensions()));
+    if let Some(providers) = providers {
         match providers.login_providers().await {
             Ok(enabled) => {
                 payload.providers = enabled.iter().map(BootstrapProvider::from).collect()
@@ -108,7 +120,11 @@ async fn bootstrap(State(state): State<AppState>, request: Request) -> Response 
     )
 )]
 async fn setup_status(State(state): State<AppState>, request: Request) -> Response {
-    let status = SetupStatus::from_settings(&state.settings().load());
+    let locked = request
+        .extensions()
+        .get::<SetupService>()
+        .and_then(SetupService::locked_public_url);
+    let status = SetupStatus::from_settings(&state.settings().load(), locked);
     json(StatusCode::OK, &status, &request)
 }
 

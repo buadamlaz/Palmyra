@@ -13,6 +13,133 @@ pub const OAUTH_COOKIE: &str = "palmyra_oauth";
 pub const OAUTH_COOKIE_PATH: &str = "/api/v1/auth/providers";
 pub const REVERSE_SHARE_COOKIE_PATH: &str = "/api/v1/public/reverse-shares";
 
+/// On https these cookies travel as `__Host-<name>`: browsers accept that
+/// name only from this exact host over https, with `Path=/` and no `Domain`,
+/// so a sibling subdomain cannot plant or overwrite them (cookie tossing).
+/// The application keeps using the plain names; the edge renames both ways.
+pub const HOST_PREFIX: &str = "__Host-";
+const HOST_BOUND: [&str; 3] = [SESSION_COOKIE, CSRF_COOKIE, DEVICE_COOKIE];
+
+fn host_bound(name: &str) -> bool {
+    HOST_BOUND.contains(&name)
+}
+
+/// Rewrites the request's `Cookie` headers on an https scope: a
+/// `__Host-palmyra_*` cookie is handed to the application under its plain
+/// name, and a plain `palmyra_session`/`palmyra_csrf`/`palmyra_device` is
+/// dropped, because on https only the prefixed one can be trusted to come
+/// from this host. Plain http scopes are left as they are.
+pub fn adopt_host_cookies(headers: &mut HeaderMap, secure: bool) {
+    if !secure || !headers.contains_key(COOKIE) {
+        return;
+    }
+    let mut kept = Vec::new();
+    for header in headers.get_all(COOKIE) {
+        let Ok(line) = header.to_str() else {
+            continue;
+        };
+        for pair in line.split(';') {
+            let pair = pair.trim();
+            let name = pair.split_once('=').map_or(pair, |(name, _)| name.trim());
+            if host_bound(name) {
+                continue;
+            }
+            match name.strip_prefix(HOST_PREFIX) {
+                Some(plain) if host_bound(plain) => {
+                    kept.push(pair[HOST_PREFIX.len()..].to_owned());
+                }
+                _ if pair.is_empty() => {}
+                _ => kept.push(pair.to_owned()),
+            }
+        }
+    }
+    headers.remove(COOKIE);
+    if kept.is_empty() {
+        return;
+    }
+    if let Ok(value) = HeaderValue::from_str(&kept.join("; ")) {
+        headers.insert(COOKIE, value);
+    }
+}
+
+/// Test support for harnesses that play the browser: on an https scope a
+/// browser keeps and sends the host-bound cookies only under their
+/// `__Host-` names.
+#[cfg(test)]
+pub(crate) mod browser {
+    use http::header::{COOKIE, HOST};
+    use http::{HeaderMap, HeaderValue};
+
+    use super::{host_bound, HOST_PREFIX};
+
+    /// The name a browser keeps for the cookie `name` on a scope.
+    pub(crate) fn name(name: &str, secure: bool) -> String {
+        if secure && host_bound(name) {
+            format!("{HOST_PREFIX}{name}")
+        } else {
+            name.to_owned()
+        }
+    }
+
+    /// True when `request` is addressed to the host of an https `base`, the
+    /// scope on which the browser uses the `__Host-` names.
+    pub(crate) fn https_request_to<B>(request: &http::Request<B>, base: &str) -> bool {
+        let Ok(url) = url::Url::parse(base) else {
+            return false;
+        };
+        let Some(host) = url.host_str().filter(|_| url.scheme() == "https") else {
+            return false;
+        };
+        let expected = match url.port() {
+            Some(port) => format!("{host}:{port}"),
+            None => host.to_owned(),
+        };
+        let requested = request
+            .uri()
+            .authority()
+            .map(|authority| authority.as_str().to_owned())
+            .or_else(|| {
+                request
+                    .headers()
+                    .get(HOST)
+                    .and_then(|value| value.to_str().ok())
+                    .map(str::to_owned)
+            });
+        requested.is_some_and(|requested| requested.eq_ignore_ascii_case(&expected))
+    }
+
+    /// Renames the plain session, CSRF and device cookies of a request to the
+    /// `__Host-` names a browser sends on https; other cookies stay as they are.
+    pub(crate) fn send_host_names(headers: &mut HeaderMap) {
+        let lines: Vec<String> = headers
+            .get_all(COOKIE)
+            .iter()
+            .filter_map(|value| value.to_str().ok())
+            .map(|line| {
+                line.split(';')
+                    .map(str::trim)
+                    .filter(|pair| !pair.is_empty())
+                    .map(|pair| {
+                        let name = pair.split_once('=').map_or(pair, |(name, _)| name);
+                        if host_bound(name) {
+                            format!("{HOST_PREFIX}{pair}")
+                        } else {
+                            pair.to_owned()
+                        }
+                    })
+                    .collect::<Vec<_>>()
+                    .join("; ")
+            })
+            .collect();
+        headers.remove(COOKIE);
+        for line in lines {
+            if let Ok(value) = HeaderValue::from_str(&line) {
+                headers.append(COOKIE, value);
+            }
+        }
+    }
+}
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct CookiePolicy {
     secure: bool,
@@ -20,8 +147,12 @@ pub struct CookiePolicy {
 
 impl CookiePolicy {
     pub fn from_base_url(base_url: &PublicBaseUrl) -> Self {
+        Self::from_url(base_url.url())
+    }
+
+    pub fn from_url(base_url: &url::Url) -> Self {
         Self {
-            secure: base_url.url().scheme() == "https",
+            secure: base_url.scheme() == "https",
         }
     }
 
@@ -229,6 +360,59 @@ pub fn sets(headers: &HeaderMap, name: &str) -> bool {
             .next()
             .is_some_and(|candidate| candidate == name.as_bytes())
     })
+}
+
+/// Makes every `Set-Cookie` of a response carry `Secure` exactly when the
+/// request's scope says so. Cookies are rendered with the instance-wide flag;
+/// the edge settles it per request, because one instance answers on an https
+/// public address and on plain-http local addresses alike.
+pub fn enforce_secure_flag(headers: &mut HeaderMap, secure: bool) {
+    if !headers.contains_key(SET_COOKIE) {
+        return;
+    }
+    let rewritten: Vec<HeaderValue> = headers
+        .get_all(SET_COOKIE)
+        .iter()
+        .map(|value| with_secure_flag(value, secure))
+        .collect();
+    headers.remove(SET_COOKIE);
+    for value in rewritten {
+        headers.append(SET_COOKIE, value);
+    }
+}
+
+fn with_secure_flag(value: &HeaderValue, secure: bool) -> HeaderValue {
+    let Ok(text) = value.to_str() else {
+        return value.clone();
+    };
+    let mut parts = text.split(';').map(str::trim);
+    let Some(pair) = parts.next() else {
+        return value.clone();
+    };
+    let renamed;
+    let pair = match pair.split_once('=') {
+        Some((name, _)) if secure && host_bound(name) => {
+            renamed = format!("{HOST_PREFIX}{pair}");
+            renamed.as_str()
+        }
+        _ => pair,
+    };
+    let mut attributes: Vec<&str> = parts
+        .filter(|attribute| !attribute.eq_ignore_ascii_case("secure"))
+        .collect();
+    if secure {
+        let at = attributes
+            .iter()
+            .position(|attribute| attribute.eq_ignore_ascii_case("httponly"))
+            .unwrap_or(attributes.len());
+        attributes.insert(at, "Secure");
+    }
+    let mut rendered = pair.to_owned();
+    for attribute in attributes {
+        rendered.push_str("; ");
+        rendered.push_str(attribute);
+    }
+    HeaderValue::from_str(&rendered).unwrap_or_else(|_| value.clone())
 }
 
 pub fn append_header_value(headers: &mut HeaderMap, value: HeaderValue) {
@@ -500,5 +684,132 @@ mod tests {
 
         headers.append(COOKIE, HeaderValue::from_static("palmyra_session=two"));
         assert_eq!(read(&headers, SESSION_COOKIE), Err(CookieError::Duplicate));
+    }
+
+    #[test]
+    fn unit_secure_flag_follows_the_request_scope() {
+        let mut headers = HeaderMap::new();
+        headers.append(
+            SET_COOKIE,
+            HeaderValue::from_static(
+                "palmyra_session=a; Path=/; Max-Age=60; SameSite=Lax; Secure; HttpOnly",
+            ),
+        );
+        headers.append(
+            SET_COOKIE,
+            HeaderValue::from_static("palmyra_csrf=b; Path=/; SameSite=Strict"),
+        );
+        super::enforce_secure_flag(&mut headers, false);
+        let plain: Vec<&str> = headers
+            .get_all(SET_COOKIE)
+            .iter()
+            .map(|value| value.to_str().unwrap())
+            .collect();
+        assert_eq!(
+            plain,
+            [
+                "palmyra_session=a; Path=/; Max-Age=60; SameSite=Lax; HttpOnly",
+                "palmyra_csrf=b; Path=/; SameSite=Strict"
+            ]
+        );
+        super::enforce_secure_flag(&mut headers, true);
+        let secure: Vec<&str> = headers
+            .get_all(SET_COOKIE)
+            .iter()
+            .map(|value| value.to_str().unwrap())
+            .collect();
+        assert_eq!(
+            secure,
+            [
+                "__Host-palmyra_session=a; Path=/; Max-Age=60; SameSite=Lax; Secure; HttpOnly",
+                "__Host-palmyra_csrf=b; Path=/; SameSite=Strict; Secure"
+            ]
+        );
+        super::enforce_secure_flag(&mut headers, true);
+        assert_eq!(headers.get_all(SET_COOKIE).iter().count(), 2);
+        assert_eq!(
+            headers
+                .get_all(SET_COOKIE)
+                .iter()
+                .filter(|value| value.to_str().unwrap().matches("Secure").count() == 1)
+                .count(),
+            2
+        );
+    }
+
+    #[test]
+    fn unit_secure_flag_leaves_responses_without_cookies_alone() {
+        let mut headers = HeaderMap::new();
+        super::enforce_secure_flag(&mut headers, true);
+        assert!(headers.is_empty());
+    }
+
+    #[test]
+    fn unit_secure_flag_prefixes_only_the_host_bound_cookies() {
+        let mut headers = HeaderMap::new();
+        for value in [
+            "palmyra_device=d; Path=/; SameSite=Lax; HttpOnly",
+            "palmyra_oauth=o; Path=/api/v1/auth/providers; SameSite=Lax; HttpOnly",
+            "palmyra_share_grant=g; Path=/; HttpOnly",
+        ] {
+            headers.append(SET_COOKIE, HeaderValue::from_static(value));
+        }
+        super::enforce_secure_flag(&mut headers, true);
+        let names: Vec<&str> = headers
+            .get_all(SET_COOKIE)
+            .iter()
+            .map(|value| value.to_str().unwrap().split('=').next().unwrap())
+            .collect();
+        assert_eq!(
+            names,
+            [
+                "__Host-palmyra_device",
+                "palmyra_oauth",
+                "palmyra_share_grant"
+            ]
+        );
+    }
+
+    fn cookie_line(headers: &HeaderMap) -> Vec<&str> {
+        headers
+            .get_all(COOKIE)
+            .iter()
+            .map(|value| value.to_str().unwrap())
+            .collect()
+    }
+
+    #[test]
+    fn unit_adopt_host_cookies_trusts_only_the_prefixed_names_on_https() {
+        let request = "palmyra_session=tossed; __Host-palmyra_session=s; \
+                       __Host-palmyra_csrf=c; palmyra_csrf=tossed; \
+                       __Host-palmyra_device=d; palmyra_oauth=o; other=x";
+        let mut headers = HeaderMap::new();
+        headers.append(COOKIE, HeaderValue::from_static(request));
+        super::adopt_host_cookies(&mut headers, true);
+        assert_eq!(
+            cookie_line(&headers),
+            ["palmyra_session=s; palmyra_csrf=c; palmyra_device=d; palmyra_oauth=o; other=x"]
+        );
+        assert_eq!(
+            read(&headers, SESSION_COOKIE).unwrap().as_deref(),
+            Some("s")
+        );
+
+        let mut tossed_only = HeaderMap::new();
+        tossed_only.append(
+            COOKIE,
+            HeaderValue::from_static("palmyra_session=tossed; palmyra_csrf=tossed"),
+        );
+        super::adopt_host_cookies(&mut tossed_only, true);
+        assert!(tossed_only.get(COOKIE).is_none());
+    }
+
+    #[test]
+    fn unit_adopt_host_cookies_leaves_plain_http_alone() {
+        let request = "palmyra_session=s; __Host-palmyra_csrf=c";
+        let mut headers = HeaderMap::new();
+        headers.append(COOKIE, HeaderValue::from_static(request));
+        super::adopt_host_cookies(&mut headers, false);
+        assert_eq!(cookie_line(&headers), [request]);
     }
 }

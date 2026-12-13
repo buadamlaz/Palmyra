@@ -180,7 +180,7 @@ fn is_safe_return_to(value: &str) -> bool {
 
 impl super::service::IdentityProviderService {
     pub fn cookie_policy(&self) -> CookiePolicy {
-        CookiePolicy::from_base_url(self.base_url())
+        CookiePolicy::from_url(&self.base_url())
     }
 
     /// The public, non-sensitive provider list. When the global provider toggle
@@ -235,7 +235,7 @@ impl super::service::IdentityProviderService {
             }
         }
 
-        let redirect_uri = model::redirect_uri(self.base_url().url(), &provider.slug);
+        let redirect_uri = model::redirect_uri(&self.base_url(), &provider.slug);
         let return_to = match context.purpose {
             AuthorizePurpose::Reauth => context
                 .return_to

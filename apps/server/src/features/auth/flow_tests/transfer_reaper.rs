@@ -12,7 +12,7 @@ use crate::features::transfers::model::SESSION_TTL;
 use crate::features::transfers::reaper::{self, ReapReport, ReaperContext};
 use crate::infra::db::InstanceId;
 use crate::infra::jobs::{Claimant, Dispatcher, Jitter, JobAudit, JobKind, Registry};
-use crate::storage::lifecycle::{self as storage_lifecycle, thumbnails::ThumbnailCache};
+use crate::storage::lifecycle as storage_lifecycle;
 use crate::storage::provider::StorageProvider;
 use crate::storage::staging::StagingStorage;
 
@@ -52,7 +52,6 @@ impl Jobs {
                 rig.stack.pools.clone(),
                 Arc::clone(&clock),
                 provider,
-                ThumbnailCache::under(&rig.root),
                 rig.stack.audit.clone(),
                 false,
             ),

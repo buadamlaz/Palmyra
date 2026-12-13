@@ -7,11 +7,9 @@ use sqlx::Row;
 use time::OffsetDateTime;
 
 use super::error::DownloadError;
-use super::model::{
-    effective_disposition, served_content_type, EntityTag, StoredFile, PRESIGN_TTL,
-};
+use super::model::{served_content_type, EntityTag, StoredFile, PRESIGN_TTL};
 use super::stream::{ContentStream, DownloadPermits};
-use crate::domain::content_disposition::{ContentDisposition, DispositionType};
+use crate::domain::content_disposition::ContentDisposition;
 use crate::domain::http_range::{self, ByteRange, CurrentValidators, RangeDecision};
 use crate::features::files::FileId;
 use crate::features::folders::visibility::folder_hidden_sql;
@@ -62,12 +60,12 @@ pub struct DownloadService {
     pools: DbPools,
     storage: Arc<dyn StorageProvider>,
     permits: DownloadPermits,
+    zip_max_entries: u32,
 }
 
 pub struct DownloadRequest<'a> {
     pub owner: UserId,
     pub file: StoredRef,
-    pub disposition: DispositionType,
     pub headers: &'a HeaderMap,
 }
 
@@ -104,20 +102,23 @@ pub enum Delivery {
     Content(Content),
 }
 
-pub(super) struct Plan {
-    pub content_type: String,
-    pub disposition: DispositionType,
-    pub redirect: bool,
-    pub max_length: Option<u64>,
-}
-
 impl DownloadService {
-    pub fn new(pools: DbPools, storage: Arc<dyn StorageProvider>) -> Self {
+    pub fn new(pools: DbPools, storage: Arc<dyn StorageProvider>, zip_max_entries: u32) -> Self {
         Self {
             pools,
             storage,
             permits: DownloadPermits::production(),
+            zip_max_entries,
         }
+    }
+
+    pub(super) const fn pools(&self) -> &DbPools {
+        &self.pools
+    }
+
+    /// The most entries one archive of My Files may hold.
+    pub(super) const fn zip_max_entries(&self) -> u32 {
+        self.zip_max_entries
     }
 
     pub(super) fn storage(&self) -> Arc<dyn StorageProvider> {
@@ -129,26 +130,11 @@ impl DownloadService {
     }
 
     pub async fn deliver(&self, request: DownloadRequest<'_>) -> Result<Delivery, DownloadError> {
-        let requested = request.disposition;
-        self.serve(request.owner, request.file, request.headers, |stored| {
-            let content_type = served_content_type(&stored.mime_type).to_owned();
-            Ok(Plan {
-                disposition: effective_disposition(requested, &content_type),
-                content_type,
-                redirect: true,
-                max_length: None,
-            })
-        })
-        .await
-    }
-
-    pub(super) async fn serve(
-        &self,
-        owner: UserId,
-        file: StoredRef,
-        headers: &HeaderMap,
-        plan: impl FnOnce(&StoredFile) -> Result<Plan, DownloadError>,
-    ) -> Result<Delivery, DownloadError> {
+        let DownloadRequest {
+            owner,
+            file,
+            headers,
+        } = request;
         let stored = self.resolve(owner, file).await?;
         let configured = self.storage.describe().provider.as_str();
         if stored.provider != configured {
@@ -161,11 +147,10 @@ impl DownloadService {
             ObjectKey::parse(&stored.object_key).map_err(|_| DownloadError::CorruptRecord {
                 column: "object_key",
             })?;
-        let plan = plan(&stored)?;
-        let content_type = plan.content_type;
-        let disposition = ContentDisposition::new(plan.disposition, &stored.name);
+        let content_type = served_content_type(&stored.mime_type).to_owned();
+        let disposition = ContentDisposition::attachment(&stored.name);
 
-        let can_redirect = plan.redirect && self.storage.as_presign().is_some();
+        let can_redirect = self.storage.as_presign().is_some();
         let has_validator_request = headers.contains_key(IF_NONE_MATCH);
         let provider_cannot_decide = headers.contains_key(RANGE) && headers.contains_key(IF_RANGE);
 
@@ -217,12 +202,6 @@ impl DownloadService {
             },
             stat.size,
         );
-        if let (Some(limit), Some(length)) = (plan.max_length, decided_length(&decision, stat.size))
-        {
-            if length > limit {
-                return Err(DownloadError::PreviewTooLarge { limit });
-            }
-        }
         let tags = [Some(representation.etag.as_str()), provider_tag.as_deref()];
         if tags
             .into_iter()
@@ -354,14 +333,6 @@ impl DownloadService {
             }
         }
         failure
-    }
-}
-
-fn decided_length(decision: &RangeDecision, size: u64) -> Option<u64> {
-    match decision {
-        RangeDecision::Full => Some(size),
-        RangeDecision::Partial(range) => Some(range.length()),
-        RangeDecision::Unsatisfiable(_) => None,
     }
 }
 
