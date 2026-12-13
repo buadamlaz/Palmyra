@@ -22,6 +22,15 @@ expect_used = "warn"
 # hash takes seconds, so parallel tests hit request deadlines. Optimise just
 # these crates in dev and test builds; everything else stays fast to compile.
 
+# Used for the published container image: about 30% smaller and a little
+# faster than `release`, at the cost of a much slower build. Local builds and
+# CI keep the quicker `release` profile.
+[profile.dist]
+inherits = "release"
+lto = "fat"
+codegen-units = 1
+strip = "symbols"
+
 [profile.dev.package.argon2]
 opt-level = 3
 

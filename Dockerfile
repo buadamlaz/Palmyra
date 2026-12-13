@@ -20,11 +20,11 @@ COPY tests/stress tests/stress
 COPY apps/web/src/app/i18n apps/web/src/app/i18n
 COPY apps/web/public/branding apps/web/public/branding
 COPY --from=web-builder /workspace/apps/web/dist apps/web/dist
-RUN cargo build --release --locked --package palmyra-server --bin palmyra && mkdir /data-root
+RUN cargo build --profile dist --locked --package palmyra-server --bin palmyra && mkdir /data-root
 
 FROM gcr.io/distroless/cc-debian13:nonroot@sha256:147226966a55b5d45e282d5c504872f2b0abcc2ef2a3a7eba44f8e175f872bdd
 
-COPY --from=rust-builder /workspace/target/release/palmyra /usr/local/bin/palmyra
+COPY --from=rust-builder /workspace/target/dist/palmyra /usr/local/bin/palmyra
 COPY --from=rust-builder --chown=10001:10001 /data-root /data
 
 USER 10001:10001
