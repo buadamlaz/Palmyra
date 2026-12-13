@@ -405,24 +405,33 @@ describe("TUS 1.0 supported surface against a real Palmyra process", () => {
     expect(stillAlices.status).toBe(200);
   });
 
-  it("builds Location only from the configured base URL", async () => {
+  it("refuses a forged Host before routing and builds Location only from the configured base URL", async () => {
     const payload = randomBytes(10);
     const item = await planned(alice, "host.bin", payload.length);
-    const response = await palmyra.raw("POST", TUS_PATH, {
-      headers: authenticated(alice, {
-        host: "evil.example",
-        "x-forwarded-host": "evil.example",
-        "x-forwarded-proto": "https",
-        "upload-length": "10",
-        "upload-metadata": [
-          `filename ${Buffer.from(item.name).toString("base64")}`,
-          `transferSessionId ${Buffer.from(item.sessionId).toString("base64")}`,
-          `itemId ${Buffer.from(item.itemId).toString("base64")}`,
-        ].join(","),
-      }),
-    });
-    expect(response.status).toBe(201);
-    expect(response.headers.location).toMatch(
+    const create = (extra: Record<string, string>) =>
+      palmyra.raw("POST", TUS_PATH, {
+        headers: authenticated(alice, {
+          ...extra,
+          "upload-length": "10",
+          "upload-metadata": [
+            `filename ${Buffer.from(item.name).toString("base64")}`,
+            `transferSessionId ${Buffer.from(item.sessionId).toString("base64")}`,
+            `itemId ${Buffer.from(item.itemId).toString("base64")}`,
+          ].join(","),
+        }),
+      });
+
+    // A Host that is neither the public nor a local address never reaches the
+    // TUS handler (421), so it cannot leak into a Location header.
+    const forged = await create({ host: "evil.example" });
+    expect(forged.status).toBe(421);
+    expect(forged.headers.location).toBeUndefined();
+
+    // A forwarded host never changes Location either. (No x-forwarded-proto:
+    // this test talks to Palmyra over loopback, which counts as a local proxy.)
+    const forwarded = await create({ "x-forwarded-host": "evil.example" });
+    expect(forwarded.status).toBe(201);
+    expect(forwarded.headers.location).toMatch(
       new RegExp(`^${palmyra.baseUrl}${TUS_PATH}/`),
     );
   });
