@@ -89,8 +89,9 @@ function UserDetail({ userId }: { userId: string }) {
         </Flex>
         <Flex vertical gap={token.margin} style={{ flex: 1, minWidth: 0, width: "100%" }}>
           <StorageCard user={detail} />
-          <SessionsCard userId={detail.id} />
+          {/* Actions first: a long session list must not push them out of reach. */}
           <DangerZone user={detail} />
+          <SessionsCard userId={detail.id} />
         </Flex>
       </Flex>
     </section>

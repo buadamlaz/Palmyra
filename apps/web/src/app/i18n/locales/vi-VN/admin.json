@@ -573,8 +573,6 @@
       "failedAt": "Dừng ở: {{stage}} (thử với {{mode}})."
     },
     "groups": {
-      "server": "Máy chủ",
-      "serverHint": "Nơi Palmyra kết nối để gửi e-mail.",
       "auth": "Xác thực",
       "authHint": "Tài khoản Palmyra dùng để đăng nhập vào máy chủ thư.",
       "sender": "Người gửi",

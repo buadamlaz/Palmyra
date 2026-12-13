@@ -12,7 +12,7 @@ import { FormField } from "../../../shared/ui/FormField";
 import { useSetUserQuota } from "../api/mutations";
 import { useSettings } from "../api/queries";
 import type { QuotaMode, QuotaOverrideRequest, UserDetail } from "../types";
-import { FeedbackAlerts, useActionFeedback } from "./ActionFeedback";
+import { FeedbackAlerts, SavedStatus, useActionFeedback } from "./ActionFeedback";
 import { BytesInput, type BytesValue, bytesOf, isWithinByteRange } from "./BytesInput";
 import { FactList } from "./FactList";
 import { Section } from "./Section";
@@ -187,7 +187,7 @@ function StorageCardBody({ user, instanceDefault }: StorageCardBodyProps) {
               <Typography.Text strong id={`${idPrefix}-override`}>
                 {t("detail.storage.overrideTitle")}
               </Typography.Text>
-              <FeedbackAlerts feedback={feedback} noticeKey={() => "detail.storage.saved"} />
+              <FeedbackAlerts feedback={feedback} />
               {policy?.belowCurrentUsage === true && feedback.notice === "saved" ? (
                 <Alert
                   type="warning"
@@ -242,6 +242,7 @@ function StorageCardBody({ user, instanceDefault }: StorageCardBodyProps) {
                 {t("detail.storage.noBypass")}
               </Typography.Text>
               <FormActions>
+                <SavedStatus feedback={feedback} dirty={isDirty} noticeKey="detail.storage.saved" />
                 <Button
                   icon={<IconDeviceFloppy {...ICON} />}
                   type="primary"

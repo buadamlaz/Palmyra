@@ -11,7 +11,7 @@ import { splitBytes } from "../../../shared/format/bytes";
 import { FormField } from "../../../shared/ui/FormField";
 import { useUpdateQuotaSettings } from "../api/mutations";
 import type { QuotaPatch, QuotaSettings } from "../types";
-import { FeedbackAlerts, useActionFeedback } from "./ActionFeedback";
+import { FeedbackAlerts, SavedStatus, useActionFeedback } from "./ActionFeedback";
 import {
   isWithinByteRange,
   OptionalBytesInput,
@@ -127,7 +127,7 @@ export function QuotaSettingsForm({ settings }: { settings: QuotaSettings }) {
     >
       <Form layout="vertical" component={false} requiredMark={false} disabled={pending}>
         <Flex vertical gap={token.marginXXS}>
-          <FeedbackAlerts feedback={feedback} noticeKey={() => "settings.saved"} />
+          <FeedbackAlerts feedback={feedback} />
           {QUOTA_KEYS.map((key) => (
             <FormField
               key={key}
@@ -153,6 +153,7 @@ export function QuotaSettingsForm({ settings }: { settings: QuotaSettings }) {
             </FormField>
           ))}
           <FormActions>
+            <SavedStatus feedback={feedback} dirty={isDirty} noticeKey="settings.saved" />
             <Button
               icon={<IconDeviceFloppy {...ICON} />}
               type="primary"

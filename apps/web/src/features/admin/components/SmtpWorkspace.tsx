@@ -30,7 +30,7 @@ import {
   type SmtpTestResult,
   type SmtpUnsavedSettings,
 } from "../types";
-import { FeedbackAlerts, useActionFeedback } from "./ActionFeedback";
+import { FeedbackAlerts, SavedStatus, useActionFeedback } from "./ActionFeedback";
 import { ConfirmDialog } from "./ConfirmDialog";
 import { detailText } from "./feedback";
 import { Section } from "./Section";
@@ -233,6 +233,7 @@ export function SmtpWorkspace({ settings }: { settings: SmtpSettings }) {
   } = useForm<SmtpValues>({ resolver: zodResolver(schema), defaultValues: valuesOf(settings) });
   const enabled = useWatch({ control, name: "enabled" });
   const noAuth = useWatch({ control, name: "noAuth" });
+  const security = useWatch({ control, name: "security" });
   const clearPassword = useWatch({ control, name: "clearPassword" });
   const typedPassword = useWatch({ control, name: "password" }) !== "";
 
@@ -304,7 +305,7 @@ export function SmtpWorkspace({ settings }: { settings: SmtpSettings }) {
   const pending = update.isPending;
   const locked = pending;
 
-  const groupHeading = (key: "server" | "auth" | "sender") => (
+  const groupHeading = (key: "auth" | "sender") => (
     <Flex vertical gap={2} style={{ marginTop: token.marginXS, marginBottom: token.marginSM }}>
       <Typography.Text strong>{t(`smtp.groups.${key}`)}</Typography.Text>
       <Typography.Text type="secondary" style={{ fontSize: token.fontSizeSM }}>
@@ -350,7 +351,7 @@ export function SmtpWorkspace({ settings }: { settings: SmtpSettings }) {
         >
           <Form layout="vertical" component={false} requiredMark={false} disabled={locked}>
             <Flex vertical gap={token.marginXXS}>
-              <FeedbackAlerts feedback={feedback} noticeKey={() => "settings.saved"} />
+              <FeedbackAlerts feedback={feedback} />
               <Controller
                 name="enabled"
                 control={control}
@@ -379,7 +380,6 @@ export function SmtpWorkspace({ settings }: { settings: SmtpSettings }) {
               {/* Switched off, nothing below the switch is needed: the fields appear when it is on. */}
               {enabled ? (
                 <>
-                  {groupHeading("server")}
                   <Flex gap={token.marginSM} wrap>
                     <div style={{ flex: "2 1 260px" }}>
                       <FormField
@@ -456,11 +456,14 @@ export function SmtpWorkspace({ settings }: { settings: SmtpSettings }) {
                       </FormField>
                     </div>
                   </Flex>
-                  {flag(
-                    "allowSelfSignedCertificate",
-                    t("smtp.fields.allowSelfSigned"),
-                    t("smtp.fields.allowSelfSignedHint"),
-                  )}
+                  {/* Certificates only matter once the connection is encrypted. */}
+                  {security === "none"
+                    ? null
+                    : flag(
+                        "allowSelfSignedCertificate",
+                        t("smtp.fields.allowSelfSigned"),
+                        t("smtp.fields.allowSelfSignedHint"),
+                      )}
                   {groupHeading("auth")}
                   {flag("noAuth", t("smtp.fields.noAuth"))}
                   <Flex gap={token.marginSM} wrap>
@@ -612,6 +615,7 @@ export function SmtpWorkspace({ settings }: { settings: SmtpSettings }) {
               ) : null}
               <div style={{ marginTop: token.marginXS }}>
                 <FormActions>
+                  <SavedStatus feedback={feedback} dirty={isDirty} noticeKey="settings.saved" />
                   <Button
                     icon={<IconDeviceFloppy {...ICON} />}
                     type="primary"

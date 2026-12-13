@@ -12,7 +12,7 @@ import { formatDateTime } from "../../../shared/format/dateTime";
 import { FormField } from "../../../shared/ui/FormField";
 import { useUpdateUser } from "../api/mutations";
 import type { UpdateUserRequest, UserDetail } from "../types";
-import { FeedbackAlerts, useActionFeedback } from "./ActionFeedback";
+import { FeedbackAlerts, SavedStatus, useActionFeedback } from "./ActionFeedback";
 import { invalidFields } from "./feedback";
 import { Section } from "./Section";
 
@@ -122,7 +122,7 @@ export function IdentityCard({ user }: { user: UserDetail }) {
       >
         <Form layout="vertical" component={false} requiredMark={false} disabled={pending}>
           <Flex vertical gap={token.marginXS}>
-            <FeedbackAlerts feedback={feedback} noticeKey={() => "detail.identity.saved"} />
+            <FeedbackAlerts feedback={feedback} />
             <Flex gap={token.marginSM} wrap>
               <div style={{ flex: "1 1 200px" }}>
                 <FormField
@@ -179,6 +179,7 @@ export function IdentityCard({ user }: { user: UserDetail }) {
                 </span>
               }
             >
+              <SavedStatus feedback={feedback} dirty={isDirty} noticeKey="detail.identity.saved" />
               <Button
                 icon={<IconDeviceFloppy {...ICON} />}
                 type="primary"

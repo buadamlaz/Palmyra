@@ -574,8 +574,6 @@
       "failedAt": "Şu aşamada durdu: {{stage}} ({{mode}} test ediliyordu)."
     },
     "groups": {
-      "server": "Sunucu",
-      "serverHint": "Palmyra'nın e-posta göndermek için bağlandığı sunucu.",
       "auth": "Kimlik doğrulama",
       "authHint": "Palmyra'nın posta sunucusunda oturum açtığı hesap.",
       "sender": "Gönderen",

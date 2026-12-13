@@ -19,7 +19,7 @@ import { isApiErrorCode } from "../../../shared/errors";
 import { FormField } from "../../../shared/ui/FormField";
 import { useUpdateNetworkSettings } from "../api/mutations";
 import type { NetworkPatch, NetworkSettings } from "../types";
-import { FeedbackAlerts, useActionFeedback } from "./ActionFeedback";
+import { FeedbackAlerts, SavedStatus, useActionFeedback } from "./ActionFeedback";
 import { ConfirmDialog } from "./ConfirmDialog";
 import { mapSettingsError } from "./settingsErrors";
 
@@ -243,7 +243,7 @@ export function NetworkSettingsForm({ settings }: NetworkSettingsFormProps) {
       >
         <Form layout="vertical" component={false} requiredMark={false} disabled={pending}>
           <Flex vertical gap={token.marginXXS}>
-            <FeedbackAlerts feedback={feedback} noticeKey={() => "settings.saved"} />
+            <FeedbackAlerts feedback={feedback} />
             <FormField
               id={id("publicUrl")}
               label={t("settings.network.publicUrl")}
@@ -358,6 +358,7 @@ export function NetworkSettingsForm({ settings }: NetworkSettingsFormProps) {
               </FormField>
             ) : null}
             <FormActions>
+              <SavedStatus feedback={feedback} dirty={isDirty} noticeKey="settings.saved" />
               <Button
                 icon={<IconDeviceFloppy {...ICON} />}
                 type="primary"

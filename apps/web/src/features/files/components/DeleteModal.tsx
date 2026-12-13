@@ -19,8 +19,8 @@ interface DeleteModalProps {
  */
 export function DeleteModal({ selection, onClose, onDeleted }: DeleteModalProps) {
   const { t, i18n } = useTranslation("files");
-  const impact = useDeletionImpact(selection);
   const remove = useDeleteItems();
+  const impact = useDeletionImpact(selection, !remove.isIdle);
   const [partial, setPartial] = useState(false);
 
   return (

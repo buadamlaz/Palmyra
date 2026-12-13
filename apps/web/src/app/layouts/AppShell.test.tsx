@@ -11,6 +11,7 @@ import type { BootState } from "../bootstrap/bootState";
 import { authenticatedRoutes } from "../guards/chain";
 import { AppShell } from "./AppShell";
 import { PALMYRA_REPOSITORY_URL, POWERED_BY_TEXT } from "./ShellFooter";
+import { writeSiderCollapsed } from "./siderPreference";
 
 const LOGOUT_URL = "*/api/v1/auth/logout";
 const PREFERENCES_URL = "*/api/v1/profile/preferences";
@@ -58,6 +59,7 @@ async function openAccountMenu() {
 }
 
 afterEach(() => {
+  writeSiderCollapsed(false);
   resetSessionHarness();
   vi.unstubAllGlobals();
 });

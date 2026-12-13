@@ -575,8 +575,6 @@
       "failedAt": "נעצר בשלב: {{stage}} (בדיקה עם: {{mode}})."
     },
     "groups": {
-      "server": "שרת",
-      "serverHint": "השרת ש-Palmyra מתחבר אליו כדי לשלוח דוא״ל.",
       "auth": "אימות",
       "authHint": "החשבון שבאמצעותו Palmyra נכנס לשרת הדואר.",
       "sender": "שולח",

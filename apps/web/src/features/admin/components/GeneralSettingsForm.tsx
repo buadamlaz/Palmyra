@@ -11,7 +11,7 @@ import { localeOptions } from "../../../shared/format/locale";
 import { FormField } from "../../../shared/ui/FormField";
 import { useUpdateGeneralSettings } from "../api/mutations";
 import type { GeneralPatch, GeneralSettings } from "../types";
-import { FeedbackAlerts, useActionFeedback } from "./ActionFeedback";
+import { FeedbackAlerts, SavedStatus, useActionFeedback } from "./ActionFeedback";
 import { changedKeys, mapSettingsError } from "./settingsErrors";
 
 const ICON = { "aria-hidden": true, focusable: "false", width: 16, height: 16 } as const;
@@ -129,7 +129,7 @@ export function GeneralSettingsForm({ settings, locales }: GeneralSettingsFormPr
     >
       <Form layout="vertical" component={false} requiredMark={false} disabled={pending}>
         <Flex vertical gap={token.marginXXS}>
-          <FeedbackAlerts feedback={feedback} noticeKey={() => "settings.saved"} />
+          <FeedbackAlerts feedback={feedback} />
           <FormField
             id={id("appName")}
             label={t("settings.general.appName")}
@@ -214,6 +214,7 @@ export function GeneralSettingsForm({ settings, locales }: GeneralSettingsFormPr
             )}
           />
           <FormActions>
+            <SavedStatus feedback={feedback} dirty={isDirty} noticeKey="settings.saved" />
             <Button
               icon={<IconDeviceFloppy {...ICON} />}
               type="primary"

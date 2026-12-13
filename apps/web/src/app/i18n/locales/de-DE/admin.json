@@ -574,8 +574,6 @@
       "failedAt": "Abgebrochen bei: {{stage}} (Test mit den {{mode}})."
     },
     "groups": {
-      "server": "Server",
-      "serverHint": "Wohin sich Palmyra zum Senden von E-Mails verbindet.",
       "auth": "Authentifizierung",
       "authHint": "Das Konto, mit dem sich Palmyra am Mailserver anmeldet.",
       "sender": "Absender",

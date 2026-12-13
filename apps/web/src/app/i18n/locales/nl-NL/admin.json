@@ -574,8 +574,6 @@
       "failedAt": "Gestopt bij: {{stage}} (test met {{mode}})."
     },
     "groups": {
-      "server": "Server",
-      "serverHint": "Waar Palmyra verbinding mee maakt om e-mail te verzenden.",
       "auth": "Authenticatie",
       "authHint": "Het account waarmee Palmyra zich aanmeldt bij de mailserver.",
       "sender": "Afzender",

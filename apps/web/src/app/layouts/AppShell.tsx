@@ -22,6 +22,7 @@ import { ShellFooter } from "./ShellFooter";
 import { UploadCenter } from "../../features/files";
 import { SiderStorage } from "./SiderStorage";
 import { UserMenu } from "./UserMenu";
+import { readSiderCollapsed, writeSiderCollapsed } from "./siderPreference";
 
 const SIDER_WIDTH = 240;
 const COLLAPSED_SIDER_WIDTH = 72;
@@ -49,7 +50,7 @@ export function AppShell({ entries = NAV_ENTRIES }: AppShellProps) {
   const desktop = screens.lg === true;
   const phone = screens.md !== true;
   const [drawerOpen, setDrawerOpen] = useState(false);
-  const [collapsed, setCollapsed] = useState(false);
+  const [collapsed, setCollapsed] = useState(readSiderCollapsed);
 
   const visible = visibleNavigation(entries, me?.user.role);
   const selectedKey = selectedNavigationKey(visible, location.pathname);
@@ -150,7 +151,9 @@ export function AppShell({ entries = NAV_ENTRIES }: AppShellProps) {
                 title={collapseLabel}
                 icon={<IconLayoutSidebar {...ICON} />}
                 onClick={() => {
-                  setCollapsed((value) => !value);
+                  const next = !collapsed;
+                  writeSiderCollapsed(next);
+                  setCollapsed(next);
                 }}
                 style={{
                   width: 40,

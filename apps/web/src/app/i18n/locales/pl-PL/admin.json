@@ -576,8 +576,6 @@
       "failedAt": "Zatrzymano na etapie: {{stage}} (test z użyciem: {{mode}})."
     },
     "groups": {
-      "server": "Serwer",
-      "serverHint": "Miejsce, z którym Palmyra łączy się, aby wysyłać e-maile.",
       "auth": "Uwierzytelnianie",
       "authHint": "Konto, którym Palmyra loguje się do serwera poczty.",
       "sender": "Nadawca",

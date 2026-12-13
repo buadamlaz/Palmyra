@@ -575,8 +575,6 @@
       "failedAt": "Arrêt à l’étape : {{stage}} (test avec les {{mode}})."
     },
     "groups": {
-      "server": "Serveur",
-      "serverHint": "L'endroit où Palmyra se connecte pour envoyer des e-mails.",
       "auth": "Authentification",
       "authHint": "Le compte avec lequel Palmyra se connecte au serveur de messagerie.",
       "sender": "Expéditeur",
