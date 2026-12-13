@@ -182,7 +182,7 @@ impl ExternalLoginService {
     }
 
     pub fn success_location(&self, path: &str) -> String {
-        success_location(self.providers.base_url().url(), path)
+        success_location(&self.providers.base_url(), path)
     }
 
     pub fn failure_location(
@@ -193,7 +193,7 @@ impl ExternalLoginService {
         request_id: Option<&str>,
     ) -> String {
         failure_location(
-            self.providers.base_url().url(),
+            &self.providers.base_url(),
             purpose,
             reauth_channel,
             code,
@@ -313,8 +313,7 @@ impl ExternalLoginService {
         {
             return Err(refused(ErrorCode::ProviderDisabled));
         }
-        let expected_redirect =
-            model::redirect_uri(self.providers.base_url().url(), &provider.slug);
+        let expected_redirect = model::redirect_uri(&self.providers.base_url(), &provider.slug);
         if row.redirect_uri != expected_redirect {
             return Err(invalid_state());
         }

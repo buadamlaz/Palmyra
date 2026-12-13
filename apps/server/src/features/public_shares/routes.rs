@@ -21,8 +21,8 @@ use crate::app::router::{
 use crate::app::state::AppState;
 use crate::domain::content_disposition::ContentDisposition;
 use crate::features::auth::sessions::routes::client_metadata;
-use crate::features::downloads::routes::{disposition_parameters, respond, FileBytes};
-use crate::features::downloads::{parse_disposition, DownloadError};
+use crate::features::downloads::routes::{respond, FileBytes};
+use crate::features::downloads::DownloadError;
 use crate::infra::http::error::{ApiError, ApiErrorBody, JSON_CONTENT_TYPE};
 use crate::infra::http::json;
 use crate::infra::http::request_id::{tag_error, RequestId};
@@ -32,7 +32,7 @@ use super::model::{
     ArchiveSelection, AuthorizeShareRequest, PublicShare, PublicShareListing, MAX_ARCHIVE_IDS,
     MAX_PASSWORD_BYTES,
 };
-use super::service::{ContentMode, PublicArchive, PublicShareService};
+use super::service::{PublicArchive, PublicShareService};
 
 const META_ROUTE: RoutePolicy = RoutePolicy::new(
     AuthClass::Public,
@@ -77,11 +77,7 @@ pub fn routes() -> Routes<AppState> {
             LISTING_ROUTE,
             with_query_parameters(routes!(public_share_items), &folder_parameters()),
         )
-        .route(
-            CONTENT_ROUTE,
-            with_query_parameters(routes!(public_share_content), &disposition_parameters()),
-        )
-        .route(CONTENT_ROUTE, routes!(public_share_preview))
+        .route(CONTENT_ROUTE, routes!(public_share_content))
         .route(
             CONTENT_ROUTE,
             with_query_parameters(routes!(public_share_archive), &archive_parameters()),
@@ -286,7 +282,6 @@ fn folder_query(raw: Option<&str>) -> Result<Option<String>, ApiError> {
         (status = 401, description = "`SHARE_GRANT_REQUIRED`.", body = ApiErrorBody),
         (status = 404, description = "`SHARE_NOT_AVAILABLE` (also when the download limit is reached for a file not yet downloaded under this grant), or `FILE_NOT_FOUND` when the file is not part of this share.", body = ApiErrorBody),
         (status = 416, description = "`RANGE_NOT_SATISFIABLE`.", body = ApiErrorBody),
-        (status = 422, description = "`VALIDATION_ERROR` for a `disposition` other than `attachment` or `inline`.", body = ApiErrorBody),
         (status = 429, description = "Rate limited.", body = ApiErrorBody),
         (status = 500, description = "`INTERNAL_ERROR` or a storage consistency error.", body = ApiErrorBody),
         (status = 502, description = "`STORAGE_OBJECT_MISSING` or `STORAGE_UPSTREAM_ERROR`.", body = ApiErrorBody),
@@ -296,70 +291,12 @@ fn folder_query(raw: Option<&str>) -> Result<Option<String>, ApiError> {
 async fn public_share_content(
     Extension(service): Extension<PublicShareService>,
     Path((alias, file)): Path<(String, String)>,
-    RawQuery(raw_query): RawQuery,
-    request: Request,
-) -> Response {
-    let request_id = RequestId::of(&request);
-    let disposition = match parse_disposition(raw_query.as_deref()) {
-        Ok(disposition) => disposition,
-        Err(error) => return tag_error(error, request_id.as_ref()).into_response(),
-    };
-    let client = client_metadata(&request);
-    let delivery = service
-        .content(
-            &alias,
-            &file,
-            ContentMode::Download(disposition),
-            request.headers(),
-            &client,
-        )
-        .await;
-    deliver(delivery, request_id.as_ref())
-}
-
-#[utoipa::path(
-    get,
-    path = "/api/v1/public/shares/{alias}/files/{fileId}/preview",
-    tag = "public-shares",
-    params(
-        ("alias" = String, Path, description = "The link segment, matched case-insensitively"),
-        ("fileId" = String, Path, description = "A file of the share, from a listing")
-    ),
-    security(("shareGrant" = [])),
-    responses(
-        (status = 200, description = "The file inline, with the same type allowlist and limits as `GET /api/v1/files/{id}/preview`. A preview and a download of the same file under one grant count one download together.",
-            content((FileBytes = "application/octet-stream"))),
-        (status = 206, description = "A byte range, as for `GET /api/v1/files/{id}/preview`.",
-            content((FileBytes = "application/octet-stream"))),
-        (status = 302, description = "S3 storage only, as for `GET /api/v1/files/{id}/preview`.",
-            headers(("Location" = String, description = "The short-lived presigned URL."))),
-        (status = 304, description = "`If-None-Match` matched; evaluated only after authorization."),
-        (status = 401, description = "`SHARE_GRANT_REQUIRED`.", body = ApiErrorBody),
-        (status = 404, description = "`SHARE_NOT_AVAILABLE` or `FILE_NOT_FOUND`.", body = ApiErrorBody),
-        (status = 413, description = "`PREVIEW_TOO_LARGE`.", body = ApiErrorBody),
-        (status = 415, description = "`PREVIEW_UNSUPPORTED`; not counted as a download.", body = ApiErrorBody),
-        (status = 416, description = "`RANGE_NOT_SATISFIABLE`.", body = ApiErrorBody),
-        (status = 429, description = "Rate limited.", body = ApiErrorBody),
-        (status = 500, description = "`INTERNAL_ERROR` or a storage consistency error.", body = ApiErrorBody),
-        (status = 502, description = "`STORAGE_OBJECT_MISSING` or `STORAGE_UPSTREAM_ERROR`.", body = ApiErrorBody),
-        (status = 503, description = "`STORAGE_UNAVAILABLE` or `TRANSFER_BACKPRESSURE` (with `Retry-After`).", body = ApiErrorBody),
-    )
-)]
-async fn public_share_preview(
-    Extension(service): Extension<PublicShareService>,
-    Path((alias, file)): Path<(String, String)>,
     request: Request,
 ) -> Response {
     let request_id = RequestId::of(&request);
     let client = client_metadata(&request);
     let delivery = service
-        .content(
-            &alias,
-            &file,
-            ContentMode::Preview,
-            request.headers(),
-            &client,
-        )
+        .content(&alias, &file, request.headers(), &client)
         .await;
     deliver(delivery, request_id.as_ref())
 }
@@ -371,7 +308,7 @@ async fn public_share_preview(
     params(("alias" = String, Path, description = "The link segment, matched case-insensitively")),
     security(("shareGrant" = [])),
     responses(
-        (status = 200, description = "A ZIP64 archive, stored without compression, streamed with an exact `Content-Length`. Folders become directories holding everything below them that is not being deleted; names are made safe to extract and collisions within a directory are renamed (`name (1).ext`). An item that lies inside another selected folder is written once, inside it. Every file in the archive that this grant has not downloaded yet counts one download of the share, all at once and only if all of them fit the download limit. The response is never cached.",
+        (status = 200, description = "A ZIP64 archive, stored without compression, streamed with an exact `Content-Length`. Folders become directories holding everything below them that is not being deleted; names are made safe to extract and collisions within a directory are renamed (`name (1).ext`). An item that lies inside another selected folder is written once, inside it. The archive counts as one download of the share when it holds a file this grant has not downloaded yet, and only if that download fits the download limit; each such file is still recorded for the statistics. The response is never cached.",
             content((FileBytes = "application/zip")),
             headers(
                 ("Content-Length" = i64, description = "The exact size of the archive in bytes."),

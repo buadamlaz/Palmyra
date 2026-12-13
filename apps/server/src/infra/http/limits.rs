@@ -15,6 +15,11 @@ use super::request_id::{tag_error, RequestId};
 use crate::domain::error_code::ErrorCode;
 
 pub const CONTROL_PLANE_DEADLINE: Duration = Duration::from_secs(30);
+/// Deadline of the whole app under `cargo test`: dozens of full stacks run in
+/// parallel there, so 30 s of wall time is not a fair budget. Tests of the
+/// deadline itself build their routes with explicit limits.
+#[cfg(test)]
+pub const TEST_APP_DEADLINE: Duration = Duration::from_secs(120);
 pub const CONTROL_PLANE_BODY_LIMIT: BodyLimit = BodyLimit(2 * 1024 * 1024);
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -49,6 +54,24 @@ impl BodyLimit {
 pub struct ControlPlaneLimits {
     pub deadline: Duration,
     pub body: BodyLimit,
+}
+
+impl ControlPlaneLimits {
+    /// The limits the application router uses: the defaults, except for a
+    /// longer deadline in test builds.
+    pub fn for_app() -> Self {
+        #[cfg(test)]
+        {
+            Self {
+                deadline: TEST_APP_DEADLINE,
+                ..Self::default()
+            }
+        }
+        #[cfg(not(test))]
+        {
+            Self::default()
+        }
+    }
 }
 
 impl Default for ControlPlaneLimits {

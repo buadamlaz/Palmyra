@@ -420,12 +420,15 @@ fn assert_signed_in(fetched: &Fetched, destination: &str) -> Credentials {
     let cookies = fetched.set_cookies();
     assert_eq!(cookies.len(), 3, "{cookies:?}");
     assert!(cookies.iter().any(|cookie| cookie == OAUTH_CLEARED));
+    assert!(
+        cookies
+            .iter()
+            .any(|cookie| cookie.starts_with("__Host-palmyra_session=")
+                && cookie.contains("HttpOnly"))
+    );
     assert!(cookies
         .iter()
-        .any(|cookie| cookie.starts_with("palmyra_session=") && cookie.contains("HttpOnly")));
-    assert!(cookies
-        .iter()
-        .any(|cookie| cookie.starts_with("palmyra_csrf=")));
+        .any(|cookie| cookie.starts_with("__Host-palmyra_csrf=")));
     Credentials::from(fetched)
 }
 

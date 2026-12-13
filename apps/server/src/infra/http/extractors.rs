@@ -352,6 +352,17 @@ extractor!(
     |_principal: &AuthenticatedPrincipal| SessionError::Forbidden
 );
 
+/// For an admin route that needs a fresh sign-in only for some payloads
+/// (creating another administrator): the error the recent-auth routes give.
+pub fn recent_auth_required(principal: &AuthenticatedPrincipal) -> Option<ApiError> {
+    (!principal.recent_auth).then(|| {
+        SessionError::RecentAuthRequired {
+            method: principal.auth_method.recent_auth_hint(),
+        }
+        .api_error()
+    })
+}
+
 extractor!(
     AdminRecentAuth,
     |principal: &AuthenticatedPrincipal, class: Option<AuthorizedClass>| {

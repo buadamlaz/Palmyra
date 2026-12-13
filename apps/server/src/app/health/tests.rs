@@ -23,7 +23,7 @@ use crate::app::auth_class::AuthClass;
 use crate::app::lifecycle::Readiness;
 use crate::app::openapi::ApiDocs;
 use crate::app::router::{
-    application_routes, with_middleware, HttpEdge, RateLimitClass, Transport,
+    application_routes, with_test_middleware, HttpEdge, RateLimitClass, Transport,
 };
 use crate::app::state::AppState;
 use crate::config::{EnvironmentSource, LogFormat, OperatorConfig, TrustProxy};
@@ -110,7 +110,7 @@ fn app_with_storage(
         SecurityHeaders::new(config),
         CsrfGuard::new(&config.base_url),
     );
-    with_middleware(router, &edge)
+    with_test_middleware(router, &edge)
 }
 
 async fn fetch(health: &Health, path: &str) -> (StatusCode, HeaderMap, Value) {
@@ -756,6 +756,9 @@ async fn completion_levels(health: &Health, filter: &str, path: &str) -> Vec<Str
         false,
     );
     let _guard = tracing::dispatcher::set_default(&dispatch);
+    // Another thread may have cached this callsite's interest under its own
+    // filter: recompute it for this dispatcher.
+    tracing::callsite::rebuild_interest_cache();
     fetch(health, path).await;
     let bytes = capture
         .0

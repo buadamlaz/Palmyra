@@ -108,6 +108,8 @@ async fn patch_security(stack: &Stack, admin: &Credentials, body: &Value, host: 
 async fn regression_R040_oauth_redirect_uri_allowlist() {
     let root = TempDir::new().unwrap();
     let stack = Stack::start(root.path(), &TestClock::new(START)).await;
+    // Unknown hosts are refused (421) only once setup is done.
+    stack.complete_setup().await;
     let admin = stack.operator(60).await;
     let idp = FakeIdp::start().await;
     idp.serve_healthy_oidc();
@@ -145,9 +147,11 @@ async fn regression_R040_oauth_redirect_uri_allowlist() {
             .uri(format!("{LIST}/corp/authorize"))
             .header(CONTENT_TYPE, "application/json")
             .header(ORIGIN, BASE_URL);
+        let hostile_host = headers.iter().any(|(name, _)| *name == HOST.as_str());
         for (name, value) in headers {
             builder = builder.header(name, value);
         }
+        let before = auth_request_count(&stack).await;
         let fetched = stack
             .send(with_peer(
                 builder
@@ -156,6 +160,20 @@ async fn regression_R040_oauth_redirect_uri_allowlist() {
                 11,
             ))
             .await;
+        if hostile_host {
+            // A Host that is neither the public nor a local address is refused
+            // before routing: no request is persisted and no cookie is set.
+            assert_eq!(
+                fetched.status,
+                StatusCode::MISDIRECTED_REQUEST,
+                "{}",
+                fetched.text()
+            );
+            assert_eq!(fetched.error_code(), "HOST_NOT_ALLOWED");
+            assert!(fetched.set_cookies().is_empty());
+            assert_eq!(auth_request_count(&stack).await, before);
+            continue;
+        }
         assert_eq!(fetched.status, StatusCode::OK, "{}", fetched.text());
         assert_eq!(
             query_param(&authorization_url(&fetched), "redirect_uri").as_deref(),

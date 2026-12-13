@@ -474,25 +474,25 @@ async fn it_download_disposition_utf8() -> Result<()> {
     }
 
     let attachment = rig.get(&pdf_id, &[]).await?;
-    let inline = rig.get_query(&pdf_id, "disposition=inline", &[]).await?;
     assert_eq!(
         attachment.require("content-disposition")?,
         "attachment; filename=\"Relatorio Anual _2026_.pdf\"; filename*=UTF-8''Relat%C3%B3rio%20Anual%20%282026%29.pdf"
     );
-    assert_eq!(
-        inline.require("content-disposition")?,
-        "inline; filename=\"Relatorio Anual _2026_.pdf\"; filename*=UTF-8''Relat%C3%B3rio%20Anual%20%282026%29.pdf"
-    );
 
-    for bad in [
+    for ignored in [
+        "disposition=inline",
         "disposition=Inline",
         "disposition=",
         "disposition=x",
         "disposition=inline&disposition=inline",
     ] {
-        let reply = rig.get_query(&pdf_id, bad, &[]).await?;
-        assert_eq!(reply.status, 422, "{bad}");
-        assert_eq!(reply.error_code()?, "VALIDATION_ERROR");
+        let reply = rig.get_query(&pdf_id, ignored, &[]).await?;
+        assert_eq!(reply.status, 200, "{ignored}");
+        assert_eq!(
+            reply.require("content-disposition")?,
+            attachment.require("content-disposition")?,
+            "{ignored}"
+        );
     }
     Ok(())
 }
@@ -532,7 +532,7 @@ async fn it_download_mime_and_nosniff() -> Result<()> {
 }
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 4)]
-async fn it_download_unsafe_inline_refused() -> Result<()> {
+async fn it_download_inline_request_is_always_an_attachment() -> Result<()> {
     let rig = rig().await?;
     for (name, mime) in [
         ("drawing.svg", "image/svg+xml"),
@@ -544,6 +544,11 @@ async fn it_download_unsafe_inline_refused() -> Result<()> {
         ("run2.js", "text/javascript"),
         ("style.css", "text/css"),
         ("blob.bin", "application/octet-stream"),
+        ("photo.png", "image/png"),
+        ("clip.mp4", "video/mp4"),
+        ("song.mp3", "audio/mpeg"),
+        ("paper.pdf", "application/pdf"),
+        ("notes.txt", "text/plain"),
     ] {
         let seeded = rig.seed(name, mime, b"<svg onload=alert(1)>").await?;
         let reply = rig
@@ -560,23 +565,6 @@ async fn it_download_unsafe_inline_refused() -> Result<()> {
         assert_eq!(reply.require("content-type")?, mime);
         assert_eq!(reply.require("x-content-type-options")?, "nosniff");
         assert!(reply.header("content-security-policy").is_some());
-    }
-    for (name, mime) in [
-        ("photo.png", "image/png"),
-        ("clip.mp4", "video/mp4"),
-        ("song.mp3", "audio/mpeg"),
-        ("paper.pdf", "application/pdf"),
-        ("notes.txt", "text/plain"),
-    ] {
-        let seeded = rig.seed(name, mime, b"safe").await?;
-        let reply = rig
-            .get_query(&seeded.file_id, "disposition=inline", &[])
-            .await?;
-        assert!(
-            reply.require("content-disposition")?.starts_with("inline;"),
-            "{name}"
-        );
-        assert_eq!(reply.require("content-type")?, mime);
     }
     Ok(())
 }
@@ -979,17 +967,17 @@ async fn regression_357_firefox_large_download_content_length() -> Result<()> {
 }
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 4)]
-async fn regression_358_media_preview_mime_behind_proxy() -> Result<()> {
+async fn regression_358_media_mime_behind_proxy() -> Result<()> {
     let rig = rig().await?;
     let cases = [
-        ("clip.mp4", "video/mp4", true),
-        ("clip.webm", "video/webm", true),
-        ("song.mp3", "audio/mpeg", true),
-        ("song.ogg", "audio/ogg", true),
-        ("paper.pdf", "application/pdf", true),
-        ("photo.png", "image/png", true),
-        ("drawing.svg", "image/svg+xml", false),
-        ("notes.txt", "text/plain", true),
+        ("clip.mp4", "video/mp4"),
+        ("clip.webm", "video/webm"),
+        ("song.mp3", "audio/mpeg"),
+        ("song.ogg", "audio/ogg"),
+        ("paper.pdf", "application/pdf"),
+        ("photo.png", "image/png"),
+        ("drawing.svg", "image/svg+xml"),
+        ("notes.txt", "text/plain"),
     ];
     let behind_proxy = [
         ("x-forwarded-for", "198.51.100.4"),
@@ -997,7 +985,7 @@ async fn regression_358_media_preview_mime_behind_proxy() -> Result<()> {
         ("x-forwarded-host", "palmyra.example.test"),
         ("via", "1.1 nginx"),
     ];
-    for (name, mime, inline_safe) in cases {
+    for (name, mime) in cases {
         let file = rig.upload(name, 20_000).await?;
         let stored = rig
             .owner
@@ -1015,12 +1003,7 @@ async fn regression_358_media_preview_mime_behind_proxy() -> Result<()> {
             assert_ne!(reply.require("content-type")?, "application/octet-stream");
             assert_eq!(reply.require("x-content-type-options")?, "nosniff");
             let kind = disposition(reply.require("content-disposition")?)?.kind;
-            let expected = if query.is_empty() || !inline_safe {
-                "attachment"
-            } else {
-                "inline"
-            };
-            assert_eq!(kind, expected, "{name} {query}");
+            assert_eq!(kind, "attachment", "{name} {query}");
             let ranged = rig
                 .get_query(&file, query, &[("range", "bytes=0-99"), behind_proxy[0]])
                 .await?;

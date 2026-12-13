@@ -97,6 +97,8 @@ struct Supervised {
     last_full: Option<Arc<SelfTestReport>>,
     last_logged: Option<Diagnosis>,
     capabilities_known: bool,
+    /// The browser origin the last full self-test checked CORS for.
+    checked_origin: Option<String>,
 }
 
 impl Supervised {
@@ -162,6 +164,7 @@ impl StorageMonitor {
             last_full: None,
             last_logged: None,
             capabilities_known: false,
+            checked_origin: None,
         };
         let status = StorageStatus::new(state.snapshot());
         Self {
@@ -179,8 +182,10 @@ impl StorageMonitor {
 
     pub async fn startup(&self, catalog: Option<ReadPool>) -> Arc<SelfTestReport> {
         let started = self.clock.monotonic();
+        let origin = self.provider.browser_origin();
         let report = Arc::new(self.provider.self_test(ProbeDepth::Full).await);
         let mut state = self.state.lock().await;
+        state.checked_origin = origin;
         state.machine = HealthMachine::starting(report.core_failure());
         state.adopt_full(&report);
         state.pending_consistency = catalog;
@@ -221,10 +226,17 @@ impl StorageMonitor {
             Some(diagnosis) => state.machine.record_failure(diagnosis),
         };
         self.observe(&mut state, ProbeDepth::Light, transition);
-        if state.machine.state() == StorageHealth::Ok && !state.capabilities_known {
+        // A new public URL changes the origin browsers use: check CORS again.
+        let origin = self.provider.browser_origin();
+        let moved = origin != state.checked_origin;
+        if state.machine.state() == StorageHealth::Ok && (!state.capabilities_known || moved) {
+            if moved {
+                tracing::info!("the public address changed; running a full storage self-test");
+            }
             let full = Arc::new(self.provider.self_test(ProbeDepth::Full).await);
             log_report(&full);
             state.adopt_full(&full);
+            state.checked_origin = origin;
         }
         self.consistency_if_reachable(&mut state).await;
         self.publish(&state);
@@ -232,6 +244,7 @@ impl StorageMonitor {
 
     pub async fn verify(&self) -> Arc<SelfTestReport> {
         let mut state = self.state.lock().await;
+        state.checked_origin = self.provider.browser_origin();
         let full = Arc::new(self.provider.self_test(ProbeDepth::Full).await);
         log_report(&full);
         state.adopt_full(&full);

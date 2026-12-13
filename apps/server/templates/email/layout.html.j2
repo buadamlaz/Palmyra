@@ -6,7 +6,7 @@
     <title>{% block subject %}{% endblock %}</title>
   </head>
   <body>
-    {% if logo_url %}<p><img src="{{ logo_url }}" alt="{{ app_name }}" width="160"></p>{% endif %}
+    {% if logo_url %}<p><img src="{{ logo_url }}" alt="{{ app_name }}" width="48" style="height:auto"></p>{% endif %}
     {% block content %}{% endblock %}
     <hr>
     <p>{% include "frag." ~ locale ~ ".common.footer" %}</p>

@@ -21,7 +21,7 @@ use crate::app::auth_class::AuthClass;
 use crate::app::health::Health;
 use crate::app::lifecycle::{setup_locale, Readiness};
 use crate::app::openapi::ApiDocs;
-use crate::app::router::{application_routes, with_middleware, HttpEdge, RateLimitClass};
+use crate::app::router::{application_routes, with_test_middleware, HttpEdge, RateLimitClass};
 use crate::app::state::{AppState, StorageRuntime};
 use crate::config::{EnvironmentSource, OperatorConfig, SqliteSynchronous};
 use crate::domain::clock::TestClock;
@@ -60,6 +60,15 @@ struct BoxedService(tower::util::BoxCloneSyncService<Request, Response, Infallib
 
 impl Stack {
     async fn start(root: &Path, default_language: Option<&str>) -> Self {
+        Self::start_with(root, default_language, false).await
+    }
+
+    /// Wired like production: `PALMYRA_BASE_URL` locks the public address.
+    async fn start_locked(root: &Path) -> Self {
+        Self::start_with(root, None, true).await
+    }
+
+    async fn start_with(root: &Path, default_language: Option<&str>, locked: bool) -> Self {
         let mut vars = vec![("PALMYRA_BASE_URL", BASE_URL)];
         if let Some(language) = default_language {
             vars.push(("PALMYRA_DEFAULT_LANGUAGE", language));
@@ -94,6 +103,11 @@ impl Stack {
             settings.clone(),
             sessions.clone(),
         );
+        let setup = if locked {
+            setup.with_operator_base_url(&config.base_url)
+        } else {
+            setup
+        };
         let assembled = application_routes().build().unwrap();
         let docs = ApiDocs::new(assembled.openapi, &config.base_url).unwrap();
         let router = assembled
@@ -113,7 +127,7 @@ impl Stack {
             SecurityHeaders::new(&config),
             CsrfGuard::new(&config.base_url),
         );
-        let service = BoxedService(tower::util::BoxCloneSyncService::new(with_middleware(
+        let service = BoxedService(tower::util::BoxCloneSyncService::new(with_test_middleware(
             router, &edge,
         )));
         Self {
@@ -349,8 +363,9 @@ async fn it_setup_seeds_instance_identity() {
     let root = TempDir::new().unwrap();
     let stack = Stack::start(root.path(), None).await;
 
+    // The public address is https: the browser keeps `__Host-` names.
     let anonymous = stack.get("/api/v1/bootstrap", None).await;
-    let anonymous_csrf = anonymous.cookie("palmyra_csrf");
+    let anonymous_csrf = anonymous.cookie("__Host-palmyra_csrf");
     let request = Request::builder()
         .method(Method::POST)
         .uri(SETUP_PATH)
@@ -382,21 +397,21 @@ async fn it_setup_seeds_instance_identity() {
     assert_eq!(set_cookies.len(), 2, "{set_cookies:?}");
     assert!(set_cookies
         .iter()
-        .all(|value| !value.contains(", palmyra_")));
+        .all(|value| !value.contains(", palmyra_") && !value.contains(", __Host-")));
     let session_cookie = set_cookies
         .iter()
-        .find(|value| value.starts_with("palmyra_session="))
+        .find(|value| value.starts_with("__Host-palmyra_session="))
         .unwrap();
     assert!(session_cookie.contains("; HttpOnly"));
     assert!(session_cookie.contains("; Secure"));
     let csrf_cookie = set_cookies
         .iter()
-        .find(|value| value.starts_with("palmyra_csrf="))
+        .find(|value| value.starts_with("__Host-palmyra_csrf="))
         .unwrap();
     assert!(!csrf_cookie.contains("HttpOnly"));
     assert!(csrf_cookie.contains("; Secure"));
-    let session_token = created.cookie("palmyra_session");
-    let csrf_token = created.cookie("palmyra_csrf");
+    let session_token = created.cookie("__Host-palmyra_session");
+    let csrf_token = created.cookie("__Host-palmyra_csrf");
     assert_ne!(csrf_token, anonymous_csrf);
     for secret in [&session_token, &csrf_token, &anonymous_csrf] {
         assert!(!created.text().contains(secret.as_str()));
@@ -864,6 +879,30 @@ async fn it_setup_rejects_invalid_requests_and_stays_open() {
         ),
         (admin("ada", "xx-XX"), json!(["locale"])),
         (admin("ada", "pt-br"), json!(["locale"])),
+        (
+            {
+                let mut body = admin("ada", "en-US");
+                body["publicUrl"] = json!("http://files.example.test");
+                body
+            },
+            json!(["publicUrl"]),
+        ),
+        (
+            {
+                let mut body = admin("ada", "en-US");
+                body["publicUrl"] = json!("https://files.example.test/palmyra");
+                body
+            },
+            json!(["publicUrl"]),
+        ),
+        (
+            {
+                let mut body = admin("ada", "en-US");
+                body["publicUrl"] = json!(5);
+                body
+            },
+            json!(["publicUrl"]),
+        ),
     ];
     for (host, (body, fields)) in (100..).zip(cases) {
         let rejected = stack.send(setup_request(&body, host)).await;
@@ -1060,4 +1099,82 @@ fn unit_setup_request_fields_match_openapi_schema() {
     declared_required.sort_unstable();
     assert_eq!(properties, declared);
     assert_eq!(required, declared_required);
+}
+
+#[tokio::test]
+async fn it_setup_stores_an_optional_public_url() {
+    let root = TempDir::new().unwrap();
+    let stack = Stack::start(root.path(), None).await;
+    let mut body = admin("ada", "en-US");
+    body["publicUrl"] = json!("HTTPS://Share.Example.TEST:443/");
+    let created = stack.setup(&body).await;
+    assert_eq!(created.status, StatusCode::CREATED, "{}", created.text());
+    assert_eq!(
+        stack.setting_json("public_url").await.as_deref(),
+        Some("\"https://share.example.test\"")
+    );
+    assert_eq!(
+        stack
+            .scalar_i64(
+                "SELECT COUNT(*) FROM audit_events
+                  WHERE action = 'PUBLIC_URL_CHANGED' AND actor_type = 'user'
+                    AND target_id = 'public_url'
+                    AND json_extract(metadata_json, '$.to') = 'https://share.example.test'"
+            )
+            .await,
+        1
+    );
+    stack.stop().await;
+
+    let root = TempDir::new().unwrap();
+    let stack = Stack::start(root.path(), None).await;
+    let mut body = admin("ada", "en-US");
+    body["publicUrl"] = json!("");
+    let created = stack.setup(&body).await;
+    assert_eq!(created.status, StatusCode::CREATED, "{}", created.text());
+    assert_eq!(stack.setting_json("public_url").await, None);
+    assert_eq!(
+        stack
+            .scalar_i64("SELECT COUNT(*) FROM audit_events WHERE action = 'PUBLIC_URL_CHANGED'")
+            .await,
+        0
+    );
+    stack.stop().await;
+}
+
+#[tokio::test]
+async fn it_setup_locked_public_url_is_shown_and_never_stored() {
+    let root = TempDir::new().unwrap();
+    let stack = Stack::start_locked(root.path()).await;
+
+    let status = stack.get(STATUS_PATH, None).await;
+    assert_eq!(status.status, StatusCode::OK, "{}", status.text());
+    assert_eq!(
+        status.json(),
+        json!({
+            "setupCompleted": false,
+            "passwordMinLength": 8,
+            "lockedPublicUrl": BASE_URL,
+        })
+    );
+
+    let mut body = admin("ada", "en-US");
+    body["publicUrl"] = json!("https://share.example.test");
+    let created = stack.setup(&body).await;
+    assert_eq!(created.status, StatusCode::CREATED, "{}", created.text());
+    assert_eq!(stack.setting_json("public_url").await, None);
+    assert_eq!(stack.settings.current().general.public_url, None);
+    assert_eq!(
+        stack
+            .scalar_i64("SELECT COUNT(*) FROM audit_events WHERE action = 'PUBLIC_URL_CHANGED'")
+            .await,
+        0
+    );
+
+    // Once setup is done the status no longer carries the address.
+    assert_eq!(
+        stack.get(STATUS_PATH, None).await.json(),
+        json!({ "setupCompleted": true })
+    );
+    stack.stop().await;
 }

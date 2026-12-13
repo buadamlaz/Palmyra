@@ -24,6 +24,7 @@ pub enum Variable {
     BaseUrl,
     DataDir,
     TrustProxy,
+    LanAccess,
     LogLevel,
     LogFormat,
     StorageProvider,
@@ -51,12 +52,13 @@ pub enum Variable {
 }
 
 impl Variable {
-    pub const ALL: [Self; 29] = [
+    pub const ALL: [Self; 30] = [
         Self::Host,
         Self::Port,
         Self::BaseUrl,
         Self::DataDir,
         Self::TrustProxy,
+        Self::LanAccess,
         Self::LogLevel,
         Self::LogFormat,
         Self::StorageProvider,
@@ -90,6 +92,7 @@ impl Variable {
             Self::BaseUrl => "PALMYRA_BASE_URL",
             Self::DataDir => "PALMYRA_DATA_DIR",
             Self::TrustProxy => "PALMYRA_TRUST_PROXY",
+            Self::LanAccess => "PALMYRA_LAN_ACCESS",
             Self::LogLevel => "PALMYRA_LOG_LEVEL",
             Self::LogFormat => "PALMYRA_LOG_FORMAT",
             Self::StorageProvider => "PALMYRA_STORAGE_PROVIDER",
@@ -160,6 +163,9 @@ pub struct OperatorConfig {
     pub base_url: PublicBaseUrl,
     pub data_dir: PathBuf,
     pub trust_proxy: TrustProxy,
+    /// `PALMYRA_LAN_ACCESS`: when set, decides local network access over the
+    /// stored setting, the way out after turning it off by mistake.
+    pub lan_access: Option<bool>,
     pub log_level: String,
     pub log_format: LogFormat,
     pub storage: StorageConfig,
@@ -212,6 +218,12 @@ impl PublicBaseUrl {
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum TrustProxy {
+    /// The default (`PALMYRA_TRUST_PROXY` unset or `auto`): forwarded client
+    /// addresses are read only from Cloudflare's published ranges, and from a
+    /// private peer (a tunnel connector or reverse proxy on the network) when
+    /// the request names the configured public host.
+    Auto,
+    /// `off`: forwarded headers are never read.
     Off,
     AllowList(Vec<IpNet>),
 }
@@ -441,7 +453,7 @@ pub(super) mod tests {
         assert_eq!(config.base_url.url().as_str(), "http://localhost:5487/");
         assert_eq!(config.base_url.source(), PublicBaseUrlSource::Defaulted);
         assert_eq!(config.data_dir, PathBuf::from("/data"));
-        assert_eq!(config.trust_proxy, TrustProxy::Off);
+        assert_eq!(config.trust_proxy, TrustProxy::Auto);
         assert_eq!(config.log_level, "info");
         assert_eq!(config.log_format, LogFormat::Json);
         assert_eq!(config.storage, StorageConfig::Local);
@@ -792,6 +804,7 @@ pub(super) mod tests {
                 "PALMYRA_BASE_URL",
                 "PALMYRA_DATA_DIR",
                 "PALMYRA_TRUST_PROXY",
+                "PALMYRA_LAN_ACCESS",
                 "PALMYRA_LOG_LEVEL",
                 "PALMYRA_LOG_FORMAT",
                 "PALMYRA_STORAGE_PROVIDER",

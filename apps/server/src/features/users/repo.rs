@@ -58,8 +58,13 @@ const USERNAME_NORMALIZED_EXISTS: &str =
     "SELECT EXISTS(SELECT 1 FROM users WHERE username_normalized = ?1)";
 
 const INSERT_PREFERENCES: &str =
-    "INSERT INTO user_preferences (user_id, locale, created_at, updated_at)
-    VALUES (?1, ?2, ?3, ?3)";
+    "INSERT INTO user_preferences (user_id, locale, locale_source, created_at, updated_at)
+    VALUES (?1, ?2, ?4, ?3, ?3)";
+
+/// Rewrites the language of every account that follows the instance default.
+const FOLLOW_DEFAULT_LOCALE: &str = "UPDATE user_preferences
+    SET locale = ?1, updated_at = ?2
+    WHERE locale_source = 'default' AND locale <> ?1";
 
 const SELECT_PASSWORD_HASH: &str = "SELECT password_hash FROM users WHERE id = ?1";
 
@@ -274,12 +279,28 @@ pub async fn insert_preferences(
     clock: &dyn Clock,
     id: UserId,
     locale: LocaleCode,
+    follows_default: bool,
 ) -> Result<(), UserError> {
     let now = Timestamp::try_from(clock.now())?;
     sqlx::query(INSERT_PREFERENCES)
         .bind(id.to_string())
         .bind(locale.as_str())
         .bind(now.to_string())
+        .bind(if follows_default { "default" } else { "user" })
+        .execute(tx.executor())
+        .await?;
+    Ok(())
+}
+
+/// The instance default language changed: accounts that follow it switch too.
+pub async fn follow_default_locale(
+    tx: &mut WriteTx<'_>,
+    locale: &str,
+    updated_at: &str,
+) -> Result<(), crate::infra::db::DbError> {
+    sqlx::query(FOLLOW_DEFAULT_LOCALE)
+        .bind(locale)
+        .bind(updated_at)
         .execute(tx.executor())
         .await?;
     Ok(())

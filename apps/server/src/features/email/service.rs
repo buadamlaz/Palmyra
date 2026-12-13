@@ -10,10 +10,10 @@ use super::model::{
 use super::render::{MailRenderer, RenderRequest};
 use super::repo::{self, NewOutboxRow};
 use super::transport::{EmailTransport, OutboundMailbox, OutboundMessage, SmtpConfig};
-use crate::config::PublicBaseUrl;
+
 use crate::domain::clock::Clock;
 use crate::domain::time::Timestamp;
-use crate::features::settings::SettingsHandle;
+use crate::features::settings::{PublicAddress, SettingsHandle};
 use crate::infra::crypto::hkdf::{KeyRing, SealPurpose};
 use crate::infra::db::{DbPools, WriteTx};
 use crate::infra::jobs::claim::enqueue;
@@ -30,7 +30,7 @@ pub struct EmailService {
     clock: Arc<dyn Clock>,
     keys: Arc<KeyRing>,
     settings: SettingsHandle,
-    base_url: PublicBaseUrl,
+    address: PublicAddress,
     renderer: MailRenderer,
     transport: Arc<dyn EmailTransport>,
 }
@@ -47,7 +47,7 @@ impl EmailService {
         clock: Arc<dyn Clock>,
         keys: Arc<KeyRing>,
         settings: SettingsHandle,
-        base_url: PublicBaseUrl,
+        address: impl Into<PublicAddress>,
         transport: Arc<dyn EmailTransport>,
     ) -> Self {
         Self {
@@ -55,7 +55,7 @@ impl EmailService {
             clock,
             keys,
             settings,
-            base_url,
+            address: address.into(),
             renderer: MailRenderer::new(),
             transport,
         }
@@ -221,7 +221,8 @@ impl EmailService {
         token: Option<&str>,
     ) -> Result<OutboundMessage, ()> {
         let link = link_from(row.kind, &row.params).map_err(|_| ())?;
-        let action_url = public_link(self.base_url.url(), &link, token);
+        // Links always go to the public address, whichever host queued the mail.
+        let action_url = public_link(&self.address.effective(), &link, token);
         let rendered = self
             .renderer
             .render(&RenderRequest {

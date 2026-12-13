@@ -21,7 +21,7 @@ fn normalized_uri(uri: &Uri) -> Option<Uri> {
     Uri::from_parts(parts).ok()
 }
 
-fn normalized_path(path: &str) -> Option<String> {
+pub(crate) fn normalized_path(path: &str) -> Option<String> {
     if !path.starts_with('/') {
         return None;
     }

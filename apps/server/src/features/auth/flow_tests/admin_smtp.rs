@@ -800,6 +800,9 @@ async fn it_smtp_password_never_returned() {
         false,
     );
     let _guard = tracing::dispatcher::set_default(&dispatch);
+    // Another thread may have cached this callsite's interest under its own
+    // filter: recompute it for this dispatcher.
+    tracing::callsite::rebuild_interest_cache();
 
     let mut responses: Vec<(String, Fetched)> = Vec::new();
     let patched = stack.patch_settings(SMTP, &admin, &complete()).await;
@@ -1164,6 +1167,9 @@ async fn it_smtp_unsaved_test_values_are_never_persisted_or_logged() {
         false,
     );
     let _guard = tracing::dispatcher::set_default(&dispatch);
+    // Another thread may have cached this callsite's interest under its own
+    // filter: recompute it for this dispatcher.
+    tracing::callsite::rebuild_interest_cache();
 
     let stored = stack.all_stored_settings().await;
     let secret = stack.secret_row().await;

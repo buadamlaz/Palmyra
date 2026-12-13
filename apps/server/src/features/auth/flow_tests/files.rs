@@ -3,6 +3,7 @@ use std::sync::atomic::{AtomicU32, Ordering};
 
 use super::folders::{Member, FOLDERS, HOST_A, HOST_B, SEEDED_AT};
 use super::profile::assert_code;
+use super::public_shares::{disposition, unzipped, BYTES};
 use super::*;
 use crate::domain::naming::NameCandidate;
 use crate::infra::db::DbError;
@@ -10,6 +11,7 @@ use crate::infra::db::DbError;
 pub(super) const FILES: &str = "/api/v1/files";
 pub(super) const NAME_CHECK: &str = "/api/v1/files/name-check";
 pub(super) const BATCH_MOVE: &str = "/api/v1/files/batch/move";
+const ARCHIVE: &str = "/api/v1/files/archive";
 
 static OBJECTS: AtomicU32 = AtomicU32::new(10_000);
 
@@ -1154,7 +1156,7 @@ fn unit_file_routes_are_declared_with_their_classes() {
         ),
         (
             Method::GET,
-            format!("{FILES}/{{id}}/preview"),
+            ARCHIVE.to_owned(),
             AuthClass::Authenticated,
             RateLimitClass::TransferData,
         ),
@@ -1200,5 +1202,198 @@ async fn it_file_static_routes_are_not_swallowed_by_the_id_route() {
             absent.status
         );
     }
+    stack.stop().await;
+}
+
+#[tokio::test]
+async fn it_file_archive_holds_selected_files_and_folder_trees() {
+    let root = TempDir::new().unwrap();
+    let stack = Stack::start(root.path(), &TestClock::new(START)).await;
+    let alice = stack.member("alice", HOST_A).await;
+    let photos = stack.seed_folder(alice.id, None, "Photos", 0).await;
+    let trip = stack.seed_folder(alice.id, Some(&photos), "Trip", 1).await;
+    let gone = stack.seed_folder(alice.id, Some(&photos), "Gone", 1).await;
+    let beach = stack
+        .stored_file(alice.id, Some(&trip), "beach.jpg", 1)
+        .await;
+    stack
+        .stored_file(alice.id, Some(&photos), "cover.jpg", 2)
+        .await;
+    let hidden = stack
+        .stored_file(alice.id, Some(&gone), "hidden.jpg", 3)
+        .await;
+    let notes = stack.stored_file(alice.id, None, "notes.txt", 4).await;
+    stack
+        .execute(&format!(
+            "UPDATE folders SET deleting = 1 WHERE id = '{gone}'"
+        ))
+        .await;
+
+    // Folders keep their structure, a folder being deleted is left out and
+    // a file inside a selected folder is written once, inside it.
+    let mixed = stack
+        .read(
+            &format!("{ARCHIVE}?files={notes},{beach},{notes}&folders={photos}"),
+            &alice,
+        )
+        .await;
+    let entries = unzipped(&mixed);
+    assert_eq!(
+        entries.keys().map(String::as_str).collect::<Vec<_>>(),
+        [
+            "Photos/",
+            "Photos/Trip/",
+            "Photos/Trip/beach.jpg",
+            "Photos/cover.jpg",
+            "notes.txt",
+        ]
+    );
+    assert_eq!(entries["Photos/Trip/beach.jpg"], BYTES);
+    assert_eq!(entries["notes.txt"], BYTES);
+    assert!(
+        disposition(&mixed).starts_with("attachment; filename=\"Palmyra-2026-09-25.zip\""),
+        "{}",
+        disposition(&mixed)
+    );
+
+    // One folder alone is named after itself.
+    let single = stack
+        .read(&format!("{ARCHIVE}?folders={trip}"), &alice)
+        .await;
+    assert_eq!(
+        unzipped(&single).keys().collect::<Vec<_>>(),
+        ["Trip/", "Trip/beach.jpg"]
+    );
+    assert!(disposition(&single).starts_with("attachment; filename=\"Trip.zip\""));
+
+    // Files alone sit at the root of a dated archive.
+    let files_only = stack
+        .read(&format!("{ARCHIVE}?files={beach},{notes}"), &alice)
+        .await;
+    assert_eq!(
+        unzipped(&files_only).keys().collect::<Vec<_>>(),
+        ["beach.jpg", "notes.txt"]
+    );
+
+    // Whatever is being deleted is not found.
+    assert_code(
+        &stack
+            .read(&format!("{ARCHIVE}?folders={gone}"), &alice)
+            .await,
+        StatusCode::NOT_FOUND,
+        "FOLDER_NOT_FOUND",
+    );
+    assert_code(
+        &stack
+            .read(&format!("{ARCHIVE}?files={hidden}"), &alice)
+            .await,
+        StatusCode::NOT_FOUND,
+        "FILE_NOT_FOUND",
+    );
+    stack.stop().await;
+}
+
+#[tokio::test]
+async fn it_file_archive_refuses_foreign_ids_like_missing_ones() {
+    let root = TempDir::new().unwrap();
+    let stack = Stack::start(root.path(), &TestClock::new(START)).await;
+    let alice = stack.member("alice", HOST_A).await;
+    let bob = stack.member("bob", HOST_B).await;
+    let own = stack.stored_file(bob.id, None, "mine.txt", 1).await;
+    let alices_folder = stack.seed_folder(alice.id, None, "Private", 0).await;
+    let alices_file = stack
+        .stored_file(alice.id, Some(&alices_folder), "secret.txt", 2)
+        .await;
+    let phantom_file = stack.fresh_id();
+    let phantom_folder = stack.fresh_id();
+
+    for (label, foreign, missing, code) in [
+        (
+            "file",
+            format!("files={own},{alices_file}"),
+            format!("files={own},{phantom_file}"),
+            "FILE_NOT_FOUND",
+        ),
+        (
+            "folder",
+            format!("files={own}&folders={alices_folder}"),
+            format!("files={own}&folders={phantom_folder}"),
+            "FOLDER_NOT_FOUND",
+        ),
+    ] {
+        let refused = stack.read(&format!("{ARCHIVE}?{foreign}"), &bob).await;
+        let absent = stack.read(&format!("{ARCHIVE}?{missing}"), &bob).await;
+        assert_code(&refused, StatusCode::NOT_FOUND, code);
+        assert_eq!(
+            refused.error_without_request_id(),
+            absent.error_without_request_id(),
+            "{label}: a foreign id answers exactly like a missing one"
+        );
+    }
+    assert_code(
+        &stack
+            .read(&format!("{ARCHIVE}?files=not-an-id"), &bob)
+            .await,
+        StatusCode::NOT_FOUND,
+        "FILE_NOT_FOUND",
+    );
+
+    let too_many = (0..1001)
+        .map(|_| stack.fresh_id())
+        .collect::<Vec<_>>()
+        .join(",");
+    for query in [
+        String::new(),
+        "files=".to_owned(),
+        format!("files={own}&other=1"),
+        format!("files={own}&files={own}"),
+        format!("files={too_many}"),
+    ] {
+        assert_code(
+            &stack.read(&format!("{ARCHIVE}?{query}"), &bob).await,
+            StatusCode::UNPROCESSABLE_ENTITY,
+            "VALIDATION_ERROR",
+        );
+    }
+
+    let anonymous = stack
+        .get(&format!("{ARCHIVE}?files={own}"), None, HOST_B)
+        .await;
+    assert_eq!(anonymous.status, StatusCode::UNAUTHORIZED);
+
+    let mine = stack.read(&format!("{ARCHIVE}?files={own}"), &bob).await;
+    assert_eq!(unzipped(&mine).keys().collect::<Vec<_>>(), ["mine.txt"]);
+    stack.stop().await;
+}
+
+#[tokio::test]
+async fn it_file_archive_over_the_entry_limit_is_too_large() {
+    let root = TempDir::new().unwrap();
+    let stack = Stack::start_configured(
+        root.path(),
+        &TestClock::new(START),
+        Routes::new(),
+        &[("PALMYRA_ZIP_MAX_ENTRIES", "3")],
+    )
+    .await;
+    let alice = stack.member("alice", HOST_A).await;
+    let fits = stack.seed_folder(alice.id, None, "Fits", 0).await;
+    stack.stored_file(alice.id, Some(&fits), "a.txt", 1).await;
+    stack.stored_file(alice.id, Some(&fits), "b.txt", 2).await;
+    let full = stack.seed_folder(alice.id, None, "Full", 0).await;
+    for name in ["a.txt", "b.txt", "c.txt"] {
+        stack.put_file(alice.id, Some(&full), name, 7).await;
+    }
+
+    let fitting = stack
+        .read(&format!("{ARCHIVE}?folders={fits}"), &alice)
+        .await;
+    assert_eq!(unzipped(&fitting).len(), 3);
+
+    let refused = stack
+        .read(&format!("{ARCHIVE}?folders={full}"), &alice)
+        .await;
+    assert_code(&refused, StatusCode::PAYLOAD_TOO_LARGE, "ARCHIVE_TOO_LARGE");
+    assert_eq!(refused.json()["error"]["details"]["maxEntries"], 3);
     stack.stop().await;
 }

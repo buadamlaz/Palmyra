@@ -28,8 +28,8 @@ use crate::app::auth_class::AuthClass;
 use crate::app::health::{Health, VERSION};
 use crate::app::lifecycle::Readiness;
 use crate::app::router::{
-    application_routes, serve_unmatched, with_middleware, HttpEdge, RateLimitClass, RoutePolicy,
-    Routes, Transport,
+    application_routes, serve_unmatched, with_test_middleware, HttpEdge, RateLimitClass,
+    RoutePolicy, Routes, Transport,
 };
 use crate::app::state::AppState;
 use crate::config::{EnvironmentSource, OperatorConfig};
@@ -96,9 +96,11 @@ fn app(
         clock,
         TrustedProxies::new(&config.trust_proxy),
         SecurityHeaders::new(&config),
-        CsrfGuard::new(&config.base_url),
+        CsrfGuard::with_address(crate::features::settings::PublicAddress::fixed_after_setup(
+            config.base_url.clone(),
+        )),
     );
-    with_middleware(router, &edge)
+    with_test_middleware(router, &edge)
 }
 
 struct Fetched {
@@ -317,7 +319,7 @@ async fn it_docs_nonce_is_fresh_per_response() {
 async fn it_docs_under_sub_path_use_the_configured_base_path() {
     let dist = built_dist();
     let vars = [("PALMYRA_BASE_URL", "https://files.example.com/palmyra/")];
-    let fetched = send(
+    let misdirected = send(
         app(&dist, &vars),
         get(
             DOCS_PATH,
@@ -326,6 +328,13 @@ async fn it_docs_under_sub_path_use_the_configured_base_path() {
                 (X_FORWARDED_HOST, "forwarded.example"),
             ],
         ),
+    )
+    .await;
+    assert_eq!(misdirected.status, StatusCode::MISDIRECTED_REQUEST);
+    assert!(!misdirected.text().contains("attacker.example"));
+    let fetched = send(
+        app(&dist, &vars),
+        get(DOCS_PATH, &[(X_FORWARDED_HOST, "forwarded.example")]),
     )
     .await;
 

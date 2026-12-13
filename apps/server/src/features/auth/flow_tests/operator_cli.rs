@@ -548,6 +548,9 @@ async fn it_cli_user_reset_password_forces_change() {
     );
     let (outcome, output) = {
         let _guard = tracing::dispatcher::set_default(&dispatch);
+        // Another thread may have cached this callsite's interest under its own
+        // filter: recompute it for this dispatcher.
+        tracing::callsite::rebuild_interest_cache();
         run_reset(root.path(), &clock, ada).await
     };
     let reset = outcome.unwrap();

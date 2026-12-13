@@ -382,14 +382,21 @@ impl ProfileService {
         let change =
             PreferencesChange::parse(request).map_err(|fields| ProfileError::Invalid { fields })?;
         if !change.is_empty() {
+            let default_locale = self.settings.load().default_locale();
             self.pools
                 .write_tx(
                     self.clock.as_ref(),
                     PREFERENCES_UPDATE_TRANSACTION,
                     async |tx| {
-                        preferences::apply(tx, self.clock.as_ref(), principal.user_id, change)
-                            .await
-                            .map_err(ProfileError::from)
+                        preferences::apply(
+                            tx,
+                            self.clock.as_ref(),
+                            principal.user_id,
+                            change,
+                            default_locale,
+                        )
+                        .await
+                        .map_err(ProfileError::from)
                     },
                 )
                 .await?;

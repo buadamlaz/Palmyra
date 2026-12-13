@@ -19,6 +19,7 @@ pub enum SettingValueInput<'a> {
     Integer(i64),
     Boolean(bool),
     Secret(&'a str),
+    Json(&'a serde_json::Value),
     Null,
 }
 
@@ -29,6 +30,7 @@ impl SettingValueInput<'_> {
             Self::Integer(_) => Some(ValueType::Integer),
             Self::Boolean(_) => Some(ValueType::Boolean),
             Self::Secret(_) => Some(ValueType::Secret),
+            Self::Json(_) => Some(ValueType::Json),
             Self::Null => None,
         }
     }
@@ -142,6 +144,10 @@ impl SettingsService {
             SettingValueInput::String(text) => {
                 let json = serde_json::Value::from(text).to_string();
                 repo::upsert_value(tx, spec, &json, &updated_at, updated_by).await?;
+                if key == "default_locale" {
+                    crate::features::users::repo::follow_default_locale(tx, text, &updated_at)
+                        .await?;
+                }
             }
             SettingValueInput::Integer(number) => {
                 let json = serde_json::Value::from(number).to_string();
@@ -150,6 +156,9 @@ impl SettingsService {
             SettingValueInput::Boolean(flag) => {
                 let json = serde_json::Value::from(flag).to_string();
                 repo::upsert_value(tx, spec, &json, &updated_at, updated_by).await?;
+            }
+            SettingValueInput::Json(value) => {
+                repo::upsert_value(tx, spec, &value.to_string(), &updated_at, updated_by).await?;
             }
             SettingValueInput::Null => {
                 repo::upsert_value(tx, spec, "null", &updated_at, updated_by).await?;
@@ -199,8 +208,7 @@ mod tests {
     use crate::domain::clock::TestClock;
     use crate::features::settings::error::STARTUP_SETTINGS_DECRYPT_FAILED;
     use crate::features::settings::model::{
-        AssetMode, EmailLogoMode, Group, SenderFieldPolicy, SmtpSecurity, ThumbnailSourceLimit,
-        SETTINGS_REGISTRY,
+        AssetMode, EmailLogoMode, Group, SenderFieldPolicy, SmtpSecurity, SETTINGS_REGISTRY,
     };
     use crate::features::settings::snapshot;
     use crate::infra::crypto::aead::SealedSecret;
@@ -295,10 +303,6 @@ mod tests {
         assert_eq!(settings.default_locale().as_str(), "en-US");
         assert!(settings.general.show_version);
         assert!(settings.general.powered_by_visible);
-        assert_eq!(
-            settings.general.thumbnail_source_limit,
-            ThumbnailSourceLimit::MiB64
-        );
 
         assert_eq!(settings.branding.primary_color, "#22812a");
         assert_eq!(settings.branding.logo_mode, AssetMode::Default);

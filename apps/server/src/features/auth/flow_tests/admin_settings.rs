@@ -185,7 +185,6 @@ async fn it_settings_admin_get_and_patch_round_trip() {
                 "defaultLocale": "en-US",
                 "hideVersion": false,
                 "poweredByVisible": true,
-                "thumbnailSourceLimit": "64MiB",
             },
             "security": {
                 "passwordMinLength": 8,
@@ -221,6 +220,22 @@ async fn it_settings_admin_get_and_patch_round_trip() {
                 "allowSelfSignedCertificate": false,
                 "noAuth": false,
             },
+            "branding": {
+                "logoMode": "default",
+                "faviconMode": "default",
+                "logoUrl": "/api/v1/public/branding/logo",
+                "faviconUrl": "/api/v1/public/branding/favicon",
+            },
+            "network": {
+                "publicUrl": null,
+                "lanAccessEnabled": true,
+                "lanAccessLocked": false,
+                "lanHostnames": [],
+                "publicUrlLocked": true,
+                "effectivePublicUrl": "https://files.example.test",
+                // PALMYRA_TRUST_PROXY defaults to automatic mode.
+                "trustProxyConfigured": true,
+            },
         })
     );
 
@@ -234,7 +249,6 @@ async fn it_settings_admin_get_and_patch_round_trip() {
                 "defaultLocale": "pt-BR",
                 "hideVersion": true,
                 "poweredByVisible": false,
-                "thumbnailSourceLimit": "unlimited",
             }),
         )
         .await;
@@ -246,7 +260,6 @@ async fn it_settings_admin_get_and_patch_round_trip() {
             "defaultLocale": "pt-BR",
             "hideVersion": true,
             "poweredByVisible": false,
-            "thumbnailSourceLimit": "unlimited",
         })
     );
     assert_eq!(stack.read_settings("general", &admin).await, general);
@@ -516,8 +529,6 @@ async fn it_settings_wrong_json_types_and_invalid_values() {
         ("general", "hideVersion", json!("yes")),
         ("general", "hideVersion", json!(1)),
         ("general", "poweredByVisible", json!("true")),
-        ("general", "thumbnailSourceLimit", json!("32MiB")),
-        ("general", "thumbnailSourceLimit", json!(64)),
         ("security", "passwordMinLength", json!("12")),
         ("security", "passwordMinLength", json!(12.5)),
         ("security", "passwordMinLength", json!(12.0)),
@@ -817,7 +828,6 @@ async fn it_settings_patch_absent_vs_null() {
         ("general", "defaultLocale"),
         ("general", "hideVersion"),
         ("general", "poweredByVisible"),
-        ("general", "thumbnailSourceLimit"),
         ("security", "passwordMinLength"),
         ("security", "publicLinkPasswordMinLength"),
         ("security", "maxLoginAttempts"),
@@ -1277,6 +1287,22 @@ async fn it_settings_operator_values_are_not_expressible() {
         .await
         .json();
     all["smtp"].as_object_mut().unwrap().remove("port");
+    // Read-only facts about the operator configuration, never writable: the
+    // network group states whether `PALMYRA_BASE_URL` and a trusted proxy are
+    // set so the console can explain them; likewise whether
+    // `PALMYRA_LAN_ACCESS` decides local network access.
+    for fact in [
+        "publicUrlLocked",
+        "effectivePublicUrl",
+        "trustProxyConfigured",
+        "lanAccessLocked",
+    ] {
+        assert!(all["network"]
+            .as_object_mut()
+            .unwrap()
+            .remove(fact)
+            .is_some());
+    }
     let text = all.to_string().to_lowercase();
     for operator in [
         "bind",
@@ -1306,7 +1332,7 @@ async fn it_settings_operator_values_are_not_expressible() {
                 }
             })
             .collect::<String>();
-        for group in ["general", "security", "quotas", "public-links"] {
+        for group in ["general", "security", "quotas", "public-links", "network"] {
             let body = json!({ camel.clone(): "x", operator.name(): "x" });
             let rejected = stack.patch_settings(group, &admin, &body).await;
             assert_code(
@@ -1389,4 +1415,75 @@ async fn it_settings_session_policy_takes_effect_next_request() {
         "AUTH_REQUIRED",
     );
     stack.stop().await;
+}
+
+#[tokio::test]
+async fn it_settings_default_locale_moves_only_the_accounts_that_follow_it() {
+    const PREFERENCES: &str = "/api/v1/profile/preferences";
+    let root = TempDir::new().unwrap();
+    let clock = TestClock::new(START);
+    let stack = Stack::start(root.path(), &clock).await;
+    let (admin, _) = stack.settings_admin().await;
+    let hash = password_hash();
+    stack
+        .user(UserSpec::local("ada", "ada@example.test", &hash))
+        .await;
+    stack
+        .user(UserSpec::local("bob", "bob@example.test", &hash))
+        .await;
+    let ada = stack.signed_in("ada", 12).await;
+    let bob = stack.signed_in("bob", 13).await;
+
+    let follows = stack
+        .patch(
+            PREFERENCES,
+            &ada,
+            &json!({ "localeFollowsDefault": true }),
+            12,
+        )
+        .await;
+    assert_eq!(follows.status, StatusCode::OK, "{}", follows.text());
+    assert_eq!(follows.json()["locale"], "en-US");
+    assert_eq!(follows.json()["localeFollowsDefault"], true);
+    let own = stack
+        .patch(PREFERENCES, &bob, &json!({ "locale": "de-DE" }), 13)
+        .await;
+    assert_eq!(own.status, StatusCode::OK, "{}", own.text());
+    assert_eq!(own.json()["localeFollowsDefault"], false);
+
+    let both = stack
+        .patch(
+            PREFERENCES,
+            &ada,
+            &json!({ "locale": "fr-FR", "localeFollowsDefault": true }),
+            12,
+        )
+        .await;
+    assert_eq!(
+        both.status,
+        StatusCode::UNPROCESSABLE_ENTITY,
+        "{}",
+        both.text()
+    );
+
+    stack
+        .patch_ok("general", &admin, &json!({ "defaultLocale": "pt-BR" }))
+        .await;
+    let ada_now = stack.get(PREFERENCES, Some(&ada.session), 12).await.json();
+    assert_eq!(ada_now["locale"], "pt-BR");
+    assert_eq!(ada_now["localeFollowsDefault"], true);
+    let bob_now = stack.get(PREFERENCES, Some(&bob.session), 13).await.json();
+    assert_eq!(bob_now["locale"], "de-DE");
+    assert_eq!(bob_now["localeFollowsDefault"], false);
+
+    // Choosing a language of one's own stops following the site.
+    let chosen = stack
+        .patch(PREFERENCES, &ada, &json!({ "locale": "fr-FR" }), 12)
+        .await;
+    assert_eq!(chosen.json()["localeFollowsDefault"], false);
+    stack
+        .patch_ok("general", &admin, &json!({ "defaultLocale": "tr-TR" }))
+        .await;
+    let ada_later = stack.get(PREFERENCES, Some(&ada.session), 12).await.json();
+    assert_eq!(ada_later["locale"], "fr-FR");
 }

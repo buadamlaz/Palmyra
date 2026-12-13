@@ -585,6 +585,9 @@ async fn it_admin_password_reset_secret_is_never_stored_logged_or_replayable() {
         false,
     );
     let _guard = tracing::dispatcher::set_default(&dispatch);
+    // Another thread may have cached this callsite's interest under its own
+    // filter: recompute it for this dispatcher.
+    tracing::callsite::rebuild_interest_cache();
 
     let mut issued = Vec::new();
     for host in [20, 21] {

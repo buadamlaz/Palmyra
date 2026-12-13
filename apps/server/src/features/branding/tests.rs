@@ -34,7 +34,7 @@ use crate::app::health::Health;
 use crate::app::lifecycle::Readiness;
 use crate::app::openapi::ApiDocs;
 use crate::app::router::{
-    application_routes, serve_unmatched, with_middleware, HttpEdge, RateLimitClass, Transport,
+    application_routes, serve_unmatched, with_test_middleware, HttpEdge, RateLimitClass, Transport,
 };
 use crate::app::state::{AppState, StorageRuntime};
 use crate::config::{EnvironmentSource, OperatorConfig, SqliteSynchronous};
@@ -61,7 +61,7 @@ const INDEX: &str = "<!doctype html><html><head><meta charset=\"UTF-8\" />\
     <base href=\"/\" /><title>Palmyra</title><!--palmyra:head--></head>\
     <body><div id=\"root\"></div></body></html>";
 const STALE_MANIFEST: &str = "{\"name\":\"palmyra-stale-static-manifest-sentinel\"}";
-const BODY_CAP: usize = 64 * 1024;
+const BODY_CAP: usize = 1024 * 1024;
 
 fn fresh_install_manifest() -> Value {
     json!({
@@ -349,9 +349,11 @@ fn app_with_settings(
         clock,
         TrustedProxies::new(&config.trust_proxy),
         SecurityHeaders::new(&config),
-        CsrfGuard::new(&config.base_url),
+        CsrfGuard::with_address(crate::features::settings::PublicAddress::fixed_after_setup(
+            config.base_url.clone(),
+        )),
     );
-    with_middleware(router, &edge)
+    with_test_middleware(router, &edge)
 }
 
 struct Fetched {
@@ -518,7 +520,6 @@ async fn it_manifest_is_identical_under_a_sub_path_base_url() {
             &[("PALMYRA_BASE_URL", "https://files.example.com/palmyra/")],
         ),
         get(&[
-            (HeaderName::from_static("host"), "attacker.example"),
             (
                 HeaderName::from_static("x-forwarded-host"),
                 "attacker.example",
@@ -534,6 +535,19 @@ async fn it_manifest_is_identical_under_a_sub_path_base_url() {
     for leaked in ["example.com", "attacker", "localhost", "5487", "palmyra/"] {
         assert!(!text.contains(leaked), "{leaked}");
     }
+
+    let misdirected = send(
+        app(
+            &dist,
+            &[("PALMYRA_BASE_URL", "https://files.example.com/palmyra/")],
+        ),
+        get(&[(HeaderName::from_static("host"), "attacker.example")]),
+    )
+    .await;
+    assert_eq!(misdirected.status, StatusCode::MISDIRECTED_REQUEST);
+    assert!(!std::str::from_utf8(&misdirected.body)
+        .unwrap()
+        .contains("attacker"));
 
     let base = url::Url::parse("https://files.example.com/palmyra/").unwrap();
     let manifest_url = base.join("manifest.webmanifest").unwrap();

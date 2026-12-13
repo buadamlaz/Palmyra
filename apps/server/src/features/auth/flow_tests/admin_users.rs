@@ -226,6 +226,9 @@ async fn it_admin_create_user_password_is_write_only_everywhere() {
         false,
     );
     let _guard = tracing::dispatcher::set_default(&dispatch);
+    // Another thread may have cached this callsite's interest under its own
+    // filter: recompute it for this dispatcher.
+    tracing::callsite::rebuild_interest_cache();
 
     stack.setting("password_min_length", "integer", "64").await;
     let short = body("shortpw", Some(SENTINEL));

@@ -207,6 +207,7 @@ pub(super) fn validate(
     let configured_base_url = v.optional(Variable::BaseUrl, public_base_url);
     let data_dir = v.optional(Variable::DataDir, path);
     let trust_proxy = v.optional(Variable::TrustProxy, trust_proxy);
+    let lan_access = v.optional(Variable::LanAccess, switch);
     let log_level = v.optional(Variable::LogLevel, |text| Ok(text.to_owned()));
     let log_format = v.optional(Variable::LogFormat, choice);
     let provider = v.optional(Variable::StorageProvider, choice);
@@ -291,7 +292,8 @@ pub(super) fn validate(
         port,
         base_url,
         data_dir: data_dir.unwrap_or_else(|| PathBuf::from(DEFAULT_DATA_DIR)),
-        trust_proxy: trust_proxy.unwrap_or(TrustProxy::Off),
+        trust_proxy: trust_proxy.unwrap_or(TrustProxy::Auto),
+        lan_access,
         log_level: log_level.unwrap_or_else(|| DEFAULT_LOG_LEVEL.to_owned()),
         log_format: log_format.unwrap_or(LogFormat::Json),
         storage,
@@ -426,6 +428,18 @@ fn boolean(text: &str) -> Result<bool, Constraint> {
     }
 }
 
+/// `on`/`off`, also `true`/`false`: panels such as CasaOS show the variable
+/// as a plain text field.
+fn switch(text: &str) -> Result<bool, Constraint> {
+    if text.eq_ignore_ascii_case("on") {
+        Ok(true)
+    } else if text.eq_ignore_ascii_case("off") {
+        Ok(false)
+    } else {
+        boolean(text)
+    }
+}
+
 fn choice<T: Choice>(text: &str) -> Result<T, Constraint> {
     T::CHOICES
         .iter()
@@ -446,6 +460,9 @@ fn trust_proxy(text: &str) -> Result<TrustProxy, Constraint> {
     let text = text.trim();
     if text.eq_ignore_ascii_case("off") {
         return Ok(TrustProxy::Off);
+    }
+    if text.eq_ignore_ascii_case("auto") {
+        return Ok(TrustProxy::Auto);
     }
     let entries: Vec<&str> = text.split(',').map(str::trim).collect();
     if entries
@@ -776,7 +793,8 @@ mod tests {
     }
 
     #[rstest]
-    #[case::unset(None, TrustProxy::Off)]
+    #[case::unset(None, TrustProxy::Auto)]
+    #[case::auto(Some("auto"), TrustProxy::Auto)]
     #[case::off(Some("off"), TrustProxy::Off)]
     #[case::single_ipv4(Some("172.18.0.2"), TrustProxy::AllowList(vec!["172.18.0.2/32".parse().unwrap()]))]
     #[case::single_ipv6(Some("fd00::1"), TrustProxy::AllowList(vec!["fd00::1/128".parse().unwrap()]))]

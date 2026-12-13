@@ -403,8 +403,9 @@ impl AdminUserService {
                     must_change_password,
                 )
             }
-            InitialCredential::SsoOnly => (None, false),
         };
+        // No language given: the account follows the instance language.
+        let follows_default = locale.is_none();
         let (locale, instance_default) = {
             let settings = self.settings.load();
             (
@@ -429,7 +430,7 @@ impl AdminUserService {
             .write_tx(self.clock.as_ref(), CREATE_TRANSACTION, async |tx| {
                 let clock = self.clock.as_ref();
                 let user = users::insert_with_id(tx, clock, id, &new).await?;
-                users::insert_preferences(tx, clock, id, locale).await?;
+                users::insert_preferences(tx, clock, id, locale, follows_default).await?;
                 let event = AuditEvent::new(
                     actions::user_created(UserCreatedFacts {
                         role: user.role,

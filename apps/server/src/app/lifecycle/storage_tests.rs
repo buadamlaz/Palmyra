@@ -134,6 +134,9 @@ async fn it_startup_s3_down_degraded_not_fatal() {
         false,
     );
     let _guard = tracing::dispatcher::set_default(&dispatch);
+    // Another thread may have cached this callsite's interest under its own
+    // filter: recompute it for this dispatcher.
+    tracing::callsite::rebuild_interest_cache();
 
     let data = TempDir::new().unwrap();
     let s3_port = reserve_port();
@@ -260,6 +263,9 @@ async fn start_configured(
         false,
     );
     let guard = tracing::dispatcher::set_default(&dispatch);
+    // Another thread may have cached this callsite's interest under its own
+    // filter: recompute it for this dispatcher.
+    tracing::callsite::rebuild_interest_cache();
     let data = TempDir::new().unwrap();
     let fake = FakeS3::start().await;
     fake.set_fault(fault);

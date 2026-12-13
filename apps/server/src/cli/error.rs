@@ -136,6 +136,8 @@ impl fmt::Display for CliError {
                 source.fmt(f)?;
                 if *allows_concurrent {
                     f.write_str(". Pass --allow-concurrent to run this read-only command alongside the running server")?;
+                } else {
+                    f.write_str(". Stop the server first (for example `docker compose stop palmyra` or `docker stop palmyra`), run the command, then start the server again")?;
                 }
                 Ok(())
             }

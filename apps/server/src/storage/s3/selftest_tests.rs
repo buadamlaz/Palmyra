@@ -160,6 +160,9 @@ async fn captured_startup(provider: S3Provider) -> (Arc<SelfTestReport>, Storage
         false,
     );
     let _guard = tracing::dispatcher::set_default(&dispatch);
+    // Another thread may have cached this callsite's interest under its own
+    // filter: recompute it for this dispatcher.
+    tracing::callsite::rebuild_interest_cache();
     let provider: Arc<dyn StorageProvider> = Arc::new(provider);
     let monitor = StorageMonitor::new(provider, Arc::new(TestClock::new(NOW)), Arc::new(|_| {}));
     let report = monitor.startup(None).await;
@@ -345,6 +348,9 @@ async fn it_selftest_clock_skew_named_failure() {
     );
     let report = {
         let _guard = tracing::dispatcher::set_default(&dispatch);
+        // Another thread may have cached this callsite's interest under its own
+        // filter: recompute it for this dispatcher.
+        tracing::callsite::rebuild_interest_cache();
         s3.self_test(ProbeDepth::Full).await
     };
 

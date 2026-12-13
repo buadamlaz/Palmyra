@@ -66,10 +66,23 @@ const fn main(mode: AssetMode, asset: BrandingAsset, bundled: BundledAsset) -> A
     }
 }
 
-pub fn public_url(branding: &BrandingSettings, asset: BrandingAsset) -> Option<&'static str> {
-    resolve(branding, asset)
-        .is_served()
-        .then_some(asset.public_path())
+/// The URL the SPA, the favicon link and the admin settings use for an asset.
+/// While the asset resolves to the uploaded logo it carries `?v=` with the
+/// logo version, so a replaced logo gets a URL that no cache has seen.
+pub fn public_url(branding: &BrandingSettings, asset: BrandingAsset) -> Option<String> {
+    let resolution = resolve(branding, asset);
+    if !resolution.is_served() {
+        return None;
+    }
+    let path = asset.public_path();
+    let uploaded_logo = matches!(
+        resolution,
+        AssetResolution::Custom(BrandingAsset::Logo | BrandingAsset::Favicon)
+    );
+    Some(match (&branding.logo_version, uploaded_logo) {
+        (Some(version), true) => format!("{path}?v={version}"),
+        _ => path.to_owned(),
+    })
 }
 
 #[derive(RustEmbed)]

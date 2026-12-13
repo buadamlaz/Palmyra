@@ -1478,12 +1478,14 @@ async fn it_email_change_token_is_never_stored_logged_or_returned() {
         false,
     );
     let _guard = tracing::dispatcher::set_default(&dispatch);
+    // Another thread may have cached this callsite's interest under its own
+    // filter: recompute it for this dispatcher.
+    tracing::callsite::rebuild_interest_cache();
 
     let body = json!({ "email": "Grace@NewDomain.example" }).to_string();
     let spoofed = Request::builder()
         .method(Method::POST)
         .uri(format!("{USERS}/{bea}/email"))
-        .header("host", "evil.example")
         .header("x-forwarded-host", "evil.example")
         .header(CONTENT_TYPE, "application/json")
         .header(ORIGIN, BASE_URL)

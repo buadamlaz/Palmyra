@@ -1,6 +1,5 @@
 use std::fmt;
 
-use super::preview::TEXT_PREVIEW_PREFIX_BYTES;
 use crate::domain::error_code::ErrorCode;
 use crate::infra::db::DbError;
 use crate::infra::http::error::ApiError;
@@ -9,14 +8,13 @@ use crate::storage::error::StorageError;
 #[derive(Debug)]
 pub enum DownloadError {
     NotFound,
+    FolderNotFound,
+    /// An archive would hold more entries than the configured maximum.
+    ArchiveTooLarge {
+        limit: u32,
+    },
     RangeNotSatisfiable {
         size: u64,
-    },
-    PreviewUnsupported {
-        reason: &'static str,
-    },
-    PreviewTooLarge {
-        limit: u64,
     },
     ObjectMissing,
     SizeMismatch {
@@ -41,9 +39,9 @@ impl DownloadError {
     pub const fn kind(&self) -> &'static str {
         match self {
             Self::NotFound => "download_file_not_found",
+            Self::FolderNotFound => "download_folder_not_found",
+            Self::ArchiveTooLarge { .. } => "download_archive_too_large",
             Self::RangeNotSatisfiable { .. } => "download_range_not_satisfiable",
-            Self::PreviewUnsupported { .. } => "preview_unsupported",
-            Self::PreviewTooLarge { .. } => "preview_too_large",
             Self::ObjectMissing => "download_object_missing",
             Self::SizeMismatch { .. } => "download_size_mismatch",
             Self::ProviderMismatch { .. } => "download_provider_mismatch",
@@ -57,16 +55,10 @@ impl DownloadError {
     pub fn api_error(&self) -> ApiError {
         match self {
             Self::NotFound => ApiError::new(ErrorCode::FileNotFound),
+            Self::FolderNotFound => ApiError::new(ErrorCode::FolderNotFound),
+            Self::ArchiveTooLarge { limit } => ApiError::new(ErrorCode::ArchiveTooLarge)
+                .with_detail("maxEntries", i64::from(*limit)),
             Self::RangeNotSatisfiable { .. } => ApiError::new(ErrorCode::RangeNotSatisfiable),
-            Self::PreviewUnsupported { reason } => {
-                ApiError::new(ErrorCode::PreviewUnsupported).with_detail("reason", *reason)
-            }
-            Self::PreviewTooLarge { limit } => ApiError::new(ErrorCode::PreviewTooLarge)
-                .with_detail("limitBytes", i64::try_from(*limit).unwrap_or(i64::MAX))
-                .with_detail(
-                    "prefixBytes",
-                    i64::try_from(TEXT_PREVIEW_PREFIX_BYTES).unwrap_or(i64::MAX),
-                ),
             Self::ObjectMissing => ApiError::new(ErrorCode::StorageObjectMissing),
             Self::SizeMismatch { .. } => ApiError::new(ErrorCode::StorageSizeMismatch),
             Self::ProviderMismatch { .. } => ApiError::new(ErrorCode::StorageProviderMismatch),
@@ -95,14 +87,12 @@ impl fmt::Display for DownloadError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
             Self::NotFound => f.write_str("the file does not exist for this owner"),
+            Self::FolderNotFound => f.write_str("the folder does not exist for this owner"),
+            Self::ArchiveTooLarge { limit } => {
+                write!(f, "the archive would hold more than {limit} entries")
+            }
             Self::RangeNotSatisfiable { size } => {
                 write!(f, "the requested range lies outside {size} bytes")
-            }
-            Self::PreviewUnsupported { reason } => {
-                write!(f, "the file cannot be previewed safely ({reason})")
-            }
-            Self::PreviewTooLarge { limit } => {
-                write!(f, "the preview response would exceed {limit} bytes")
             }
             Self::ObjectMissing => f.write_str("the storage backend has no such object"),
             Self::SizeMismatch { recorded, actual } => write!(

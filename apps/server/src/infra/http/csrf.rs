@@ -13,9 +13,11 @@ use url::Url;
 use super::cookies::{self, CookiePolicy, CSRF_COOKIE, SESSION_COOKIE};
 use super::error::ApiError;
 use super::request_id::{tag_error, RequestId};
+use super::scope::RequestScope;
 use crate::app::auth_class::{AbsentSession, AuthClass};
 use crate::config::PublicBaseUrl;
 use crate::domain::error_code::ErrorCode;
+use crate::features::settings::PublicAddress;
 use crate::infra::crypto::hash::TokenDigest;
 use crate::infra::crypto::token::Token;
 
@@ -26,6 +28,8 @@ const JSON: &str = "application/json";
 const MULTIPART: &str = "multipart/form-data";
 const OFFSET_OCTET_STREAM: &str = "application/offset+octet-stream";
 const OCTET_STREAM: &str = "application/octet-stream";
+// SVG is deliberately absent: a script inside it runs on this origin.
+const IMAGES: [&str; 3] = ["image/png", "image/jpeg", "image/webp"];
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum RequestContent {
@@ -34,6 +38,7 @@ pub enum RequestContent {
     OffsetOctetStream,
     OctetStream,
     JsonOrOffsetOctetStream,
+    Image,
 }
 
 impl RequestContent {
@@ -44,6 +49,7 @@ impl RequestContent {
             Self::OffsetOctetStream => media.is_bare(OFFSET_OCTET_STREAM),
             Self::OctetStream => media.is_bare(OCTET_STREAM),
             Self::JsonOrOffsetOctetStream => media.is_json() || media.is_bare(OFFSET_OCTET_STREAM),
+            Self::Image => IMAGES.iter().any(|image| media.is_bare(image)),
         }
     }
 }
@@ -115,19 +121,34 @@ impl RequestGate {
 
 #[derive(Debug, Clone)]
 pub struct CsrfGuard {
-    origin: url::Origin,
+    address: PublicAddress,
     cookies: CookiePolicy,
 }
 
 impl CsrfGuard {
+    /// A guard over a fixed operator base URL and the documented setting
+    /// defaults.
     pub fn new(base_url: &PublicBaseUrl) -> Self {
+        Self::with_address(PublicAddress::fixed(base_url.clone()))
+    }
+
+    /// A guard over the live public address.
+    pub fn with_address(address: PublicAddress) -> Self {
         Self {
-            origin: base_url.url().origin(),
-            cookies: CookiePolicy::from_base_url(base_url),
+            cookies: CookiePolicy::from_base_url(address.operator()),
+            address,
         }
     }
 
-    fn origin_allowed(&self, headers: &HeaderMap) -> bool {
+    pub const fn address(&self) -> &PublicAddress {
+        &self.address
+    }
+
+    // The accepted origin is the request's own: the public origin for a
+    // request to the public host, `scheme://Host` for a local one. An origin
+    // of another allowed host is refused, so no host posts into another's
+    // session. A request the edge did not scope accepts no origin at all.
+    fn origin_allowed(headers: &HeaderMap, scope: Option<&RequestScope>) -> bool {
         let mut values = headers.get_all(ORIGIN).iter();
         let Some(value) = values.next() else {
             return true;
@@ -135,12 +156,15 @@ impl CsrfGuard {
         if values.next().is_some() {
             return false;
         }
+        let Some(expected) = scope.and_then(RequestScope::origin) else {
+            return false;
+        };
         value
             .to_str()
             .ok()
             .and_then(|text| Url::parse(text).ok())
             .filter(is_serialized_origin)
-            .is_some_and(|url| url.origin() == self.origin)
+            .is_some_and(|url| url.origin() == *expected)
     }
 
     fn issue_anonymous(&self, headers: &mut HeaderMap) -> Result<(), ApiError> {
@@ -190,8 +214,9 @@ async fn enforce_request_gate(
     let guard = request.extensions().get::<Arc<CsrfGuard>>().cloned();
     if is_state_changing(request.method()) {
         let request_id = RequestId::of(&request);
+        let scope = RequestScope::of(request.extensions());
         let checked = match &guard {
-            Some(guard) => check_state_change(guard, gate, request.headers()),
+            Some(_) => check_state_change(gate, request.headers(), scope),
             None => {
                 tracing::error!("request gate is not configured; refusing the state change");
                 Err(ApiError::internal())
@@ -220,12 +245,12 @@ async fn enforce_request_gate(
 }
 
 fn check_state_change(
-    guard: &CsrfGuard,
     gate: RequestGate,
     headers: &HeaderMap,
+    scope: Option<&RequestScope>,
 ) -> Result<Option<CsrfProof>, ApiError> {
     check_content_type(gate.content, headers)?;
-    if !guard.origin_allowed(headers) {
+    if !CsrfGuard::origin_allowed(headers, scope) {
         return Err(ApiError::new(ErrorCode::OriginNotAllowed));
     }
     match gate.authority {

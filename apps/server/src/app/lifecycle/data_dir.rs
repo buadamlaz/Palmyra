@@ -13,11 +13,10 @@ pub const PROCESS_UMASK: RawMode = 0o027;
 pub const OWNED_DIRECTORY_MODE: u32 = 0o750;
 const PROBE_FILE_MODE: u32 = 0o600;
 
-pub const OWNED_DIRECTORIES: [&str; 7] = [
+pub const OWNED_DIRECTORIES: [&str; 6] = [
     "storage",
     "storage/objects",
     "uploads",
-    "thumbnails",
     "branding",
     "runtime",
     "backup",
@@ -492,15 +491,15 @@ mod tests {
     #[test]
     fn unit_data_dir_owned_path_that_is_a_file_is_rejected() {
         let root = TempDir::new().unwrap();
-        fs::write(root.path().join("thumbnails"), b"not a directory").unwrap();
+        fs::write(root.path().join("branding"), b"not a directory").unwrap();
 
         let error = DataDir::prepare(root.path()).unwrap_err();
 
-        assert_eq!(error.path, root.path().join("thumbnails"));
+        assert_eq!(error.path, root.path().join("branding"));
         assert!(matches!(error.cause, DataDirCause::NotADirectory));
         assert_eq!(
             tree(root.path()),
-            ["storage", "storage/objects", "thumbnails", "uploads"]
+            ["branding", "storage", "storage/objects", "uploads"]
         );
     }
 
@@ -555,7 +554,6 @@ mod tests {
     #[rstest]
     #[case::objects("storage/objects")]
     #[case::uploads("uploads")]
-    #[case::thumbnails("thumbnails")]
     #[case::branding("branding")]
     #[case::runtime("runtime")]
     #[case::backup("backup")]

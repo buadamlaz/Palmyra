@@ -194,9 +194,11 @@ async fn it_download_s3_302_presigned_pinned_headers() -> Result<()> {
         .starts_with("attachment; filename=\"Relatorio Anual _2026_.pdf\"; filename*=UTF-8''"));
 
     let inline = rig.location(&file, "disposition=inline").await?;
-    assert!(pair(&inline, "response-content-disposition")
-        .context("inline disposition")?
-        .starts_with("inline; filename="));
+    assert_eq!(
+        pair(&inline, "response-content-disposition").as_deref(),
+        Some(pinned.as_str()),
+        "a disposition parameter is ignored"
+    );
     let unlike = rig
         .redirect(&file, "disposition=inline&x=../../etc")
         .await?;
@@ -274,11 +276,8 @@ async fn it_download_s3_302_presigned_pinned_headers() -> Result<()> {
     assert_eq!(unknown.status, 404);
     let bad_disposition = rig.redirect(&file, "disposition=bogus").await?;
     assert_eq!(
-        (
-            bad_disposition.status,
-            bad_disposition.error_code()?.as_str()
-        ),
-        (422, "VALIDATION_ERROR")
+        bad_disposition.status, 302,
+        "an unknown disposition is ignored like any other query member"
     );
     Ok(())
 }
@@ -308,13 +307,8 @@ async fn it_download_s3_presigned_get_real_minio() -> Result<()> {
         let served = fetch_url(&location, &[]).await?;
         assert_eq!(served.status, 200);
         assert_eq!(served.require("content-type")?, mime, "{name}");
-        let wanted = if mime == "image/svg+xml" {
-            kind
-        } else {
-            "inline"
-        };
         assert!(
-            served.require("content-disposition")?.starts_with(wanted),
+            served.require("content-disposition")?.starts_with(kind),
             "{name}: {}",
             served.require("content-disposition")?
         );

@@ -149,7 +149,7 @@ pub async fn provision_with(
         }
     };
 
-    users::insert_preferences(tx, input.clock, user.id, input.locale).await?;
+    users::insert_preferences(tx, input.clock, user.id, input.locale, true).await?;
     let now = Timestamp::try_from(input.clock.now())?;
     let event = AuditEvent::new(
         actions::user_created(UserCreatedFacts {

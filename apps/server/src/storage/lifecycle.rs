@@ -1,6 +1,5 @@
 pub mod delete_blob;
 pub mod sweep;
-pub mod thumbnails;
 
 use std::collections::BTreeSet;
 use std::fmt;
@@ -10,7 +9,6 @@ use std::time::Duration;
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
-use self::thumbnails::ThumbnailCache;
 use super::key::ObjectKey;
 use super::provider::StorageProvider;
 use super::ProviderKind;
@@ -402,7 +400,6 @@ pub struct LifecycleContext {
     clock: Arc<dyn Clock>,
     provider: Arc<dyn StorageProvider>,
     configured: ProviderKind,
-    thumbnails: ThumbnailCache,
     audit: AuditService,
     orphan_reap: bool,
 }
@@ -412,7 +409,6 @@ impl LifecycleContext {
         pools: DbPools,
         clock: Arc<dyn Clock>,
         provider: Arc<dyn StorageProvider>,
-        thumbnails: ThumbnailCache,
         audit: AuditService,
         orphan_reap: bool,
     ) -> Self {
@@ -422,7 +418,6 @@ impl LifecycleContext {
             clock,
             provider,
             configured,
-            thumbnails,
             audit,
             orphan_reap,
         }

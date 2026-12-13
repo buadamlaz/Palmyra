@@ -8,6 +8,7 @@ use utoipa_axum::routes;
 
 use super::admin::{AdminSettings, AdminSettingsError, AdminSettingsService};
 use super::groups::general::{GeneralPatch, GeneralSettings};
+use super::groups::network::{NetworkPatch, NetworkSettings};
 use super::groups::public_links::{PublicLinkPatch, PublicLinkSettings};
 use super::groups::quotas::{QuotaPatch, QuotaSettings};
 use super::groups::security::{SecurityPatch, SecuritySettings};
@@ -65,6 +66,8 @@ pub fn routes() -> Routes<AppState> {
         .route(WRITE_ROUTE, routes!(patch_public_links))
         .route(READ_ROUTE, routes!(get_smtp))
         .route(SECURITY_WRITE_ROUTE, routes!(patch_smtp))
+        .route(READ_ROUTE, routes!(get_network))
+        .route(SECURITY_WRITE_ROUTE, routes!(patch_network))
         .route(SMTP_TEST_ROUTE, routes!(post_smtp_test))
         .route(READ_ROUTE, routes!(get_storage))
 }
@@ -451,6 +454,60 @@ async fn post_smtp_test(
         )
         .into_response(),
     }
+}
+
+#[utoipa::path(
+    get,
+    path = "/api/v1/admin/settings/network",
+    tag = "admin-settings",
+    responses(
+        (status = 200, description = "The current `network` group: the stored `publicUrl`, local access, and the read-only `publicUrlLocked`, `effectivePublicUrl` and `trustProxyConfigured`.", body = NetworkSettings),
+        (status = 401, description = "Authentication required.", body = ApiErrorBody),
+        (status = 403, description = "Administrator role required.", body = ApiErrorBody),
+        (status = 429, description = "Rate limited.", body = ApiErrorBody),
+    )
+)]
+async fn get_network(
+    Extension(service): Extension<AdminSettingsService>,
+    Admin(_admin): Admin,
+    request: Request,
+) -> Response {
+    json_ok(&service.network(), RequestId::of(&request).as_ref())
+}
+
+#[utoipa::path(
+    patch,
+    path = "/api/v1/admin/settings/network",
+    tag = "admin-settings",
+    request_body(
+        content = NetworkPatch,
+        content_type = "application/json",
+        description = "Any subset of `publicUrl`, `lanAccessEnabled` and `lanHostnames`. An absent member is left unchanged; `publicUrl: null` (or `\"\"`) clears the public address. Every member is validated before anything is written; the changed members are then written in one transaction, `publicUrl` audited as `PUBLIC_URL_CHANGED` (old and new origin) and the local-access members as `SECURITY_POLICY_CHANGED`, and take effect on the next request without a restart: links, the accepted `Host` names, the CSRF origin, cookie flags and HSTS all follow. A member equal to its current value is not written and not audited."
+    ),
+    responses(
+        (status = 200, description = "The group after the change.", body = NetworkSettings),
+        (status = 400, description = "The body is not parseable JSON.", body = ApiErrorBody),
+        (status = 401, description = "Authentication required.", body = ApiErrorBody),
+        (status = 403, description = "Administrator role or recent authentication (`AUTH_RECENT_AUTH_REQUIRED`) required, or the CSRF proof or origin is missing or not allowed.", body = ApiErrorBody),
+        (status = 409, description = "`PUBLIC_URL_LOCKED`: `publicUrl` was given while `PALMYRA_BASE_URL` decides the public address. Nothing is written.", body = ApiErrorBody),
+        (status = 415, description = "The request is not JSON.", body = ApiErrorBody),
+        (status = 422, description = "`SETTING_UNKNOWN` for a member the group does not define, `SETTING_VALUE_INVALID` (`details.key`, and `details.max` for more than 10 host names) for a wrong type, a `publicUrl` that is not an origin (a path, query, fragment, user information, or `http` for a host other than `localhost` or loopback), a host name that is not a DNS name or is the public host, or `VALIDATION_ERROR` when the body is not an object. Nothing is written.", body = ApiErrorBody),
+        (status = 429, description = "Rate limited.", body = ApiErrorBody),
+    )
+)]
+async fn patch_network(
+    Extension(service): Extension<AdminSettingsService>,
+    Admin(admin): Admin,
+    request: Request,
+) -> Response {
+    patch_group(
+        &service,
+        SettingsGroup::Network,
+        &admin,
+        request,
+        |service| json_value(&service.network()),
+    )
+    .await
 }
 
 async fn patch_group(

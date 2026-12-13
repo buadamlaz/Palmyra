@@ -25,8 +25,8 @@ use uuid::Uuid;
 
 use super::auth_class::AuthClass;
 use super::router::{
-    application_routes, with_middleware, BytePath, Deadline, HttpEdge, RateLimitClass, RequestBody,
-    ResponseEncoding, RouteError, RoutePolicy, Routes, Transport,
+    application_routes, with_test_middleware, BytePath, Deadline, HttpEdge, RateLimitClass,
+    RequestBody, ResponseEncoding, RouteError, RoutePolicy, Routes, Transport,
 };
 use crate::config::{EnvironmentSource, LogFormat, OperatorConfig, TrustProxy};
 use crate::domain::clock::TestClock;
@@ -228,7 +228,7 @@ fn edge() -> HttpEdge {
 fn app_with(
     limits: ControlPlaneLimits,
 ) -> impl Service<Request, Response = Response, Error = Infallible, Future: Send> + Clone {
-    with_middleware(test_routes(limits).build().unwrap().router, &edge())
+    with_test_middleware(test_routes(limits).build().unwrap().router, &edge())
 }
 
 fn app() -> impl Service<Request, Response = Response, Error = Infallible, Future: Send> + Clone {
@@ -766,8 +766,8 @@ const PALMYRA_HEADERS: [&str; 6] = [
 fn canonical_csp(nonce: &str) -> String {
     format!(
         "default-src 'self'; script-src 'self' 'nonce-{nonce}'; style-src 'self' 'nonce-{nonce}'; \
-         img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self'; connect-src 'self'; \
-         object-src 'none'; frame-src 'self'; form-action 'self'; base-uri 'self'; \
+         img-src 'self' data: blob:; media-src 'none'; font-src 'self'; connect-src 'self'; \
+         object-src 'none'; frame-src 'none'; form-action 'self'; base-uri 'self'; \
          frame-ancestors 'none'"
     )
 }
@@ -897,7 +897,7 @@ async fn it_s3_public_origin_in_data_plane_directives() {
         ("PALMYRA_S3_ACCESS_KEY", "AKIAEXAMPLEACCESS"),
         ("PALMYRA_S3_SECRET_KEY", "example-secret-key-value"),
     ]));
-    let app = with_middleware(
+    let app = with_test_middleware(
         test_routes(ControlPlaneLimits::default())
             .build()
             .unwrap()
@@ -923,15 +923,9 @@ async fn it_s3_public_origin_in_data_plane_directives() {
         directive(policy, "connect-src"),
         format!("connect-src 'self' {origin}")
     );
-    assert_eq!(
-        directive(policy, "img-src"),
-        format!("img-src 'self' data: blob: {origin}")
-    );
-    assert_eq!(
-        directive(policy, "media-src"),
-        format!("media-src 'self' blob: {origin}")
-    );
-    assert_eq!(policy.matches(origin).count(), 3);
+    assert_eq!(directive(policy, "img-src"), "img-src 'self' data: blob:");
+    assert_eq!(directive(policy, "media-src"), "media-src 'none'");
+    assert_eq!(policy.matches(origin).count(), 1);
     assert!(!policy.contains("minio"));
     assert!(!policy.contains("attacker"));
     assert!(!policy.contains("evil"));
@@ -1203,6 +1197,9 @@ async fn traced(request: Request) -> (Response, Vec<Value>) {
         false,
     );
     let _guard = tracing::dispatcher::set_default(&dispatch);
+    // Another thread may have cached this callsite's interest under its own
+    // filter: recompute it for this dispatcher.
+    tracing::callsite::rebuild_interest_cache();
     let response = send(request).await;
     (response, capture.lines())
 }

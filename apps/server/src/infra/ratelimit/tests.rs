@@ -27,7 +27,7 @@ use super::{
 };
 use crate::app::auth_class::AuthClass;
 use crate::app::router::{
-    with_middleware, BytePath, Deadline, HttpEdge, RequestBody, ResponseEncoding, RoutePolicy,
+    with_test_middleware, BytePath, Deadline, HttpEdge, RequestBody, ResponseEncoding, RoutePolicy,
     Routes, Transport,
 };
 use crate::config::{EnvironmentSource, LogFormat, OperatorConfig, TrustProxy};
@@ -247,7 +247,7 @@ fn harness(
         clock,
         limiter: Arc::clone(edge.rate_limits()),
         verifier,
-        service: with_middleware(router, &edge),
+        service: with_test_middleware(router, &edge),
     }
 }
 
@@ -513,7 +513,7 @@ async fn svc_rate_limit_session_stage_fails_closed_when_unadmitted() {
         SecurityHeaders::new(&config),
         CsrfGuard::new(&config.base_url),
     );
-    let service = with_middleware(router, &edge);
+    let service = with_test_middleware(router, &edge);
     for path in ["/write", "/admin-write", "/read", "/transfer"] {
         let response = service.clone().oneshot(post(path, CLIENT_A)).await.unwrap();
         assert_eq!(
@@ -898,6 +898,9 @@ async fn svc_rate_limit_rejection_leaks_no_key_material() {
         false,
     );
     let _guard = tracing::dispatcher::set_default(&dispatch);
+    // Another thread may have cached this callsite's interest under its own
+    // filter: recompute it for this dispatcher.
+    tracing::callsite::rebuild_interest_cache();
     let app = harness();
 
     let embed = format!("/test/rl/embed/{CAPABILITY}");

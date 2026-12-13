@@ -112,6 +112,10 @@ async fn run(
             admin::admin_recover(config, &user, clock, &mut io::stdout()).await?;
             Ok(())
         }
+        Operation::Admin(AdminCommand::ResetNetwork) => {
+            admin::reset_network(config, clock, &mut io::stdout()).await?;
+            Ok(())
+        }
         Operation::User(UserCommand::ResetPassword { id }) => {
             admin::user_reset_password(config, id, clock, &mut io::stdout()).await?;
             Ok(())

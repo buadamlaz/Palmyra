@@ -454,7 +454,6 @@ async fn hostile_forgot(stack: &Stack, host: u8) -> Fetched {
         .uri(FORGOT)
         .header(CONTENT_TYPE, "application/json")
         .header(ORIGIN, BASE_URL)
-        .header(HOST, HOSTILE)
         .header("x-forwarded-host", HOSTILE)
         .header("x-forwarded-proto", "http")
         .header(
@@ -474,11 +473,30 @@ async fn regression_R037_password_reset_link_host_from_base_url() {
         let root = TempDir::new().unwrap();
         let stack =
             Stack::start_configured(root.path(), &TestClock::new(START), Routes::new(), env).await;
+        // Unknown hosts are refused (421) only once setup is done.
+        stack.complete_setup().await;
         stack.enable_smtp().await;
         let hash = password_hash();
         let ada = stack
             .user(UserSpec::local("ada", "ada@example.test", &hash))
             .await;
+
+        // A hostile Host is refused before the handler: nothing is issued.
+        let misdirected = Request::builder()
+            .method(Method::POST)
+            .uri(FORGOT)
+            .header(CONTENT_TYPE, "application/json")
+            .header(ORIGIN, BASE_URL)
+            .header(HOST, HOSTILE)
+            .body(Body::from(json!({ "identifier": "ada" }).to_string()))
+            .unwrap();
+        let misdirected = stack.send(with_peer(misdirected, 12)).await;
+        assert_code(
+            &misdirected,
+            StatusCode::MISDIRECTED_REQUEST,
+            "HOST_NOT_ALLOWED",
+        );
+        assert!(stack.reset_rows(ada).await.is_empty());
 
         let accepted = hostile_forgot(&stack, 10).await;
         assert_eq!(accepted.status, StatusCode::ACCEPTED, "{}", accepted.text());
@@ -586,6 +604,9 @@ async fn it_reset_token_single_use_and_hashed() {
         false,
     );
     let _guard = tracing::dispatcher::set_default(&dispatch);
+    // Another thread may have cached this callsite's interest under its own
+    // filter: recompute it for this dispatcher.
+    tracing::callsite::rebuild_interest_cache();
 
     let accepted = stack.forgot("ada", 10).await;
     assert_eq!(accepted.status, StatusCode::ACCEPTED);

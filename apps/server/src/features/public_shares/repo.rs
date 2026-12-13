@@ -4,6 +4,7 @@ use sqlx::sqlite::SqliteRow;
 use sqlx::{Row, Sqlite};
 
 use crate::domain::time::Timestamp;
+use crate::features::downloads::walk::{SUBTREE_FILES, SUBTREE_FOLDERS};
 use crate::features::folders::visibility::folder_hidden_sql;
 
 use super::error::PublicShareError;
@@ -105,7 +106,7 @@ const CHAIN: &str = "WITH RECURSIVE up(id, parent_id, name, deleting, level) AS 
      EXISTS (SELECT 1 FROM share_items i WHERE i.share_id = ?3 AND i.folder_id = up.id) AS shared \
     FROM up ORDER BY up.level";
 
-const FILE_PLACEMENT: &str = "SELECT f.folder_id AS folder_id, f.mime_type AS mime_type, \
+const FILE_PLACEMENT: &str = "SELECT f.folder_id AS folder_id, \
      EXISTS (SELECT 1 FROM share_items i WHERE i.share_id = ?3 AND i.file_id = f.id) AS direct \
      FROM files f JOIN storage_objects o ON o.id = f.storage_object_id \
      WHERE f.id = ?2 AND f.owner_id = ?1 AND o.state = 'active'";
@@ -126,31 +127,6 @@ const FILE_SOURCE: &str = "SELECT f.id AS id, f.folder_id AS folder_id, f.name A
      o.size_bytes AS size_bytes, o.object_key AS object_key, o.provider AS provider \
      FROM files f JOIN storage_objects o ON o.id = f.storage_object_id \
      WHERE f.id = ?2 AND f.owner_id = ?1 AND o.state = 'active'";
-
-// Every folder below `?2` that is not being deleted, parents before their
-// children, bounded by the nesting depth and by `?4` rows.
-const SUBTREE_FOLDERS: &str =
-    "WITH RECURSIVE walk(id, parent_id, name, name_normalized, level) AS ( \
-    SELECT id, parent_id, name, name_normalized, 0 FROM folders \
-     WHERE owner_id = ?1 AND id = ?2 AND deleting = 0 \
-    UNION ALL \
-    SELECT c.id, c.parent_id, c.name, c.name_normalized, w.level + 1 FROM folders c \
-      JOIN walk w ON c.parent_id = w.id WHERE c.owner_id = ?1 AND c.deleting = 0 AND w.level < ?3) \
-    SELECT id, parent_id, name FROM walk WHERE level > 0 \
-    ORDER BY level, name_normalized, id LIMIT ?4";
-
-// The stored files in `?2` and every folder below it that is not being
-// deleted, bounded by `?4` rows.
-const SUBTREE_FILES: &str = "WITH RECURSIVE walk(id, level) AS ( \
-    SELECT id, 0 FROM folders WHERE owner_id = ?1 AND id = ?2 AND deleting = 0 \
-    UNION ALL \
-    SELECT c.id, w.level + 1 FROM folders c JOIN walk w ON c.parent_id = w.id \
-     WHERE c.owner_id = ?1 AND c.deleting = 0 AND w.level < ?3) \
-    SELECT f.id AS id, f.folder_id AS folder_id, f.name AS name, \
-     o.size_bytes AS size_bytes, o.object_key AS object_key, o.provider AS provider \
-    FROM walk w JOIN files f ON f.folder_id = w.id AND f.owner_id = ?1 \
-    JOIN storage_objects o ON o.id = f.storage_object_id \
-    WHERE o.state = 'active' ORDER BY w.level, f.folder_id, f.name_normalized, f.id LIMIT ?4";
 
 const COUNTED_FILES: &str = "SELECT DISTINCT file_id FROM share_access_events \
     WHERE share_id = ?1 AND grant_id = ?2 AND counted_as = 'download' AND file_id IS NOT NULL";
@@ -175,7 +151,6 @@ pub enum EventKind {
     View,
     PasswordOk,
     PasswordFail,
-    Preview,
     DownloadSingle,
     DownloadSelected,
     DownloadAll,
@@ -187,7 +162,6 @@ impl EventKind {
             Self::View => "view",
             Self::PasswordOk => "password_ok",
             Self::PasswordFail => "password_fail",
-            Self::Preview => "preview",
             Self::DownloadSingle => "download_single",
             Self::DownloadSelected => "download_selected",
             Self::DownloadAll => "download_all",
@@ -197,9 +171,7 @@ impl EventKind {
     const fn counted_as(self) -> &'static str {
         match self {
             Self::View => "view",
-            Self::Preview | Self::DownloadSingle | Self::DownloadSelected | Self::DownloadAll => {
-                "download"
-            }
+            Self::DownloadSingle | Self::DownloadSelected | Self::DownloadAll => "download",
             Self::PasswordOk | Self::PasswordFail => "none",
         }
     }
@@ -236,7 +208,6 @@ pub struct SubFolder {
 
 pub struct FilePlacement {
     pub folder: Option<String>,
-    pub mime_type: String,
     pub direct: bool,
 }
 
@@ -631,7 +602,6 @@ where
     row.map(|row| {
         Ok(FilePlacement {
             folder: column(&row, "folder_id")?,
-            mime_type: column(&row, "mime_type")?,
             direct: flag(&row, "direct")?,
         })
     })

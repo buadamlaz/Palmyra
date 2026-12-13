@@ -16,8 +16,7 @@ use crate::app::router::{
 use crate::app::state::AppState;
 use crate::domain::content_disposition::ContentDisposition;
 use crate::features::auth::sessions::routes::client_metadata;
-use crate::features::downloads::parse_disposition;
-use crate::features::downloads::routes::{disposition_parameters, respond, FileBytes};
+use crate::features::downloads::routes::{respond, FileBytes};
 use crate::features::folders::FolderId;
 use crate::features::users::model::UserId;
 use crate::infra::http::error::{ApiError, ApiErrorBody, JSON_CONTENT_TYPE};
@@ -81,11 +80,7 @@ pub fn routes() -> Routes<AppState> {
         .route(WRITE_ROUTE, routes!(remove_reverse_share_password))
         .route(READ_ROUTE, routes!(list_received_files))
         .route(CONTENT_ROUTE, routes!(received_archive))
-        .route(
-            CONTENT_ROUTE,
-            with_query_parameters(routes!(received_content), &disposition_parameters()),
-        )
-        .route(CONTENT_ROUTE, routes!(received_preview))
+        .route(CONTENT_ROUTE, routes!(received_content))
         .route(WRITE_ROUTE, routes!(delete_received_file))
         .route(CREATE_ROUTE, routes!(copy_received_file))
         .route(READ_ROUTE, routes!(list_reverse_share_invites))
@@ -440,7 +435,6 @@ async fn received_archive(
         (status = 403, description = "The session is restricted.", body = ApiErrorBody),
         (status = 404, description = "`FILE_NOT_FOUND`: unknown, deleted, or received through another user's link.", body = ApiErrorBody),
         (status = 416, description = "`RANGE_NOT_SATISFIABLE`.", body = ApiErrorBody),
-        (status = 422, description = "`VALIDATION_ERROR` for an unknown `disposition`.", body = ApiErrorBody),
         (status = 429, description = "Rate limited.", body = ApiErrorBody),
         (status = 503, description = "`STORAGE_UNAVAILABLE` or `TRANSFER_BACKPRESSURE`.", body = ApiErrorBody),
     )
@@ -449,46 +443,6 @@ async fn received_content(
     Extension(service): Extension<ReverseShareService>,
     Authenticated(principal): Authenticated,
     Path(id): Path<String>,
-    RawQuery(raw_query): RawQuery,
-    request: Request,
-) -> Response {
-    let request_id = RequestId::of(&request);
-    let Ok(id) = id.parse::<ReceivedFileId>() else {
-        return failure(&ReverseShareError::ReceivedNotFound, request_id.as_ref());
-    };
-    let disposition = match parse_disposition(raw_query.as_deref()) {
-        Ok(disposition) => disposition,
-        Err(error) => return tag_error(error, request_id.as_ref()).into_response(),
-    };
-    let delivery = service
-        .content(principal.user_id, id, disposition, request.headers())
-        .await;
-    respond(delivery, request_id.as_ref())
-}
-
-#[utoipa::path(
-    get,
-    path = "/api/v1/received-files/{id}/preview",
-    tag = "reverse-shares",
-    params(("id" = String, Path, description = "Received file UUIDv7")),
-    responses(
-        (status = 200, description = "The file inline, with the same rules as `GET /api/v1/files/{id}/preview`.", content((FileBytes = "application/octet-stream"))),
-        (status = 206, description = "The first satisfiable byte range.", content((FileBytes = "application/octet-stream"))),
-        (status = 302, description = "S3 storage only: a presigned inline `GET` for media and PDF."),
-        (status = 304, description = "`If-None-Match` matched."),
-        (status = 401, description = "Authentication required.", body = ApiErrorBody),
-        (status = 403, description = "The session is restricted.", body = ApiErrorBody),
-        (status = 404, description = "`FILE_NOT_FOUND`.", body = ApiErrorBody),
-        (status = 415, description = "`PREVIEW_UNSUPPORTED`.", body = ApiErrorBody),
-        (status = 416, description = "`RANGE_NOT_SATISFIABLE`.", body = ApiErrorBody),
-        (status = 429, description = "Rate limited.", body = ApiErrorBody),
-        (status = 503, description = "`STORAGE_UNAVAILABLE` or `TRANSFER_BACKPRESSURE`.", body = ApiErrorBody),
-    )
-)]
-async fn received_preview(
-    Extension(service): Extension<ReverseShareService>,
-    Authenticated(principal): Authenticated,
-    Path(id): Path<String>,
     request: Request,
 ) -> Response {
     let request_id = RequestId::of(&request);
@@ -496,7 +450,7 @@ async fn received_preview(
         return failure(&ReverseShareError::ReceivedNotFound, request_id.as_ref());
     };
     let delivery = service
-        .preview(principal.user_id, id, request.headers())
+        .content(principal.user_id, id, request.headers())
         .await;
     respond(delivery, request_id.as_ref())
 }

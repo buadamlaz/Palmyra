@@ -29,6 +29,7 @@ use crate::infra::http::pagination::{
     SortValue, TotalCount,
 };
 use crate::infra::http::proxy::ResolvedClient;
+use crate::infra::ratelimit::key::limit_address;
 
 use super::error::SessionError;
 use super::model::{
@@ -95,7 +96,9 @@ impl SessionService {
         let ip_address = resolved
             .filter(|client| client.via_trusted_proxy())
             .map(|client| client.ip().to_string());
-        let lock_address = resolved.map(|client| client.ip().to_string());
+        // Lockouts count per IPv6 /64 like every rate limit; the session
+        // keeps the full address for display.
+        let lock_address = resolved.map(|client| limit_address(client.ip()).to_string());
         let user_agent = request
             .headers()
             .get(USER_AGENT)

@@ -690,6 +690,9 @@ async fn it_totp_replay_rejected() {
 async fn it_backup_codes_single_use_hashed() {
     let (capture, dispatch) = capture_dispatch();
     let _guard = tracing::dispatcher::set_default(&dispatch);
+    // Another thread may have cached this callsite's interest under its own
+    // filter: recompute it for this dispatcher.
+    tracing::callsite::rebuild_interest_cache();
     let root = TempDir::new().unwrap();
     let clock = TestClock::new(START);
     let stack = Stack::start(root.path(), &clock).await;
@@ -928,7 +931,7 @@ async fn it_totp_disable_blocked_by_policy() {
         disabled.text()
     );
     let cleared = disabled.set_cookies();
-    for name in ["palmyra_session=", "palmyra_csrf="] {
+    for name in ["__Host-palmyra_session=", "__Host-palmyra_csrf="] {
         assert!(
             cleared
                 .iter()
@@ -978,6 +981,9 @@ async fn it_totp_disable_blocked_by_policy() {
 async fn it_totp_secret_encrypted_at_rest() {
     let (capture, dispatch) = capture_dispatch();
     let _guard = tracing::dispatcher::set_default(&dispatch);
+    // Another thread may have cached this callsite's interest under its own
+    // filter: recompute it for this dispatcher.
+    tracing::callsite::rebuild_interest_cache();
     let root = TempDir::new().unwrap();
     let clock = TestClock::new(START);
     let stack = Stack::start(root.path(), &clock).await;

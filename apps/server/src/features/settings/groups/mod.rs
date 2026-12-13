@@ -1,4 +1,5 @@
 pub mod general;
+pub mod network;
 pub mod public_links;
 pub mod quotas;
 pub mod security;
@@ -6,10 +7,13 @@ pub mod smtp;
 
 use serde_json::{Map, Value};
 
-use super::model::{AppSettings, SmtpSecurity, ThumbnailSourceLimit};
+use super::model::{AppSettings, SmtpSecurity};
 use crate::domain::locale::LocaleCode;
 use crate::domain::secret::Secret;
 use crate::features::audit::actions::SettingValue;
+use crate::features::settings::network::{
+    normalize_lan_hostname, normalize_public_url, MAX_LAN_HOSTNAMES,
+};
 use crate::features::users::model::display_text;
 
 pub const MAX_DESCRIPTION_CHARS: usize = 300;
@@ -23,15 +27,17 @@ pub enum SettingsGroup {
     Quotas,
     PublicLinks,
     Smtp,
+    Network,
 }
 
 impl SettingsGroup {
-    pub const ALL: [Self; 5] = [
+    pub const ALL: [Self; 6] = [
         Self::General,
         Self::Smtp,
         Self::Security,
         Self::Quotas,
         Self::PublicLinks,
+        Self::Network,
     ];
 
     pub const fn path_name(self) -> &'static str {
@@ -41,6 +47,7 @@ impl SettingsGroup {
             Self::Quotas => "quotas",
             Self::PublicLinks => "public-links",
             Self::Smtp => "smtp",
+            Self::Network => "network",
         }
     }
 
@@ -51,6 +58,7 @@ impl SettingsGroup {
             Self::Quotas => "settings.patch.quotas",
             Self::PublicLinks => "settings.patch.public_links",
             Self::Smtp => "settings.patch.smtp",
+            Self::Network => "settings.patch.network",
         }
     }
 
@@ -61,6 +69,7 @@ impl SettingsGroup {
             Self::Quotas => quotas::FIELDS,
             Self::PublicLinks => public_links::FIELDS,
             Self::Smtp => smtp::FIELDS,
+            Self::Network => network::FIELDS,
         }
     }
 
@@ -73,6 +82,7 @@ impl SettingsGroup {
                 serde_json::to_value(public_links::PublicLinkSettings::from(settings))
             }
             Self::Smtp => serde_json::to_value(smtp::SmtpSettings::from(settings)),
+            Self::Network => serde_json::to_value(network::NetworkValues::from(settings)),
         };
         match value {
             Ok(Value::Object(members)) => members,
@@ -86,7 +96,6 @@ pub enum Kind {
     Name,
     Description,
     Locale,
-    ThumbnailLimit,
     Flag,
     InvertedFlag,
     Integer(Bounds),
@@ -98,6 +107,8 @@ pub enum Kind {
     SmtpFromName,
     SmtpFromEmail,
     Secret(&'static str),
+    PublicUrl,
+    Hostnames,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -140,6 +151,12 @@ impl Field {
             Value::Bool(flag) => Stored::Flag(*flag != matches!(self.kind, Kind::InvertedFlag)),
             Value::Number(number) => number.as_i64().map_or(Stored::Null, Stored::Integer),
             Value::String(text) => Stored::Text(text.clone()),
+            Value::Array(entries) => Stored::List(
+                entries
+                    .iter()
+                    .filter_map(|entry| entry.as_str().map(str::to_owned))
+                    .collect(),
+            ),
             _ => Stored::Null,
         }
     }
@@ -150,6 +167,7 @@ pub enum Stored {
     Flag(bool),
     Integer(i64),
     Text(String),
+    List(Vec<String>),
     Secret(Secret<String>),
     Null,
 }
@@ -160,6 +178,7 @@ impl Stored {
             Self::Flag(flag) => Value::from(*flag),
             Self::Integer(number) => Value::from(*number),
             Self::Text(text) => Value::from(text.as_str()),
+            Self::List(entries) => Value::from(entries.clone()),
             Self::Secret(_) | Self::Null => Value::Null,
         }
     }
@@ -169,6 +188,7 @@ impl Stored {
             Self::Flag(flag) => SettingValue::Bool(*flag),
             Self::Integer(number) => SettingValue::Integer(*number),
             Self::Text(text) => SettingValue::Text(text.clone()),
+            Self::List(entries) => SettingValue::Text(entries.join(",")),
             Self::Secret(_) | Self::Null => SettingValue::Unset,
         }
     }
@@ -244,13 +264,6 @@ fn validate(field: &'static Field, value: &Value) -> Result<Stored, PatchError> 
                 .ok_or(invalid)?;
             Ok(Stored::Text(code.as_str().to_owned()))
         }
-        Kind::ThumbnailLimit => {
-            let limit = value
-                .as_str()
-                .and_then(ThumbnailSourceLimit::parse)
-                .ok_or(invalid)?;
-            Ok(Stored::Text(limit.as_str().to_owned()))
-        }
         Kind::Flag | Kind::InvertedFlag => value.as_bool().map(Stored::Flag).ok_or(invalid),
         Kind::Integer(bounds) => bounded(field, value, bounds),
         Kind::OptionalInteger(bounds) => {
@@ -281,7 +294,36 @@ fn validate(field: &'static Field, value: &Value) -> Result<Stored, PatchError> 
                 .ok_or(invalid),
             _ => Err(invalid),
         },
+        Kind::PublicUrl => match value {
+            Value::Null => Ok(Stored::Null),
+            Value::String(text) if text.is_empty() => Ok(Stored::Null),
+            Value::String(text) => normalize_public_url(text).map(Stored::Text).ok_or(invalid),
+            _ => Err(invalid),
+        },
+        Kind::Hostnames => hostnames(field, value),
     }
+}
+
+fn hostnames(field: &'static Field, value: &Value) -> Result<Stored, PatchError> {
+    let invalid = PatchError::Invalid { field: field.api };
+    let entries = value.as_array().ok_or(invalid)?;
+    if entries.len() > MAX_LAN_HOSTNAMES {
+        return Err(PatchError::AboveCeiling {
+            field: field.api,
+            ceiling: MAX_LAN_HOSTNAMES as i64,
+        });
+    }
+    let mut names: Vec<String> = Vec::with_capacity(entries.len());
+    for entry in entries {
+        let name = entry
+            .as_str()
+            .and_then(normalize_lan_hostname)
+            .ok_or(invalid)?;
+        if !names.contains(&name) {
+            names.push(name);
+        }
+    }
+    Ok(Stored::List(names))
 }
 
 fn nullable_text(
@@ -331,6 +373,7 @@ mod tests {
             SettingsGroup::Quotas => Group::Quotas,
             SettingsGroup::PublicLinks => Group::PublicLinks,
             SettingsGroup::Smtp => Group::Smtp,
+            SettingsGroup::Network => Group::General,
         }
     }
 
@@ -339,12 +382,13 @@ mod tests {
             Kind::Name
             | Kind::Description
             | Kind::Locale
-            | Kind::ThumbnailLimit
             | Kind::SmtpHost
             | Kind::SmtpSecurity
             | Kind::SmtpUsername
             | Kind::SmtpFromName
-            | Kind::SmtpFromEmail => ValueType::String,
+            | Kind::SmtpFromEmail
+            | Kind::PublicUrl => ValueType::String,
+            Kind::Hostnames => ValueType::Json,
             Kind::Flag | Kind::InvertedFlag => ValueType::Boolean,
             Kind::Integer(_) | Kind::OptionalInteger(_) | Kind::SmtpPort => ValueType::Integer,
             Kind::Secret(_) => ValueType::Secret,
@@ -372,12 +416,19 @@ mod tests {
                             | Kind::SmtpUsername
                             | Kind::SmtpFromName
                             | Kind::SmtpFromEmail
+                            | Kind::PublicUrl
                     ),
                     "{}",
                     field.key
                 );
             }
-            let exposed: Vec<&str> = group.fields().iter().map(|field| field.key).collect();
+            // A registry group may be exposed through more than one API group:
+            // `network` stores its members in the `general` registry group.
+            let exposed: Vec<&str> = SettingsGroup::ALL
+                .iter()
+                .filter(|other| registry_group(**other) == registry_group(group))
+                .flat_map(|other| other.fields().iter().map(|field| field.key))
+                .collect();
             for setting in SETTINGS_REGISTRY {
                 let dedicated = matches!(
                     setting.key,
@@ -421,6 +472,7 @@ mod tests {
                             | Kind::SmtpUsername
                             | Kind::SmtpFromName
                             | Kind::SmtpFromEmail
+                            | Kind::PublicUrl
                     );
                 assert!(
                     unset_optional || validate(field, default).is_ok(),
@@ -471,9 +523,6 @@ mod tests {
                             .iter()
                             .map(|code| Value::from(code.as_str())),
                     ),
-                    Kind::ThumbnailLimit => candidates.extend(
-                        ["64MiB", "128MiB", "256MiB", "512MiB", "unlimited"].map(Value::from),
-                    ),
                     Kind::Name => candidates.push(Value::from("n".repeat(100))),
                     Kind::Description => {
                         candidates.extend([Value::from(""), Value::from("d".repeat(300))]);
@@ -498,6 +547,20 @@ mod tests {
                     Kind::SmtpFromEmail => {
                         candidates.extend([Value::from("palmyra@example.com"), Value::Null]);
                     }
+                    Kind::PublicUrl => candidates.extend([
+                        Value::from("https://files.example.com"),
+                        Value::from("https://[2001:db8::1]:8443"),
+                        Value::from("http://localhost:5487"),
+                        Value::Null,
+                    ]),
+                    Kind::Hostnames => candidates.extend([
+                        Value::from(Vec::<String>::new()),
+                        Value::from(
+                            (0..MAX_LAN_HOSTNAMES)
+                                .map(|index| format!("host-{index}.lan"))
+                                .collect::<Vec<_>>(),
+                        ),
+                    ]),
                     Kind::Secret(_) => {}
                 }
                 for candidate in candidates {
@@ -566,5 +629,58 @@ mod tests {
         assert_eq!(changes[0].field.key, "show_version");
         assert_eq!(changes[0].requested, Stored::Flag(true));
         assert_eq!(changes[0].stored(), Stored::Flag(false));
+    }
+
+    #[test]
+    fn unit_network_patch_normalizes_and_bounds_its_members() {
+        let network = SettingsGroup::Network;
+        let changes = parse_patch(
+            network,
+            &json!({
+                "publicUrl": "HTTPS://Files.Example.com:443/",
+                "lanHostnames": ["Palmyra.LAN", "palmyra.lan.", "nas"],
+            }),
+        )
+        .unwrap();
+        assert_eq!(
+            changes[0].requested,
+            Stored::Text("https://files.example.com".to_owned())
+        );
+        assert_eq!(
+            changes[1].requested,
+            Stored::List(vec!["palmyra.lan".to_owned(), "nas".to_owned()])
+        );
+        assert_eq!(
+            parse_patch(network, &json!({ "publicUrl": "" })).unwrap()[0].requested,
+            Stored::Null
+        );
+        for rejected in [
+            json!({ "publicUrl": "https://files.example.com/palmyra" }),
+            json!({ "publicUrl": "https://files.example.com/?q=1" }),
+            json!({ "publicUrl": "http://files.example.com" }),
+            json!({ "publicUrl": 7 }),
+            json!({ "lanHostnames": ["192.168.1.50"] }),
+            json!({ "lanHostnames": "palmyra.lan" }),
+            json!({ "lanHostnames": [null] }),
+            json!({ "lanAccessEnabled": null }),
+        ] {
+            assert!(
+                matches!(
+                    parse_patch(network, &rejected),
+                    Err(PatchError::Invalid { .. })
+                ),
+                "{rejected}"
+            );
+        }
+        let eleven: Vec<String> = (0..=MAX_LAN_HOSTNAMES)
+            .map(|index| format!("host-{index}.lan"))
+            .collect();
+        assert_eq!(
+            parse_patch(network, &json!({ "lanHostnames": eleven })),
+            Err(PatchError::AboveCeiling {
+                field: "lanHostnames",
+                ceiling: 10
+            })
+        );
     }
 }

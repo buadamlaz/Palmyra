@@ -70,6 +70,17 @@ pub fn build_provider(
     config: &OperatorConfig,
     clock: Arc<dyn Clock>,
 ) -> Result<Arc<dyn StorageProvider>, ProviderBuildError> {
+    let base = config.base_url.url().clone();
+    build_provider_for(config, clock, Arc::new(move || base.clone()))
+}
+
+/// `browser_base` is the address browsers load the SPA from; the S3 CORS
+/// self-test checks that the bucket admits its origin.
+pub fn build_provider_for(
+    config: &OperatorConfig,
+    clock: Arc<dyn Clock>,
+    browser_base: s3::BrowserBase,
+) -> Result<Arc<dyn StorageProvider>, ProviderBuildError> {
     match &config.storage {
         StorageConfig::Local => {
             let local = LocalProvider::open(&config.data_dir, config.upload_buffer_bytes)
@@ -85,8 +96,9 @@ pub fn build_provider(
                         "no S3 configuration is present".to_owned(),
                     ))
                 })?;
-            let s3 = S3Provider::new(clients, config.upload_buffer_bytes, config.base_url.url())
+            let s3 = S3Provider::new(clients, config.upload_buffer_bytes, &browser_base())
                 .map_err(ProviderBuildError::S3Build)?
+                .with_browser_base(browser_base)
                 .with_clock(clock);
             #[cfg(feature = "e2e-fixture")]
             let s3 = if std::env::var("PALMYRA_E2E_S3_PRESIGNED_GET").as_deref() == Ok("off") {

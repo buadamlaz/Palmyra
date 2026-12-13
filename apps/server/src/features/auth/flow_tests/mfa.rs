@@ -362,6 +362,9 @@ async fn regression_R030_two_factor_requires_password_step() {
 async fn it_mfa_token_browser_contract() {
     let (capture, dispatch) = capture_dispatch();
     let _guard = tracing::dispatcher::set_default(&dispatch);
+    // Another thread may have cached this callsite's interest under its own
+    // filter: recompute it for this dispatcher.
+    tracing::callsite::rebuild_interest_cache();
     let root = TempDir::new().unwrap();
     let clock = TestClock::new(START);
     let mut stack = Stack::start(root.path(), &clock).await;
@@ -508,7 +511,10 @@ async fn it_mfa_token_browser_contract() {
     assert_eq!(completed.status, StatusCode::OK, "{}", completed.text());
     assert_eq!(
         cookie_names(&completed),
-        BTreeSet::from(["palmyra_csrf".to_owned(), "palmyra_session".to_owned()])
+        BTreeSet::from([
+            "__Host-palmyra_csrf".to_owned(),
+            "__Host-palmyra_session".to_owned()
+        ])
     );
     assert_eq!(completed.headers.get("cache-control").unwrap(), "no-store");
     let credentials = Credentials::from(&completed);

@@ -35,6 +35,10 @@ use crate::domain::clock::{Clock, SystemClock};
 const MAX_ERROR_CODE_LEN: usize = 64;
 const PROXIED_RESPONSE_WAIT: Duration = Duration::from_secs(60);
 
+/// Where browsers reach Palmyra right now: the live public address, so a
+/// changed public URL is checked for CORS without a restart.
+pub type BrowserBase = Arc<dyn Fn() -> Url + Send + Sync>;
+
 pub struct S3Provider {
     clients: S3Clients,
     limits: ProfileLimits,
@@ -45,7 +49,7 @@ pub struct S3Provider {
     buffer_bytes: usize,
     response_wait: Duration,
     clock: Arc<dyn Clock>,
-    browser_origin: String,
+    browser_base: BrowserBase,
     public_probe: PublicProbe,
 }
 
@@ -77,9 +81,24 @@ impl S3Provider {
             buffer_bytes,
             response_wait: PROXIED_RESPONSE_WAIT,
             clock: Arc::new(SystemClock),
-            browser_origin: base_url.origin().ascii_serialization(),
+            browser_base: {
+                let fixed = base_url.clone();
+                Arc::new(move || fixed.clone())
+            },
             public_probe,
         })
+    }
+
+    /// Follows the live public address instead of the one given to `new`.
+    #[must_use]
+    pub fn with_browser_base(mut self, browser_base: BrowserBase) -> Self {
+        self.browser_base = browser_base;
+        self
+    }
+
+    /// The origin the CORS checks use, read on every call.
+    pub(crate) fn current_origin(&self) -> String {
+        (self.browser_base)().origin().ascii_serialization()
     }
 
     #[must_use]

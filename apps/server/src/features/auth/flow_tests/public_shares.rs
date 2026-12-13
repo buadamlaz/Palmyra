@@ -7,7 +7,7 @@ use super::*;
 const PUBLIC: &str = "/api/v1/public/shares";
 const HOST_VISITOR: u8 = 40;
 const HOST_OTHER_VISITOR: u8 = 41;
-const BYTES: &[u8; 42] = b"0123456789abcdefghijklmnopqrstuvwxyzABCDEF";
+pub(super) const BYTES: &[u8; 42] = b"0123456789abcdefghijklmnopqrstuvwxyzABCDEF";
 
 impl Stack {
     async fn public(
@@ -103,7 +103,13 @@ impl Stack {
     }
 
     /// A file whose bytes exist in local storage.
-    async fn stored_file(&self, owner: UserId, folder: Option<&str>, name: &str, n: u32) -> String {
+    pub(super) async fn stored_file(
+        &self,
+        owner: UserId,
+        folder: Option<&str>,
+        name: &str,
+        n: u32,
+    ) -> String {
         let id = self.seed_owned_file(owner, folder, name, n).await;
         let dir = self.data_dir.join("storage/objects/00/00");
         std::fs::create_dir_all(&dir).unwrap();
@@ -675,13 +681,13 @@ async fn it_public_share_folder_scope() {
         .starts_with("attachment"));
 
     for file in [secret.as_str(), loose.as_str(), foreign.as_str(), "nope"] {
-        for kind in ["content", "preview"] {
-            assert_code(
-                &stack.content(&alias, file, kind, Some(&cookie), &[]).await,
-                StatusCode::NOT_FOUND,
-                "FILE_NOT_FOUND",
-            );
-        }
+        assert_code(
+            &stack
+                .content(&alias, file, "content", Some(&cookie), &[])
+                .await,
+            StatusCode::NOT_FOUND,
+            "FILE_NOT_FOUND",
+        );
     }
     assert_eq!(
         stack
@@ -770,63 +776,6 @@ async fn it_public_share_download_limit_and_resume() {
 }
 
 #[tokio::test]
-async fn it_public_share_preview_shares_the_download_count() {
-    let root = TempDir::new().unwrap();
-    let stack = Stack::start(root.path(), &TestClock::new(START)).await;
-    let alice = stack.member("alice", HOST_A).await;
-    let text = stack.stored_file(alice.id, None, "notes.txt", 1).await;
-    let other = stack.stored_file(alice.id, None, "other.txt", 2).await;
-    let binary = stack.stored_file(alice.id, None, "blob.bin", 3).await;
-    stack
-        .execute(&format!(
-            "UPDATE files SET mime_type = 'text/plain' WHERE id IN ('{text}', '{other}')"
-        ))
-        .await;
-    let share = stack
-        .make_share(
-            &alice,
-            &json!({ "fileIds": [text, other, binary], "maxDownloads": 1 }),
-        )
-        .await;
-    let alias = alias_of(&share);
-    let id = share_id(&share);
-    let cookie = stack.granted(&alias, None).await;
-
-    // An unsupported type is refused before anything is counted.
-    let refused = stack
-        .content(&alias, &binary, "preview", Some(&cookie), &[])
-        .await;
-    assert_code(
-        &refused,
-        StatusCode::UNSUPPORTED_MEDIA_TYPE,
-        "PREVIEW_UNSUPPORTED",
-    );
-    assert_eq!(stack.share_counter(&id, "download_count").await, 0);
-
-    let preview = stack
-        .content(&alias, &text, "preview", Some(&cookie), &[])
-        .await;
-    assert_eq!(preview.status, StatusCode::OK, "{}", preview.text());
-    assert_eq!(&preview.body[..], BYTES);
-    assert_eq!(stack.events(&id, "preview").await, 1);
-    let download = stack
-        .content(&alias, &text, "content", Some(&cookie), &[])
-        .await;
-    assert_eq!(download.status, StatusCode::OK);
-    assert_eq!(stack.share_counter(&id, "download_count").await, 1);
-    assert_eq!(stack.events(&id, "download_single").await, 0);
-
-    // A preview can never bypass the download limit.
-    assert_code(
-        &stack
-            .content(&alias, &other, "preview", Some(&cookie), &[])
-            .await,
-        StatusCode::NOT_FOUND,
-        "SHARE_NOT_AVAILABLE",
-    );
-}
-
-#[tokio::test]
 async fn it_public_share_view_counted_once_per_grant_window() {
     let root = TempDir::new().unwrap();
     let stack = Stack::start(root.path(), &TestClock::new(START)).await;
@@ -908,7 +857,7 @@ async fn it_public_share_meta_owner_name_only_when_shown() {
 
 /// Entry name to payload of a served archive, after checking the archive
 /// is well formed and exactly as long as announced.
-fn unzipped(fetched: &Fetched) -> std::collections::BTreeMap<String, Vec<u8>> {
+pub(super) fn unzipped(fetched: &Fetched) -> std::collections::BTreeMap<String, Vec<u8>> {
     assert_eq!(fetched.status, StatusCode::OK, "{}", fetched.text());
     assert_eq!(fetched.headers[CONTENT_TYPE], "application/zip");
     assert_eq!(fetched.headers[CACHE_CONTROL], "no-store");
@@ -927,7 +876,7 @@ fn unzipped(fetched: &Fetched) -> std::collections::BTreeMap<String, Vec<u8>> {
         .collect()
 }
 
-fn disposition(fetched: &Fetched) -> String {
+pub(super) fn disposition(fetched: &Fetched) -> String {
     fetched.headers[CONTENT_DISPOSITION]
         .to_str()
         .unwrap()
@@ -990,13 +939,14 @@ async fn it_public_share_archive_whole_share_and_selection() {
     assert_eq!(entries["Shared/Inner/Deep/nested.txt"], BYTES);
     assert_eq!(entries["readme.txt"], BYTES);
     assert!(disposition(&whole).starts_with("attachment; filename=\"Holiday.zip\""));
-    assert_eq!(stack.share_counter(&id, "download_count").await, 3);
+    // One archive is one download, while every file keeps its own event.
+    assert_eq!(stack.share_counter(&id, "download_count").await, 1);
     assert_eq!(stack.events(&id, "download_all").await, 3);
 
     // Files already counted under this grant are not counted again.
     let again = stack.archive(&alias, "", Some(&cookie)).await;
     assert_eq!(again.status, StatusCode::OK);
-    assert_eq!(stack.share_counter(&id, "download_count").await, 3);
+    assert_eq!(stack.share_counter(&id, "download_count").await, 1);
 
     // A single folder is named after itself; a file inside a selected folder
     // is written once, inside it.
@@ -1039,7 +989,7 @@ async fn it_public_share_archive_whole_share_and_selection() {
         .archive(&alias, &format!("files={nested}"), Some(&other))
         .await;
     assert_eq!(fetched.status, StatusCode::OK);
-    assert_eq!(stack.share_counter(&id, "download_count").await, 4);
+    assert_eq!(stack.share_counter(&id, "download_count").await, 2);
     assert_eq!(stack.events(&id, "download_selected").await, 1);
 }
 
@@ -1171,39 +1121,50 @@ async fn it_public_share_archive_respects_the_download_limit() {
     let id = share_id(&share);
     let cookie = stack.granted(&alias, None).await;
 
-    // Three new files do not fit a limit of two: nothing is counted.
-    assert_code(
-        &stack.archive(&alias, "", Some(&cookie)).await,
-        StatusCode::NOT_FOUND,
-        "SHARE_NOT_AVAILABLE",
-    );
-    assert_eq!(stack.share_counter(&id, "download_count").await, 0);
-
+    // One archive is one download, however many files it holds: three files
+    // fit a limit of two.
+    let whole = stack.archive(&alias, "", Some(&cookie)).await;
+    assert_eq!(unzipped(&whole).len(), 3);
+    assert_eq!(stack.share_counter(&id, "download_count").await, 1);
+    // The same files again, as an archive or a single download, are free.
     let pair = stack
         .archive(&alias, &format!("files={first},{second}"), Some(&cookie))
         .await;
     assert_eq!(unzipped(&pair).len(), 2);
+    assert_eq!(
+        stack
+            .content(&alias, &third, "content", Some(&cookie), &[])
+            .await
+            .status,
+        StatusCode::OK
+    );
+    assert_eq!(stack.share_counter(&id, "download_count").await, 1);
+
+    // A second visitor's archive is the second and last download...
+    let granted = |host: u8| {
+        let stack = &stack;
+        let alias = alias.clone();
+        async move {
+            let fetched = stack.authorize(&alias, None, host).await;
+            assert_eq!(fetched.status, StatusCode::NO_CONTENT, "{}", fetched.text());
+            fetched.set_cookies()[0]
+                .split(';')
+                .next()
+                .unwrap()
+                .to_owned()
+        }
+    };
+    let second_visitor = granted(HOST_OTHER_VISITOR).await;
+    let third_visitor = granted(HOST_OTHER_VISITOR + 1).await;
+    let fetched = stack
+        .archive(&alias, &format!("files={first}"), Some(&second_visitor))
+        .await;
+    assert_eq!(fetched.status, StatusCode::OK);
     assert_eq!(stack.share_counter(&id, "download_count").await, 2);
-    // The same files again, alone or as a single download, are free...
-    assert_eq!(
-        stack
-            .archive(&alias, &format!("files={first}"), Some(&cookie))
-            .await
-            .status,
-        StatusCode::OK
-    );
-    assert_eq!(
-        stack
-            .content(&alias, &second, "content", Some(&cookie), &[])
-            .await
-            .status,
-        StatusCode::OK
-    );
-    // ...while any new file is past the limit.
+
+    // ...so a third visitor finds the share used up, and nothing is counted.
     assert_code(
-        &stack
-            .archive(&alias, &format!("files={first},{third}"), Some(&cookie))
-            .await,
+        &stack.archive(&alias, "", Some(&third_visitor)).await,
         StatusCode::NOT_FOUND,
         "SHARE_NOT_AVAILABLE",
     );

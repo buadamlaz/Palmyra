@@ -1,6 +1,6 @@
 use std::borrow::Cow;
 use std::net::{IpAddr, Ipv4Addr, Ipv6Addr, SocketAddr};
-use std::sync::Arc;
+use std::sync::{Arc, LazyLock};
 
 use axum::extract::{ConnectInfo, Request, State};
 use axum::middleware::Next;
@@ -15,6 +15,77 @@ use crate::config::TrustProxy;
 
 const X_FORWARDED_FOR: HeaderName = HeaderName::from_static("x-forwarded-for");
 const X_FORWARDED_PROTO: HeaderName = HeaderName::from_static("x-forwarded-proto");
+const CF_CONNECTING_IP: HeaderName = HeaderName::from_static("cf-connecting-ip");
+
+/// Cloudflare's published edge ranges (https://www.cloudflare.com/ips/).
+/// Only Cloudflare can open a connection from them, so the address it
+/// forwards is the visitor's.
+const CLOUDFLARE_RANGES: [&str; 22] = [
+    "173.245.48.0/20",
+    "103.21.244.0/22",
+    "103.22.200.0/22",
+    "103.31.4.0/22",
+    "141.101.64.0/18",
+    "108.162.192.0/18",
+    "190.93.240.0/20",
+    "188.114.96.0/20",
+    "197.234.240.0/22",
+    "198.41.128.0/17",
+    "162.158.0.0/15",
+    "104.16.0.0/13",
+    "104.24.0.0/14",
+    "172.64.0.0/13",
+    "131.0.72.0/22",
+    "2400:cb00::/32",
+    "2606:4700::/32",
+    "2803:f800::/32",
+    "2405:b500::/32",
+    "2405:8100::/32",
+    "2a06:98c0::/29",
+    "2c0f:f248::/32",
+];
+
+static CLOUDFLARE: LazyLock<Vec<IpNet>> = LazyLock::new(|| {
+    CLOUDFLARE_RANGES
+        .iter()
+        .filter_map(|range| range.parse::<IpNet>().ok())
+        .collect()
+});
+
+/// The peer is a Cloudflare edge server.
+pub fn is_cloudflare(peer: IpAddr) -> bool {
+    let peer = peer.to_canonical();
+    CLOUDFLARE.iter().any(|network| network.contains(&peer))
+}
+
+/// Automatic mode, for a peer known to be a proxy (Cloudflare's edge, or a
+/// private peer the request reached through the public host): the visitor is
+/// `CF-Connecting-IP` when present, else the entry the proxy appended last to
+/// `X-Forwarded-For`. Entries a client wrote further left are never read.
+/// `None` when the proxy forwarded no usable address.
+pub fn resolve_auto(headers: &HeaderMap) -> Option<ResolvedClient> {
+    let ip = single_ip(headers, &CF_CONNECTING_IP).or_else(|| {
+        x_forwarded_for(headers)
+            .and_then(|entries| entries.last().copied())
+            .flatten()
+    })?;
+    let forwarded_proto = header_list(headers, &X_FORWARDED_PROTO)
+        .and_then(|entries| entries.last().copied().and_then(ForwardedProto::from_token));
+    Some(ResolvedClient {
+        ip: ip.to_canonical(),
+        via_trusted_proxy: true,
+        forwarded_proto,
+    })
+}
+
+fn single_ip(headers: &HeaderMap, name: &HeaderName) -> Option<IpAddr> {
+    let mut values = headers.get_all(name).iter();
+    let value = values.next()?;
+    if values.next().is_some() {
+        return None;
+    }
+    trim_ows(value.to_str().ok()?).parse::<IpAddr>().ok()
+}
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum ForwardedProto {
@@ -59,15 +130,26 @@ impl ResolvedClient {
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct TrustedProxies {
     networks: Vec<IpNet>,
+    automatic: bool,
 }
 
 impl TrustedProxies {
     pub fn new(config: &TrustProxy) -> Self {
-        let networks = match config {
-            TrustProxy::Off => Vec::new(),
-            TrustProxy::AllowList(networks) => networks.clone(),
+        let (networks, automatic) = match config {
+            TrustProxy::Auto => (Vec::new(), true),
+            TrustProxy::Off => (Vec::new(), false),
+            TrustProxy::AllowList(networks) => (networks.clone(), false),
         };
-        Self { networks }
+        Self {
+            networks,
+            automatic,
+        }
+    }
+
+    /// No explicit list: the host policy reads forwarded addresses from
+    /// Cloudflare and from a private proxy on the public host.
+    pub const fn automatic(&self) -> bool {
+        self.automatic
     }
 
     pub fn is_trusted(&self, addr: IpAddr) -> bool {
@@ -795,7 +877,7 @@ mod tests {
         let loaded =
             OperatorConfig::load(&EnvironmentSource::from_vars(Vec::<(String, String)>::new()))
                 .unwrap();
-        assert_eq!(loaded.config.trust_proxy, TrustProxy::Off);
+        assert_eq!(loaded.config.trust_proxy, TrustProxy::Auto);
         let proxies = TrustedProxies::new(&loaded.config.trust_proxy);
         let socket_peer = ip("192.0.2.44");
         let resolved = proxies.resolve(

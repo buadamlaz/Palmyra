@@ -84,6 +84,8 @@ error_catalog! {
         "The CSRF token is invalid";
     OriginNotAllowed = "ORIGIN_NOT_ALLOWED", FORBIDDEN, retryable: false,
         "The request origin is not allowed";
+    HostNotAllowed = "HOST_NOT_ALLOWED", MISDIRECTED_REQUEST, retryable: false,
+        "The request host is not an address of this instance";
     IdempotencyKeyConflict = "IDEMPOTENCY_KEY_CONFLICT", CONFLICT, retryable: false,
         "The idempotency key was already used for a different request";
     IdempotencyRequestInProgress = "IDEMPOTENCY_REQUEST_IN_PROGRESS", CONFLICT, retryable: true,
@@ -210,10 +212,6 @@ error_catalog! {
         "The name is not valid";
     RangeNotSatisfiable = "RANGE_NOT_SATISFIABLE", RANGE_NOT_SATISFIABLE, retryable: false,
         "The requested range is not satisfiable";
-    PreviewTooLarge = "PREVIEW_TOO_LARGE", PAYLOAD_TOO_LARGE, retryable: false,
-        "The requested preview is larger than the preview limit";
-    PreviewUnsupported = "PREVIEW_UNSUPPORTED", UNSUPPORTED_MEDIA_TYPE, retryable: false,
-        "This file type cannot be previewed safely; download it instead";
     ArchiveTooLarge = "ARCHIVE_TOO_LARGE", PAYLOAD_TOO_LARGE, retryable: false,
         "The selection holds too many files and folders for one archive";
     StorageUnavailable = "STORAGE_UNAVAILABLE", SERVICE_UNAVAILABLE, retryable: true,
@@ -280,16 +278,26 @@ error_catalog! {
         "The settings group has no such setting";
     SettingValueInvalid = "SETTING_VALUE_INVALID", UNPROCESSABLE_ENTITY, retryable: false,
         "The setting value is invalid";
+    PublicUrlLocked = "PUBLIC_URL_LOCKED", CONFLICT, retryable: false,
+        "The public URL is set by the operator environment";
     SettingBelowFloor = "SETTING_BELOW_FLOOR", UNPROCESSABLE_ENTITY, retryable: false,
         "The setting value is below the platform floor";
     BrandingAssetUnknown = "BRANDING_ASSET_UNKNOWN", NOT_FOUND, retryable: false,
         "The branding asset was not found";
+    BrandingImageInvalid = "BRANDING_IMAGE_INVALID", UNPROCESSABLE_ENTITY, retryable: false,
+        "The image is not a readable PNG, JPEG or WebP of the declared type";
+    BrandingImageDimensionsInvalid = "BRANDING_IMAGE_DIMENSIONS_INVALID", UNPROCESSABLE_ENTITY, retryable: false,
+        "The image dimensions are outside the allowed range";
+    BrandingImageTooLarge = "BRANDING_IMAGE_TOO_LARGE", PAYLOAD_TOO_LARGE, retryable: false,
+        "The image exceeds the maximum branding image size";
     SmtpTestFailed = "SMTP_TEST_FAILED", BAD_GATEWAY, retryable: false,
         "The SMTP test failed";
     ProviderNotFound = "PROVIDER_NOT_FOUND", NOT_FOUND, retryable: false,
         "The identity provider was not found";
     ProviderDisabled = "PROVIDER_DISABLED", FORBIDDEN, retryable: false,
         "The identity provider is disabled";
+    ProviderPublicUrlOnly = "PROVIDER_PUBLIC_URL_ONLY", FORBIDDEN, retryable: false,
+        "Single sign-on is available only on the public address";
     ProviderSlugTaken = "PROVIDER_SLUG_TAKEN", CONFLICT, retryable: false,
         "An identity provider with that slug already exists";
     ProviderDiscoveryFailed = "PROVIDER_DISCOVERY_FAILED", BAD_GATEWAY, retryable: true,
@@ -360,9 +368,9 @@ mod tests {
 
     use super::ErrorCode;
 
-    const ERROR_STATUSES: [u16; 21] = [
-        400, 401, 403, 404, 405, 408, 409, 410, 412, 413, 415, 416, 422, 423, 429, 460, 500, 501,
-        502, 503, 507,
+    const ERROR_STATUSES: [u16; 22] = [
+        400, 401, 403, 404, 405, 408, 409, 410, 412, 413, 415, 416, 421, 422, 423, 429, 460, 500,
+        501, 502, 503, 507,
     ];
 
     #[test]

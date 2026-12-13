@@ -12,7 +12,7 @@ use crate::features::auth;
 use crate::features::email::{self, EmailService, SmtpTransport};
 use crate::features::folders::delete::{self as folder_deletion, DeleteTreeContext};
 use crate::features::quota::reconcile::{self as quota_reconcile, QuotaReconcileContext};
-use crate::features::settings::SettingsService;
+use crate::features::settings::{PublicAddress, SettingsService};
 use crate::features::transfers::reaper::{self as transfer_reaper, ReaperContext};
 use crate::features::transfers::s3::reapers::{self as s3_reapers, S3ReaperContext, S3ReaperParts};
 use crate::features::transfers::TransferStorage;
@@ -24,7 +24,7 @@ use crate::infra::jobs::{
     Claimant, Dispatcher, Jitter, JobAudit, JobKind, Registry, RuntimeTiming,
 };
 use crate::storage;
-use crate::storage::lifecycle::{self as storage_lifecycle, thumbnails::ThumbnailCache};
+use crate::storage::lifecycle as storage_lifecycle;
 use crate::storage::staging::ProviderStaging;
 
 pub async fn run_once_command(
@@ -73,7 +73,8 @@ async fn execute(
         Arc::clone(&clock),
         settings.keys(),
         settings.handle(),
-        config.base_url.clone(),
+        PublicAddress::new(config.base_url.clone(), settings.handle())
+            .with_lan_access(config.lan_access),
         Arc::new(SmtpTransport),
     );
     let registry = email::register_jobs(registry, email);
@@ -132,7 +133,6 @@ async fn execute(
                 pools.clone(),
                 Arc::clone(&clock),
                 provider,
-                ThumbnailCache::under(access.root()),
                 audit_service.clone(),
                 config.storage_orphan_reap,
             ),

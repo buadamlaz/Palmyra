@@ -56,8 +56,10 @@ pub const NOTIFY_INTERVAL: time::Duration = time::Duration::minutes(10);
 /// window, it takes at most one password attempt in this interval, from any
 /// client. Each client address stays bound by its own hard budget.
 pub const LINK_SLOWDOWN: time::Duration = time::Duration::seconds(3);
-/// Activity moves the session expiry at most this often.
-const TOUCH_INTERVAL: time::Duration = time::Duration::minutes(5);
+/// Activity moves the session expiry at most this often. Well below the
+/// reaper's 5-minute timeout for unstarted files, so a visitor who is still
+/// sending requests never has queued files ended under them.
+const TOUCH_INTERVAL: time::Duration = time::Duration::minutes(1);
 
 /// The upload session a request's cookie opens, with its link.
 #[derive(Debug, Clone)]
@@ -352,7 +354,8 @@ impl PublicReverseShareService {
                 self.clock.as_ref(),
                 "reverse_shares.password_attempt",
                 async |tx| {
-                    if let Some(ip) = client.client_ip() {
+                    let limited = client.limit_ip();
+                    if let Some(ip) = limited.as_deref() {
                         let (failures, oldest) =
                             repo::failures_from(tx.executor(), record.id, ip, client_since).await?;
                         if failures >= CLIENT_FAILURE_BUDGET {
@@ -378,7 +381,7 @@ impl PublicReverseShareService {
                         id,
                         record.id,
                         now,
-                        client.client_ip(),
+                        limited.as_deref(),
                         link_since,
                     )
                     .await?;

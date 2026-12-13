@@ -12,6 +12,7 @@ use crate::features::branding::model::BrandingAsset;
 use crate::features::branding::service::public_url;
 use crate::features::identity_providers::model::IdentityProvider;
 use crate::features::settings::model::AppSettings;
+use crate::features::settings::network::normalize_public_url;
 use crate::features::users::model::{self as users, User};
 use crate::features::users::service::AccountPasswordPolicy;
 use crate::infra::http::json::{JsonField, JsonKind, JsonRequest};
@@ -24,10 +25,12 @@ pub struct Bootstrap {
     pub setup_completed: bool,
     pub app_name: String,
     pub app_description: String,
+    /// Versioned with `?v=` while an uploaded logo is active.
     #[schema(required = true)]
-    pub logo_url: Option<&'static str>,
+    pub logo_url: Option<String>,
+    /// Versioned with `?v=` while an uploaded logo is active.
     #[schema(required = true)]
-    pub favicon_url: Option<&'static str>,
+    pub favicon_url: Option<String>,
     pub primary_color: String,
     pub default_locale: &'static str,
     pub supported_locales: Vec<&'static str>,
@@ -36,6 +39,23 @@ pub struct Bootstrap {
     pub powered_by_visible: bool,
     #[schema(required = true)]
     pub version: Option<&'static str>,
+    /// The configured public address links are built from (`PALMYRA_BASE_URL`
+    /// or the `publicUrl` setting), without a trailing slash; `null` when
+    /// only the local default is in effect.
+    #[schema(required = true, example = "https://files.example.com")]
+    pub public_url: Option<String>,
+    /// How this request reached the instance: `public` on the public address,
+    /// `local` on `localhost`, a private IP literal or an extra local name.
+    /// While a public address is configured, single sign-on is offered only
+    /// on `public`, so `providers` is empty on `local`.
+    pub access_scope: BootstrapAccessScope,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, ToSchema)]
+#[serde(rename_all = "lowercase")]
+pub enum BootstrapAccessScope {
+    Public,
+    Local,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, ToSchema)]
@@ -74,25 +94,33 @@ impl Bootstrap {
             providers: Vec::new(),
             powered_by_visible: settings.general.powered_by_visible,
             version: settings.general.show_version.then_some(VERSION),
+            public_url: None,
+            access_scope: BootstrapAccessScope::Local,
         }
     }
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, ToSchema)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
 pub struct SetupStatus {
     pub setup_completed: bool,
     #[serde(skip_serializing_if = "Option::is_none")]
     #[schema(nullable = false)]
     pub password_min_length: Option<u32>,
+    /// While setup is open and `PALMYRA_BASE_URL` is set: the public address
+    /// it fixes. Setup shows it read-only and ignores a `publicUrl` sent.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    #[schema(nullable = false, example = "https://files.example.com")]
+    pub locked_public_url: Option<String>,
 }
 
 impl SetupStatus {
-    pub fn from_settings(settings: &AppSettings) -> Self {
+    pub fn from_settings(settings: &AppSettings, locked_public_url: Option<&str>) -> Self {
         if settings.setup_completed() {
             Self {
                 setup_completed: true,
                 password_min_length: None,
+                locked_public_url: None,
             }
         } else {
             Self {
@@ -100,6 +128,7 @@ impl SetupStatus {
                 password_min_length: Some(
                     AccountPasswordPolicy::from_settings(settings).min_length(),
                 ),
+                locked_public_url: locked_public_url.map(str::to_owned),
             }
         }
     }
@@ -118,6 +147,12 @@ pub struct SetupRequest {
     pub password: String,
     #[schema(example = "en-US")]
     pub locale: String,
+    /// Optional public address, an origin such as `https://files.example.com`
+    /// (same rules as the `network` settings group). Absent, `null` or `""`
+    /// leaves it unset: the instance is then used on this network only.
+    #[serde(default)]
+    #[schema(example = "https://files.example.com")]
+    pub public_url: Option<String>,
 }
 
 pub struct SetupInput {
@@ -128,6 +163,8 @@ pub struct SetupInput {
     pub email: Email,
     pub password: Secret<String>,
     pub locale: LocaleCode,
+    /// Normalised to its origin.
+    pub public_url: Option<String>,
 }
 
 impl JsonRequest for SetupRequest {
@@ -139,6 +176,7 @@ impl JsonRequest for SetupRequest {
         JsonField::required("email", JsonKind::String),
         JsonField::required("password", JsonKind::String),
         JsonField::required("locale", JsonKind::String),
+        JsonField::optional("publicUrl", JsonKind::String),
     ];
 }
 
@@ -152,6 +190,7 @@ impl SetupInput {
             email,
             password,
             locale,
+            public_url,
         } = request;
         let password = Secret::new(password);
         let mut invalid = Vec::new();
@@ -161,7 +200,13 @@ impl SetupInput {
         let username = checked(Username::parse(&username).ok(), "username", &mut invalid);
         let email = checked(Email::parse(&email).ok(), "email", &mut invalid);
         let locale = checked(locale.parse().ok(), "locale", &mut invalid);
-        match (app_name, first_name, last_name, username, email, locale) {
+        let public_url = match public_url.as_deref() {
+            None | Some("") => Some(None),
+            Some(text) => checked(normalize_public_url(text), "publicUrl", &mut invalid).map(Some),
+        };
+        match (
+            app_name, first_name, last_name, username, email, locale, public_url,
+        ) {
             (
                 Some(app_name),
                 Some(first_name),
@@ -169,6 +214,7 @@ impl SetupInput {
                 Some(username),
                 Some(email),
                 Some(locale),
+                Some(public_url),
             ) if invalid.is_empty() => Ok(Self {
                 app_name,
                 first_name,
@@ -177,6 +223,7 @@ impl SetupInput {
                 email,
                 password,
                 locale,
+                public_url,
             }),
             _ => Err(SetupError::Invalid { fields: invalid }),
         }

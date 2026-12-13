@@ -5,13 +5,11 @@ use http::HeaderMap;
 use time::Duration;
 
 use crate::domain::clock::Clock;
-use crate::domain::content_disposition::DispositionType;
 use crate::domain::id::Id;
 use crate::domain::secret::Secret;
 use crate::domain::time::Timestamp;
 use crate::features::audit::model::ClientMetadata;
 use crate::features::downloads::archive::{ArchivePlan, ArchiveSource, PlanError, PreparedArchive};
-use crate::features::downloads::preview::{classify, PreviewVerdict};
 use crate::features::downloads::zip::{sanitize_segment, NodeId};
 use crate::features::downloads::{Delivery, DownloadError, DownloadRequest, DownloadService};
 use crate::features::files::FileId;
@@ -56,12 +54,6 @@ pub struct IssuedGrant {
     pub cookie_name: String,
     pub token: Secret<String>,
     pub max_age_seconds: u64,
-}
-
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum ContentMode {
-    Download(DispositionType),
-    Preview,
 }
 
 /// An authorized, counted archive ready to stream.
@@ -249,7 +241,8 @@ impl PublicShareService {
                 self.clock.as_ref(),
                 "public_shares.password_attempt",
                 async |tx| {
-                    if let Some(ip) = client.client_ip() {
+                    let limited = client.limit_ip();
+                    if let Some(ip) = limited.as_deref() {
                         let (failures, oldest) = repo::password_failures_from(
                             tx.executor(),
                             &share.id,
@@ -276,11 +269,9 @@ impl PublicShareService {
                             });
                         }
                     }
-                    repo::insert_event(
-                        tx.executor(),
-                        &event(&event_id, share, EventKind::PasswordFail, now, client),
-                    )
-                    .await?;
+                    let mut failed = event(&event_id, share, EventKind::PasswordFail, now, client);
+                    failed.ip = limited.as_deref();
+                    repo::insert_event(tx.executor(), &failed).await?;
                     Ok(event_id.clone())
                 },
             )
@@ -495,7 +486,6 @@ impl PublicShareService {
         &self,
         alias: &str,
         file: &str,
-        mode: ContentMode,
         headers: &HeaderMap,
         client: &ClientMetadata,
     ) -> Result<Result<Delivery, DownloadError>, PublicShareError> {
@@ -505,41 +495,30 @@ impl PublicShareService {
         let file = file
             .parse::<FileId>()
             .map_err(|_| PublicShareError::FileNotFound)?;
-        let mime_type = self.reachable_file(&share, &file.to_string()).await?;
-        let countable = match mode {
-            ContentMode::Download(_) => true,
-            ContentMode::Preview => matches!(classify(&mime_type), PreviewVerdict::Inline { .. }),
-        };
-        if countable {
-            let kind = match mode {
-                ContentMode::Download(_) => EventKind::DownloadSingle,
-                ContentMode::Preview => EventKind::Preview,
-            };
-            self.count_download(&share, &grant, &file.to_string(), kind, client, now)
-                .await?;
-        }
-        Ok(match mode {
-            ContentMode::Download(disposition) => {
-                self.downloads
-                    .deliver(DownloadRequest {
-                        owner: share.owner,
-                        file: file.into(),
-                        disposition,
-                        headers,
-                    })
-                    .await
-            }
-            ContentMode::Preview => self.downloads.preview(share.owner, file, headers).await,
-        })
+        self.reachable_file(&share, &file.to_string()).await?;
+        self.count_download(
+            &share,
+            &grant,
+            &file.to_string(),
+            EventKind::DownloadSingle,
+            client,
+            now,
+        )
+        .await?;
+        let delivery = self
+            .downloads
+            .deliver(DownloadRequest {
+                owner: share.owner,
+                file: file.into(),
+                headers,
+            })
+            .await;
+        Ok(delivery)
     }
 
-    /// The stored type of a file the share reaches: a root item, or a file
-    /// below a shared folder, with no ancestor being deleted.
-    async fn reachable_file(
-        &self,
-        share: &ShareRow,
-        file: &str,
-    ) -> Result<String, PublicShareError> {
+    /// Checks that the share reaches the file: a root item, or a file below a
+    /// shared folder, with no ancestor being deleted.
+    async fn reachable_file(&self, share: &ShareRow, file: &str) -> Result<(), PublicShareError> {
         let reader = self.pools.reader().executor();
         let placement = repo::file_placement(reader, share, file)
             .await?
@@ -553,7 +532,7 @@ impl PublicShareService {
         if hidden || !(placement.direct || below_shared) {
             return Err(PublicShareError::FileNotFound);
         }
-        Ok(placement.mime_type)
+        Ok(())
     }
 
     /// Authorizes the selection (or the whole share), counts the files this
@@ -759,8 +738,11 @@ impl PublicShareService {
         Ok(())
     }
 
-    /// One download per file this grant has not been counted for, all in one
-    /// transaction; past the limit nothing is counted and the share is gone.
+    /// One archive is one download against the limit, however many files it
+    /// holds; it counts only when it carries a file this grant has not been
+    /// counted for yet. Each such file still gets its own event, so the
+    /// per-file statistics stay exact. Past the limit nothing is counted and
+    /// the share is gone.
     async fn count_archive(
         &self,
         share: &ShareRow,
@@ -785,8 +767,7 @@ impl PublicShareService {
                 if fresh.is_empty() {
                     return Ok(());
                 }
-                let added = i64::try_from(fresh.len()).unwrap_or(i64::MAX);
-                if !repo::count_downloads(tx.executor(), &share.id, added, now).await? {
+                if !repo::count_downloads(tx.executor(), &share.id, 1, now).await? {
                     return Err(PublicShareError::NotAvailable);
                 }
                 for file in fresh {

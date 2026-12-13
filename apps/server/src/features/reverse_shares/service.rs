@@ -8,7 +8,6 @@ use utoipa::openapi::path::Parameter;
 use crate::domain::alias::Alias;
 use crate::domain::bytes::ByteSize;
 use crate::domain::clock::Clock;
-use crate::domain::content_disposition::DispositionType;
 use crate::domain::email::Email;
 use crate::domain::secret::Secret;
 use crate::domain::time::Timestamp;
@@ -868,7 +867,6 @@ impl ReverseShareService {
         &self,
         owner: UserId,
         id: ReceivedFileId,
-        disposition: DispositionType,
         headers: &HeaderMap,
     ) -> Result<Delivery, DownloadError> {
         self.ensure_retained(owner, id).await?;
@@ -876,20 +874,9 @@ impl ReverseShareService {
             .deliver(DownloadRequest {
                 owner,
                 file: id.into(),
-                disposition,
                 headers,
             })
             .await
-    }
-
-    pub async fn preview(
-        &self,
-        owner: UserId,
-        id: ReceivedFileId,
-        headers: &HeaderMap,
-    ) -> Result<Delivery, DownloadError> {
-        self.ensure_retained(owner, id).await?;
-        self.downloads.preview(owner, id, headers).await
     }
 
     /// A received file past its retention is gone for its owner even before

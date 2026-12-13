@@ -683,6 +683,9 @@ async fn it_jobs_dead_letter_audited() {
         false,
     );
     let guard = tracing::dispatcher::set_default(&dispatch);
+    // Another thread may have cached this callsite's interest under its own
+    // filter: recompute it for this dispatcher.
+    tracing::callsite::rebuild_interest_cache();
 
     let panicked = dispatcher.run_next(&worker, || true).await.unwrap();
     assert!(matches!(panicked, Some(Outcome::Retrying { .. })));

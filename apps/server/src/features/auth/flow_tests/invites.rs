@@ -65,18 +65,7 @@ fn create_body(email: &str, role: &str, send: bool) -> Value {
 }
 
 async fn dispatch(service: BoxedService, request: Request) -> Fetched {
-    let response = service.0.oneshot(request).await.unwrap();
-    let (parts, body) = response.into_parts();
-    let body = Limited::new(body, BODY_CAP)
-        .collect()
-        .await
-        .unwrap()
-        .to_bytes();
-    Fetched {
-        status: parts.status,
-        headers: parts.headers,
-        body,
-    }
+    super::exchange(service, request, BASE_URL).await
 }
 
 impl Stack {
@@ -232,6 +221,9 @@ async fn it_invite_token_hashed() {
         false,
     );
     let _guard = tracing::dispatcher::set_default(&dispatch);
+    // Another thread may have cached this callsite's interest under its own
+    // filter: recompute it for this dispatcher.
+    tracing::callsite::rebuild_interest_cache();
 
     let created = stack
         .create_invite(&admin, "Alice@Corp.Example", "user", false)
@@ -294,16 +286,36 @@ async fn it_invite_url_uses_base_url() {
         let root = TempDir::new().unwrap();
         let stack =
             Stack::start_configured(root.path(), &TestClock::new(START), Routes::new(), env).await;
+        // Unknown hosts are refused (421) only once setup is done.
+        stack.complete_setup().await;
         stack.enable_smtp().await;
         let admin = stack.admin("root", 10).await;
+        let body = create_body("guest@example.test", "user", true);
+        // A hostile Host never reaches the handler.
+        let refused = stack
+            .send(with_peer(
+                Stack::admin_request(
+                    Method::POST,
+                    INVITES,
+                    &admin.creds,
+                    Some(&body),
+                    &[("host", HOSTILE)],
+                ),
+                10,
+            ))
+            .await;
+        assert_code(
+            &refused,
+            StatusCode::MISDIRECTED_REQUEST,
+            "HOST_NOT_ALLOWED",
+        );
+        assert_eq!(stack.scalar_i64("SELECT COUNT(*) FROM invites").await, 0);
         let hostile: &[(&str, &str)] = &[
-            ("host", HOSTILE),
             ("x-forwarded-host", HOSTILE),
             ("x-forwarded-proto", "http"),
             ("forwarded", "host=evil.example;proto=http"),
             ("referer", "https://evil.example/admin"),
         ];
-        let body = create_body("guest@example.test", "user", true);
         let created = stack
             .send(with_peer(
                 Stack::admin_request(Method::POST, INVITES, &admin.creds, Some(&body), hostile),
@@ -1317,7 +1329,7 @@ async fn it_invite_tokens_pruned_after_retention() {
 }
 
 #[tokio::test]
-async fn it_idempotency_sealed_payload_never_plaintext() {
+async fn it_invite_idempotency_sealed_payload_never_plaintext() {
     let root = TempDir::new().unwrap();
     let clock = TestClock::new(START);
     let stack = Stack::start(root.path(), &clock).await;

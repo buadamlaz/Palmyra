@@ -514,117 +514,48 @@ async fn it_admin_create_user_may_claim_an_address_pending_for_another_user() ->
 }
 
 #[tokio::test(flavor = "multi_thread")]
-async fn it_admin_create_user_sso_only_placeholder_has_no_local_credential() -> Result<()> {
-    let world = World::start("it_admin_create_user_sso_only_placeholder").await?;
-    let mut payload = body("placeholder");
-    payload
-        .as_object_mut()
-        .context("body object")?
-        .remove("password");
-    let user = world.created(payload).await?;
-    ensure!(user["hasLocalPassword"] == false, "{user}");
-    ensure!(user["mustChangePassword"] == false, "{user}");
-    ensure!(user["isActive"] == true, "{user}");
-    ensure!(user["identityLinkCount"] == 0, "{user}");
-    let id = user["id"].as_str().context("id")?.to_owned();
-
-    ensure!(world
-        .column_of("placeholder", "password_hash")
-        .await?
-        .is_none());
-    ensure!(world
-        .column_of("placeholder", "password_updated_at")
-        .await?
-        .is_none());
-    ensure!(
-        world
-            .column_of("placeholder", "must_change_password")
-            .await?
-            .as_deref()
-            == Some("0")
-    );
-    ensure!(
-        world
-            .column_of("placeholder", "is_active")
-            .await?
-            .as_deref()
-            == Some("1")
-    );
-    ensure!(
-        world
-            .count(&format!(
-                "SELECT COUNT(*) FROM identity_links WHERE user_id = '{id}'"
-            ))
-            .await?
-            == 0
-    );
-    ensure!(
-        world
-            .count(&format!(
-                "SELECT COUNT(*) FROM sessions WHERE user_id = '{id}'"
-            ))
-            .await?
-            == 0
-    );
-
-    for password in [TEMPORARY, PASSWORD] {
-        let reply = world.login("placeholder", password).await?;
+async fn it_admin_create_user_always_needs_a_password() -> Result<()> {
+    // An account is never created without a local password, single sign-on
+    // or not: the missing, null and empty password are all refused.
+    let world = World::start("it_admin_create_user_always_needs_a_password").await?;
+    let missing = |require: Option<bool>| {
+        let mut payload = body("placeholder");
+        if let Some(object) = payload.as_object_mut() {
+            object.remove("password");
+            if let Some(require) = require {
+                object.insert("requirePasswordChange".to_owned(), json!(require));
+            }
+        }
+        payload
+    };
+    let mut nulled = body("placeholder");
+    nulled["password"] = Value::Null;
+    let mut empty = body("placeholder");
+    empty["password"] = json!("");
+    for (label, payload) in [
+        ("missing", missing(None)),
+        ("missing, no forced change", missing(Some(false))),
+        ("missing, forced change", missing(Some(true))),
+        ("null", nulled),
+        ("empty", empty),
+    ] {
+        let reply = world.create(&world.admin, payload, None).await?;
         ensure!(
-            reply.status == StatusCode::UNAUTHORIZED
-                && reply.error_code()? == "AUTH_INVALID_CREDENTIALS",
-            "{} {}",
+            reply.status == StatusCode::UNPROCESSABLE_ENTITY
+                && reply.error_code()? == "VALIDATION_ERROR",
+            "{label}: {} {}",
             reply.status,
             reply.body
         );
+        ensure!(
+            fields(&reply)?.contains(&"password".to_owned()),
+            "{label}: {}",
+            reply.body
+        );
     }
-    ensure!(
-        world
-            .count(&format!(
-                "SELECT COUNT(*) FROM sessions WHERE user_id = '{id}'"
-            ))
-            .await?
-            == 0
-    );
-
-    let detail = world
-        .http
-        .get(&format!("{USERS}/{id}"), Some(&world.admin))
-        .await?
-        .expect(StatusCode::OK)?
-        .json()?;
-    ensure!(detail["hasLocalPassword"] == false && detail["identityLinks"] == json!([]));
-    ensure!(detail["isActive"] == true, "{detail}");
-
-    let mut impossible = body("impossible");
-    let object = impossible.as_object_mut().context("body object")?;
-    object.remove("password");
-    object.insert("requirePasswordChange".to_owned(), json!(true));
-    let rejected = world.create(&world.admin, impossible, None).await?;
-    ensure!(
-        rejected.status == StatusCode::UNPROCESSABLE_ENTITY
-            && rejected.error_code()? == "VALIDATION_ERROR",
-        "{}",
-        rejected.body
-    );
-    ensure!(fields(&rejected)? == ["requirePasswordChange"]);
-    ensure!(world.column_of("impossible", "id").await.is_err());
-
-    let mut explicit = body("explicitfalse");
-    let object = explicit.as_object_mut().context("body object")?;
-    object.remove("password");
-    object.insert("requirePasswordChange".to_owned(), json!(false));
-    let user = world.created(explicit).await?;
-    ensure!(user["hasLocalPassword"] == false && user["mustChangePassword"] == false);
-
-    let mut nulled = body("nullpassword");
-    nulled["password"] = Value::Null;
-    let user = world.created(nulled).await?;
-    ensure!(user["hasLocalPassword"] == false && user["mustChangePassword"] == false);
-    ensure!(world
-        .column_of("nullpassword", "password_hash")
-        .await?
-        .is_none());
-    ensure!(world.audit("USER_CREATED").await? == 3);
+    ensure!(world.column_of("placeholder", "id").await.is_err());
+    ensure!(world.users().await? == 1, "only the setup Admin exists");
+    ensure!(world.audit("USER_CREATED").await? == 0);
     world.shutdown().await;
     Ok(())
 }
@@ -953,6 +884,17 @@ async fn it_admin_create_user_rejects_invalid_requests_without_side_effects() ->
             with("password", json!(12345678)),
             vec!["password"],
         ),
+        ("missing password", without("password"), vec!["password"]),
+        (
+            "null password",
+            with("password", Value::Null),
+            vec!["password"],
+        ),
+        (
+            "empty password",
+            with("password", json!("")),
+            vec!["password"],
+        ),
     ];
     for (label, payload, expected) in cases {
         let reply = world.create(&world.admin, payload, Some(KEY)).await?;
@@ -969,7 +911,7 @@ async fn it_admin_create_user_rejects_invalid_requests_without_side_effects() ->
     ensure!(not_an_object.status == StatusCode::UNPROCESSABLE_ENTITY);
     ensure!(fields(&not_an_object)? == ["body"]);
 
-    for short in ["", "1234567", "sevench"] {
+    for short in ["1234567", "sevench"] {
         let mut payload = body("shortpw");
         payload["password"] = json!(short);
         let reply = world.create(&world.admin, payload, Some(KEY)).await?;

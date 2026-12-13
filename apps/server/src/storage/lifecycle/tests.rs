@@ -1,6 +1,5 @@
 use std::collections::{BTreeMap, VecDeque};
 use std::io;
-use std::path::PathBuf;
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{Arc, Mutex, PoisonError};
 use std::time::Duration;
@@ -18,7 +17,6 @@ use super::sweep::{
     reap_deleted_rows, refuses_reap, sweep, SweepOutcome, SweepReport, DELETED_ROW_RETENTION,
     ORPHAN_MIN_AGE, SWEEP_PAGE_SIZE,
 };
-use super::thumbnails::ThumbnailCache;
 use super::{
     dedup_key, register_jobs, tombstone, tombstone_uncommitted, DeletionReason, LifecycleContext,
     LifecycleError, PlacedObject, StorageObjectId, TombstoneReport, UncommittedOutcome,
@@ -257,7 +255,7 @@ struct JobRow {
 }
 
 struct Harness {
-    root: TempDir,
+    _root: TempDir,
     pools: DbPools,
     clock: TestClock,
     memory: Arc<MemoryProvider>,
@@ -296,7 +294,7 @@ impl Harness {
         *lock(&memory.writer_probe) = Some((pools.clone(), clock.clone()));
         let claimant = Claimant::worker(InstanceId::generate(&clock), 0);
         let harness = Self {
-            root,
+            _root: root,
             pools,
             clock,
             memory,
@@ -313,16 +311,11 @@ impl Harness {
         Arc::new(self.clock.clone())
     }
 
-    fn thumbnails(&self) -> ThumbnailCache {
-        ThumbnailCache::under(self.root.path())
-    }
-
     fn context(&self, orphan_reap: bool) -> LifecycleContext {
         LifecycleContext::new(
             self.pools.clone(),
             self.shared_clock(),
             Arc::clone(&self.provider),
-            self.thumbnails(),
             self.audit.clone(),
             orphan_reap,
         )
@@ -1420,47 +1413,6 @@ async fn it_delete_blob_refusals_and_retry_classification() {
         mismatch.queue(foreign).await.unwrap().last_error.as_deref(),
         Some(CODE_PROVIDER_MISMATCH)
     );
-}
-
-#[tokio::test]
-async fn it_delete_blob_removes_thumbnail_best_effort() {
-    let harness = Harness::open().await;
-    let thumbnails = harness.thumbnails();
-
-    let (id, key) = harness.active_object(10).await;
-    let path = thumbnails.path_for(&key).unwrap();
-    let oid = key.as_str().rsplit('/').next().unwrap();
-    assert!(path.ends_with(format!("{}/{}/{oid}.webp", &oid[..2], &oid[2..4])));
-    assert!(path.starts_with(harness.root.path().join("thumbnails")));
-    std::fs::create_dir_all(path.parent().unwrap()).unwrap();
-    std::fs::write(&path, b"webp").unwrap();
-    harness.tombstone(&[id], DeletionReason::FileDeleted).await;
-    assert_eq!(
-        harness.run_next(JobKind::StorageDeleteBlob, false).await,
-        Some(Outcome::Succeeded)
-    );
-    assert!(!path.exists());
-
-    let (stuck, stuck_key) = harness.active_object(10).await;
-    let stuck_path: PathBuf = thumbnails.path_for(&stuck_key).unwrap();
-    std::fs::create_dir_all(stuck_path.join("not-removable")).unwrap();
-    harness
-        .tombstone(&[stuck], DeletionReason::FileDeleted)
-        .await;
-    assert_eq!(
-        harness.run_next(JobKind::StorageDeleteBlob, false).await,
-        Some(Outcome::Succeeded)
-    );
-    assert_eq!(harness.state(stuck).await, "deleted");
-    assert!(
-        stuck_path.exists(),
-        "a thumbnail failure never fails the deletion"
-    );
-
-    let branding = ObjectKey::allocate(KeyNamespace::Branding(
-        crate::storage::key::BrandingKind::Logo,
-    ));
-    assert_eq!(thumbnails.path_for(&branding), None);
 }
 
 #[tokio::test]
