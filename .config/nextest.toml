@@ -1,5 +1,6 @@
 [profile.default]
-slow-timeout = { period = "30s" }
+# A test still running after 5 minutes is hung: stop it and report it.
+slow-timeout = { period = "30s", terminate-after = 10 }
 
 [profile.ci]
 failure-output = "immediate-final"
