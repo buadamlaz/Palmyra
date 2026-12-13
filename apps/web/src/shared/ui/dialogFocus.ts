@@ -20,8 +20,13 @@ export function useFocusOnOpen(
       if (!open || target === null) {
         return;
       }
-      target.focus({ preventScroll: true });
       const input = target instanceof HTMLElement ? null : target.input;
+      // Someone already typing here during the opening animation keeps what
+      // they typed: selecting it now would let the next key replace it.
+      if (document.activeElement === (input ?? target)) {
+        return;
+      }
+      target.focus({ preventScroll: true });
       if (input === null || selection === undefined) {
         return;
       }
