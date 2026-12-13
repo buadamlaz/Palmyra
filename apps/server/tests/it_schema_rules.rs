@@ -465,6 +465,7 @@ async fn it_schema_booleans_canonical() -> anyhow::Result<()> {
             is_active            INTEGER NOT NULL DEFAULT 1 CHECK (is_active IN (0, 1)),
             totp_enabled         INTEGER NOT NULL DEFAULT 0
                                  CHECK ( totp_enabled IN ( 0 , 1 ) ),
+            email_self_asserted  INTEGER NOT NULL DEFAULT 0 CHECK (email_self_asserted IN (0, 1)),
             is_verified_count    INTEGER NOT NULL DEFAULT 0 CHECK (is_verified_count >= 0)
         );",
     )
@@ -501,6 +502,7 @@ async fn it_schema_booleans_canonical() -> anyhow::Result<()> {
             boolean("users", "must_change_password"),
             boolean("users", "is_active"),
             boolean("users", "totp_enabled"),
+            boolean("users", "email_self_asserted"),
         ]
     );
 

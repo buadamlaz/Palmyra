@@ -3,6 +3,7 @@ use sqlx::Row;
 
 use crate::domain::bytes::ByteSize;
 use crate::domain::clock::Clock;
+use crate::domain::email::Email;
 use crate::domain::locale::LocaleCode;
 use crate::domain::role::Role;
 use crate::domain::secret::Secret;
@@ -89,6 +90,21 @@ const UPDATE_IDENTITY: &str = "UPDATE users
         username = COALESCE(?4, username),
         username_normalized = COALESCE(?5, username_normalized), updated_at = ?6
     WHERE id = ?1";
+
+const EMAIL_HELD_BY_OTHER: &str = "SELECT EXISTS(SELECT 1 FROM users
+      WHERE id <> ?2 AND (email_normalized = ?1 OR pending_email_normalized = ?1))";
+
+const UPDATE_OWN_EMAIL: &str = "UPDATE users
+    SET email = ?2, email_normalized = ?3, email_verified_at = NULL, email_self_asserted = 1,
+        pending_email = NULL, pending_email_normalized = NULL, updated_at = ?4
+    WHERE id = ?1 AND is_active = 1";
+
+const INVALIDATE_EMAIL_CHANGES: &str = "UPDATE email_verifications
+    SET invalidated_at = ?2
+    WHERE user_id = ?1 AND purpose = 'email_change'
+      AND consumed_at IS NULL AND invalidated_at IS NULL";
+
+const EMAIL_SELF_ASSERTED: &str = "SELECT email_self_asserted = 1 FROM users WHERE id = ?1";
 
 const USERNAME_HELD_BY_OTHER: &str =
     "SELECT EXISTS(SELECT 1 FROM users WHERE username_normalized = ?1 AND id <> ?2)";
@@ -477,6 +493,54 @@ pub async fn update_identity(
         }
         Err(error) => Err(error.into()),
     }
+}
+
+/// The account's own e-mail change from its profile. The address is taken at once
+/// and marked unverified and self-asserted; a pending (administrator) change and
+/// its live verification links are dropped.
+pub async fn update_own_email(
+    tx: &mut WriteTx<'_>,
+    clock: &dyn Clock,
+    id: UserId,
+    email: &Email,
+) -> Result<(), UserError> {
+    let now = Timestamp::try_from(clock.now())?;
+    let held = sqlx::query_scalar::<_, bool>(EMAIL_HELD_BY_OTHER)
+        .bind(email.normalized())
+        .bind(id.to_string())
+        .fetch_one(tx.executor())
+        .await?;
+    if held {
+        return Err(UserError::EmailTaken);
+    }
+    sqlx::query(INVALIDATE_EMAIL_CHANGES)
+        .bind(id.to_string())
+        .bind(now.to_string())
+        .execute(tx.executor())
+        .await?;
+    let updated = sqlx::query(UPDATE_OWN_EMAIL)
+        .bind(id.to_string())
+        .bind(email.as_str())
+        .bind(email.normalized())
+        .bind(now.to_string())
+        .execute(tx.executor())
+        .await
+        .map_err(DbError::from);
+    match updated {
+        Ok(result) => affected_one(result.rows_affected()),
+        Err(DbError::UniqueViolation(_)) => Err(UserError::EmailTaken),
+        Err(error) => Err(error.into()),
+    }
+}
+
+/// Whether the account's current e-mail address was set by the account itself
+/// and never verified.
+pub async fn email_self_asserted(tx: &mut WriteTx<'_>, id: UserId) -> Result<bool, UserError> {
+    let marked = sqlx::query_scalar::<_, bool>(EMAIL_SELF_ASSERTED)
+        .bind(id.to_string())
+        .fetch_optional(tx.executor())
+        .await?;
+    Ok(marked.unwrap_or(false))
 }
 
 pub async fn usage(reader: &ReadPool, id: UserId) -> Result<Option<UsageRow>, UserError> {

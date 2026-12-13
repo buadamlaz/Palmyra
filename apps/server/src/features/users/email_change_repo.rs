@@ -62,7 +62,8 @@ const CLEAR_PENDING: &str = "UPDATE users
 
 const PROMOTE: &str = "UPDATE users
     SET email = ?2, email_normalized = ?3, email_verified_at = ?4,
-        pending_email = NULL, pending_email_normalized = NULL, updated_at = ?4
+        pending_email = NULL, pending_email_normalized = NULL, email_self_asserted = 0,
+        updated_at = ?4
     WHERE id = ?1 AND pending_email_normalized = ?3";
 
 const QUEUED_MAIL: &str = "SELECT id FROM email_outbox

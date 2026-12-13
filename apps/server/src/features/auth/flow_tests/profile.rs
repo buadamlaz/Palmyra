@@ -14,6 +14,7 @@ const USAGE: &str = "/api/v1/profile/usage";
 const REAUTH: &str = "/api/v1/auth/reauthenticate";
 const SESSIONS: &str = "/api/v1/sessions";
 const NEW_PASSWORD: &str = "a brand new passphrase";
+const ACCOUNT: &str = "/api/v1/profile/account";
 
 #[derive(Debug, Clone, PartialEq, Eq, sqlx::FromRow)]
 pub(super) struct SessionRow {
@@ -1523,4 +1524,108 @@ impl Stack {
         .await;
         self.settings.reload().await.unwrap();
     }
+}
+
+#[tokio::test]
+async fn it_profile_account_changes_username_and_email_after_recent_auth() {
+    let root = TempDir::new().unwrap();
+    let clock = TestClock::new(START);
+    let stack = Stack::start(root.path(), &clock).await;
+    let hash = password_hash();
+    let ada = stack
+        .user(UserSpec::local("ada", "ada@example.test", &hash))
+        .await;
+    stack
+        .user(UserSpec::local("bob", "bob@example.test", &hash))
+        .await;
+    let creds = stack.signed_in("ada", 10).await;
+
+    let changed = stack
+        .patch(
+            ACCOUNT,
+            &creds,
+            &json!({ "username": "augusta", "email": "Augusta@Example.test" }),
+            10,
+        )
+        .await;
+    assert_eq!(changed.status, StatusCode::OK, "{}", changed.text());
+    assert_eq!(changed.json()["username"], "augusta");
+    assert_eq!(changed.json()["email"], "Augusta@Example.test");
+    let state = stack.security_state(ada).await;
+    assert_eq!(state.username, "augusta");
+    assert_eq!(state.email, "Augusta@Example.test");
+    let marked: bool = sqlx::query_scalar(
+        "SELECT email_self_asserted = 1 AND email_verified_at IS NULL FROM users WHERE id = ?1",
+    )
+    .bind(ada.to_string())
+    .fetch_one(stack.pools.reader().executor())
+    .await
+    .unwrap();
+    assert!(marked, "a self-typed address stays unverified");
+    let audited: i64 = sqlx::query_scalar(
+        "SELECT COUNT(*) FROM audit_events WHERE action = 'USER_EMAIL_CHANGE_CONFIRMED'",
+    )
+    .fetch_one(stack.pools.reader().executor())
+    .await
+    .unwrap();
+    assert_eq!(audited, 1);
+
+    let unchanged = stack
+        .patch(ACCOUNT, &creds, &json!({ "username": "AUGUSTA" }), 10)
+        .await;
+    assert_eq!(unchanged.status, StatusCode::OK, "{}", unchanged.text());
+    assert_eq!(unchanged.json()["username"], "augusta");
+
+    let username_taken = stack
+        .patch(ACCOUNT, &creds, &json!({ "username": "bob" }), 10)
+        .await;
+    assert_code(&username_taken, StatusCode::CONFLICT, "USER_USERNAME_TAKEN");
+    let email_taken = stack
+        .patch(ACCOUNT, &creds, &json!({ "email": "BOB@example.test" }), 10)
+        .await;
+    assert_code(&email_taken, StatusCode::CONFLICT, "USER_EMAIL_TAKEN");
+    let invalid = stack
+        .patch(
+            ACCOUNT,
+            &creds,
+            &json!({ "username": "", "email": "not an address" }),
+            10,
+        )
+        .await;
+    assert_eq!(
+        invalid.status,
+        StatusCode::UNPROCESSABLE_ENTITY,
+        "{}",
+        invalid.text()
+    );
+    let unknown = stack
+        .patch(ACCOUNT, &creds, &json!({ "role": "admin" }), 10)
+        .await;
+    assert_eq!(
+        unknown.status,
+        StatusCode::UNPROCESSABLE_ENTITY,
+        "{}",
+        unknown.text()
+    );
+    assert_eq!(stack.security_state(ada).await, state);
+
+    clock.advance(Duration::from_secs(6 * 60));
+    let stale = stack
+        .patch(ACCOUNT, &creds, &json!({ "username": "ada" }), 10)
+        .await;
+    assert_code(&stale, StatusCode::FORBIDDEN, "AUTH_RECENT_AUTH_REQUIRED");
+    assert_eq!(stack.security_state(ada).await, state);
+    let body = json!({ "password": PASSWORD });
+    let reauth = stack
+        .call(Call::new(Method::POST, REAUTH, &creds).json(&body), 10)
+        .await;
+    assert_eq!(reauth.status, StatusCode::NO_CONTENT, "{}", reauth.text());
+    let back = stack
+        .patch(ACCOUNT, &creds, &json!({ "username": "ada" }), 10)
+        .await;
+    assert_eq!(back.status, StatusCode::OK, "{}", back.text());
+    assert_eq!(back.json()["username"], "ada");
+    let signed_in = stack.signed_in("ada", 12).await;
+    assert!(!signed_in.session.is_empty());
+    stack.stop().await;
 }

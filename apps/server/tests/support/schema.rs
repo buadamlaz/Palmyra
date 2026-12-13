@@ -14,10 +14,11 @@ const RESTRICT: &str = "RESTRICT";
 const CASCADE: &str = "CASCADE";
 const EXPLICIT_DELETE_ACTIONS: [&str; 3] = [RESTRICT, CASCADE, "SET NULL"];
 
-pub const BOOLEAN_COLUMNS: [(&str, &str); 18] = [
+pub const BOOLEAN_COLUMNS: [(&str, &str); 19] = [
     ("users", "must_change_password"),
     ("users", "is_active"),
     ("users", "totp_enabled"),
+    ("users", "email_self_asserted"),
     ("identity_providers", "is_enabled"),
     ("identity_providers", "auto_provision"),
     ("identity_providers", "allow_email_linking"),

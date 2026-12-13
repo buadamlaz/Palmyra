@@ -166,6 +166,11 @@ async fn link_existing_user(
     email: &Email,
 ) -> Result<Resolution, ExternalLoginError> {
     let provider = input.provider;
+    // An address the account typed in itself was never proved: linking by it
+    // would hand that account the identity of whoever owns the address.
+    if users::email_self_asserted(tx, user.id).await? {
+        return Err(refused(ErrorCode::ProviderEmailUnverified));
+    }
     if find_for_user(tx, user.id, provider.id).await?.is_some() {
         return Err(refused(ErrorCode::ProviderIdentityAlreadyLinked));
     }
