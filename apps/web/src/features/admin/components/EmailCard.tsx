@@ -1,3 +1,4 @@
+import { IconRefresh } from "@tabler/icons-react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Alert, Button, Flex, Form, Input, theme, Typography } from "antd";
 import type { TFunction } from "i18next";
@@ -5,6 +6,7 @@ import { useId, useMemo, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import { z } from "zod";
+import { FormActions } from "../../../shared/ui/FormActions";
 import { ApiError } from "../../../shared/errors";
 import { FormField } from "../../../shared/ui/FormField";
 import { useCancelEmailChange, useResendEmailChange, useStartEmailChange } from "../api/mutations";
@@ -12,6 +14,8 @@ import type { UserDetail } from "../types";
 import { FeedbackAlerts, useActionFeedback } from "./ActionFeedback";
 import { ConfirmDialog } from "./ConfirmDialog";
 import { Section } from "./Section";
+
+const ICON = { "aria-hidden": true, focusable: "false", width: 16, height: 16 } as const;
 
 interface EmailValues {
   email: string;
@@ -104,6 +108,7 @@ export function EmailCard({ user }: { user: UserDetail }) {
             action={
               <Flex gap={token.marginXS} wrap>
                 <Button
+                  icon={<IconRefresh {...ICON} />}
                   size="small"
                   loading={resend.isPending}
                   disabled={busy}
@@ -158,9 +163,11 @@ export function EmailCard({ user }: { user: UserDetail }) {
                 />
               )}
             </FormField>
-            <Button htmlType="submit" loading={start.isPending}>
-              {t("detail.email.request")}
-            </Button>
+            <FormActions>
+              <Button htmlType="submit" loading={start.isPending}>
+                {t("detail.email.request")}
+              </Button>
+            </FormActions>
           </Form>
         </form>
       </Flex>

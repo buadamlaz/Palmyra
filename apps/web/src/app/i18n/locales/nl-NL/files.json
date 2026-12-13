@@ -46,7 +46,9 @@
   "name": {
     "label": "Naam",
     "required": "Voer een naam in.",
-    "renamed": "Die naam was al in gebruik, dus is het opgeslagen als ‘{{name}}’."
+    "renamed": "Die naam was al in gebruik, dus is het opgeslagen als ‘{{name}}’.",
+    "inputLabel": "Nieuwe naam voor {{name}}",
+    "edit": "{{name}} hernoemen"
   },
   "create": {
     "title": "Map maken",

@@ -1,5 +1,5 @@
 import { Fragment } from "react";
-import { IconMail, IconRefresh, IconSend, IconX } from "@tabler/icons-react";
+import { IconMail, IconRefresh, IconSend, IconTrash } from "@tabler/icons-react";
 import { Alert, Button, Flex, Form, Popconfirm, Tag, theme, Typography } from "antd";
 import { useTranslation } from "react-i18next";
 import { ErrorAlert } from "../errors";
@@ -122,6 +122,7 @@ export function LinkMailPanel({
                 placeholder={t("linkMail.placeholder")}
               />
             </Form.Item>
+            {/* design-ok: the send button ends the address field's own row, on the right */}
             <Button type="primary" htmlType="submit" loading={adding} icon={<IconSend {...ICON} />}>
               {t("linkMail.send")}
             </Button>
@@ -183,7 +184,7 @@ export function LinkMailPanel({
                 <Button
                   type="text"
                   size="small"
-                  icon={<IconX {...ICON} width={14} height={14} />}
+                  icon={<IconTrash {...ICON} width={14} height={14} />}
                   aria-label={t("linkMail.removeLabel", { email: row.email })}
                   title={t("linkMail.removeLabel", { email: row.email })}
                 />

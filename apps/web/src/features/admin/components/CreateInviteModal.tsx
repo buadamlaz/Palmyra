@@ -1,3 +1,4 @@
+import { IconLink } from "@tabler/icons-react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Button, Flex, Form, Input, InputNumber, Modal, Select, Switch, theme } from "antd";
 import type { TFunction } from "i18next";
@@ -10,6 +11,8 @@ import { FormField } from "../../../shared/ui/FormField";
 import { useCreateInvite } from "../api/mutations";
 import { USER_ROLES, type CreatedInvite, type UserRole } from "../types";
 import { invalidFields, newIdempotencyKey, reportable } from "./feedback";
+
+const ICON = { "aria-hidden": true, focusable: "false", width: 16, height: 16 } as const;
 
 const FIELDS = ["email", "role", "expiresInHours"] as const;
 
@@ -258,7 +261,7 @@ function CreateInviteForm({ emailEnabled, onClose, onCreated, onBusy }: CreateIn
           <Button onClick={onClose} disabled={pending}>
             {t("common.cancel")}
           </Button>
-          <Button type="primary" htmlType="submit" loading={pending}>
+          <Button icon={<IconLink {...ICON} />} type="primary" htmlType="submit" loading={pending}>
             {t("invites.create.submit")}
           </Button>
         </Flex>

@@ -1,3 +1,4 @@
+import { IconKey, IconShield } from "@tabler/icons-react";
 import { Alert, Button, Flex, Popconfirm, Skeleton, Tag, theme, Typography } from "antd";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -9,6 +10,9 @@ import { type TwoFactorStatus, useTwoFactorStatus } from "../api/queries";
 import { setLoginNotice } from "../store";
 import { BackupCodesPanel } from "./BackupCodesPanel";
 import { TwoFactorSetup } from "./TwoFactorSetup";
+import { FormActions } from "../../../shared/ui/FormActions";
+
+const ICON = { "aria-hidden": true, focusable: "false", width: 16, height: 16 } as const;
 
 const LOW_BACKUP_CODES = 3;
 
@@ -202,7 +206,7 @@ function TwoFactorOverview({
         />
       ) : null}
       {status.enabled ? (
-        <Flex gap={token.marginXS} wrap>
+        <FormActions>
           <Popconfirm
             title={t("twoFactor.regenerate.title")}
             description={t("twoFactor.regenerate.description")}
@@ -212,7 +216,9 @@ function TwoFactorOverview({
               run(regenerate);
             }}
           >
-            <Button loading={regenerate.isPending}>{t("twoFactor.regenerate.action")}</Button>
+            <Button icon={<IconKey {...ICON} />} loading={regenerate.isPending}>
+              {t("twoFactor.regenerate.action")}
+            </Button>
           </Popconfirm>
           {status.canDisable ? (
             <Popconfirm
@@ -230,13 +236,13 @@ function TwoFactorOverview({
               </Button>
             </Popconfirm>
           ) : null}
-        </Flex>
+        </FormActions>
       ) : hasLocalPassword ? (
-        <div>
-          <Button type="primary" onClick={onEnable}>
+        <FormActions>
+          <Button icon={<IconShield {...ICON} />} type="primary" onClick={onEnable}>
             {t("twoFactor.enable")}
           </Button>
-        </div>
+        </FormActions>
       ) : null}
     </Flex>
   );

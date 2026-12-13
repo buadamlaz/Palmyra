@@ -1,3 +1,4 @@
+import { IconRefresh } from "@tabler/icons-react";
 import { Button, Flex, Skeleton } from "antd";
 import { useId, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -8,6 +9,9 @@ import { useResetTokenCheck } from "../api/queries";
 import { AuthStatePanel } from "../components/AuthStatePanel";
 import { NewPasswordForm } from "../components/NewPasswordForm";
 import { setLoginNotice } from "../store";
+import { FormActions } from "../../../shared/ui/FormActions";
+
+const ICON = { "aria-hidden": true, focusable: "false", width: 16, height: 16 } as const;
 
 const DEAD_TOKEN: Readonly<Record<string, "invalid" | "expired" | "used">> = {
   RESET_TOKEN_INVALID: "invalid",
@@ -78,15 +82,18 @@ export function ResetPasswordPage({
         {heading}
         <Flex vertical gap={12}>
           <ErrorAlert error={check.error} />
-          <Button
-            type="primary"
-            block
-            onClick={() => {
-              void check.refetch();
-            }}
-          >
-            {t("reset.retry")}
-          </Button>
+          <FormActions>
+            <Button
+              icon={<IconRefresh {...ICON} />}
+              type="primary"
+              block
+              onClick={() => {
+                void check.refetch();
+              }}
+            >
+              {t("reset.retry")}
+            </Button>
+          </FormActions>
           <Button type="text" block onClick={onBackToSignIn}>
             {t("reset.backToSignIn")}
           </Button>

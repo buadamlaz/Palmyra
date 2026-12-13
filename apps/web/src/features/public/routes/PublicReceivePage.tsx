@@ -4,6 +4,7 @@ import {
   IconInbox,
   IconLinkOff,
   IconLock,
+  IconRefresh,
   IconX,
 } from "@tabler/icons-react";
 import {
@@ -32,6 +33,7 @@ import {
   usePublicReceive,
   useStartUpload,
 } from "../api/receive";
+import { PasswordInput } from "../../../shared/ui/PasswordInput";
 
 const ICON = { "aria-hidden": true, focusable: "false", width: 16, height: 16 } as const;
 
@@ -450,6 +452,7 @@ export function PublicReceivePage({ alias, onHome }: PublicReceivePageProps) {
                     <ErrorAlert key={String(index)} error={problem} />
                   ))}
                   <Button
+                    icon={<IconRefresh {...ICON} />}
                     onClick={() => {
                       manager.clearFinished();
                       setPicked(sentPicks);
@@ -589,7 +592,7 @@ export function PublicReceivePage({ alias, onHome }: PublicReceivePageProps) {
                     ? { validateStatus: "error" as const, help: t("password.wrong") }
                     : {})}
                 >
-                  <Input.Password autoComplete="off" maxLength={256} />
+                  <PasswordInput autoComplete="off" maxLength={256} />
                 </Form.Item>
               ) : null}
 
@@ -608,6 +611,7 @@ export function PublicReceivePage({ alias, onHome }: PublicReceivePageProps) {
               ) : null}
 
               <Button
+                icon={<IconCloudUpload {...ICON} />}
                 type="primary"
                 htmlType="submit"
                 block

@@ -1,3 +1,4 @@
+import { IconRefresh, IconTrash } from "@tabler/icons-react";
 import { Alert, Button, Empty, Flex, Select, Table, Tag, theme, Typography } from "antd";
 import type { ColumnsType } from "antd/es/table";
 import { useState } from "react";
@@ -13,6 +14,8 @@ import { ConfirmDialog } from "./ConfirmDialog";
 import { CursorPager } from "./CursorPager";
 import { reportable } from "./feedback";
 import { RoleTag } from "./UserTags";
+
+const ICON = { "aria-hidden": true, focusable: "false", width: 16, height: 16 } as const;
 
 const STATUS_COLORS: Readonly<Record<InviteStatus, string>> = {
   pending: "processing",
@@ -140,6 +143,7 @@ export function InvitesPanel({
         invite.status === "pending" ? (
           <Flex gap={token.marginXS} justify="end">
             <Button
+              icon={<IconRefresh {...ICON} />}
               size="small"
               loading={resend.isPending && resend.variables === invite.id}
               onClick={() => {
@@ -149,6 +153,7 @@ export function InvitesPanel({
               {t("invites.actions.resend")}
             </Button>
             <Button
+              icon={<IconTrash {...ICON} />}
               size="small"
               danger
               onClick={() => {

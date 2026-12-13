@@ -1,5 +1,5 @@
 import { Alert, Button, Card, Flex, Segmented, Skeleton, theme } from "antd";
-import { IconMailForward, IconUserPlus } from "@tabler/icons-react";
+import { IconLink, IconUserPlus } from "@tabler/icons-react";
 import { type ReactNode, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, useLocation, useSearchParams } from "react-router";
@@ -55,7 +55,7 @@ export function UsersPage({ locales, header }: UsersPageProps) {
   const actions = (
     <>
       <Button
-        icon={<IconMailForward {...ICON} />}
+        icon={<IconLink {...ICON} />}
         onClick={() => {
           setCreatingInvite(true);
         }}

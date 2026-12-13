@@ -1,3 +1,4 @@
+import { IconDeviceFloppy } from "@tabler/icons-react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Button, Divider, Flex, Form, InputNumber, Switch, theme, Typography } from "antd";
 import type { TFunction } from "i18next";
@@ -5,11 +6,14 @@ import { useId, useMemo } from "react";
 import { Controller, useForm, useWatch } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import { z } from "zod";
+import { FormActions } from "../../../shared/ui/FormActions";
 import { FormField } from "../../../shared/ui/FormField";
 import { useUpdatePublicLinkSettings } from "../api/mutations";
 import type { PublicLinkPatch, PublicLinkSettings } from "../types";
 import { FeedbackAlerts, useActionFeedback } from "./ActionFeedback";
 import { mapSettingsError } from "./settingsErrors";
+
+const ICON = { "aria-hidden": true, focusable: "false", width: 16, height: 16 } as const;
 
 interface PublicLinkValues {
   unlimited: boolean;
@@ -158,7 +162,7 @@ export function PublicLinkSettingsForm({ settings }: { settings: PublicLinkSetti
       }}
     >
       <Form layout="vertical" component={false} requiredMark={false} disabled={pending}>
-        <Flex vertical gap={token.marginXS} style={{ maxWidth: 420 }}>
+        <Flex vertical gap={token.marginXS}>
           <FeedbackAlerts feedback={feedback} noticeKey={() => "settings.saved"} />
           <Controller
             name="unlimited"
@@ -246,11 +250,17 @@ export function PublicLinkSettingsForm({ settings }: { settings: PublicLinkSetti
               />
             )}
           </FormField>
-          <div>
-            <Button type="primary" htmlType="submit" loading={pending} disabled={!isDirty}>
+          <FormActions>
+            <Button
+              icon={<IconDeviceFloppy {...ICON} />}
+              type="primary"
+              htmlType="submit"
+              loading={pending}
+              disabled={!isDirty}
+            >
               {t("settings.save")}
             </Button>
-          </div>
+          </FormActions>
         </Flex>
       </Form>
     </form>

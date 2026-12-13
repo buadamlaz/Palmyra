@@ -46,7 +46,9 @@
   "name": {
     "label": "Nama",
     "required": "Masukkan nama.",
-    "renamed": "Nama itu sudah dipakai, jadi disimpan sebagai “{{name}}”."
+    "renamed": "Nama itu sudah dipakai, jadi disimpan sebagai “{{name}}”.",
+    "inputLabel": "Nama baru untuk {{name}}",
+    "edit": "Ganti nama {{name}}"
   },
   "create": {
     "title": "Buat folder",

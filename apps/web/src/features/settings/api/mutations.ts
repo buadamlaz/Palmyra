@@ -7,6 +7,7 @@ import {
 import { apiFetch } from "../../../shared/api/apiFetch";
 import { qk } from "../../../shared/api/query-keys";
 import type {
+  AccountChange,
   Me,
   PasswordChange,
   PreferenceChange,
@@ -38,6 +39,23 @@ export function useUpdateProfile() {
     mutationFn: ({ firstName, lastName }: ProfileChange) =>
       apiFetch("patch", "/profile", { body: { firstName, lastName } }),
     retry: false,
+    onSuccess: async (profile) => {
+      client.setQueryData(qk.me.profile(), profile);
+      patchMe(client, () => profile);
+      await refreshMe(client);
+    },
+  });
+}
+
+/** Username and e-mail address; the server asks for a recent authentication. */
+export function useUpdateAccount({ onFailure }: { onFailure?: (error: unknown) => void } = {}) {
+  const client = useQueryClient();
+  return useMutation({
+    mutationKey: ["me", "profile", "account"],
+    mutationFn: (change: Partial<AccountChange>) =>
+      apiFetch("patch", "/profile/account", { body: change }),
+    retry: false,
+    ...(onFailure === undefined ? {} : { onError: onFailure }),
     onSuccess: async (profile) => {
       client.setQueryData(qk.me.profile(), profile);
       patchMe(client, () => profile);

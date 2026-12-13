@@ -82,15 +82,14 @@ afterEach(() => {
 });
 
 describe("component_security_two_factor_settings", () => {
-  test("the profile page stacks the profile, language, password, two-factor, connected-account, trusted-device and session cards", async () => {
+  test("the profile page stacks the profile (with its language), password, two-factor, connected-account, trusted-device and session cards", async () => {
     renderSecurity();
 
     await waitFor(() => {
       expect(
         screen.getAllByRole("heading", { level: 2 }).map((heading) => heading.textContent),
       ).toEqual([
-        "Profile",
-        "Language",
+        "Profile information",
         "Password",
         "Two-factor authentication",
         "Connected accounts",

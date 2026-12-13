@@ -7,7 +7,6 @@ import { Navigate, type RouteObject, useLocation } from "react-router";
 import { IdentityLinks, TrustedDevices, TwoFactorSettings } from "../../features/auth";
 import {
   AppearancePage,
-  LanguagePage,
   ProfilePage,
   SecurityPage,
   SessionsPage,
@@ -65,8 +64,7 @@ function ProfileRoute() {
   return (
     <CardStack>
       <AppPageHeader icon={<IconUser {...ICON} />} title={t("sections.profile")} />
-      <ProfilePage />
-      <LanguagePage locales={locales} defaultLocale={bootstrap.defaultLocale} />
+      <ProfilePage locales={locales} defaultLocale={bootstrap.defaultLocale} />
       <SecurityPage
         canChangePassword={me?.capabilities.canChangePassword ?? false}
         hasLocalPassword={hasLocalPassword}

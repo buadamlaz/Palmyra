@@ -1,14 +1,16 @@
 import {
   IconDots,
-  IconExternalLink,
+  IconEdit,
+  IconEye,
   IconFile,
   IconFolderFilled,
-  IconPencil,
-  IconPlayerPause,
-  IconPlayerPlay,
+  IconMinus,
+  IconPlus,
+  IconRefresh,
   IconShare,
+  IconToggleLeft,
+  IconToggleRight,
   IconTrash,
-  IconX,
 } from "@tabler/icons-react";
 import {
   Button,
@@ -29,6 +31,7 @@ import {
 import { type ReactNode, useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useSearchParams } from "react-router";
+import { FormActions } from "../../../shared/ui/FormActions";
 import { ErrorAlert } from "../../../shared/errors";
 import { TableFrame, TableHeaderCell } from "../../../shared/ui/TableFrame";
 import { SearchInput } from "../../../shared/ui/SearchInput";
@@ -103,11 +106,11 @@ export function SharesPage({ header, onCreate }: SharesPageProps) {
 
   const menuFor = (share: ShareSummary): MenuProps => ({
     items: [
-      { key: "open", icon: <IconExternalLink {...ICON} />, label: t("actions.open") },
-      { key: "edit", icon: <IconPencil {...ICON} />, label: t("actions.edit") },
+      { key: "open", icon: <IconEye {...ICON} />, label: t("actions.open") },
+      { key: "edit", icon: <IconEdit {...ICON} />, label: t("actions.edit") },
       share.isActive
-        ? { key: "toggle", icon: <IconPlayerPause {...ICON} />, label: t("actions.disable") }
-        : { key: "toggle", icon: <IconPlayerPlay {...ICON} />, label: t("actions.enable") },
+        ? { key: "toggle", icon: <IconToggleLeft {...ICON} />, label: t("actions.disable") }
+        : { key: "toggle", icon: <IconToggleRight {...ICON} />, label: t("actions.enable") },
       { type: "divider" as const },
       { key: "delete", icon: <IconTrash {...ICON} />, label: t("actions.delete"), danger: true },
     ],
@@ -214,11 +217,17 @@ export function SharesPage({ header, onCreate }: SharesPageProps) {
   const body = () => {
     if (shares.isError) {
       return (
-        <Flex vertical gap={token.marginSM} align="start">
+        <Flex vertical gap={token.marginSM}>
           <ErrorAlert error={shares.error} />
-          <Button size="small" onClick={() => void shares.refetch()}>
-            {t("actions.retry")}
-          </Button>
+          <FormActions>
+            <Button
+              icon={<IconRefresh {...ICON} />}
+              size="small"
+              onClick={() => void shares.refetch()}
+            >
+              {t("actions.retry")}
+            </Button>
+          </FormActions>
         </Flex>
       );
     }
@@ -243,7 +252,7 @@ export function SharesPage({ header, onCreate }: SharesPageProps) {
             </Flex>
           }
         >
-          <Button type="primary" onClick={onCreate}>
+          <Button icon={<IconPlus {...ICON} />} type="primary" onClick={onCreate}>
             {t("actions.create")}
           </Button>
         </Empty>
@@ -275,7 +284,7 @@ export function SharesPage({ header, onCreate }: SharesPageProps) {
   return (
     <>
       {header(
-        <Button type="primary" icon={<IconShare {...ICON} />} onClick={onCreate}>
+        <Button type="primary" icon={<IconPlus {...ICON} />} onClick={onCreate}>
           {t("actions.create")}
         </Button>,
       )}
@@ -290,6 +299,7 @@ export function SharesPage({ header, onCreate }: SharesPageProps) {
               onChange={(event) => {
                 setQuery(event.target.value);
               }}
+              // design-ok: the toolbar search field, not a card action row
               style={{ flex: "1 1 220px", maxWidth: 360 }}
             />
             <Segmented<Filter>
@@ -306,14 +316,14 @@ export function SharesPage({ header, onCreate }: SharesPageProps) {
           {update.isError ? <ErrorAlert error={update.error} /> : null}
           {body()}
           {shares.hasNextPage ? (
-            <Flex justify="center">
+            <FormActions>
               <Button
                 loading={shares.isFetchingNextPage}
                 onClick={() => void shares.fetchNextPage()}
               >
                 {t("actions.loadMore")}
               </Button>
-            </Flex>
+            </FormActions>
           ) : null}
         </Flex>
       </Card>
@@ -458,10 +468,10 @@ function ShareDetailsModal({
               <SecurityTag password={data.passwordProtected} />
             </Flex>
           </Flex>
-          <Flex gap={token.marginXS} wrap>
+          <FormActions>
             <CopyLinkButton alias={data.alias} label />
             <Button
-              icon={<IconPencil {...ICON} />}
+              icon={<IconEdit {...ICON} />}
               onClick={() => {
                 onEdit(data.id);
               }}
@@ -470,14 +480,14 @@ function ShareDetailsModal({
             </Button>
             <Button
               loading={update.isPending}
-              icon={data.isActive ? <IconPlayerPause {...ICON} /> : <IconPlayerPlay {...ICON} />}
+              icon={data.isActive ? <IconToggleLeft {...ICON} /> : <IconToggleRight {...ICON} />}
               onClick={() => {
                 update.mutate({ id: data.id, body: { isActive: !data.isActive } });
               }}
             >
               {data.isActive ? t("actions.disable") : t("actions.enable")}
             </Button>
-          </Flex>
+          </FormActions>
           <Flex gap={token.margin}>
             <Card size="small" style={{ flex: 1 }}>
               <Statistic
@@ -544,7 +554,7 @@ function ShareDetailsModal({
                 <Button
                   type="text"
                   size="small"
-                  icon={<IconX {...ICON} width={14} height={14} />}
+                  icon={<IconMinus {...ICON} width={14} height={14} />}
                   aria-label={t("detail.remove", { name: item.name })}
                   title={t("detail.remove", { name: item.name })}
                   disabled={data.items.length === 1}

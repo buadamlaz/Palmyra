@@ -5,17 +5,19 @@
     "security": "Säkerhet"
   },
   "profile": {
-    "title": "Profil",
-    "description": "Ditt namn som det visas för andra på den här instansen.",
+    "title": "Profilinformation",
+    "description": "Ditt namn, användarnamn, e-postadress och språk.",
     "firstName": "Förnamn",
     "lastName": "Efternamn",
-    "managedByAdmin": "Din e-postadress, ditt användarnamn och din roll kan bara ändras av en administratör.",
-    "save": "Spara ändringar",
+    "username": "Användarnamn",
+    "email": "E-postadress",
+    "save": "Uppdatera profil",
     "saved": "Profilen har sparats.",
     "validation": {
       "required": "Det här fältet är obligatoriskt.",
       "tooLong": "Använd högst {{max}} tecken.",
-      "invalid": "Ange ett giltigt namn."
+      "invalid": "Ange ett giltigt namn.",
+      "email": "Ange en giltig e-postadress."
     }
   },
   "appearance": {
@@ -45,8 +47,6 @@
     }
   },
   "language": {
-    "title": "Språk",
-    "description": "Språket Palmyra använder för dig på alla enheter och i dina e-postmeddelanden.",
     "label": "Språk",
     "siteDefault": "Webbplatsens standard ({{name}})"
   },

@@ -46,7 +46,9 @@
   "name": {
     "label": "Nom",
     "required": "Saisissez un nom.",
-    "renamed": "Ce nom était déjà pris : l’élément a été enregistré sous « {{name}} »."
+    "renamed": "Ce nom était déjà pris : l’élément a été enregistré sous « {{name}} ».",
+    "inputLabel": "Nouveau nom pour {{name}}",
+    "edit": "Renommer {{name}}"
   },
   "create": {
     "title": "Créer un dossier",

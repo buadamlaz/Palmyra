@@ -46,7 +46,9 @@
   "name": {
     "label": "Nazwa",
     "required": "Wpisz nazwę.",
-    "renamed": "Ta nazwa była zajęta, więc zapisano jako „{{name}}”."
+    "renamed": "Ta nazwa była zajęta, więc zapisano jako „{{name}}”.",
+    "inputLabel": "Nowa nazwa dla {{name}}",
+    "edit": "Zmień nazwę {{name}}"
   },
   "create": {
     "title": "Utwórz folder",

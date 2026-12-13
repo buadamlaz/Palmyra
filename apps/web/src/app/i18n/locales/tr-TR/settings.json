@@ -5,17 +5,19 @@
     "security": "Güvenlik"
   },
   "profile": {
-    "title": "Profil",
-    "description": "Bu sunucudaki diğer kişilere görünen adınız.",
+    "title": "Profil Bilgileri",
+    "description": "Adınız, kullanıcı adınız, e-posta adresiniz ve diliniz.",
     "firstName": "Ad",
     "lastName": "Soyadı",
-    "managedByAdmin": "E-posta adresiniz, kullanıcı adınız ve rolünüz yalnızca bir yönetici tarafından değiştirilebilir.",
-    "save": "Değişiklikleri kaydet",
+    "username": "Kullanıcı adı",
+    "email": "E-posta adresi",
+    "save": "Profili Güncelle",
     "saved": "Profil kaydedildi.",
     "validation": {
       "required": "Bu alan zorunludur.",
       "tooLong": "En fazla {{max}} karakter kullanın.",
-      "invalid": "Geçerli bir ad girin."
+      "invalid": "Geçerli bir ad girin.",
+      "email": "Geçerli bir e-posta adresi girin."
     }
   },
   "appearance": {
@@ -45,8 +47,6 @@
     }
   },
   "language": {
-    "title": "Dil",
-    "description": "Palmyra'nın her cihazda ve e-postalarınızda sizinle kullandığı dil.",
     "label": "Dil",
     "siteDefault": "Site varsayılanı ({{name}})"
   },

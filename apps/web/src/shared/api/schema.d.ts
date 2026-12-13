@@ -1188,6 +1188,22 @@ export interface paths {
         patch: operations["update_profile"];
         trace?: never;
     };
+    "/api/v1/profile/account": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch: operations["update_account"];
+        trace?: never;
+    };
     "/api/v1/profile/overview": {
         parameters: {
             query?: never;
@@ -2231,6 +2247,12 @@ export interface components {
         AcceptedResponse: {
             /** @example true */
             accepted: boolean;
+        };
+        AccountRequest: {
+            /** @example ada@example.com */
+            email?: string | null;
+            /** @example ada */
+            username?: string | null;
         };
         AddShareItemsRequest: {
             fileIds?: string[] | null;
@@ -11650,6 +11672,85 @@ export interface operations {
             };
             /** @description The CSRF proof or origin is missing or not allowed, or the session is restricted. */
             403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description The request is not JSON. */
+            415: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description The request failed validation. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+        };
+    };
+    update_account: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description The caller's own `username` and `email`; an omitted or unchanged member stays as it is. Needs a recent authentication. A new e-mail address takes effect at once and is not verified, so it never links a single sign-on identity by e-mail. */
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AccountRequest"];
+            };
+        };
+        responses: {
+            /** @description The updated profile. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MeUser"];
+                };
+            };
+            /** @description The body is not parseable JSON. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description Authentication required. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description A recent authentication is required (`AUTH_RECENT_AUTH_REQUIRED`), the CSRF proof or origin is missing or not allowed, or the session is restricted. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description The username or e-mail address belongs to another account. */
+            409: {
                 headers: {
                     [name: string]: unknown;
                 };

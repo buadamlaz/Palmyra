@@ -1,8 +1,9 @@
-import { IconPhotoOff, IconUpload } from "@tabler/icons-react";
+import { IconCloudUpload, IconPhotoOff, IconTrash } from "@tabler/icons-react";
 import { Alert, Button, Flex, theme, Typography } from "antd";
 import type { TFunction } from "i18next";
 import { type ChangeEvent, useId, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { FormActions } from "../../../shared/ui/FormActions";
 import { brandingAssetUrl, useBrandingRevision } from "../../../shared/api/brandingRevision";
 import { ApiError } from "../../../shared/errors";
 import { formatBytes } from "../../../shared/format/bytes";
@@ -200,7 +201,7 @@ export function LogoSettings() {
             )}
           </Flex>
           <Flex vertical gap={token.marginXXS} style={{ minWidth: 0, flex: "1 1 240px" }}>
-            <Flex gap={token.marginXS} wrap>
+            <FormActions>
               <input
                 ref={input}
                 id={inputId}
@@ -214,7 +215,7 @@ export function LogoSettings() {
                 }}
               />
               <Button
-                icon={<IconUpload {...ICON} />}
+                icon={<IconCloudUpload {...ICON} />}
                 loading={checking || upload.isPending}
                 disabled={reset.isPending}
                 onClick={() => {
@@ -225,6 +226,7 @@ export function LogoSettings() {
               </Button>
               {custom ? (
                 <Button
+                  icon={<IconTrash {...ICON} />}
                   type="text"
                   disabled={busy}
                   onClick={() => {
@@ -234,7 +236,7 @@ export function LogoSettings() {
                   {t("settings.logo.reset")}
                 </Button>
               ) : null}
-            </Flex>
+            </FormActions>
             <Typography.Text type="secondary" style={{ fontSize: token.fontSizeSM }}>
               {t("settings.logo.uploadHint")}
             </Typography.Text>

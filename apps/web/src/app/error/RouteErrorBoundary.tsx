@@ -1,3 +1,4 @@
+import { IconRefresh } from "@tabler/icons-react";
 import { Button, Result } from "antd";
 import { Component, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
@@ -9,6 +10,8 @@ import {
   staleChunkRecovery,
   type StaleChunkRecovery,
 } from "./staleChunk";
+
+const ICON = { "aria-hidden": true, focusable: "false", width: 16, height: 16 } as const;
 
 interface RouteErrorViewProps {
   error: unknown;
@@ -68,7 +71,7 @@ function RouteErrorPanel({ error, onReload }: RouteErrorPanelProps) {
       title={t(`${prefix}.title`)}
       subTitle={t(`${prefix}.description`)}
       extra={
-        <Button type="primary" onClick={onReload}>
+        <Button icon={<IconRefresh {...ICON} />} type="primary" onClick={onReload}>
           {t("boundary.reload")}
         </Button>
       }

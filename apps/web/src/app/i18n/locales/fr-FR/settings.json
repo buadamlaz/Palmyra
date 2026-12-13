@@ -5,17 +5,19 @@
     "security": "Sécurité"
   },
   "profile": {
-    "title": "Profil",
-    "description": "Votre nom tel qu’il apparaît aux autres personnes sur cette instance.",
+    "title": "Informations du profil",
+    "description": "Votre nom, votre nom d’utilisateur, votre adresse e-mail et votre langue.",
     "firstName": "Prénom",
     "lastName": "Nom",
-    "managedByAdmin": "Seul un administrateur peut modifier votre adresse e-mail, votre nom d’utilisateur et votre rôle.",
-    "save": "Enregistrer les modifications",
+    "username": "Nom d’utilisateur",
+    "email": "Adresse e-mail",
+    "save": "Mettre à jour le profil",
     "saved": "Profil enregistré.",
     "validation": {
       "required": "Ce champ est obligatoire.",
       "tooLong": "Utilisez au maximum {{max}} caractères.",
-      "invalid": "Saisissez un nom valide."
+      "invalid": "Saisissez un nom valide.",
+      "email": "Saisissez une adresse e-mail valide."
     }
   },
   "appearance": {
@@ -45,8 +47,6 @@
     }
   },
   "language": {
-    "title": "Langue",
-    "description": "La langue utilisée par Palmyra sur tous vos appareils et dans vos e-mails.",
     "label": "Langue",
     "siteDefault": "Langue du site ({{name}})"
   },

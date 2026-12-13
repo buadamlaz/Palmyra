@@ -1,3 +1,4 @@
+import { IconRefresh } from "@tabler/icons-react";
 import { Button, Flex, Skeleton } from "antd";
 import { useId, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -6,6 +7,9 @@ import { AuthHeading } from "../../../shared/ui/AuthHeading";
 import { useInviteLookup } from "../api/queries";
 import { AuthStatePanel } from "../components/AuthStatePanel";
 import { InviteAcceptForm } from "../components/InviteAcceptForm";
+import { FormActions } from "../../../shared/ui/FormActions";
+
+const ICON = { "aria-hidden": true, focusable: "false", width: 16, height: 16 } as const;
 
 type DeadInvite = "notFound" | "expired" | "used" | "revoked";
 
@@ -84,15 +88,18 @@ export function InvitePage({
         {heading}
         <Flex vertical gap={12}>
           <ErrorAlert error={lookup.error} />
-          <Button
-            type="primary"
-            block
-            onClick={() => {
-              void lookup.refetch();
-            }}
-          >
-            {t("invite.retry")}
-          </Button>
+          <FormActions>
+            <Button
+              icon={<IconRefresh {...ICON} />}
+              type="primary"
+              block
+              onClick={() => {
+                void lookup.refetch();
+              }}
+            >
+              {t("invite.retry")}
+            </Button>
+          </FormActions>
           {backToSignIn}
         </Flex>
       </>

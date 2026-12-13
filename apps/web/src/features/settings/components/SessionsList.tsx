@@ -1,5 +1,5 @@
 import { Alert, Button, Flex, Popconfirm, Skeleton, Tag, theme, Typography } from "antd";
-import { IconDeviceDesktop } from "@tabler/icons-react";
+import { IconDeviceDesktop, IconLogout } from "@tabler/icons-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ApiError, ErrorAlert } from "../../../shared/errors";
@@ -9,6 +9,9 @@ import { useSessions } from "../api/queries";
 import type { SessionItem } from "../types";
 import { SettingsSection } from "../../../shared/ui/SettingsSection";
 import { summarizeUserAgent } from "./userAgent";
+import { FormActions } from "../../../shared/ui/FormActions";
+
+const ICON = { "aria-hidden": true, focusable: "false", width: 16, height: 16 } as const;
 
 function earliest(first: string, second: string): string {
   return Date.parse(second) < Date.parse(first) ? second : first;
@@ -114,6 +117,7 @@ function SessionRow({ session, revoking, onRevoke }: SessionRowProps) {
           }}
         >
           <Button
+            icon={<IconLogout {...ICON} />}
             danger={!session.isCurrent}
             loading={revoking}
             aria-label={t(
@@ -198,7 +202,11 @@ export function SessionsList({ onCurrentSessionEnded }: SessionsListProps) {
           onConfirm={signOutOthers}
           disabled={!hasOthers}
         >
-          <Button loading={revokeOthers.isPending} disabled={!hasOthers}>
+          <Button
+            icon={<IconLogout {...ICON} />}
+            loading={revokeOthers.isPending}
+            disabled={!hasOthers}
+          >
             {t("sessions.revokeOthers.action")}
           </Button>
         </Popconfirm>
@@ -226,7 +234,7 @@ export function SessionsList({ onCurrentSessionEnded }: SessionsListProps) {
           </ul>
         )}
         {sessions.hasNextPage ? (
-          <div>
+          <FormActions>
             <Button
               loading={sessions.isFetchingNextPage}
               onClick={() => {
@@ -235,7 +243,7 @@ export function SessionsList({ onCurrentSessionEnded }: SessionsListProps) {
             >
               {t("sessions.loadMore")}
             </Button>
-          </div>
+          </FormActions>
         ) : null}
       </Flex>
     </SettingsSection>

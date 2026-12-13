@@ -12,6 +12,7 @@ import { FormField } from "../../../shared/ui/FormField";
 import { type AcceptInviteRequest, useAcceptInvite } from "../api/mutations";
 import type { InviteLookup } from "../api/queries";
 import { characters, policyMinLength } from "./passwordRules";
+import { PasswordInput } from "../../../shared/ui/PasswordInput";
 
 const DISPLAY_TEXT_MAX = 100;
 const USERNAME_MIN = 3;
@@ -314,7 +315,7 @@ export function InviteAcceptForm({
                 name={name}
                 control={control}
                 render={({ field }) => (
-                  <Input.Password {...field} {...aria} size="large" autoComplete="new-password" />
+                  <PasswordInput {...field} {...aria} size="large" autoComplete="new-password" />
                 )}
               />
             )}

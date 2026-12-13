@@ -1,3 +1,4 @@
+import { IconRefresh } from "@tabler/icons-react";
 import { Button, Flex, theme } from "antd";
 import { useEffect } from "react";
 import { useTranslation } from "react-i18next";
@@ -5,6 +6,8 @@ import { ErrorAlert } from "../../../shared/errors";
 import { AuthHeading } from "../../../shared/ui/AuthHeading";
 import { useSetupStatus } from "../api/queries";
 import { SetupForm } from "../components/SetupForm";
+
+const ICON = { "aria-hidden": true, focusable: "false", width: 16, height: 16 } as const;
 
 export interface SetupPageProps {
   defaultLocale: string;
@@ -32,6 +35,7 @@ export function SetupPage({ defaultLocale, supportedLocales, onSetupFinished }: 
           <ErrorAlert error={status.error} />
           <Flex justify="end">
             <Button
+              icon={<IconRefresh {...ICON} />}
               loading={status.isFetching}
               onClick={() => {
                 void status.refetch();

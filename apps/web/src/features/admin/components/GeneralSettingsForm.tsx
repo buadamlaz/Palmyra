@@ -1,3 +1,4 @@
+import { IconDeviceFloppy } from "@tabler/icons-react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Button, Flex, Form, Input, Select, Switch, theme } from "antd";
 import type { TFunction } from "i18next";
@@ -5,12 +6,15 @@ import { useId, useMemo } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import { z } from "zod";
+import { FormActions } from "../../../shared/ui/FormActions";
 import { localeOptions } from "../../../shared/format/locale";
 import { FormField } from "../../../shared/ui/FormField";
 import { useUpdateGeneralSettings } from "../api/mutations";
 import type { GeneralPatch, GeneralSettings } from "../types";
 import { FeedbackAlerts, useActionFeedback } from "./ActionFeedback";
 import { changedKeys, mapSettingsError } from "./settingsErrors";
+
+const ICON = { "aria-hidden": true, focusable: "false", width: 16, height: 16 } as const;
 
 interface GeneralValues {
   appName: string;
@@ -209,11 +213,17 @@ export function GeneralSettingsForm({ settings, locales }: GeneralSettingsFormPr
               </Flex>
             )}
           />
-          <div>
-            <Button type="primary" htmlType="submit" loading={pending} disabled={!isDirty}>
+          <FormActions>
+            <Button
+              icon={<IconDeviceFloppy {...ICON} />}
+              type="primary"
+              htmlType="submit"
+              loading={pending}
+              disabled={!isDirty}
+            >
               {t("settings.save")}
             </Button>
-          </div>
+          </FormActions>
         </Flex>
       </Form>
     </form>

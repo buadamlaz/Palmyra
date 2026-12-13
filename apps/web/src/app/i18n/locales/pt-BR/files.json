@@ -46,7 +46,9 @@
   "name": {
     "label": "Nome",
     "required": "Digite um nome.",
-    "renamed": "Esse nome já existia, então foi salvo como “{{name}}”."
+    "renamed": "Esse nome já existia, então foi salvo como “{{name}}”.",
+    "inputLabel": "Novo nome para {{name}}",
+    "edit": "Renomear {{name}}"
   },
   "create": {
     "title": "Criar pasta",

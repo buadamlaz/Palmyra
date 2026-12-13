@@ -173,7 +173,7 @@ describe("component_files_browser", () => {
     });
   });
 
-  test("rename selects the file name without its extension", async () => {
+  test("rename from the menu edits the name in place with the stem selected", async () => {
     listing();
     await renderPage();
     const table = await screen.findByTestId("files-table");
@@ -182,12 +182,61 @@ describe("component_files_browser", () => {
       within(table).getByRole("button", { name: "More actions for notes.pdf" }),
     );
     await userEvent.click(await screen.findByRole("menuitem", { name: /Rename/ }));
-    const dialog = await screen.findByRole("dialog");
-    const input = within(dialog).getByLabelText<HTMLInputElement>("Name");
+    expect(screen.queryByRole("dialog")).toBeNull();
+    const input = within(table).getByRole<HTMLInputElement>("textbox", {
+      name: "New name for notes.pdf",
+    });
     await waitFor(() => {
       expect(document.activeElement).toBe(input);
     });
     expect([input.selectionStart, input.selectionEnd]).toEqual([0, "notes".length]);
+  });
+
+  test("the pencil beside a name renames in place and the check mark saves", async () => {
+    listing();
+    let body: unknown = null;
+    server.use(
+      http.patch("*/api/v1/files/f1", async ({ request }) => {
+        body = await request.json();
+        return HttpResponse.json(file("f1", "minutes.pdf"));
+      }),
+    );
+    await renderPage();
+    const table = await screen.findByTestId("files-table");
+
+    await userEvent.click(within(table).getByRole("button", { name: "Rename notes.pdf" }));
+    const input = within(table).getByRole("textbox", { name: "New name for notes.pdf" });
+    await userEvent.clear(input);
+    await userEvent.type(input, "minutes.pdf");
+    await userEvent.click(within(table).getByRole("button", { name: "Save" }));
+
+    await waitFor(() => {
+      expect(body).toEqual({ name: "minutes.pdf" });
+    });
+    expect(within(table).queryByRole("textbox", { name: "New name for notes.pdf" })).toBeNull();
+  });
+
+  test("the cross cancels a rename without a request", async () => {
+    listing();
+    let calls = 0;
+    server.use(
+      http.patch("*/api/v1/files/f1", () => {
+        calls += 1;
+        return HttpResponse.json(file("f1", "notes.pdf"));
+      }),
+    );
+    await renderPage();
+    const table = await screen.findByTestId("files-table");
+
+    await userEvent.click(within(table).getByRole("button", { name: "Rename notes.pdf" }));
+    await userEvent.type(
+      within(table).getByRole("textbox", { name: "New name for notes.pdf" }),
+      "x",
+    );
+    await userEvent.click(within(table).getByRole("button", { name: "Cancel" }));
+
+    expect(within(table).queryByRole("textbox", { name: "New name for notes.pdf" })).toBeNull();
+    expect(calls).toBe(0);
   });
 
   test("an empty name is refused before any request", async () => {

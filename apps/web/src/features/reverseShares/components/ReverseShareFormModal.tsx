@@ -3,6 +3,7 @@ import {
   IconDownload,
   IconFileDescription,
   IconInbox,
+  IconKey,
   IconLayout,
   IconLink,
   IconLock,
@@ -61,6 +62,7 @@ import {
   type TypeGroup,
 } from "../model";
 import { CopyLinkButton } from "./parts";
+import { PasswordInput } from "../../../shared/ui/PasswordInput";
 
 const ICON = { "aria-hidden": true, focusable: "false", width: 16, height: 16 } as const;
 const POLICIES: readonly FieldPolicy[] = ["hidden", "optional", "required"];
@@ -531,13 +533,14 @@ export function ReverseShareFormModal(props: Props) {
                             },
                           ]}
                         >
-                          <Input.Password
+                          <PasswordInput
                             autoComplete="new-password"
                             aria-label={t("form.password")}
                             placeholder={t("form.password")}
                           />
                         </Form.Item>
                         <Button
+                          icon={<IconKey {...ICON} />}
                           onClick={() => {
                             form.setFieldValue(
                               "password",

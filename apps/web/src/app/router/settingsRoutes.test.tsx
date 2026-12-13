@@ -88,7 +88,7 @@ describe("profile reconciliation", () => {
 
     await user.clear(firstName);
     await user.type(firstName, "Grace");
-    await user.click(screen.getByRole("button", { name: "Save changes" }));
+    await user.click(screen.getByRole("button", { name: "Update profile" }));
 
     await waitFor(() => {
       expect(within(account).getByText("GL")).toBeDefined();
@@ -177,10 +177,10 @@ describe("language preference on the profile page", () => {
     return { ...harness, card, picker: within(card).getByRole("combobox", { name: "Language" }) };
   }
 
-  test("a Language card offers the site default first, then the supported locales", async () => {
+  test("the profile card offers the site default first, then the supported locales", async () => {
     const { card, picker, user } = await openLanguage();
 
-    expect(within(card).getByRole("heading", { level: 2, name: "Language" })).toBeDefined();
+    expect(card.closest("[data-testid='settings-profile']")).not.toBeNull();
     await user.click(picker);
     const siteDefault = await screen.findByTitle("Site default (English (United States))");
     const options = screen.getAllByRole("option").map((option) => option.textContent);

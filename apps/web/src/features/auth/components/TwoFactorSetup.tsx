@@ -1,7 +1,9 @@
+import { IconCheck, IconCopy, IconShield } from "@tabler/icons-react";
 import { Alert, Button, Flex, Form, QRCode, Skeleton, theme, Typography } from "antd";
 import { type ReactNode, useCallback, useEffect, useId, useRef, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { useTranslation } from "react-i18next";
+import { FormActions } from "../../../shared/ui/FormActions";
 import { ErrorAlert, type ErrorCode, presentError } from "../../../shared/errors";
 import { formatDateTime } from "../../../shared/format/dateTime";
 import { FormField } from "../../../shared/ui/FormField";
@@ -14,6 +16,8 @@ import {
 import { BackupCodesPanel } from "./BackupCodesPanel";
 import { compactCode, groupSecret, isTotpCode } from "./codeFormat";
 import { OneTimeCodeInput } from "./OneTimeCodeInput";
+
+const ICON = { "aria-hidden": true, focusable: "false", width: 16, height: 16 } as const;
 
 type Phase =
   | { kind: "starting" }
@@ -93,12 +97,12 @@ export function TwoFactorSetup({
           ) : (
             <ErrorAlert error={phase.failure} />
           )}
-          <Flex gap={8} wrap>
-            <Button type="primary" onClick={begin}>
+          <FormActions>
+            <Button icon={<IconShield {...ICON} />} type="primary" onClick={begin}>
               {t("setup.start")}
             </Button>
             {cancel}
-          </Flex>
+          </FormActions>
         </Flex>
       );
     case "expired":
@@ -111,12 +115,12 @@ export function TwoFactorSetup({
             title={t("setup.expiredTitle")}
             description={t("setup.expiredDescription")}
           />
-          <Flex gap={8} wrap>
-            <Button type="primary" onClick={begin}>
+          <FormActions>
+            <Button icon={<IconShield {...ICON} />} type="primary" onClick={begin}>
               {t("setup.restart")}
             </Button>
             {cancel}
-          </Flex>
+          </FormActions>
         </Flex>
       );
     case "done":
@@ -305,6 +309,7 @@ function ProvisionedEnrollment({
             </Typography.Text>
             <div>
               <Button
+                icon={keyCopied ? <IconCheck {...ICON} /> : <IconCopy {...ICON} />}
                 size="small"
                 aria-label={t("setup.copyKeyLabel")}
                 onClick={() => {
@@ -349,6 +354,7 @@ function ProvisionedEnrollment({
                   name="code"
                   control={control}
                   render={({ field }) => (
+                    // design-ok: a six-digit code field, not the card's action row
                     <div style={{ maxWidth: 240 }}>
                       <OneTimeCodeInput
                         {...field}
@@ -362,12 +368,12 @@ function ProvisionedEnrollment({
                 />
               )}
             </FormField>
-            <Flex gap={token.marginXS} wrap>
+            <FormActions>
               <Button type="primary" htmlType="submit" loading={isSubmitting}>
                 {t("setup.verify")}
               </Button>
               {cancel}
-            </Flex>
+            </FormActions>
           </Form>
         </form>
       </section>

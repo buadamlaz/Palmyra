@@ -5,17 +5,19 @@
     "security": "セキュリティ"
   },
   "profile": {
-    "title": "プロフィール",
-    "description": "このインスタンスでほかのユーザーに表示される名前です。",
+    "title": "プロフィール情報",
+    "description": "名前、ユーザー名、メールアドレス、言語です。",
     "firstName": "名",
     "lastName": "姓",
-    "managedByAdmin": "メールアドレス、ユーザー名、ロールは管理者のみが変更できます。",
-    "save": "変更を保存",
+    "username": "ユーザー名",
+    "email": "メールアドレス",
+    "save": "プロフィールを更新",
     "saved": "プロフィールを保存しました。",
     "validation": {
       "required": "この項目は必須です。",
       "tooLong": "{{max}} 文字以内で入力してください。",
-      "invalid": "有効な名前を入力してください。"
+      "invalid": "有効な名前を入力してください。",
+      "email": "有効なメールアドレスを入力してください。"
     }
   },
   "appearance": {
@@ -45,8 +47,6 @@
     }
   },
   "language": {
-    "title": "言語",
-    "description": "すべてのデバイスとメールで Palmyra が使う言語です。",
     "label": "言語",
     "siteDefault": "サイトの既定 ({{name}})"
   },

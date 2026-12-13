@@ -1,5 +1,5 @@
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Alert, Button, Flex, Form, Input, Modal, theme, Typography } from "antd";
+import { Alert, Button, Flex, Form, Modal, theme, Typography } from "antd";
 import { Suspense, useEffect, useId, useMemo, useRef, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { useTranslation } from "react-i18next";
@@ -24,6 +24,7 @@ import {
   takeRecentAuthReplay,
   useRecentAuthChallenge,
 } from "../store";
+import { PasswordInput } from "../../../shared/ui/PasswordInput";
 
 type Me = components["schemas"]["MeResponse"];
 
@@ -327,7 +328,7 @@ function CredentialChallenge({
                   name="password"
                   control={control}
                   render={({ field }) => (
-                    <Input.Password {...field} {...aria} autoComplete="current-password" />
+                    <PasswordInput {...field} {...aria} autoComplete="current-password" />
                   )}
                 />
               )}

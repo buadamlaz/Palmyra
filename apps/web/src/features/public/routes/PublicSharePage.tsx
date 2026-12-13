@@ -5,6 +5,7 @@ import {
   IconLayoutGrid,
   IconLinkOff,
   IconLock,
+  IconLockOpen,
   IconSearch,
   IconShare,
   IconTable,
@@ -12,7 +13,6 @@ import {
 import {
   Breadcrumb,
   Button,
-  Card,
   Flex,
   Form,
   Input,
@@ -44,6 +44,9 @@ import {
   usePublicShare,
   useShareItems,
 } from "../api/api";
+import { PasswordInput } from "../../../shared/ui/PasswordInput";
+import { GridTile } from "../../../shared/ui/GridTile";
+import { OpenFolderIcon } from "../../../shared/ui/OpenFolderIcon";
 
 const ICON = { "aria-hidden": true, focusable: "false", width: 16, height: 16 } as const;
 
@@ -170,14 +173,20 @@ function PasswordGate({ share, alias }: { share: PublicShare; alias: string }) {
             rules={[{ required: true, message: t("password.required") }]}
             {...(wrong ? { validateStatus: "error" as const, help: t("password.wrong") } : {})}
           >
-            <Input.Password ref={password} autoComplete="off" maxLength={256} />
+            <PasswordInput ref={password} autoComplete="off" maxLength={256} />
           </Form.Item>
           {authorize.error !== null && !wrong ? (
             <div style={{ marginBottom: token.margin }}>
               <ErrorAlert error={authorize.error} />
             </div>
           ) : null}
-          <Button type="primary" htmlType="submit" block loading={authorize.isPending}>
+          <Button
+            icon={<IconLockOpen {...ICON} />}
+            type="primary"
+            htmlType="submit"
+            block
+            loading={authorize.isPending}
+          >
             {t("password.submit")}
           </Button>
         </Form>
@@ -299,7 +308,20 @@ function Listing({
 
   const nameCell = (item: PublicShareEntry) => (
     <Flex align="center" gap={token.marginSM} style={{ minWidth: 0 }}>
-      <FileTypeIcon contentType={item.kind === "folder" ? null : (item.mimeType ?? "")} size={22} />
+      <OpenFolderIcon
+        onOpen={
+          item.kind === "folder"
+            ? () => {
+                open(item.id);
+              }
+            : undefined
+        }
+      >
+        <FileTypeIcon
+          contentType={item.kind === "folder" ? null : (item.mimeType ?? "")}
+          size={22}
+        />
+      </OpenFolderIcon>
       {item.kind === "folder" ? (
         <ActionLink
           strong
@@ -416,14 +438,11 @@ function Listing({
           }}
         >
           {visible.map((item) => (
-            <Card
+            <GridTile
               key={entryKey(item)}
-              size="small"
-              hoverable
-              onClick={() => {
+              onOpen={() => {
                 activate(item);
               }}
-              styles={{ body: { padding: token.paddingSM } }}
             >
               <Flex justify="space-between" align="start">
                 <FileTypeIcon
@@ -438,7 +457,7 @@ function Listing({
               <Typography.Text type="secondary" style={{ fontSize: token.fontSizeSM }}>
                 {item.kind === "folder" && item.sizeBytes === null ? t("folder") : sizeOf(item)}
               </Typography.Text>
-            </Card>
+            </GridTile>
           ))}
         </div>
       );

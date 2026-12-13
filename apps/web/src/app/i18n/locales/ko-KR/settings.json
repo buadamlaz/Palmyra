@@ -5,17 +5,19 @@
     "security": "보안"
   },
   "profile": {
-    "title": "프로필",
-    "description": "이 인스턴스에서 다른 사람에게 표시되는 이름입니다.",
+    "title": "프로필 정보",
+    "description": "이름, 사용자 이름, 이메일 주소 및 언어입니다.",
     "firstName": "이름",
     "lastName": "성",
-    "managedByAdmin": "이메일 주소, 사용자 이름, 역할은 관리자만 변경할 수 있습니다.",
-    "save": "변경 사항 저장",
+    "username": "사용자 이름",
+    "email": "이메일 주소",
+    "save": "프로필 업데이트",
     "saved": "프로필을 저장했습니다.",
     "validation": {
       "required": "필수 항목입니다.",
       "tooLong": "{{max}}자 이하로 입력하세요.",
-      "invalid": "올바른 이름을 입력하세요."
+      "invalid": "올바른 이름을 입력하세요.",
+      "email": "올바른 이메일 주소를 입력하세요."
     }
   },
   "appearance": {
@@ -45,8 +47,6 @@
     }
   },
   "language": {
-    "title": "언어",
-    "description": "모든 기기와 이메일에서 Palmyra가 사용하는 언어입니다.",
     "label": "언어",
     "siteDefault": "사이트 기본값 ({{name}})"
   },

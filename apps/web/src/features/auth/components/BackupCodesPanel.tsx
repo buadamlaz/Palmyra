@@ -1,6 +1,10 @@
+import { IconCheck, IconCopy, IconDownload } from "@tabler/icons-react";
 import { Alert, Button, Checkbox, Flex, theme, Typography } from "antd";
 import { useEffect, useId, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { FormActions } from "../../../shared/ui/FormActions";
+
+const ICON = { "aria-hidden": true, focusable: "false", width: 16, height: 16 } as const;
 
 export function backupCodesDocument(
   heading: string,
@@ -125,8 +129,9 @@ export function BackupCodesPanel({ codes, appName, doneLabel, onDone }: BackupCo
           </li>
         ))}
       </ol>
-      <Flex gap={token.marginXS} wrap>
+      <FormActions>
         <Button
+          icon={copy === "copied" ? <IconCheck {...ICON} /> : <IconCopy {...ICON} />}
           onClick={() => {
             void copyAll();
           }}
@@ -134,10 +139,14 @@ export function BackupCodesPanel({ codes, appName, doneLabel, onDone }: BackupCo
         >
           {t(copy === "copied" ? "backupCodes.copied" : "backupCodes.copy")}
         </Button>
-        <Button onClick={download} aria-label={t("backupCodes.downloadLabel")}>
+        <Button
+          icon={<IconDownload {...ICON} />}
+          onClick={download}
+          aria-label={t("backupCodes.downloadLabel")}
+        >
           {t("backupCodes.download")}
         </Button>
-      </Flex>
+      </FormActions>
       <div aria-live="polite" style={{ minHeight: 0 }}>
         {copy === "failed" ? (
           <Typography.Text type="danger">{t("backupCodes.copyFailed")}</Typography.Text>
@@ -151,11 +160,11 @@ export function BackupCodesPanel({ codes, appName, doneLabel, onDone }: BackupCo
       >
         {t("backupCodes.acknowledge")}
       </Checkbox>
-      <div>
+      <FormActions>
         <Button type="primary" disabled={!saved} onClick={onDone}>
           {doneLabel}
         </Button>
-      </div>
+      </FormActions>
     </Flex>
   );
 }

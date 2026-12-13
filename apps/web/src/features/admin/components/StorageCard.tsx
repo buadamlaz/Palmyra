@@ -1,3 +1,4 @@
+import { IconDeviceFloppy } from "@tabler/icons-react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Alert, Button, Flex, Form, Radio, Skeleton, theme, Typography } from "antd";
 import type { TFunction } from "i18next";
@@ -5,6 +6,7 @@ import { useId, useMemo } from "react";
 import { Controller, useForm, useWatch } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import { z } from "zod";
+import { FormActions } from "../../../shared/ui/FormActions";
 import { formatBytes, splitBytes } from "../../../shared/format/bytes";
 import { FormField } from "../../../shared/ui/FormField";
 import { useSetUserQuota } from "../api/mutations";
@@ -15,6 +17,8 @@ import { BytesInput, type BytesValue, bytesOf, isWithinByteRange } from "./Bytes
 import { FactList } from "./FactList";
 import { Section } from "./Section";
 import { StorageUsage } from "./StorageUsage";
+
+const ICON = { "aria-hidden": true, focusable: "false", width: 16, height: 16 } as const;
 
 interface QuotaValues {
   mode: QuotaMode;
@@ -221,7 +225,7 @@ function StorageCardBody({ user, instanceDefault }: StorageCardBodyProps) {
                   id={`${idPrefix}-amount`}
                   label={t("detail.storage.amount")}
                   error={errors.amount?.message}
-                  style={{ marginBottom: 0, maxWidth: 320 }}
+                  style={{ marginBottom: 0 }}
                 >
                   {(control_) => (
                     <Controller
@@ -237,11 +241,17 @@ function StorageCardBody({ user, instanceDefault }: StorageCardBodyProps) {
               <Typography.Text type="secondary" style={{ fontSize: token.fontSizeSM }}>
                 {t("detail.storage.noBypass")}
               </Typography.Text>
-              <div>
-                <Button type="primary" htmlType="submit" loading={pending} disabled={!isDirty}>
+              <FormActions>
+                <Button
+                  icon={<IconDeviceFloppy {...ICON} />}
+                  type="primary"
+                  htmlType="submit"
+                  loading={pending}
+                  disabled={!isDirty}
+                >
                   {t("detail.storage.save")}
                 </Button>
-              </div>
+              </FormActions>
             </Flex>
           </Form>
         </form>

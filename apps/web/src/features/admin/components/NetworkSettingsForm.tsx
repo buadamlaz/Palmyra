@@ -1,3 +1,4 @@
+import { IconDeviceFloppy } from "@tabler/icons-react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useQueryClient } from "@tanstack/react-query";
 import { Alert, Button, Flex, Form, Input, Select, Switch, Tag, theme, Typography } from "antd";
@@ -12,6 +13,7 @@ import {
   isPublicOriginInput,
   normalizeOriginInput,
 } from "../../../shared/api/publicOrigin";
+import { FormActions } from "../../../shared/ui/FormActions";
 import { qk } from "../../../shared/api/query-keys";
 import { isApiErrorCode } from "../../../shared/errors";
 import { FormField } from "../../../shared/ui/FormField";
@@ -20,6 +22,8 @@ import type { NetworkPatch, NetworkSettings } from "../types";
 import { FeedbackAlerts, useActionFeedback } from "./ActionFeedback";
 import { ConfirmDialog } from "./ConfirmDialog";
 import { mapSettingsError } from "./settingsErrors";
+
+const ICON = { "aria-hidden": true, focusable: "false", width: 16, height: 16 } as const;
 
 /** The most extra local names; the server enforces the same number. */
 export const MAX_LAN_HOSTNAMES = 10;
@@ -353,11 +357,17 @@ export function NetworkSettingsForm({ settings }: NetworkSettingsFormProps) {
                 )}
               </FormField>
             ) : null}
-            <div>
-              <Button type="primary" htmlType="submit" loading={pending} disabled={!isDirty}>
+            <FormActions>
+              <Button
+                icon={<IconDeviceFloppy {...ICON} />}
+                type="primary"
+                htmlType="submit"
+                loading={pending}
+                disabled={!isDirty}
+              >
                 {t("settings.save")}
               </Button>
-            </div>
+            </FormActions>
           </Flex>
         </Form>
       </form>

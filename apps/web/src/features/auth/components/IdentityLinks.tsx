@@ -1,3 +1,4 @@
+import { IconTrash } from "@tabler/icons-react";
 import { Alert, Button, Flex, Modal, Skeleton, theme, Typography } from "antd";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -13,6 +14,9 @@ import { SettingsSection } from "../../../shared/ui/SettingsSection";
 import { useStartIdentityLink, useUnlinkIdentity } from "../api/mutations";
 import { type IdentityLinkItem, useIdentityLinks } from "../api/queries";
 import { type LoginProvider, ProviderIcon } from "./ProviderButtons";
+import { FormActions } from "../../../shared/ui/FormActions";
+
+const ICON = { "aria-hidden": true, focusable: "false", width: 16, height: 16 } as const;
 
 export interface IdentityLinksProps {
   providers: readonly LoginProvider[];
@@ -84,6 +88,7 @@ function LinkRow({ link, iconKey, onUnlink }: LinkRowProps) {
           </Flex>
         </Flex>
         <Button
+          icon={<IconTrash {...ICON} />}
           danger
           aria-label={t("identityLinks.unlink.label", { provider: link.providerDisplayName })}
           onClick={() => {
@@ -185,7 +190,7 @@ export function IdentityLinks({ providers, callbackError = null, onUnlinked }: I
         {unlinkFailure === null ? null : <ErrorAlert error={unlinkFailure} />}
         {list}
         {links.hasNextPage ? (
-          <div>
+          <FormActions>
             <Button
               loading={links.isFetchingNextPage}
               onClick={() => {
@@ -194,12 +199,12 @@ export function IdentityLinks({ providers, callbackError = null, onUnlinked }: I
             >
               {t("identityLinks.loadMore")}
             </Button>
-          </div>
+          </FormActions>
         ) : null}
         {links.isSuccess && linkable.length > 0 ? (
           <Flex vertical gap={token.marginXS} data-testid="identity-links-available">
             <Typography.Text strong>{t("identityLinks.available.title")}</Typography.Text>
-            <Flex gap={token.marginXS} wrap>
+            <FormActions>
               {linkable.map((provider) => (
                 <Button
                   key={provider.slug}
@@ -214,7 +219,7 @@ export function IdentityLinks({ providers, callbackError = null, onUnlinked }: I
                   {t("identityLinks.link", { provider: provider.displayName })}
                 </Button>
               ))}
-            </Flex>
+            </FormActions>
             <Typography.Text type="secondary" style={{ fontSize: token.fontSizeSM }}>
               {t("identityLinks.available.hint")}
             </Typography.Text>

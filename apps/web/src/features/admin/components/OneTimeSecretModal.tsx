@@ -1,6 +1,9 @@
+import { IconCopy } from "@tabler/icons-react";
 import { Alert, Button, Flex, Input, Modal, theme, Typography } from "antd";
 import { useId, useState } from "react";
 import { useTranslation } from "react-i18next";
+
+const ICON = { "aria-hidden": true, focusable: "false", width: 16, height: 16 } as const;
 
 interface OneTimeSecretModalProps {
   secret: string | null;
@@ -79,6 +82,7 @@ export function OneTimeSecretModal({
                 }}
               />
               <Button
+                icon={<IconCopy {...ICON} />}
                 onClick={() => {
                   void copySecret();
                 }}

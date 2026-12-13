@@ -46,7 +46,9 @@
   "name": {
     "label": "Nombre",
     "required": "Introduce un nombre.",
-    "renamed": "Ese nombre ya existía, así que se guardó como «{{name}}»."
+    "renamed": "Ese nombre ya existía, así que se guardó como «{{name}}».",
+    "inputLabel": "Nuevo nombre para {{name}}",
+    "edit": "Cambiar el nombre de {{name}}"
   },
   "create": {
     "title": "Crear carpeta",

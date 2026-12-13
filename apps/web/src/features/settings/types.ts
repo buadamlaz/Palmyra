@@ -21,6 +21,11 @@ export interface ProfileChange {
   lastName: string;
 }
 
+export interface AccountChange {
+  username: string;
+  email: string;
+}
+
 export interface PasswordChange {
   currentPassword: string;
   newPassword: string;

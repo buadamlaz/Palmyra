@@ -1,14 +1,15 @@
 import {
+  IconArrowsMove,
+  IconCloudUpload,
   IconDots,
   IconDownload,
+  IconEdit,
   IconFolderPlus,
-  IconFolderSymlink,
   IconLayoutGrid,
-  IconPencil,
-  IconTable,
+  IconRefresh,
   IconShare,
+  IconTable,
   IconTrash,
-  IconUpload,
 } from "@tabler/icons-react";
 import {
   Alert,
@@ -31,7 +32,8 @@ import {
 import { type DragEvent, type ReactNode, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useSearchParams } from "react-router";
-import { ErrorAlert } from "../../../shared/errors";
+import { FormActions } from "../../../shared/ui/FormActions";
+import { ErrorAlert, presentError } from "../../../shared/errors";
 import { TableFrame, TableHeaderCell } from "../../../shared/ui/TableFrame";
 import { SearchInput } from "../../../shared/ui/SearchInput";
 import { ActionLink } from "../../../shared/ui/ActionLink";
@@ -48,6 +50,7 @@ import {
   useSearch,
 } from "../api/queries";
 import { DescriptionCell } from "../components/DescriptionCell";
+import { InlineEdit } from "../components/InlineEdit";
 import { DeleteModal } from "../components/DeleteModal";
 import { downloadSelection, ItemIcon, startDownload } from "../components/fileKinds";
 import { MoveModal } from "../components/MoveModal";
@@ -55,6 +58,8 @@ import { NameModal } from "../components/NameModal";
 import { SelectionBar } from "../components/SelectionBar";
 import { uploads, type UploadTarget } from "../upload/manager";
 import { itemKey, type ListItem, type Selection, selectionOf } from "../types";
+import { GridTile } from "../../../shared/ui/GridTile";
+import { OpenFolderIcon } from "../../../shared/ui/OpenFolderIcon";
 
 const ICON = { "aria-hidden": true, focusable: "false", width: 16, height: 16 } as const;
 const VIEW_KEY = "files-view-mode";
@@ -143,6 +148,10 @@ export function FilesPage({ header, onShare }: FilesPageProps) {
   const folder = useFolder(searching ? null : folderId);
   const createFolder = useCreateFolder();
   const rename = useRename();
+  const presentRenameError = (error: unknown) =>
+    t(presentError(error).presentation.i18nKey, { ns: "errors" });
+  /** The row whose name is being edited in place (table view). */
+  const [renaming, setRenaming] = useState<string | null>(null);
   const [toast, toastHolder] = message.useMessage();
   /** The server picks a free name when the requested one is taken: say so. */
   const announceStoredName = (requested: string, stored: string) => {
@@ -184,8 +193,8 @@ export function FilesPage({ header, onShare }: FilesPageProps) {
       ...(onShare === undefined
         ? []
         : [{ key: "share", icon: <IconShare {...ICON} />, label: t("actions.share") }]),
-      { key: "rename", icon: <IconPencil {...ICON} />, label: t("actions.rename") },
-      { key: "move", icon: <IconFolderSymlink {...ICON} />, label: t("actions.move") },
+      { key: "rename", icon: <IconEdit {...ICON} />, label: t("actions.rename") },
+      { key: "move", icon: <IconArrowsMove {...ICON} />, label: t("actions.move") },
       { type: "divider" as const },
       { key: "delete", icon: <IconTrash {...ICON} />, label: t("actions.delete"), danger: true },
     ],
@@ -198,7 +207,12 @@ export function FilesPage({ header, onShare }: FilesPageProps) {
           setSelected([]);
         });
       } else if (key === "rename") {
-        setDialog({ kind: "rename", item });
+        // The table edits the name in place, as in Palmr v3; the grid asks in a dialog.
+        if (view === "table") {
+          setRenaming(itemKey(item));
+        } else {
+          setDialog({ kind: "rename", item });
+        }
       } else if (key === "move") {
         setDialog({ kind: "move", selection: selectionOf([item]) });
       } else if (key === "delete") {
@@ -228,19 +242,57 @@ export function FilesPage({ header, onShare }: FilesPageProps) {
 
   const nameCell = (item: ListItem) => (
     <Flex align="center" gap={10} style={{ minWidth: 0 }}>
-      <ItemIcon item={item} />
+      <OpenFolderIcon
+        onOpen={
+          item.kind === "folder"
+            ? () => {
+                open(item);
+              }
+            : undefined
+        }
+      >
+        <ItemIcon item={item} />
+      </OpenFolderIcon>
       <Flex vertical style={{ minWidth: 0 }}>
-        <ActionLink
-          ellipsis
-          onClick={(event) => {
-            event.stopPropagation();
-            open(item);
+        <InlineEdit
+          value={item.name}
+          editing={renaming === itemKey(item)}
+          onEditingChange={(editing) => {
+            setRenaming(editing ? itemKey(item) : null);
           }}
-          style={{ color: token.colorText, fontWeight: 500 }}
-          title={item.name}
-        >
-          {item.name}
-        </ActionLink>
+          required
+          selectStem={item.kind === "file"}
+          inputLabel={t("name.inputLabel", { name: item.name })}
+          editLabel={t("name.edit", { name: item.name })}
+          saveLabel={t("rename.submit")}
+          cancelLabel={t("actions.cancel")}
+          onSave={(name) => {
+            rename.mutate(
+              { item, name },
+              {
+                onSuccess: (stored) => {
+                  announceStoredName(name, stored);
+                },
+                onError: (error) => {
+                  void toast.error(presentRenameError(error));
+                },
+              },
+            );
+          }}
+          display={
+            <ActionLink
+              ellipsis
+              onClick={(event) => {
+                event.stopPropagation();
+                open(item);
+              }}
+              style={{ color: token.colorText, fontWeight: 500 }}
+              title={item.name}
+            >
+              {item.name}
+            </ActionLink>
+          }
+        />
         {item.kind === "file" && item.path !== undefined && searching ? (
           <Typography.Text type="secondary" style={{ fontSize: token.fontSizeSM }} ellipsis>
             {[t("breadcrumb.root"), ...item.path.map((step) => step.name)].join(" / ")}
@@ -326,11 +378,17 @@ export function FilesPage({ header, onShare }: FilesPageProps) {
   const body = () => {
     if (listing.isError) {
       return (
-        <Flex vertical gap={token.marginSM} align="start">
+        <Flex vertical gap={token.marginSM}>
           <ErrorAlert error={listing.error} />
-          <Button size="small" onClick={() => void listing.refetch()}>
-            {t("actions.retry")}
-          </Button>
+          <FormActions>
+            <Button
+              icon={<IconRefresh {...ICON} />}
+              size="small"
+              onClick={() => void listing.refetch()}
+            >
+              {t("actions.retry")}
+            </Button>
+          </FormActions>
         </Flex>
       );
     }
@@ -351,14 +409,11 @@ export function FilesPage({ header, onShare }: FilesPageProps) {
           }}
         >
           {items.map((item) => (
-            <Card
+            <GridTile
               key={itemKey(item)}
-              size="small"
-              hoverable
-              onClick={() => {
+              onOpen={() => {
                 open(item);
               }}
-              styles={{ body: { padding: token.paddingSM } }}
             >
               <Flex justify="space-between" align="start">
                 <ItemIcon item={item} size={44} />
@@ -370,7 +425,7 @@ export function FilesPage({ header, onShare }: FilesPageProps) {
               <Typography.Text type="secondary" style={{ fontSize: token.fontSizeSM }}>
                 {sizeOf(item)}
               </Typography.Text>
-            </Card>
+            </GridTile>
           ))}
         </div>
       );
@@ -460,7 +515,7 @@ export function FilesPage({ header, onShare }: FilesPageProps) {
           </Button>
           <Button
             type="primary"
-            icon={<IconUpload {...ICON} />}
+            icon={<IconCloudUpload {...ICON} />}
             onClick={() => {
               uploads.openPanel(uploadTarget);
             }}
@@ -532,6 +587,7 @@ export function FilesPage({ header, onShare }: FilesPageProps) {
               onSearch={(value) => {
                 navigate({ q: value.trim().length > 0 ? value : null });
               }}
+              // design-ok: the toolbar search field, not a card action row
               style={{ flex: "1 1 220px", maxWidth: 360 }}
             />
             <Flex gap={token.marginXS} align="center">
@@ -610,14 +666,14 @@ export function FilesPage({ header, onShare }: FilesPageProps) {
           ) : null}
           {body()}
           {listing.hasNextPage ? (
-            <Flex justify="center">
+            <FormActions>
               <Button
                 loading={listing.isFetchingNextPage}
                 onClick={() => void listing.fetchNextPage()}
               >
                 {t("actions.loadMore")}
               </Button>
-            </Flex>
+            </FormActions>
           ) : null}
         </Flex>
       </Card>

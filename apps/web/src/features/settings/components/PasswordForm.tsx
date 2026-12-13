@@ -1,5 +1,6 @@
+import { IconLock } from "@tabler/icons-react";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Alert, Button, Flex, Form, Input, theme, Typography } from "antd";
+import { Alert, Button, Flex, Form, theme, Typography } from "antd";
 import type { TFunction } from "i18next";
 import { useId, useMemo, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
@@ -10,6 +11,10 @@ import { FormField } from "../../../shared/ui/FormField";
 import { useChangePassword } from "../api/mutations";
 import { characters, invalidFields } from "./formErrors";
 import { SettingsSection } from "../../../shared/ui/SettingsSection";
+import { PasswordInput } from "../../../shared/ui/PasswordInput";
+import { FormActions } from "../../../shared/ui/FormActions";
+
+const ICON = { "aria-hidden": true, focusable: "false", width: 16, height: 16 } as const;
 
 const PASSWORD_FIELDS = ["currentPassword", "newPassword"] as const;
 
@@ -167,7 +172,7 @@ export function PasswordForm({ passwordMinLength }: PasswordFormProps) {
               name="currentPassword"
               control={control}
               render={({ field }) => (
-                <Input.Password {...field} {...fieldProps} autoComplete="current-password" />
+                <PasswordInput {...field} {...fieldProps} autoComplete="current-password" />
               )}
             />
           )}
@@ -187,7 +192,7 @@ export function PasswordForm({ passwordMinLength }: PasswordFormProps) {
               name="newPassword"
               control={control}
               render={({ field }) => (
-                <Input.Password {...field} {...fieldProps} autoComplete="new-password" />
+                <PasswordInput {...field} {...fieldProps} autoComplete="new-password" />
               )}
             />
           )}
@@ -202,18 +207,23 @@ export function PasswordForm({ passwordMinLength }: PasswordFormProps) {
               name="confirmPassword"
               control={control}
               render={({ field }) => (
-                <Input.Password {...field} {...fieldProps} autoComplete="new-password" />
+                <PasswordInput {...field} {...fieldProps} autoComplete="new-password" />
               )}
             />
           )}
         </FormField>
         <Flex vertical gap={token.marginSM}>
           <Typography.Text type="secondary">{t("security.password.consequence")}</Typography.Text>
-          <div>
-            <Button type="primary" htmlType="submit" loading={pending}>
+          <FormActions>
+            <Button
+              icon={<IconLock {...ICON} />}
+              type="primary"
+              htmlType="submit"
+              loading={pending}
+            >
               {t("security.password.submit")}
             </Button>
-          </div>
+          </FormActions>
         </Flex>
       </Form>
     </form>
@@ -239,9 +249,7 @@ export function PasswordSection({
       testId="settings-password"
     >
       {canChangePassword ? (
-        <div style={{ maxWidth: 480 }}>
-          <PasswordForm passwordMinLength={passwordMinLength} />
-        </div>
+        <PasswordForm passwordMinLength={passwordMinLength} />
       ) : (
         <Alert
           type="info"
