@@ -8,6 +8,7 @@ import { ErrorAlert, presentError } from "../../../shared/errors";
 import { FormField } from "../../../shared/ui/FormField";
 import { type LoginRequest, useLogin } from "../api/mutations";
 import { clearLoginNotice } from "../store";
+import { PasswordInput } from "../../../shared/ui/PasswordInput";
 
 interface LoginFormProps {
   onSignedIn: () => Promise<void>;
@@ -148,7 +149,7 @@ export function LoginForm({ onSignedIn, onMfaRequired, passwordAction }: LoginFo
               name="password"
               control={control}
               render={({ field }) => (
-                <Input.Password
+                <PasswordInput
                   {...field}
                   {...aria}
                   size="large"

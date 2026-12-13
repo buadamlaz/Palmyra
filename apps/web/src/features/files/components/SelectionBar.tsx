@@ -1,4 +1,4 @@
-import { IconDownload, IconFolderSymlink, IconShare, IconTrash, IconX } from "@tabler/icons-react";
+import { IconArrowsMove, IconDownload, IconShare, IconTrash, IconX } from "@tabler/icons-react";
 import { Button, Flex, Grid, theme, Tooltip, Typography } from "antd";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
@@ -68,7 +68,7 @@ export function SelectionBar({
     {
       key: "move",
       label: t("actions.move"),
-      icon: <IconFolderSymlink {...ICON} />,
+      icon: <IconArrowsMove {...ICON} />,
       onClick: onMove,
     },
     {

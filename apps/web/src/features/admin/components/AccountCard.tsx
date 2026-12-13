@@ -1,3 +1,4 @@
+import { IconDeviceFloppy, IconKey, IconLockOpen } from "@tabler/icons-react";
 import { Button, Flex, Select, Tag, theme, Typography } from "antd";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -10,6 +11,8 @@ import { FactList } from "./FactList";
 import { OneTimeSecretModal } from "./OneTimeSecretModal";
 import { Section } from "./Section";
 import { ActiveTag, RoleTag } from "./UserTags";
+
+const ICON = { "aria-hidden": true, focusable: "false", width: 16, height: 16 } as const;
 
 type AccountNotice = "roleChanged" | "unlocked";
 
@@ -85,6 +88,7 @@ export function AccountCard({ user }: { user: UserDetail }) {
             onChange={setPendingRole}
           />
           <Button
+            icon={<IconDeviceFloppy {...ICON} />}
             size="small"
             disabled={!roleChanged}
             loading={changeRole.isPending}
@@ -138,6 +142,7 @@ export function AccountCard({ user }: { user: UserDetail }) {
             )}
             {user.isLockedOut ? (
               <Button
+                icon={<IconLockOpen {...ICON} />}
                 size="small"
                 loading={unlock.isPending}
                 onClick={() => {
@@ -184,6 +189,7 @@ export function AccountCard({ user }: { user: UserDetail }) {
       extra={
         user.hasLocalPassword ? (
           <Button
+            icon={<IconKey {...ICON} />}
             loading={reset.isPending}
             onClick={() => {
               feedback.clear();

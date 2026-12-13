@@ -8,6 +8,7 @@ import {
   isApiErrorCode,
   presentErrorCode,
 } from "../../../shared/errors";
+import { FormActions } from "../../../shared/ui/FormActions";
 import { useSetPasswordLogin } from "../api/mutations";
 import { usePasswordLogin } from "../api/queries";
 import { FeedbackAlerts, useActionFeedback } from "./ActionFeedback";
@@ -166,7 +167,7 @@ export function PasswordLoginPanel() {
             </ul>
           )}
         </Flex>
-        <div>
+        <FormActions>
           {passwordLoginEnabled ? (
             <Button danger disabled={!canDisable} onClick={openDialog}>
               {t("passwordLogin.disable.action")}
@@ -176,7 +177,7 @@ export function PasswordLoginPanel() {
               {t("passwordLogin.enable.action")}
             </Button>
           )}
-        </div>
+        </FormActions>
       </Flex>
     );
   }

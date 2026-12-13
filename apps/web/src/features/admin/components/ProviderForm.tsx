@@ -1,3 +1,4 @@
+import { IconDeviceFloppy, IconPlus } from "@tabler/icons-react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import {
   Alert,
@@ -38,6 +39,10 @@ import {
   valuesFromProvider,
 } from "./providerFormModel";
 import { RedirectUri } from "./RedirectUri";
+import { PasswordInput } from "../../../shared/ui/PasswordInput";
+import { FormActions } from "../../../shared/ui/FormActions";
+
+const ICON = { "aria-hidden": true, focusable: "false", width: 16, height: 16 } as const;
 
 interface ProviderFormProps {
   mode: FormMode;
@@ -392,7 +397,7 @@ export function ProviderForm({
                     name="clientSecret"
                     control={control}
                     render={({ field }) => (
-                      <Input.Password
+                      <PasswordInput
                         {...aria}
                         name={field.name}
                         ref={field.ref}
@@ -550,19 +555,22 @@ export function ProviderForm({
               )}
             </>
           ) : null}
-          <Flex justify="end" gap={token.marginXS} style={{ marginTop: token.marginLG }}>
-            <Button onClick={onClose} disabled={pending}>
-              {t("common.cancel")}
-            </Button>
-            <Button
-              type="primary"
-              htmlType="submit"
-              loading={pending}
-              disabled={!chosen || (mode === "edit" && !isDirty)}
-            >
-              {mode === "create" ? t("providers.form.create") : t("providers.form.save")}
-            </Button>
-          </Flex>
+          <div style={{ marginTop: token.marginLG }}>
+            <FormActions>
+              <Button onClick={onClose} disabled={pending}>
+                {t("common.cancel")}
+              </Button>
+              <Button
+                icon={mode === "create" ? <IconPlus {...ICON} /> : <IconDeviceFloppy {...ICON} />}
+                type="primary"
+                htmlType="submit"
+                loading={pending}
+                disabled={!chosen || (mode === "edit" && !isDirty)}
+              >
+                {mode === "create" ? t("providers.form.create") : t("providers.form.save")}
+              </Button>
+            </FormActions>
+          </div>
         </Flex>
       </Form>
     </form>

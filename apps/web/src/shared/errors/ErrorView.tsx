@@ -1,3 +1,4 @@
+import { IconRefresh } from "@tabler/icons-react";
 import { useEffect, useRef } from "react";
 import { Alert, Button, Flex, Typography } from "antd";
 import { useTranslation } from "react-i18next";
@@ -9,6 +10,8 @@ import {
   type PresentedError,
   type ReportedError,
 } from "./presentation";
+
+const ICON = { "aria-hidden": true, focusable: "false", width: 16, height: 16 } as const;
 
 export const ERRORS_NAMESPACE = "errors";
 
@@ -121,7 +124,7 @@ function PresentedErrorAlert({
           ? {}
           : {
               action: (
-                <Button size="small" onClick={onRetry}>
+                <Button icon={<IconRefresh {...ICON} />} size="small" onClick={onRetry}>
                   {t("details.retry")}
                 </Button>
               ),

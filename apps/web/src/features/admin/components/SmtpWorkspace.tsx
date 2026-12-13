@@ -1,3 +1,4 @@
+import { IconDeviceFloppy } from "@tabler/icons-react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import {
   Alert,
@@ -17,6 +18,7 @@ import { useId, useMemo, useState } from "react";
 import { Controller, useForm, useWatch } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import { z } from "zod";
+import { FormActions } from "../../../shared/ui/FormActions";
 import { ApiError, ErrorAlert } from "../../../shared/errors";
 import { FormField } from "../../../shared/ui/FormField";
 import { useSmtpTest, useUpdateSmtpSettings } from "../api/mutations";
@@ -33,6 +35,9 @@ import { ConfirmDialog } from "./ConfirmDialog";
 import { detailText } from "./feedback";
 import { Section } from "./Section";
 import { mapSettingsError } from "./settingsErrors";
+import { PasswordInput } from "../../../shared/ui/PasswordInput";
+
+const ICON = { "aria-hidden": true, focusable: "false", width: 16, height: 16 } as const;
 
 interface SmtpValues {
   enabled: boolean;
@@ -213,6 +218,8 @@ export function SmtpWorkspace({ settings }: { settings: SmtpSettings }) {
   const [confirmingClear, setConfirmingClear] = useState(false);
   const [recipient, setRecipient] = useState("");
   const [recipientError, setRecipientError] = useState<string | null>(null);
+  const recipientId = id("recipient");
+  const recipientHelpId = recipientId + "-help";
   const [outcome, setOutcome] = useState<Outcome | null>(null);
   const {
     control,
@@ -490,7 +497,7 @@ export function SmtpWorkspace({ settings }: { settings: SmtpSettings }) {
                             name="password"
                             control={control}
                             render={({ field }) => (
-                              <Input.Password
+                              <PasswordInput
                                 {...field}
                                 {...control_}
                                 disabled={noAuth || locked}
@@ -604,9 +611,17 @@ export function SmtpWorkspace({ settings }: { settings: SmtpSettings }) {
                 </>
               ) : null}
               <div style={{ marginTop: token.marginXS }}>
-                <Button type="primary" htmlType="submit" loading={pending} disabled={!isDirty}>
-                  {t("settings.save")}
-                </Button>
+                <FormActions>
+                  <Button
+                    icon={<IconDeviceFloppy {...ICON} />}
+                    type="primary"
+                    htmlType="submit"
+                    loading={pending}
+                    disabled={!isDirty}
+                  >
+                    {t("settings.save")}
+                  </Button>
+                </FormActions>
               </div>
             </Flex>
           </Form>
@@ -618,45 +633,49 @@ export function SmtpWorkspace({ settings }: { settings: SmtpSettings }) {
           description={t("smtp.test.description")}
           testId="smtp-test"
         >
-          <Flex vertical gap={token.marginSM} style={{ maxWidth: 520 }}>
-            <Form layout="vertical" component={false} requiredMark={false}>
-              <FormField
-                id={id("recipient")}
-                label={t("smtp.test.recipient")}
-                error={recipientError ?? undefined}
-                style={{ marginBottom: 0 }}
-              >
-                {(control_) => (
-                  <Input
-                    {...control_}
-                    type="email"
-                    value={recipient}
-                    autoComplete="off"
-                    onChange={(event) => {
-                      setRecipient(event.target.value);
-                    }}
-                  />
-                )}
-              </FormField>
-            </Form>
-            <Flex gap={token.marginXS} wrap>
-              <Button
-                loading={test.isPending}
-                onClick={() => {
-                  runTest("saved");
+          <Flex vertical gap={token.marginSM}>
+            {/* One row as in Palmr v3: label, address, then both test buttons. */}
+            <Flex align="center" gap={token.marginSM} wrap>
+              <label htmlFor={recipientId} style={{ flex: "none" }}>
+                {t("smtp.test.recipient")}
+              </label>
+              <Input
+                id={recipientId}
+                type="email"
+                value={recipient}
+                autoComplete="off"
+                status={recipientError === null ? "" : "error"}
+                aria-invalid={recipientError !== null}
+                {...(recipientError === null ? {} : { "aria-describedby": recipientHelpId })}
+                style={{ flex: "1 1 240px", minWidth: 0 }}
+                onChange={(event) => {
+                  setRecipient(event.target.value);
                 }}
-              >
-                {t("smtp.test.saved")}
-              </Button>
-              <Button
-                loading={test.isPending}
-                onClick={() => {
-                  runTest("unsaved");
-                }}
-              >
-                {t("smtp.test.unsaved")}
-              </Button>
+              />
+              <Flex gap={token.marginXS} wrap style={{ marginLeft: "auto" }}>
+                <Button
+                  loading={test.isPending}
+                  onClick={() => {
+                    runTest("saved");
+                  }}
+                >
+                  {t("smtp.test.saved")}
+                </Button>
+                <Button
+                  loading={test.isPending}
+                  onClick={() => {
+                    runTest("unsaved");
+                  }}
+                >
+                  {t("smtp.test.unsaved")}
+                </Button>
+              </Flex>
             </Flex>
+            {recipientError === null ? null : (
+              <Typography.Text type="danger" id={recipientHelpId}>
+                {recipientError}
+              </Typography.Text>
+            )}
             <Typography.Text type="secondary" style={{ fontSize: token.fontSizeSM }}>
               {t("smtp.test.unsavedHint")}
             </Typography.Text>

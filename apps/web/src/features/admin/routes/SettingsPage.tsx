@@ -3,6 +3,7 @@ import {
   IconDatabase,
   IconMail,
   IconPlus,
+  IconRefresh,
   IconSettings,
   IconShield,
   IconUserCheck,
@@ -27,6 +28,7 @@ import { SecuritySettingsForm } from "../components/SecuritySettingsForm";
 import { SettingsGroup } from "../components/SettingsGroup";
 import { SettingsLoader } from "../components/SettingsLoader";
 import { SmtpWorkspace } from "../components/SmtpWorkspace";
+import { FormActions } from "../../../shared/ui/FormActions";
 
 /** The groups in Palmr v3's order. */
 export const SETTINGS_GROUPS = ["general", "email", "providers", "security", "storage"] as const;
@@ -53,15 +55,18 @@ function EmailGroup() {
   }
   if (smtp.isError) {
     return (
-      <Flex vertical gap={token.marginSM} align="flex-start">
+      <Flex vertical gap={token.marginSM}>
         <ErrorAlert error={smtp.error} />
-        <Button
-          onClick={() => {
-            void smtp.refetch();
-          }}
-        >
-          {t("common.retry")}
-        </Button>
+        <FormActions>
+          <Button
+            icon={<IconRefresh {...ICON} />}
+            onClick={() => {
+              void smtp.refetch();
+            }}
+          >
+            {t("common.retry")}
+          </Button>
+        </FormActions>
       </Flex>
     );
   }

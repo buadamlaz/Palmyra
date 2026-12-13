@@ -1,4 +1,4 @@
-import { IconShare } from "@tabler/icons-react";
+import { IconFolderOpen, IconShare } from "@tabler/icons-react";
 import {
   Button,
   Empty,
@@ -107,6 +107,7 @@ export function RecentSharesCard() {
           }
         >
           <Button
+            icon={<IconFolderOpen {...ICON} />}
             onClick={() => {
               void navigate(PATHS.files);
             }}

@@ -1,3 +1,4 @@
+import { IconDeviceFloppy } from "@tabler/icons-react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Button, Divider, Flex, Form, InputNumber, Switch, theme, Typography } from "antd";
 import type { TFunction } from "i18next";
@@ -5,12 +6,15 @@ import { useId, useMemo } from "react";
 import { Controller, useForm, useWatch } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import { z } from "zod";
+import { FormActions } from "../../../shared/ui/FormActions";
 import { FormField } from "../../../shared/ui/FormField";
 import { useUpdateSecuritySettings } from "../api/mutations";
 import type { SecurityPatch, SecuritySettings } from "../types";
 import { FeedbackAlerts, useActionFeedback } from "./ActionFeedback";
 import { requiredInteger } from "./fieldSchemas";
 import { changedKeys, mapSettingsError } from "./settingsErrors";
+
+const ICON = { "aria-hidden": true, focusable: "false", width: 16, height: 16 } as const;
 
 type NumericKey =
   | "passwordMinLength"
@@ -281,9 +285,17 @@ export function SecuritySettingsForm({ settings }: SecuritySettingsFormProps) {
             <Flex gap={token.marginSM}>{numeric(TRUSTED_DEVICE_DURATION)}</Flex>
           ) : null}
           <div style={{ marginTop: token.marginSM }}>
-            <Button type="primary" htmlType="submit" loading={pending} disabled={!isDirty}>
-              {t("settings.save")}
-            </Button>
+            <FormActions>
+              <Button
+                icon={<IconDeviceFloppy {...ICON} />}
+                type="primary"
+                htmlType="submit"
+                loading={pending}
+                disabled={!isDirty}
+              >
+                {t("settings.save")}
+              </Button>
+            </FormActions>
           </div>
         </Flex>
       </Form>

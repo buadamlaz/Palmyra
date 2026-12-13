@@ -121,7 +121,9 @@ describe("component_mfa_token_memory_only", () => {
     await user.click(screen.getByRole("checkbox", { name: "Remember this device" }));
     await user.click(screen.getByRole("button", { name: "Verify" }));
 
-    expect(await screen.findByRole("heading", { level: 2, name: "Profile" })).toBeDefined();
+    expect(
+      await screen.findByRole("heading", { level: 2, name: "Profile information" }),
+    ).toBeDefined();
     expect(router.state.location.pathname).toBe(NEXT);
     expect(mfa.secondFactorBodies).toEqual([
       { mfaToken: MFA_TOKEN, code: "123456", rememberDevice: true },

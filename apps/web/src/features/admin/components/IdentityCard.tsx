@@ -1,3 +1,4 @@
+import { IconDeviceFloppy } from "@tabler/icons-react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Button, Flex, Form, Input, theme } from "antd";
 import type { TFunction } from "i18next";
@@ -5,6 +6,7 @@ import { useId, useMemo } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import { z } from "zod";
+import { FormActions } from "../../../shared/ui/FormActions";
 import { ApiError } from "../../../shared/errors";
 import { formatDateTime } from "../../../shared/format/dateTime";
 import { FormField } from "../../../shared/ui/FormField";
@@ -13,6 +15,8 @@ import type { UpdateUserRequest, UserDetail } from "../types";
 import { FeedbackAlerts, useActionFeedback } from "./ActionFeedback";
 import { invalidFields } from "./feedback";
 import { Section } from "./Section";
+
+const ICON = { "aria-hidden": true, focusable: "false", width: 16, height: 16 } as const;
 
 const FIELDS = ["firstName", "lastName", "username"] as const;
 
@@ -166,16 +170,25 @@ export function IdentityCard({ user }: { user: UserDetail }) {
                 />
               )}
             </FormField>
-            <Flex justify="space-between" align="center" gap={token.marginSM} wrap>
-              <span style={{ color: token.colorTextSecondary, fontSize: token.fontSizeSM }}>
-                {t("detail.identity.memberSince", {
-                  date: formatDateTime(user.createdAt, i18n.language),
-                })}
-              </span>
-              <Button type="primary" htmlType="submit" loading={pending} disabled={!isDirty}>
+            <FormActions
+              start={
+                <span style={{ color: token.colorTextSecondary, fontSize: token.fontSizeSM }}>
+                  {t("detail.identity.memberSince", {
+                    date: formatDateTime(user.createdAt, i18n.language),
+                  })}
+                </span>
+              }
+            >
+              <Button
+                icon={<IconDeviceFloppy {...ICON} />}
+                type="primary"
+                htmlType="submit"
+                loading={pending}
+                disabled={!isDirty}
+              >
                 {t("detail.identity.save")}
               </Button>
-            </Flex>
+            </FormActions>
           </Flex>
         </Form>
       </form>

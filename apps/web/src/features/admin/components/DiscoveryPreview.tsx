@@ -1,5 +1,6 @@
 import { Button, Flex, Tag, theme, Typography } from "antd";
 import { useTranslation } from "react-i18next";
+import { FormActions } from "../../../shared/ui/FormActions";
 import type { DiscoveredProvider } from "../types";
 import { FactList } from "./FactList";
 
@@ -73,9 +74,9 @@ export function DiscoveryPreview({ discovered, onApply }: DiscoveryPreviewProps)
     >
       <Typography.Text strong>{t("providers.discovery.title")}</Typography.Text>
       <FactList facts={facts} />
-      <div>
+      <FormActions>
         <Button onClick={onApply}>{t("providers.discovery.apply")}</Button>
-      </div>
+      </FormActions>
     </Flex>
   );
 }

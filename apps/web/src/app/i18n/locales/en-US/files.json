@@ -46,7 +46,9 @@
   "name": {
     "label": "Name",
     "required": "Enter a name.",
-    "renamed": "That name was taken, so it was saved as “{{name}}”."
+    "renamed": "That name was taken, so it was saved as “{{name}}”.",
+    "inputLabel": "New name for {{name}}",
+    "edit": "Rename {{name}}"
   },
   "create": {
     "title": "Create folder",

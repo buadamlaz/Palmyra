@@ -12,14 +12,14 @@ import {
 } from "antd";
 import type { ColumnsType } from "antd/es/table";
 import {
+  IconBan,
+  IconCheck,
   IconDots,
+  IconEdit,
   IconKey,
   IconLockOpen,
-  IconPencil,
   IconShieldCheck,
   IconUser,
-  IconUserCheck,
-  IconUserOff,
 } from "@tabler/icons-react";
 import { type CSSProperties, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -110,7 +110,7 @@ function RowActions({ user, onFailure, onNotice }: RowActionsProps) {
   };
 
   const items: MenuProps["items"] = [
-    { key: "view", icon: <IconPencil {...ICON} />, label: t("users.actions.view") },
+    { key: "view", icon: <IconEdit {...ICON} />, label: t("users.actions.view") },
     {
       key: "role",
       icon: nextRole === "admin" ? <IconShieldCheck {...ICON} /> : <IconUser {...ICON} />,
@@ -126,11 +126,11 @@ function RowActions({ user, onFailure, onNotice }: RowActionsProps) {
     user.isActive
       ? {
           key: "deactivate",
-          icon: <IconUserOff {...ICON} />,
+          icon: <IconBan {...ICON} />,
           label: t("users.actions.deactivate"),
           danger: true,
         }
-      : { key: "activate", icon: <IconUserCheck {...ICON} />, label: t("users.actions.activate") },
+      : { key: "activate", icon: <IconCheck {...ICON} />, label: t("users.actions.activate") },
   ];
 
   return (

@@ -5,17 +5,19 @@
     "security": "Keamanan"
   },
   "profile": {
-    "title": "Profil",
-    "description": "Nama Anda sebagaimana terlihat oleh orang lain di instans ini.",
+    "title": "Informasi profil",
+    "description": "Nama, nama pengguna, alamat email, dan bahasa Anda.",
     "firstName": "Nama depan",
     "lastName": "Nama belakang",
-    "managedByAdmin": "Alamat email, nama pengguna, dan peran Anda hanya dapat diubah oleh administrator.",
-    "save": "Simpan perubahan",
+    "username": "Nama pengguna",
+    "email": "Alamat email",
+    "save": "Perbarui profil",
     "saved": "Profil disimpan.",
     "validation": {
       "required": "Kolom ini wajib diisi.",
       "tooLong": "Gunakan paling banyak {{max}} karakter.",
-      "invalid": "Masukkan nama yang valid."
+      "invalid": "Masukkan nama yang valid.",
+      "email": "Masukkan alamat email yang valid."
     }
   },
   "appearance": {
@@ -45,8 +47,6 @@
     }
   },
   "language": {
-    "title": "Bahasa",
-    "description": "Bahasa yang digunakan Palmyra untuk Anda di semua perangkat dan email.",
     "label": "Bahasa",
     "siteDefault": "Bawaan situs ({{name}})"
   },

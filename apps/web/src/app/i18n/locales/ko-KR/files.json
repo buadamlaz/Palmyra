@@ -46,7 +46,9 @@
   "name": {
     "label": "이름",
     "required": "이름을 입력하세요.",
-    "renamed": "이미 사용 중인 이름이라 “{{name}}”(으)로 저장했습니다."
+    "renamed": "이미 사용 중인 이름이라 “{{name}}”(으)로 저장했습니다.",
+    "inputLabel": "{{name}}의 새 이름",
+    "edit": "{{name}} 이름 바꾸기"
   },
   "create": {
     "title": "폴더 만들기",

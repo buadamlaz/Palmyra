@@ -1,3 +1,4 @@
+import { IconBan, IconCheck, IconLogout } from "@tabler/icons-react";
 import { Button, Flex, theme, Typography } from "antd";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -6,6 +7,8 @@ import type { UserDetail } from "../types";
 import { FeedbackAlerts, useActionFeedback } from "./ActionFeedback";
 import { ConfirmDialog } from "./ConfirmDialog";
 import { Section } from "./Section";
+
+const ICON = { "aria-hidden": true, focusable: "false", width: 16, height: 16 } as const;
 
 type DangerNotice = "deactivated" | "activated" | "sessionsRevoked";
 type Confirming = "deactivate" | "revoke" | null;
@@ -59,6 +62,7 @@ export function DangerZone({ user }: { user: UserDetail }) {
             description={t("detail.danger.deactivate.description")}
           >
             <Button
+              icon={<IconBan {...ICON} />}
               danger
               loading={deactivate.isPending}
               onClick={() => {
@@ -75,6 +79,7 @@ export function DangerZone({ user }: { user: UserDetail }) {
             description={t("detail.danger.activate.description")}
           >
             <Button
+              icon={<IconCheck {...ICON} />}
               type="primary"
               loading={activate.isPending}
               onClick={() => {
@@ -96,6 +101,7 @@ export function DangerZone({ user }: { user: UserDetail }) {
           description={t("detail.danger.revoke.description")}
         >
           <Button
+            icon={<IconLogout {...ICON} />}
             danger
             loading={revoke.isPending}
             onClick={() => {

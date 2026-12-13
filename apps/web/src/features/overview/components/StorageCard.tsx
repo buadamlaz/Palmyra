@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import { ErrorAlert } from "../../../shared/errors";
 import { formatBytes } from "../../../shared/format/bytes";
 import { useServerDisk, useUsage } from "../api/queries";
+import { FormActions } from "../../../shared/ui/FormActions";
 
 const ICON = { "aria-hidden": true, focusable: "false", width: "1em", height: "1em" } as const;
 
@@ -70,16 +71,18 @@ export function StorageCard({ isAdmin = false }: { isAdmin?: boolean }) {
           <Typography.Text type="secondary">{t("storage.total", { size: total })}</Typography.Text>
         </Flex>
         {failed ? (
-          <Flex vertical gap={token.marginSM} align="flex-start">
+          <Flex vertical gap={token.marginSM}>
             <ErrorAlert error={usage.error} />
-            <Button
-              icon={<IconRefresh {...ICON} />}
-              onClick={() => {
-                void usage.refetch();
-              }}
-            >
-              {t("storage.retry")}
-            </Button>
+            <FormActions>
+              <Button
+                icon={<IconRefresh {...ICON} />}
+                onClick={() => {
+                  void usage.refetch();
+                }}
+              >
+                {t("storage.retry")}
+              </Button>
+            </FormActions>
           </Flex>
         ) : figures === null ? (
           <Skeleton active title={false} paragraph={{ rows: 2 }} />

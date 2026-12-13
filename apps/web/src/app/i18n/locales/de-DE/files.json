@@ -46,7 +46,9 @@
   "name": {
     "label": "Name",
     "required": "Geben Sie einen Namen ein.",
-    "renamed": "Der Name war bereits vergeben, daher wurde das Element als „{{name}}“ gespeichert."
+    "renamed": "Der Name war bereits vergeben, daher wurde das Element als „{{name}}“ gespeichert.",
+    "inputLabel": "Neuer Name für {{name}}",
+    "edit": "{{name}} umbenennen"
   },
   "create": {
     "title": "Ordner erstellen",

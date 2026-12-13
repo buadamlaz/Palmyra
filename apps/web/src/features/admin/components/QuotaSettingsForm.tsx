@@ -1,3 +1,4 @@
+import { IconDeviceFloppy } from "@tabler/icons-react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Button, Flex, Form, theme } from "antd";
 import type { TFunction } from "i18next";
@@ -5,6 +6,7 @@ import { useId, useMemo } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import { z } from "zod";
+import { FormActions } from "../../../shared/ui/FormActions";
 import { splitBytes } from "../../../shared/format/bytes";
 import { FormField } from "../../../shared/ui/FormField";
 import { useUpdateQuotaSettings } from "../api/mutations";
@@ -17,6 +19,8 @@ import {
   optionalBytesOf,
 } from "./BytesInput";
 import { mapSettingsError } from "./settingsErrors";
+
+const ICON = { "aria-hidden": true, focusable: "false", width: 16, height: 16 } as const;
 
 type QuotaKey = "defaultUserQuotaBytes" | "maxFileSizeBytes";
 
@@ -131,7 +135,6 @@ export function QuotaSettingsForm({ settings }: { settings: QuotaSettings }) {
               label={t(`settings.quotas.fields.${key}`)}
               error={errors[key]?.message ?? errors[key]?.root?.message}
               extra={t(`settings.quotas.hints.${key}`)}
-              style={{ maxWidth: 420 }}
             >
               {(control_) => (
                 <Controller
@@ -149,11 +152,17 @@ export function QuotaSettingsForm({ settings }: { settings: QuotaSettings }) {
               )}
             </FormField>
           ))}
-          <div>
-            <Button type="primary" htmlType="submit" loading={pending} disabled={!isDirty}>
+          <FormActions>
+            <Button
+              icon={<IconDeviceFloppy {...ICON} />}
+              type="primary"
+              htmlType="submit"
+              loading={pending}
+              disabled={!isDirty}
+            >
               {t("settings.save")}
             </Button>
-          </div>
+          </FormActions>
         </Flex>
       </Form>
     </form>

@@ -1,13 +1,15 @@
 import {
-  IconCopy,
+  IconClipboardCopy,
   IconDots,
   IconDownload,
+  IconEdit,
   IconExternalLink,
-  IconFileZip,
+  IconEye,
   IconInbox,
-  IconPencil,
-  IconPlayerPause,
-  IconPlayerPlay,
+  IconPlus,
+  IconRefresh,
+  IconToggleLeft,
+  IconToggleRight,
   IconTrash,
 } from "@tabler/icons-react";
 import {
@@ -30,6 +32,7 @@ import {
 } from "antd";
 import { type ReactNode, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { FormActions } from "../../../shared/ui/FormActions";
 import { ErrorAlert } from "../../../shared/errors";
 import { TableFrame, TableHeaderCell } from "../../../shared/ui/TableFrame";
 import { SearchInput } from "../../../shared/ui/SearchInput";
@@ -106,12 +109,12 @@ export function ReverseSharesPage({ header }: ReverseSharesPageProps) {
 
   const menuFor = (link: ReverseShare): MenuProps => ({
     items: [
-      { key: "open", icon: <IconInbox {...ICON} />, label: t("actions.open") },
+      { key: "open", icon: <IconEye {...ICON} />, label: t("actions.open") },
       { key: "page", icon: <IconExternalLink {...ICON} />, label: t("actions.openPage") },
-      { key: "edit", icon: <IconPencil {...ICON} />, label: t("actions.edit") },
+      { key: "edit", icon: <IconEdit {...ICON} />, label: t("actions.edit") },
       link.isActive
-        ? { key: "toggle", icon: <IconPlayerPause {...ICON} />, label: t("actions.disable") }
-        : { key: "toggle", icon: <IconPlayerPlay {...ICON} />, label: t("actions.enable") },
+        ? { key: "toggle", icon: <IconToggleLeft {...ICON} />, label: t("actions.disable") }
+        : { key: "toggle", icon: <IconToggleRight {...ICON} />, label: t("actions.enable") },
       { type: "divider" as const },
       { key: "delete", icon: <IconTrash {...ICON} />, label: t("actions.delete"), danger: true },
     ],
@@ -216,11 +219,17 @@ export function ReverseSharesPage({ header }: ReverseSharesPageProps) {
   const body = () => {
     if (links.isError) {
       return (
-        <Flex vertical gap={token.marginSM} align="start">
+        <Flex vertical gap={token.marginSM}>
           <ErrorAlert error={links.error} />
-          <Button size="small" onClick={() => void links.refetch()}>
-            {t("actions.retry")}
-          </Button>
+          <FormActions>
+            <Button
+              icon={<IconRefresh {...ICON} />}
+              size="small"
+              onClick={() => void links.refetch()}
+            >
+              {t("actions.retry")}
+            </Button>
+          </FormActions>
         </Flex>
       );
     }
@@ -246,6 +255,7 @@ export function ReverseSharesPage({ header }: ReverseSharesPageProps) {
           }
         >
           <Button
+            icon={<IconPlus {...ICON} />}
             type="primary"
             onClick={() => {
               setCreating(true);
@@ -282,7 +292,7 @@ export function ReverseSharesPage({ header }: ReverseSharesPageProps) {
       {header(
         <Button
           type="primary"
-          icon={<IconInbox {...ICON} />}
+          icon={<IconPlus {...ICON} />}
           onClick={() => {
             setCreating(true);
           }}
@@ -301,6 +311,7 @@ export function ReverseSharesPage({ header }: ReverseSharesPageProps) {
               onChange={(event) => {
                 setQuery(event.target.value);
               }}
+              // design-ok: the toolbar search field, not a card action row
               style={{ flex: "1 1 220px", maxWidth: 360 }}
             />
             <Segmented<Filter>
@@ -317,11 +328,11 @@ export function ReverseSharesPage({ header }: ReverseSharesPageProps) {
           {update.isError ? <ErrorAlert error={update.error} /> : null}
           {body()}
           {links.hasNextPage ? (
-            <Flex justify="center">
+            <FormActions>
               <Button loading={links.isFetchingNextPage} onClick={() => void links.fetchNextPage()}>
                 {t("actions.loadMore")}
               </Button>
-            </Flex>
+            </FormActions>
           ) : null}
         </Flex>
       </Card>
@@ -510,7 +521,7 @@ function DetailsModal({
             <Button
               type="text"
               size="small"
-              icon={<IconCopy {...ICON} />}
+              icon={<IconClipboardCopy {...ICON} />}
               aria-label={t("detail.copyNamed", { name: file.name })}
               loading={copy.isPending && copy.variables === file.id}
               onClick={() => {
@@ -584,10 +595,10 @@ function DetailsModal({
               <SecurityTag password={data.passwordProtected} />
             </Flex>
           </Flex>
-          <Flex gap={token.marginXS} wrap>
+          <FormActions>
             <CopyLinkButton ref={copyButton} alias={data.alias} label />
             <Button
-              icon={<IconPencil {...ICON} />}
+              icon={<IconEdit {...ICON} />}
               onClick={() => {
                 onEdit(data.id);
               }}
@@ -596,14 +607,14 @@ function DetailsModal({
             </Button>
             <Button
               loading={update.isPending}
-              icon={data.isActive ? <IconPlayerPause {...ICON} /> : <IconPlayerPlay {...ICON} />}
+              icon={data.isActive ? <IconToggleLeft {...ICON} /> : <IconToggleRight {...ICON} />}
               onClick={() => {
                 update.mutate({ id: data.id, body: { isActive: !data.isActive } });
               }}
             >
               {data.isActive ? t("actions.disable") : t("actions.enable")}
             </Button>
-          </Flex>
+          </FormActions>
           <Flex gap={token.margin} wrap>
             <Card size="small" style={{ flex: "1 1 160px" }}>
               <Statistic
@@ -638,7 +649,7 @@ function DetailsModal({
                 {`${t("detail.files")} · ${String(received.length)}`}
               </Typography.Title>
               <Button
-                icon={<IconFileZip {...ICON} />}
+                icon={<IconDownload {...ICON} />}
                 disabled={received.length === 0}
                 onClick={() => {
                   startDownload(receivedArchiveUrl(data.id));

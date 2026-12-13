@@ -5,17 +5,19 @@
     "security": "Bảo mật"
   },
   "profile": {
-    "title": "Hồ sơ",
-    "description": "Tên của bạn như người khác nhìn thấy trên phiên bản này.",
+    "title": "Thông tin hồ sơ",
+    "description": "Tên, tên người dùng, địa chỉ e-mail và ngôn ngữ của bạn.",
     "firstName": "Tên",
     "lastName": "Họ",
-    "managedByAdmin": "Chỉ quản trị viên mới có thể thay đổi địa chỉ e-mail, tên người dùng và vai trò của bạn.",
-    "save": "Lưu thay đổi",
+    "username": "Tên người dùng",
+    "email": "Địa chỉ e-mail",
+    "save": "Cập nhật hồ sơ",
     "saved": "Đã lưu hồ sơ.",
     "validation": {
       "required": "Trường này là bắt buộc.",
       "tooLong": "Dùng tối đa {{max}} ký tự.",
-      "invalid": "Nhập tên hợp lệ."
+      "invalid": "Nhập tên hợp lệ.",
+      "email": "Nhập địa chỉ e-mail hợp lệ."
     }
   },
   "appearance": {
@@ -45,8 +47,6 @@
     }
   },
   "language": {
-    "title": "Ngôn ngữ",
-    "description": "Ngôn ngữ Palmyra dùng với bạn trên mọi thiết bị và trong e-mail.",
     "label": "Ngôn ngữ",
     "siteDefault": "Mặc định của trang ({{name}})"
   },

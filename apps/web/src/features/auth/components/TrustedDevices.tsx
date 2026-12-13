@@ -1,5 +1,5 @@
 import { Alert, Button, Flex, Popconfirm, Skeleton, Tag, theme, Typography } from "antd";
-import { IconShieldCheck } from "@tabler/icons-react";
+import { IconShieldCheck, IconTrash } from "@tabler/icons-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ErrorAlert, presentError } from "../../../shared/errors";
@@ -7,6 +7,9 @@ import { formatDateTime } from "../../../shared/format/dateTime";
 import { SettingsSection } from "../../../shared/ui/SettingsSection";
 import { useRevokeAllTrustedDevices, useRevokeTrustedDevice } from "../api/mutations";
 import { type TrustedDeviceItem, useTrustedDevices } from "../api/queries";
+import { FormActions } from "../../../shared/ui/FormActions";
+
+const ICON = { "aria-hidden": true, focusable: "false", width: 16, height: 16 } as const;
 
 function formatDays(days: number, locale: string): string {
   try {
@@ -103,6 +106,7 @@ function DeviceRow({ device, revoking, onRevoke }: DeviceRowProps) {
           }}
         >
           <Button
+            icon={<IconTrash {...ICON} />}
             danger
             loading={revoking}
             aria-label={t("trustedDevices.revoke.label", { device: label })}
@@ -214,7 +218,7 @@ export function TrustedDevices() {
           onConfirm={removeAll}
           disabled={!hasAny}
         >
-          <Button loading={revokeAll.isPending} disabled={!hasAny}>
+          <Button icon={<IconTrash {...ICON} />} loading={revokeAll.isPending} disabled={!hasAny}>
             {t("trustedDevices.revokeAll.action")}
           </Button>
         </Popconfirm>
@@ -246,7 +250,7 @@ export function TrustedDevices() {
         )}
         {list}
         {devices.hasNextPage ? (
-          <div>
+          <FormActions>
             <Button
               loading={devices.isFetchingNextPage}
               onClick={() => {
@@ -255,7 +259,7 @@ export function TrustedDevices() {
             >
               {t("trustedDevices.loadMore")}
             </Button>
-          </div>
+          </FormActions>
         ) : null}
       </Flex>
     </SettingsSection>

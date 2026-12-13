@@ -284,11 +284,11 @@ test("e2e_settings_appearance_profile_sessions_password", async ({
   await expect(page.getByRole("radio", { name: "Dark" })).toBeChecked();
 
   await page.goto("/settings/profile");
-  const profileCard = page.getByRole("region", { name: "Profile" });
-  await expect(profileCard.getByRole("textbox")).toHaveCount(2);
-  await expect(profileCard.getByLabel(/e-?mail|username|role/i)).toHaveCount(0);
+  const profileCard = page.getByRole("region", { name: "Profile information" });
+  await expect(profileCard.getByRole("textbox")).toHaveCount(4);
+  await expect(profileCard.getByLabel(/role/i)).toHaveCount(0);
   await page.getByLabel("First name").fill("Augusta");
-  await page.getByRole("button", { name: "Save changes" }).click();
+  await page.getByRole("button", { name: "Update profile" }).click();
   await expect(page.getByText("Profile saved.")).toBeVisible();
   const accountMenu = page.getByRole("button", { name: "Account menu" });
   await expect(accountMenu).toContainText("AL");
@@ -486,9 +486,9 @@ test("regression_R068_user_self_service_profile_and_password", async ({
   const pageErrors = collectPageErrors(page);
   await page.goto("/settings/profile");
   await expect(page.getByTestId("app-shell")).toBeVisible();
-  await expect(page.getByLabel(/e-?mail|username|role/i)).toHaveCount(0);
+  await expect(page.getByLabel(/role/i)).toHaveCount(0);
   await page.getByLabel("First name").fill("Grace M.");
-  await page.getByRole("button", { name: "Save changes" }).click();
+  await page.getByRole("button", { name: "Update profile" }).click();
   await expect(page.getByText("Profile saved.")).toBeVisible();
   expect(
     await (await page.request.get("/api/v1/auth/me")).json(),

@@ -46,7 +46,9 @@
   "name": {
     "label": "Ad",
     "required": "Bir ad girin.",
-    "renamed": "Bu ad zaten kullanılıyordu; “{{name}}” olarak kaydedildi."
+    "renamed": "Bu ad zaten kullanılıyordu; “{{name}}” olarak kaydedildi.",
+    "inputLabel": "{{name}} için yeni ad",
+    "edit": "{{name}} öğesini yeniden adlandır"
   },
   "create": {
     "title": "Klasör oluştur",

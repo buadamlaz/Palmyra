@@ -31,6 +31,7 @@ function openedOverInternetHttp(location: Location = window.location): boolean {
 import { localeOptions } from "../../../shared/format/locale";
 import { FormField } from "../../../shared/ui/FormField";
 import { type SetupRequest, useCompleteSetup } from "../api/mutations";
+import { PasswordInput } from "../../../shared/ui/PasswordInput";
 
 export const DEFAULT_APP_NAME = "Palmyra";
 
@@ -425,7 +426,7 @@ export function SetupForm({
                 name="password"
                 control={control}
                 render={({ field }) => (
-                  <Input.Password {...field} {...aria} size="large" autoComplete="new-password" />
+                  <PasswordInput {...field} {...aria} size="large" autoComplete="new-password" />
                 )}
               />
             )}

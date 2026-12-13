@@ -1,3 +1,4 @@
+import { IconUserPlus } from "@tabler/icons-react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Button, Flex, Form, Input, Modal, Radio, Select, Switch, theme, Typography } from "antd";
 import type { TFunction } from "i18next";
@@ -12,6 +13,9 @@ import { useCreateUser } from "../api/mutations";
 import { USER_ROLES, type CreateUserRequest, type UserRole, type UserRow } from "../types";
 import { BytesInput, type BytesValue, bytesOf, isWithinByteRange } from "./BytesInput";
 import { detailNumber, invalidFields, newIdempotencyKey, reportable } from "./feedback";
+import { PasswordInput } from "../../../shared/ui/PasswordInput";
+
+const ICON = { "aria-hidden": true, focusable: "false", width: 16, height: 16 } as const;
 
 const INSTANCE_LOCALE = "";
 const FIELDS = [
@@ -127,7 +131,14 @@ export function CreateUserModal({ open, locales, onClose, onCreated }: CreateUse
         <Button key="cancel" onClick={onClose} disabled={submitting}>
           {t("common.cancel")}
         </Button>,
-        <Button key="submit" type="primary" htmlType="submit" form={formId} loading={submitting}>
+        <Button
+          icon={<IconUserPlus {...ICON} />}
+          key="submit"
+          type="primary"
+          htmlType="submit"
+          form={formId}
+          loading={submitting}
+        >
           {t("users.create.submit")}
         </Button>,
       ]}
@@ -381,7 +392,7 @@ function CreateUserForm({ formId, locales, onClose, onCreated, onBusy }: CreateU
                 name="password"
                 control={control}
                 render={({ field }) => (
-                  <Input.Password {...field} {...control_} autoComplete="new-password" />
+                  <PasswordInput {...field} {...control_} autoComplete="new-password" />
                 )}
               />
             )}

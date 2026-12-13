@@ -5,17 +5,19 @@
     "security": "Beveiliging"
   },
   "profile": {
-    "title": "Profiel",
-    "description": "Je naam zoals anderen die op deze instantie zien.",
+    "title": "Profielgegevens",
+    "description": "Je naam, gebruikersnaam, e-mailadres en taal.",
     "firstName": "Voornaam",
     "lastName": "Achternaam",
-    "managedByAdmin": "Je e-mailadres, gebruikersnaam en rol kunnen alleen door een beheerder worden gewijzigd.",
-    "save": "Wijzigingen opslaan",
+    "username": "Gebruikersnaam",
+    "email": "E-mailadres",
+    "save": "Profiel bijwerken",
     "saved": "Profiel opgeslagen.",
     "validation": {
       "required": "Dit veld is verplicht.",
       "tooLong": "Gebruik maximaal {{max}} tekens.",
-      "invalid": "Voer een geldige naam in."
+      "invalid": "Voer een geldige naam in.",
+      "email": "Voer een geldig e-mailadres in."
     }
   },
   "appearance": {
@@ -45,8 +47,6 @@
     }
   },
   "language": {
-    "title": "Taal",
-    "description": "De taal die Palmyra voor je gebruikt op elk apparaat en in je e-mails.",
     "label": "Taal",
     "siteDefault": "Standaard van de site ({{name}})"
   },

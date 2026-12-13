@@ -3,11 +3,15 @@ import {
   IconBrandDiscord,
   IconBrandGithub,
   IconBrandGoogle,
+  IconChevronDown,
+  IconChevronUp,
   IconDots,
   IconEdit,
   IconGripVertical,
   IconKey,
+  IconPlugConnected,
   IconShieldLock,
+  IconTrash,
 } from "@tabler/icons-react";
 import { Button, Dropdown, Flex, Switch, theme, Tooltip, Typography } from "antd";
 import { type DragEventHandler, type KeyboardEvent, useEffect, useRef } from "react";
@@ -250,6 +254,7 @@ export function ProviderRow({
             items: [
               {
                 key: "test",
+                icon: <IconPlugConnected {...ICON} />,
                 label: t("providers.row.testLabel", { name }),
                 disabled: testing,
                 onClick: () => {
@@ -258,6 +263,7 @@ export function ProviderRow({
               },
               {
                 key: "up",
+                icon: <IconChevronUp {...ICON} />,
                 label: t("providers.row.moveUp", { name }),
                 disabled: position === 1,
                 onClick: () => {
@@ -266,6 +272,7 @@ export function ProviderRow({
               },
               {
                 key: "down",
+                icon: <IconChevronDown {...ICON} />,
                 label: t("providers.row.moveDown", { name }),
                 disabled: position === total,
                 onClick: () => {
@@ -275,6 +282,7 @@ export function ProviderRow({
               { type: "divider" },
               {
                 key: "delete",
+                icon: <IconTrash {...ICON} />,
                 danger: true,
                 label: t("providers.row.deleteLabel", { name }),
                 onClick: () => {

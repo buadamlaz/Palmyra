@@ -4,6 +4,7 @@ import {
   IconChevronRight,
   IconDownload,
   IconEye,
+  IconKey,
   IconLink,
   IconLock,
   IconMail,
@@ -46,6 +47,7 @@ import {
   useUpdateShare,
 } from "../api/api";
 import { CopyLinkButton, downloadQr, hasLetterAndDigit, randomPassword } from "./parts";
+import { PasswordInput } from "../../../shared/ui/PasswordInput";
 
 const ICON = { "aria-hidden": true, focusable: "false", width: 16, height: 16 } as const;
 
@@ -424,13 +426,14 @@ export function ShareFormModal(props: Props) {
                   },
                 ]}
               >
-                <Input.Password
+                <PasswordInput
                   autoComplete="new-password"
                   aria-label={t("form.password")}
                   placeholder={t("form.password")}
                 />
               </Form.Item>
               <Button
+                icon={<IconKey {...ICON} />}
                 onClick={() => {
                   form.setFieldValue("password", randomPassword(Math.max(14, minPassword)));
                   void form.validateFields(["password"]);

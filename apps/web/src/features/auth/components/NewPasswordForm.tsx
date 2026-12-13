@@ -1,5 +1,5 @@
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Button, Flex, Form, Input, theme, Typography } from "antd";
+import { Button, Flex, Form, theme, Typography } from "antd";
 import type { TFunction } from "i18next";
 import { type ReactNode, useEffect, useId, useMemo, useRef, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
@@ -7,6 +7,7 @@ import { useTranslation } from "react-i18next";
 import { ApiError, detailFields, ErrorAlert, presentError } from "../../../shared/errors";
 import { FormField } from "../../../shared/ui/FormField";
 import { newPasswordSchema, policyMinLength } from "./passwordRules";
+import { PasswordInput } from "../../../shared/ui/PasswordInput";
 
 interface NewPasswordValues {
   newPassword: string;
@@ -128,7 +129,7 @@ export function NewPasswordForm({
                 name={name}
                 control={control}
                 render={({ field }) => (
-                  <Input.Password
+                  <PasswordInput
                     {...field}
                     {...aria}
                     size="large"

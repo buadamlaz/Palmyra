@@ -46,7 +46,9 @@
   "name": {
     "label": "Namn",
     "required": "Ange ett namn.",
-    "renamed": "Namnet var upptaget, så det sparades som ”{{name}}”."
+    "renamed": "Namnet var upptaget, så det sparades som ”{{name}}”.",
+    "inputLabel": "Nytt namn för {{name}}",
+    "edit": "Byt namn på {{name}}"
   },
   "create": {
     "title": "Skapa mapp",

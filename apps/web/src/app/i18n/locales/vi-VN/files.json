@@ -46,7 +46,9 @@
   "name": {
     "label": "Tên",
     "required": "Hãy nhập tên.",
-    "renamed": "Tên đó đã được dùng nên đã lưu thành “{{name}}”."
+    "renamed": "Tên đó đã được dùng nên đã lưu thành “{{name}}”.",
+    "inputLabel": "Tên mới cho {{name}}",
+    "edit": "Đổi tên {{name}}"
   },
   "create": {
     "title": "Tạo thư mục",
