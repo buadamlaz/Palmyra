@@ -25,7 +25,17 @@ export function FormField({ id, label, error, extra, style, children }: FormFiel
       label={label}
       htmlFor={id}
       {...(style === undefined ? {} : { style })}
-      {...(error ? { validateStatus: "error", help: <span id={helpId}>{error}</span> } : {})}
+      {...(error
+        ? {
+            validateStatus: "error",
+            // Room under the message, so it does not touch the next label.
+            help: (
+              <span id={helpId} style={{ display: "block", paddingBottom: 4 }}>
+                {error}
+              </span>
+            ),
+          }
+        : {})}
       {...(extra ? { extra: <span id={extraId}>{extra}</span> } : {})}
     >
       {children({

@@ -42,10 +42,13 @@
         "rose": "Pembe",
         "slate": "Arduvaz"
       }
-    },
-    "locale": {
-      "label": "Dil"
     }
+  },
+  "language": {
+    "title": "Dil",
+    "description": "Palmyra'nın her cihazda ve e-postalarınızda sizinle kullandığı dil.",
+    "label": "Dil",
+    "siteDefault": "Site varsayılanı ({{name}})"
   },
   "security": {
     "password": {

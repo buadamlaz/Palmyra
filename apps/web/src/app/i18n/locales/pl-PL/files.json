@@ -2,7 +2,6 @@
   "pageTitle": "Moje pliki",
   "actions": {
     "createFolder": "Utwórz folder",
-    "preview": "Podgląd",
     "download": "Pobierz",
     "rename": "Zmień nazwę",
     "move": "Przenieś",
@@ -41,7 +40,8 @@
   },
   "selection": {
     "count": "Zaznaczono: {{count}}",
-    "clear": "Wyczyść zaznaczenie"
+    "clear": "Wyczyść zaznaczenie",
+    "label": "Działania dla zaznaczenia"
   },
   "name": {
     "label": "Nazwa",
@@ -77,9 +77,6 @@
     "sharesWarning": "Z tych udostępnień znikną elementy:",
     "partial": "Nie udało się usunąć niektórych elementów. Lista została odświeżona.",
     "submit": "Usuń"
-  },
-  "preview": {
-    "unavailable": "Podgląd tego typu pliku jest niedostępny. Pobierz go, aby otworzyć."
   },
   "description": {
     "label": "Opis: {{name}}",

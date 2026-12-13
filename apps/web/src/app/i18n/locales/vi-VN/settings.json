@@ -42,10 +42,13 @@
         "rose": "Hồng",
         "slate": "Xám đá"
       }
-    },
-    "locale": {
-      "label": "Ngôn ngữ"
     }
+  },
+  "language": {
+    "title": "Ngôn ngữ",
+    "description": "Ngôn ngữ Palmyra dùng với bạn trên mọi thiết bị và trong e-mail.",
+    "label": "Ngôn ngữ",
+    "siteDefault": "Mặc định của trang ({{name}})"
   },
   "security": {
     "password": {

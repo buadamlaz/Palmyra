@@ -58,7 +58,7 @@
     "limits": "Giới hạn",
     "types": "Loại tệp được phép",
     "fields": "Thông tin người tải lên",
-    "notify": "Thông báo qua email"
+    "notify": "Thông báo qua e-mail"
   },
   "layout": {
     "standard": "Bố cục mặc định",
@@ -100,9 +100,9 @@
     "maxTotalHelp": "Tổng mọi thứ được tải lên qua liên kết này. Tệp nhận được sẽ tính vào dung lượng lưu trữ của bạn.",
     "unit": "Đơn vị",
     "unlimited": "Không giới hạn",
-    "notify": "Gửi email cho tôi khi có tệp mới",
-    "notifyHelp": "Bạn nhận một email khi người tải lên hoàn tất.",
-    "notifyNoSmtp": "Máy chủ này chưa thiết lập email nên thông báo đang tắt.",
+    "notify": "Gửi e-mail cho tôi khi có tệp mới",
+    "notifyHelp": "Bạn nhận một e-mail khi người tải lên hoàn tất.",
+    "notifyNoSmtp": "Máy chủ này chưa thiết lập e-mail nên thông báo đang tắt.",
     "openWarning": "Bất kỳ ai có liên kết đều có thể tải lên mà không cần mật khẩu và không giới hạn tổng. Hãy cân nhắc đặt mật khẩu hoặc giới hạn.",
     "cancel": "Hủy",
     "submit": "Tạo liên kết",
@@ -124,7 +124,7 @@
   "fields": {
     "help": "Những gì trang tải lên yêu cầu.",
     "name": "Tên",
-    "email": "Email",
+    "email": "E-mail",
     "note": "Ghi chú"
   },
   "policy": {
@@ -150,8 +150,6 @@
     "anonymous": "Ẩn danh",
     "receivedAt": "Đã nhận",
     "noFiles": "Chưa nhận được gì",
-    "preview": "Mở",
-    "previewNamed": "Mở {{name}}",
     "download": "Tải xuống",
     "downloadNamed": "Tải xuống {{name}}",
     "downloadAll": "Tải xuống tất cả (ZIP)",

@@ -2,7 +2,8 @@ import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { http, HttpResponse } from "msw";
 import { MemoryRouter } from "react-router";
-import { describe, expect, test } from "vitest";
+import { describe, expect, test, vi } from "vitest";
+import { must } from "../../../test/must";
 import { renderFeature } from "../../../test/renderFeature";
 import { server } from "../../../test/server";
 import { PageHeader } from "../../../shared/ui/PageHeader";
@@ -237,6 +238,67 @@ describe("component_files_browser", () => {
     await waitFor(() => {
       expect(deleted).toEqual({ fileIds: ["f1"], folderIds: ["d1"] });
     });
+  });
+
+  test("the selection bar names the selection on the start side and groups the actions at the end", async () => {
+    listing();
+    await renderPage();
+    const table = await screen.findByTestId("files-table");
+    const [, folderBox, fileBox] = within(table).getAllByRole("checkbox");
+
+    await userEvent.click(must(fileBox));
+    const bar = screen.getByRole("toolbar", { name: "Actions for the selection" });
+    expect(within(bar).getByText("Selected: 1")).toBeDefined();
+    expect(within(bar).getByTestId("files-selection-size").textContent).toBe("1 KiB");
+    const buttons = within(bar)
+      .getAllByRole("button")
+      .map((button) => button.textContent);
+    expect(buttons).toEqual(["Clear selection", "Download", "Move", "Delete"]);
+
+    // A folder in the selection still downloads, as one ZIP.
+    await userEvent.click(must(folderBox));
+    expect(within(bar).getByText("Selected: 2")).toBeDefined();
+    expect(within(bar).getByTestId("files-selection-size").textContent).toBe("3 KiB");
+    expect(within(bar).getByRole("button", { name: "Download" })).toBeDefined();
+
+    await userEvent.click(within(bar).getByRole("button", { name: "Clear selection" }));
+    expect(screen.queryByTestId("files-selection")).toBeNull();
+  });
+
+  test("one selected file downloads as itself, anything more as one ZIP", async () => {
+    listing();
+    const hrefs: string[] = [];
+    vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(function (
+      this: HTMLAnchorElement,
+    ) {
+      hrefs.push(this.href);
+    });
+    await renderPage();
+    const table = await screen.findByTestId("files-table");
+    const [, folderBox, fileBox] = within(table).getAllByRole("checkbox");
+
+    await userEvent.click(must(fileBox));
+    const bar = screen.getByRole("toolbar", { name: "Actions for the selection" });
+    await userEvent.click(within(bar).getByRole("button", { name: "Download" }));
+    expect(hrefs).toHaveLength(1);
+    expect(new URL(must(hrefs[0])).pathname).toBe("/api/v1/files/f1/content");
+
+    await userEvent.click(must(folderBox));
+    await userEvent.click(within(bar).getByRole("button", { name: "Download" }));
+    expect(hrefs).toHaveLength(2);
+    const both = new URL(must(hrefs[1]));
+    expect(both.pathname).toBe("/api/v1/files/archive");
+    expect(both.searchParams.get("files")).toBe("f1");
+    expect(both.searchParams.get("folders")).toBe("d1");
+
+    await userEvent.click(must(fileBox));
+    await userEvent.click(within(bar).getByRole("button", { name: "Download" }));
+    expect(hrefs).toHaveLength(3);
+    const folderOnly = new URL(must(hrefs[2]));
+    expect(folderOnly.pathname).toBe("/api/v1/files/archive");
+    expect(folderOnly.searchParams.get("files")).toBeNull();
+    expect(folderOnly.searchParams.get("folders")).toBe("d1");
+    vi.restoreAllMocks();
   });
 
   test("the grid view is remembered", async () => {

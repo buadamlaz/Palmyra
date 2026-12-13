@@ -2,7 +2,6 @@
   "pageTitle": "File Saya",
   "actions": {
     "createFolder": "Buat folder",
-    "preview": "Pratinjau",
     "download": "Unduh",
     "rename": "Ubah nama",
     "move": "Pindahkan",
@@ -41,7 +40,8 @@
   },
   "selection": {
     "count": "Dipilih: {{count}}",
-    "clear": "Hapus pilihan"
+    "clear": "Hapus pilihan",
+    "label": "Tindakan untuk pilihan"
   },
   "name": {
     "label": "Nama",
@@ -72,12 +72,9 @@
     "partial": "Beberapa item tidak dapat dihapus. Daftar telah diperbarui.",
     "submit": "Hapus"
   },
-  "preview": {
-    "unavailable": "Jenis file ini tidak dapat dipratinjau. Unduh untuk membukanya."
-  },
   "description": {
     "label": "Deskripsi {{name}}",
-    "edit": "Edit deskripsi {{name}}"
+    "edit": "Ubah deskripsi {{name}}"
   },
   "sort": {
     "label": "Urutkan berdasarkan",

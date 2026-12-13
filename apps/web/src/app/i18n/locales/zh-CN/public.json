@@ -23,15 +23,10 @@
   "actions": {
     "download": "下载",
     "downloadNamed": "下载 {{name}}",
-    "preview": "预览 {{name}}",
-    "close": "关闭",
     "reopen": "重新打开",
     "downloadAll": "全部下载",
     "downloadSelected": "下载所选",
     "clearSelection": "清除选择"
-  },
-  "preview": {
-    "unavailable": "此文件无法在此处显示，请下载查看。"
   },
   "empty": {
     "title": "此分享中没有文件",

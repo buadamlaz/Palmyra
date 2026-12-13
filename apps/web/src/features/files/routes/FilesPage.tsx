@@ -1,7 +1,6 @@
 import {
   IconDots,
   IconDownload,
-  IconEye,
   IconFolderPlus,
   IconFolderSymlink,
   IconLayoutGrid,
@@ -18,6 +17,7 @@ import {
   Dropdown,
   Empty,
   Flex,
+  Grid,
   type MenuProps,
   message,
   Segmented,
@@ -49,12 +49,12 @@ import {
 } from "../api/queries";
 import { DescriptionCell } from "../components/DescriptionCell";
 import { DeleteModal } from "../components/DeleteModal";
-import { ItemIcon, startDownload } from "../components/fileKinds";
+import { downloadSelection, ItemIcon, startDownload } from "../components/fileKinds";
 import { MoveModal } from "../components/MoveModal";
 import { NameModal } from "../components/NameModal";
-import { PreviewModal } from "../components/PreviewModal";
+import { SelectionBar } from "../components/SelectionBar";
 import { uploads, type UploadTarget } from "../upload/manager";
-import { type FileItem, itemKey, type ListItem, type Selection, selectionOf } from "../types";
+import { itemKey, type ListItem, type Selection, selectionOf } from "../types";
 
 const ICON = { "aria-hidden": true, focusable: "false", width: 16, height: 16 } as const;
 const VIEW_KEY = "files-view-mode";
@@ -99,8 +99,7 @@ type Dialog =
   | { kind: "create" }
   | { kind: "rename"; item: ListItem }
   | { kind: "move"; selection: Selection }
-  | { kind: "delete"; selection: Selection }
-  | { kind: "preview"; file: FileItem };
+  | { kind: "delete"; selection: Selection };
 
 export interface FilesPageProps {
   /** The page header, given the page's own actions and the breadcrumb steps after the dashboard. */
@@ -174,18 +173,14 @@ export function FilesPage({ header, onShare }: FilesPageProps) {
     if (item.kind === "folder") {
       navigate({ folder: item.id, q: null });
     } else {
-      setDialog({ kind: "preview", file: item });
+      startDownload(item.id);
     }
   };
 
   const menuFor = (item: ListItem): MenuProps => ({
     items: [
-      ...(item.kind === "file"
-        ? [
-            { key: "preview", icon: <IconEye {...ICON} />, label: t("actions.preview") },
-            { key: "download", icon: <IconDownload {...ICON} />, label: t("actions.download") },
-          ]
-        : []),
+      // A folder downloads as one ZIP of its tree.
+      { key: "download", icon: <IconDownload {...ICON} />, label: t("actions.download") },
       ...(onShare === undefined
         ? []
         : [{ key: "share", icon: <IconShare {...ICON} />, label: t("actions.share") }]),
@@ -196,10 +191,8 @@ export function FilesPage({ header, onShare }: FilesPageProps) {
     ],
     onClick: ({ key, domEvent }) => {
       domEvent.stopPropagation();
-      if (key === "preview" && item.kind === "file") {
-        setDialog({ kind: "preview", file: item });
-      } else if (key === "download") {
-        startDownload(item.id);
+      if (key === "download") {
+        downloadSelection([item]);
       } else if (key === "share") {
         onShare?.([item], () => {
           setSelected([]);
@@ -230,6 +223,8 @@ export function FilesPage({ header, onShare }: FilesPageProps) {
 
   const sizeOf = (item: ListItem) =>
     formatBytes(item.kind === "folder" ? item.totalBytes : item.sizeBytes, i18n.language);
+  // A phone keeps the name and the actions only; size and date move under the name.
+  const phone = Grid.useBreakpoint().sm !== true;
 
   const nameCell = (item: ListItem) => (
     <Flex align="center" gap={10} style={{ minWidth: 0 }}>
@@ -249,6 +244,11 @@ export function FilesPage({ header, onShare }: FilesPageProps) {
         {item.kind === "file" && item.path !== undefined && searching ? (
           <Typography.Text type="secondary" style={{ fontSize: token.fontSizeSM }} ellipsis>
             {[t("breadcrumb.root"), ...item.path.map((step) => step.name)].join(" / ")}
+          </Typography.Text>
+        ) : null}
+        {phone ? (
+          <Typography.Text type="secondary" style={{ fontSize: token.fontSizeSM }} ellipsis>
+            {`${sizeOf(item)} · ${formatDateTime(item.updatedAt, i18n.language)}`}
           </Typography.Text>
         ) : null}
       </Flex>
@@ -381,6 +381,9 @@ export function FilesPage({ header, onShare }: FilesPageProps) {
         <Table<ListItem>
           data-testid="files-table"
           rowKey={itemKey}
+          // Fixed layout: a long name is cut with an ellipsis instead of
+          // widening the table past the card and pushing the actions off screen.
+          tableLayout="fixed"
           columns={columns}
           components={{ header: { cell: TableHeaderCell } }}
           dataSource={items}
@@ -576,64 +579,34 @@ export function FilesPage({ header, onShare }: FilesPageProps) {
             />
           ) : null}
           {selectedItems.length > 0 ? (
-            <Flex
-              align="center"
-              gap={token.marginSM}
-              wrap
-              data-testid="files-selection"
-              style={{
-                paddingBlock: token.paddingXS,
-                paddingInline: token.paddingSM,
-                background: token.colorPrimaryBg,
-                border: `${String(token.lineWidth)}px ${token.lineType} ${token.colorPrimaryBorder}`,
-                borderRadius: token.borderRadiusLG,
-              }}
-            >
-              <Typography.Text strong>
-                {t("selection.count", { count: selectedItems.length })}
-              </Typography.Text>
-              <Button
-                size="small"
-                icon={<IconFolderSymlink {...ICON} />}
-                onClick={() => {
-                  setDialog({ kind: "move", selection: selectionOf(selectedItems) });
-                }}
-              >
-                {t("actions.move")}
-              </Button>
-              {onShare === undefined ? null : (
-                <Button
-                  size="small"
-                  icon={<IconShare {...ICON} />}
-                  onClick={() => {
-                    onShare(selectedItems, () => {
-                      setSelected([]);
-                    });
-                  }}
-                >
-                  {t("actions.share")}
-                </Button>
+            <SelectionBar
+              count={selectedItems.length}
+              totalBytes={selectedItems.reduce(
+                (sum, item) => sum + (item.kind === "folder" ? item.totalBytes : item.sizeBytes),
+                0,
               )}
-              <Button
-                size="small"
-                danger
-                icon={<IconTrash {...ICON} />}
-                onClick={() => {
-                  setDialog({ kind: "delete", selection: selectionOf(selectedItems) });
-                }}
-              >
-                {t("actions.delete")}
-              </Button>
-              <Button
-                size="small"
-                type="text"
-                onClick={() => {
-                  setSelected([]);
-                }}
-              >
-                {t("selection.clear")}
-              </Button>
-            </Flex>
+              onShare={
+                onShare === undefined
+                  ? undefined
+                  : () => {
+                      onShare(selectedItems, () => {
+                        setSelected([]);
+                      });
+                    }
+              }
+              onDownload={() => {
+                downloadSelection(selectedItems);
+              }}
+              onMove={() => {
+                setDialog({ kind: "move", selection: selectionOf(selectedItems) });
+              }}
+              onDelete={() => {
+                setDialog({ kind: "delete", selection: selectionOf(selectedItems) });
+              }}
+              onClear={() => {
+                setSelected([]);
+              }}
+            />
           ) : null}
           {body()}
           {listing.hasNextPage ? (
@@ -668,14 +641,6 @@ export function FilesPage({ header, onShare }: FilesPageProps) {
           }}
           onDeleted={() => {
             setSelected([]);
-          }}
-        />
-      ) : null}
-      {dialog?.kind === "preview" ? (
-        <PreviewModal
-          file={dialog.file}
-          onClose={() => {
-            setDialog(null);
           }}
         />
       ) : null}

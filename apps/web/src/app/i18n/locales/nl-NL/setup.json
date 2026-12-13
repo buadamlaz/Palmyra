@@ -6,6 +6,10 @@
   "appName": "Naam van de instantie",
   "locale": "Taal",
   "localeHelp": "Wordt de standaardtaal van deze instantie en van je account. Je kunt ze later elk afzonderlijk wijzigen.",
+  "publicUrl": "Openbaar adres (optioneel)",
+  "publicUrlHint": "Ingevuld met het adres waarmee je deze pagina hebt geopend. Links die je deelt gebruiken dit adres; lokale toegang blijft hoe dan ook werken.",
+  "publicUrlLockedHint": "Ingesteld door PALMYRA_BASE_URL in de serveromgeving.",
+  "publicUrlHttpWarning": "Je hebt deze pagina via onversleuteld http op een internetadres geopend. Toegang via internet vereist een https-adres (bijvoorbeeld via Caddy of Cloudflare); na de installatie werkt dit adres niet meer.",
   "firstName": "Voornaam",
   "lastName": "Achternaam",
   "username": "Gebruikersnaam",
@@ -20,6 +24,7 @@
     "usernameLength": "Gebruik tussen {{min}} en {{max}} tekens.",
     "email": "Voer een geldig e-mailadres in.",
     "passwordLength": "Gebruik minimaal {{minLength}} tekens.",
-    "invalid": "Controleer deze waarde."
+    "invalid": "Controleer deze waarde.",
+    "publicUrl": "Voer een adres zonder pad in, zoals https://files.example.com. Onversleuteld http is alleen toegestaan op het lokale netwerk."
   }
 }

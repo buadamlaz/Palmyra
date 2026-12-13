@@ -42,10 +42,13 @@
         "rose": "장미색",
         "slate": "슬레이트"
       }
-    },
-    "locale": {
-      "label": "언어"
     }
+  },
+  "language": {
+    "title": "언어",
+    "description": "모든 기기와 이메일에서 Palmyra가 사용하는 언어입니다.",
+    "label": "언어",
+    "siteDefault": "사이트 기본값 ({{name}})"
   },
   "security": {
     "password": {

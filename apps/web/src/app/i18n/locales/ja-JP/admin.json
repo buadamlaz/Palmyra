@@ -47,7 +47,7 @@
     "unlimited": "無制限"
   },
   "storage": {
-    "usedOf": "{{quota}} 中 {{used}}",
+    "usedOf": "{{used}} / {{quota}}",
     "usedOfUnlimited": "{{used}} · 無制限",
     "overQuota": "上限超過",
     "usageLabel": "ストレージ使用量"
@@ -65,14 +65,12 @@
     "showing": "{{shown}} 件を表示中",
     "showingOf": "{{total}} 件中 {{shown}} 件を表示中",
     "pageSize": "1 ページあたりの行数",
-    "perPage": "1 ページ {{size}} 件",
+    "perPage": "{{size}} 件/ページ",
     "first": "最初のページ",
     "previous": "前へ",
     "next": "次へ"
   },
   "users": {
-    "title": "ユーザー",
-    "description": "アカウントの作成、アクセスの管理、このインスタンスのストレージ使用状況の確認ができます。",
     "views": {
       "label": "ユーザーまたは招待",
       "users": "ユーザー",
@@ -84,9 +82,9 @@
     "neverSignedIn": "なし",
     "columns": {
       "user": "ユーザー",
+      "email": "メールアドレス",
       "role": "ロール",
       "status": "状態",
-      "security": "アカウント",
       "storage": "ストレージ",
       "lastSignIn": "最終サインイン",
       "actions": "操作"
@@ -94,6 +92,8 @@
     "actions": {
       "label": "{{name}} の操作",
       "view": "詳細を表示",
+      "makeAdmin": "管理者にする",
+      "makeUser": "一般ユーザーにする",
       "activate": "再び有効にする",
       "deactivate": "無効にする",
       "unlock": "ロック解除"
@@ -106,7 +106,8 @@
     "notice": {
       "activated": "ユーザーを再び有効にしました。",
       "deactivated": "ユーザーを無効にしました。",
-      "unlocked": "アカウントのロックを解除しました。"
+      "unlocked": "アカウントのロックを解除しました。",
+      "roleChanged": "ロールを変更しました。ユーザーはすべての場所でサインアウトされました。"
     },
     "empty": {
       "filtered": "これらの条件に一致するユーザーはいません。",
@@ -144,8 +145,7 @@
       "locale": "言語",
       "instanceLocale": "インスタンスの既定",
       "password": "一時パスワード",
-      "passwordHintLocal": "ユーザーはこのパスワードでサインインします。安全な方法で共有してください。",
-      "passwordHintSso": "任意です。空のままにすると、外部プロバイダー経由でサインインするためのローカルパスワードなしのアカウントを作成します。",
+      "passwordHintLocal": "必須です。ユーザーはこの一時パスワードでサインインします。安全な方法で共有してください。",
       "requirePasswordChange": "初回サインイン時に新しいパスワードを必須にする",
       "active": "アカウントを有効にする",
       "quota": "ストレージの上限",
@@ -382,7 +382,6 @@
     }
   },
   "settings": {
-    "title": "セキュリティとポリシー",
     "description": "インスタンス全体のポリシーです。各セクションは個別に保存されます。",
     "save": "変更を保存",
     "saved": "設定を保存しました。",
@@ -399,17 +398,30 @@
       "appName": "インスタンス名",
       "appDescription": "説明",
       "defaultLocale": "既定の言語",
-      "thumbnailSourceLimit": "サムネイル元画像の上限",
-      "thumbnailSourceLimitHint": "Palmyra がサムネイルを生成する最大の画像サイズです。",
-      "thumbnailLimits": {
-        "64MiB": "64 MiB",
-        "128MiB": "128 MiB",
-        "256MiB": "256 MiB",
-        "512MiB": "512 MiB",
-        "unlimited": "制限なし"
-      },
       "showVersion": "Palmyra のバージョン番号を表示する",
       "poweredByVisible": "「Powered by Palmyra」を表示する"
+    },
+    "network": {
+      "title": "公開アドレス",
+      "description": "リンクの作成に使うアドレスと、ローカルネットワークからのアクセス。",
+      "publicUrl": "公開 URL",
+      "publicUrlHint": "共有・メール・SSO のリンクはこのアドレスで作成されます。ローカルネットワークからのアクセスは引き続き利用できます。",
+      "lockedHint": "サーバー環境の PALMYRA_BASE_URL で設定されています。",
+      "proxyHint": "Cloudflare Tunnel やリバースプロキシの背後では、元の Host ヘッダーを保持し、PALMYRA_TRUST_PROXY にプロキシのアドレスを設定してください。",
+      "lanAccess": "ローカルネットワークアクセス",
+      "lanAccessHint": "プライベート IP アドレスは自動的に許可されます。ローカル接続では暗号化されていない http が使われる場合があります。",
+      "lanLockedHint": "サーバー環境の PALMYRA_LAN_ACCESS で設定されています。",
+      "lanHostnames": "追加のローカル名",
+      "lanHostnamesHint": "ネットワーク内でこのサーバーに到達する palmyra.lan などの名前。最大 10 件。",
+      "invalidUrl": "https://files.example.com のように、パスを含まないアドレスを入力してください。暗号化されていない http はローカルネットワークでのみ使用できます。",
+      "lockedError": "公開アドレスは PALMYRA_BASE_URL で設定されているため、ここでは変更できません。",
+      "confirm": {
+        "title": "このアドレスは使えなくなります",
+        "publicBody": "現在 {{origin}} で接続しています。保存すると、このアドレスは開けなくなります。このアドレスで共有したリンクは使えなくなり、進行中のアップロードと完了していない SSO サインインは中断されます。",
+        "localBody": "現在 {{origin}} で接続しています。保存すると、このアドレスは開けなくなります。Palmyra には公開アドレス（{{publicUrl}}）からアクセスできます。アクセスできなくなった場合は、サーバー環境で PALMYRA_LAN_ACCESS=on を設定して再起動してください（復旧ガイドを参照）。",
+        "localBodyNoPublic": "現在 {{origin}} で接続しています。保存すると、このアドレスは開けなくなります。アクセスできなくなった場合は、サーバー環境で PALMYRA_LAN_ACCESS=on を設定して再起動してください（復旧ガイドを参照）。",
+        "ok": "このまま保存"
+      }
     },
     "security": {
       "title": "サインインとセッション",
@@ -474,20 +486,41 @@
       "mailEnabledHint": "共有リンクの受信者と受け取りリンクの招待はこのサーバーからメールで送信されます。オフにするとリンクのコピーのみ可能になります。",
       "mailHourly": "1時間あたりのリンクメール数（サーバー全体）",
       "mailHourlyHint": "サーバーが直近1時間に全ユーザー合計でキューに入れるリンクメールの数です。超えると1時間が経過するまで送信を待ちます。"
+    },
+    "logo": {
+      "title": "ロゴ",
+      "description": "サイドバー、サインインページ、公開リンクに表示されます。",
+      "preview": "現在のロゴ",
+      "upload": "ロゴをアップロード",
+      "uploadHint": "PNG、JPEG、WebP（最大 1 MiB）。正方形の画像が最適です。",
+      "faviconHint": "ロゴはブラウザタブのファビコンとしても使われます。",
+      "reset": "デフォルトに戻す",
+      "uploaded": "ロゴを更新しました。",
+      "restored": "デフォルトのロゴに戻しました。",
+      "resetDialog": {
+        "title": "デフォルトのロゴに戻しますか？",
+        "description": "アップロードしたロゴは削除され、デフォルトのロゴがファビコンを含めて再び使われます。",
+        "confirm": "戻す"
+      },
+      "errors": {
+        "type": "PNG、JPEG、WebP の画像を選択してください。",
+        "size": "画像が {{max}} を超えています。もっと小さいファイルを選択してください。",
+        "empty": "ファイルが空です。画像を選択してください。",
+        "unreadable": "画像を読み取れませんでした。ファイルが壊れている可能性があります。別のファイルをお試しください。",
+        "typeMismatch": "ファイルの内容（{{detected}}）が種類と一致しません。PNG、JPEG、WebP で保存し直してから再度お試しください。",
+        "dimensions": "画像のサイズは {{width}} × {{height}} ピクセルです。各辺は {{min}}〜{{max}} ピクセルにしてください。"
+      }
     }
   },
   "smtp": {
-    "pageTitle": "SMTP",
+    "pageTitle": "メール / SMTP",
     "pageDescription": "招待、パスワードリセット、通知のための送信メールです。",
-    "title": "メールサーバー",
-    "description": "Palmyra はメールなしでも動作します。メールが必要な機能は、設定するまで利用できません。",
-    "enabledTag": "有効",
-    "disabledTag": "無効",
     "fields": {
-      "enabled": "このサーバー経由でメールを送信する",
+      "enabled": "メールを送信する（SMTP）",
       "host": "ホスト",
       "port": "ポート",
       "security": "接続のセキュリティ",
+      "securityNone": "なし（暗号化なし）",
       "noAuth": "サーバーは認証を必要としない",
       "username": "ユーザー名",
       "password": "パスワード",
@@ -495,12 +528,10 @@
       "fromName": "送信者名",
       "fromEmail": "送信者アドレス",
       "allowSelfSigned": "自己署名証明書を許可する",
-      "allowSelfSignedHint": "ご自身で管理しているサーバーにのみ使用してください。証明書の検証が弱くなります。"
-    },
-    "security": {
-      "starttls": "STARTTLS",
-      "implicit": "暗黙の TLS",
-      "none": "なし"
+      "allowSelfSignedHint": "ご自身で管理しているサーバーにのみ使用してください。証明書の検証が弱くなります。",
+      "enabledHint": "オンにすると、Palmyra はお使いの SMTP サーバー経由でメールを送信します。",
+      "hostHint": "メールサーバーのホスト名または IP アドレス（例: smtp.example.com）。",
+      "fromEmailHint": "多くのサーバーは、上記のアカウントに属するアドレスしか受け付けません。"
     },
     "password": {
       "configured": "パスワード設定済み",
@@ -540,12 +571,19 @@
       "incomplete": "テストは完了しませんでした（テスト対象: {{mode}}）。",
       "duration": "{{ms}} ミリ秒で完了しました。",
       "failedAt": "次の段階で停止しました: {{stage}}（テスト対象: {{mode}}）。"
+    },
+    "groups": {
+      "server": "サーバー",
+      "serverHint": "Palmyra がメール送信のために接続する先です。",
+      "auth": "認証",
+      "authHint": "Palmyra がメールサーバーにサインインするアカウントです。",
+      "sender": "送信者",
+      "senderHint": "Palmyra からのメッセージが受信者の受信トレイにどう表示されるかです。"
     }
   },
   "providers": {
     "title": "IDプロバイダー",
     "description": "OpenID Connect または OAuth2 プロバイダーでサインインできるようにします。クライアントシークレットは書き込み専用で、再表示されることはありません。",
-    "add": "プロバイダーを追加",
     "global": {
       "label": "外部サインインを許可",
       "hint": "オフにすると、サインインページにプロバイダーが表示されません。",
@@ -557,10 +595,10 @@
     },
     "list": {
       "title": "プロバイダー",
-      "label": "IDプロバイダー"
+      "label": "IDプロバイダー",
+      "available": "組み込みプロバイダー"
     },
     "row": {
-      "position": "{{total}} 件中 {{position}} 番目",
       "protocol": {
         "oidc": "OpenID Connect",
         "oauth2": "OAuth2"
@@ -576,25 +614,16 @@
         "configured": "クライアントシークレット設定済み",
         "missing": "クライアントシークレットなし"
       },
-      "autoProvision": {
-        "on": "自動作成オン",
-        "off": "自動作成オフ"
-      },
-      "emailLinking": {
-        "on": "メール連携オン",
-        "off": "メール連携オフ"
-      },
-      "linkedUsers": "連携アカウント数: {{total}}",
       "drag": "ドラッグして並べ替え",
       "moveUp": "{{name}} を上へ移動",
       "moveDown": "{{name}} を下へ移動",
       "toggle": "{{name}} を有効にする",
-      "test": "テスト",
       "testLabel": "{{name}} をテスト",
       "edit": "編集",
       "editLabel": "{{name}} を編集",
-      "delete": "削除",
-      "deleteLabel": "{{name}} を削除"
+      "deleteLabel": "{{name}} を削除",
+      "more": "{{name}} のその他の操作",
+      "notConfigured": "未設定"
     },
     "redirectUri": {
       "label": "リダイレクト URI",
@@ -625,8 +654,7 @@
       "done": "プロバイダーを削除しました。"
     },
     "editor": {
-      "createTitle": "プロバイダーを追加",
-      "editTitle": "{{name}} を編集"
+      "createTitle": "プロバイダーを追加"
     },
     "discovery": {
       "run": "設定を検出",
@@ -710,6 +738,7 @@
         "manualLinking": "これらの設定にかかわらず、ユーザーはセキュリティ設定からいつでもこのプロバイダーを手動で連携できます。"
       },
       "redirectAfterCreate": "リダイレクト URI は、プロバイダーの作成後に表示されます。",
+      "createdNotice": "{{name}} を追加しました。下のリダイレクト URI をプロバイダーに登録してください。",
       "create": "プロバイダーを追加",
       "save": "変更を保存",
       "validation": {
@@ -719,7 +748,8 @@
         "slugTaken": "このスラッグは別のプロバイダーで既に使用されています。",
         "rejected": "サーバーがこの値を拒否しました。"
       }
-    }
+    },
+    "addCustom": "カスタムプロバイダーを追加"
   },
   "passwordLogin": {
     "title": "パスワードサインイン",

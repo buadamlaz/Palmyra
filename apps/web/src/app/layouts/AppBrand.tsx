@@ -1,6 +1,6 @@
 import { theme, Typography } from "antd";
 import { type CSSProperties, useState } from "react";
-import { resolveApiUrl } from "../../shared/api/basePath";
+import { brandingAssetUrl, useBrandingRevision } from "../../shared/api/brandingRevision";
 
 export interface AppBrandProps {
   appName: string;
@@ -22,8 +22,11 @@ export function AppBrand({
   style,
 }: AppBrandProps) {
   const { token } = theme.useToken();
-  const [logoFailed, setLogoFailed] = useState(false);
-  const showLogo = logoUrl !== null && !logoFailed;
+  const revision = useBrandingRevision();
+  const src = logoUrl === null ? null : brandingAssetUrl(logoUrl, revision);
+  // Remembers which address failed, so a replaced logo gets a fresh chance.
+  const [failedSrc, setFailedSrc] = useState<string | null>(null);
+  const showLogo = src !== null && src !== failedSrc;
   return (
     <div
       {...(testId === undefined ? {} : { "data-testid": testId })}
@@ -37,13 +40,13 @@ export function AppBrand({
     >
       {showLogo ? (
         <img
-          src={resolveApiUrl(logoUrl)}
+          src={src}
           alt=""
           width={logoSize}
           height={logoSize}
           style={{ borderRadius: token.borderRadiusLG, objectFit: "contain", flex: "none" }}
           onError={() => {
-            setLogoFailed(true);
+            setFailedSrc(src);
           }}
         />
       ) : null}

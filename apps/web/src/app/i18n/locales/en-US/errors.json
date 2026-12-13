@@ -71,8 +71,6 @@
     "reverseShareSession": "Your upload session has ended. Open the link again.",
     "batchDeleteFailed": "None of the selected items could be deleted.",
     "rangeNotSatisfiable": "The requested part of the file isn't available. Start the download again.",
-    "previewUnsupported": "This file type can't be previewed. Download it to open it.",
-    "previewTooLarge": "This file is too large to preview. Download it to see all of it.",
     "storageUnavailable": "File storage is temporarily unavailable. Try again later.",
     "storageFull": "The server's storage is full. Contact your administrator.",
     "quotaExceeded": "This would exceed your storage quota. Free up space or ask your administrator to raise it.",
@@ -147,6 +145,12 @@
     "proxyTimeout": "The proxy timed out waiting for Palmyra. Try again in a moment.",
     "unexpectedResponse": "The server sent a response Palmyra didn't expect. Try again, and contact your administrator with the request ID if it keeps happening.",
     "unexpected": "Palmyra couldn't complete this action. If the problem continues, contact your administrator and include the details below.",
-    "archiveTooLarge": "The selection has too many files for one ZIP. Choose fewer."
+    "archiveTooLarge": "The selection has too many files for one ZIP. Choose fewer.",
+    "brandingImageInvalid": "The image couldn't be read or isn't the type it claims to be.",
+    "brandingImageDimensions": "The image's width or height is outside the allowed range.",
+    "brandingImageTooLarge": "The image is larger than the server allows.",
+    "hostNotAllowed": "Palmyra doesn't accept requests on this address. Open it through its public or local address.",
+    "publicUrlLocked": "The public address is set by the server environment and can't be changed here.",
+    "providerPublicUrlOnly": "Single sign-on is only available on the public address."
   }
 }

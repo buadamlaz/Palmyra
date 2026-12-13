@@ -23,15 +23,10 @@
   "actions": {
     "download": "Unduh",
     "downloadNamed": "Unduh {{name}}",
-    "preview": "Pratinjau {{name}}",
-    "close": "Tutup",
     "reopen": "Buka lagi",
     "downloadAll": "Unduh semua",
     "downloadSelected": "Unduh pilihan",
     "clearSelection": "Hapus pilihan"
-  },
-  "preview": {
-    "unavailable": "File ini tidak dapat ditampilkan di sini. Unduh saja."
   },
   "empty": {
     "title": "Tautan berbagi ini tidak memiliki file",

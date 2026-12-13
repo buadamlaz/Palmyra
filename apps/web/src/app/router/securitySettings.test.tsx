@@ -82,20 +82,22 @@ afterEach(() => {
 });
 
 describe("component_security_two_factor_settings", () => {
-  test("the profile page stacks the profile, password, two-factor, connected-account, trusted-device and session cards", async () => {
+  test("the profile page stacks the profile, language, password, two-factor, connected-account, trusted-device and session cards", async () => {
     renderSecurity();
 
-    const headings = (await screen.findAllByRole("heading", { level: 2 })).map(
-      (heading) => heading.textContent,
-    );
-    expect(headings).toEqual([
-      "Profile",
-      "Password",
-      "Two-factor authentication",
-      "Connected accounts",
-      "Trusted devices",
-      "Sessions",
-    ]);
+    await waitFor(() => {
+      expect(
+        screen.getAllByRole("heading", { level: 2 }).map((heading) => heading.textContent),
+      ).toEqual([
+        "Profile",
+        "Language",
+        "Password",
+        "Two-factor authentication",
+        "Connected accounts",
+        "Trusted devices",
+        "Sessions",
+      ]);
+    });
     expect(screen.getByLabelText("Current password")).toBeDefined();
   });
 

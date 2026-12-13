@@ -71,8 +71,6 @@
     "reverseShareSession": "Sesi unggah Anda telah berakhir. Buka tautan lagi.",
     "batchDeleteFailed": "Tidak ada item terpilih yang dapat dihapus.",
     "rangeNotSatisfiable": "Bagian file yang diminta tidak tersedia. Mulai ulang unduhan.",
-    "previewUnsupported": "Jenis file ini tidak dapat dipratinjau. Unduh untuk membukanya.",
-    "previewTooLarge": "Berkas ini terlalu besar untuk dipratinjau. Unduh untuk melihat seluruhnya.",
     "storageUnavailable": "Penyimpanan file untuk sementara tidak tersedia. Coba lagi nanti.",
     "storageFull": "Penyimpanan server penuh. Hubungi administrator.",
     "quotaExceeded": "Ini akan melebihi kuota penyimpanan Anda. Kosongkan ruang atau minta administrator untuk menaikkannya.",
@@ -147,6 +145,12 @@
     "proxyTimeout": "Proxy kehabisan waktu menunggu Palmyra. Coba lagi sebentar lagi.",
     "unexpectedResponse": "Server mengirim respons yang tidak diharapkan Palmyra. Coba lagi, dan hubungi administrator dengan menyertakan ID permintaan jika masalah berlanjut.",
     "unexpected": "Palmyra tidak dapat menyelesaikan tindakan ini. Jika masalah berlanjut, hubungi administrator dan sertakan detail di bawah.",
-    "archiveTooLarge": "Pilihan berisi terlalu banyak file untuk satu ZIP. Pilih lebih sedikit."
+    "archiveTooLarge": "Pilihan berisi terlalu banyak file untuk satu ZIP. Pilih lebih sedikit.",
+    "brandingImageInvalid": "Gambar tidak dapat dibaca atau bukan jenis yang disebutkan.",
+    "brandingImageDimensions": "Lebar atau tinggi gambar di luar rentang yang diizinkan.",
+    "brandingImageTooLarge": "Gambar lebih besar daripada yang diizinkan server.",
+    "hostNotAllowed": "Palmyra tidak menerima permintaan di alamat ini. Buka melalui alamat publik atau lokalnya.",
+    "publicUrlLocked": "Alamat publik ditetapkan di lingkungan server dan tidak dapat diubah di sini.",
+    "providerPublicUrlOnly": "Single sign-on hanya tersedia di alamat publik."
   }
 }

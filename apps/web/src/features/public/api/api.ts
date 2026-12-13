@@ -77,12 +77,8 @@ function fileUrl(alias: string, fileId: string, tail: string): string {
   );
 }
 
-export function sharedPreviewUrl(alias: string, fileId: string): string {
-  return fileUrl(alias, fileId, "preview");
-}
-
 export function sharedDownloadUrl(alias: string, fileId: string): string {
-  return fileUrl(alias, fileId, "content?disposition=attachment");
+  return fileUrl(alias, fileId, "content");
 }
 
 /** Starts a download without leaving the page; the grant cookie goes along. */

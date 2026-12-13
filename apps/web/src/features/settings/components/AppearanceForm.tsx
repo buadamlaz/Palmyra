@@ -1,8 +1,7 @@
-import { Flex, Radio, Select, theme, Typography } from "antd";
-import { type ReactNode, useId, useMemo, useState } from "react";
+import { Flex, Radio, theme, Typography } from "antd";
+import { type ReactNode, useId, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ErrorAlert } from "../../../shared/errors";
-import { localeOptions } from "../../../shared/format/locale";
 import { useUpdatePreferences } from "../api/mutations";
 import {
   type AccentPreset,
@@ -16,7 +15,6 @@ import { SettingsSection } from "../../../shared/ui/SettingsSection";
 interface AppearanceFormProps {
   preferences: Preferences;
   accents: readonly AccentPreset[];
-  locales: readonly string[];
 }
 
 function isThemeOption(value: unknown): value is ThemeOption {
@@ -43,17 +41,14 @@ function Field({
   );
 }
 
-export function AppearanceForm({ preferences, accents, locales }: AppearanceFormProps) {
+export function AppearanceForm({ preferences, accents }: AppearanceFormProps) {
   const { t } = useTranslation("settings");
   const { token } = theme.useToken();
   const themeLabelId = useId();
   const accentLabelId = useId();
-  const localeLabelId = useId();
-  const localeInputId = useId();
   const updatePreferences = useUpdatePreferences();
   const [failure, setFailure] = useState<unknown>(null);
   const [saved, setSaved] = useState(false);
-  const languageOptions = useMemo(() => localeOptions(locales), [locales]);
 
   const save = (change: PreferenceChange) => {
     setFailure(null);
@@ -153,20 +148,6 @@ export function AppearanceForm({ preferences, accents, locales }: AppearanceForm
               </Radio.Button>
             ))}
           </Radio.Group>
-        </Field>
-        <Field labelId={localeLabelId} label={t("appearance.locale.label")}>
-          <Select
-            id={localeInputId}
-            aria-labelledby={localeLabelId}
-            showSearch={{ optionFilterProp: "label" }}
-            virtual={false}
-            value={preferences.locale}
-            options={languageOptions}
-            style={{ width: "100%", maxWidth: 360 }}
-            onChange={(value: string) => {
-              save({ locale: value });
-            }}
-          />
         </Field>
       </Flex>
     </SettingsSection>

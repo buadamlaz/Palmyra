@@ -47,7 +47,7 @@
     "unlimited": "Tanpa batas"
   },
   "storage": {
-    "usedOf": "{{used}} dari {{quota}}",
+    "usedOf": "{{used}} / {{quota}}",
     "usedOfUnlimited": "{{used}} · Tanpa batas",
     "overQuota": "Melebihi kuota",
     "usageLabel": "Penggunaan penyimpanan"
@@ -65,14 +65,12 @@
     "showing": "Menampilkan {{shown}}",
     "showingOf": "Menampilkan {{shown}} dari {{total}}",
     "pageSize": "Baris per halaman",
-    "perPage": "{{size}} per halaman",
+    "perPage": "{{size}} / halaman",
     "first": "Halaman pertama",
     "previous": "Sebelumnya",
     "next": "Berikutnya"
   },
   "users": {
-    "title": "Pengguna",
-    "description": "Buat akun, kelola akses, dan pantau penyimpanan di instans ini.",
     "views": {
       "label": "Pengguna atau undangan",
       "users": "Pengguna",
@@ -84,9 +82,9 @@
     "neverSignedIn": "Belum pernah",
     "columns": {
       "user": "Pengguna",
+      "email": "Email",
       "role": "Peran",
       "status": "Status",
-      "security": "Akun",
       "storage": "Penyimpanan",
       "lastSignIn": "Masuk terakhir",
       "actions": "Tindakan"
@@ -94,6 +92,8 @@
     "actions": {
       "label": "Tindakan untuk {{name}}",
       "view": "Lihat detail",
+      "makeAdmin": "Jadikan admin",
+      "makeUser": "Jadikan pengguna biasa",
       "activate": "Aktifkan kembali",
       "deactivate": "Nonaktifkan",
       "unlock": "Buka kunci"
@@ -106,7 +106,8 @@
     "notice": {
       "activated": "Pengguna diaktifkan kembali.",
       "deactivated": "Pengguna dinonaktifkan.",
-      "unlocked": "Kunci akun dibuka."
+      "unlocked": "Kunci akun dibuka.",
+      "roleChanged": "Peran diubah. Pengguna dikeluarkan dari semua tempat."
     },
     "empty": {
       "filtered": "Tidak ada pengguna yang cocok dengan filter ini.",
@@ -144,8 +145,7 @@
       "locale": "Bahasa",
       "instanceLocale": "Default instans",
       "password": "Kata sandi sementara",
-      "passwordHintLocal": "Pengguna masuk dengan kata sandi ini. Bagikan melalui saluran yang aman.",
-      "passwordHintSso": "Opsional. Biarkan kosong untuk membuat akun tanpa kata sandi lokal, untuk masuk melalui penyedia eksternal.",
+      "passwordHintLocal": "Wajib. Pengguna masuk dengan kata sandi sementara ini; bagikan melalui saluran yang aman.",
       "requirePasswordChange": "Wajibkan kata sandi baru saat masuk pertama kali",
       "active": "Akun aktif",
       "quota": "Kuota penyimpanan",
@@ -382,7 +382,6 @@
     }
   },
   "settings": {
-    "title": "Keamanan dan kebijakan",
     "description": "Kebijakan untuk seluruh instans. Setiap bagian disimpan sendiri-sendiri.",
     "save": "Simpan perubahan",
     "saved": "Pengaturan disimpan.",
@@ -399,17 +398,30 @@
       "appName": "Nama instans",
       "appDescription": "Deskripsi",
       "defaultLocale": "Bahasa default",
-      "thumbnailSourceLimit": "Batas sumber thumbnail",
-      "thumbnailSourceLimitHint": "Gambar terbesar yang dibuatkan thumbnail oleh Palmyra.",
-      "thumbnailLimits": {
-        "64MiB": "64 MiB",
-        "128MiB": "128 MiB",
-        "256MiB": "256 MiB",
-        "512MiB": "512 MiB",
-        "unlimited": "Tanpa batas"
-      },
       "showVersion": "Tampilkan nomor versi Palmyra",
       "poweredByVisible": "Tampilkan “Powered by Palmyra”"
+    },
+    "network": {
+      "title": "Alamat publik",
+      "description": "Alamat yang digunakan untuk membuat tautan, serta akses dari jaringan lokal Anda.",
+      "publicUrl": "URL publik",
+      "publicUrlHint": "Tautan berbagi, email, dan SSO dibuat dengan alamat ini. Akses dari jaringan lokal tetap berfungsi.",
+      "lockedHint": "Ditetapkan oleh PALMYRA_BASE_URL di lingkungan server.",
+      "proxyHint": "Di balik Cloudflare Tunnel atau reverse proxy, pertahankan header Host asli dan atur PALMYRA_TRUST_PROXY ke alamat proxy.",
+      "lanAccess": "Akses jaringan lokal",
+      "lanAccessHint": "Alamat IP privat diterima secara otomatis. Koneksi lokal dapat menggunakan http tanpa enkripsi.",
+      "lanLockedHint": "Ditentukan oleh PALMYRA_LAN_ACCESS di lingkungan server.",
+      "lanHostnames": "Nama lokal tambahan",
+      "lanHostnamesHint": "Nama seperti palmyra.lan yang mengarah ke server ini di jaringan Anda. Maksimal 10.",
+      "invalidUrl": "Masukkan alamat tanpa path, seperti https://files.example.com. http tanpa enkripsi hanya diizinkan di jaringan lokal.",
+      "lockedError": "Alamat publik ditetapkan oleh PALMYRA_BASE_URL dan tidak dapat diubah di sini.",
+      "confirm": {
+        "title": "Alamat ini akan berhenti berfungsi",
+        "publicBody": "Anda terhubung melalui {{origin}}. Setelah disimpan, alamat ini tidak akan terbuka. Tautan yang dibagikan dengan alamat ini tidak berfungsi lagi, dan unggahan yang berjalan serta proses masuk SSO yang belum selesai akan terputus.",
+        "localBody": "Anda terhubung melalui {{origin}}. Setelah disimpan, alamat ini tidak akan terbuka. Anda dapat membuka Palmyra lewat alamat publik ({{publicUrl}}). Jika akses Anda terkunci, atur PALMYRA_LAN_ACCESS=on di lingkungan server lalu mulai ulang (lihat panduan pemulihan).",
+        "localBodyNoPublic": "Anda terhubung melalui {{origin}}. Setelah disimpan, alamat ini tidak akan terbuka. Jika akses Anda terkunci, atur PALMYRA_LAN_ACCESS=on di lingkungan server lalu mulai ulang (lihat panduan pemulihan).",
+        "ok": "Tetap simpan"
+      }
     },
     "security": {
       "title": "Masuk dan sesi",
@@ -474,20 +486,41 @@
       "mailEnabledHint": "Penerima tautan berbagi dan undangan tautan penerimaan dikirimi email dari server ini. Nonaktifkan untuk hanya mengizinkan penyalinan tautan.",
       "mailHourly": "Email tautan per jam (seluruh server)",
       "mailHourlyHint": "Semua email tautan yang diantrekan server dalam satu jam bergulir, untuk semua pengguna bersama. Jika terlampaui, pengiriman menunggu hingga jam berlalu."
+    },
+    "logo": {
+      "title": "Logo",
+      "description": "Ditampilkan di bilah samping, halaman masuk, dan tautan publik.",
+      "preview": "Logo saat ini",
+      "upload": "Unggah logo",
+      "uploadHint": "PNG, JPEG, atau WebP, maksimal 1 MiB. Gambar persegi paling cocok.",
+      "faviconHint": "Logo juga digunakan sebagai favicon di tab peramban.",
+      "reset": "Pulihkan bawaan",
+      "uploaded": "Logo diperbarui.",
+      "restored": "Logo bawaan dipulihkan.",
+      "resetDialog": {
+        "title": "Pulihkan logo bawaan?",
+        "description": "Logo yang diunggah dihapus dan logo bawaan digunakan lagi, termasuk sebagai favicon.",
+        "confirm": "Pulihkan"
+      },
+      "errors": {
+        "type": "Pilih gambar PNG, JPEG, atau WebP.",
+        "size": "Gambar lebih besar dari {{max}}. Pilih file yang lebih kecil.",
+        "empty": "File kosong. Pilih sebuah gambar.",
+        "unreadable": "Gambar tidak dapat dibaca. File mungkin rusak; coba file lain.",
+        "typeMismatch": "Isi file ({{detected}}) tidak sesuai dengan jenisnya. Simpan sebagai PNG, JPEG, atau WebP lalu coba lagi.",
+        "dimensions": "Ukuran gambar {{width}} × {{height}} piksel. Setiap sisi harus antara {{min}} dan {{max}} piksel."
+      }
     }
   },
   "smtp": {
-    "pageTitle": "SMTP",
+    "pageTitle": "Email / SMTP",
     "pageDescription": "Email keluar untuk undangan, atur ulang kata sandi, dan notifikasi.",
-    "title": "Server email",
-    "description": "Palmyra tetap berfungsi tanpa email. Fitur yang membutuhkannya tidak tersedia sampai dikonfigurasi.",
-    "enabledTag": "Aktif",
-    "disabledTag": "Nonaktif",
     "fields": {
-      "enabled": "Kirim email melalui server ini",
+      "enabled": "Kirim email (SMTP)",
       "host": "Host",
       "port": "Port",
       "security": "Keamanan koneksi",
+      "securityNone": "Tidak ada (tanpa enkripsi)",
       "noAuth": "Server tidak memerlukan autentikasi",
       "username": "Nama pengguna",
       "password": "Kata sandi",
@@ -495,12 +528,10 @@
       "fromName": "Nama pengirim",
       "fromEmail": "Alamat pengirim",
       "allowSelfSigned": "Izinkan sertifikat yang ditandatangani sendiri",
-      "allowSelfSignedHint": "Hanya untuk server yang Anda kendalikan. Melemahkan pemeriksaan sertifikat."
-    },
-    "security": {
-      "starttls": "STARTTLS",
-      "implicit": "TLS implisit",
-      "none": "Tidak ada"
+      "allowSelfSignedHint": "Hanya untuk server yang Anda kendalikan. Melemahkan pemeriksaan sertifikat.",
+      "enabledHint": "Jika aktif, Palmyra mengirim email melalui server SMTP Anda.",
+      "hostHint": "Nama atau alamat IP server email, misalnya smtp.example.com.",
+      "fromEmailHint": "Banyak server hanya menerima alamat milik akun di atas."
     },
     "password": {
       "configured": "Kata sandi sudah dikonfigurasi",
@@ -540,12 +571,19 @@
       "incomplete": "Pengujian tidak selesai (uji dengan {{mode}}).",
       "duration": "Selesai dalam {{ms}} md.",
       "failedAt": "Berhenti di: {{stage}} (uji dengan {{mode}})."
+    },
+    "groups": {
+      "server": "Server",
+      "serverHint": "Tempat Palmyra terhubung untuk mengirim email.",
+      "auth": "Autentikasi",
+      "authHint": "Akun yang digunakan Palmyra untuk masuk ke server email.",
+      "sender": "Pengirim",
+      "senderHint": "Cara pesan dari Palmyra tampil di kotak masuk penerima."
     }
   },
   "providers": {
     "title": "Penyedia identitas",
     "description": "Izinkan orang masuk dengan penyedia OpenID Connect atau OAuth2. Rahasia klien bersifat hanya-tulis dan tidak pernah ditampilkan lagi.",
-    "add": "Tambah penyedia",
     "global": {
       "label": "Izinkan login eksternal",
       "hint": "Jika dimatikan, tidak ada penyedia yang ditawarkan di halaman login.",
@@ -557,10 +595,10 @@
     },
     "list": {
       "title": "Penyedia",
-      "label": "Penyedia identitas"
+      "label": "Penyedia identitas",
+      "available": "Penyedia bawaan"
     },
     "row": {
-      "position": "Posisi {{position}} dari {{total}}",
       "protocol": {
         "oidc": "OpenID Connect",
         "oauth2": "OAuth2"
@@ -576,25 +614,16 @@
         "configured": "Rahasia klien dikonfigurasi",
         "missing": "Tidak ada rahasia klien"
       },
-      "autoProvision": {
-        "on": "Pembuatan otomatis aktif",
-        "off": "Pembuatan otomatis nonaktif"
-      },
-      "emailLinking": {
-        "on": "Penautan email aktif",
-        "off": "Penautan email nonaktif"
-      },
-      "linkedUsers": "Akun tertaut: {{total}}",
       "drag": "Seret untuk mengurutkan ulang",
       "moveUp": "Pindahkan {{name}} ke atas",
       "moveDown": "Pindahkan {{name}} ke bawah",
       "toggle": "Aktifkan {{name}}",
-      "test": "Uji",
       "testLabel": "Uji {{name}}",
       "edit": "Ubah",
-      "editLabel": "Edit {{name}}",
-      "delete": "Hapus",
-      "deleteLabel": "Hapus {{name}}"
+      "editLabel": "Ubah {{name}}",
+      "deleteLabel": "Hapus {{name}}",
+      "more": "Tindakan lainnya untuk {{name}}",
+      "notConfigured": "Belum dikonfigurasi"
     },
     "redirectUri": {
       "label": "URI pengalihan",
@@ -625,8 +654,7 @@
       "done": "Penyedia dihapus."
     },
     "editor": {
-      "createTitle": "Tambah penyedia",
-      "editTitle": "Edit {{name}}"
+      "createTitle": "Tambah penyedia"
     },
     "discovery": {
       "run": "Temukan pengaturan",
@@ -710,6 +738,7 @@
         "manualLinking": "Orang selalu dapat menghubungkan penyedia ini secara manual dari pengaturan keamanan mereka, apa pun pengaturan ini."
       },
       "redirectAfterCreate": "URI pengalihan ditampilkan setelah penyedia dibuat.",
+      "createdNotice": "{{name}} ditambahkan. Masukkan URI pengalihan di bawah ini di penyedia Anda.",
       "create": "Tambah penyedia",
       "save": "Simpan perubahan",
       "validation": {
@@ -719,7 +748,8 @@
         "slugTaken": "Slug ini sudah digunakan penyedia lain.",
         "rejected": "Server menolak nilai ini."
       }
-    }
+    },
+    "addCustom": "Tambah penyedia kustom"
   },
   "passwordLogin": {
     "title": "Login dengan kata sandi",

@@ -24,15 +24,10 @@
   "actions": {
     "download": "डाउनलोड करें",
     "downloadNamed": "{{name}} डाउनलोड करें",
-    "preview": "{{name}} का पूर्वावलोकन",
-    "close": "बंद करें",
     "reopen": "फिर से खोलें",
     "downloadAll": "सभी डाउनलोड करें",
     "downloadSelected": "चयनित डाउनलोड करें",
     "clearSelection": "चयन हटाएँ"
-  },
-  "preview": {
-    "unavailable": "यह फ़ाइल यहाँ नहीं दिखाई जा सकती। इसके बजाय इसे डाउनलोड करें।"
   },
   "empty": {
     "title": "इस शेयर में कोई फ़ाइल नहीं है",

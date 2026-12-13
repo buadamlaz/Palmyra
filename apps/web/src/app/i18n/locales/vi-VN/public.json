@@ -23,15 +23,10 @@
   "actions": {
     "download": "Tải xuống",
     "downloadNamed": "Tải xuống {{name}}",
-    "preview": "Xem trước {{name}}",
-    "close": "Đóng",
     "reopen": "Mở lại",
     "downloadAll": "Tải xuống tất cả",
     "downloadSelected": "Tải xuống mục đã chọn",
     "clearSelection": "Bỏ chọn"
-  },
-  "preview": {
-    "unavailable": "Không thể hiển thị tệp này tại đây. Hãy tải xuống thay thế."
   },
   "empty": {
     "title": "Mục chia sẻ này không có tệp nào",
@@ -69,11 +64,11 @@
     "remove": "Bỏ {{name}}",
     "fields": {
       "name": "Tên của bạn",
-      "email": "Email của bạn",
+      "email": "E-mail của bạn",
       "note": "Ghi chú",
       "password": "Mật khẩu",
       "required": "Trường này là bắt buộc.",
-      "emailInvalid": "Nhập địa chỉ email hợp lệ."
+      "emailInvalid": "Nhập địa chỉ e-mail hợp lệ."
     },
     "problem": {
       "type": "Loại tệp này không được chấp nhận.",

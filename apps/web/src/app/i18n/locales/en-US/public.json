@@ -24,15 +24,10 @@
   "actions": {
     "download": "Download",
     "downloadNamed": "Download {{name}}",
-    "preview": "Preview {{name}}",
-    "close": "Close",
     "reopen": "Open again",
     "downloadAll": "Download all",
     "downloadSelected": "Download selected",
     "clearSelection": "Clear selection"
-  },
-  "preview": {
-    "unavailable": "This file cannot be shown here. Download it instead."
   },
   "empty": {
     "title": "This share has no files",

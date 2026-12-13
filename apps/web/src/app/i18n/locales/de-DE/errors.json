@@ -71,8 +71,6 @@
     "reverseShareSession": "Ihre Upload-Sitzung ist beendet. Öffnen Sie den Link erneut.",
     "batchDeleteFailed": "Keines der ausgewählten Elemente konnte gelöscht werden.",
     "rangeNotSatisfiable": "Der angeforderte Teil der Datei ist nicht verfügbar. Starten Sie den Download erneut.",
-    "previewUnsupported": "Dieser Dateityp kann nicht in der Vorschau angezeigt werden. Laden Sie die Datei herunter, um sie zu öffnen.",
-    "previewTooLarge": "Diese Datei ist für die Vorschau zu groß. Laden Sie sie herunter, um sie vollständig zu sehen.",
     "storageUnavailable": "Der Dateispeicher ist vorübergehend nicht verfügbar. Versuchen Sie es später erneut.",
     "storageFull": "Der Speicher des Servers ist voll. Wenden Sie sich an Ihren Administrator.",
     "quotaExceeded": "Das würde Ihr Speicherkontingent überschreiten. Geben Sie Speicherplatz frei oder bitten Sie Ihren Administrator, es zu erhöhen.",
@@ -147,6 +145,12 @@
     "proxyTimeout": "Der Proxy hat beim Warten auf Palmyra eine Zeitüberschreitung erreicht. Versuchen Sie es gleich noch einmal.",
     "unexpectedResponse": "Der Server hat eine unerwartete Antwort gesendet. Versuchen Sie es erneut und wenden Sie sich mit der Anfrage-ID an Ihren Administrator, falls es weiterhin auftritt.",
     "unexpected": "Palmyra konnte diese Aktion nicht abschließen. Wenn das Problem bestehen bleibt, wenden Sie sich mit den folgenden Details an Ihren Administrator.",
-    "archiveTooLarge": "Die Auswahl enthält zu viele Dateien für ein ZIP-Archiv. Wählen Sie weniger aus."
+    "archiveTooLarge": "Die Auswahl enthält zu viele Dateien für ein ZIP-Archiv. Wählen Sie weniger aus.",
+    "brandingImageInvalid": "Das Bild konnte nicht gelesen werden oder hat nicht den angegebenen Typ.",
+    "brandingImageDimensions": "Breite oder Höhe des Bildes liegt außerhalb des erlaubten Bereichs.",
+    "brandingImageTooLarge": "Das Bild ist größer, als der Server erlaubt.",
+    "hostNotAllowed": "Palmyra nimmt unter dieser Adresse keine Anfragen an. Öffnen Sie es über die öffentliche oder lokale Adresse.",
+    "publicUrlLocked": "Die öffentliche Adresse wird in der Serverumgebung festgelegt und kann hier nicht geändert werden.",
+    "providerPublicUrlOnly": "Single Sign-on ist nur über die öffentliche Adresse verfügbar."
   }
 }

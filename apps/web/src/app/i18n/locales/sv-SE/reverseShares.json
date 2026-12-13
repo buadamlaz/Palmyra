@@ -152,8 +152,6 @@
     "anonymous": "Anonym",
     "receivedAt": "Mottagen",
     "noFiles": "Inget mottaget ännu",
-    "preview": "Öppna",
-    "previewNamed": "Öppna {{name}}",
     "download": "Ladda ned",
     "downloadNamed": "Ladda ned {{name}}",
     "downloadAll": "Ladda ned alla (ZIP)",

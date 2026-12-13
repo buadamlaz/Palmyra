@@ -42,10 +42,13 @@
         "rose": "Rose",
         "slate": "Slate"
       }
-    },
-    "locale": {
-      "label": "Language"
     }
+  },
+  "language": {
+    "title": "Language",
+    "description": "The language Palmyra uses for you on every device and in your emails.",
+    "label": "Language",
+    "siteDefault": "Site default ({{name}})"
   },
   "security": {
     "password": {

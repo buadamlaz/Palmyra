@@ -42,10 +42,13 @@
         "rose": "गुलाबी",
         "slate": "स्लेट"
       }
-    },
-    "locale": {
-      "label": "भाषा"
     }
+  },
+  "language": {
+    "title": "भाषा",
+    "description": "वह भाषा जिसमें Palmyra हर डिवाइस और ईमेल में आपसे बात करता है।",
+    "label": "भाषा",
+    "siteDefault": "साइट डिफ़ॉल्ट ({{name}})"
   },
   "security": {
     "password": {

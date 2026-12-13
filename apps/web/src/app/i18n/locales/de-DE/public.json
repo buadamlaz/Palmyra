@@ -24,15 +24,10 @@
   "actions": {
     "download": "Herunterladen",
     "downloadNamed": "{{name}} herunterladen",
-    "preview": "Vorschau von {{name}}",
-    "close": "Schließen",
     "reopen": "Erneut öffnen",
     "downloadAll": "Alle herunterladen",
     "downloadSelected": "Auswahl herunterladen",
     "clearSelection": "Auswahl aufheben"
-  },
-  "preview": {
-    "unavailable": "Diese Datei kann hier nicht angezeigt werden. Laden Sie sie stattdessen herunter."
   },
   "empty": {
     "title": "Diese Freigabe enthält keine Dateien",

@@ -152,8 +152,6 @@
     "anonymous": "Anoniem",
     "receivedAt": "Ontvangen",
     "noFiles": "Nog niets ontvangen",
-    "preview": "Openen",
-    "previewNamed": "{{name}} openen",
     "download": "Downloaden",
     "downloadNamed": "{{name}} downloaden",
     "downloadAll": "Alles downloaden (ZIP)",

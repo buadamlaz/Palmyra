@@ -6,6 +6,10 @@
   "appName": "Sunucu adı",
   "locale": "Dil",
   "localeHelp": "Bu sunucunun ve hesabınızın varsayılan dili olur. Her birini daha sonra ayrı ayrı değiştirebilirsiniz.",
+  "publicUrl": "Dış adres (isteğe bağlı)",
+  "publicUrlHint": "Bu sayfayı açtığınız adresle dolduruldu. Paylaştığınız linkler bu adresi kullanır; yerel erişim her durumda devam eder.",
+  "publicUrlLockedHint": "Sunucu ortamındaki PALMYRA_BASE_URL ile belirlenir.",
+  "publicUrlHttpWarning": "Bu sayfayı internete açık bir adresten şifrelenmemiş http ile açtınız. İnternetten erişim için https adresi gerekir (örneğin Caddy veya Cloudflare ile); kurulumdan sonra bu adres çalışmaz.",
   "firstName": "Ad",
   "lastName": "Soyadı",
   "username": "Kullanıcı adı",
@@ -20,6 +24,7 @@
     "usernameLength": "{{min}} ile {{max}} karakter arasında kullanın.",
     "email": "Geçerli bir e-posta adresi girin.",
     "passwordLength": "En az {{minLength}} karakter kullanın.",
-    "invalid": "Bu değeri kontrol edin."
+    "invalid": "Bu değeri kontrol edin.",
+    "publicUrl": "https://files.example.com gibi, yol içermeyen bir adres girin. Şifrelenmemiş http yalnızca yerel ağda kullanılabilir."
   }
 }

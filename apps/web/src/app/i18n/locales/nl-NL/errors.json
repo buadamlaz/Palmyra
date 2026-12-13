@@ -71,8 +71,6 @@
     "reverseShareSession": "Je uploadsessie is beëindigd. Open de link opnieuw.",
     "batchDeleteFailed": "Geen van de geselecteerde items kon worden verwijderd.",
     "rangeNotSatisfiable": "Het gevraagde deel van het bestand is niet beschikbaar. Start de download opnieuw.",
-    "previewUnsupported": "Van dit bestandstype is geen voorbeeld mogelijk. Download het om het te openen.",
-    "previewTooLarge": "Dit bestand is te groot voor een voorbeeld. Download het om het volledig te bekijken.",
     "storageUnavailable": "Bestandsopslag is tijdelijk niet beschikbaar. Probeer het later opnieuw.",
     "storageFull": "De opslag van de server is vol. Neem contact op met je beheerder.",
     "quotaExceeded": "Dit zou je opslagquotum overschrijden. Maak ruimte vrij of vraag je beheerder het te verhogen.",
@@ -147,6 +145,12 @@
     "proxyTimeout": "Er trad een time-out op bij de proxy tijdens het wachten op Palmyra. Probeer het zo meteen opnieuw.",
     "unexpectedResponse": "De server stuurde een onverwacht antwoord. Probeer het opnieuw en neem contact op met je beheerder met de verzoek-ID als het blijft gebeuren.",
     "unexpected": "Palmyra kon deze actie niet voltooien. Neem bij aanhoudende problemen contact op met je beheerder en vermeld de onderstaande gegevens.",
-    "archiveTooLarge": "De selectie bevat te veel bestanden voor één ZIP. Kies er minder."
+    "archiveTooLarge": "De selectie bevat te veel bestanden voor één ZIP. Kies er minder.",
+    "brandingImageInvalid": "De afbeelding kan niet worden gelezen of is niet van het opgegeven type.",
+    "brandingImageDimensions": "De breedte of hoogte van de afbeelding valt buiten het toegestane bereik.",
+    "brandingImageTooLarge": "De afbeelding is groter dan de server toestaat.",
+    "hostNotAllowed": "Palmyra accepteert geen verzoeken op dit adres. Open het via het openbare of lokale adres.",
+    "publicUrlLocked": "Het openbare adres wordt in de serveromgeving ingesteld en kan hier niet worden gewijzigd.",
+    "providerPublicUrlOnly": "Single sign-on is alleen beschikbaar op het openbare adres."
   }
 }

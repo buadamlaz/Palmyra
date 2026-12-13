@@ -69,7 +69,7 @@ export function UsersToolbar({ params, onSearch, onChange }: UsersToolbarProps) 
         value={draft}
         placeholder={t("users.filters.searchPlaceholder")}
         aria-label={t("users.filters.search")}
-        style={{ width: 280, maxWidth: "100%" }}
+        style={{ flex: "1 1 220px", maxWidth: 320 }}
         onChange={(event) => {
           setDraft(event.target.value);
         }}

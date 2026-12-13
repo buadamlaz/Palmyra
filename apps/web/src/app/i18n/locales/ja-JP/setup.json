@@ -6,6 +6,10 @@
   "appName": "インスタンス名",
   "locale": "言語",
   "localeHelp": "このインスタンスとあなたのアカウントの既定の言語になります。どちらも後から個別に変更できます。",
+  "publicUrl": "公開アドレス（任意）",
+  "publicUrlHint": "このページを開いたアドレスが入力されています。共有するリンクはこのアドレスを使用します。ローカルアクセスはどちらの場合も引き続き利用できます。",
+  "publicUrlLockedHint": "サーバー環境の PALMYRA_BASE_URL で設定されています。",
+  "publicUrlHttpWarning": "このページはインターネット上のアドレスに暗号化されていない http で開かれています。インターネットからのアクセスには https アドレスが必要です（例：Caddy や Cloudflare 経由）。セットアップ後、このアドレスは使えなくなります。",
   "firstName": "名",
   "lastName": "姓",
   "username": "ユーザー名",
@@ -20,6 +24,7 @@
     "usernameLength": "{{min}}〜{{max}} 文字で入力してください。",
     "email": "有効なメールアドレスを入力してください。",
     "passwordLength": "{{minLength}} 文字以上で入力してください。",
-    "invalid": "この値を確認してください。"
+    "invalid": "この値を確認してください。",
+    "publicUrl": "https://files.example.com のように、パスを含まないアドレスを入力してください。暗号化されていない http はローカルネットワークでのみ使用できます。"
   }
 }

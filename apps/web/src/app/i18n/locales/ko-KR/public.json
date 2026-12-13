@@ -23,15 +23,10 @@
   "actions": {
     "download": "다운로드",
     "downloadNamed": "{{name}} 다운로드",
-    "preview": "{{name}} 미리보기",
-    "close": "닫기",
     "reopen": "다시 열기",
     "downloadAll": "모두 다운로드",
     "downloadSelected": "선택 항목 다운로드",
     "clearSelection": "선택 해제"
-  },
-  "preview": {
-    "unavailable": "이 파일은 여기에서 표시할 수 없습니다. 대신 다운로드하세요."
   },
   "empty": {
     "title": "이 공유에는 파일이 없습니다",

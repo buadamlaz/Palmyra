@@ -150,8 +150,6 @@
     "anonymous": "匿名",
     "receivedAt": "接收时间",
     "noFiles": "还没有收到任何文件",
-    "preview": "打开",
-    "previewNamed": "打开 {{name}}",
     "download": "下载",
     "downloadNamed": "下载 {{name}}",
     "downloadAll": "全部下载（ZIP）",

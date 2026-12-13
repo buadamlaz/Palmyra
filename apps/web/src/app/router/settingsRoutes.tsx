@@ -7,12 +7,14 @@ import { Navigate, type RouteObject, useLocation } from "react-router";
 import { IdentityLinks, TrustedDevices, TwoFactorSettings } from "../../features/auth";
 import {
   AppearancePage,
+  LanguagePage,
   ProfilePage,
   SecurityPage,
   SessionsPage,
   SettingsLayout,
 } from "../../features/settings";
 import { useBootState } from "../bootstrap/bootState";
+import { offeredProviders } from "../bootstrap/queries";
 import { isLocaleCode } from "../i18n/catalog";
 import { AppPageHeader } from "../layouts/AppPageHeader";
 import { reconcileSignedIn } from "../session/authReconciliation";
@@ -36,14 +38,10 @@ function AppearanceRoute() {
   const { t } = useTranslation("settings");
   const { bootstrap } = useBootState();
   const accents = useMemo(() => accentSwatches(bootstrap.primaryColor), [bootstrap.primaryColor]);
-  const locales = useMemo(
-    () => bootstrap.supportedLocales.filter(isLocaleCode),
-    [bootstrap.supportedLocales],
-  );
   return (
     <CardStack>
       <AppPageHeader icon={<IconPalette {...ICON} />} title={t("sections.appearance")} />
-      <AppearancePage accents={accents} locales={locales} />
+      <AppearancePage accents={accents} />
     </CardStack>
   );
 }
@@ -60,10 +58,15 @@ function ProfileRoute() {
   const onEnabled = useCallback(() => reconcileSignedIn(client), [client]);
   const onSignedOutEverywhere = useCallback(() => endLocalSession(client), [client]);
   const callbackError = useCallbackError();
+  const locales = useMemo(
+    () => bootstrap.supportedLocales.filter(isLocaleCode),
+    [bootstrap.supportedLocales],
+  );
   return (
     <CardStack>
       <AppPageHeader icon={<IconUser {...ICON} />} title={t("sections.profile")} />
       <ProfilePage />
+      <LanguagePage locales={locales} defaultLocale={bootstrap.defaultLocale} />
       <SecurityPage
         canChangePassword={me?.capabilities.canChangePassword ?? false}
         hasLocalPassword={hasLocalPassword}
@@ -75,7 +78,7 @@ function ProfileRoute() {
           onSignedOutEverywhere={onSignedOutEverywhere}
         />
         <IdentityLinks
-          providers={bootstrap.providers}
+          providers={offeredProviders(bootstrap)}
           callbackError={callbackError}
           onUnlinked={onSignedOutEverywhere}
         />

@@ -24,15 +24,10 @@
   "actions": {
     "download": "Ladda ned",
     "downloadNamed": "Ladda ned {{name}}",
-    "preview": "Förhandsgranska {{name}}",
-    "close": "Stäng",
     "reopen": "Öppna igen",
     "downloadAll": "Ladda ned allt",
     "downloadSelected": "Ladda ned valda",
     "clearSelection": "Avmarkera"
-  },
-  "preview": {
-    "unavailable": "Den här filen kan inte visas här. Ladda ned den i stället."
   },
   "empty": {
     "title": "Den här delningen har inga filer",

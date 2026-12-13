@@ -132,6 +132,7 @@ export function installSettingsServer({
     state.me === null ? errorEnvelope("AUTH_REQUIRED", 401, "req-401") : null;
   const preferences = (current: Me): Preferences => ({
     locale: current.user.locale,
+    localeFollowsDefault: current.user.localeFollowsDefault,
     theme: current.user.theme,
     accent: current.user.accent,
   });
@@ -173,7 +174,14 @@ export function installSettingsServer({
       if (state.me === null) {
         return errorEnvelope("AUTH_REQUIRED", 401, "req-401");
       }
-      state.me = { ...state.me, user: { ...state.me.user, ...body } };
+      // Following the site language takes the instance default (en-US here).
+      const change =
+        (body as { localeFollowsDefault?: boolean }).localeFollowsDefault === true
+          ? { locale: "en-US", localeFollowsDefault: true }
+          : typeof body.locale === "string"
+            ? { ...body, localeFollowsDefault: false }
+            : body;
+      state.me = { ...state.me, user: { ...state.me.user, ...change } };
       return HttpResponse.json(preferences(state.me));
     }),
     http.get(

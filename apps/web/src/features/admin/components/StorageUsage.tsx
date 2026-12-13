@@ -11,6 +11,8 @@ interface StorageUsageProps {
   effectiveQuotaBytes: number | null;
   overQuota: boolean;
   width?: number;
+  /** Table cells: the figures in the secondary text colour, as the other columns. */
+  compact?: boolean;
 }
 
 export function StorageUsage({
@@ -18,6 +20,7 @@ export function StorageUsage({
   effectiveQuotaBytes,
   overQuota,
   width = 180,
+  compact = false,
 }: StorageUsageProps) {
   const { t, i18n } = useTranslation("admin");
   const { token } = theme.useToken();
@@ -37,7 +40,7 @@ export function StorageUsage({
       data-over-quota={overQuota ? "true" : "false"}
     >
       <Flex align="center" gap={token.marginXS} wrap>
-        <Typography.Text>
+        <Typography.Text {...(compact ? { type: "secondary" as const } : {})}>
           {effectiveQuotaBytes === null
             ? t("storage.usedOfUnlimited", { used })
             : t("storage.usedOf", {

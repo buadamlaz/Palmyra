@@ -16,6 +16,8 @@ import { ProviderRow } from "./ProviderRow";
 
 interface ProviderListProps {
   providers: readonly Provider[];
+  /** The provider just added: its row comes into view with its redirect URI. */
+  created?: string | null;
   onEdit: (provider: Provider) => void;
 }
 
@@ -59,7 +61,7 @@ function moved(ids: readonly string[], from: number, to: number): string[] {
   return next;
 }
 
-export function ProviderList({ providers, onEdit }: ProviderListProps) {
+export function ProviderList({ providers, created = null, onEdit }: ProviderListProps) {
   const { t } = useTranslation("admin");
   const { token } = theme.useToken();
   const feedback = useActionFeedback<Notice>();
@@ -224,6 +226,7 @@ export function ProviderList({ providers, onEdit }: ProviderListProps) {
             busy={anyBusy}
             testing={test.isPending && test.variables === provider.id}
             checks={results[provider.id] ?? null}
+            justCreated={created === provider.id}
             drag={dragProps(provider)}
             onEdit={onEdit}
             onTest={runTest}

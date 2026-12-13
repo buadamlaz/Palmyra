@@ -152,8 +152,6 @@
     "anonymous": "ناشناس",
     "receivedAt": "زمان دریافت",
     "noFiles": "هنوز چیزی دریافت نشده",
-    "preview": "باز کردن",
-    "previewNamed": "باز کردن {{name}}",
     "download": "دانلود",
     "downloadNamed": "دانلود {{name}}",
     "downloadAll": "دانلود همه (ZIP)",

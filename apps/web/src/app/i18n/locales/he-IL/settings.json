@@ -42,10 +42,13 @@
         "rose": "ורוד",
         "slate": "צפחה"
       }
-    },
-    "locale": {
-      "label": "שפה"
     }
+  },
+  "language": {
+    "title": "שפה",
+    "description": "השפה שבה Palmyra מוצג לך בכל מכשיר ובהודעות הדוא״ל.",
+    "label": "שפה",
+    "siteDefault": "ברירת המחדל של האתר ({{name}})"
   },
   "security": {
     "password": {

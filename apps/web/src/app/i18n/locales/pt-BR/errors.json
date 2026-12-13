@@ -71,8 +71,6 @@
     "reverseShareSession": "Sua sessão de envio terminou. Abra o link novamente.",
     "batchDeleteFailed": "Nenhum dos itens selecionados pôde ser excluído.",
     "rangeNotSatisfiable": "A parte solicitada do arquivo não está disponível. Inicie o download novamente.",
-    "previewUnsupported": "Este tipo de arquivo não pode ser visualizado. Baixe-o para abri-lo.",
-    "previewTooLarge": "Este arquivo é grande demais para visualizar. Baixe-o para ver tudo.",
     "storageUnavailable": "O armazenamento de arquivos está temporariamente indisponível. Tente novamente mais tarde.",
     "storageFull": "O armazenamento do servidor está cheio. Entre em contato com o administrador.",
     "quotaExceeded": "Isso excederia a sua cota de armazenamento. Libere espaço ou peça ao administrador para aumentá-la.",
@@ -147,6 +145,12 @@
     "proxyTimeout": "O proxy excedeu o tempo de espera pelo Palmyra. Tente novamente em instantes.",
     "unexpectedResponse": "O servidor enviou uma resposta que o Palmyra não esperava. Tente novamente e, se continuar acontecendo, entre em contato com o administrador informando o ID da requisição.",
     "unexpected": "O Palmyra não conseguiu concluir esta ação. Se o problema continuar, entre em contato com o administrador e informe os detalhes abaixo.",
-    "archiveTooLarge": "A seleção tem arquivos demais para um ZIP. Escolha menos."
+    "archiveTooLarge": "A seleção tem arquivos demais para um ZIP. Escolha menos.",
+    "brandingImageInvalid": "Não foi possível ler a imagem ou ela não é do tipo informado.",
+    "brandingImageDimensions": "A largura ou a altura da imagem está fora do intervalo permitido.",
+    "brandingImageTooLarge": "A imagem é maior do que o servidor permite.",
+    "hostNotAllowed": "O Palmyra não aceita solicitações neste endereço. Abra-o pelo endereço público ou local.",
+    "publicUrlLocked": "O endereço público é definido no ambiente do servidor e não pode ser alterado aqui.",
+    "providerPublicUrlOnly": "O login único (SSO) só está disponível no endereço público."
   }
 }

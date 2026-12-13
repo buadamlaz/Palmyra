@@ -47,7 +47,7 @@
     "unlimited": "Sınırsız"
   },
   "storage": {
-    "usedOf": "{{quota}} içinde {{used}}",
+    "usedOf": "{{used}} / {{quota}}",
     "usedOfUnlimited": "{{used}} · Sınırsız",
     "overQuota": "Kota aşıldı",
     "usageLabel": "Depolama kullanımı"
@@ -65,14 +65,12 @@
     "showing": "{{shown}} gösteriliyor",
     "showingOf": "{{total}} içinden {{shown}} gösteriliyor",
     "pageSize": "Sayfa başına satır",
-    "perPage": "Sayfa başına {{size}}",
+    "perPage": "{{size}} / sayfa",
     "first": "İlk sayfa",
     "previous": "Önceki",
     "next": "Sonraki"
   },
   "users": {
-    "title": "Kullanıcılar",
-    "description": "Hesap oluşturun, erişimi yönetin ve bu sunucudaki depolama kullanımını izleyin.",
     "views": {
       "label": "Kullanıcılar veya davetler",
       "users": "Kullanıcılar",
@@ -84,9 +82,9 @@
     "neverSignedIn": "Hiç",
     "columns": {
       "user": "Kullanıcı",
+      "email": "E-posta",
       "role": "Rol",
       "status": "Durum",
-      "security": "Hesap",
       "storage": "Depolama",
       "lastSignIn": "Son oturum açma",
       "actions": "İşlemler"
@@ -94,19 +92,22 @@
     "actions": {
       "label": "{{name}} için işlemler",
       "view": "Ayrıntıları göster",
+      "makeAdmin": "Yönetici yap",
+      "makeUser": "Kullanıcı yap",
       "activate": "Yeniden etkinleştir",
       "deactivate": "Devre dışı bırak",
       "unlock": "Kilidi aç"
     },
     "deactivate": {
       "title": "{{name}} devre dışı bırakılsın mı?",
-      "description": "Kişinin her yerdeki oturumu kapatılır ve hesabı yeniden etkinleştirene kadar oturum açamaz. Dosyaları ve paylaşımları korunur.",
+      "description": "Kişinin her yerdeki oturumu kapatılır ve hesap yeniden etkinleştirilene kadar oturum açamaz. Dosyaları ve paylaşımları korunur.",
       "confirm": "Devre dışı bırak"
     },
     "notice": {
       "activated": "Kullanıcı yeniden etkinleştirildi.",
       "deactivated": "Kullanıcı devre dışı bırakıldı.",
-      "unlocked": "Hesabın kilidi açıldı."
+      "unlocked": "Hesabın kilidi açıldı.",
+      "roleChanged": "Rol değiştirildi. Kullanıcının her yerdeki oturumu kapatıldı."
     },
     "empty": {
       "filtered": "Bu filtrelere uyan kullanıcı yok.",
@@ -144,8 +145,7 @@
       "locale": "Dil",
       "instanceLocale": "Sunucu varsayılanı",
       "password": "Geçici şifre",
-      "passwordHintLocal": "Kullanıcı bu şifreyle oturum açar. Güvenli bir kanaldan paylaşın.",
-      "passwordHintSso": "İsteğe bağlı. Harici bir sağlayıcıyla oturum açmak üzere yerel şifresi olmayan bir hesap oluşturmak için boş bırakın.",
+      "passwordHintLocal": "Zorunlu. Kullanıcı bu geçici şifreyle oturum açar; güvenli bir kanaldan paylaşın.",
       "requirePasswordChange": "İlk oturum açmada yeni şifre iste",
       "active": "Hesap etkin",
       "quota": "Depolama kotası",
@@ -279,7 +279,7 @@
       "identityLinks": "Bağlı kimlikler ({{links}})",
       "linkState": {
         "active": "Etkin",
-        "suspended": "Askıda"
+        "suspended": "Askıya alındı"
       },
       "linkMethod": {
         "auto_verified_email": "Doğrulanmış e-postayla bağlandı",
@@ -349,7 +349,7 @@
       "ip": "IP {{ip}}",
       "ipUnavailable": "IP kullanılamıyor",
       "lastActive": "Son etkinlik {{date}}",
-      "signedIn": "Oturum açıldı {{date}}"
+      "signedIn": "Oturum açma: {{date}}"
     },
     "danger": {
       "title": "Etkisi yüksek işlemler",
@@ -364,7 +364,7 @@
         "description": "Kullanıcının her yerdeki oturumunu kapatır ve oturum açmayı engeller. Dosyalar ve paylaşımlar korunur.",
         "action": "Kullanıcıyı devre dışı bırak",
         "dialogTitle": "{{name}} devre dışı bırakılsın mı?",
-        "dialogDescription": "Kişinin her yerdeki oturumu kapatılır ve hesabı yeniden etkinleştirene kadar oturum açamaz.",
+        "dialogDescription": "Kişinin her yerdeki oturumu kapatılır ve hesap yeniden etkinleştirilene kadar oturum açamaz.",
         "confirm": "Devre dışı bırak"
       },
       "activate": {
@@ -383,7 +383,6 @@
     }
   },
   "settings": {
-    "title": "Güvenlik ve ilkeler",
     "description": "Sunucu genelindeki ilkeler. Her bölüm ayrı kaydedilir.",
     "save": "Değişiklikleri kaydet",
     "saved": "Ayarlar kaydedildi.",
@@ -400,17 +399,30 @@
       "appName": "Sunucu adı",
       "appDescription": "Açıklama",
       "defaultLocale": "Varsayılan dil",
-      "thumbnailSourceLimit": "Küçük resim kaynak sınırı",
-      "thumbnailSourceLimitHint": "Palmyra'nın küçük resim oluşturduğu en büyük görsel.",
-      "thumbnailLimits": {
-        "64MiB": "64 MiB",
-        "128MiB": "128 MiB",
-        "256MiB": "256 MiB",
-        "512MiB": "512 MiB",
-        "unlimited": "Sınır yok"
-      },
       "showVersion": "Palmyra sürüm numarasını göster",
       "poweredByVisible": "“Powered by Palmyra” ibaresini göster"
+    },
+    "network": {
+      "title": "Dış adres",
+      "description": "Linklerin oluşturulduğu adres ve yerel ağdan erişim.",
+      "publicUrl": "Dış adres",
+      "publicUrlHint": "Paylaşım, e-posta ve SSO linkleri bu adresle oluşturulur. Yerel ağdan erişim çalışmaya devam eder.",
+      "lockedHint": "Sunucu ortamındaki PALMYRA_BASE_URL ile belirlenir.",
+      "proxyHint": "Cloudflare Tunnel veya ters proxy arkasında özgün Host başlığını koruyun ve PALMYRA_TRUST_PROXY değerini proxy'nin adresine ayarlayın.",
+      "lanAccess": "Yerel ağ erişimi",
+      "lanAccessHint": "Özel IP adresleri otomatik olarak kabul edilir. Yerel bağlantılar şifrelenmemiş http kullanabilir.",
+      "lanLockedHint": "Sunucu ortamındaki PALMYRA_LAN_ACCESS ile belirlenir.",
+      "lanHostnames": "Ek yerel adlar",
+      "lanHostnamesHint": "Ağınızda bu sunucuya ulaşan palmyra.lan gibi adlar. En fazla 10.",
+      "invalidUrl": "https://files.example.com gibi, yol içermeyen bir adres girin. Şifrelenmemiş http yalnızca yerel ağda kullanılabilir.",
+      "lockedError": "Dış adres PALMYRA_BASE_URL ile belirlendiği için burada değiştirilemez.",
+      "confirm": {
+        "title": "Bu adres çalışmayacak",
+        "publicBody": "Şu an {{origin}} adresinden bağlısınız. Kaydettikten sonra bu adres açılmaz. Bu adresle paylaşılmış linkler çalışmaz; devam eden yüklemeler ve yarım kalan SSO girişleri kesilir.",
+        "localBody": "Şu an {{origin}} adresinden bağlısınız. Kaydettikten sonra bu adres açılmaz. Palmyra'ya dış adresten ({{publicUrl}}) ulaşabilirsiniz. Erişiminiz kesilirse sunucu ortamına PALMYRA_LAN_ACCESS=on ekleyip yeniden başlatın (kurtarma rehberine bakın).",
+        "localBodyNoPublic": "Şu an {{origin}} adresinden bağlısınız. Kaydettikten sonra bu adres açılmaz. Erişiminiz kesilirse sunucu ortamına PALMYRA_LAN_ACCESS=on ekleyip yeniden başlatın (kurtarma rehberine bakın).",
+        "ok": "Yine de kaydet"
+      }
     },
     "security": {
       "title": "Oturum açma ve oturumlar",
@@ -475,20 +487,41 @@
       "mailEnabledHint": "Paylaşım alıcılarına ve dosya alma linki davetlerine bu sunucudan e-posta gönderilir. Yalnızca link kopyalamaya izin vermek için kapatın.",
       "mailHourly": "Saatlik link e-postası (tüm sunucu)",
       "mailHourlyHint": "Sunucunun tüm kullanıcılar için kayan bir saat içinde sıraya aldığı link e-postalarının toplamı. Sınır aşılınca gönderim saat dolana kadar bekler."
+    },
+    "logo": {
+      "title": "Logo",
+      "description": "Kenar çubuğunda, oturum açma sayfalarında ve herkese açık linklerde gösterilir.",
+      "preview": "Geçerli logo",
+      "upload": "Logo yükle",
+      "uploadHint": "PNG, JPEG veya WebP, en fazla 1 MiB. En iyi sonuç için kare bir görsel kullanın.",
+      "faviconHint": "Logo, tarayıcı sekmesinde favicon olarak da kullanılır.",
+      "reset": "Varsayılana dön",
+      "uploaded": "Logo güncellendi.",
+      "restored": "Varsayılan logo geri yüklendi.",
+      "resetDialog": {
+        "title": "Varsayılan logoya dönülsün mü?",
+        "description": "Yüklenen logo kaldırılır ve favicon dahil yeniden varsayılan logo kullanılır.",
+        "confirm": "Varsayılana dön"
+      },
+      "errors": {
+        "type": "PNG, JPEG veya WebP biçiminde bir görsel seçin.",
+        "size": "Görsel {{max}} boyutundan büyük. Daha küçük bir dosya seçin.",
+        "empty": "Dosya boş. Bir görsel seçin.",
+        "unreadable": "Görsel okunamadı. Dosya bozuk olabilir; başka bir dosya deneyin.",
+        "typeMismatch": "Dosyanın içeriği ({{detected}}) türüyle uyuşmuyor. PNG, JPEG veya WebP olarak kaydedip yeniden deneyin.",
+        "dimensions": "Görsel {{width}} × {{height}} piksel. Her kenar {{min}} ile {{max}} piksel arasında olmalı."
+      }
     }
   },
   "smtp": {
-    "pageTitle": "SMTP",
+    "pageTitle": "E-posta / SMTP",
     "pageDescription": "Davetler, şifre sıfırlamaları ve bildirimler için giden e-posta.",
-    "title": "E-posta sunucusu",
-    "description": "Palmyra e-posta olmadan da çalışır. E-posta gerektiren özellikler yapılandırılana kadar kullanılamaz.",
-    "enabledTag": "Etkin",
-    "disabledTag": "Devre dışı",
     "fields": {
-      "enabled": "E-postayı bu sunucu üzerinden gönder",
-      "host": "Ana bilgisayar",
+      "enabled": "E-posta gönder (SMTP)",
+      "host": "Sunucu adresi",
       "port": "Bağlantı noktası",
       "security": "Bağlantı güvenliği",
+      "securityNone": "Yok (şifrelemesiz)",
       "noAuth": "Sunucu kimlik doğrulaması gerektirmiyor",
       "username": "Kullanıcı adı",
       "password": "Şifre",
@@ -496,12 +529,10 @@
       "fromName": "Gönderen adı",
       "fromEmail": "Gönderen adresi",
       "allowSelfSigned": "Kendinden imzalı sertifikaya izin ver",
-      "allowSelfSignedHint": "Yalnızca kendi denetiminizdeki sunucular için. Sertifika denetimini zayıflatır."
-    },
-    "security": {
-      "starttls": "STARTTLS",
-      "implicit": "Örtük TLS",
-      "none": "Yok"
+      "allowSelfSignedHint": "Yalnızca kendi denetiminizdeki sunucular için. Sertifika denetimini zayıflatır.",
+      "enabledHint": "Açıkken Palmyra e-postaları sizin SMTP sunucunuz üzerinden gönderir.",
+      "hostHint": "Posta sunucusunun adı veya IP adresi, örneğin smtp.example.com.",
+      "fromEmailHint": "Birçok sunucu yalnızca yukarıdaki hesaba ait bir adresi kabul eder."
     },
     "password": {
       "configured": "Şifre yapılandırıldı",
@@ -523,7 +554,7 @@
       "saved": "Kayıtlı ayarları test et",
       "unsaved": "Formdaki güncel değerleri test et",
       "unsavedHint": "Form değerlerini test etmek onları kaydetmez ve kayıtlı şifreyi asla kullanmaz. Sunucu şifre gerektiriyorsa şifreyi yukarıya girin.",
-      "unsavedIncomplete": "Form değerlerini test etmek için ana bilgisayar, bağlantı noktası ve gönderen adresi girin.",
+      "unsavedIncomplete": "Form değerlerini test etmek için sunucu adresi, bağlantı noktası ve gönderen adresi girin.",
       "mode": {
         "saved": "kayıtlı ayarlar",
         "unsaved": "form değerleri"
@@ -541,12 +572,19 @@
       "incomplete": "{{mode}} ile yapılan test tamamlanmadı.",
       "duration": "{{ms}} ms içinde tamamlandı.",
       "failedAt": "Şu aşamada durdu: {{stage}} ({{mode}} test ediliyordu)."
+    },
+    "groups": {
+      "server": "Sunucu",
+      "serverHint": "Palmyra'nın e-posta göndermek için bağlandığı sunucu.",
+      "auth": "Kimlik doğrulama",
+      "authHint": "Palmyra'nın posta sunucusunda oturum açtığı hesap.",
+      "sender": "Gönderen",
+      "senderHint": "Palmyra'dan gelen iletilerin alıcıların gelen kutusunda nasıl görüneceği."
     }
   },
   "providers": {
     "title": "Kimlik sağlayıcılar",
     "description": "İnsanların OpenID Connect veya OAuth2 sağlayıcılarıyla oturum açmasına izin verin. İstemci gizli anahtarları yalnızca yazılabilir ve bir daha gösterilmez.",
-    "add": "Sağlayıcı ekle",
     "global": {
       "label": "Harici oturum açmaya izin ver",
       "hint": "Kapalıyken oturum açma sayfasında hiçbir sağlayıcı sunulmaz.",
@@ -558,10 +596,10 @@
     },
     "list": {
       "title": "Sağlayıcılar",
-      "label": "Kimlik sağlayıcılar"
+      "label": "Kimlik sağlayıcılar",
+      "available": "Hazır sağlayıcılar"
     },
     "row": {
-      "position": "{{total}} içinde {{position}}. sıra",
       "protocol": {
         "oidc": "OpenID Connect",
         "oauth2": "OAuth2"
@@ -577,25 +615,16 @@
         "configured": "İstemci gizli anahtarı yapılandırıldı",
         "missing": "İstemci gizli anahtarı yok"
       },
-      "autoProvision": {
-        "on": "Otomatik oluşturma açık",
-        "off": "Otomatik oluşturma kapalı"
-      },
-      "emailLinking": {
-        "on": "E-posta ile bağlama açık",
-        "off": "E-posta ile bağlama kapalı"
-      },
-      "linkedUsers": "Bağlı hesaplar: {{total}}",
       "drag": "Yeniden sıralamak için sürükleyin",
       "moveUp": "{{name}} sağlayıcısını yukarı taşı",
       "moveDown": "{{name}} sağlayıcısını aşağı taşı",
       "toggle": "{{name}} sağlayıcısını etkinleştir",
-      "test": "Test et",
       "testLabel": "{{name}} sağlayıcısını test et",
       "edit": "Düzenle",
       "editLabel": "{{name}} sağlayıcısını düzenle",
-      "delete": "Sil",
-      "deleteLabel": "{{name}} sağlayıcısını sil"
+      "deleteLabel": "{{name}} sağlayıcısını sil",
+      "more": "{{name}} için diğer işlemler",
+      "notConfigured": "Yapılandırılmadı"
     },
     "redirectUri": {
       "label": "Yönlendirme URI'si",
@@ -627,8 +656,7 @@
       "done": "Sağlayıcı silindi."
     },
     "editor": {
-      "createTitle": "Sağlayıcı ekle",
-      "editTitle": "{{name}} sağlayıcısını düzenle"
+      "createTitle": "Sağlayıcı ekle"
     },
     "discovery": {
       "run": "Ayarları keşfet",
@@ -712,6 +740,7 @@
         "manualLinking": "İnsanlar, bu ayarlar ne derse desin, bu sağlayıcıyı güvenlik ayarlarından her zaman elle bağlayabilir."
       },
       "redirectAfterCreate": "Yönlendirme URI'si, sağlayıcı oluşturulduktan sonra gösterilir.",
+      "createdNotice": "{{name}} eklendi. Aşağıdaki yönlendirme URI'sini sağlayıcınıza girin.",
       "create": "Sağlayıcı ekle",
       "save": "Değişiklikleri kaydet",
       "validation": {
@@ -721,7 +750,8 @@
         "slugTaken": "Bu slug başka bir sağlayıcı tarafından zaten kullanılıyor.",
         "rejected": "Sunucu bu değeri reddetti."
       }
-    }
+    },
+    "addCustom": "Özel sağlayıcı ekle"
   },
   "passwordLogin": {
     "title": "Şifreyle oturum açma",

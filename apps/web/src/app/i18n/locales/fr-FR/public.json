@@ -25,15 +25,10 @@
   "actions": {
     "download": "Télécharger",
     "downloadNamed": "Télécharger {{name}}",
-    "preview": "Aperçu de {{name}}",
-    "close": "Fermer",
     "reopen": "Rouvrir",
     "downloadAll": "Tout télécharger",
     "downloadSelected": "Télécharger la sélection",
     "clearSelection": "Effacer la sélection"
-  },
-  "preview": {
-    "unavailable": "Ce fichier ne peut pas être affiché ici. Téléchargez-le plutôt."
   },
   "empty": {
     "title": "Ce partage ne contient aucun fichier",

@@ -47,7 +47,7 @@
     "unlimited": "Bez limitu"
   },
   "storage": {
-    "usedOf": "{{used}} z {{quota}}",
+    "usedOf": "{{used}} / {{quota}}",
     "usedOfUnlimited": "{{used}} · Bez limitu",
     "overQuota": "Przekroczony limit",
     "usageLabel": "Wykorzystanie miejsca"
@@ -65,14 +65,12 @@
     "showing": "Pokazano {{shown}}",
     "showingOf": "Pokazano {{shown}} z {{total}}",
     "pageSize": "Wierszy na stronę",
-    "perPage": "{{size}} na stronę",
+    "perPage": "{{size}} / stronę",
     "first": "Pierwsza strona",
     "previous": "Poprzednia",
     "next": "Następna"
   },
   "users": {
-    "title": "Użytkownicy",
-    "description": "Twórz konta, zarządzaj dostępem i sprawdzaj wykorzystanie miejsca w tej instancji.",
     "views": {
       "label": "Użytkownicy lub zaproszenia",
       "users": "Użytkownicy",
@@ -84,9 +82,9 @@
     "neverSignedIn": "Nigdy",
     "columns": {
       "user": "Użytkownik",
+      "email": "E-mail",
       "role": "Rola",
       "status": "Status",
-      "security": "Konto",
       "storage": "Miejsce",
       "lastSignIn": "Ostatnie logowanie",
       "actions": "Akcje"
@@ -94,6 +92,8 @@
     "actions": {
       "label": "Akcje dla {{name}}",
       "view": "Pokaż szczegóły",
+      "makeAdmin": "Nadaj rolę administratora",
+      "makeUser": "Zmień na zwykłego użytkownika",
       "activate": "Aktywuj ponownie",
       "deactivate": "Dezaktywuj",
       "unlock": "Odblokuj"
@@ -106,7 +106,8 @@
     "notice": {
       "activated": "Użytkownik został aktywowany ponownie.",
       "deactivated": "Użytkownik został dezaktywowany.",
-      "unlocked": "Konto zostało odblokowane."
+      "unlocked": "Konto zostało odblokowane.",
+      "roleChanged": "Rola została zmieniona. Użytkownik został wylogowany wszędzie."
     },
     "empty": {
       "filtered": "Żaden użytkownik nie pasuje do tych filtrów.",
@@ -144,8 +145,7 @@
       "locale": "Język",
       "instanceLocale": "Domyślny dla instancji",
       "password": "Hasło tymczasowe",
-      "passwordHintLocal": "Użytkownik loguje się tym hasłem. Przekaż je bezpiecznym kanałem.",
-      "passwordHintSso": "Opcjonalne. Zostaw puste, aby utworzyć konto bez lokalnego hasła, do logowania przez zewnętrznego dostawcę.",
+      "passwordHintLocal": "Wymagane. Użytkownik loguje się tym tymczasowym hasłem; przekaż je bezpiecznym kanałem.",
       "requirePasswordChange": "Wymagaj nowego hasła przy pierwszym logowaniu",
       "active": "Konto jest aktywne",
       "quota": "Limit miejsca",
@@ -385,7 +385,6 @@
     }
   },
   "settings": {
-    "title": "Bezpieczeństwo i zasady",
     "description": "Zasady dla całej instancji. Każda sekcja zapisuje się osobno.",
     "save": "Zapisz zmiany",
     "saved": "Ustawienia zapisane.",
@@ -402,17 +401,30 @@
       "appName": "Nazwa instancji",
       "appDescription": "Opis",
       "defaultLocale": "Język domyślny",
-      "thumbnailSourceLimit": "Limit źródła miniatur",
-      "thumbnailSourceLimitHint": "Największy obraz, dla którego Palmyra tworzy miniaturę.",
-      "thumbnailLimits": {
-        "64MiB": "64 MiB",
-        "128MiB": "128 MiB",
-        "256MiB": "256 MiB",
-        "512MiB": "512 MiB",
-        "unlimited": "Bez limitu"
-      },
       "showVersion": "Pokazuj numer wersji Palmyra",
       "poweredByVisible": "Pokazuj „Powered by Palmyra”"
+    },
+    "network": {
+      "title": "Adres publiczny",
+      "description": "Adres, z którym tworzone są linki, oraz dostęp z sieci lokalnej.",
+      "publicUrl": "Publiczny URL",
+      "publicUrlHint": "Linki udostępniania, e-mail i SSO są tworzone z tym adresem. Dostęp z sieci lokalnej nadal działa.",
+      "lockedHint": "Ustawiony przez PALMYRA_BASE_URL w środowisku serwera.",
+      "proxyHint": "Za Cloudflare Tunnel lub odwrotnym proxy zachowaj oryginalny nagłówek Host i ustaw PALMYRA_TRUST_PROXY na adres proxy.",
+      "lanAccess": "Dostęp z sieci lokalnej",
+      "lanAccessHint": "Prywatne adresy IP są akceptowane automatycznie. Połączenia lokalne mogą używać nieszyfrowanego http.",
+      "lanLockedHint": "Ustawione przez PALMYRA_LAN_ACCESS w środowisku serwera.",
+      "lanHostnames": "Dodatkowe nazwy lokalne",
+      "lanHostnamesHint": "Nazwy takie jak palmyra.lan, które prowadzą do tego serwera w Twojej sieci. Maksymalnie 10.",
+      "invalidUrl": "Wpisz adres bez ścieżki, np. https://files.example.com. Nieszyfrowane http jest dozwolone tylko w sieci lokalnej.",
+      "lockedError": "Adres publiczny jest ustawiony przez PALMYRA_BASE_URL i nie można go tu zmienić.",
+      "confirm": {
+        "title": "Ten adres przestanie działać",
+        "publicBody": "Połączono przez {{origin}}. Po zapisaniu ten adres nie będzie się otwierał. Linki udostępnione z tym adresem przestaną działać, a trwające przesyłanie i niedokończone logowania SSO zostaną przerwane.",
+        "localBody": "Połączono przez {{origin}}. Po zapisaniu ten adres nie będzie się otwierał. Palmyra będzie dostępna pod adresem publicznym ({{publicUrl}}). Jeśli stracisz dostęp, ustaw PALMYRA_LAN_ACCESS=on w środowisku serwera i uruchom go ponownie (zobacz przewodnik odzyskiwania).",
+        "localBodyNoPublic": "Połączono przez {{origin}}. Po zapisaniu ten adres nie będzie się otwierał. Jeśli stracisz dostęp, ustaw PALMYRA_LAN_ACCESS=on w środowisku serwera i uruchom go ponownie (zobacz przewodnik odzyskiwania).",
+        "ok": "Zapisz mimo to"
+      }
     },
     "security": {
       "title": "Logowanie i sesje",
@@ -477,20 +489,41 @@
       "mailEnabledHint": "Odbiorcy udostępnień oraz osoby zapraszane przez linki do odbioru otrzymują e-maile z tego serwera. Wyłącz, aby pozwolić tylko na kopiowanie linków.",
       "mailHourly": "E-maile z linkami na godzinę (cały serwer)",
       "mailHourlyHint": "Wszystkie e-maile z linkami, które serwer kolejkuje w ruchomej godzinie, łącznie dla wszystkich użytkowników. Po przekroczeniu wysyłanie czeka, aż godzina minie."
+    },
+    "logo": {
+      "title": "Logo",
+      "description": "Wyświetlane na pasku bocznym, na stronach logowania i w linkach publicznych.",
+      "preview": "Bieżące logo",
+      "upload": "Prześlij logo",
+      "uploadHint": "PNG, JPEG lub WebP, do 1 MiB. Najlepiej sprawdza się kwadratowy obraz.",
+      "faviconHint": "Logo jest też używane jako favikona na karcie przeglądarki.",
+      "reset": "Przywróć domyślne",
+      "uploaded": "Logo zostało zaktualizowane.",
+      "restored": "Przywrócono domyślne logo.",
+      "resetDialog": {
+        "title": "Przywrócić domyślne logo?",
+        "description": "Przesłane logo zostanie usunięte i ponownie będzie używane domyślne logo, również jako favikona.",
+        "confirm": "Przywróć"
+      },
+      "errors": {
+        "type": "Wybierz obraz PNG, JPEG lub WebP.",
+        "size": "Obraz jest większy niż {{max}}. Wybierz mniejszy plik.",
+        "empty": "Plik jest pusty. Wybierz obraz.",
+        "unreadable": "Nie udało się odczytać obrazu. Plik może być uszkodzony; spróbuj innego.",
+        "typeMismatch": "Zawartość pliku ({{detected}}) nie pasuje do jego typu. Zapisz go jako PNG, JPEG lub WebP i spróbuj ponownie.",
+        "dimensions": "Obraz ma {{width}} × {{height}} pikseli. Każdy bok musi mieć od {{min}} do {{max}} pikseli."
+      }
     }
   },
   "smtp": {
-    "pageTitle": "SMTP",
+    "pageTitle": "E-mail / SMTP",
     "pageDescription": "Poczta wychodząca dla zaproszeń, resetów haseł i powiadomień.",
-    "title": "Serwer poczty",
-    "description": "Palmyra działa bez poczty e-mail. Funkcje, które jej potrzebują, pozostają niedostępne do czasu konfiguracji.",
-    "enabledTag": "Włączone",
-    "disabledTag": "Wyłączone",
     "fields": {
-      "enabled": "Wysyłaj e-maile przez ten serwer",
+      "enabled": "Wysyłaj e-maile (SMTP)",
       "host": "Host",
       "port": "Port",
       "security": "Zabezpieczenie połączenia",
+      "securityNone": "Brak (bez szyfrowania)",
       "noAuth": "Serwer nie wymaga uwierzytelniania",
       "username": "Nazwa użytkownika",
       "password": "Hasło",
@@ -498,12 +531,10 @@
       "fromName": "Nazwa nadawcy",
       "fromEmail": "Adres nadawcy",
       "allowSelfSigned": "Zezwalaj na certyfikat z podpisem własnym",
-      "allowSelfSignedHint": "Tylko dla serwerów, które kontrolujesz. Osłabia weryfikację certyfikatów."
-    },
-    "security": {
-      "starttls": "STARTTLS",
-      "implicit": "Niejawny TLS",
-      "none": "Brak"
+      "allowSelfSignedHint": "Tylko dla serwerów, które kontrolujesz. Osłabia weryfikację certyfikatów.",
+      "enabledHint": "Po włączeniu Palmyra wysyła wiadomości e-mail przez Twój serwer SMTP.",
+      "hostHint": "Nazwa lub adres IP serwera poczty, na przykład smtp.example.com.",
+      "fromEmailHint": "Wiele serwerów akceptuje tylko adres należący do powyższego konta."
     },
     "password": {
       "configured": "Hasło skonfigurowane",
@@ -543,12 +574,19 @@
       "incomplete": "Test nie został ukończony (test z użyciem: {{mode}}).",
       "duration": "Zakończono w {{ms}} ms.",
       "failedAt": "Zatrzymano na etapie: {{stage}} (test z użyciem: {{mode}})."
+    },
+    "groups": {
+      "server": "Serwer",
+      "serverHint": "Miejsce, z którym Palmyra łączy się, aby wysyłać e-maile.",
+      "auth": "Uwierzytelnianie",
+      "authHint": "Konto, którym Palmyra loguje się do serwera poczty.",
+      "sender": "Nadawca",
+      "senderHint": "Jak wiadomości od Palmyra wyglądają w skrzynkach odbiorczych odbiorców."
     }
   },
   "providers": {
     "title": "Dostawcy tożsamości",
     "description": "Pozwól użytkownikom logować się za pomocą dostawców OpenID Connect lub OAuth2. Sekrety klienta są tylko do zapisu i nigdy nie są ponownie wyświetlane.",
-    "add": "Dodaj dostawcę",
     "global": {
       "label": "Zezwalaj na logowanie zewnętrzne",
       "hint": "Gdy wyłączone, na stronie logowania nie jest oferowany żaden dostawca.",
@@ -560,10 +598,10 @@
     },
     "list": {
       "title": "Dostawcy",
-      "label": "Dostawcy tożsamości"
+      "label": "Dostawcy tożsamości",
+      "available": "Wbudowani dostawcy"
     },
     "row": {
-      "position": "Pozycja {{position}} z {{total}}",
       "protocol": {
         "oidc": "OpenID Connect",
         "oauth2": "OAuth2"
@@ -579,25 +617,16 @@
         "configured": "Skonfigurowano sekret klienta",
         "missing": "Brak sekretu klienta"
       },
-      "autoProvision": {
-        "on": "Automatyczne tworzenie włączone",
-        "off": "Automatyczne tworzenie wyłączone"
-      },
-      "emailLinking": {
-        "on": "Łączenie przez e-mail włączone",
-        "off": "Łączenie przez e-mail wyłączone"
-      },
-      "linkedUsers": "Powiązane konta: {{total}}",
       "drag": "Przeciągnij, aby zmienić kolejność",
       "moveUp": "Przesuń {{name}} w górę",
       "moveDown": "Przesuń {{name}} w dół",
       "toggle": "Włącz {{name}}",
-      "test": "Testuj",
       "testLabel": "Testuj {{name}}",
       "edit": "Edytuj",
       "editLabel": "Edytuj {{name}}",
-      "delete": "Usuń",
-      "deleteLabel": "Usuń {{name}}"
+      "deleteLabel": "Usuń {{name}}",
+      "more": "Więcej działań dla: {{name}}",
+      "notConfigured": "Nieskonfigurowany"
     },
     "redirectUri": {
       "label": "URI przekierowania",
@@ -631,8 +660,7 @@
       "done": "Usunięto dostawcę."
     },
     "editor": {
-      "createTitle": "Dodaj dostawcę",
-      "editTitle": "Edytuj {{name}}"
+      "createTitle": "Dodaj dostawcę"
     },
     "discovery": {
       "run": "Wykryj ustawienia",
@@ -716,6 +744,7 @@
         "manualLinking": "Użytkownicy zawsze mogą ręcznie połączyć tego dostawcę w ustawieniach zabezpieczeń, niezależnie od tych ustawień."
       },
       "redirectAfterCreate": "URI przekierowania pojawi się po utworzeniu dostawcy.",
+      "createdNotice": "Dodano {{name}}. Wpisz poniższy URI przekierowania u swojego dostawcy.",
       "create": "Dodaj dostawcę",
       "save": "Zapisz zmiany",
       "validation": {
@@ -725,7 +754,8 @@
         "slugTaken": "Ten slug jest już używany przez innego dostawcę.",
         "rejected": "Serwer odrzucił tę wartość."
       }
-    }
+    },
+    "addCustom": "Dodaj własnego dostawcę"
   },
   "passwordLogin": {
     "title": "Logowanie hasłem",

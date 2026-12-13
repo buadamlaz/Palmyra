@@ -1,7 +1,8 @@
-import { Button, Flex, Skeleton, theme, Typography } from "antd";
+import { Button, Flex, message, Skeleton, theme, Typography } from "antd";
 import {
   IconDatabase,
   IconMail,
+  IconPlus,
   IconSettings,
   IconShield,
   IconUserCheck,
@@ -10,9 +11,12 @@ import { type ReactNode, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useLocation } from "react-router";
 import { ErrorAlert } from "../../../shared/errors";
-import { useProviders, useSettings } from "../api/queries";
+import { useProviderPresets, useProviders, useSettings } from "../api/queries";
 import { GeneralSettingsForm } from "../components/GeneralSettingsForm";
+import { LogoSettings } from "../components/LogoSettings";
+import { NetworkSettingsForm } from "../components/NetworkSettingsForm";
 import { PasswordLoginPanel } from "../components/PasswordLoginPanel";
+import { PresetRow } from "../components/PresetRow";
 import { ProviderEditor, type ProviderEditorTarget } from "../components/ProviderEditor";
 import { ProviderList } from "../components/ProviderList";
 import { ProvidersGlobalToggle } from "../components/ProvidersGlobalToggle";
@@ -68,14 +72,26 @@ function ProvidersGroup() {
   const { t } = useTranslation("admin");
   const { token } = theme.useToken();
   const providers = useProviders();
+  const presets = useProviderPresets(true);
   const [editor, setEditor] = useState<ProviderEditorTarget | null>(null);
+  const [created, setCreated] = useState<string | null>(null);
+  const [toast, toastHolder] = message.useMessage();
+
+  // Built-in providers that are not set up yet are listed too, off, as in v3.
+  const configured = providers.data?.items ?? [];
+  const available = (presets.data?.items ?? []).filter(
+    (preset, index, all) =>
+      preset.preset !== "generic" &&
+      all.findIndex((other) => other.preset === preset.preset) === index &&
+      !configured.some((provider) => provider.preset === preset.preset),
+  );
 
   let list: ReactNode;
   if (providers.isPending) {
     list = <Skeleton active paragraph={{ rows: 4 }} />;
   } else if (providers.isError) {
     list = <ErrorAlert error={providers.error} />;
-  } else if (providers.data.items.length === 0) {
+  } else if (configured.length === 0 && available.length === 0) {
     list = (
       <Flex
         vertical
@@ -94,12 +110,34 @@ function ProvidersGroup() {
     );
   } else {
     list = (
-      <ProviderList
-        providers={providers.data.items}
-        onEdit={(provider) => {
-          setEditor({ mode: "edit", provider });
-        }}
-      />
+      <Flex vertical gap={0}>
+        {configured.length === 0 ? null : (
+          <ProviderList
+            providers={configured}
+            created={created}
+            onEdit={(provider) => {
+              setEditor({ mode: "edit", provider });
+            }}
+          />
+        )}
+        {available.length === 0 ? null : (
+          <ul
+            aria-label={t("providers.list.available")}
+            data-testid="provider-preset-list"
+            style={{ margin: 0, padding: 0 }}
+          >
+            {available.map((preset) => (
+              <PresetRow
+                key={preset.preset}
+                preset={preset}
+                onConfigure={(chosen, enable) => {
+                  setEditor({ mode: "create", preset: chosen, enable });
+                }}
+              />
+            ))}
+          </ul>
+        )}
+      </Flex>
     );
   }
 
@@ -109,28 +147,38 @@ function ProvidersGroup() {
         title={t("providers.list.title")}
         testId="providers-section"
         extra={
-          <Button
-            type="primary"
-            onClick={() => {
-              setEditor({ mode: "create" });
-            }}
-          >
-            {t("providers.add")}
-          </Button>
+          editor === null ? (
+            <Button
+              icon={<IconPlus {...ICON} />}
+              onClick={() => {
+                setEditor({ mode: "create" });
+              }}
+            >
+              {t("providers.addCustom")}
+            </Button>
+          ) : undefined
         }
       >
-        <Flex vertical gap={token.margin}>
-          <ProvidersGlobalToggle />
-          {list}
-        </Flex>
+        {editor === null ? (
+          <Flex vertical gap={token.margin}>
+            <ProvidersGlobalToggle />
+            {list}
+          </Flex>
+        ) : (
+          <ProviderEditor
+            target={editor}
+            onClose={() => {
+              setEditor(null);
+            }}
+            onCreated={(id, name) => {
+              setCreated(id);
+              void toast.success(t("providers.form.createdNotice", { name }));
+            }}
+          />
+        )}
       </Section>
+      {toastHolder}
       <PasswordLoginPanel />
-      <ProviderEditor
-        target={editor}
-        onClose={() => {
-          setEditor(null);
-        }}
-      />
     </>
   );
 }
@@ -190,14 +238,25 @@ export function AdminSettingsPage({ locales }: AdminSettingsPageProps) {
       title: t("settings.general.title"),
       description: t("settings.general.description"),
       body: () => (
-        <SettingsLoader
-          group="general"
-          title={t("settings.general.title")}
-          description={t("settings.general.description")}
-          testId="settings-general"
-        >
-          {(settings) => <GeneralSettingsForm settings={settings} locales={locales} />}
-        </SettingsLoader>
+        <>
+          <SettingsLoader
+            group="general"
+            title={t("settings.general.title")}
+            description={t("settings.general.description")}
+            testId="settings-general"
+          >
+            {(settings) => <GeneralSettingsForm settings={settings} locales={locales} />}
+          </SettingsLoader>
+          <LogoSettings />
+          <SettingsLoader
+            group="network"
+            title={t("settings.network.title")}
+            description={t("settings.network.description")}
+            testId="settings-network"
+          >
+            {(settings) => <NetworkSettingsForm settings={settings} />}
+          </SettingsLoader>
+        </>
       ),
     },
     email: {

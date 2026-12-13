@@ -26,4 +26,5 @@ export interface PasswordChange {
   newPassword: string;
 }
 
-export type PreferenceChange = { theme: ThemeOption } | { accent: string } | { locale: string };
+export type PreferenceChange =
+  { theme: ThemeOption } | { accent: string } | { locale: string } | { localeFollowsDefault: true };

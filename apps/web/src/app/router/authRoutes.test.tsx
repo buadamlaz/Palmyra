@@ -161,6 +161,7 @@ describe("component_setup_completion_reconciles", () => {
         email: "ada@example.test",
         password: "correct horse battery",
         locale: "en-US",
+        publicUrl: "http://localhost:3000",
       },
     ]);
     expect(queryClient.getQueryData(qk.bootstrap())).toMatchObject({ setupCompleted: true });

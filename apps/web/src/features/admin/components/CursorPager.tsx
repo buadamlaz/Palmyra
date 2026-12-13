@@ -48,7 +48,8 @@ export function CursorPager({
         <Select<number>
           aria-label={t("pager.pageSize")}
           value={limit}
-          style={{ width: 130 }}
+          style={{ width: 150 }}
+          popupMatchSelectWidth={false}
           options={PAGE_SIZES.map((size) => ({
             value: size,
             label: t("pager.perPage", { size }),

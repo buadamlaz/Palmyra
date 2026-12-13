@@ -2,7 +2,6 @@
   "pageTitle": "Mina filer",
   "actions": {
     "createFolder": "Skapa mapp",
-    "preview": "Förhandsgranska",
     "download": "Ladda ned",
     "rename": "Byt namn",
     "move": "Flytta",
@@ -41,7 +40,8 @@
   },
   "selection": {
     "count": "Markerade: {{count}}",
-    "clear": "Avmarkera"
+    "clear": "Avmarkera",
+    "label": "Åtgärder för markeringen"
   },
   "name": {
     "label": "Namn",
@@ -73,9 +73,6 @@
     "sharesWarning": "Dessa delningar kommer att förlora objekt:",
     "partial": "Vissa objekt kunde inte tas bort. Listan har uppdaterats.",
     "submit": "Ta bort"
-  },
-  "preview": {
-    "unavailable": "Den här filtypen kan inte förhandsgranskas. Ladda ned den för att öppna den."
   },
   "description": {
     "label": "Beskrivning av {{name}}",

@@ -30,12 +30,13 @@ export type PublicLinkSettings = Schemas["PublicLinkSettings"];
 export type PublicLinkPatch = Schemas["PublicLinkPatch"];
 export type SmtpSettings = Schemas["SmtpSettings"];
 export type SmtpPatch = Schemas["SmtpPatch"];
+export type NetworkSettings = Schemas["NetworkSettings"];
+export type NetworkPatch = Schemas["NetworkPatch"];
 export type SmtpSecurity = Schemas["SmtpSecurity"];
 export type SmtpTestRequest = Schemas["SmtpTestRequest"];
 export type SmtpTestResult = Schemas["SmtpTestResult"];
 export type SmtpTestStage = Schemas["SmtpTestStage"];
 export type SmtpUnsavedSettings = Schemas["SmtpUnsavedSettings"];
-export type ThumbnailSourceLimit = Schemas["ThumbnailSourceLimitName"];
 
 export type Provider = Schemas["ProviderItem"];
 export type ProviderPage = Schemas["Page_ProviderItem"];
@@ -82,14 +83,6 @@ export const INVITE_STATUSES = [
   "revoked",
   "expired",
 ] as const satisfies readonly InviteStatus[];
-
-export const THUMBNAIL_LIMITS = [
-  "64MiB",
-  "128MiB",
-  "256MiB",
-  "512MiB",
-  "unlimited",
-] as const satisfies readonly ThumbnailSourceLimit[];
 
 export const SMTP_SECURITY_MODES = [
   "starttls",

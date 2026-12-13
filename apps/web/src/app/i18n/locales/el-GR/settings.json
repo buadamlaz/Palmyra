@@ -42,10 +42,13 @@
         "rose": "Ροζ",
         "slate": "Σχιστόλιθος"
       }
-    },
-    "locale": {
-      "label": "Γλώσσα"
     }
+  },
+  "language": {
+    "title": "Γλώσσα",
+    "description": "Η γλώσσα που χρησιμοποιεί το Palmyra για εσάς σε κάθε συσκευή και στα e-mail σας.",
+    "label": "Γλώσσα",
+    "siteDefault": "Προεπιλογή ιστότοπου ({{name}})"
   },
   "security": {
     "password": {

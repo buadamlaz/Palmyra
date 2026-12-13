@@ -7,9 +7,9 @@
   "email_verification.expiry": "Ten link wygaśnie za {{ expiry_minutes }} minut.",
   "email_verification.subject": "Zweryfikuj swój adres e-mail {{ app_name }}",
   "invite.action": "Przyjmij zaproszenie",
-  "invite.body": "{{ inviter_name }} zaprosił Cię do {{ app_name }}.",
+  "invite.body": "{{ inviter_name }} zaprasza Cię do {{ app_name }}.",
   "invite.expiry": "To zaproszenie wygaśnie za {{ expiry_hours }} godzin.",
-  "invite.subject": "{{ inviter_name }} zaprosił Cię do {{ app_name }}",
+  "invite.subject": "{{ inviter_name }} zaprasza Cię do {{ app_name }}",
   "password_reset.action": "Zresetuj hasło",
   "password_reset.body": "Otrzymaliśmy prośbę o zresetowanie hasła do Twojego konta {{ app_name }}.",
   "password_reset.expiry": "Ten link wygaśnie za {{ expiry_minutes }} minut.",
@@ -20,7 +20,7 @@
   "reverse_share_invite.password": "Ta strona przesyłania jest chroniona hasłem. Poproś o nie nadawcę; hasła nigdy nie są wysyłane e-mailem.",
   "reverse_share_invite.subject": "{{ sender_name }} zaprasza Cię do przesłania plików w {{ app_name }}",
   "reverse_share_owner_notify.action": "Przejrzyj przesłane pliki",
-  "reverse_share_owner_notify.body": "{{ uploader_name }} przesłał pliki przez Twój link do odbioru „{{ link_name }}”.",
+  "reverse_share_owner_notify.body": "Otrzymano pliki od {{ uploader_name }} przez Twój link do odbioru „{{ link_name }}”.",
   "reverse_share_owner_notify.files": "Pliki ({{ file_count }}): {{ file_names }}",
   "reverse_share_owner_notify.subject": "Nowe przesłanie do „{{ link_name }}” w {{ app_name }}",
   "security_notification.action": "Sprawdź bezpieczeństwo konta",
@@ -30,8 +30,8 @@
   "security_notification.event.two_factor_enabled": "Uwierzytelnianie dwuskładnikowe zostało włączone na Twoim koncie {{ app_name }}.",
   "security_notification.subject": "Powiadomienie o bezpieczeństwie konta {{ app_name }}",
   "share_recipient_notify.action": "Otwórz udostępnione pliki",
-  "share_recipient_notify.body": "{{ sender_name }} udostępnił Ci „{{ share_name }}”.",
+  "share_recipient_notify.body": "{{ sender_name }} udostępnia Ci „{{ share_name }}”.",
   "share_recipient_notify.files": "Pliki ({{ file_count }}): {{ file_names }}",
   "share_recipient_notify.password": "Ten link jest chroniony hasłem. Poproś o nie nadawcę; hasła nigdy nie są wysyłane e-mailem.",
-  "share_recipient_notify.subject": "{{ sender_name }} udostępnił Ci pliki w {{ app_name }}"
+  "share_recipient_notify.subject": "{{ sender_name }} udostępnia Ci pliki w {{ app_name }}"
 }

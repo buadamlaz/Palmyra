@@ -71,8 +71,6 @@
     "reverseShareSession": "Din uppladdningssession har avslutats. Öppna länken igen.",
     "batchDeleteFailed": "Inget av de markerade objekten kunde tas bort.",
     "rangeNotSatisfiable": "Den begärda delen av filen är inte tillgänglig. Starta nedladdningen igen.",
-    "previewUnsupported": "Den här filtypen kan inte förhandsgranskas. Ladda ned den för att öppna den.",
-    "previewTooLarge": "Filen är för stor för att förhandsgranskas. Ladda ned den för att se hela.",
     "storageUnavailable": "Fillagringen är tillfälligt otillgänglig. Försök igen senare.",
     "storageFull": "Serverns lagring är full. Kontakta administratören.",
     "quotaExceeded": "Det här skulle överskrida din lagringskvot. Frigör utrymme eller be administratören att höja den.",
@@ -147,6 +145,12 @@
     "proxyTimeout": "Proxyn fick tidsgräns i väntan på Palmyra. Försök igen om en stund.",
     "unexpectedResponse": "Servern skickade ett oväntat svar. Försök igen och kontakta administratören med begärans ID om det fortsätter.",
     "unexpected": "Palmyra kunde inte slutföra åtgärden. Om problemet kvarstår, kontakta administratören och ange uppgifterna nedan.",
-    "archiveTooLarge": "Urvalet har för många filer för en ZIP. Välj färre."
+    "archiveTooLarge": "Urvalet har för många filer för en ZIP. Välj färre.",
+    "brandingImageInvalid": "Bilden kunde inte läsas eller är inte av den angivna typen.",
+    "brandingImageDimensions": "Bildens bredd eller höjd ligger utanför det tillåtna intervallet.",
+    "brandingImageTooLarge": "Bilden är större än servern tillåter.",
+    "hostNotAllowed": "Palmyra tar inte emot förfrågningar på den här adressen. Öppna den via den offentliga eller lokala adressen.",
+    "publicUrlLocked": "Den offentliga adressen anges i servermiljön och kan inte ändras här.",
+    "providerPublicUrlOnly": "Enkel inloggning (SSO) är bara tillgänglig på den offentliga adressen."
   }
 }

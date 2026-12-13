@@ -130,7 +130,7 @@
   "fields": {
     "help": "Что запрашивает страница загрузки.",
     "name": "Имя",
-    "email": "Эл. почта",
+    "email": "Электронная почта",
     "note": "Заметка"
   },
   "policy": {
@@ -156,8 +156,6 @@
     "anonymous": "Аноним",
     "receivedAt": "Получено",
     "noFiles": "Пока ничего не получено",
-    "preview": "Открыть",
-    "previewNamed": "Открыть {{name}}",
     "download": "Скачать",
     "downloadNamed": "Скачать {{name}}",
     "downloadAll": "Скачать всё (ZIP)",

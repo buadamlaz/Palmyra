@@ -47,7 +47,7 @@
     "unlimited": "무제한"
   },
   "storage": {
-    "usedOf": "{{quota}} 중 {{used}}",
+    "usedOf": "{{used}} / {{quota}}",
     "usedOfUnlimited": "{{used}} · 무제한",
     "overQuota": "할당량 초과",
     "usageLabel": "저장 공간 사용량"
@@ -65,14 +65,12 @@
     "showing": "{{shown}}개 표시 중",
     "showingOf": "{{total}}개 중 {{shown}}개 표시 중",
     "pageSize": "페이지당 행 수",
-    "perPage": "페이지당 {{size}}개",
+    "perPage": "{{size}}개 / 페이지",
     "first": "첫 페이지",
     "previous": "이전",
     "next": "다음"
   },
   "users": {
-    "title": "사용자",
-    "description": "계정을 만들고, 액세스를 관리하고, 이 인스턴스의 저장 공간을 확인하세요.",
     "views": {
       "label": "사용자 또는 초대",
       "users": "사용자",
@@ -84,9 +82,9 @@
     "neverSignedIn": "없음",
     "columns": {
       "user": "사용자",
+      "email": "이메일",
       "role": "역할",
       "status": "상태",
-      "security": "계정",
       "storage": "저장 공간",
       "lastSignIn": "마지막 로그인",
       "actions": "작업"
@@ -94,6 +92,8 @@
     "actions": {
       "label": "{{name}} 작업",
       "view": "상세 보기",
+      "makeAdmin": "관리자로 지정",
+      "makeUser": "일반 사용자로 변경",
       "activate": "다시 활성화",
       "deactivate": "비활성화",
       "unlock": "잠금 해제"
@@ -106,7 +106,8 @@
     "notice": {
       "activated": "사용자를 다시 활성화했습니다.",
       "deactivated": "사용자를 비활성화했습니다.",
-      "unlocked": "계정 잠금을 해제했습니다."
+      "unlocked": "계정 잠금을 해제했습니다.",
+      "roleChanged": "역할을 변경했습니다. 사용자가 모든 곳에서 로그아웃되었습니다."
     },
     "empty": {
       "filtered": "이 필터와 일치하는 사용자가 없습니다.",
@@ -144,8 +145,7 @@
       "locale": "언어",
       "instanceLocale": "인스턴스 기본값",
       "password": "임시 비밀번호",
-      "passwordHintLocal": "사용자는 이 비밀번호로 로그인합니다. 안전한 경로로 전달하세요.",
-      "passwordHintSso": "선택 사항입니다. 비워 두면 외부 제공자로 로그인하는, 로컬 비밀번호가 없는 계정이 만들어집니다.",
+      "passwordHintLocal": "필수입니다. 사용자는 이 임시 비밀번호로 로그인합니다. 안전한 경로로 공유하세요.",
       "requirePasswordChange": "첫 로그인 시 새 비밀번호 요구",
       "active": "계정 활성화",
       "quota": "저장 공간 할당량",
@@ -382,7 +382,6 @@
     }
   },
   "settings": {
-    "title": "보안 및 정책",
     "description": "인스턴스 전체에 적용되는 정책입니다. 각 섹션은 따로 저장됩니다.",
     "save": "변경 사항 저장",
     "saved": "설정을 저장했습니다.",
@@ -399,17 +398,30 @@
       "appName": "인스턴스 이름",
       "appDescription": "설명",
       "defaultLocale": "기본 언어",
-      "thumbnailSourceLimit": "썸네일 원본 크기 제한",
-      "thumbnailSourceLimitHint": "Palmyra가 썸네일을 생성하는 가장 큰 이미지입니다.",
-      "thumbnailLimits": {
-        "64MiB": "64 MiB",
-        "128MiB": "128 MiB",
-        "256MiB": "256 MiB",
-        "512MiB": "512 MiB",
-        "unlimited": "제한 없음"
-      },
       "showVersion": "Palmyra 버전 번호 표시",
       "poweredByVisible": "“Powered by Palmyra” 표시"
+    },
+    "network": {
+      "title": "공개 주소",
+      "description": "링크를 만들 때 사용하는 주소와 로컬 네트워크에서의 접근.",
+      "publicUrl": "공개 URL",
+      "publicUrlHint": "공유, 이메일, SSO 링크는 이 주소로 만들어집니다. 로컬 네트워크 접근은 계속 작동합니다.",
+      "lockedHint": "서버 환경의 PALMYRA_BASE_URL로 설정되었습니다.",
+      "proxyHint": "Cloudflare Tunnel이나 리버스 프록시 뒤에서는 원래 Host 헤더를 유지하고 PALMYRA_TRUST_PROXY를 프록시 주소로 설정하세요.",
+      "lanAccess": "로컬 네트워크 접근",
+      "lanAccessHint": "사설 IP 주소는 자동으로 허용됩니다. 로컬 연결은 암호화되지 않은 http를 사용할 수 있습니다.",
+      "lanLockedHint": "서버 환경의 PALMYRA_LAN_ACCESS로 설정됩니다.",
+      "lanHostnames": "추가 로컬 이름",
+      "lanHostnamesHint": "네트워크에서 이 서버로 연결되는 palmyra.lan 같은 이름. 최대 10개.",
+      "invalidUrl": "https://files.example.com처럼 경로가 없는 주소를 입력하세요. 암호화되지 않은 http는 로컬 네트워크에서만 사용할 수 있습니다.",
+      "lockedError": "공개 주소는 PALMYRA_BASE_URL로 설정되어 여기서 변경할 수 없습니다.",
+      "confirm": {
+        "title": "이 주소는 더 이상 작동하지 않습니다",
+        "publicBody": "현재 {{origin}}(으)로 연결되어 있습니다. 저장하면 이 주소는 열리지 않습니다. 이 주소로 공유한 링크는 작동하지 않으며, 진행 중인 업로드와 완료되지 않은 SSO 로그인은 중단됩니다.",
+        "localBody": "현재 {{origin}}(으)로 연결되어 있습니다. 저장하면 이 주소는 열리지 않습니다. 공개 주소({{publicUrl}})에서 Palmyra에 접속할 수 있습니다. 접속할 수 없게 되면 서버 환경에 PALMYRA_LAN_ACCESS=on을 설정하고 다시 시작하세요(복구 가이드 참고).",
+        "localBodyNoPublic": "현재 {{origin}}(으)로 연결되어 있습니다. 저장하면 이 주소는 열리지 않습니다. 접속할 수 없게 되면 서버 환경에 PALMYRA_LAN_ACCESS=on을 설정하고 다시 시작하세요(복구 가이드 참고).",
+        "ok": "그래도 저장"
+      }
     },
     "security": {
       "title": "로그인 및 세션",
@@ -474,20 +486,41 @@
       "mailEnabledHint": "공유 수신자와 받기 링크 초대는 이 서버에서 이메일로 보내집니다. 끄면 링크 복사만 할 수 있습니다.",
       "mailHourly": "시간당 링크 이메일 수(서버 전체)",
       "mailHourlyHint": "서버가 최근 1시간 동안 모든 사용자를 합쳐 대기열에 넣는 링크 이메일 수입니다. 초과하면 1시간이 지날 때까지 전송을 기다립니다."
+    },
+    "logo": {
+      "title": "로고",
+      "description": "사이드바, 로그인 페이지, 공개 링크에 표시됩니다.",
+      "preview": "현재 로고",
+      "upload": "로고 업로드",
+      "uploadHint": "PNG, JPEG 또는 WebP, 최대 1 MiB. 정사각형 이미지가 가장 잘 어울립니다.",
+      "faviconHint": "로고는 브라우저 탭의 파비콘으로도 사용됩니다.",
+      "reset": "기본값으로 복원",
+      "uploaded": "로고를 업데이트했습니다.",
+      "restored": "기본 로고로 복원했습니다.",
+      "resetDialog": {
+        "title": "기본 로고로 복원할까요?",
+        "description": "업로드한 로고가 삭제되고 기본 로고가 파비콘을 포함해 다시 사용됩니다.",
+        "confirm": "복원"
+      },
+      "errors": {
+        "type": "PNG, JPEG 또는 WebP 이미지를 선택하세요.",
+        "size": "이미지가 {{max}}보다 큽니다. 더 작은 파일을 선택하세요.",
+        "empty": "파일이 비어 있습니다. 이미지를 선택하세요.",
+        "unreadable": "이미지를 읽을 수 없습니다. 파일이 손상되었을 수 있으니 다른 파일을 사용해 보세요.",
+        "typeMismatch": "파일 내용({{detected}})이 파일 형식과 맞지 않습니다. PNG, JPEG 또는 WebP로 저장한 뒤 다시 시도하세요.",
+        "dimensions": "이미지 크기는 {{width}} × {{height}}픽셀입니다. 각 변은 {{min}}~{{max}}픽셀이어야 합니다."
+      }
     }
   },
   "smtp": {
-    "pageTitle": "SMTP",
+    "pageTitle": "이메일 / SMTP",
     "pageDescription": "초대, 비밀번호 재설정, 알림을 위한 발신 이메일입니다.",
-    "title": "메일 서버",
-    "description": "Palmyra는 이메일 없이도 동작합니다. 이메일이 필요한 기능은 설정하기 전까지 사용할 수 없습니다.",
-    "enabledTag": "사용 중",
-    "disabledTag": "사용 안 함",
     "fields": {
-      "enabled": "이 서버로 이메일 보내기",
+      "enabled": "이메일 보내기 (SMTP)",
       "host": "호스트",
       "port": "포트",
       "security": "연결 보안",
+      "securityNone": "없음(암호화 안 함)",
       "noAuth": "서버에서 인증이 필요하지 않음",
       "username": "사용자 이름",
       "password": "비밀번호",
@@ -495,12 +528,10 @@
       "fromName": "보내는 사람 이름",
       "fromEmail": "보내는 사람 주소",
       "allowSelfSigned": "자체 서명 인증서 허용",
-      "allowSelfSignedHint": "직접 관리하는 서버에서만 사용하세요. 인증서 검증이 약해집니다."
-    },
-    "security": {
-      "starttls": "STARTTLS",
-      "implicit": "암시적 TLS",
-      "none": "없음"
+      "allowSelfSignedHint": "직접 관리하는 서버에서만 사용하세요. 인증서 검증이 약해집니다.",
+      "enabledHint": "켜면 Palmyra가 SMTP 서버를 통해 이메일을 보냅니다.",
+      "hostHint": "메일 서버의 이름 또는 IP 주소입니다. 예: smtp.example.com.",
+      "fromEmailHint": "많은 서버가 위 계정에 속한 주소만 허용합니다."
     },
     "password": {
       "configured": "비밀번호 설정됨",
@@ -540,12 +571,19 @@
       "incomplete": "테스트가 완료되지 않았습니다(테스트 대상: {{mode}}).",
       "duration": "{{ms}}ms 만에 완료했습니다.",
       "failedAt": "다음 단계에서 중단됨: {{stage}}(테스트 대상: {{mode}})."
+    },
+    "groups": {
+      "server": "서버",
+      "serverHint": "Palmyra가 이메일을 보내기 위해 연결하는 곳입니다.",
+      "auth": "인증",
+      "authHint": "Palmyra가 메일 서버에 로그인할 때 쓰는 계정입니다.",
+      "sender": "발신자",
+      "senderHint": "Palmyra의 메시지가 수신자의 받은편지함에 표시되는 방식입니다."
     }
   },
   "providers": {
     "title": "ID 공급자",
     "description": "OpenID Connect 또는 OAuth2 공급자로 로그인할 수 있게 합니다. 클라이언트 시크릿은 쓰기 전용이며 다시 표시되지 않습니다.",
-    "add": "공급자 추가",
     "global": {
       "label": "외부 로그인 허용",
       "hint": "끄면 로그인 페이지에 공급자가 표시되지 않습니다.",
@@ -557,10 +595,10 @@
     },
     "list": {
       "title": "공급자",
-      "label": "ID 공급자"
+      "label": "ID 공급자",
+      "available": "기본 제공 공급자"
     },
     "row": {
-      "position": "{{total}}개 중 {{position}}번째",
       "protocol": {
         "oidc": "OpenID Connect",
         "oauth2": "OAuth2"
@@ -576,25 +614,16 @@
         "configured": "클라이언트 시크릿 설정됨",
         "missing": "클라이언트 시크릿 없음"
       },
-      "autoProvision": {
-        "on": "자동 생성 켜짐",
-        "off": "자동 생성 꺼짐"
-      },
-      "emailLinking": {
-        "on": "이메일 연결 켜짐",
-        "off": "이메일 연결 꺼짐"
-      },
-      "linkedUsers": "연결된 계정: {{total}}",
       "drag": "드래그하여 순서 변경",
       "moveUp": "{{name}} 위로 이동",
       "moveDown": "{{name}} 아래로 이동",
       "toggle": "{{name}} 사용",
-      "test": "테스트",
       "testLabel": "{{name}} 테스트",
       "edit": "편집",
       "editLabel": "{{name}} 편집",
-      "delete": "삭제",
-      "deleteLabel": "{{name}} 삭제"
+      "deleteLabel": "{{name}} 삭제",
+      "more": "{{name}}에 대한 추가 작업",
+      "notConfigured": "구성되지 않음"
     },
     "redirectUri": {
       "label": "리디렉션 URI",
@@ -625,8 +654,7 @@
       "done": "공급자를 삭제했습니다."
     },
     "editor": {
-      "createTitle": "공급자 추가",
-      "editTitle": "{{name}} 편집"
+      "createTitle": "공급자 추가"
     },
     "discovery": {
       "run": "설정 검색",
@@ -710,6 +738,7 @@
         "manualLinking": "이 설정과 관계없이 사용자는 보안 설정에서 언제든지 이 공급자를 직접 연결할 수 있습니다."
       },
       "redirectAfterCreate": "리디렉션 URI는 공급자를 만든 후에 표시됩니다.",
+      "createdNotice": "{{name}}이(가) 추가되었습니다. 아래 리디렉션 URI를 제공자에 입력하세요.",
       "create": "공급자 추가",
       "save": "변경 사항 저장",
       "validation": {
@@ -719,7 +748,8 @@
         "slugTaken": "이 슬러그는 이미 다른 공급자가 사용 중입니다.",
         "rejected": "서버가 이 값을 거부했습니다."
       }
-    }
+    },
+    "addCustom": "사용자 지정 공급자 추가"
   },
   "passwordLogin": {
     "title": "비밀번호 로그인",

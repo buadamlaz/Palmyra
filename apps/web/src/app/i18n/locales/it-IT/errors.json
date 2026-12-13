@@ -25,10 +25,10 @@
     "serviceUnavailable": "Palmyra è temporaneamente non disponibile. Riprova tra poco.",
     "listingChanged": "Questo elenco è cambiato mentre navigavi. Ricaricalo per continuare.",
     "rateLimited": "Troppi tentativi. Attendi un momento e riprova.",
-    "linkMailCooldown": "A questo indirizzo è stata inviata un’email pochi minuti fa. Riprova più tardi.",
-    "linkMailHourly": "Hai raggiunto il numero massimo orario di email con link. Riprova più tardi.",
-    "linkMailInstanceHourly": "Questo server ha raggiunto il numero massimo orario di email con link. Riprova più tardi.",
-    "linkMailDisabled": "L’invio di link via email è disattivato su questo server.",
+    "linkMailCooldown": "A questo indirizzo è stata inviata un’e-mail pochi minuti fa. Riprova più tardi.",
+    "linkMailHourly": "Hai raggiunto il numero massimo orario di e-mail con link. Riprova più tardi.",
+    "linkMailInstanceHourly": "Questo server ha raggiunto il numero massimo orario di e-mail con link. Riprova più tardi.",
+    "linkMailDisabled": "L’invio di link via e-mail è disattivato su questo server.",
     "securityCheckFailed": "Palmyra non è riuscito a verificare questa richiesta. Ricarica la pagina e riprova.",
     "idempotencyConflict": "Questa richiesta è già stata inviata con dati diversi. Ricarica la pagina e riprova.",
     "requestInProgress": "Questa richiesta è ancora in elaborazione. Attendi un momento prima di riprovare.",
@@ -71,8 +71,6 @@
     "reverseShareSession": "La sessione di caricamento è terminata. Riapri il link.",
     "batchDeleteFailed": "Nessuno degli elementi selezionati è stato eliminato.",
     "rangeNotSatisfiable": "La parte richiesta del file non è disponibile. Avvia di nuovo il download.",
-    "previewUnsupported": "Non è possibile visualizzare l'anteprima di questo tipo di file. Scaricalo per aprirlo.",
-    "previewTooLarge": "Questo file è troppo grande per l'anteprima. Scaricalo per vederlo per intero.",
     "storageUnavailable": "L'archiviazione dei file è temporaneamente non disponibile. Riprova più tardi.",
     "storageFull": "Lo spazio di archiviazione del server è pieno. Contatta l'amministratore.",
     "quotaExceeded": "Questo supererebbe la tua quota di archiviazione. Libera spazio o chiedi all'amministratore di aumentarla.",
@@ -147,6 +145,12 @@
     "proxyTimeout": "Il proxy è andato in timeout in attesa di Palmyra. Riprova tra poco.",
     "unexpectedResponse": "Il server ha inviato una risposta inattesa. Riprova e, se continua a succedere, contatta l'amministratore indicando l'ID della richiesta.",
     "unexpected": "Palmyra non è riuscito a completare questa azione. Se il problema persiste, contatta l'amministratore includendo i dettagli qui sotto.",
-    "archiveTooLarge": "La selezione contiene troppi file per un unico ZIP. Scegline meno."
+    "archiveTooLarge": "La selezione contiene troppi file per un unico ZIP. Scegline meno.",
+    "brandingImageInvalid": "Impossibile leggere l'immagine, oppure non è del tipo dichiarato.",
+    "brandingImageDimensions": "La larghezza o l'altezza dell'immagine è fuori dall'intervallo consentito.",
+    "brandingImageTooLarge": "L'immagine supera la dimensione consentita dal server.",
+    "hostNotAllowed": "Palmyra non accetta richieste a questo indirizzo. Aprilo tramite il suo indirizzo pubblico o locale.",
+    "publicUrlLocked": "L'indirizzo pubblico è impostato nell'ambiente del server e non può essere modificato qui.",
+    "providerPublicUrlOnly": "Il single sign-on è disponibile solo sull'indirizzo pubblico."
   }
 }

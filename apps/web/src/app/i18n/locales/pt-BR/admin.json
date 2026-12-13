@@ -47,7 +47,7 @@
     "unlimited": "Ilimitado"
   },
   "storage": {
-    "usedOf": "{{used}} de {{quota}}",
+    "usedOf": "{{used}} / {{quota}}",
     "usedOfUnlimited": "{{used}} · Ilimitado",
     "overQuota": "Acima da cota",
     "usageLabel": "Uso de armazenamento"
@@ -65,14 +65,12 @@
     "showing": "Mostrando {{shown}}",
     "showingOf": "Mostrando {{shown}} de {{total}}",
     "pageSize": "Linhas por página",
-    "perPage": "{{size}} por página",
+    "perPage": "{{size}} / página",
     "first": "Primeira página",
     "previous": "Anterior",
     "next": "Próxima"
   },
   "users": {
-    "title": "Usuários",
-    "description": "Crie contas, gerencie acessos e acompanhe o armazenamento desta instância.",
     "views": {
       "label": "Usuários ou convites",
       "users": "Usuários",
@@ -84,9 +82,9 @@
     "neverSignedIn": "Nunca",
     "columns": {
       "user": "Usuário",
+      "email": "E-mail",
       "role": "Função",
       "status": "Status",
-      "security": "Conta",
       "storage": "Armazenamento",
       "lastSignIn": "Último acesso",
       "actions": "Ações"
@@ -94,6 +92,8 @@
     "actions": {
       "label": "Ações para {{name}}",
       "view": "Ver detalhes",
+      "makeAdmin": "Tornar administrador",
+      "makeUser": "Tornar usuário comum",
       "activate": "Reativar",
       "deactivate": "Desativar",
       "unlock": "Desbloquear"
@@ -106,7 +106,8 @@
     "notice": {
       "activated": "O usuário foi reativado.",
       "deactivated": "O usuário foi desativado.",
-      "unlocked": "A conta foi desbloqueada."
+      "unlocked": "A conta foi desbloqueada.",
+      "roleChanged": "A função foi alterada. O usuário foi desconectado de todos os lugares."
     },
     "empty": {
       "filtered": "Nenhum usuário corresponde a estes filtros.",
@@ -144,8 +145,7 @@
       "locale": "Idioma",
       "instanceLocale": "Padrão da instância",
       "password": "Senha temporária",
-      "passwordHintLocal": "A pessoa entra com esta senha. Compartilhe por um canal seguro.",
-      "passwordHintSso": "Opcional. Deixe em branco para criar uma conta sem senha local, para entrar por um provedor externo.",
+      "passwordHintLocal": "Obrigatória. O usuário entra com esta senha temporária; compartilhe-a por um canal seguro.",
       "requirePasswordChange": "Exigir uma nova senha no primeiro acesso",
       "active": "A conta está ativa",
       "quota": "Cota de armazenamento",
@@ -384,7 +384,6 @@
     }
   },
   "settings": {
-    "title": "Segurança e políticas",
     "description": "Políticas de toda a instância. Cada seção é salva separadamente.",
     "save": "Salvar alterações",
     "saved": "Configurações salvas.",
@@ -401,17 +400,30 @@
       "appName": "Nome da instância",
       "appDescription": "Descrição",
       "defaultLocale": "Idioma padrão",
-      "thumbnailSourceLimit": "Limite de origem das miniaturas",
-      "thumbnailSourceLimitHint": "A maior imagem para a qual o Palmyra gera miniatura.",
-      "thumbnailLimits": {
-        "64MiB": "64 MiB",
-        "128MiB": "128 MiB",
-        "256MiB": "256 MiB",
-        "512MiB": "512 MiB",
-        "unlimited": "Sem limite"
-      },
       "showVersion": "Mostrar o número da versão do Palmyra",
       "poweredByVisible": "Mostrar “Powered by Palmyra”"
+    },
+    "network": {
+      "title": "Endereço público",
+      "description": "O endereço usado para criar links e o acesso pela sua rede local.",
+      "publicUrl": "URL pública",
+      "publicUrlHint": "Links de compartilhamento, e-mail e SSO são criados com este endereço. O acesso pela rede local continua funcionando.",
+      "lockedHint": "Definido por PALMYRA_BASE_URL no ambiente do servidor.",
+      "proxyHint": "Atrás do Cloudflare Tunnel ou de um proxy reverso, mantenha o cabeçalho Host original e defina PALMYRA_TRUST_PROXY com o endereço do proxy.",
+      "lanAccess": "Acesso pela rede local",
+      "lanAccessHint": "Endereços IP privados são aceitos automaticamente. Conexões locais podem usar http sem criptografia.",
+      "lanLockedHint": "Definido por PALMYRA_LAN_ACCESS no ambiente do servidor.",
+      "lanHostnames": "Nomes locais extras",
+      "lanHostnamesHint": "Nomes como palmyra.lan que levam a este servidor na sua rede. Até 10.",
+      "invalidUrl": "Digite um endereço sem caminho, como https://files.example.com. O http sem criptografia só é permitido na rede local.",
+      "lockedError": "O endereço público é definido por PALMYRA_BASE_URL e não pode ser alterado aqui.",
+      "confirm": {
+        "title": "Este endereço vai parar de funcionar",
+        "publicBody": "Você está conectado por {{origin}}. Depois de salvar, este endereço não abrirá mais. Os links compartilhados com ele param de funcionar, e envios em andamento e logins SSO não concluídos são interrompidos.",
+        "localBody": "Você está conectado por {{origin}}. Depois de salvar, este endereço não abrirá mais. Você pode acessar o Palmyra pelo endereço público ({{publicUrl}}). Se perder o acesso, defina PALMYRA_LAN_ACCESS=on no ambiente do servidor e reinicie (veja o guia de recuperação).",
+        "localBodyNoPublic": "Você está conectado por {{origin}}. Depois de salvar, este endereço não abrirá mais. Se perder o acesso, defina PALMYRA_LAN_ACCESS=on no ambiente do servidor e reinicie (veja o guia de recuperação).",
+        "ok": "Salvar mesmo assim"
+      }
     },
     "security": {
       "title": "Acesso e sessões",
@@ -476,20 +488,41 @@
       "mailEnabledHint": "Destinatários de compartilhamentos e convites para links de recebimento recebem e-mail deste servidor. Desative para permitir apenas copiar links.",
       "mailHourly": "E-mails de links por hora (servidor inteiro)",
       "mailHourlyHint": "Todos os e-mails de links que o servidor enfileira em uma hora móvel, somando todos os usuários. Acima disso, o envio espera a hora passar."
+    },
+    "logo": {
+      "title": "Logotipo",
+      "description": "Exibido na barra lateral, nas páginas de login e nos links públicos.",
+      "preview": "Logotipo atual",
+      "upload": "Enviar logotipo",
+      "uploadHint": "PNG, JPEG ou WebP, até 1 MiB. Uma imagem quadrada funciona melhor.",
+      "faviconHint": "O logotipo também é usado como favicon na aba do navegador.",
+      "reset": "Restaurar o padrão",
+      "uploaded": "Logotipo atualizado.",
+      "restored": "Logotipo padrão restaurado.",
+      "resetDialog": {
+        "title": "Restaurar o logotipo padrão?",
+        "description": "O logotipo enviado é removido e o logotipo padrão volta a ser usado, inclusive como favicon.",
+        "confirm": "Restaurar"
+      },
+      "errors": {
+        "type": "Escolha uma imagem PNG, JPEG ou WebP.",
+        "size": "A imagem tem mais de {{max}}. Escolha um arquivo menor.",
+        "empty": "O arquivo está vazio. Escolha uma imagem.",
+        "unreadable": "Não foi possível ler a imagem. O arquivo pode estar corrompido; tente outro.",
+        "typeMismatch": "O conteúdo do arquivo ({{detected}}) não corresponde ao tipo dele. Salve como PNG, JPEG ou WebP e tente novamente.",
+        "dimensions": "A imagem tem {{width}} × {{height}} pixels. Cada lado deve ter entre {{min}} e {{max}} pixels."
+      }
     }
   },
   "smtp": {
-    "pageTitle": "SMTP",
+    "pageTitle": "E-mail / SMTP",
     "pageDescription": "E-mail de saída para convites, redefinições de senha e notificações.",
-    "title": "Servidor de e-mail",
-    "description": "O Palmyra funciona sem e-mail. Os recursos que dependem dele ficam indisponíveis até que seja configurado.",
-    "enabledTag": "Ativado",
-    "disabledTag": "Desativado",
     "fields": {
-      "enabled": "Enviar e-mails por este servidor",
+      "enabled": "Enviar e-mail (SMTP)",
       "host": "Host",
       "port": "Porta",
       "security": "Segurança da conexão",
+      "securityNone": "Nenhuma (sem criptografia)",
       "noAuth": "O servidor não exige autenticação",
       "username": "Nome de usuário",
       "password": "Senha",
@@ -497,12 +530,10 @@
       "fromName": "Nome do remetente",
       "fromEmail": "Endereço do remetente",
       "allowSelfSigned": "Permitir certificado autoassinado",
-      "allowSelfSignedHint": "Somente para servidores que você controla. Enfraquece a verificação de certificados."
-    },
-    "security": {
-      "starttls": "STARTTLS",
-      "implicit": "TLS implícito",
-      "none": "Nenhuma"
+      "allowSelfSignedHint": "Somente para servidores que você controla. Enfraquece a verificação de certificados.",
+      "enabledHint": "Quando ativado, o Palmyra envia e-mails pelo seu servidor SMTP.",
+      "hostHint": "Nome ou endereço IP do servidor de e-mail, por exemplo smtp.example.com.",
+      "fromEmailHint": "Muitos servidores só aceitam um endereço que pertença à conta acima."
     },
     "password": {
       "configured": "Senha configurada",
@@ -542,12 +573,19 @@
       "incomplete": "O teste não foi concluído (teste com {{mode}}).",
       "duration": "Concluído em {{ms}} ms.",
       "failedAt": "Parou em: {{stage}} (teste com {{mode}})."
+    },
+    "groups": {
+      "server": "Servidor",
+      "serverHint": "Onde o Palmyra se conecta para enviar e-mail.",
+      "auth": "Autenticação",
+      "authHint": "A conta com que o Palmyra entra no servidor de e-mail.",
+      "sender": "Remetente",
+      "senderHint": "Como as mensagens do Palmyra aparecem na caixa de entrada dos destinatários."
     }
   },
   "providers": {
     "title": "Provedores de identidade",
     "description": "Permita que as pessoas entrem com provedores OpenID Connect ou OAuth2. Os segredos do cliente são somente de escrita e nunca são exibidos novamente.",
-    "add": "Adicionar provedor",
     "global": {
       "label": "Permitir login externo",
       "hint": "Quando desativado, nenhum provedor é oferecido na página de login.",
@@ -559,10 +597,10 @@
     },
     "list": {
       "title": "Provedores",
-      "label": "Provedores de identidade"
+      "label": "Provedores de identidade",
+      "available": "Provedores integrados"
     },
     "row": {
-      "position": "Posição {{position}} de {{total}}",
       "protocol": {
         "oidc": "OpenID Connect",
         "oauth2": "OAuth2"
@@ -578,25 +616,16 @@
         "configured": "Segredo do cliente configurado",
         "missing": "Sem segredo do cliente"
       },
-      "autoProvision": {
-        "on": "Criação automática ativada",
-        "off": "Criação automática desativada"
-      },
-      "emailLinking": {
-        "on": "Vínculo por e-mail ativado",
-        "off": "Vínculo por e-mail desativado"
-      },
-      "linkedUsers": "Contas vinculadas: {{total}}",
       "drag": "Arraste para reordenar",
       "moveUp": "Mover {{name}} para cima",
       "moveDown": "Mover {{name}} para baixo",
       "toggle": "Ativar {{name}}",
-      "test": "Testar",
       "testLabel": "Testar {{name}}",
       "edit": "Editar",
       "editLabel": "Editar {{name}}",
-      "delete": "Excluir",
-      "deleteLabel": "Excluir {{name}}"
+      "deleteLabel": "Excluir {{name}}",
+      "more": "Mais ações para {{name}}",
+      "notConfigured": "Não configurado"
     },
     "redirectUri": {
       "label": "URI de redirecionamento",
@@ -629,8 +658,7 @@
       "done": "Provedor excluído."
     },
     "editor": {
-      "createTitle": "Adicionar provedor",
-      "editTitle": "Editar {{name}}"
+      "createTitle": "Adicionar provedor"
     },
     "discovery": {
       "run": "Descobrir configurações",
@@ -714,6 +742,7 @@
         "manualLinking": "As pessoas sempre podem conectar este provedor manualmente nas configurações de segurança, independentemente destas opções."
       },
       "redirectAfterCreate": "O URI de redirecionamento é exibido depois que o provedor é criado.",
+      "createdNotice": "{{name}} foi adicionado. Informe a URI de redirecionamento abaixo no seu provedor.",
       "create": "Adicionar provedor",
       "save": "Salvar alterações",
       "validation": {
@@ -723,7 +752,8 @@
         "slugTaken": "Este slug já é usado por outro provedor.",
         "rejected": "O servidor rejeitou este valor."
       }
-    }
+    },
+    "addCustom": "Adicionar provedor personalizado"
   },
   "passwordLogin": {
     "title": "Login com senha",

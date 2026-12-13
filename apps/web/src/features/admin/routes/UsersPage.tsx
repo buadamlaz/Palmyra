@@ -1,5 +1,5 @@
 import { Alert, Button, Card, Flex, Segmented, Skeleton, theme } from "antd";
-import { IconLink, IconUserPlus } from "@tabler/icons-react";
+import { IconMailForward, IconUserPlus } from "@tabler/icons-react";
 import { type ReactNode, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, useLocation, useSearchParams } from "react-router";
@@ -20,7 +20,7 @@ import { CreateUserModal } from "../components/CreateUserModal";
 import { CursorPager } from "../components/CursorPager";
 import { InvitesPanel } from "../components/InvitesPanel";
 import { OneTimeSecretModal } from "../components/OneTimeSecretModal";
-import { fullName, userPath, UsersTable } from "../components/UsersTable";
+import { fullName, type UserNotice, userPath, UsersTable } from "../components/UsersTable";
 import { UsersToolbar } from "../components/UsersToolbar";
 import type { CreatedInvite, InviteStatus, UserRow } from "../types";
 
@@ -31,8 +31,6 @@ interface UsersPageProps {
   /** Renders the page header around the page actions (the v3 header lives in the app shell). */
   header: (actions: ReactNode) => ReactNode;
 }
-
-type RowNotice = "activated" | "deactivated" | "unlocked";
 
 export function UsersPage({ locales, header }: UsersPageProps) {
   const { t } = useTranslation("admin");
@@ -57,7 +55,7 @@ export function UsersPage({ locales, header }: UsersPageProps) {
   const actions = (
     <>
       <Button
-        icon={<IconLink {...ICON} />}
+        icon={<IconMailForward {...ICON} />}
         onClick={() => {
           setCreatingInvite(true);
         }}
@@ -148,7 +146,7 @@ function UsersView() {
   const trail = trailOf(location.state);
   const users = useUsers(params);
   const [failure, setFailure] = useState<unknown>(null);
-  const [notice, setNotice] = useState<RowNotice | null>(null);
+  const [notice, setNotice] = useState<UserNotice | null>(null);
 
   const go = (next: UsersListParams, nextTrail: readonly (string | null)[], replace = false) => {
     setSearch(usersSearch(next), { replace, state: { trail: nextTrail } });

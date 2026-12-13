@@ -6,7 +6,8 @@ import {
   useQueryClient,
 } from "@tanstack/react-query";
 import { apiFetch } from "../../../shared/api/apiFetch";
-import { API_PREFIX, resolveApiUrl, resolveBasename } from "../../../shared/api/basePath";
+import { API_PREFIX, resolveApiUrl } from "../../../shared/api/basePath";
+import { publicAppUrl } from "../../../shared/api/publicOrigin";
 import { qk } from "../../../shared/api/query-keys";
 import type { components } from "../../../shared/api/schema";
 import { randomKey } from "../../../shared/random";
@@ -21,21 +22,14 @@ export type UpdateReverseShareRequest = components["schemas"]["UpdateReverseShar
 
 const PAGE_SIZE = 200;
 
-/** The public upload address of a link: `/r/{alias}` under the app's base path. */
+/** The public upload address of a link: `/r/{alias}` on the public address, else under this page's base path. */
 export function receiveUrl(alias: string): string {
-  const base = resolveBasename();
-  return `${window.location.origin}${base === "/" ? "" : base}/r/${encodeURIComponent(alias)}`;
+  return publicAppUrl(`/r/${encodeURIComponent(alias)}`);
 }
 
-/** Where a received file is downloaded (`attachment`) or opened (`inline`). */
-export function receivedContentUrl(id: string, disposition: "attachment" | "inline"): string {
-  return resolveApiUrl(
-    `${API_PREFIX}/received-files/${encodeURIComponent(id)}/content?disposition=${disposition}`,
-  );
-}
-
-export function receivedPreviewUrl(id: string): string {
-  return resolveApiUrl(`${API_PREFIX}/received-files/${encodeURIComponent(id)}/preview`);
+/** Where a received file is downloaded; the server always sends an attachment. */
+export function receivedContentUrl(id: string): string {
+  return resolveApiUrl(`${API_PREFIX}/received-files/${encodeURIComponent(id)}/content`);
 }
 
 /** Every file of a link as one ZIP, streamed by the server. */

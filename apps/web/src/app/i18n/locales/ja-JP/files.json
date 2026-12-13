@@ -2,7 +2,6 @@
   "pageTitle": "マイファイル",
   "actions": {
     "createFolder": "フォルダーを作成",
-    "preview": "プレビュー",
     "download": "ダウンロード",
     "rename": "名前を変更",
     "move": "移動",
@@ -41,7 +40,8 @@
   },
   "selection": {
     "count": "選択中: {{count}}",
-    "clear": "選択を解除"
+    "clear": "選択を解除",
+    "label": "選択項目の操作"
   },
   "name": {
     "label": "名前",
@@ -71,9 +71,6 @@
     "sharesWarning": "次の共有リンクから項目が失われます:",
     "partial": "一部の項目を削除できませんでした。リストを更新しました。",
     "submit": "削除"
-  },
-  "preview": {
-    "unavailable": "このファイル形式はプレビューできません。ダウンロードして開いてください。"
   },
   "description": {
     "label": "{{name}}の説明",

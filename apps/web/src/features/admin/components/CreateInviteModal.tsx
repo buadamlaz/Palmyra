@@ -169,8 +169,12 @@ function CreateInviteForm({ emailEnabled, onClose, onCreated, onBusy }: CreateIn
       }}
     >
       <Form layout="vertical" component={false} requiredMark={false} disabled={pending}>
-        <Flex vertical gap={token.marginXS}>
-          {failure === null ? null : <ErrorAlert error={failure} />}
+        <Flex vertical>
+          {failure === null ? null : (
+            <div style={{ marginBottom: token.marginSM }}>
+              <ErrorAlert error={failure} />
+            </div>
+          )}
           <FormField
             id={id("email")}
             label={t("invites.create.email")}

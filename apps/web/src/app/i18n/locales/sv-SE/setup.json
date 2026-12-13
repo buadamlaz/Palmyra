@@ -6,6 +6,10 @@
   "appName": "Instansens namn",
   "locale": "Språk",
   "localeHelp": "Blir standardspråket för den här instansen och för ditt konto. Du kan ändra dem var för sig senare.",
+  "publicUrl": "Offentlig adress (valfritt)",
+  "publicUrlHint": "Ifylld med adressen du öppnade sidan med. Länkar du delar använder den här adressen; lokal åtkomst fungerar i vilket fall som helst.",
+  "publicUrlLockedHint": "Anges av PALMYRA_BASE_URL i servermiljön.",
+  "publicUrlHttpWarning": "Du öppnade sidan via okrypterad http på en internetadress. Åtkomst från internet kräver en https-adress (till exempel via Caddy eller Cloudflare); efter installationen slutar den här adressen fungera.",
   "firstName": "Förnamn",
   "lastName": "Efternamn",
   "username": "Användarnamn",
@@ -20,6 +24,7 @@
     "usernameLength": "Använd mellan {{min}} och {{max}} tecken.",
     "email": "Ange en giltig e-postadress.",
     "passwordLength": "Använd minst {{minLength}} tecken.",
-    "invalid": "Kontrollera det här värdet."
+    "invalid": "Kontrollera det här värdet.",
+    "publicUrl": "Ange en adress utan sökväg, till exempel https://files.example.com. Okrypterad http tillåts bara i det lokala nätverket."
   }
 }

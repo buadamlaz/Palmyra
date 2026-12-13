@@ -42,10 +42,13 @@
         "rose": "ローズ",
         "slate": "スレート"
       }
-    },
-    "locale": {
-      "label": "言語"
     }
+  },
+  "language": {
+    "title": "言語",
+    "description": "すべてのデバイスとメールで Palmyra が使う言語です。",
+    "label": "言語",
+    "siteDefault": "サイトの既定 ({{name}})"
   },
   "security": {
     "password": {

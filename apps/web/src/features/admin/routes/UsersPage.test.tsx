@@ -10,8 +10,22 @@ import {
 } from "../../../test/renderAdmin";
 import { resetSessionHarness, stubMatchMedia } from "../../../test/renderSession";
 
+/** A laptop-wide window: every responsive column of the users table renders. */
+function stubDesktop() {
+  vi.stubGlobal("matchMedia", (query: string) => ({
+    matches: query.includes("min-width") && !query.includes("max-width"),
+    media: query,
+    onchange: null,
+    addEventListener: () => undefined,
+    removeEventListener: () => undefined,
+    addListener: () => undefined,
+    removeListener: () => undefined,
+    dispatchEvent: () => false,
+  }));
+}
+
 beforeEach(() => {
-  stubMatchMedia();
+  stubDesktop();
 });
 
 afterEach(() => {
@@ -28,14 +42,14 @@ describe("component_admin_users_table_usage", () => {
     expect(within(grace).getByText("grace@example.test")).toBeDefined();
     expect(within(grace).getByTestId("role-tag").textContent).toBe("User");
     expect(within(grace).getByTestId("active-tag").textContent).toBe("Active");
-    expect(within(grace).getByText("2 GiB of 10 GiB")).toBeDefined();
+    expect(within(grace).getByText("2 GiB / 10 GiB")).toBeDefined();
     expect(within(grace).queryByText("Over quota")).toBeNull();
     expect(within(grace).getByTestId("storage-usage").getAttribute("data-over-quota")).toBe(
       "false",
     );
 
     const linus = await findRow("Linus Torvalds");
-    expect(within(linus).getByText("12 GiB of 10 GiB")).toBeDefined();
+    expect(within(linus).getByText("12 GiB / 10 GiB")).toBeDefined();
     expect(within(linus).getByText("Over quota")).toBeDefined();
     expect(within(linus).getByTestId("storage-usage").getAttribute("data-over-quota")).toBe("true");
     expect(within(linus).getByTestId("active-tag").textContent).toBe("Inactive");
@@ -87,6 +101,37 @@ describe("component_admin_users_table_usage", () => {
     for (const label of ["Locked", "Must change password", "2FA on"]) {
       expect(within(row).getByText(label)).toBeDefined();
     }
+  });
+
+  test("the table sits in the shared list frame with the design's column order", async () => {
+    renderAdmin("/admin/users");
+    await findRow("Grace Hopper");
+
+    const frame = screen.getByTestId("users-table-frame");
+    const headers = within(frame)
+      .getAllByRole("columnheader")
+      .map((header) => header.textContent);
+    expect(headers).toEqual([
+      "User",
+      "Email",
+      "Status",
+      "Role",
+      "Last sign-in",
+      "Storage",
+      "Actions",
+    ]);
+  });
+
+  test("on a phone only the user, the status and the actions stay", async () => {
+    stubMatchMedia();
+    renderAdmin("/admin/users");
+
+    const grace = await findRow("Grace Hopper");
+    expect(within(grace).getByTestId("active-tag").textContent).toBe("Active");
+    expect(within(grace).getByRole("button", { name: "Actions for Grace Hopper" })).toBeDefined();
+    expect(within(grace).queryByText("grace@example.test")).toBeNull();
+    expect(within(grace).queryByTestId("role-tag")).toBeNull();
+    expect(within(grace).queryByTestId("storage-usage")).toBeNull();
   });
 
   test("a user row links to the detail route", async () => {
@@ -263,28 +308,25 @@ describe("create user", () => {
     await expectNoDialog();
   });
 
-  test("omitting the password creates an SSO-only account and never sends requirePasswordChange", async () => {
+  test("a password is always required: without one nothing is sent", async () => {
     const { state, user } = renderAdmin("/admin/users");
     const dialog = await openCreate(user);
     await fillIdentity(dialog, user);
-    expect(
-      within(dialog)
-        .getByRole("switch", { name: /Require a new password/ })
-        .hasAttribute("disabled"),
-    ).toBe(true);
     await user.click(within(dialog).getByRole("button", { name: "Create user" }));
 
+    const password = within(dialog).getByLabelText("Temporary password");
     await waitFor(() => {
-      expect(state.createUserBodies).toHaveLength(1);
+      expect(password.getAttribute("aria-invalid")).toBe("true");
     });
-    expect(state.createUserBodies[0]).not.toHaveProperty("password");
-    expect(state.createUserBodies[0]).not.toHaveProperty("requirePasswordChange");
+    expect(within(dialog).getAllByText("This field is required.")).toHaveLength(1);
+    expect(state.createUserBodies).toHaveLength(0);
   });
 
   test("a custom storage quota is sent as a byte count", async () => {
     const { state, user } = renderAdmin("/admin/users");
     const dialog = await openCreate(user);
     await fillIdentity(dialog, user);
+    await user.type(within(dialog).getByLabelText("Temporary password"), "temporary-pass-1");
     await user.click(within(dialog).getByRole("radio", { name: "Custom amount" }));
     await user.type(within(dialog).getByLabelText("Quota"), "5");
     await user.click(within(dialog).getByRole("button", { name: "Create user" }));
@@ -299,6 +341,7 @@ describe("create user", () => {
     const { user } = renderAdmin("/admin/users");
     const dialog = await openCreate(user);
     await fillIdentity(dialog, user, { email: "GRACE@example.test", username: "newname" });
+    await user.type(within(dialog).getByLabelText("Temporary password"), "temporary-pass-1");
     await user.click(within(dialog).getByRole("button", { name: "Create user" }));
 
     expect(await within(dialog).findByText("This email address is already in use.")).toBeDefined();
@@ -332,7 +375,10 @@ describe("create user", () => {
     const dialog = await openCreate(user);
     await user.click(within(dialog).getByRole("button", { name: "Create user" }));
 
-    expect((await within(dialog).findAllByText("This field is required.")).length).toBe(4);
+    expect((await within(dialog).findAllByText("This field is required.")).length).toBe(5);
+    expect(within(dialog).getByLabelText("Temporary password").getAttribute("aria-invalid")).toBe(
+      "true",
+    );
     expect(state.createUserBodies).toHaveLength(0);
   });
 });
@@ -362,6 +408,56 @@ describe("row actions", () => {
     await user.click(await screen.findByText("Reactivate"));
     expect(await screen.findByText("The user was reactivated.")).toBeDefined();
     expect(state.actions).toEqual(["deactivate", "activate"]);
+  });
+
+  test("the role is changed from the row after a confirmation", async () => {
+    const { state, user } = renderAdmin("/admin/users");
+    await findRow("Grace Hopper");
+
+    await user.click(screen.getByRole("button", { name: "Actions for Grace Hopper" }));
+    await user.click(await screen.findByText("Make admin"));
+    const dialog = await findDialog("Change the role of Grace Hopper?");
+    expect(state.actions).toEqual([]);
+    await user.click(within(dialog).getByRole("button", { name: "Change role" }));
+
+    expect(
+      await screen.findByText("The role was changed. The user was signed out everywhere."),
+    ).toBeDefined();
+    expect(state.actions).toEqual(["role:admin"]);
+    await waitFor(() => {
+      expect(
+        within(screen.getByText("Grace Hopper").closest("tr") as HTMLElement).getByTestId(
+          "role-tag",
+        ).textContent,
+      ).toBe("Admin");
+    });
+  });
+
+  test("a password reset from the row shows the temporary password once", async () => {
+    const { state, user } = renderAdmin("/admin/users");
+    await findRow("Grace Hopper");
+
+    await user.click(screen.getByRole("button", { name: "Actions for Grace Hopper" }));
+    await user.click(await screen.findByText("Reset password"));
+    const dialog = await findDialog("Reset the password of Grace Hopper?");
+    await user.click(within(dialog).getByRole("button", { name: "Reset password" }));
+
+    const result = await screen.findByTestId("temporary-password-result");
+    expect(within(result).getByDisplayValue("Tmp-Pass-Once-123")).toBeDefined();
+    expect(state.actions).toEqual(["password-reset"]);
+  });
+
+  test("accounts without a local password offer no password reset", async () => {
+    const { user } = renderAdmin("/admin/users", {
+      users: [
+        userFixture({ id: SOLO_ID, firstName: "Sol", lastName: "Single", hasLocalPassword: false }),
+      ],
+    });
+    await findRow("Sol Single");
+
+    await user.click(screen.getByRole("button", { name: "Actions for Sol Single" }));
+    expect(await screen.findByText("Make admin")).toBeDefined();
+    expect(screen.queryByText("Reset password")).toBeNull();
   });
 
   test("locked accounts expose Unlock, which clears the lock", async () => {

@@ -130,7 +130,7 @@
   "fields": {
     "help": "Що запитує сторінка завантаження.",
     "name": "Ім’я",
-    "email": "Ел. пошта",
+    "email": "Електронна пошта",
     "note": "Нотатка"
   },
   "policy": {
@@ -156,8 +156,6 @@
     "anonymous": "Анонім",
     "receivedAt": "Отримано",
     "noFiles": "Поки нічого не отримано",
-    "preview": "Відкрити",
-    "previewNamed": "Відкрити {{name}}",
     "download": "Завантажити",
     "downloadNamed": "Завантажити {{name}}",
     "downloadAll": "Завантажити все (ZIP)",

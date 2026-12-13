@@ -1,3 +1,4 @@
+import { Fragment } from "react";
 import { IconMail, IconRefresh, IconSend, IconX } from "@tabler/icons-react";
 import { Alert, Button, Flex, Form, Popconfirm, Tag, theme, Typography } from "antd";
 import { useTranslation } from "react-i18next";
@@ -37,6 +38,7 @@ export function LinkMailPanel({
   title,
   adding,
   resendingId,
+  rowError = null,
   error,
   onAdd,
   onResend,
@@ -52,6 +54,8 @@ export function LinkMailPanel({
   adding: boolean;
   /** The row whose "send again" request is running. */
   resendingId: string | null;
+  /** A failed "send again", shown under the row it was for. */
+  rowError?: { id: string; error: unknown } | null;
   error: unknown;
   onAdd: (emails: string[]) => Promise<unknown>;
   onResend: (id: string) => void;
@@ -129,62 +133,66 @@ export function LinkMailPanel({
         <Typography.Text type="secondary">{t("linkMail.empty")}</Typography.Text>
       ) : (
         rows.map((row) => (
-          <Flex
-            key={row.id}
-            align="center"
-            gap={token.marginSM}
-            wrap
-            style={{
-              padding: `${String(token.paddingXS)}px 0`,
-              borderBottom: `${String(token.lineWidth)}px ${token.lineType} ${token.colorBorderSecondary}`,
-            }}
-          >
-            <Flex vertical style={{ flex: 1, minWidth: 180 }}>
-              <Typography.Text ellipsis>{row.email}</Typography.Text>
-              <Typography.Text type="secondary" style={{ fontSize: token.fontSizeSM }}>
-                {/* No state and no mail: the address was added while it was still
+          <Fragment key={row.id}>
+            <Flex
+              align="center"
+              gap={token.marginSM}
+              wrap
+              style={{
+                padding: `${String(token.paddingXS)}px 0`,
+                borderBottom: `${String(token.lineWidth)}px ${token.lineType} ${token.colorBorderSecondary}`,
+              }}
+            >
+              <Flex vertical style={{ flex: 1, minWidth: 180 }}>
+                <Typography.Text ellipsis>{row.email}</Typography.Text>
+                <Typography.Text type="secondary" style={{ fontSize: token.fontSizeSM }}>
+                  {/* No state and no mail: the address was added while it was still
                     in its cooldown, so nothing was queued for it. */}
-                {row.lastSentAt === null
-                  ? row.state === null
-                    ? t("linkMail.notSentCooldown")
-                    : t("linkMail.notSent")
-                  : t("linkMail.sentAt", {
-                      date: formatDateTime(row.lastSentAt, i18n.language),
-                      count: row.count,
-                    })}
-              </Typography.Text>
-            </Flex>
-            {row.state === null ? null : (
-              <Tag color={STATE_COLOR[row.state]}>{t(`linkMail.state.${row.state}`)}</Tag>
-            )}
-            <Button
-              size="small"
-              icon={<IconRefresh {...ICON} width={14} height={14} />}
-              disabled={!canSend}
-              loading={resendingId === row.id}
-              onClick={() => {
-                onResend(row.id);
-              }}
-            >
-              {t("linkMail.resend")}
-            </Button>
-            <Popconfirm
-              title={t("linkMail.removeConfirm", { email: row.email })}
-              okText={t("linkMail.remove")}
-              cancelText={t("linkMail.cancel")}
-              onConfirm={() => {
-                onRemove(row.id);
-              }}
-            >
+                  {row.lastSentAt === null
+                    ? row.state === null
+                      ? t("linkMail.notSentCooldown")
+                      : t("linkMail.notSent")
+                    : t("linkMail.sentAt", {
+                        date: formatDateTime(row.lastSentAt, i18n.language),
+                        count: row.count,
+                      })}
+                </Typography.Text>
+              </Flex>
+              {row.state === null ? null : (
+                <Tag color={STATE_COLOR[row.state]}>{t(`linkMail.state.${row.state}`)}</Tag>
+              )}
               <Button
-                type="text"
                 size="small"
-                icon={<IconX {...ICON} width={14} height={14} />}
-                aria-label={t("linkMail.removeLabel", { email: row.email })}
-                title={t("linkMail.removeLabel", { email: row.email })}
-              />
-            </Popconfirm>
-          </Flex>
+                icon={<IconRefresh {...ICON} width={14} height={14} />}
+                disabled={!canSend}
+                loading={resendingId === row.id}
+                onClick={() => {
+                  onResend(row.id);
+                }}
+              >
+                {t("linkMail.resend")}
+              </Button>
+              <Popconfirm
+                title={t("linkMail.removeConfirm", { email: row.email })}
+                okText={t("linkMail.remove")}
+                cancelText={t("linkMail.cancel")}
+                onConfirm={() => {
+                  onRemove(row.id);
+                }}
+              >
+                <Button
+                  type="text"
+                  size="small"
+                  icon={<IconX {...ICON} width={14} height={14} />}
+                  aria-label={t("linkMail.removeLabel", { email: row.email })}
+                  title={t("linkMail.removeLabel", { email: row.email })}
+                />
+              </Popconfirm>
+            </Flex>
+            {rowError !== null && rowError.id === row.id ? (
+              <ErrorAlert error={rowError.error} />
+            ) : null}
+          </Fragment>
         ))
       )}
       {error === null || error === undefined ? null : <ErrorAlert error={error} />}

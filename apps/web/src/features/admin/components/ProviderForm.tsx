@@ -21,7 +21,7 @@ import { ApiError, detailFields, ErrorAlert } from "../../../shared/errors";
 import { FormField } from "../../../shared/ui/FormField";
 import { useCreateProvider, useDiscoverProvider, useUpdateProvider } from "../api/mutations";
 import { useProviderPresets } from "../api/queries";
-import { type Provider, TOKEN_AUTH_METHODS } from "../types";
+import { type Provider, type ProviderPreset, TOKEN_AUTH_METHODS } from "../types";
 import { DiscoveryPreview } from "./DiscoveryPreview";
 import { reportable } from "./feedback";
 import {
@@ -42,7 +42,13 @@ import { RedirectUri } from "./RedirectUri";
 interface ProviderFormProps {
   mode: FormMode;
   provider: Provider | null;
+  /** A built-in provider chosen from the list: the form starts from it. */
+  preset?: ProviderPreset | undefined;
+  /** Opened from the list's switch: the new provider starts enabled. */
+  enable?: boolean;
   onClose: () => void;
+  /** A new provider was saved: the list shows it with its redirect URI. */
+  onCreated?: (id: string, name: string) => void;
 }
 
 const FLAG_TEST_IDS = {
@@ -73,7 +79,14 @@ const FIELD_TARGETS: Readonly<Record<(typeof FORM_FIELD_NAMES)[number], keyof Pr
     claimMapping: "claimSubject",
   };
 
-export function ProviderForm({ mode, provider, onClose }: ProviderFormProps) {
+export function ProviderForm({
+  mode,
+  provider,
+  preset,
+  enable = false,
+  onClose,
+  onCreated,
+}: ProviderFormProps) {
   const { t } = useTranslation("admin");
   const { token } = theme.useToken();
   const idPrefix = useId();
@@ -95,7 +108,12 @@ export function ProviderForm({ mode, provider, onClose }: ProviderFormProps) {
     formState: { errors, isDirty },
   } = useForm<ProviderFormValues>({
     resolver: zodResolver(schema),
-    defaultValues: provider === null ? emptyValues() : valuesFromProvider(provider),
+    defaultValues:
+      provider !== null
+        ? valuesFromProvider(provider)
+        : preset !== undefined
+          ? { ...valuesFromPreset(preset), enabled: enable }
+          : emptyValues(),
   });
   const protocol = useWatch({ control, name: "protocol" });
   const presetKey = useWatch({ control, name: "presetKey" });
@@ -140,7 +158,13 @@ export function ProviderForm({ mode, provider, onClose }: ProviderFormProps) {
     }
     setFailure(null);
     if (mode === "create") {
-      create.mutate(createBody(values), { onSuccess: onClose, onError: fail });
+      create.mutate(createBody(values), {
+        onSuccess: (created) => {
+          onCreated?.(created.id, created.displayName);
+          onClose();
+        },
+        onError: fail,
+      });
       return;
     }
     if (provider === null) {
@@ -266,13 +290,16 @@ export function ProviderForm({ mode, provider, onClose }: ProviderFormProps) {
     </Flex>
   );
 
-  const presetOptions = (presets.data?.items ?? []).map((item) => ({
-    value: presetKeyOf(item),
-    label:
-      item.preset === "generic"
-        ? t(`providers.form.presets.custom.${item.protocol}`)
-        : item.displayName,
-  }));
+  // Built-in providers open from their row in the list; this form adds the rest.
+  const presetOptions = (presets.data?.items ?? [])
+    .filter((item) => item.preset === "generic")
+    .map((item) => ({
+      value: presetKeyOf(item),
+      label:
+        item.preset === "generic"
+          ? t(`providers.form.presets.custom.${item.protocol}`)
+          : item.displayName,
+    }));
 
   return (
     <form
@@ -286,7 +313,7 @@ export function ProviderForm({ mode, provider, onClose }: ProviderFormProps) {
       <Form layout="vertical" component={false} requiredMark={false} disabled={pending}>
         <Flex vertical>
           {failure === null ? null : <ErrorAlert error={failure} />}
-          {mode === "create" ? (
+          {mode === "create" && preset === undefined ? (
             presets.isPending ? (
               <Skeleton active paragraph={{ rows: 1 }} />
             ) : presets.isError ? (
@@ -316,9 +343,11 @@ export function ProviderForm({ mode, provider, onClose }: ProviderFormProps) {
           ) : (
             <Flex gap={token.marginXS} align="center" style={{ marginBottom: token.marginSM }}>
               <Tag variant="filled">{t(`providers.row.protocol.${protocol}`)}</Tag>
-              <Typography.Text type="secondary" code>
-                {provider?.slug}
-              </Typography.Text>
+              {provider === null ? null : (
+                <Typography.Text type="secondary" code>
+                  {provider.slug}
+                </Typography.Text>
+              )}
             </Flex>
           )}
           {chosen ? (

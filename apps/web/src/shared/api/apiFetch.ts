@@ -6,7 +6,7 @@ import {
   type ErrorDetails,
 } from "../errors";
 import { API_PREFIX, resolveApiBase } from "./basePath";
-import { CSRF_COOKIE, CSRF_HEADER, readCookie } from "./csrf";
+import { CSRF_HEADER, readCsrfToken } from "./csrf";
 import type { components, paths } from "./schema";
 
 type DetailValue = components["schemas"]["DetailValue"];
@@ -102,6 +102,8 @@ interface RequestShape {
   path?: Readonly<Record<string, PathValue>>;
   query?: Readonly<Record<string, QueryValue | readonly QueryValue[] | undefined>>;
   body?: unknown;
+  /** A binary body sent as-is with its own media type (an image upload). */
+  rawBody?: Blob;
 }
 
 export function isMutationMethod(method: HttpMethod): boolean {
@@ -119,12 +121,15 @@ async function sendApiRequest(
   const headers = new Headers(options.headers);
   headers.set("Accept", JSON_MEDIA_TYPE);
   const init: RequestInit = { method: request.method, headers, credentials: "include" };
-  if (options.body !== undefined) {
+  if (options.rawBody !== undefined) {
+    headers.set("Content-Type", options.rawBody.type || "application/octet-stream");
+    init.body = options.rawBody;
+  } else if (options.body !== undefined) {
     headers.set("Content-Type", JSON_MEDIA_TYPE);
     init.body = JSON.stringify(options.body);
   }
   if (isMutationMethod(method)) {
-    headers.set(CSRF_HEADER, readCookie(CSRF_COOKIE) ?? "");
+    headers.set(CSRF_HEADER, readCsrfToken() ?? "");
   } else {
     headers.delete(CSRF_HEADER);
   }
@@ -154,6 +159,19 @@ async function sendApiRequest(
 // relate a plain string path back to its generated entry inside a generic body,
 // so the generated route types are attached once, here.
 export const apiFetch = sendApiRequest as ApiFetch<ApiRoutes>;
+
+/**
+ * A request to a route that takes raw bytes (an image upload) or no body:
+ * `body` is sent unchanged with its own media type. Errors, CSRF and the
+ * response are handled as for `apiFetch`.
+ */
+export function apiSendRaw(
+  method: "put" | "post" | "delete",
+  path: `/${string}`,
+  body?: Blob,
+): Promise<unknown> {
+  return sendApiRequest(method, path, body === undefined ? {} : { rawBody: body });
+}
 
 function interpolatePath(template: string, values: RequestShape["path"] = {}): string {
   return template.replace(/\{([^{}]+)\}/g, (_placeholder, name: string) => {

@@ -150,8 +150,6 @@
     "anonymous": "ไม่ระบุตัวตน",
     "receivedAt": "ได้รับเมื่อ",
     "noFiles": "ยังไม่ได้รับอะไร",
-    "preview": "เปิด",
-    "previewNamed": "เปิด {{name}}",
     "download": "ดาวน์โหลด",
     "downloadNamed": "ดาวน์โหลด {{name}}",
     "downloadAll": "ดาวน์โหลดทั้งหมด (ZIP)",

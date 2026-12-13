@@ -17,6 +17,7 @@ import {
 import { useEffectiveSettings } from "../../features/settings";
 import { SetupPage } from "../../features/setup";
 import { useBootState } from "../bootstrap/bootState";
+import { offeredProviders } from "../bootstrap/queries";
 import { RequireAnonymous } from "../guards/RequireAnonymous";
 import { RequireAuth } from "../guards/RequireAuth";
 import { RequireMfaPending } from "../guards/RequireMfaPending";
@@ -76,7 +77,7 @@ function LoginRoute() {
       key={key}
       appName={bootstrap.appName}
       passwordLoginEnabled={bootstrap.passwordLoginEnabled}
-      providers={bootstrap.providers}
+      providers={offeredProviders(bootstrap)}
       returnTo={nextOf(search)}
       callbackError={callbackError}
       onSignedIn={onSignedIn}

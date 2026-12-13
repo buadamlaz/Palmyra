@@ -2,7 +2,6 @@
   "pageTitle": "Tệp của tôi",
   "actions": {
     "createFolder": "Tạo thư mục",
-    "preview": "Xem trước",
     "download": "Tải xuống",
     "rename": "Đổi tên",
     "move": "Di chuyển",
@@ -41,7 +40,8 @@
   },
   "selection": {
     "count": "Đã chọn: {{count}}",
-    "clear": "Bỏ chọn"
+    "clear": "Bỏ chọn",
+    "label": "Thao tác với mục đã chọn"
   },
   "name": {
     "label": "Tên",
@@ -71,9 +71,6 @@
     "sharesWarning": "Các lượt chia sẻ này sẽ mất một số mục:",
     "partial": "Không thể xóa một số mục. Danh sách đã được làm mới.",
     "submit": "Xóa"
-  },
-  "preview": {
-    "unavailable": "Không thể xem trước loại tệp này. Hãy tải xuống để mở."
   },
   "description": {
     "label": "Mô tả của {{name}}",

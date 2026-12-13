@@ -39,10 +39,13 @@ afterEach(() => {
 
 function renderAnonymous(
   path: string,
-  { passwordLoginEnabled = true }: { passwordLoginEnabled?: boolean } = {},
+  {
+    passwordLoginEnabled = true,
+    ...bootstrap
+  }: { passwordLoginEnabled?: boolean } & Parameters<typeof bootstrapFixture>[0] = {},
 ) {
   const { handlers } = bootHandlers({
-    bootstrap: bootstrapFixture({ providers: PROVIDERS, passwordLoginEnabled }),
+    bootstrap: bootstrapFixture({ providers: PROVIDERS, passwordLoginEnabled, ...bootstrap }),
     me: null,
   });
   server.use(...handlers);
@@ -166,6 +169,28 @@ describe("component_login_external_from_bootstrap", () => {
     expect(screen.queryByLabelText("Password")).toBeNull();
     expect(screen.queryByRole("button", { name: "Forgot password?" })).toBeNull();
     expect(screen.queryByText("or")).toBeNull();
+  });
+
+  test("on a local address with a public address configured no provider or divider is shown", async () => {
+    renderAnonymous("/login", {
+      accessScope: "local",
+      publicUrl: "https://files.example.com",
+    });
+
+    expect(await screen.findByLabelText("Password")).toBeDefined();
+    expect(screen.queryByTestId("login-providers")).toBeNull();
+    expect(screen.queryByText("or")).toBeNull();
+    expect(screen.queryByRole("button", { name: "Continue with GitHub" })).toBeNull();
+  });
+
+  test("on the public address the providers stay", async () => {
+    renderAnonymous("/login", {
+      accessScope: "public",
+      publicUrl: "https://files.example.com",
+    });
+
+    expect(await screen.findByTestId("login-providers")).toBeDefined();
+    expect(screen.getByText("or")).toBeDefined();
   });
 });
 

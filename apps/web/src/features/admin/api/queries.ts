@@ -3,6 +3,7 @@ import { apiFetch } from "../../../shared/api/apiFetch";
 import { type AdminSettingsGroup, qk } from "../../../shared/api/query-keys";
 import type {
   GeneralSettings,
+  NetworkSettings,
   PublicLinkSettings,
   QuotaSettings,
   SecuritySettings,
@@ -75,6 +76,7 @@ export interface SettingsByGroup {
   quotas: QuotaSettings;
   "public-links": PublicLinkSettings;
   smtp: SmtpSettings;
+  network: NetworkSettings;
 }
 
 type SettingsFetchers = {
@@ -87,6 +89,7 @@ const SETTINGS_FETCHERS: SettingsFetchers = {
   quotas: (signal) => apiFetch("get", "/admin/settings/quotas", { signal }),
   "public-links": (signal) => apiFetch("get", "/admin/settings/public-links", { signal }),
   smtp: (signal) => apiFetch("get", "/admin/settings/smtp", { signal }),
+  network: (signal) => apiFetch("get", "/admin/settings/network", { signal }),
 };
 
 export function settingsQueryOptions<Group extends AdminSettingsGroup>(group: Group) {

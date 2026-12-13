@@ -58,7 +58,7 @@
     "limits": "Limiti",
     "types": "Tipi di file consentiti",
     "fields": "Dati di chi carica",
-    "notify": "Notifica via email"
+    "notify": "Notifica via e-mail"
   },
   "layout": {
     "standard": "Layout predefinito",
@@ -102,9 +102,9 @@
     "maxTotalHelp": "Tutto ciò che viene caricato tramite questo link, in totale. I file ricevuti contano sul tuo spazio.",
     "unit": "Unità",
     "unlimited": "Illimitato",
-    "notify": "Avvisami via email quando arrivano file",
-    "notifyHelp": "Ricevi un'email quando chi carica ha finito.",
-    "notifyNoSmtp": "L'email non è configurata su questo server, quindi le notifiche sono disattivate.",
+    "notify": "Avvisami via e-mail quando arrivano file",
+    "notifyHelp": "Ricevi un'e-mail quando chi carica ha finito.",
+    "notifyNoSmtp": "L'e-mail non è configurata su questo server, quindi le notifiche sono disattivate.",
     "openWarning": "Chiunque abbia il link può caricare senza password e senza limite totale. Valuta una password o un limite.",
     "cancel": "Annulla",
     "submit": "Crea link",
@@ -128,7 +128,7 @@
   "fields": {
     "help": "Cosa chiede la pagina di caricamento.",
     "name": "Nome",
-    "email": "Email",
+    "email": "E-mail",
     "note": "Nota"
   },
   "policy": {
@@ -154,8 +154,6 @@
     "anonymous": "Anonimo",
     "receivedAt": "Ricevuto",
     "noFiles": "Ancora nulla ricevuto",
-    "preview": "Apri",
-    "previewNamed": "Apri {{name}}",
     "download": "Scarica",
     "downloadNamed": "Scarica {{name}}",
     "downloadAll": "Scarica tutto (ZIP)",

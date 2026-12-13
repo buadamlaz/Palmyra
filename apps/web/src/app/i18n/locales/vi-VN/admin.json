@@ -41,13 +41,13 @@
     "minutes": "phút",
     "hours": "giờ",
     "days": "ngày",
-    "mailsPerHour": "email / giờ"
+    "mailsPerHour": "e-mail / giờ"
   },
   "quota": {
     "unlimited": "Không giới hạn"
   },
   "storage": {
-    "usedOf": "{{used}} trên {{quota}}",
+    "usedOf": "{{used}} / {{quota}}",
     "usedOfUnlimited": "{{used}} · Không giới hạn",
     "overQuota": "Vượt hạn mức",
     "usageLabel": "Mức sử dụng dung lượng"
@@ -65,14 +65,12 @@
     "showing": "Đang hiển thị {{shown}}",
     "showingOf": "Đang hiển thị {{shown}} trên {{total}}",
     "pageSize": "Số dòng mỗi trang",
-    "perPage": "{{size}} mỗi trang",
+    "perPage": "{{size}} / trang",
     "first": "Trang đầu",
     "previous": "Trước",
     "next": "Sau"
   },
   "users": {
-    "title": "Người dùng",
-    "description": "Tạo tài khoản, quản lý quyền truy cập và theo dõi dung lượng lưu trữ của phiên bản này.",
     "views": {
       "label": "Người dùng hoặc lời mời",
       "users": "Người dùng",
@@ -84,9 +82,9 @@
     "neverSignedIn": "Chưa bao giờ",
     "columns": {
       "user": "Người dùng",
+      "email": "E-mail",
       "role": "Vai trò",
       "status": "Trạng thái",
-      "security": "Tài khoản",
       "storage": "Dung lượng",
       "lastSignIn": "Đăng nhập gần nhất",
       "actions": "Thao tác"
@@ -94,6 +92,8 @@
     "actions": {
       "label": "Thao tác cho {{name}}",
       "view": "Xem chi tiết",
+      "makeAdmin": "Đặt làm quản trị viên",
+      "makeUser": "Đặt làm người dùng thường",
       "activate": "Kích hoạt lại",
       "deactivate": "Vô hiệu hóa",
       "unlock": "Mở khóa"
@@ -106,7 +106,8 @@
     "notice": {
       "activated": "Đã kích hoạt lại người dùng.",
       "deactivated": "Đã vô hiệu hóa người dùng.",
-      "unlocked": "Đã mở khóa tài khoản."
+      "unlocked": "Đã mở khóa tài khoản.",
+      "roleChanged": "Đã đổi vai trò. Người dùng đã bị đăng xuất khỏi mọi nơi."
     },
     "empty": {
       "filtered": "Không có người dùng nào khớp với bộ lọc này.",
@@ -144,8 +145,7 @@
       "locale": "Ngôn ngữ",
       "instanceLocale": "Mặc định của phiên bản",
       "password": "Mật khẩu tạm thời",
-      "passwordHintLocal": "Người dùng đăng nhập bằng mật khẩu này. Hãy chia sẻ qua kênh an toàn.",
-      "passwordHintSso": "Không bắt buộc. Để trống để tạo tài khoản không có mật khẩu cục bộ, dùng để đăng nhập qua nhà cung cấp bên ngoài.",
+      "passwordHintLocal": "Bắt buộc. Người dùng đăng nhập bằng mật khẩu tạm thời này; hãy chia sẻ qua kênh an toàn.",
       "requirePasswordChange": "Yêu cầu mật khẩu mới ở lần đăng nhập đầu tiên",
       "active": "Tài khoản đang hoạt động",
       "quota": "Hạn mức dung lượng",
@@ -382,7 +382,6 @@
     }
   },
   "settings": {
-    "title": "Bảo mật và chính sách",
     "description": "Chính sách áp dụng cho toàn bộ phiên bản. Mỗi mục được lưu riêng.",
     "save": "Lưu thay đổi",
     "saved": "Đã lưu cài đặt.",
@@ -399,17 +398,30 @@
       "appName": "Tên phiên bản",
       "appDescription": "Mô tả",
       "defaultLocale": "Ngôn ngữ mặc định",
-      "thumbnailSourceLimit": "Giới hạn nguồn ảnh thu nhỏ",
-      "thumbnailSourceLimitHint": "Ảnh lớn nhất mà Palmyra tạo ảnh thu nhỏ.",
-      "thumbnailLimits": {
-        "64MiB": "64 MiB",
-        "128MiB": "128 MiB",
-        "256MiB": "256 MiB",
-        "512MiB": "512 MiB",
-        "unlimited": "Không giới hạn"
-      },
       "showVersion": "Hiển thị số phiên bản Palmyra",
       "poweredByVisible": "Hiển thị “Powered by Palmyra”"
+    },
+    "network": {
+      "title": "Địa chỉ công khai",
+      "description": "Địa chỉ dùng để tạo liên kết và quyền truy cập từ mạng cục bộ của bạn.",
+      "publicUrl": "URL công khai",
+      "publicUrlHint": "Liên kết chia sẻ, e-mail và SSO được tạo bằng địa chỉ này. Truy cập từ mạng cục bộ vẫn hoạt động.",
+      "lockedHint": "Được đặt bởi PALMYRA_BASE_URL trong môi trường máy chủ.",
+      "proxyHint": "Khi đứng sau Cloudflare Tunnel hoặc reverse proxy, hãy giữ nguyên header Host gốc và đặt PALMYRA_TRUST_PROXY thành địa chỉ của proxy.",
+      "lanAccess": "Truy cập mạng cục bộ",
+      "lanAccessHint": "Địa chỉ IP riêng được chấp nhận tự động. Kết nối cục bộ có thể dùng http không mã hóa.",
+      "lanLockedHint": "Được đặt bởi PALMYRA_LAN_ACCESS trong môi trường máy chủ.",
+      "lanHostnames": "Tên cục bộ bổ sung",
+      "lanHostnamesHint": "Các tên như palmyra.lan trỏ đến máy chủ này trong mạng của bạn. Tối đa 10.",
+      "invalidUrl": "Nhập địa chỉ không có đường dẫn, ví dụ https://files.example.com. http không mã hóa chỉ được phép trong mạng nội bộ.",
+      "lockedError": "Địa chỉ công khai được đặt bởi PALMYRA_BASE_URL và không thể thay đổi tại đây.",
+      "confirm": {
+        "title": "Địa chỉ này sẽ ngừng hoạt động",
+        "publicBody": "Bạn đang kết nối qua {{origin}}. Sau khi lưu, địa chỉ này sẽ không mở được. Các liên kết đã chia sẻ bằng địa chỉ này sẽ không hoạt động, các lượt tải lên đang chạy và đăng nhập SSO chưa hoàn tất sẽ bị ngắt.",
+        "localBody": "Bạn đang kết nối qua {{origin}}. Sau khi lưu, địa chỉ này sẽ không mở được. Bạn có thể vào Palmyra qua địa chỉ công khai ({{publicUrl}}). Nếu bị khóa ngoài, hãy đặt PALMYRA_LAN_ACCESS=on trong môi trường máy chủ rồi khởi động lại (xem hướng dẫn khôi phục).",
+        "localBodyNoPublic": "Bạn đang kết nối qua {{origin}}. Sau khi lưu, địa chỉ này sẽ không mở được. Nếu bị khóa ngoài, hãy đặt PALMYRA_LAN_ACCESS=on trong môi trường máy chủ rồi khởi động lại (xem hướng dẫn khôi phục).",
+        "ok": "Vẫn lưu"
+      }
     },
     "security": {
       "title": "Đăng nhập và phiên",
@@ -469,25 +481,46 @@
       "noMaximum": "Không giới hạn thời gian tồn tại",
       "maxLifetime": "Thời gian tồn tại tối đa của liên kết",
       "hint": "Không thể tạo liên kết có thời hạn dài hơn.",
-      "mailGroup": "Liên kết qua email",
-      "mailEnabled": "Người dùng có thể gửi liên kết qua email",
-      "mailEnabledHint": "Người nhận chia sẻ và lời mời liên kết nhận tệp được gửi email từ máy chủ này. Tắt để chỉ cho phép sao chép liên kết.",
-      "mailHourly": "Email liên kết mỗi giờ (toàn máy chủ)",
-      "mailHourlyHint": "Tổng số email liên kết máy chủ xếp hàng trong một giờ trượt, cho tất cả người dùng. Vượt quá thì việc gửi phải đợi đến khi hết giờ."
+      "mailGroup": "Liên kết qua e-mail",
+      "mailEnabled": "Người dùng có thể gửi liên kết qua e-mail",
+      "mailEnabledHint": "Người nhận chia sẻ và lời mời liên kết nhận tệp được gửi e-mail từ máy chủ này. Tắt để chỉ cho phép sao chép liên kết.",
+      "mailHourly": "E-mail liên kết mỗi giờ (toàn máy chủ)",
+      "mailHourlyHint": "Tổng số e-mail liên kết máy chủ xếp hàng trong một giờ trượt, cho tất cả người dùng. Vượt quá thì việc gửi phải đợi đến khi hết giờ."
+    },
+    "logo": {
+      "title": "Logo",
+      "description": "Hiển thị trên thanh bên, trang đăng nhập và các liên kết công khai.",
+      "preview": "Logo hiện tại",
+      "upload": "Tải logo lên",
+      "uploadHint": "PNG, JPEG hoặc WebP, tối đa 1 MiB. Ảnh vuông là phù hợp nhất.",
+      "faviconHint": "Logo cũng được dùng làm favicon trên thẻ trình duyệt.",
+      "reset": "Khôi phục mặc định",
+      "uploaded": "Đã cập nhật logo.",
+      "restored": "Đã khôi phục logo mặc định.",
+      "resetDialog": {
+        "title": "Khôi phục logo mặc định?",
+        "description": "Logo đã tải lên sẽ bị xóa và logo mặc định được dùng lại, kể cả làm favicon.",
+        "confirm": "Khôi phục"
+      },
+      "errors": {
+        "type": "Hãy chọn ảnh PNG, JPEG hoặc WebP.",
+        "size": "Ảnh lớn hơn {{max}}. Hãy chọn tệp nhỏ hơn.",
+        "empty": "Tệp trống. Hãy chọn một ảnh.",
+        "unreadable": "Không đọc được ảnh. Tệp có thể bị hỏng; hãy thử tệp khác.",
+        "typeMismatch": "Nội dung tệp ({{detected}}) không khớp với loại tệp. Hãy lưu dưới dạng PNG, JPEG hoặc WebP rồi thử lại.",
+        "dimensions": "Ảnh có kích thước {{width}} × {{height}} pixel. Mỗi cạnh phải từ {{min}} đến {{max}} pixel."
+      }
     }
   },
   "smtp": {
-    "pageTitle": "SMTP",
+    "pageTitle": "E-mail / SMTP",
     "pageDescription": "E-mail gửi đi cho lời mời, đặt lại mật khẩu và thông báo.",
-    "title": "Máy chủ thư",
-    "description": "Palmyra vẫn hoạt động khi không có e-mail. Các tính năng cần e-mail sẽ không khả dụng cho đến khi được cấu hình.",
-    "enabledTag": "Đã bật",
-    "disabledTag": "Đã tắt",
     "fields": {
-      "enabled": "Gửi e-mail qua máy chủ này",
+      "enabled": "Gửi e-mail (SMTP)",
       "host": "Máy chủ",
       "port": "Cổng",
       "security": "Bảo mật kết nối",
+      "securityNone": "Không (không mã hóa)",
       "noAuth": "Máy chủ không yêu cầu xác thực",
       "username": "Tên người dùng",
       "password": "Mật khẩu",
@@ -495,12 +528,10 @@
       "fromName": "Tên người gửi",
       "fromEmail": "Địa chỉ người gửi",
       "allowSelfSigned": "Cho phép chứng chỉ tự ký",
-      "allowSelfSignedHint": "Chỉ dành cho máy chủ do bạn kiểm soát. Làm yếu việc kiểm tra chứng chỉ."
-    },
-    "security": {
-      "starttls": "STARTTLS",
-      "implicit": "TLS ngầm định",
-      "none": "Không"
+      "allowSelfSignedHint": "Chỉ dành cho máy chủ do bạn kiểm soát. Làm yếu việc kiểm tra chứng chỉ.",
+      "enabledHint": "Khi bật, Palmyra gửi e-mail qua máy chủ SMTP của bạn.",
+      "hostHint": "Tên hoặc địa chỉ IP của máy chủ thư, ví dụ smtp.example.com.",
+      "fromEmailHint": "Nhiều máy chủ chỉ chấp nhận địa chỉ thuộc tài khoản ở trên."
     },
     "password": {
       "configured": "Đã cấu hình mật khẩu",
@@ -540,12 +571,19 @@
       "incomplete": "Bài thử chưa hoàn tất (thử với {{mode}}).",
       "duration": "Hoàn tất trong {{ms}} ms.",
       "failedAt": "Dừng ở: {{stage}} (thử với {{mode}})."
+    },
+    "groups": {
+      "server": "Máy chủ",
+      "serverHint": "Nơi Palmyra kết nối để gửi e-mail.",
+      "auth": "Xác thực",
+      "authHint": "Tài khoản Palmyra dùng để đăng nhập vào máy chủ thư.",
+      "sender": "Người gửi",
+      "senderHint": "Cách thư từ Palmyra hiển thị trong hộp thư đến của người nhận."
     }
   },
   "providers": {
     "title": "Nhà cung cấp danh tính",
     "description": "Cho phép mọi người đăng nhập bằng nhà cung cấp OpenID Connect hoặc OAuth2. Khóa bí mật của client chỉ ghi, không bao giờ hiển thị lại.",
-    "add": "Thêm nhà cung cấp",
     "global": {
       "label": "Cho phép đăng nhập bên ngoài",
       "hint": "Khi tắt, trang đăng nhập sẽ không hiển thị nhà cung cấp nào.",
@@ -557,10 +595,10 @@
     },
     "list": {
       "title": "Nhà cung cấp",
-      "label": "Nhà cung cấp danh tính"
+      "label": "Nhà cung cấp danh tính",
+      "available": "Nhà cung cấp tích hợp"
     },
     "row": {
-      "position": "Vị trí {{position}}/{{total}}",
       "protocol": {
         "oidc": "OpenID Connect",
         "oauth2": "OAuth2"
@@ -576,25 +614,16 @@
         "configured": "Đã cấu hình khóa bí mật client",
         "missing": "Chưa có khóa bí mật client"
       },
-      "autoProvision": {
-        "on": "Tự động tạo: bật",
-        "off": "Tự động tạo: tắt"
-      },
-      "emailLinking": {
-        "on": "Liên kết qua e-mail: bật",
-        "off": "Liên kết qua e-mail: tắt"
-      },
-      "linkedUsers": "Tài khoản đã liên kết: {{total}}",
       "drag": "Kéo để sắp xếp lại",
       "moveUp": "Chuyển {{name}} lên",
       "moveDown": "Chuyển {{name}} xuống",
       "toggle": "Bật {{name}}",
-      "test": "Kiểm tra",
       "testLabel": "Kiểm tra {{name}}",
       "edit": "Sửa",
       "editLabel": "Sửa {{name}}",
-      "delete": "Xóa",
-      "deleteLabel": "Xóa {{name}}"
+      "deleteLabel": "Xóa {{name}}",
+      "more": "Thêm thao tác cho {{name}}",
+      "notConfigured": "Chưa cấu hình"
     },
     "redirectUri": {
       "label": "URI chuyển hướng",
@@ -625,8 +654,7 @@
       "done": "Đã xóa nhà cung cấp."
     },
     "editor": {
-      "createTitle": "Thêm nhà cung cấp",
-      "editTitle": "Sửa {{name}}"
+      "createTitle": "Thêm nhà cung cấp"
     },
     "discovery": {
       "run": "Khám phá cài đặt",
@@ -710,6 +738,7 @@
         "manualLinking": "Mọi người luôn có thể tự kết nối nhà cung cấp này trong cài đặt bảo mật, bất kể các cài đặt này."
       },
       "redirectAfterCreate": "URI chuyển hướng sẽ hiển thị sau khi nhà cung cấp được tạo.",
+      "createdNotice": "Đã thêm {{name}}. Hãy nhập URI chuyển hướng bên dưới tại nhà cung cấp của bạn.",
       "create": "Thêm nhà cung cấp",
       "save": "Lưu thay đổi",
       "validation": {
@@ -719,7 +748,8 @@
         "slugTaken": "Slug này đã được nhà cung cấp khác dùng.",
         "rejected": "Máy chủ đã từ chối giá trị này."
       }
-    }
+    },
+    "addCustom": "Thêm nhà cung cấp tùy chỉnh"
   },
   "passwordLogin": {
     "title": "Đăng nhập bằng mật khẩu",

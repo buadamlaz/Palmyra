@@ -4,6 +4,7 @@ import { type ReactNode, useMemo } from "react";
 import { RouterProvider, type RouterProviderProps } from "react-router/dom";
 import { BootGate } from "./bootstrap/BootGate";
 import { BootstrapProvider } from "./bootstrap/BootstrapProvider";
+import { DocumentFavicon } from "./bootstrap/DocumentFavicon";
 import { useBootState } from "./bootstrap/bootState";
 import { bootPresentation } from "./bootstrap/presentation";
 import { RootErrorBoundary } from "./error/RootErrorBoundary";
@@ -69,6 +70,7 @@ export function AppTree({
       <QueryClientProvider client={queryClient}>
         <BootstrapProvider>
           <BootGate>
+            <DocumentFavicon />
             <BootedPresentation
               i18n={i18n}
               cspNonce={cspNonce}

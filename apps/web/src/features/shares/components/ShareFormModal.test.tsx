@@ -2,6 +2,7 @@ import { screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { http, HttpResponse } from "msw";
 import { describe, expect, test, vi } from "vitest";
+import { setPublicUrl } from "../../../shared/api/publicOrigin";
 import { renderFeature } from "../../../test/renderFeature";
 import { server } from "../../../test/server";
 import { ShareFormModal } from "./ShareFormModal";
@@ -101,6 +102,18 @@ describe("ShareFormModal", () => {
       maxDownloads: null,
     });
     expect(bodies[0]).not.toHaveProperty("password");
+  });
+
+  test("component_share_form_link_uses_the_configured_public_address", async () => {
+    captureCreate();
+    setPublicUrl("https://files.example.com");
+    await renderFeature(<ShareFormModal mode="create" items={ITEMS} onClose={vi.fn()} />);
+    const dialog = await screen.findByRole("dialog");
+    await userEvent.type(within(dialog).getByLabelText("Share name"), "Project files");
+    await userEvent.click(within(dialog).getByRole("button", { name: "Create share" }));
+    const created = await screen.findByTestId("share-created");
+    expect(within(created).getByDisplayValue("https://files.example.com/s/teslim")).toBeDefined();
+    expect(within(created).queryByDisplayValue(new RegExp(window.location.origin))).toBeNull();
   });
 
   test("component_share_form_password_switch_requires_a_password_and_sends_it", async () => {

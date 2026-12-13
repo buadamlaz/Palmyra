@@ -1,6 +1,6 @@
 {
   "untitled": "ملفات مشاركة",
-  "sharedBy": "شاركه {{name}}",
+  "sharedBy": "مشاركة من {{name}}",
   "created": "تاريخ الإنشاء: {{date}}",
   "expires": "ينتهي: {{date}}",
   "folder": "مجلد",
@@ -28,15 +28,10 @@
   "actions": {
     "download": "تنزيل",
     "downloadNamed": "تنزيل {{name}}",
-    "preview": "معاينة {{name}}",
-    "close": "إغلاق",
     "reopen": "فتح مرة أخرى",
     "downloadAll": "تنزيل الكل",
     "downloadSelected": "تنزيل المحدد",
     "clearSelection": "إلغاء التحديد"
-  },
-  "preview": {
-    "unavailable": "لا يمكن عرض هذا الملف هنا. نزّله بدلاً من ذلك."
   },
   "empty": {
     "title": "لا توجد ملفات في هذه المشاركة",

@@ -2,10 +2,10 @@
   "common.footer": "Это автоматическое сообщение от {{ app_name }}.",
   "common.greeting": "Здравствуйте, {{ recipient_name }}!",
   "common.ignore": "Если вы не ожидали этого сообщения, можете его проигнорировать.",
-  "email_verification.action": "Подтвердить e-mail",
+  "email_verification.action": "Подтвердить адрес электронной почты",
   "email_verification.body": "Подтвердите этот адрес, чтобы завершить настройку аккаунта {{ app_name }}.",
   "email_verification.expiry": "Ссылка действительна {{ expiry_minutes }} мин.",
-  "email_verification.subject": "Подтвердите e-mail {{ app_name }}",
+  "email_verification.subject": "Подтвердите адрес электронной почты для {{ app_name }}",
   "invite.action": "Принять приглашение",
   "invite.body": "{{ inviter_name }} приглашает вас присоединиться к {{ app_name }}.",
   "invite.expiry": "Приглашение действительно {{ expiry_hours }} ч.",
@@ -20,7 +20,7 @@
   "reverse_share_invite.password": "Эта страница загрузки защищена паролем. Узнайте его у отправителя: пароли никогда не отправляются по электронной почте.",
   "reverse_share_invite.subject": "{{ sender_name }} приглашает вас загрузить файлы в {{ app_name }}",
   "reverse_share_owner_notify.action": "Проверить загрузки",
-  "reverse_share_owner_notify.body": "{{ uploader_name }} загрузил файлы по вашей ссылке для получения «{{ link_name }}».",
+  "reverse_share_owner_notify.body": "Получены файлы от {{ uploader_name }} по вашей ссылке для получения «{{ link_name }}».",
   "reverse_share_owner_notify.files": "Файлы ({{ file_count }}): {{ file_names }}",
   "reverse_share_owner_notify.subject": "Новая загрузка в «{{ link_name }}» на {{ app_name }}",
   "security_notification.action": "Проверить безопасность аккаунта",
@@ -30,8 +30,8 @@
   "security_notification.event.two_factor_enabled": "Двухфакторная аутентификация включена для вашего аккаунта {{ app_name }}.",
   "security_notification.subject": "Уведомление о безопасности аккаунта {{ app_name }}",
   "share_recipient_notify.action": "Открыть общие файлы",
-  "share_recipient_notify.body": "{{ sender_name }} поделился с вами «{{ share_name }}».",
+  "share_recipient_notify.body": "{{ sender_name }} делится с вами «{{ share_name }}».",
   "share_recipient_notify.files": "Файлы ({{ file_count }}): {{ file_names }}",
   "share_recipient_notify.password": "Эта ссылка защищена паролем. Узнайте его у отправителя: пароли никогда не отправляются по электронной почте.",
-  "share_recipient_notify.subject": "{{ sender_name }} поделился с вами файлами в {{ app_name }}"
+  "share_recipient_notify.subject": "{{ sender_name }} делится с вами файлами в {{ app_name }}"
 }

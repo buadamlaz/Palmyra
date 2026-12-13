@@ -47,7 +47,7 @@
     "unlimited": "Unlimited"
   },
   "storage": {
-    "usedOf": "{{used}} of {{quota}}",
+    "usedOf": "{{used}} / {{quota}}",
     "usedOfUnlimited": "{{used}} · Unlimited",
     "overQuota": "Over quota",
     "usageLabel": "Storage usage"
@@ -65,14 +65,12 @@
     "showing": "Showing {{shown}}",
     "showingOf": "Showing {{shown}} of {{total}}",
     "pageSize": "Rows per page",
-    "perPage": "{{size}} per page",
+    "perPage": "{{size}} / page",
     "first": "First page",
     "previous": "Previous",
     "next": "Next"
   },
   "users": {
-    "title": "Users",
-    "description": "Create accounts, manage access and review storage across this instance.",
     "views": {
       "label": "Users or invites",
       "users": "Users",
@@ -84,9 +82,9 @@
     "neverSignedIn": "Never",
     "columns": {
       "user": "User",
+      "email": "Email",
       "role": "Role",
       "status": "Status",
-      "security": "Account",
       "storage": "Storage",
       "lastSignIn": "Last sign-in",
       "actions": "Actions"
@@ -94,6 +92,8 @@
     "actions": {
       "label": "Actions for {{name}}",
       "view": "View details",
+      "makeAdmin": "Make admin",
+      "makeUser": "Make regular user",
       "activate": "Reactivate",
       "deactivate": "Deactivate",
       "unlock": "Unlock"
@@ -106,7 +106,8 @@
     "notice": {
       "activated": "The user was reactivated.",
       "deactivated": "The user was deactivated.",
-      "unlocked": "The account was unlocked."
+      "unlocked": "The account was unlocked.",
+      "roleChanged": "The role was changed. The user was signed out everywhere."
     },
     "empty": {
       "filtered": "No users match these filters.",
@@ -144,8 +145,7 @@
       "locale": "Language",
       "instanceLocale": "Instance default",
       "password": "Temporary password",
-      "passwordHintLocal": "The user signs in with this password. Share it through a secure channel.",
-      "passwordHintSso": "Optional. Leave empty to create an account without a local password, for sign-in through an external provider.",
+      "passwordHintLocal": "Required. The user signs in with this temporary password; share it through a secure channel.",
       "requirePasswordChange": "Require a new password at first sign-in",
       "active": "Account is active",
       "quota": "Storage quota",
@@ -383,7 +383,6 @@
     }
   },
   "settings": {
-    "title": "Security and policy",
     "description": "Instance-wide policy. Each section saves on its own.",
     "save": "Save changes",
     "saved": "Settings saved.",
@@ -400,17 +399,30 @@
       "appName": "Instance name",
       "appDescription": "Description",
       "defaultLocale": "Default language",
-      "thumbnailSourceLimit": "Thumbnail source limit",
-      "thumbnailSourceLimitHint": "Largest image Palmyra generates a thumbnail for.",
-      "thumbnailLimits": {
-        "64MiB": "64 MiB",
-        "128MiB": "128 MiB",
-        "256MiB": "256 MiB",
-        "512MiB": "512 MiB",
-        "unlimited": "No limit"
-      },
       "showVersion": "Show the Palmyra version number",
       "poweredByVisible": "Show “Powered by Palmyra”"
+    },
+    "network": {
+      "title": "Public address",
+      "description": "The address links are built with, and access from your local network.",
+      "publicUrl": "Public URL",
+      "publicUrlHint": "Share, email and SSO links are built with this address. Local network access keeps working.",
+      "lockedHint": "Set by PALMYRA_BASE_URL in the server environment.",
+      "proxyHint": "Behind Cloudflare Tunnel or a reverse proxy, keep the original Host header and set PALMYRA_TRUST_PROXY to the proxy's address.",
+      "lanAccess": "Local network access",
+      "lanAccessHint": "Private IP addresses are accepted automatically. Local connections may use plain http.",
+      "lanLockedHint": "Set by PALMYRA_LAN_ACCESS in the server environment.",
+      "lanHostnames": "Extra local names",
+      "lanHostnamesHint": "Names such as palmyra.lan that reach this server on your network. Up to 10.",
+      "invalidUrl": "Enter an address without a path, such as https://files.example.com. Plain http is allowed only on the local network.",
+      "lockedError": "The public address is set by PALMYRA_BASE_URL and can't be changed here.",
+      "confirm": {
+        "title": "This address will stop working",
+        "publicBody": "You're connected through {{origin}}. After saving, this address won't open. Links shared with it stop working, and uploads in progress and unfinished SSO sign-ins are cut off.",
+        "localBody": "You're connected through {{origin}}. After saving, this address won't open. You can reach Palmyra through the public address ({{publicUrl}}). If you lock yourself out, set PALMYRA_LAN_ACCESS=on in the server environment and restart (see the recovery guide).",
+        "localBodyNoPublic": "You're connected through {{origin}}. After saving, this address won't open. If you lock yourself out, set PALMYRA_LAN_ACCESS=on in the server environment and restart (see the recovery guide).",
+        "ok": "Save anyway"
+      }
     },
     "security": {
       "title": "Sign-in and sessions",
@@ -475,20 +487,41 @@
       "mailEnabledHint": "Share recipients and receive link invitations are emailed from this server. Turn it off to allow copying links only.",
       "mailHourly": "Link emails per hour (whole server)",
       "mailHourlyHint": "All link emails the server queues in a rolling hour, for every user together. Past it, sending waits until the hour has passed."
+    },
+    "logo": {
+      "title": "Logo",
+      "description": "Shown in the sidebar, on the sign-in pages and on public links.",
+      "preview": "Current logo",
+      "upload": "Upload logo",
+      "uploadHint": "PNG, JPEG or WebP, up to 1 MiB. A square image works best.",
+      "faviconHint": "The logo is also used as the favicon in the browser tab.",
+      "reset": "Restore default",
+      "uploaded": "Logo updated.",
+      "restored": "Default logo restored.",
+      "resetDialog": {
+        "title": "Restore the default logo?",
+        "description": "The uploaded logo is removed and the default logo is used again, also as the favicon.",
+        "confirm": "Restore default"
+      },
+      "errors": {
+        "type": "Choose a PNG, JPEG or WebP image.",
+        "size": "The image is larger than {{max}}. Choose a smaller file.",
+        "empty": "The file is empty. Choose an image.",
+        "unreadable": "The image couldn't be read. The file may be damaged; try another one.",
+        "typeMismatch": "The file's content ({{detected}}) doesn't match its type. Save it as PNG, JPEG or WebP and try again.",
+        "dimensions": "The image is {{width}} × {{height}} pixels. Each side must be between {{min}} and {{max}} pixels."
+      }
     }
   },
   "smtp": {
-    "pageTitle": "SMTP",
+    "pageTitle": "Email / SMTP",
     "pageDescription": "Outgoing email for invitations, password resets and notifications.",
-    "title": "Mail server",
-    "description": "Palmyra works without email. Features that need it stay unavailable until it is configured.",
-    "enabledTag": "Enabled",
-    "disabledTag": "Disabled",
     "fields": {
-      "enabled": "Send email through this server",
+      "enabled": "Send email (SMTP)",
       "host": "Host",
       "port": "Port",
       "security": "Connection security",
+      "securityNone": "None (unencrypted)",
       "noAuth": "The server doesn't require authentication",
       "username": "Username",
       "password": "Password",
@@ -496,12 +529,10 @@
       "fromName": "Sender name",
       "fromEmail": "Sender address",
       "allowSelfSigned": "Allow a self-signed certificate",
-      "allowSelfSignedHint": "Only for servers you control. Weakens certificate checking."
-    },
-    "security": {
-      "starttls": "STARTTLS",
-      "implicit": "Implicit TLS",
-      "none": "None"
+      "allowSelfSignedHint": "Only for servers you control. Weakens certificate checking.",
+      "enabledHint": "When on, Palmyra sends email through your SMTP server.",
+      "hostHint": "The mail server's name or IP address, for example smtp.example.com.",
+      "fromEmailHint": "Many servers only accept an address that belongs to the account above."
     },
     "password": {
       "configured": "Password configured",
@@ -541,12 +572,19 @@
       "incomplete": "The test did not complete using the {{mode}}.",
       "duration": "Finished in {{ms}} ms.",
       "failedAt": "Stopped at: {{stage}} (testing the {{mode}})."
+    },
+    "groups": {
+      "server": "Server",
+      "serverHint": "Where Palmyra connects to send email.",
+      "auth": "Authentication",
+      "authHint": "The account Palmyra signs in with on the mail server.",
+      "sender": "Sender",
+      "senderHint": "How messages from Palmyra appear in recipients' inboxes."
     }
   },
   "providers": {
     "title": "Identity providers",
     "description": "Let people sign in with OpenID Connect or OAuth2 providers. Client secrets are write-only and are never shown again.",
-    "add": "Add provider",
     "global": {
       "label": "Allow external sign-in",
       "hint": "When off, no provider is offered on the sign-in page.",
@@ -558,10 +596,10 @@
     },
     "list": {
       "title": "Providers",
-      "label": "Identity providers"
+      "label": "Identity providers",
+      "available": "Built-in providers"
     },
     "row": {
-      "position": "Position {{position}} of {{total}}",
       "protocol": {
         "oidc": "OpenID Connect",
         "oauth2": "OAuth2"
@@ -577,25 +615,16 @@
         "configured": "Client secret configured",
         "missing": "No client secret"
       },
-      "autoProvision": {
-        "on": "Auto-provision on",
-        "off": "Auto-provision off"
-      },
-      "emailLinking": {
-        "on": "Email linking on",
-        "off": "Email linking off"
-      },
-      "linkedUsers": "Linked accounts: {{total}}",
       "drag": "Drag to reorder",
       "moveUp": "Move {{name}} up",
       "moveDown": "Move {{name}} down",
       "toggle": "Enable {{name}}",
-      "test": "Test",
       "testLabel": "Test {{name}}",
       "edit": "Edit",
       "editLabel": "Edit {{name}}",
-      "delete": "Delete",
-      "deleteLabel": "Delete {{name}}"
+      "deleteLabel": "Delete {{name}}",
+      "more": "More actions for {{name}}",
+      "notConfigured": "Not configured"
     },
     "redirectUri": {
       "label": "Redirect URI",
@@ -627,8 +656,7 @@
       "done": "Provider deleted."
     },
     "editor": {
-      "createTitle": "Add provider",
-      "editTitle": "Edit {{name}}"
+      "createTitle": "Add provider"
     },
     "discovery": {
       "run": "Discover settings",
@@ -712,6 +740,7 @@
         "manualLinking": "People can always connect this provider manually from their security settings, whatever these settings say."
       },
       "redirectAfterCreate": "The redirect URI is shown after the provider is created.",
+      "createdNotice": "{{name}} was added. Enter the redirect URI below at your provider.",
       "create": "Add provider",
       "save": "Save changes",
       "validation": {
@@ -721,7 +750,8 @@
         "slugTaken": "This slug is already used by another provider.",
         "rejected": "The server rejected this value."
       }
-    }
+    },
+    "addCustom": "Add custom provider"
   },
   "passwordLogin": {
     "title": "Password sign-in",

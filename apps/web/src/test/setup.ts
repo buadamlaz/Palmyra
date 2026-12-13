@@ -1,5 +1,7 @@
 import { cleanup, configure } from "@testing-library/react";
 import { afterAll, afterEach, beforeAll } from "vitest";
+import { resetBrandingRevision } from "../shared/api/brandingRevision";
+import { resetPublicUrl } from "../shared/api/publicOrigin";
 import { server } from "./server";
 
 // jsdom implements neither matchMedia nor ResizeObserver, and Ant Design's
@@ -67,6 +69,8 @@ beforeAll(() => {
 afterEach(() => {
   cleanup();
   server.resetHandlers();
+  resetPublicUrl();
+  resetBrandingRevision();
   if (unhandled.length > 0) {
     const requests = unhandled.splice(0).join(", ");
     throw new Error(`Unhandled requests: ${requests}`);

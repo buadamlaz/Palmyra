@@ -100,7 +100,7 @@ describe("profile reconciliation", () => {
 });
 
 describe("appearance preferences", () => {
-  test("offers exactly Light/Dark/System, the curated accents and the supported locales", async () => {
+  test("offers exactly Light/Dark/System and the curated accents, and no language picker", async () => {
     renderSettings("/settings/appearance");
     await screen.findByRole("heading", { level: 2, name: "Appearance" });
 
@@ -116,12 +116,8 @@ describe("appearance preferences", () => {
     ).toEqual(CURATED_ACCENTS);
     expect(screen.queryByRole("textbox", { name: /color|hex|css|font|radius/i })).toBeNull();
     expect(document.querySelector("input[type='color']")).toBeNull();
-
-    await userEvent.click(screen.getByRole("combobox"));
-    await screen.findAllByTitle(localeDisplayName("de-DE"));
-    for (const code of SUPPORTED_LOCALES) {
-      expect(screen.getAllByTitle(localeDisplayName(code)).length).toBeGreaterThan(0);
-    }
+    expect(screen.queryByRole("combobox")).toBeNull();
+    expect(screen.queryByTestId("settings-language")).toBeNull();
   });
 
   test("a theme change applies immediately, persists and is reconciled with /auth/me", async () => {
@@ -172,17 +168,54 @@ describe("appearance preferences", () => {
     expect(screen.queryByText("Saved")).toBeNull();
     expect(screen.queryByText(/disk full/)).toBeNull();
   });
+});
+
+describe("language preference on the profile page", () => {
+  async function openLanguage(options: SettingsServerOptions = {}) {
+    const harness = renderSettings("/settings/profile", options);
+    const card = await screen.findByTestId("settings-language");
+    return { ...harness, card, picker: within(card).getByRole("combobox", { name: "Language" }) };
+  }
+
+  test("a Language card offers the site default first, then the supported locales", async () => {
+    const { card, picker, user } = await openLanguage();
+
+    expect(within(card).getByRole("heading", { level: 2, name: "Language" })).toBeDefined();
+    await user.click(picker);
+    const siteDefault = await screen.findByTitle("Site default (English (United States))");
+    const options = screen.getAllByRole("option").map((option) => option.textContent);
+    expect(options[0]).toBe("Site default (English (United States))");
+    expect(siteDefault).toBeDefined();
+    for (const code of SUPPORTED_LOCALES) {
+      expect(screen.getAllByTitle(localeDisplayName(code)).length).toBeGreaterThan(0);
+    }
+  });
 
   test("a language change persists and re-renders the application in that locale", async () => {
-    const { state, user } = renderSettings("/settings/appearance");
-    await screen.findByRole("heading", { level: 2, name: "Appearance" });
+    const { state, picker, user } = await openLanguage();
 
-    await user.click(screen.getByRole("combobox"));
-    await user.type(screen.getByRole("combobox"), "Deutsch");
+    await user.click(picker);
+    await user.type(picker, "Deutsch");
     await user.click(await screen.findByTitle("Deutsch (Deutschland)"));
 
-    expect(await screen.findByRole("heading", { level: 1, name: "Darstellung" })).toBeDefined();
+    expect(await screen.findByRole("heading", { level: 1, name: "Profil" })).toBeDefined();
     expect(state.preferenceBodies).toEqual([{ locale: "de-DE" }]);
     expect(document.documentElement.lang).toBe("de-DE");
+  });
+
+  test("choosing the site default sends localeFollowsDefault instead of a locale", async () => {
+    const { state, picker, user } = await openLanguage();
+
+    await user.click(picker);
+    await user.click(await screen.findByTitle("Site default (English (United States))"));
+
+    await waitFor(() => {
+      expect(state.preferenceBodies).toEqual([{ localeFollowsDefault: true }]);
+    });
+    const card = screen.getByTestId("settings-language");
+    expect(await within(card).findByText("Saved")).toBeDefined();
+    expect(within(card).getByTitle("Site default (English (United States))").textContent).toBe(
+      "Site default (English (United States))",
+    );
   });
 });

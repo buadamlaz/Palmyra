@@ -154,8 +154,6 @@
     "anonymous": "אנונימי",
     "receivedAt": "התקבל",
     "noFiles": "עדיין לא התקבל דבר",
-    "preview": "פתיחה",
-    "previewNamed": "פתיחת {{name}}",
     "download": "הורדה",
     "downloadNamed": "הורדת {{name}}",
     "downloadAll": "הורדת הכול (ZIP)",

@@ -152,8 +152,6 @@
     "anonymous": "Anonim",
     "receivedAt": "Alınma tarihi",
     "noFiles": "Henüz dosya alınmadı",
-    "preview": "Aç",
-    "previewNamed": "{{name}} dosyasını aç",
     "download": "İndir",
     "downloadNamed": "{{name}} dosyasını indir",
     "downloadAll": "Tümünü indir (ZIP)",
@@ -163,7 +161,7 @@
     "deleteFile": "Sil",
     "deleteNamed": "{{name}} dosyasını sil",
     "deleteFileTitle": "Bu dosya silinsin mi?",
-    "deleteFileText": "{{name}} kalıcı olarak silinir ve artık depolama alanınızdan düşmez."
+    "deleteFileText": "{{name}} kalıcı olarak silinir ve artık depolama kotanızda yer kaplamaz."
   },
   "delete": {
     "title": "Bu dosya alma linki silinsin mi?",

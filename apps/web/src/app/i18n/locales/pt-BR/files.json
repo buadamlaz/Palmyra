@@ -2,7 +2,6 @@
   "pageTitle": "Meus arquivos",
   "actions": {
     "createFolder": "Criar pasta",
-    "preview": "Visualizar",
     "download": "Baixar",
     "rename": "Renomear",
     "move": "Mover",
@@ -41,7 +40,8 @@
   },
   "selection": {
     "count": "Selecionados: {{count}}",
-    "clear": "Limpar seleção"
+    "clear": "Limpar seleção",
+    "label": "Ações para a seleção"
   },
   "name": {
     "label": "Nome",
@@ -75,9 +75,6 @@
     "sharesWarning": "Estes compartilhamentos perderão itens:",
     "partial": "Não foi possível excluir alguns itens. A lista foi atualizada.",
     "submit": "Excluir"
-  },
-  "preview": {
-    "unavailable": "Este tipo de arquivo não pode ser visualizado. Baixe-o para abrir."
   },
   "description": {
     "label": "Descrição de {{name}}",
