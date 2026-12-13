@@ -13,7 +13,7 @@ One `IdentityProvider` concept over the `identity_providers` table, with `Provid
 | Discovery | `<issuer>/.well-known/openid-configuration` only | never |
 | `allowEmailLinking` default | `true` | `false` |
 
-`slug` is the `key` column. It is immutable and appears in the derived callback URI `PALMYRA_BASE_URL + /api/v1/auth/providers/{slug}/callback`, which no request can supply and no request header can influence.
+`slug` is the `key` column. It is immutable and appears in the derived callback URI `<public address> + /api/v1/auth/providers/{slug}/callback` (the public address is the `public_url` setting, or `PALMYRA_BASE_URL` when set), which no request can supply and no request header can influence.
 
 `allow_email_linking` was added by the post-freeze migration `0002_add_identity_provider_email_linking.sql`. Existing `oidc` rows became `1`, existing `oauth2` rows `0`, and the column default is `0`. The service writes the protocol default explicitly on creation and the stored value is returned as is.
 
@@ -52,7 +52,7 @@ The checks run concurrently and each is bounded by the fetch limits. A check rep
 
 | `purpose` | Success | Failure |
 |---|---|---|
-| `login` | `PALMYRA_BASE_URL` plus the validated `post_auth_path` stored by the authorize call (default `/overview`) | `/login?error=<CODE>&requestId=<ID>` |
+| `login` | The public address plus the validated `post_auth_path` stored by the authorize call (default `/overview`) | `/login?error=<CODE>&requestId=<ID>` |
 | `link` | `/settings/security` | `/settings/security?error=<CODE>&requestId=<ID>` |
 | `reauth` | `/auth/reauth-complete?status=success&channel=<CHANNEL>` | `/auth/reauth-complete?status=error&error=<CODE>&requestId=<ID>&channel=<CHANNEL>` |
 
@@ -63,7 +63,7 @@ The order is normative and fail-closed (`callback.rs`):
 1. an `error` parameter is `PROVIDER_AUTH_DENIED`; nothing is exchanged and no row is touched;
 2. a missing `palmyra_oauth` cookie, a missing or duplicated `state` or `code` is `PROVIDER_STATE_INVALID` with no row consumed;
 3. one short `BEGIN IMMEDIATE` runs the conditional `UPDATE oauth_auth_requests SET consumed_at … WHERE state_hash = ? AND consumed_at IS NULL AND expires_at > ? RETURNING …`; zero rows (unknown, expired, replayed) is `PROVIDER_STATE_INVALID`;
-4. from here the row is consumed and stays consumed: the binding cookie digest must equal `binding_cookie_hash` (constant time), the row's provider must be the provider in the path, and `redirect_uri` must equal the URI derived from `PALMYRA_BASE_URL` exactly. Any mismatch is `PROVIDER_STATE_INVALID` and nothing leaves the process. A disabled provider or a disabled global toggle is `PROVIDER_DISABLED`;
+4. from here the row is consumed and stays consumed: the binding cookie digest must equal `binding_cookie_hash` (constant time), the row's provider must be the provider in the path, and `redirect_uri` must equal the URI derived from the public address exactly. Any mismatch is `PROVIDER_STATE_INVALID` and nothing leaves the process. A disabled provider or a disabled global toggle is `PROVIDER_DISABLED`;
 5. the row purpose selects exactly one flow (`Flow::Login | Link | Reauth`, no fall-through). `link` and `reauth` additionally require the presented `palmyra_session` to authenticate as the row's `link_user_id` (`PROVIDER_STATE_INVALID` otherwise) *before* anything is exchanged, and an OAuth2 `reauth` row older than the recent-authentication window is `AUTH_RECENT_AUTH_REQUIRED` without contacting the provider;
 6. the PKCE verifier is opened with `palmyra:v1:oidc` and the request-row AAD (a failure is `PROVIDER_STATE_INVALID`), and the code is exchanged at the token endpoint honouring `token_auth_method` (`client_secret_basic` sends only an `Authorization` header, `client_secret_post` sends `client_id` and `client_secret` in the form, `none` sends `client_id` only). Redirects are never followed. Any transport, status or body failure is `PROVIDER_CODE_EXCHANGE_FAILED`. Access and ID tokens live only for the request;
 7. `oidc` runs the T02 `IdTokenValidator` with the stored nonce and the flow's `ValidationPurpose` (`Reauth` makes a missing, stale or future `auth_time` an `AUTH_RECENT_AUTH_REQUIRED`) (`PROVIDER_ID_TOKEN_INVALID`, `PROVIDER_SUBJECT_MISSING`, `PROVIDER_DISCOVERY_FAILED`); a missing `id_token` is `PROVIDER_ID_TOKEN_INVALID`. When the signed token lacks a username, name or picture and the provider has a userinfo endpoint, one best-effort userinfo request may fill only those display fields, and only when its `sub` equals the signed `sub`. `oauth2` fetches userinfo (`PROVIDER_USERINFO_FAILED`);

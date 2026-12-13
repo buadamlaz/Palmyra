@@ -12,7 +12,8 @@ Palmyra boots with no environment variables at all. An empty value (`PALMYRA_BAS
 | `PALMYRA_PORT` | `5487` | `1`–`65535` |
 | `PALMYRA_BASE_URL` | `http://localhost:<PALMYRA_PORT>` | absolute `http`/`https` URL with a host; a path is allowed; no query, fragment or credentials |
 | `PALMYRA_DATA_DIR` | `/data` | a directory path |
-| `PALMYRA_TRUST_PROXY` | `off` | `off`, or a comma-separated list of IP addresses/CIDR ranges |
+| `PALMYRA_TRUST_PROXY` | `auto` | `auto`, `off`, or a comma-separated list of IP addresses/CIDR ranges |
+| `PALMYRA_LAN_ACCESS` | unset (the setting decides) | `on` or `off` (also `true`/`false`). When set it decides local network access over the setting in Settings > General; see [Recovery](recovery.md#network-settings-lock-you-out) |
 | `PALMYRA_LOG_LEVEL` | `info` | a log filter directive |
 | `PALMYRA_LOG_FORMAT` | `json` | `json`, `pretty` |
 | `PALMYRA_STORAGE_PROVIDER` | `local` | `local`, `s3` |
@@ -65,6 +66,28 @@ These conditions start normally but are reported as warnings:
 | `PALMYRA_S3_REJECT_UNAUTHORIZED=false` | TLS verification is disabled for the S3 client only. Prefer `PALMYRA_S3_CA_FILE`. |
 | `PALMYRA_S3_*` set while the provider is `local` | the S3 variables are ignored |
 | an unrecognized `PALMYRA_*` variable | the variable is ignored; check it for typos |
+
+### Visitor addresses behind a proxy
+
+Sign-in protection and rate limits work per visitor address. With the default
+`PALMYRA_TRUST_PROXY=auto` Palmyra finds it without any setup:
+
+- A direct connection (an A record and port forwarding, or the local network)
+  is the visitor itself.
+- A connection from Cloudflare's published edge ranges (an orange-cloud A
+  record) carries the visitor in `CF-Connecting-IP`.
+- A connection from a private address that asks for the public host is a
+  tunnel connector (`cloudflared`) or a reverse proxy on your network; the
+  visitor is `CF-Connecting-IP`, else the last `X-Forwarded-For` entry.
+
+Requests on a local address (`192.168.x.x`, `localhost`, extra local names)
+always keep their own peer address. Someone inside your network who connects
+to the server directly and names the public host can still choose the address
+they appear from. To rule that out, set `PALMYRA_TRUST_PROXY` to the exact
+address of your proxy (for example the fixed address of the `cloudflared`
+container); `off` never reads forwarded headers.
+
+Proxy and tunnel setups (Host header, 421, nginx/Caddy/Cloudflare Tunnel examples): see [reverse-proxy.md](reverse-proxy.md).
 
 `PALMYRA_TRUST_PROXY` has no trust-all mode: `all`, `*`, `0.0.0.0/0` and `::/0` are rejected. `PALMYRA_UID` and `PALMYRA_GID` do not exist; run the container with Docker's `user:` instead.
 
