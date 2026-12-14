@@ -17,6 +17,8 @@
   "password": "Kata sandi",
   "passwordHint": "Gunakan minimal {{minLength}} karakter.",
   "submit": "Selesaikan penyiapan",
+  "next": "Berikutnya",
+  "back": "Kembali",
   "retry": "Coba lagi",
   "validation": {
     "required": "Kolom ini wajib diisi.",

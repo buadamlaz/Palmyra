@@ -14,6 +14,7 @@ import { useLocation } from "react-router";
 import { ErrorAlert } from "../../../shared/errors";
 import { useProviderPresets, useProviders, useSettings } from "../api/queries";
 import { GeneralSettingsForm } from "../components/GeneralSettingsForm";
+import { useBranding } from "../api/branding";
 import { LogoSettings } from "../components/LogoSettings";
 import { NetworkSettingsForm } from "../components/NetworkSettingsForm";
 import { PasswordLoginPanel } from "../components/PasswordLoginPanel";
@@ -193,6 +194,16 @@ export interface AdminSettingsPageProps {
 }
 
 /**
+ * The General group shows the logo between the general and network forms.
+ * The logo's state comes from the full settings read, which also carries
+ * both forms' values; waiting for it keeps the group to that one request.
+ */
+function GeneralGroupBody({ children }: { children: ReactNode }) {
+  const branding = useBranding();
+  return branding.isPending ? <Skeleton active paragraph={{ rows: 4 }} /> : children;
+}
+
+/**
  * Palmr v3's settings page: one card per group, each opened from its
  * header and saved section by section.
  */
@@ -243,25 +254,27 @@ export function AdminSettingsPage({ locales }: AdminSettingsPageProps) {
       title: t("settings.general.title"),
       description: t("settings.general.description"),
       body: () => (
-        <>
-          <SettingsLoader
-            group="general"
-            title={t("settings.general.title")}
-            description={t("settings.general.description")}
-            testId="settings-general"
-          >
-            {(settings) => <GeneralSettingsForm settings={settings} locales={locales} />}
-          </SettingsLoader>
-          <LogoSettings />
-          <SettingsLoader
-            group="network"
-            title={t("settings.network.title")}
-            description={t("settings.network.description")}
-            testId="settings-network"
-          >
-            {(settings) => <NetworkSettingsForm settings={settings} />}
-          </SettingsLoader>
-        </>
+        <GeneralGroupBody>
+          <>
+            <SettingsLoader
+              group="general"
+              title={t("settings.general.title")}
+              description={t("settings.general.description")}
+              testId="settings-general"
+            >
+              {(settings) => <GeneralSettingsForm settings={settings} locales={locales} />}
+            </SettingsLoader>
+            <LogoSettings />
+            <SettingsLoader
+              group="network"
+              title={t("settings.network.title")}
+              description={t("settings.network.description")}
+              testId="settings-network"
+            >
+              {(settings) => <NetworkSettingsForm settings={settings} />}
+            </SettingsLoader>
+          </>
+        </GeneralGroupBody>
       ),
     },
     email: {

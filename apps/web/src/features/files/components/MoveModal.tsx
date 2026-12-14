@@ -5,6 +5,8 @@ import { ErrorAlert } from "../../../shared/errors";
 import { useMoveItems } from "../api/mutations";
 import { useFolderTree } from "../api/queries";
 import type { FolderTree, Selection } from "../types";
+import { IconArrowsMove } from "@tabler/icons-react";
+import { DialogTitle } from "../../../shared/ui/DialogTitle";
 
 const ROOT = "__root__";
 
@@ -59,7 +61,7 @@ export function MoveModal({ selection, onClose, onMoved }: MoveModalProps) {
   return (
     <Modal
       open
-      title={t("move.title")}
+      title={<DialogTitle icon={IconArrowsMove}>{t("move.title")}</DialogTitle>}
       okText={t("move.submit")}
       cancelText={t("actions.cancel")}
       okButtonProps={{ disabled: target === null }}

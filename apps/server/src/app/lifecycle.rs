@@ -833,7 +833,6 @@ async fn initialize(
         Arc::clone(&clock),
         settings.clone(),
         Arc::clone(&email_keys),
-        &config.base_url,
     );
     let (audit_service, audit_drain) = audit::channel(
         audit::AUDIT_CHANNEL_CAPACITY,
@@ -910,7 +909,7 @@ async fn initialize(
             database.pools().clone(),
             Arc::clone(&clock),
             downloads.clone(),
-            CookiePolicy::from_base_url(&config.base_url),
+            CookiePolicy::new(),
             config.zip_max_entries,
         )
     }) {
@@ -1048,7 +1047,7 @@ async fn initialize(
             transfers: transfers.clone(),
             email: outbox,
             storage: Arc::clone(&provider),
-            cookies: CookiePolicy::from_base_url(&config.base_url),
+            cookies: CookiePolicy::new(),
         })
     }) {
         Ok(service) => service,

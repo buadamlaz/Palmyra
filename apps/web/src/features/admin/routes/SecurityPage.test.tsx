@@ -346,8 +346,14 @@ describe("quotas and public links", () => {
     await waitFor(() => {
       expect(state.settingsPatches["public-links"]).toEqual([{ maxPublicLinkLifetimeDays: 30 }]);
     });
+    // The server has the patch before it answers; the form stays locked until
+    // the answer arrives, so wait for it before the next change.
+    const noMaximum = () => within(form).getByRole("switch", { name: "No maximum lifetime" });
+    await waitFor(() => {
+      expect(noMaximum().hasAttribute("disabled")).toBe(false);
+    });
 
-    await user.click(within(form).getByRole("switch", { name: "No maximum lifetime" }));
+    await user.click(noMaximum());
     await user.click(within(form).getByRole("button", { name: "Save changes" }));
     await waitFor(() => {
       expect(state.settingsPatches["public-links"]).toHaveLength(2);
@@ -496,5 +502,59 @@ describe("recent authentication on settings", () => {
     expect(state.settingsPatches.security).toHaveLength(1);
     expect(state.settings.security.loginLockoutMinutes).toBe(15);
     expect(screen.queryByText("Settings saved.")).toBeNull();
+  });
+});
+
+describe("save is on only when there is something to send", () => {
+  test("general: spaces the server trims are no change", async () => {
+    const { state, user } = await openSecurity();
+
+    await user.type(within(general()).getByLabelText("Instance name"), " ");
+
+    const save = within(general()).getByRole("button", { name: "Save changes" });
+    expect(save.hasAttribute("disabled")).toBe(true);
+    await user.click(save);
+    expect(state.settingsPatches.general).toBeUndefined();
+  });
+
+  test("security: a cleared number keeps save on so pressing it explains why", async () => {
+    const { state, user } = await openSecurity();
+
+    await user.clear(numberField(security(), "Lockout duration"));
+
+    const save = within(security()).getByRole("button", { name: "Save changes" });
+    expect(save.hasAttribute("disabled")).toBe(false);
+    await user.click(save);
+    expect(await within(security()).findByText("This field is required.")).toBeDefined();
+    expect(state.settingsPatches.security).toBeUndefined();
+  });
+
+  test("public links: a typed lifetime switched back to no maximum is no change", async () => {
+    const { state, user } = await openSecurity();
+    const form = publicLinks();
+    const noMaximum = () => within(form).getByRole("switch", { name: "No maximum lifetime" });
+
+    await user.click(noMaximum());
+    await user.type(within(form).getByLabelText("Maximum link lifetime"), "30");
+    await user.click(noMaximum());
+
+    const save = within(form).getByRole("button", { name: "Save changes" });
+    expect(save.hasAttribute("disabled")).toBe(true);
+    await user.click(save);
+    expect(state.settingsPatches["public-links"]).toBeUndefined();
+  });
+
+  test("quotas: a cleared amount keeps save on so pressing it explains why", async () => {
+    const { state, user } = await openSecurity();
+    const form = quotas();
+
+    await user.clear(
+      within(form).getByLabelText("Default storage quota per user", { exact: false }),
+    );
+
+    const save = within(form).getByRole("button", { name: "Save changes" });
+    expect(save.hasAttribute("disabled")).toBe(false);
+    await user.click(save);
+    expect(state.settingsPatches.quotas).toBeUndefined();
   });
 });

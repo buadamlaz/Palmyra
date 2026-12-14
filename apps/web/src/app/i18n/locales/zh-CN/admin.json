@@ -216,7 +216,6 @@
     }
   },
   "detail": {
-    "back": "← 所有用户",
     "loading": "正在加载用户…",
     "notFound": "未找到用户",
     "failed": "无法加载此用户",
@@ -399,7 +398,8 @@
       "appDescription": "描述",
       "defaultLocale": "默认语言",
       "showVersion": "显示 Palmyra 版本号",
-      "poweredByVisible": "显示“Powered by Palmyra”"
+      "poweredByVisible": "显示“Powered by Palmyra”",
+      "showHomePage": "显示首页（关闭时，站点地址打开登录页）"
     },
     "network": {
       "title": "公网地址",
@@ -413,6 +413,7 @@
       "lanLockedHint": "由服务器环境中的 PALMYRA_LAN_ACCESS 设置。",
       "lanHostnames": "其他本地名称",
       "lanHostnamesHint": "在你的网络中指向此服务器的名称，例如 palmyra.lan。最多 10 个。",
+      "lanHostnamesForeign": "不是常见的本地名称：{{names}}。只添加 DNS 由您或您的网络控制的名称；对其他名称，DNS 重绑定防护不起作用。",
       "invalidUrl": "请输入不含路径的地址，例如 https://files.example.com。未加密的 http 仅允许在本地网络中使用。",
       "lockedError": "公网地址由 PALMYRA_BASE_URL 设置，无法在此更改。",
       "confirm": {

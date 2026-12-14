@@ -251,10 +251,14 @@ pub mod fixtures {
 
 #[cfg(test)]
 mod tests {
+    use proptest::prelude::*;
     use rstest::rstest;
 
     use super::fixtures::{jpeg, png, webp_extended, webp_lossless, webp_lossy};
-    use super::{inspect, ImageInfo, ImageRejection, ImageType, MAX_DIMENSION, MIN_DIMENSION};
+    use super::{
+        inspect, ImageInfo, ImageRejection, ImageType, MAX_DIMENSION, MAX_IMAGE_BYTES,
+        MIN_DIMENSION,
+    };
 
     const SVG: &[u8] = b"<svg xmlns=\"http://www.w3.org/2000/svg\"><script>alert(1)</script></svg>";
 
@@ -379,5 +383,169 @@ mod tests {
             inspect(ImageType::Jpeg, &zero_length),
             Err(ImageRejection::Unreadable)
         );
+    }
+
+    // The longest walks an upload can ask for: a full-size body of fill bytes
+    // or of standalone markers. Both are linear and end in a refusal.
+    #[test]
+    fn unit_branding_image_jpeg_worst_case_uploads_are_refused() {
+        let mut fill = vec![0xff, 0xd8];
+        fill.resize(MAX_IMAGE_BYTES, 0xff);
+        assert_eq!(
+            inspect(ImageType::Jpeg, &fill),
+            Err(ImageRejection::Unreadable)
+        );
+        let mut standalone = vec![0xff, 0xd8];
+        while standalone.len() + 2 <= MAX_IMAGE_BYTES {
+            standalone.extend_from_slice(&[0xff, 0x01]);
+        }
+        assert_eq!(
+            inspect(ImageType::Jpeg, &standalone),
+            Err(ImageRejection::Unreadable)
+        );
+    }
+
+    /// A valid header of each format and size the generators can build.
+    fn header() -> impl Strategy<Value = (ImageType, Vec<u8>, u32, u32)> {
+        let side = 1_u32..=4096;
+        let short_side = 1_u16..=4096;
+        prop_oneof![
+            (side.clone(), side.clone()).prop_map(|(w, h)| (ImageType::Png, png(w, h), w, h)),
+            (short_side.clone(), short_side.clone()).prop_map(|(w, h)| (
+                ImageType::Jpeg,
+                jpeg(w, h),
+                u32::from(w),
+                u32::from(h)
+            )),
+            (side.clone(), side.clone()).prop_map(|(w, h)| (
+                ImageType::Webp,
+                webp_lossless(w, h),
+                w,
+                h
+            )),
+            (short_side.clone(), short_side).prop_map(|(w, h)| (
+                ImageType::Webp,
+                webp_lossy(w, h),
+                u32::from(w),
+                u32::from(h)
+            )),
+            (side.clone(), side).prop_map(|(w, h)| (ImageType::Webp, webp_extended(w, h), w, h)),
+        ]
+    }
+
+    #[derive(Debug, Clone)]
+    enum Edit {
+        Overwrite(usize, u8),
+        Insert(usize, Vec<u8>),
+        Remove(usize, usize),
+        Truncate(usize),
+    }
+
+    fn edit() -> impl Strategy<Value = Edit> {
+        prop_oneof![
+            (any::<usize>(), any::<u8>()).prop_map(|(at, byte)| Edit::Overwrite(at, byte)),
+            (any::<usize>(), prop::collection::vec(any::<u8>(), 1..16))
+                .prop_map(|(at, bytes)| Edit::Insert(at, bytes)),
+            (any::<usize>(), 1_usize..8).prop_map(|(at, len)| Edit::Remove(at, len)),
+            any::<usize>().prop_map(Edit::Truncate),
+        ]
+    }
+
+    fn apply(mut bytes: Vec<u8>, edits: &[Edit]) -> Vec<u8> {
+        for edit in edits {
+            let len = bytes.len();
+            match edit {
+                Edit::Overwrite(at, byte) if len > 0 => bytes[at % len] = *byte,
+                Edit::Insert(at, extra) => {
+                    let at = at % (len + 1);
+                    bytes.splice(at..at, extra.iter().copied());
+                }
+                Edit::Remove(at, count) if len > 0 => {
+                    let at = at % len;
+                    bytes.drain(at..(at + count).min(len));
+                }
+                Edit::Truncate(at) => bytes.truncate(at % (len + 1)),
+                _ => {}
+            }
+        }
+        bytes
+    }
+
+    /// What must hold for any bytes and any declared type.
+    fn assert_contract(bytes: &[u8]) -> Result<(), TestCaseError> {
+        let sniffed = ImageType::sniff(bytes);
+        for declared in ImageType::ALL {
+            let result = inspect(declared, bytes);
+            prop_assert_eq!(&result, &inspect(declared, bytes));
+            match result {
+                Ok(info) => {
+                    prop_assert_eq!(info.kind, declared);
+                    prop_assert_eq!(sniffed, Some(declared));
+                    prop_assert!((MIN_DIMENSION..=MAX_DIMENSION).contains(&info.width));
+                    prop_assert!((MIN_DIMENSION..=MAX_DIMENSION).contains(&info.height));
+                }
+                Err(ImageRejection::TypeMismatch { detected }) => {
+                    prop_assert_ne!(detected, declared);
+                    prop_assert_eq!(sniffed, Some(detected));
+                }
+                Err(ImageRejection::Dimensions { width, height }) => {
+                    prop_assert_eq!(sniffed, Some(declared));
+                    let allowed = MIN_DIMENSION..=MAX_DIMENSION;
+                    prop_assert!(!allowed.contains(&width) || !allowed.contains(&height));
+                }
+                Err(ImageRejection::Unreadable) => {}
+            }
+            if sniffed.is_none() {
+                prop_assert_eq!(inspect(declared, bytes), Err(ImageRejection::Unreadable));
+            }
+        }
+        Ok(())
+    }
+
+    proptest! {
+        #![proptest_config(ProptestConfig::with_cases(1024))]
+
+        #[test]
+        fn prop_branding_image_arbitrary_bytes_keep_the_contract(
+            bytes in prop::collection::vec(any::<u8>(), 0..512),
+        ) {
+            assert_contract(&bytes)?;
+        }
+
+        #[test]
+        fn prop_branding_image_signature_then_noise_keeps_the_contract(
+            prefix in prop_oneof![
+                Just(&b"\x89PNG\r\n\x1a\n"[..]),
+                Just(&[0xff_u8, 0xd8, 0xff][..]),
+                Just(&b"RIFF\x00\x00\x00\x00WEBP"[..]),
+            ],
+            noise in prop::collection::vec(any::<u8>(), 0..256),
+        ) {
+            let mut bytes = prefix.to_vec();
+            bytes.extend_from_slice(&noise);
+            assert_contract(&bytes)?;
+        }
+
+        #[test]
+        fn prop_branding_image_valid_headers_report_their_size(
+            (kind, bytes, width, height) in header(),
+        ) {
+            let allowed = MIN_DIMENSION..=MAX_DIMENSION;
+            let expected = if allowed.contains(&width) && allowed.contains(&height) {
+                Ok(ImageInfo { kind, width, height })
+            } else {
+                Err(ImageRejection::Dimensions { width, height })
+            };
+            prop_assert_eq!(inspect(kind, &bytes), expected);
+            assert_contract(&bytes)?;
+        }
+
+        #[test]
+        fn prop_branding_image_damaged_headers_keep_the_contract(
+            (_, bytes, _, _) in header(),
+            edits in prop::collection::vec(edit(), 1..8),
+        ) {
+            assert_contract(&apply(bytes, &edits))?;
+        }
     }
 }

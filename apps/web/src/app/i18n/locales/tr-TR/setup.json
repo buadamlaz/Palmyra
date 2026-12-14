@@ -17,6 +17,8 @@
   "password": "Şifre",
   "passwordHint": "En az {{minLength}} karakter kullanın.",
   "submit": "Kurulumu tamamla",
+  "next": "İleri",
+  "back": "Geri",
   "retry": "Tekrar dene",
   "validation": {
     "required": "Bu alan zorunludur.",

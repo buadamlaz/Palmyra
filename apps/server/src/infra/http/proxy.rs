@@ -121,7 +121,8 @@ impl ResolvedClient {
         self.via_trusted_proxy
     }
 
-    /// Informational only: generated URLs and cookie flags come from the configured public base URL.
+    /// Informational only: generated URLs come from the public address, and the
+    /// cookie `Secure` flag is decided per request by the request scope.
     pub const fn forwarded_proto(&self) -> Option<ForwardedProto> {
         self.forwarded_proto
     }

@@ -17,6 +17,8 @@
   "password": "Password",
   "passwordHint": "Use at least {{minLength}} characters.",
   "submit": "Complete setup",
+  "next": "Next",
+  "back": "Back",
   "retry": "Try again",
   "validation": {
     "required": "This field is required.",

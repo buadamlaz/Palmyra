@@ -4,6 +4,7 @@ import {
   IconChevronRight,
   IconDownload,
   IconEye,
+  IconInfoCircle,
   IconKey,
   IconLink,
   IconLock,
@@ -48,6 +49,7 @@ import {
 } from "../api/api";
 import { CopyLinkButton, downloadQr, hasLetterAndDigit, randomPassword } from "./parts";
 import { PasswordInput } from "../../../shared/ui/PasswordInput";
+import { DialogTitle } from "../../../shared/ui/DialogTitle";
 
 const ICON = { "aria-hidden": true, focusable: "false", width: 16, height: 16 } as const;
 
@@ -197,25 +199,13 @@ export function ShareFormModal(props: Props) {
     props.onClose();
   };
 
-  const title = (text: string) => (
-    <Flex align="center" gap={token.marginXS}>
-      <IconShare aria-hidden="true" width={20} height={20} />
-      {text}
-    </Flex>
-  );
-
   if (created !== null) {
     return (
       <Modal
         open
         centered
         width={460}
-        title={
-          <Flex align="center" gap={token.marginXS}>
-            <IconLink aria-hidden="true" width={20} height={20} />
-            {t("created.title")}
-          </Flex>
-        }
+        title={<DialogTitle icon={IconLink}>{t("created.title")}</DialogTitle>}
         onCancel={props.onClose}
         footer={
           <Flex justify="end" gap={token.marginXS}>
@@ -253,7 +243,12 @@ export function ShareFormModal(props: Props) {
           {qrFailed ? <Alert type="warning" showIcon title={t("created.qrFailed")} /> : null}
           <Typography.Text type="secondary">{t("created.ready")}</Typography.Text>
           <Flex gap={token.marginXS}>
-            <Input readOnly value={shareUrl(created.alias)} aria-label={t("form.alias")} />
+            <Input
+              dir="ltr"
+              readOnly
+              value={shareUrl(created.alias)}
+              aria-label={t("form.alias")}
+            />
             <CopyLinkButton alias={created.alias} />
           </Flex>
           <Flex gap={token.marginXS} wrap>
@@ -286,7 +281,11 @@ export function ShareFormModal(props: Props) {
   return (
     <Modal
       open
-      title={title(editing ? t("form.editTitle") : t("form.title"))}
+      title={
+        <DialogTitle icon={IconShare}>
+          {editing ? t("form.editTitle") : t("form.title")}
+        </DialogTitle>
+      }
       onCancel={props.onClose}
       width={520}
       centered
@@ -357,32 +356,46 @@ export function ShareFormModal(props: Props) {
           />
         </Form.Item>
 
-        <Flex gap={token.margin}>
-          <Form.Item
-            name="maxViews"
-            label={<Label icon={<IconEye {...ICON} />}>{t("form.maxViews")}</Label>}
-            style={{ flex: 1 }}
-          >
-            <InputNumber
-              min={1}
-              precision={0}
-              style={{ width: "100%" }}
-              placeholder={t("form.unlimited")}
-            />
-          </Form.Item>
-          <Form.Item
-            name="maxDownloads"
-            label={<Label icon={<IconDownload {...ICON} />}>{t("form.maxDownloads")}</Label>}
-            style={{ flex: 1 }}
-          >
-            <InputNumber
-              min={1}
-              precision={0}
-              style={{ width: "100%" }}
-              placeholder={t("form.unlimited")}
-            />
-          </Form.Item>
-        </Flex>
+        <Form.Item
+          extra={
+            <Flex gap={token.marginXXS} align="flex-start">
+              <IconInfoCircle
+                {...ICON}
+                width={14}
+                height={14}
+                style={{ flex: "none", marginTop: 3 }}
+              />
+              {t("form.maxDownloadsHelp")}
+            </Flex>
+          }
+        >
+          <Flex gap={token.margin}>
+            <Form.Item
+              name="maxViews"
+              label={<Label icon={<IconEye {...ICON} />}>{t("form.maxViews")}</Label>}
+              style={{ flex: 1, marginBottom: 0 }}
+            >
+              <InputNumber
+                min={1}
+                precision={0}
+                style={{ width: "100%" }}
+                placeholder={t("form.unlimited")}
+              />
+            </Form.Item>
+            <Form.Item
+              name="maxDownloads"
+              label={<Label icon={<IconDownload {...ICON} />}>{t("form.maxDownloads")}</Label>}
+              style={{ flex: 1, marginBottom: 0 }}
+            >
+              <InputNumber
+                min={1}
+                precision={0}
+                style={{ width: "100%" }}
+                placeholder={t("form.unlimited")}
+              />
+            </Form.Item>
+          </Flex>
+        </Form.Item>
 
         <Flex align="center" gap={token.marginXS}>
           <Form.Item name="protect" valuePropName="checked" noStyle>
@@ -489,7 +502,7 @@ export function ShareFormModal(props: Props) {
             // The server also refuses a leading "--" (it reads like an option).
             rules={[{ pattern: /^(?!--)[A-Za-z0-9_-]{3,64}$/, message: t("form.aliasInvalid") }]}
           >
-            <Input prefix="/s/" maxLength={64} autoComplete="off" />
+            <Input dir="ltr" prefix="/s/" maxLength={64} autoComplete="off" />
           </Form.Item>
           <Form.Item name="showOwner" valuePropName="checked" style={{ marginBottom: 0 }}>
             <Checkbox>{t("form.showOwner")}</Checkbox>

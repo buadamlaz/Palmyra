@@ -32,12 +32,13 @@ use crate::infra::http::proxy::TrustedProxies;
 
 const BOOTSTRAP_PATH: &str = "/api/v1/bootstrap";
 const BODY_CAP: usize = 64 * 1024;
-const BOOTSTRAP_FIELDS: [&str; 14] = [
+const BOOTSTRAP_FIELDS: [&str; 15] = [
     "accessScope",
     "appDescription",
     "appName",
     "defaultLocale",
     "faviconUrl",
+    "homePageEnabled",
     "logoUrl",
     "passwordLoginEnabled",
     "poweredByVisible",
@@ -164,6 +165,7 @@ async fn it_bootstrap_shape_matches_contract() {
             "passwordLoginEnabled": true,
             "providers": [],
             "poweredByVisible": true,
+            "homePageEnabled": true,
             "version": VERSION,
             "publicUrl": "https://files.example.test",
             "accessScope": "public"
@@ -172,6 +174,20 @@ async fn it_bootstrap_shape_matches_contract() {
     assert_eq!(
         LocaleCode::ALL.len(),
         body["supportedLocales"].as_array().unwrap().len()
+    );
+}
+
+#[tokio::test]
+async fn it_bootstrap_says_whether_the_home_page_is_shown() {
+    assert_eq!(
+        bootstrap(AppSettings::defaults()).await.json()["homePageEnabled"],
+        json!(true)
+    );
+    let mut settings = AppSettings::defaults();
+    settings.general.home_page_enabled = false;
+    assert_eq!(
+        bootstrap(settings).await.json()["homePageEnabled"],
+        json!(false)
     );
 }
 

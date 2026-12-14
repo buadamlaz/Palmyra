@@ -1,4 +1,5 @@
 import { type CSSProperties, useEffect, useRef, useState } from "react";
+import { visuallyHidden } from "../../shared/ui/visuallyHidden";
 import { requestIdOf } from "../error/staleChunk";
 
 export const BOOT_TEXT = {
@@ -23,18 +24,6 @@ const screen: CSSProperties = {
   background: "Canvas",
   color: "CanvasText",
   fontFamily: "system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif",
-};
-
-const visuallyHidden: CSSProperties = {
-  position: "absolute",
-  width: 1,
-  height: 1,
-  margin: -1,
-  padding: 0,
-  overflow: "hidden",
-  clipPath: "inset(50%)",
-  whiteSpace: "nowrap",
-  border: 0,
 };
 
 const ring: CSSProperties = {

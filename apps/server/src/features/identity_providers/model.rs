@@ -387,7 +387,8 @@ pub struct ProviderItem {
     pub validation_error: Option<String>,
     /// Number of users with an identity link to this provider.
     pub linked_user_count: u64,
-    /// Derived from `PALMYRA_BASE_URL`; register exactly this value at the identity provider.
+    /// Derived from the public address (the `public_url` setting, or `PALMYRA_BASE_URL` when set); register exactly this value at the
+    /// identity provider.
     #[schema(read_only)]
     pub redirect_uri: String,
     pub created_at: String,

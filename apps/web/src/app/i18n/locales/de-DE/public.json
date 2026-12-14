@@ -10,6 +10,7 @@
   "selected_other": "{{count}} ausgewählt",
   "grantLost": "Ihr Zugriff auf diese Freigabe ist beendet. Öffnen Sie sie erneut, um fortzufahren.",
   "view": {
+    "label": "Ansicht",
     "table": "Tabelle",
     "grid": "Raster"
   },
@@ -102,5 +103,12 @@
       "text": "Keine der Dateien ist angekommen. Prüfen Sie die Meldung unten und versuchen Sie es erneut.",
       "retry": "Erneut versuchen"
     }
+  },
+  "home": {
+    "titleLead": "Dateien teilen,",
+    "titleTail": "einfach und sicher",
+    "description": "Senden und empfangen Sie Dateien auf Ihrem eigenen Server. Kein Tracking, keine Dritten, keine Grenzen, die Sie nicht gesetzt haben.",
+    "signIn": "Anmelden",
+    "privacy": "Mit Blick auf den Datenschutz entwickelt. Ihre Dateien sind vor dem Hochladen nur für diejenigen zugänglich, die den Freigabelink haben. Immer kostenlos und Open Source."
   }
 }

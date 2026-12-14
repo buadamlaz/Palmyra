@@ -11,6 +11,7 @@
   "selected_other": "{{count}} selecionados",
   "grantLost": "Seu acesso a este compartilhamento terminou. Abra-o novamente para continuar.",
   "view": {
+    "label": "Visualização",
     "table": "Tabela",
     "grid": "Grade"
   },
@@ -107,5 +108,12 @@
       "text": "Nenhum dos arquivos chegou. Verifique a mensagem abaixo e tente novamente.",
       "retry": "Tentar novamente"
     }
+  },
+  "home": {
+    "titleLead": "Compartilhamento de arquivos,",
+    "titleTail": "simples e seguro",
+    "description": "Envie e receba arquivos no seu próprio servidor. Sem rastreamento, sem terceiros, sem limites que você não definiu.",
+    "signIn": "Entrar",
+    "privacy": "Construído com privacidade em mente. Seus arquivos antes do upload são acessíveis apenas por aqueles com o link de compartilhamento. Para sempre gratuito e open source."
   }
 }

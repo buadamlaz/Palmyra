@@ -201,6 +201,26 @@ async fn it_rs_owner_crud_and_isolation() {
         )
         .await;
     assert_code(&taken, StatusCode::CONFLICT, "SHARE_ALIAS_TAKEN");
+    for reserved in ["admin", "Support"] {
+        let refused = stack
+            .api(
+                Method::POST,
+                OWNER_API,
+                &bob,
+                Some(&json!({ "alias": reserved })),
+            )
+            .await;
+        assert_code(&refused, StatusCode::CONFLICT, "SHARE_ALIAS_TAKEN");
+    }
+    let renamed = stack
+        .api(
+            Method::PATCH,
+            &path,
+            &rig.alice,
+            Some(&json!({ "alias": "setup" })),
+        )
+        .await;
+    assert_code(&renamed, StatusCode::CONFLICT, "SHARE_ALIAS_TAKEN");
 
     let listed = stack.read(OWNER_API, &rig.alice).await;
     assert_eq!(listed.json()["items"].as_array().unwrap().len(), 1);

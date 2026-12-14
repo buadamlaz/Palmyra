@@ -336,13 +336,21 @@ type MimeCase = (
 );
 
 #[tokio::test]
-async fn it_finalize_resolves_mime_from_durable_bytes() {
+async fn it_finalize_resolves_mime_from_the_name_only() {
     let rig = Rig::new().await;
     let mut pdf = b"%PDF-1.4\n".to_vec();
     pdf.extend(bytes(200));
+    // The bytes and the client's hint never decide the type: only the name.
     let cases: Vec<MimeCase> = vec![
-        ("photo.txt", png(), None, "image/png", "sniffed"),
-        ("doc", pdf.clone(), None, "application/pdf", "sniffed"),
+        ("photo.txt", png(), None, "text/plain", "extension"),
+        (
+            "doc",
+            pdf.clone(),
+            None,
+            "application/octet-stream",
+            "fallback",
+        ),
+        ("scan.pdf", png(), None, "application/pdf", "extension"),
         (
             "notes.txt",
             b"plain words".to_vec(),
@@ -364,13 +372,19 @@ async fn it_finalize_resolves_mime_from_durable_bytes() {
             "application/octet-stream",
             "fallback",
         ),
-        ("liar.pdf", png(), Some("text/html"), "image/png", "sniffed"),
+        (
+            "hinted.pdf",
+            png(),
+            Some("text/html"),
+            "application/pdf",
+            "extension",
+        ),
         (
             "hinted",
             bytes(200),
             Some("text/csv"),
-            "text/csv",
-            "client_hint",
+            "application/octet-stream",
+            "fallback",
         ),
         (
             "empty",

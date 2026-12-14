@@ -73,7 +73,7 @@ The first response and every replay are rendered by the same `ReplayEnvelope`, s
 
 ## Advisory metadata and audit
 
-`declaredContentType` is validated for shape and not stored. The TUS adapter receives the same hint as `Upload-Metadata` `filetype`, and S3 finalization decides the MIME by bounded sniffing, so durable persistence is not needed. Transfer lifecycle audit: `FILE_UPLOADED` (M14-T05), `TRANSFER_CANCELED` (in the owner's cancel transaction) and `TRANSFER_EXPIRED` (system actor, enqueued after the reaper's transaction); see [transfer-reaper.md](./transfer-reaper.md#audit).
+`declaredContentType` is validated for shape and not stored. The TUS adapter receives the same hint as `Upload-Metadata` `filetype`. Neither is used: the stored type comes from the file name's extension alone and the bytes are never read for it, so durable persistence is not needed. Transfer lifecycle audit: `FILE_UPLOADED` (M14-T05), `TRANSFER_CANCELED` (in the owner's cancel transaction) and `TRANSFER_EXPIRED` (system actor, enqueued after the reaper's transaction); see [transfer-reaper.md](./transfer-reaper.md#audit).
 
 ## Client keys
 

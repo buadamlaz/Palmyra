@@ -138,7 +138,8 @@ describe("component_setup_completion_reconciles", () => {
     expect(router.state.location.pathname).toBe("/setup");
     await user.clear(screen.getByLabelText("Instance name"));
     await user.type(screen.getByLabelText("Instance name"), "Acme Files");
-    await user.type(screen.getByLabelText("First name"), "Ada");
+    await user.click(screen.getByRole("button", { name: "Next" }));
+    await user.type(await screen.findByLabelText("First name"), "Ada");
     await user.type(screen.getByLabelText("Last name"), "Lovelace");
     await user.type(screen.getByLabelText("Username"), "ada");
     await user.type(screen.getByLabelText("Email"), "ada@example.test");
@@ -170,6 +171,24 @@ describe("component_setup_completion_reconciles", () => {
     expect(screen.queryByText("Loading Palmyra")).toBeNull();
   });
 
+  test.each([
+    ["a language Palmyra has", ["tr-TR", "en-US"], "Sunucunuzu kurun", "Dil", "Türkçe"],
+    [
+      "an unknown language: the instance default",
+      ["xx-YY"],
+      "Set up your instance",
+      "Language",
+      "English",
+    ],
+  ])("setup offers the browser language: %s", async (_label, languages, title, label, shown) => {
+    installInstance({ setupCompleted: false, signedIn: false });
+    renderSession({ routes, initialEntries: ["/setup"], browserLanguages: languages });
+
+    await screen.findByRole("heading", { level: 1, name: title });
+    const select = screen.getByLabelText(label).closest(".ant-select");
+    expect(select?.textContent).toContain(shown);
+  });
+
   test("a setup lost to another browser reconciles to /login instead of re-opening setup", async () => {
     const instance = installInstance({ setupCompleted: false, signedIn: false });
     renderSession({ routes, initialEntries: ["/setup"] });
@@ -177,7 +196,8 @@ describe("component_setup_completion_reconciles", () => {
     await screen.findByRole("heading", { level: 1, name: "Set up your instance" });
     instance.setupCompleted = true;
 
-    await user.type(screen.getByLabelText("First name"), "Eve");
+    await user.click(await screen.findByRole("button", { name: "Next" }));
+    await user.type(await screen.findByLabelText("First name"), "Eve");
     await user.type(screen.getByLabelText("Last name"), "Late");
     await user.type(screen.getByLabelText("Username"), "eve");
     await user.type(screen.getByLabelText("Email"), "eve@example.test");

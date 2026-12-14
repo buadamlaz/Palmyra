@@ -2,6 +2,7 @@ use std::collections::BTreeMap;
 use std::fmt;
 use std::sync::OnceLock;
 
+use minijinja::value::Serde;
 use minijinja::{AutoEscape, Environment, UndefinedBehavior};
 use serde::Serialize;
 
@@ -161,15 +162,15 @@ impl MailRenderer {
         let html = inner
             .html
             .get_template(&format!("{kind}.html.j2"))?
-            .render(&context)?;
+            .render(Serde(&context))?;
         let text = inner
             .text
             .get_template(&format!("{kind}.txt.j2"))?
-            .render(&context)?;
+            .render(Serde(&context))?;
         let subject = inner
             .text
             .get_template(&format!("frag.{}.{kind}.subject", request.locale.as_str()))?
-            .render(&context)?;
+            .render(Serde(&context))?;
         Ok(RenderedMail {
             subject: sanitize_subject(&subject),
             html,
@@ -387,9 +388,10 @@ fn environment(
     auto_escape: AutoEscape,
     templates: &'static [(&'static str, &'static str)],
 ) -> Result<Environment<'static>, RenderError> {
+    let plain = matches!(auto_escape, AutoEscape::None);
     let mut environment = Environment::empty();
     environment.set_undefined_behavior(UndefinedBehavior::Strict);
-    environment.set_auto_escape_callback(move |_| auto_escape);
+    environment.set_auto_escape_callback(move |_| auto_escape.clone());
     for (name, source) in templates {
         environment.add_template_owned(*name, *source)?;
     }
@@ -406,7 +408,6 @@ fn environment(
         let rtl = locale
             .parse::<LocaleCode>()
             .is_ok_and(|code| text_direction(code) == "rtl");
-        let plain = matches!(auto_escape, AutoEscape::None);
         for (key, source) in fragments {
             let source = if !rtl {
                 source

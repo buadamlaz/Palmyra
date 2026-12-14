@@ -142,6 +142,7 @@ export function defaultSettings() {
     defaultLocale: "en-US",
     hideVersion: false,
     poweredByVisible: true,
+    showHomePage: true,
   };
   const security: Security = {
     passwordMinLength: 8,
@@ -690,8 +691,9 @@ export function installAdminServer({
       state.actions.push("invite-revoke");
       return new HttpResponse(null, { status: 204 });
     }),
-    http.get(`${API}/admin/settings`, () =>
-      HttpResponse.json({
+    http.get(`${API}/admin/settings`, () => {
+      state.calls.settings.all = (state.calls.settings.all ?? 0) + 1;
+      return HttpResponse.json({
         ...state.settings,
         branding: {
           logoMode: "default",
@@ -699,8 +701,8 @@ export function installAdminServer({
           logoUrl: "/api/v1/public/branding/logo",
           faviconUrl: "/api/v1/public/branding/favicon",
         },
-      }),
-    ),
+      });
+    }),
     ...(["general", "security", "quotas", "public-links", "smtp", "network"] as const).flatMap(
       (group) => [
         http.get(`${API}/admin/settings/${group}`, () => {

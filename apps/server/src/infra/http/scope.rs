@@ -400,16 +400,16 @@ pub fn classify(
     address: &AddressSnapshot,
     forwarded_https: bool,
 ) -> RequestScope {
-    let public_url = address.configured.clone();
-    let unknown = RequestScope {
+    let public_url = || address.configured.clone();
+    let unknown = || RequestScope {
         access: AccessScope::Unknown,
         origin: None,
         secure: false,
         hsts: false,
-        public_url: public_url.clone(),
+        public_url: public_url(),
     };
     let Some(authority) = authority else {
-        return unknown;
+        return unknown();
     };
     let public = &address.effective;
     if is_public_host(authority, public) {
@@ -419,7 +419,7 @@ pub fn classify(
             origin: Some(public.origin()),
             secure: https || forwarded_https,
             hsts: https,
-            public_url,
+            public_url: public_url(),
         };
     }
     // Before first-run setup every host is served like a local one (a VPS
@@ -435,10 +435,10 @@ pub fn classify(
             origin,
             secure: forwarded_https,
             hsts: false,
-            public_url,
+            public_url: public_url(),
         };
     }
-    unknown
+    unknown()
 }
 
 fn is_public_host(authority: &Authority, public: &Url) -> bool {

@@ -260,7 +260,7 @@ impl MockIdp {
     pub fn sign_hs256(&self, kid: &str, claims: &Value, secret: &[u8]) -> String {
         let mut header = Header::new(Algorithm::HS256);
         header.kid = Some(kid.to_owned());
-        encode(&header, claims, &EncodingKey::from_secret(secret)).unwrap()
+        encode(&header, claims, &EncodingKey::from_secret(secret).unwrap()).unwrap()
     }
 
     fn sign(&self, algorithm: Algorithm, kid: &str, pem: &str, claims: &Value) -> String {

@@ -100,9 +100,16 @@ describe("profile reconciliation", () => {
 });
 
 describe("appearance preferences", () => {
+  test("the page name is said once: the header; the card names what it holds", async () => {
+    renderSettings("/settings/appearance");
+    await screen.findByRole("heading", { level: 2, name: "Theme and accent color" });
+    expect(screen.getAllByRole("heading", { name: "Appearance" })).toHaveLength(1);
+    expect(screen.getByRole("heading", { level: 1, name: "Appearance" })).toBeDefined();
+  });
+
   test("offers exactly Light/Dark/System and the curated accents, and no language picker", async () => {
     renderSettings("/settings/appearance");
-    await screen.findByRole("heading", { level: 2, name: "Appearance" });
+    await screen.findByRole("heading", { level: 2, name: "Theme and accent color" });
 
     expect(
       within(radioGroup("Theme"))
@@ -124,7 +131,7 @@ describe("appearance preferences", () => {
     const { state, user, queryClient } = renderSettings("/settings/appearance", {
       latencyMs: 150,
     });
-    await screen.findByRole("heading", { level: 2, name: "Appearance" });
+    await screen.findByRole("heading", { level: 2, name: "Theme and accent color" });
     expect(document.documentElement.dataset.theme).toBe("light");
 
     await user.click(radioLabel("Theme", "Dark"));
@@ -144,7 +151,7 @@ describe("appearance preferences", () => {
       preferencesFailure: () =>
         errorEnvelope("INTERNAL_ERROR", 500, "req-pref-failed", { message: "disk full" }),
     });
-    await screen.findByRole("heading", { level: 2, name: "Appearance" });
+    await screen.findByRole("heading", { level: 2, name: "Theme and accent color" });
 
     await user.click(radioLabel("Accent color", /Rose/));
 

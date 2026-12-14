@@ -67,5 +67,10 @@
   },
   "search": {
     "submit": "Найти"
+  },
+  "noValue": "Нет значения",
+  "publicHeader": {
+    "signIn": "Войти",
+    "dashboard": "Перейти в панель"
   }
 }

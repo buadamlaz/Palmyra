@@ -1,4 +1,4 @@
-import { screen, waitFor } from "@testing-library/react";
+import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { http, HttpResponse } from "msw";
 import { describe, expect, test, vi } from "vitest";
@@ -124,6 +124,28 @@ describe("PublicReceivePage", () => {
     expect(screen.getByText(/Accepted: jpg, png/)).toBeDefined();
     expect(screen.getByLabelText("Your name")).toBeDefined();
     expect(screen.queryByLabelText("Note")).toBeNull();
+  });
+
+  test("component_receive_page_rules_are_separate_pieces_that_never_break_inside", async () => {
+    receiveServer({ expiresAt: "2026-12-31T18:00:00Z" });
+    await renderPage();
+    const list = await screen.findByTestId("receive-rules");
+    const items = within(list).getAllByRole("listitem");
+    expect(items.map((item) => item.getAttribute("data-rule"))).toEqual([
+      "types",
+      "size",
+      "files",
+      "total",
+      "expires",
+    ]);
+    // No dot separators to strand at a line start.
+    expect(list.textContent).not.toContain("·");
+    for (const item of items) {
+      const wrapping = item.getAttribute("data-rule") === "types" ? "normal" : "nowrap";
+      expect(item.style.whiteSpace).toBe(wrapping);
+      expect(item.querySelector("svg")?.getAttribute("aria-hidden")).toBe("true");
+    }
+    expect(list.querySelector("[data-rule=size]")?.textContent).toBe("Up to 10 MiB per file");
   });
 
   test("component_receive_page_flags_a_file_type_the_link_refuses", async () => {

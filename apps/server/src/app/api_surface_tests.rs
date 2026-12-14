@@ -1420,10 +1420,11 @@ fn it_openapi_admin_settings_routes_declare_typed_contracts() {
         "defaultLocale",
         "hideVersion",
         "poweredByVisible",
+        "showHomePage",
     ] {
         assert!(general.contains(&name), "{name}");
     }
-    assert_eq!(general.len(), 5);
+    assert_eq!(general.len(), 6);
     assert_eq!(
         schemas["SecurityPatch"]["properties"]
             .as_object()
@@ -1832,7 +1833,7 @@ fn it_openapi_admin_user_read_routes_declare_closed_typed_contracts() {
     for field in ["quotaBytes", "effectiveQuotaBytes"] {
         assert_eq!(
             item["properties"][field],
-            json!({ "oneOf": [{ "type": "null" }, { "$ref": "#/components/schemas/ByteCount" }] }),
+            json!({ "oneOf": [{ "$ref": "#/components/schemas/ByteCount" }, { "type": "null" }] }),
             "{field}"
         );
     }

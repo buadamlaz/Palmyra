@@ -14,13 +14,17 @@ FROM rust:1.97.1-trixie@sha256:b1b3c9c0d921d7fa0a6d1f9ec7e4eab87f8c8ec97644c3d79
 
 WORKDIR /workspace
 
+# cargo-auditable embeds the dependency list in the binary, so image scanners
+# (Trivy, Grype, Docker Scout) can see the Rust crates inside a distroless image.
+RUN cargo install cargo-auditable --locked --version 0.7.8
+
 COPY Cargo.toml Cargo.lock rust-toolchain.toml ./
 COPY apps/server apps/server
 COPY tests/stress tests/stress
 COPY apps/web/src/app/i18n apps/web/src/app/i18n
 COPY apps/web/public/branding apps/web/public/branding
 COPY --from=web-builder /workspace/apps/web/dist apps/web/dist
-RUN cargo build --profile dist --locked --package palmyra-server --bin palmyra && mkdir /data-root
+RUN cargo auditable build --profile dist --locked --package palmyra-server --bin palmyra && mkdir /data-root
 
 FROM gcr.io/distroless/cc-debian13:nonroot@sha256:147226966a55b5d45e282d5c504872f2b0abcc2ef2a3a7eba44f8e175f872bdd
 

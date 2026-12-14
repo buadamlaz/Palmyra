@@ -67,6 +67,7 @@
     "generate": "Tạo ngẫu nhiên",
     "maxViews": "Giới hạn lượt xem",
     "maxDownloads": "Giới hạn lượt tải",
+    "maxDownloadsHelp": "Mỗi tệp được tính một lần cho mỗi khách truy cập: tiếp tục hoặc tải lại trong vòng 12 giờ không bị tính thêm. “Tải xuống tất cả” tính từng tệp trong ZIP.",
     "alias": "Liên kết",
     "aliasHelp": "Tùy chọn: 3–64 chữ cái, chữ số, _ hoặc -. Để trống sẽ tạo liên kết ngẫu nhiên.",
     "aliasHelpEdit": "Đổi sẽ làm liên kết cũ ngừng hoạt động.",

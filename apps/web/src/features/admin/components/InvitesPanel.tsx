@@ -1,10 +1,9 @@
-import { IconRefresh, IconTrash } from "@tabler/icons-react";
+import { IconBan, IconRefresh, IconTrash } from "@tabler/icons-react";
 import { Alert, Button, Empty, Flex, Select, Table, Tag, theme, Typography } from "antd";
 import type { ColumnsType } from "antd/es/table";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ErrorAlert } from "../../../shared/errors";
-import { formatDateTime } from "../../../shared/format/dateTime";
 import { TableFrame, TableHeaderCell } from "../../../shared/ui/TableFrame";
 import { useResendInvite, useRevokeInvite } from "../api/mutations";
 import type { InvitesListParams } from "../api/params";
@@ -14,6 +13,9 @@ import { ConfirmDialog } from "./ConfirmDialog";
 import { CursorPager } from "./CursorPager";
 import { reportable } from "./feedback";
 import { RoleTag } from "./UserTags";
+import { UserText } from "../../../shared/ui/UserText";
+import { ActionsHeader } from "../../../shared/ui/ActionsHeader";
+import { DateTimeText } from "../../../shared/ui/DateTimeText";
 
 const ICON = { "aria-hidden": true, focusable: "false", width: 16, height: 16 } as const;
 
@@ -43,7 +45,7 @@ export function InvitesPanel({
   onPrevious,
   onFirst,
 }: InvitesPanelProps) {
-  const { t, i18n } = useTranslation("admin");
+  const { t } = useTranslation("admin");
   const { token } = theme.useToken();
   const invites = useInvites(params);
   const resend = useResendInvite();
@@ -88,7 +90,9 @@ export function InvitesPanel({
       key: "email",
       title: t("invites.columns.email"),
       render: (_value, invite) => (
-        <Typography.Text>{invite.email ?? t("common.none")}</Typography.Text>
+        <Typography.Text>
+          {invite.email === null ? t("common.none") : <UserText>{invite.email}</UserText>}
+        </Typography.Text>
       ),
     },
     {
@@ -113,17 +117,21 @@ export function InvitesPanel({
     {
       key: "createdBy",
       title: t("invites.columns.createdBy"),
-      render: (_value, invite) => <Typography.Text>{invite.createdBy.username}</Typography.Text>,
+      render: (_value, invite) => (
+        <Typography.Text>
+          <UserText>{invite.createdBy.username}</UserText>
+        </Typography.Text>
+      ),
     },
     {
       key: "created",
       title: t("invites.columns.created"),
-      render: (_value, invite) => formatDateTime(invite.createdAt, i18n.language),
+      render: (_value, invite) => <DateTimeText value={invite.createdAt} />,
     },
     {
       key: "expires",
       title: t("invites.columns.expires"),
-      render: (_value, invite) => formatDateTime(invite.expiresAt, i18n.language),
+      render: (_value, invite) => <DateTimeText value={invite.expiresAt} />,
     },
     {
       key: "lastSent",
@@ -132,12 +140,12 @@ export function InvitesPanel({
         invite.lastSentAt === null ? (
           <Typography.Text type="secondary">{t("invites.neverSent")}</Typography.Text>
         ) : (
-          formatDateTime(invite.lastSentAt, i18n.language)
+          <DateTimeText value={invite.lastSentAt} />
         ),
     },
     {
       key: "actions",
-      title: t("invites.columns.actions"),
+      title: <ActionsHeader label={t("invites.columns.actions")} />,
       align: "end",
       render: (_value, invite) =>
         invite.status === "pending" ? (
@@ -242,6 +250,7 @@ export function InvitesPanel({
       <ConfirmDialog
         open={revoking !== null}
         title={t("invites.revoke.title")}
+        icon={IconBan}
         description={
           <Typography.Text>
             {t("invites.revoke.description", { email: revoking?.email ?? t("common.none") })}

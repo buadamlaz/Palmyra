@@ -65,5 +65,10 @@
   },
   "search": {
     "submit": "Rechercher"
+  },
+  "noValue": "Aucune valeur",
+  "publicHeader": {
+    "signIn": "Se connecter",
+    "dashboard": "Aller au tableau de bord"
   }
 }

@@ -63,5 +63,10 @@
   },
   "search": {
     "submit": "Ara"
+  },
+  "noValue": "Değer yok",
+  "publicHeader": {
+    "signIn": "Giriş yap",
+    "dashboard": "Panele git"
   }
 }

@@ -17,6 +17,8 @@
   "password": "كلمة المرور",
   "passwordHint": "استخدم {{minLength}} أحرف على الأقل.",
   "submit": "إكمال الإعداد",
+  "next": "التالي",
+  "back": "رجوع",
   "retry": "حاول مرة أخرى",
   "validation": {
     "required": "هذا الحقل مطلوب.",

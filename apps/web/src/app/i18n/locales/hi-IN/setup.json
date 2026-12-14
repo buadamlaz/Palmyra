@@ -17,6 +17,8 @@
   "password": "पासवर्ड",
   "passwordHint": "कम से कम {{minLength}} वर्णों का उपयोग करें।",
   "submit": "सेटअप पूरा करें",
+  "next": "आगे",
+  "back": "पीछे",
   "retry": "फिर से कोशिश करें",
   "validation": {
     "required": "यह फ़ील्ड आवश्यक है।",

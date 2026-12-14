@@ -96,6 +96,10 @@ impl Rig {
         Self::build(small_limits(), None, false).await
     }
 
+    pub(super) async fn manual_with(tus: crate::features::transfers::TusLimits) -> Self {
+        Self::build(tus, None, false).await
+    }
+
     pub(super) async fn with_limits(
         tus: crate::features::transfers::TusLimits,
         finalize: Option<FinalizeLimits>,

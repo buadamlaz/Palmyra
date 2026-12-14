@@ -11,6 +11,7 @@
   "selected_other": "{{count}} sélectionnés",
   "grantLost": "Votre accès à ce partage a pris fin. Rouvrez-le pour continuer.",
   "view": {
+    "label": "Affichage",
     "table": "Tableau",
     "grid": "Grille"
   },
@@ -107,5 +108,12 @@
       "text": "Aucun fichier n’est arrivé. Consultez le message ci-dessous, puis réessayez.",
       "retry": "Réessayer"
     }
+  },
+  "home": {
+    "titleLead": "Partage de fichiers,",
+    "titleTail": "simple et sûr",
+    "description": "Envoyez et recevez des fichiers sur votre propre serveur. Aucun pistage, aucun tiers, aucune limite que vous n’avez pas fixée.",
+    "signIn": "Se connecter",
+    "privacy": "Conçu avec la confidentialité à l'esprit. Vos fichiers avant téléchargement ne sont accessibles que par ceux ayant le lien de partage. Gratuit et open source pour toujours."
   }
 }

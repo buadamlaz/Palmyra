@@ -14,6 +14,8 @@ interface PresetRowProps {
 /**
  * A built-in provider that has not been set up yet. It is listed off, as in
  * Palmr v3; the switch or the pencil opens the form with the preset filled in.
+ * Nothing to test, move or delete yet, so the row ends at the pencil (as v3's
+ * official rows did), with no empty slot for a menu.
  */
 export function PresetRow({ preset, onConfigure }: PresetRowProps) {
   const { t } = useTranslation("admin");
@@ -77,7 +79,6 @@ export function PresetRow({ preset, onConfigure }: PresetRowProps) {
             }}
           />
         </Tooltip>
-        <span aria-hidden="true" style={{ width: 32, flex: "none" }} />
       </Flex>
     </li>
   );

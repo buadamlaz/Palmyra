@@ -158,6 +158,26 @@ export const PALMYRA_GREEN = {
   }
 >;
 
+/** The width of the focus ring, antd's `controlOutlineWidth`. */
+const FOCUS_RING_WIDTH = 2;
+
+/**
+ * One clearly visible focus ring in the brand colour for every field: text,
+ * search, number, date and select inputs alike (Palmr v3 drew the same ring
+ * on all of them). antd's default is a faint tint that is hard to see.
+ */
+export function focusRing(primary: string): NonNullable<ThemeConfig["components"]> {
+  const shadow = `0 0 0 ${String(FOCUS_RING_WIDTH)}px ${primary}`;
+  const field = { activeBorderColor: primary, activeShadow: shadow };
+  return {
+    Input: field,
+    InputNumber: field,
+    DatePicker: field,
+    Mentions: field,
+    Select: { activeBorderColor: primary, activeOutlineColor: primary },
+  };
+}
+
 export function composeTheme(
   mode: ResolvedThemeMode,
   { accent, primaryColor }: Pick<Appearance, "accent" | "primaryColor">,
@@ -165,7 +185,15 @@ export function composeTheme(
   const brand = ACCENT_PRESETS[accent] ?? safePrimaryColor(primaryColor);
   const algorithm = mode === "dark" ? theme.darkAlgorithm : theme.defaultAlgorithm;
   if (brand.toLowerCase() !== PALMYRA_PRIMARY_COLOR) {
-    return { algorithm, token: { ...PALMYRA_TOKENS[mode], colorPrimary: brand } };
+    return {
+      algorithm,
+      token: {
+        ...PALMYRA_TOKENS[mode],
+        colorPrimary: brand,
+        controlOutlineWidth: FOCUS_RING_WIDTH,
+      },
+      components: focusRing(brand),
+    };
   }
   const green = PALMYRA_GREEN[mode];
   return {
@@ -177,18 +205,20 @@ export function composeTheme(
       // The design package's selection tint; the generated one is greyer.
       colorPrimaryBg: green.primaryBg,
       colorPrimaryBgHover: green.primaryBgHover,
+      controlOutlineWidth: FOCUS_RING_WIDTH,
     },
-    ...(green.onPrimary === null
-      ? {}
-      : {
-          components: {
+    components: {
+      ...focusRing(green.primary),
+      ...(green.onPrimary === null
+        ? {}
+        : {
             Button: {
               primaryColor: green.onPrimary,
               colorPrimary: green.primary,
               colorPrimaryHover: green.buttonHover,
               colorPrimaryActive: green.buttonActive,
             },
-          },
-        }),
+          }),
+    },
   };
 }

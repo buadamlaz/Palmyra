@@ -850,7 +850,7 @@ async fn choose_alias(
     }
     for _ in 0..ALIAS_ATTEMPTS {
         let alias = Alias::generate().map_err(|_| ShareError::Crypto)?;
-        if !repo::alias_taken(&mut *connection, alias.as_str()).await? {
+        if !alias.is_reserved() && !repo::alias_taken(&mut *connection, alias.as_str()).await? {
             return Ok(alias);
         }
     }

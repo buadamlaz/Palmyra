@@ -6,6 +6,7 @@ import { useNavigate } from "react-router";
 import { resolveApiUrl } from "../../shared/api/basePath";
 import type { Me } from "../bootstrap/queries";
 import { PATHS } from "../router/paths";
+import { UserText } from "../../shared/ui/UserText";
 
 const SIGN_OUT = "sign-out";
 
@@ -123,10 +124,10 @@ export function UserMenu({ user, isAdmin, compact = false, onSignOut, signingOut
             }}
           >
             <Typography.Text strong ellipsis>
-              {name}
+              <UserText>{name}</UserText>
             </Typography.Text>
             <Typography.Text type="secondary" ellipsis style={{ fontSize: token.fontSizeSM }}>
-              {user.email}
+              <UserText>{user.email}</UserText>
             </Typography.Text>
           </Flex>
           <div style={{ padding: token.paddingXXS }}>{menu}</div>
@@ -154,7 +155,7 @@ export function UserMenu({ user, isAdmin, compact = false, onSignOut, signingOut
             <UserAvatar user={user} size={36} />
             <Flex vertical align="start" style={{ lineHeight: 1.25, minWidth: 0, maxWidth: 180 }}>
               <Typography.Text strong ellipsis style={{ fontSize: token.fontSizeSM }}>
-                {name}
+                <UserText>{name}</UserText>
               </Typography.Text>
               <Typography.Text type="secondary" style={{ fontSize: token.fontSizeSM - 1 }}>
                 {t(isAdmin ? "admin:roles.admin" : "admin:roles.user")}

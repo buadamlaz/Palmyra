@@ -54,6 +54,15 @@ function sharesServer() {
   return writes;
 }
 
+// A Segmented option is clicked through its label: the radio inside is hidden.
+function filterOption(name: RegExp): HTMLElement {
+  const label = screen.getByRole("radio", { name }).closest("label");
+  if (label === null) {
+    throw new Error("filter option without a label");
+  }
+  return label;
+}
+
 async function renderPage(onCreate = vi.fn()) {
   await renderFeature(
     <MemoryRouter>
@@ -76,12 +85,43 @@ describe("SharesPage", () => {
     expect(second.getByText("Expired")).toBeDefined();
   });
 
+  test("component_shares_status_names_the_state_and_time_left_separately", async () => {
+    sharesServer();
+    const table = await renderPage();
+    const row = within(within(table).getByText("Project files").closest("tr") as HTMLElement);
+    expect(row.getByText("Active").closest(".ant-tag")).not.toBeNull();
+    expect(row.getByText("No expiry").closest(".ant-tag")).toBeNull();
+    const ended = within(within(table).getByText("Old budget").closest("tr") as HTMLElement);
+    expect(ended.queryByText("Active")).toBeNull();
+    expect(ended.queryByText("No expiry")).toBeNull();
+  });
+
+  test("component_shares_every_filter_shows_its_count", async () => {
+    sharesServer();
+    await renderPage();
+    for (const name of ["All · 2", "Active · 1", "Ended · 1"]) {
+      expect(screen.getByRole("radio", { name })).toBeDefined();
+    }
+  });
+
+  test("component_shares_names_are_isolated_in_a_right_to_left_language", async () => {
+    sharesServer();
+    await renderFeature(
+      <MemoryRouter>
+        <SharesPage header={(actions) => <div>{actions}</div>} onCreate={vi.fn()} />
+      </MemoryRouter>,
+      { locale: "ar-SA" },
+    );
+    const table = await screen.findByTestId("shares-table");
+    expect(within(table).getByText("Project files").tagName).toBe("BDI");
+  });
+
   test("component_shares_filter_and_search_narrow_the_list", async () => {
     sharesServer();
     const table = await renderPage();
-    await userEvent.click(screen.getByText(/^Active/));
+    await userEvent.click(filterOption(/^Active ·/));
     expect(within(table).queryByText("Old budget")).toBeNull();
-    await userEvent.click(screen.getByText(/^All/));
+    await userEvent.click(filterOption(/^All ·/));
     await userEvent.type(screen.getByRole("searchbox", { name: "Search shares" }), "budget");
     expect(within(table).queryByText("Project files")).toBeNull();
     expect(within(table).getByText("Old budget")).toBeDefined();

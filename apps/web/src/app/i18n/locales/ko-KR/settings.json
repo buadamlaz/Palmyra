@@ -21,7 +21,7 @@
     }
   },
   "appearance": {
-    "title": "모양",
+    "title": "테마 및 강조 색상",
     "description": "변경 사항은 즉시 적용되며 모든 기기에서 계정에 반영됩니다.",
     "saving": "저장 중…",
     "saved": "저장됨",

@@ -7,7 +7,7 @@ import {
 } from "@tanstack/react-query";
 import { apiFetch } from "../../../shared/api/apiFetch";
 import { API_PREFIX, resolveApiUrl } from "../../../shared/api/basePath";
-import { publicAppUrl } from "../../../shared/api/publicOrigin";
+import { localAppUrl, publicAppUrl } from "../../../shared/api/publicOrigin";
 import { qk } from "../../../shared/api/query-keys";
 import type { components } from "../../../shared/api/schema";
 import { randomKey } from "../../../shared/random";
@@ -25,6 +25,11 @@ const PAGE_SIZE = 200;
 /** The public upload address of a link: `/r/{alias}` on the public address, else under this page's base path. */
 export function receiveUrl(alias: string): string {
   return publicAppUrl(`/r/${encodeURIComponent(alias)}`);
+}
+
+/** The upload page as its owner opens it: on the address they are using now. */
+export function receivePageUrl(alias: string): string {
+  return localAppUrl(`/r/${encodeURIComponent(alias)}`);
 }
 
 /** Where a received file is downloaded; the server always sends an attachment. */

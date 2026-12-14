@@ -25,6 +25,8 @@ import {
   useRecentAuthChallenge,
 } from "../store";
 import { PasswordInput } from "../../../shared/ui/PasswordInput";
+import { IconLock } from "@tabler/icons-react";
+import { DialogTitle } from "../../../shared/ui/DialogTitle";
 
 type Me = components["schemas"]["MeResponse"];
 
@@ -80,7 +82,7 @@ function RecentAuthDialog({ me, challenge }: RecentAuthDialogProps) {
     <Modal
       open={challenge !== null}
       onCancel={cancel}
-      title={t("recentAuth.title")}
+      title={<DialogTitle icon={IconLock}>{t("recentAuth.title")}</DialogTitle>}
       footer={null}
       width={420}
       centered

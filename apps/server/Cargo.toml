@@ -18,7 +18,7 @@ required-features = ["e2e-fixture"]
 
 [dependencies]
 anyhow = "1"
-argon2 = { version = "0.5", default-features = false, features = ["alloc", "password-hash"] }
+argon2 = { version = "0.6", default-features = false, features = ["alloc", "password-hash"] }
 async-trait = "0.1"
 aws-sdk-s3 = { version = "1", default-features = false, features = ["behavior-version-latest", "http-1x", "rt-tokio"] }
 aws-smithy-runtime-api = { version = "1", default-features = false, features = ["client", "http-1x"] }
@@ -26,7 +26,7 @@ aws-smithy-types = { version = "1", default-features = false, features = ["http-
 axum = { version = "0.8", default-features = false, features = ["http1", "matched-path", "tokio"] }
 base64ct = { version = "1", features = ["alloc"] }
 bytes = "1"
-chacha20poly1305 = { version = "0.10", default-features = false, features = ["alloc"] }
+chacha20poly1305 = { version = "0.11", default-features = false, features = ["alloc"] }
 clap = { version = "4", features = ["derive"] }
 crc32fast = "1"
 figment = { version = "0.10", default-features = false }
@@ -38,13 +38,13 @@ http = "1"
 http-body = "1"
 getrandom = "0.4"
 http-body-util = "0.1"
-jsonwebtoken = "9.3"
+jsonwebtoken = { version = "12", default-features = false, features = ["rust_crypto"] }
 hyper = { version = "1", default-features = false, features = ["client", "http1", "http2"] }
 hyper-rustls = { version = "0.27", default-features = false, features = ["http1", "http2", "ring", "tls12"] }
 hyper-util = { version = "0.1", default-features = false, features = ["client-legacy", "http1", "http2", "tokio"] }
 ipnet = "2"
 mime_guess = { version = "2", default-features = false }
-minijinja = { version = "2.24", default-features = false, features = ["multi_template"] }
+minijinja = { version = "3.1", default-features = false, features = ["multi_template", "serde"] }
 rust-embed = { version = "8", features = ["debug-embed"] }
 rustix = { version = "1", features = ["fs", "process"] }
 rustls = { version = "0.23", default-features = false, features = ["ring", "std", "tls12"] }
@@ -59,23 +59,22 @@ time = { version = "0.3", default-features = false, features = ["std", "formatti
 tokio = { version = "1", default-features = false, features = ["macros", "net", "rt-multi-thread", "signal", "sync", "time"] }
 tokio-util = { version = "0.7", default-features = false, features = ["io-util"] }
 tower = { version = "0.5", default-features = false, features = ["util"] }
-tower-http = { version = "0.6", default-features = false, features = ["catch-panic", "compression-br", "compression-gzip", "decompression-br", "decompression-gzip"] }
+tower-http = { version = "0.7", default-features = false, features = ["catch-panic", "compression-br", "compression-gzip", "decompression-br", "decompression-gzip"] }
 tracing = { version = "0.1", default-features = false, features = ["std"] }
 tracing-subscriber = { version = "0.3", default-features = false, features = ["ansi", "env-filter", "fmt", "std"] }
 unicode-normalization = "0.1"
 unicode-segmentation = "1"
 url = "2"
-utoipa = "5"
-utoipa-axum = "0.2"
-utoipa-scalar = { version = "0.3", default-features = false }
+utoipa = "6"
+utoipa-axum = "0.3"
+utoipa-scalar = { version = "0.4", default-features = false }
 uuid = { version = "1", default-features = false, features = ["std", "v7"] }
 webpki-roots = "1"
 zeroize = "1"
 sqlx = { version = "0.9", default-features = false, features = ["macros", "migrate", "runtime-tokio", "sqlite-bundled", "sqlite-unlock-notify"] }
 arc-swap = "1"
 lettre = { version = "0.11", default-features = false, features = ["builder", "smtp-transport", "tokio1-rustls-tls", "hostname"] }
-governor = { version = "0.8", default-features = false, features = ["std"] }
-infer = { version = "0.22", default-features = false }
+governor = { version = "0.10", default-features = false, features = ["std"] }
 
 [features]
 dev-assets = []
@@ -86,12 +85,14 @@ openapi-export = []
 workspace = true
 
 [dev-dependencies]
+# PEM keys only for the mock identity provider that signs test tokens.
+jsonwebtoken = { version = "12", default-features = false, features = ["rust_crypto", "use_pem"] }
 insta = "1"
 palmyra-stress = { path = "../../tests/stress" }
 percent-encoding = "2"
 proptest = { version = "1", default-features = false, features = ["std"] }
-rand = { version = "0.9", default-features = false, features = ["std_rng"] }
-reqwest = { version = "0.12", default-features = false, features = ["cookies"] }
+rand = { version = "0.10", default-features = false, features = ["std_rng"] }
+reqwest = { version = "0.13", default-features = false, features = ["cookies"] }
 rstest = "0.27"
 rustls = { version = "0.23", default-features = false, features = ["std", "ring", "tls12"] }
 similar = "2"

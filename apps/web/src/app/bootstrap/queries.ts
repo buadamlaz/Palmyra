@@ -17,6 +17,13 @@ async function fetchBootstrap(): Promise<Bootstrap> {
   return bootstrap;
 }
 
+// A visitor without a session gets `401 AUTH_REQUIRED`, which is the answer,
+// not a failure: it maps to `null`. Browsers still list that 401 in the
+// developer console and no script can hide it. That is accepted on purpose:
+// the session cookie is HttpOnly and visitors carry a CSRF cookie too, so the
+// client cannot know beforehand, and a status that stays 401 keeps `/auth/me`
+// plain HTTP for every other client (no signed-in hint cookie, no session
+// state in `/bootstrap`).
 async function fetchCurrentSession(): Promise<Me | null> {
   try {
     return await apiFetch("get", "/auth/me");

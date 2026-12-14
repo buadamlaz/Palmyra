@@ -2,6 +2,8 @@ name: Publish image
 
 # Builds the container image for amd64 and arm64 on native runners and
 # publishes it to GitHub Container Registry when a version tag is pushed.
+# The published index and each platform image are signed keylessly with
+# cosign (Sigstore), using this workflow's GitHub OIDC identity.
 #   v0.1.0       -> ghcr.io/<owner>/palmyra:0.1.0, :0.1, :latest
 #   v0.2.0-rc.1  -> ghcr.io/<owner>/palmyra:0.2.0-rc.1 (no :latest)
 
@@ -108,6 +110,7 @@ jobs:
     permissions:
       contents: read
       packages: write
+      id-token: write # keyless cosign signature (Sigstore OIDC)
     steps:
       - name: Image name
         run: echo "IMAGE=ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/palmyra" >> "$GITHUB_ENV"
@@ -145,6 +148,27 @@ jobs:
             $(printf "${IMAGE}@sha256:%s " *)
 
       - name: Inspect
-        run: docker buildx imagetools inspect "${IMAGE}:${VERSION}"
+        id: inspect
+        run: |
+          docker buildx imagetools inspect "${IMAGE}:${VERSION}"
+          digest="$(docker buildx imagetools inspect "${IMAGE}:${VERSION}" --format '{{json .Manifest}}' | jq -r .digest)"
+          [[ "$digest" == sha256:* ]]
+          echo "digest=${digest}" >> "$GITHUB_OUTPUT"
         env:
           VERSION: ${{ steps.meta.outputs.version }}
+
+      - uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
+
+      - name: Sign
+        run: cosign sign --yes --recursive "${IMAGE}@${DIGEST}"
+        env:
+          DIGEST: ${{ steps.inspect.outputs.digest }}
+
+      - name: Verify signature
+        run: |
+          cosign verify "${IMAGE}@${DIGEST}" \
+            --certificate-identity "${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/.github/workflows/publish-image.yml@${GITHUB_REF}" \
+            --certificate-oidc-issuer https://token.actions.githubusercontent.com \
+            > /dev/null
+        env:
+          DIGEST: ${{ steps.inspect.outputs.digest }}

@@ -10,6 +10,7 @@
   "selected_other": "{{count}} selected",
   "grantLost": "Your access to this share has ended. Open it again to continue.",
   "view": {
+    "label": "View",
     "table": "Table",
     "grid": "Grid"
   },
@@ -102,5 +103,12 @@
       "text": "None of the files arrived. Check the message below, then try again.",
       "retry": "Try again"
     }
+  },
+  "home": {
+    "titleLead": "File sharing,",
+    "titleTail": "simple and secure",
+    "description": "Send and receive files on your own server. No tracking, no third parties, no limits you did not set.",
+    "signIn": "Sign in",
+    "privacy": "Built with privacy in mind. Your files are only accessible to those with the sharing link before upload. Forever free and open source."
   }
 }

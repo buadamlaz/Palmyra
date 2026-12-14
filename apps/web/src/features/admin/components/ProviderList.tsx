@@ -13,6 +13,7 @@ import { FeedbackAlerts, useActionFeedback } from "./ActionFeedback";
 import { ConfirmDialog } from "./ConfirmDialog";
 import type { CheckLine } from "./ProviderChecks";
 import { ProviderRow } from "./ProviderRow";
+import { IconTrash } from "@tabler/icons-react";
 
 interface ProviderListProps {
   providers: readonly Provider[];
@@ -248,6 +249,7 @@ export function ProviderList({ providers, created = null, onEdit }: ProviderList
           !(remove.isError && !isApiErrorCode(remove.error, "AUTH_RECENT_AUTH_REQUIRED"))
         }
         title={t("providers.delete.title", { name: deleting?.displayName ?? "" })}
+        icon={IconTrash}
         description={
           <Flex vertical gap={token.marginXS}>
             <Typography.Text>{t("providers.delete.description")}</Typography.Text>

@@ -18,6 +18,7 @@ import { DashboardCard } from "../../../shared/ui/DashboardCard";
 import { TableFrame, TableHeaderCell } from "../../../shared/ui/TableFrame";
 import { type ShareSummary, useRecentShares } from "../api/api";
 import { SecurityTag, StateTag } from "./parts";
+import { UserText } from "../../../shared/ui/UserText";
 
 const ICON = { "aria-hidden": true, focusable: "false", width: 20, height: 20 } as const;
 const LIMIT = 5;
@@ -39,7 +40,7 @@ export function RecentSharesCard() {
           {/* A real link: reachable with Tab, opens with Enter, middle-click works. */}
           <Link to={detailsOf(share)} title={share.name ?? share.alias} style={{ minWidth: 0 }}>
             <Typography.Text strong ellipsis style={{ color: "inherit" }}>
-              {share.name ?? share.alias}
+              <UserText>{share.name ?? share.alias}</UserText>
             </Typography.Text>
           </Link>
           <Typography.Text type="secondary" style={{ fontSize: token.fontSizeSM }}>

@@ -5,7 +5,12 @@ all-features = true
 version = 2
 yanked = "deny"
 unused-ignored-advisory = "deny"
-ignore = []
+# Report unmaintained crates anywhere in the tree, so they surface in CI and the
+# nightly audit. Each accepted one is listed below with why it is safe for now.
+unmaintained = "all"
+ignore = [
+    { id = "RUSTSEC-2026-0440", reason = "astral-tokio-tar: dev-only through testcontainers (S3 integration tests), never in the server binary" },
+]
 
 [licenses]
 version = 2

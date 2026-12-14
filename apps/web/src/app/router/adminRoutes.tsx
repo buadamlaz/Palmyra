@@ -1,7 +1,7 @@
 import type { QueryClient } from "@tanstack/react-query";
 import { useMemo } from "react";
 import { type LoaderFunction, Navigate, type Params, type RouteObject } from "react-router";
-import { IconSettings, IconUsers } from "@tabler/icons-react";
+import { IconSettings, IconUser, IconUsers } from "@tabler/icons-react";
 import { Flex, theme } from "antd";
 import { useTranslation } from "react-i18next";
 import {
@@ -54,6 +54,7 @@ function useSupportedLocales(): readonly string[] {
 }
 
 const ICON = { "aria-hidden": true, focusable: "false", width: 20, height: 20 } as const;
+const CRUMB_ICON = { "aria-hidden": true, focusable: "false", width: 16, height: 16 } as const;
 
 function UsersRoute() {
   const { t } = useTranslation("admin");
@@ -65,6 +66,29 @@ function UsersRoute() {
           icon={<IconUsers {...ICON} />}
           title={t("sections.users")}
           actions={actions}
+        />
+      )}
+    />
+  );
+}
+
+function UserDetailRoute() {
+  const { t } = useTranslation("admin");
+  return (
+    <UserDetailPage
+      header={(title) => (
+        <AppPageHeader
+          icon={<IconUser {...ICON} />}
+          title={title}
+          crumbs={[
+            {
+              key: "users",
+              label: t("sections.users"),
+              icon: <IconUsers {...CRUMB_ICON} />,
+              to: PATHS.adminUsers,
+            },
+            { key: "user", label: title },
+          ]}
         />
       )}
     />
@@ -96,7 +120,7 @@ const adminChildren: RouteObject[] = [
   },
   {
     path: "users/:userId",
-    element: <UserDetailPage />,
+    element: <UserDetailRoute />,
     loader: primeAdminQueries((client, { params }) =>
       params.userId === undefined ? Promise.resolve() : primeUser(client, params.userId),
     ),

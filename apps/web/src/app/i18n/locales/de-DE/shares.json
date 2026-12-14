@@ -68,6 +68,7 @@
     "generate": "Erzeugen",
     "maxViews": "Aufruflimit",
     "maxDownloads": "Download-Limit",
+    "maxDownloadsHelp": "Jede Datei zählt pro Besucher einmal: Fortsetzen oder erneutes Herunterladen innerhalb von 12 Stunden zählt nicht erneut. „Alle herunterladen“ zählt jede Datei im ZIP.",
     "alias": "Link",
     "aliasHelp": "Optional: 3–64 Buchstaben, Ziffern, _ oder -. Bleibt das Feld leer, wird ein zufälliger Link erzeugt.",
     "aliasHelpEdit": "Wenn Sie ihn ändern, funktioniert der alte Link nicht mehr.",

@@ -216,7 +216,6 @@
     }
   },
   "detail": {
-    "back": "← Alla användare",
     "loading": "Läser in användare …",
     "notFound": "Användaren hittades inte",
     "failed": "Det gick inte att läsa in användaren",
@@ -400,7 +399,8 @@
       "appDescription": "Beskrivning",
       "defaultLocale": "Standardspråk",
       "showVersion": "Visa Palmyras versionsnummer",
-      "poweredByVisible": "Visa ”Powered by Palmyra”"
+      "poweredByVisible": "Visa ”Powered by Palmyra”",
+      "showHomePage": "Visa startsidan (av: adressen öppnar inloggningen)"
     },
     "network": {
       "title": "Offentlig adress",
@@ -414,6 +414,7 @@
       "lanLockedHint": "Styrs av PALMYRA_LAN_ACCESS i servermiljön.",
       "lanHostnames": "Extra lokala namn",
       "lanHostnamesHint": "Namn som palmyra.lan som leder till den här servern i ditt nätverk. Högst 10.",
+      "lanHostnamesForeign": "Inte ett typiskt lokalt namn: {{names}}. Lägg bara till namn vars DNS du eller ditt nätverk kontrollerar; för andra namn gäller inte skyddet mot DNS-rebinding.",
       "invalidUrl": "Ange en adress utan sökväg, till exempel https://files.example.com. Okrypterad http tillåts bara i det lokala nätverket.",
       "lockedError": "Den offentliga adressen anges av PALMYRA_BASE_URL och kan inte ändras här.",
       "confirm": {

@@ -13,6 +13,7 @@ import type { SecurityPatch, SecuritySettings } from "../types";
 import { FeedbackAlerts, SavedStatus, useActionFeedback } from "./ActionFeedback";
 import { requiredInteger } from "./fieldSchemas";
 import { changedKeys, mapSettingsError } from "./settingsErrors";
+import { useSettingsChanges } from "./useSettingsChanges";
 
 const ICON = { "aria-hidden": true, focusable: "false", width: 16, height: 16 } as const;
 
@@ -169,6 +170,10 @@ export function SecuritySettingsForm({ settings }: SecuritySettingsFormProps) {
   } = useForm<SecurityValues>({ resolver: zodResolver(schema), defaultValues: valuesOf(settings) });
   const trustedEnabled = useWatch({ control, name: "trustedDevicesEnabled" });
 
+  const changed = useSettingsChanges(control, isDirty, schema, (values) =>
+    changedKeys<SecuritySettings>(settings, candidateOf(values)),
+  );
+
   function submit(values: SecurityValues) {
     if (update.isPending) {
       return;
@@ -286,13 +291,13 @@ export function SecuritySettingsForm({ settings }: SecuritySettingsFormProps) {
           ) : null}
           <div style={{ marginTop: token.marginSM }}>
             <FormActions>
-              <SavedStatus feedback={feedback} dirty={isDirty} noticeKey="settings.saved" />
+              <SavedStatus feedback={feedback} dirty={changed} noticeKey="settings.saved" />
               <Button
                 icon={<IconDeviceFloppy {...ICON} />}
                 type="primary"
                 htmlType="submit"
                 loading={pending}
-                disabled={!isDirty}
+                disabled={!changed}
               >
                 {t("settings.save")}
               </Button>

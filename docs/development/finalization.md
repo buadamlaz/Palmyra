@@ -58,7 +58,7 @@ claim (one tx)          item finalizing, TUS lease, session maybe finalizing
 fsync(staging)          sync_all
 fstat                   authoritative size
 validate                == upload_length, == declared, <= effective maximum
-MIME                    <= 8 KiB prefix: sniff, extension, advisory filetype, fallback
+MIME                    from the name's extension only, else application/octet-stream
 pre-checks              not canceled/expired, account active, destination resolves
 intent (one tx)         finalize_stage = placing        -- the key already belongs to the item
 place                   rename, or the bounded EXDEV copy; fsync the leaf directory

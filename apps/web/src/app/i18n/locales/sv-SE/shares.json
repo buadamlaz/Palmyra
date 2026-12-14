@@ -68,6 +68,7 @@
     "generate": "Generera",
     "maxViews": "Visningsgräns",
     "maxDownloads": "Nedladdningsgräns",
+    "maxDownloadsHelp": "Varje fil räknas en gång per besökare: att återuppta eller ladda ned igen inom 12 timmar räknas inte igen. ”Ladda ned allt” räknar varje fil i ZIP-filen.",
     "alias": "Länk",
     "aliasHelp": "Valfritt: 3–64 bokstäver, siffror, _ eller -. Om fältet lämnas tomt skapas en slumpmässig länk.",
     "aliasHelpEdit": "Om du ändrar den slutar den gamla länken fungera.",

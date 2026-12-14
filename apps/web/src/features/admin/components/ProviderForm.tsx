@@ -221,7 +221,7 @@ export function ProviderForm({
   const text = (
     name: keyof ProviderFormValues,
     label: string,
-    options: { extra?: string; autoComplete?: string; readOnly?: boolean } = {},
+    options: { extra?: string; autoComplete?: string; readOnly?: boolean; dir?: "ltr" } = {},
   ) => (
     <FormField
       id={id(name)}
@@ -243,6 +243,7 @@ export function ProviderForm({
               value={field.value as string}
               disabled={pending}
               readOnly={options.readOnly ?? false}
+              {...(options.dir === undefined ? {} : { dir: options.dir })}
               autoComplete={options.autoComplete ?? "off"}
               spellCheck={false}
             />
@@ -278,9 +279,9 @@ export function ProviderForm({
 
   const endpointFields = (
     <Flex vertical>
-      {text("authorizationEndpoint", t("providers.form.endpoints.authorization"))}
-      {text("tokenEndpoint", t("providers.form.endpoints.token"))}
-      {text("userinfoEndpoint", t("providers.form.endpoints.userinfo"))}
+      {text("authorizationEndpoint", t("providers.form.endpoints.authorization"), { dir: "ltr" })}
+      {text("tokenEndpoint", t("providers.form.endpoints.token"), { dir: "ltr" })}
+      {text("userinfoEndpoint", t("providers.form.endpoints.userinfo"), { dir: "ltr" })}
       {protocol === "oidc" ? text("jwksEndpoint", t("providers.form.endpoints.jwks")) : null}
     </Flex>
   );
@@ -364,6 +365,7 @@ export function ProviderForm({
               {protocol === "oidc" ? (
                 <>
                   {text("issuerUrl", t("providers.form.issuerUrl"), {
+                    dir: "ltr",
                     extra: t("providers.form.issuerHint"),
                   })}
                   <div style={{ marginBottom: token.marginSM }}>
@@ -381,7 +383,7 @@ export function ProviderForm({
                   ) : null}
                 </>
               ) : null}
-              {text("clientId", t("providers.form.clientId"))}
+              {text("clientId", t("providers.form.clientId"), { dir: "ltr" })}
               <FormField
                 id={id("clientSecret")}
                 label={t("providers.form.clientSecret")}

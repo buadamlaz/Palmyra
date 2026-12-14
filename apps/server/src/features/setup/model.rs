@@ -37,6 +37,8 @@ pub struct Bootstrap {
     pub password_login_enabled: bool,
     pub providers: Vec<BootstrapProvider>,
     pub powered_by_visible: bool,
+    /// `/` shows the public home page to visitors (else the sign-in page).
+    pub home_page_enabled: bool,
     #[schema(required = true)]
     pub version: Option<&'static str>,
     /// The configured public address links are built from (`PALMYRA_BASE_URL`
@@ -93,6 +95,7 @@ impl Bootstrap {
             password_login_enabled: password_login_enabled(settings),
             providers: Vec::new(),
             powered_by_visible: settings.general.powered_by_visible,
+            home_page_enabled: settings.general.home_page_enabled,
             version: settings.general.show_version.then_some(VERSION),
             public_url: None,
             access_scope: BootstrapAccessScope::Local,

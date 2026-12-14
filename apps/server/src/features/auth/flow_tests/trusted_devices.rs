@@ -1056,7 +1056,7 @@ async fn it_trusted_device_list_is_owner_scoped() {
                 {
                     "id": phone_row.id,
                     "label": "Chrome on Windows",
-                    "ipAtEnrollment": null,
+                    "ipAtEnrollment": "198.51.100.21",
                     "createdAt": phone_row.created_at,
                     "lastSeenAt": phone_row.created_at,
                     "expiresAt": phone_row.expires_at,
@@ -1065,7 +1065,7 @@ async fn it_trusted_device_list_is_owner_scoped() {
                 {
                     "id": laptop_row.id,
                     "label": "Firefox on macOS",
-                    "ipAtEnrollment": null,
+                    "ipAtEnrollment": "198.51.100.20",
                     "createdAt": laptop_row.created_at,
                     "lastSeenAt": laptop_row.created_at,
                     "expiresAt": laptop_row.expires_at,

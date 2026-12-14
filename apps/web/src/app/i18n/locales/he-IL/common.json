@@ -65,5 +65,10 @@
   },
   "search": {
     "submit": "חיפוש"
+  },
+  "noValue": "אין ערך",
+  "publicHeader": {
+    "signIn": "התחברות",
+    "dashboard": "מעבר ללוח הבקרה"
   }
 }

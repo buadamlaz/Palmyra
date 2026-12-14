@@ -94,6 +94,20 @@ fn app_with_storage(
     config: &OperatorConfig,
     storage: crate::app::state::StorageRuntime,
 ) -> impl Service<Request, Response = Response, Error = Infallible, Future: Send> + Clone {
+    app_with_settings(
+        health,
+        config,
+        storage,
+        crate::features::settings::SettingsHandle::documented_defaults(),
+    )
+}
+
+fn app_with_settings(
+    health: &Health,
+    config: &OperatorConfig,
+    storage: crate::app::state::StorageRuntime,
+    settings: crate::features::settings::SettingsHandle,
+) -> impl Service<Request, Response = Response, Error = Infallible, Future: Send> + Clone {
     let clock = Arc::new(TestClock::new(datetime!(2026-09-23 12:00 UTC)));
     let assembled = routes().build().unwrap();
     let docs = ApiDocs::new(assembled.openapi, &config.base_url).unwrap();
@@ -101,7 +115,7 @@ fn app_with_storage(
         clock.clone(),
         health.clone(),
         docs,
-        crate::features::settings::SettingsHandle::documented_defaults(),
+        settings,
         storage,
     ));
     let edge = HttpEdge::new(
@@ -972,4 +986,60 @@ fn unit_storage_signal_maps_to_closed_state() {
         assert_eq!(mapped, state);
         assert_eq!(mapped.failure(), reason);
     }
+}
+
+fn hidden_version_settings() -> crate::features::settings::SettingsHandle {
+    let settings = crate::features::settings::SettingsHandle::documented_defaults();
+    let mut hidden = crate::features::settings::model::AppSettings::defaults();
+    hidden.general.show_version = false;
+    settings.replace_for_test(hidden);
+    settings
+}
+
+async fn fetch_hidden(health: &Health, path: &str) -> (StatusCode, Value) {
+    let request = Request::builder()
+        .method(Method::GET)
+        .uri(path)
+        .body(Body::empty())
+        .unwrap();
+    let response = app_with_settings(
+        health,
+        &operator_config(&[]),
+        crate::app::state::StorageRuntime::for_test(),
+        hidden_version_settings(),
+    )
+    .oneshot(request)
+    .await
+    .unwrap();
+    let (parts, body) = response.into_parts();
+    let bytes = Limited::new(body, BODY_CAP)
+        .collect()
+        .await
+        .unwrap()
+        .to_bytes();
+    (parts.status, serde_json::from_slice(&bytes).unwrap())
+}
+
+#[tokio::test]
+async fn it_health_hides_the_version_when_the_administrator_does() {
+    let (readiness, health) = ready_health();
+    health.checks().set_database(DatabaseState::Writable);
+    health.checks().set_migrations(MigrationState::Current);
+    health.checks().set_storage(StorageState::Ok);
+
+    for ready in [true, false] {
+        readiness.set_for_test(ready);
+        for path in ["/health/live", "/health/ready", "/health"] {
+            let (_, body) = fetch_hidden(&health, path).await;
+            assert!(
+                body.get("version").is_none(),
+                "{path} ready={ready}: {body}"
+            );
+            assert!(body.get("status").is_some(), "{path} ready={ready}: {body}");
+        }
+    }
+
+    let (status, live) = fetch_hidden(&health, "/health/live").await;
+    assert_eq!(status, StatusCode::OK);
+    assert_eq!(live, json!({ "status": "ok" }));
 }

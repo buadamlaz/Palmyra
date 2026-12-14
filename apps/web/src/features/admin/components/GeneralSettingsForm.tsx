@@ -13,6 +13,7 @@ import { useUpdateGeneralSettings } from "../api/mutations";
 import type { GeneralPatch, GeneralSettings } from "../types";
 import { FeedbackAlerts, SavedStatus, useActionFeedback } from "./ActionFeedback";
 import { changedKeys, mapSettingsError } from "./settingsErrors";
+import { useSettingsChanges } from "./useSettingsChanges";
 
 const ICON = { "aria-hidden": true, focusable: "false", width: 16, height: 16 } as const;
 
@@ -22,6 +23,7 @@ interface GeneralValues {
   defaultLocale: string;
   showVersion: boolean;
   poweredByVisible: boolean;
+  showHomePage: boolean;
 }
 
 const FIELD_OF_KEY: Readonly<Record<string, keyof GeneralValues>> = {
@@ -30,6 +32,7 @@ const FIELD_OF_KEY: Readonly<Record<string, keyof GeneralValues>> = {
   defaultLocale: "defaultLocale",
   hideVersion: "showVersion",
   poweredByVisible: "poweredByVisible",
+  showHomePage: "showHomePage",
 };
 
 function valuesOf(settings: GeneralSettings): GeneralValues {
@@ -39,6 +42,7 @@ function valuesOf(settings: GeneralSettings): GeneralValues {
     defaultLocale: settings.defaultLocale,
     showVersion: !settings.hideVersion,
     poweredByVisible: settings.poweredByVisible,
+    showHomePage: settings.showHomePage,
   };
 }
 
@@ -49,6 +53,7 @@ function patchOf(current: GeneralSettings, values: GeneralValues): GeneralPatch 
     defaultLocale: values.defaultLocale,
     hideVersion: !values.showVersion,
     poweredByVisible: values.poweredByVisible,
+    showHomePage: values.showHomePage,
   });
 }
 
@@ -59,6 +64,7 @@ function generalSchema(t: TFunction<"admin">) {
     defaultLocale: z.string().min(1, t("validation.required")),
     showVersion: z.boolean(),
     poweredByVisible: z.boolean(),
+    showHomePage: z.boolean(),
   });
 }
 
@@ -84,6 +90,10 @@ export function GeneralSettingsForm({ settings, locales }: GeneralSettingsFormPr
     setFocus,
     formState: { errors, isDirty },
   } = useForm<GeneralValues>({ resolver: zodResolver(schema), defaultValues: valuesOf(settings) });
+
+  const changed = useSettingsChanges(control, isDirty, schema, (values) =>
+    patchOf(settings, values),
+  );
 
   function submit(values: GeneralValues) {
     if (update.isPending) {
@@ -200,7 +210,7 @@ export function GeneralSettingsForm({ settings, locales }: GeneralSettingsFormPr
             name="poweredByVisible"
             control={control}
             render={({ field }) => (
-              <Flex align="center" gap={token.marginXS} style={{ marginBottom: token.marginSM }}>
+              <Flex align="center" gap={token.marginXS} style={{ marginBottom: token.marginXS }}>
                 <Switch
                   id={id("poweredByVisible")}
                   checked={field.value}
@@ -213,14 +223,29 @@ export function GeneralSettingsForm({ settings, locales }: GeneralSettingsFormPr
               </Flex>
             )}
           />
+          <Controller
+            name="showHomePage"
+            control={control}
+            render={({ field }) => (
+              <Flex align="center" gap={token.marginXS} style={{ marginBottom: token.marginSM }}>
+                <Switch
+                  id={id("showHomePage")}
+                  checked={field.value}
+                  onChange={field.onChange}
+                  disabled={pending}
+                />
+                <label htmlFor={id("showHomePage")}>{t("settings.general.showHomePage")}</label>
+              </Flex>
+            )}
+          />
           <FormActions>
-            <SavedStatus feedback={feedback} dirty={isDirty} noticeKey="settings.saved" />
+            <SavedStatus feedback={feedback} dirty={changed} noticeKey="settings.saved" />
             <Button
               icon={<IconDeviceFloppy {...ICON} />}
               type="primary"
               htmlType="submit"
               loading={pending}
-              disabled={!isDirty}
+              disabled={!changed}
             >
               {t("settings.save")}
             </Button>

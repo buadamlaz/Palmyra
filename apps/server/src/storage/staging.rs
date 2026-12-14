@@ -9,12 +9,9 @@ use super::provider::StorageProvider;
 
 pub use super::local::UploadId;
 
-pub const MIME_PREFIX_BYTES: usize = 8192;
-
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct StagedObject {
     pub size: u64,
-    pub prefix: Vec<u8>,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

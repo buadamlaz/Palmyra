@@ -1,4 +1,4 @@
-import { IconDeviceFloppy } from "@tabler/icons-react";
+import { IconAlertTriangle, IconDeviceFloppy } from "@tabler/icons-react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useQueryClient } from "@tanstack/react-query";
 import { Alert, Button, Flex, Form, Input, Select, Switch, Tag, theme, Typography } from "antd";
@@ -14,6 +14,7 @@ import {
   normalizeOriginInput,
 } from "../../../shared/api/publicOrigin";
 import { FormActions } from "../../../shared/ui/FormActions";
+import { UserText } from "../../../shared/ui/UserText";
 import { qk } from "../../../shared/api/query-keys";
 import { isApiErrorCode } from "../../../shared/errors";
 import { FormField } from "../../../shared/ui/FormField";
@@ -22,6 +23,7 @@ import type { NetworkPatch, NetworkSettings } from "../types";
 import { FeedbackAlerts, SavedStatus, useActionFeedback } from "./ActionFeedback";
 import { ConfirmDialog } from "./ConfirmDialog";
 import { mapSettingsError } from "./settingsErrors";
+import { useSettingsChanges } from "./useSettingsChanges";
 
 const ICON = { "aria-hidden": true, focusable: "false", width: 16, height: 16 } as const;
 
@@ -37,6 +39,36 @@ const DNS_NAME =
 /** A DNS name that is not an IP literal; the server has the final word. */
 export function isLanHostname(value: string): boolean {
   return DNS_NAME.test(value) && !/^[\d.]+$/.test(value);
+}
+
+/** Suffixes reserved for, or conventionally used on, private networks. */
+const LOCAL_SUFFIXES = [".lan", ".local", ".home.arpa", ".internal", ".localhost"] as const;
+
+/**
+ * Whether a local name looks like one the owner controls: a single label, a
+ * private-network suffix, or a name under the public address's domain. Any
+ * other name may belong to someone else, who could then point it at this
+ * server and get past the DNS-rebinding guard. Only a hint: split-horizon DNS
+ * makes other names legitimate, so the form warns and never blocks.
+ */
+export function isLocalStyleHostname(name: string, publicHost: string | null): boolean {
+  if (!name.includes(".") || LOCAL_SUFFIXES.some((suffix) => name.endsWith(suffix))) {
+    return true;
+  }
+  if (publicHost === null || publicHost === "") {
+    return false;
+  }
+  const labels = publicHost.split(".");
+  const domain = labels.length > 2 ? labels.slice(1).join(".") : publicHost;
+  return name === domain || name.endsWith(`.${domain}`);
+}
+
+function hostOf(url: string): string | null {
+  try {
+    return new URL(url).hostname.toLowerCase();
+  } catch {
+    return null;
+  }
 }
 
 /** Lower-case, without a trailing dot or duplicates, in the order typed. */
@@ -83,8 +115,9 @@ function patchOf(current: NetworkSettings, values: NetworkValues): NetworkPatch 
   if (!current.lanAccessLocked && values.lanAccessEnabled !== current.lanAccessEnabled) {
     patch.lanAccessEnabled = values.lanAccessEnabled;
   }
+  // The names are a set: the same names in another order are no change.
   const names = normalizeHostnames(values.lanHostnames);
-  if (names.join("\n") !== current.lanHostnames.join("\n")) {
+  if ([...names].sort().join("\n") !== [...current.lanHostnames].sort().join("\n")) {
     patch.lanHostnames = names;
   }
   return patch;
@@ -181,6 +214,18 @@ export function NetworkSettingsForm({ settings }: NetworkSettingsFormProps) {
     formState: { errors, isDirty },
   } = useForm<NetworkValues>({ resolver: zodResolver(schema), defaultValues: valuesOf(settings) });
   const lanOn = useWatch({ control, name: "lanAccessEnabled" });
+  const typedNames = useWatch({ control, name: "lanHostnames" });
+  const typedPublicUrl = useWatch({ control, name: "publicUrl" });
+  const publicHost = hostOf(
+    locked ? settings.effectivePublicUrl : normalizeOriginInput(typedPublicUrl),
+  );
+  const foreignNames = normalizeHostnames(typedNames).filter(
+    (name) => isLanHostname(name) && !isLocalStyleHostname(name, publicHost),
+  );
+
+  const changed = useSettingsChanges(control, isDirty, schema, (values) =>
+    patchOf(settings, values),
+  );
 
   function send(patch: NetworkPatch) {
     feedback.clear();
@@ -261,6 +306,7 @@ export function NetworkSettingsForm({ settings }: NetworkSettingsFormProps) {
                     control={control}
                     render={({ field }) => (
                       <Input
+                        dir="ltr"
                         {...field}
                         {...control_}
                         type="url"
@@ -348,7 +394,7 @@ export function NetworkSettingsForm({ settings }: NetworkSettingsFormProps) {
                             }
                             style={{ marginInlineEnd: 4 }}
                           >
-                            {label}
+                            <UserText>{label}</UserText>
                           </Tag>
                         )}
                       />
@@ -357,14 +403,25 @@ export function NetworkSettingsForm({ settings }: NetworkSettingsFormProps) {
                 )}
               </FormField>
             ) : null}
+            {lanOn && foreignNames.length > 0 ? (
+              <Alert
+                type="warning"
+                showIcon
+                data-testid="network-foreign-names"
+                title={t("settings.network.lanHostnamesForeign", {
+                  names: foreignNames.join(", "),
+                })}
+                style={{ marginBottom: token.marginSM }}
+              />
+            ) : null}
             <FormActions>
-              <SavedStatus feedback={feedback} dirty={isDirty} noticeKey="settings.saved" />
+              <SavedStatus feedback={feedback} dirty={changed} noticeKey="settings.saved" />
               <Button
                 icon={<IconDeviceFloppy {...ICON} />}
                 type="primary"
                 htmlType="submit"
                 loading={pending}
-                disabled={!isDirty}
+                disabled={!changed}
               >
                 {t("settings.save")}
               </Button>
@@ -375,6 +432,7 @@ export function NetworkSettingsForm({ settings }: NetworkSettingsFormProps) {
       <ConfirmDialog
         open={confirm !== null}
         title={t("settings.network.confirm.title")}
+        icon={IconAlertTriangle}
         description={
           confirm === null
             ? null

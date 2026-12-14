@@ -1,5 +1,12 @@
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Alert, Button, Divider, Flex, Form, Input, Select, theme, Typography } from "antd";
+import {
+  IconArrowLeft,
+  IconArrowRight,
+  IconCheck,
+  IconServer,
+  IconUserShield,
+} from "@tabler/icons-react";
+import { Alert, Button, Form, Input, Select, Steps, theme, Typography } from "antd";
 import type { TFunction } from "i18next";
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { Controller, type FieldPath, useForm } from "react-hook-form";
@@ -29,6 +36,7 @@ function openedOverInternetHttp(location: Location = window.location): boolean {
   return location.protocol === "http:" && !isLocalHttpHost(location.hostname);
 }
 import { localeOptions } from "../../../shared/format/locale";
+import { FormActions } from "../../../shared/ui/FormActions";
 import { FormField } from "../../../shared/ui/FormField";
 import { type SetupRequest, useCompleteSetup } from "../api/mutations";
 import { PasswordInput } from "../../../shared/ui/PasswordInput";
@@ -58,6 +66,20 @@ const SETUP_FIELDS: readonly SetupField[] = [
   "email",
   "password",
 ];
+
+const ICON = { "aria-hidden": true, focusable: "false", width: 16, height: 16 } as const;
+
+/** The wizard's two steps: the instance first, then its first administrator. */
+type SetupStep = 0 | 1;
+
+const STEP_FIELDS: Record<SetupStep, readonly SetupField[]> = {
+  0: ["appName", "locale", "publicUrl"],
+  1: ["firstName", "lastName", "username", "email", "password"],
+};
+
+function stepOf(field: SetupField): SetupStep {
+  return STEP_FIELDS[0].includes(field) ? 0 : 1;
+}
 
 const FIELD_ERRORS: Partial<Record<ErrorCode, SetupField>> = {
   USER_EMAIL_TAKEN: "email",
@@ -148,11 +170,16 @@ export function SetupForm({
     [t, passwordMinLength],
   );
   const options = useMemo(() => localeOptions(supportedLocales), [supportedLocales]);
+  const [step, setStep] = useState<SetupStep>(0);
+  const stepHeading = useRef<HTMLHeadingElement>(null);
+  /** What takes the focus once a step change has rendered. */
+  const pendingFocus = useRef<SetupField | "heading" | null>(null);
   const {
     control,
     handleSubmit,
     setError,
     setFocus,
+    trigger,
     formState: { errors, isSubmitting },
   } = useForm<SetupValues>({
     resolver: zodResolver(schema),
@@ -172,6 +199,42 @@ export function SetupForm({
     setFocus("appName");
   }, [setFocus]);
 
+  // A step change moves the focus to the new step's heading (or, after a
+  // refused field, to that field), so keyboard and screen reader users land
+  // where the page changed.
+  useEffect(() => {
+    const target = pendingFocus.current;
+    pendingFocus.current = null;
+    if (target === "heading") {
+      stepHeading.current?.focus();
+    } else if (target !== null) {
+      setFocus(target);
+    }
+  }, [step, setFocus]);
+
+  /** Shows the step that holds `field` and puts the focus on it. */
+  function revealField(field: SetupField) {
+    const target = stepOf(field);
+    if (target === step) {
+      setFocus(field);
+      return;
+    }
+    pendingFocus.current = field;
+    setStep(target);
+  }
+
+  function goTo(next: SetupStep) {
+    pendingFocus.current = "heading";
+    setStep(next);
+  }
+
+  /** The first step only checks its own fields; nothing is sent until the end. */
+  async function next() {
+    if (await trigger(STEP_FIELDS[0], { shouldFocus: true })) {
+      goTo(1);
+    }
+  }
+
   function applyFieldErrors(error: unknown): boolean {
     if (!(error instanceof ApiError)) {
       return false;
@@ -182,7 +245,7 @@ export function SetupForm({
         type: "server",
         message: t(presentError(error).presentation.i18nKey, { ns: "errors" }),
       });
-      setFocus(field);
+      revealField(field);
       return true;
     }
     if (error.code === "VALIDATION_ERROR") {
@@ -193,9 +256,9 @@ export function SetupForm({
           message: name === "publicUrl" ? t("validation.publicUrl") : t("validation.invalid"),
         });
       });
-      const [first] = invalid;
+      const first = invalid.find((name) => stepOf(name) === 0) ?? invalid[0];
       if (first !== undefined) {
-        setFocus(first);
+        revealField(first);
       }
     }
     return false;
@@ -231,14 +294,16 @@ export function SetupForm({
     }
   }
 
-  const sectionTitle = {
+  const stepTitle = {
     level: 2 as const,
+    tabIndex: -1,
     style: {
       margin: 0,
       marginBottom: token.marginSM,
       fontSize: token.fontSize,
       lineHeight: token.lineHeight,
       fontWeight: token.fontWeightStrong,
+      outline: "none",
     },
   };
 
@@ -247,204 +312,261 @@ export function SetupForm({
       noValidate
       aria-busy={isSubmitting}
       onSubmit={(event) => {
-        void handleSubmit(submit)(event);
+        if (step === 0) {
+          event.preventDefault();
+          void next();
+          return;
+        }
+        void handleSubmit(submit, (invalid) => {
+          const first = SETUP_FIELDS.find((name) => invalid[name] !== undefined);
+          if (first !== undefined) {
+            revealField(first);
+          }
+        })(event);
       }}
     >
       <Form layout="vertical" component={false} requiredMark={false} disabled={isSubmitting}>
+        <Steps
+          size="small"
+          current={step}
+          style={{ marginBottom: token.marginLG }}
+          items={[
+            {
+              title: t("instanceSection"),
+              icon: step > 0 ? <IconCheck {...ICON} /> : <IconServer {...ICON} />,
+            },
+            { title: t("accountSection"), icon: <IconUserShield {...ICON} /> },
+          ]}
+        />
+
         {failure === null ? null : (
           <div style={{ marginBottom: token.marginLG }}>
             <ErrorAlert error={failure} />
           </div>
         )}
 
-        <section aria-labelledby={`${idPrefix}-instance`}>
-          <Typography.Title id={`${idPrefix}-instance`} {...sectionTitle}>
-            {t("instanceSection")}
-          </Typography.Title>
-          <FormField id={id("appName")} label={t("appName")} error={errors.appName?.message}>
-            {(aria) => (
-              <Controller
-                name="appName"
-                control={control}
-                render={({ field }) => (
-                  <Input {...field} {...aria} size="large" autoComplete="organization" />
-                )}
-              />
-            )}
-          </FormField>
-          <FormField
-            id={id("locale")}
-            label={t("locale")}
-            error={errors.locale?.message}
-            extra={t("localeHelp")}
-          >
-            {(aria) => (
-              <Controller
-                name="locale"
-                control={control}
-                render={({ field: { ref, value, onChange, onBlur } }) => (
-                  <Select
-                    ref={ref}
-                    {...aria}
-                    size="large"
-                    value={value}
-                    onChange={onChange}
-                    onBlur={onBlur}
-                    options={options}
-                    showSearch={{ optionFilterProp: "label" }}
-                  />
-                )}
-              />
-            )}
-          </FormField>
-          <FormField
-            id={id("publicUrl")}
-            label={t("publicUrl")}
-            error={errors.publicUrl?.message}
-            extra={lockedPublicUrl === undefined ? t("publicUrlHint") : t("publicUrlLockedHint")}
-          >
-            {(aria) =>
-              lockedPublicUrl !== undefined ? (
-                <Input {...aria} size="large" value={lockedPublicUrl} readOnly disabled />
-              ) : (
+        {step === 0 ? (
+          <section aria-labelledby={`${idPrefix}-instance`} data-testid="setup-step-instance">
+            <Typography.Title id={`${idPrefix}-instance`} ref={stepHeading} {...stepTitle}>
+              {t("instanceSection")}
+            </Typography.Title>
+            <FormField id={id("appName")} label={t("appName")} error={errors.appName?.message}>
+              {(aria) => (
                 <Controller
-                  name="publicUrl"
+                  name="appName"
                   control={control}
                   render={({ field }) => (
-                    <Input
-                      {...field}
-                      {...aria}
-                      size="large"
-                      type="url"
-                      inputMode="url"
-                      autoComplete="off"
-                      autoCapitalize="none"
-                      spellCheck={false}
-                      placeholder={PUBLIC_URL_EXAMPLE}
-                    />
+                    <Input {...field} {...aria} size="large" autoComplete="organization" />
                   )}
                 />
-              )
-            }
-          </FormField>
-          {lockedPublicUrl === undefined && openedOverInternetHttp() ? (
-            <Alert type="warning" showIcon title={t("publicUrlHttpWarning")} />
-          ) : null}
-        </section>
-
-        <Divider style={{ marginBlock: token.marginXS, marginBlockEnd: token.marginLG }} />
-
-        <section aria-labelledby={`${idPrefix}-account`}>
-          <Typography.Title id={`${idPrefix}-account`} {...sectionTitle}>
-            {t("accountSection")}
-          </Typography.Title>
-          <div
-            style={{
-              display: "grid",
-              gridTemplateColumns: "repeat(auto-fit, minmax(10rem, 1fr))",
-              columnGap: token.marginSM,
-            }}
-          >
+              )}
+            </FormField>
             <FormField
-              id={id("firstName")}
-              label={t("firstName")}
-              error={errors.firstName?.message}
+              id={id("locale")}
+              label={t("locale")}
+              error={errors.locale?.message}
+              extra={t("localeHelp")}
             >
               {(aria) => (
                 <Controller
-                  name="firstName"
+                  name="locale"
                   control={control}
-                  render={({ field }) => (
-                    <Input {...field} {...aria} size="large" autoComplete="given-name" />
+                  render={({ field: { ref, value, onChange, onBlur } }) => (
+                    <Select
+                      ref={ref}
+                      {...aria}
+                      size="large"
+                      value={value}
+                      onChange={onChange}
+                      onBlur={onBlur}
+                      options={options}
+                      showSearch={{ optionFilterProp: "label" }}
+                    />
                   )}
                 />
               )}
             </FormField>
+            <FormField
+              id={id("publicUrl")}
+              label={t("publicUrl")}
+              error={errors.publicUrl?.message}
+              extra={lockedPublicUrl === undefined ? t("publicUrlHint") : t("publicUrlLockedHint")}
+            >
+              {(aria) =>
+                lockedPublicUrl !== undefined ? (
+                  <Input {...aria} size="large" value={lockedPublicUrl} readOnly disabled />
+                ) : (
+                  <Controller
+                    name="publicUrl"
+                    control={control}
+                    render={({ field }) => (
+                      <Input
+                        dir="ltr"
+                        {...field}
+                        {...aria}
+                        size="large"
+                        type="url"
+                        inputMode="url"
+                        autoComplete="off"
+                        autoCapitalize="none"
+                        spellCheck={false}
+                        placeholder={PUBLIC_URL_EXAMPLE}
+                      />
+                    )}
+                  />
+                )
+              }
+            </FormField>
+            {lockedPublicUrl === undefined && openedOverInternetHttp() ? (
+              <Alert type="warning" showIcon title={t("publicUrlHttpWarning")} />
+            ) : null}
+          </section>
+        ) : (
+          <section aria-labelledby={`${idPrefix}-account`} data-testid="setup-step-account">
+            <Typography.Title id={`${idPrefix}-account`} ref={stepHeading} {...stepTitle}>
+              {t("accountSection")}
+            </Typography.Title>
+            <div
+              style={{
+                display: "grid",
+                gridTemplateColumns: "repeat(auto-fit, minmax(10rem, 1fr))",
+                columnGap: token.marginSM,
+              }}
+            >
+              <FormField
+                id={id("firstName")}
+                label={t("firstName")}
+                error={errors.firstName?.message}
+              >
+                {(aria) => (
+                  <Controller
+                    name="firstName"
+                    control={control}
+                    render={({ field }) => (
+                      <Input {...field} {...aria} size="large" autoComplete="given-name" />
+                    )}
+                  />
+                )}
+              </FormField>
 
-            <FormField id={id("lastName")} label={t("lastName")} error={errors.lastName?.message}>
+              <FormField id={id("lastName")} label={t("lastName")} error={errors.lastName?.message}>
+                {(aria) => (
+                  <Controller
+                    name="lastName"
+                    control={control}
+                    render={({ field }) => (
+                      <Input {...field} {...aria} size="large" autoComplete="family-name" />
+                    )}
+                  />
+                )}
+              </FormField>
+            </div>
+            <FormField id={id("username")} label={t("username")} error={errors.username?.message}>
               {(aria) => (
                 <Controller
-                  name="lastName"
+                  name="username"
                   control={control}
                   render={({ field }) => (
-                    <Input {...field} {...aria} size="large" autoComplete="family-name" />
+                    <Input
+                      dir="auto"
+                      {...field}
+                      {...aria}
+                      size="large"
+                      autoComplete="username"
+                      autoCapitalize="none"
+                      spellCheck={false}
+                    />
                   )}
                 />
               )}
             </FormField>
-          </div>
-          <FormField id={id("username")} label={t("username")} error={errors.username?.message}>
-            {(aria) => (
-              <Controller
-                name="username"
-                control={control}
-                render={({ field }) => (
-                  <Input
-                    {...field}
-                    {...aria}
-                    size="large"
-                    autoComplete="username"
-                    autoCapitalize="none"
-                    spellCheck={false}
-                  />
-                )}
-              />
-            )}
-          </FormField>
-          <FormField id={id("email")} label={t("email")} error={errors.email?.message}>
-            {(aria) => (
-              <Controller
-                name="email"
-                control={control}
-                render={({ field }) => (
-                  <Input
-                    {...field}
-                    {...aria}
-                    size="large"
-                    type="email"
-                    inputMode="email"
-                    autoComplete="email"
-                    autoCapitalize="none"
-                    spellCheck={false}
-                  />
-                )}
-              />
-            )}
-          </FormField>
-          <FormField
-            id={id("password")}
-            label={t("password")}
-            error={errors.password?.message}
-            extra={
-              <span style={{ display: "inline-block", minHeight: "1lh" }}>
-                {policyReady ? t("passwordHint", { minLength: passwordMinLength }) : null}
-              </span>
-            }
-          >
-            {(aria) => (
-              <Controller
-                name="password"
-                control={control}
-                render={({ field }) => (
-                  <PasswordInput {...field} {...aria} size="large" autoComplete="new-password" />
-                )}
-              />
-            )}
-          </FormField>
-        </section>
+            <FormField id={id("email")} label={t("email")} error={errors.email?.message}>
+              {(aria) => (
+                <Controller
+                  name="email"
+                  control={control}
+                  render={({ field }) => (
+                    <Input
+                      dir="ltr"
+                      {...field}
+                      {...aria}
+                      size="large"
+                      type="email"
+                      inputMode="email"
+                      autoComplete="email"
+                      autoCapitalize="none"
+                      spellCheck={false}
+                    />
+                  )}
+                />
+              )}
+            </FormField>
+            <FormField
+              id={id("password")}
+              label={t("password")}
+              error={errors.password?.message}
+              extra={
+                <span style={{ display: "inline-block", minHeight: "1lh" }}>
+                  {policyReady ? t("passwordHint", { minLength: passwordMinLength }) : null}
+                </span>
+              }
+            >
+              {(aria) => (
+                <Controller
+                  name="password"
+                  control={control}
+                  render={({ field }) => (
+                    <PasswordInput {...field} {...aria} size="large" autoComplete="new-password" />
+                  )}
+                />
+              )}
+            </FormField>
+          </section>
+        )}
 
-        <Flex vertical style={{ marginTop: token.marginXS }}>
-          <Button
-            type="primary"
-            htmlType="submit"
-            size="large"
-            block
-            loading={isSubmitting}
-            disabled={!policyReady}
-          >
-            {t("submit")}
-          </Button>
-        </Flex>
+        <div style={{ marginTop: token.marginLG }}>
+          {/* Each step has its own action row (a distinct key): React must not
+              turn the Back button into the Next submit button during the same
+              click, or the browser submits the form and the wizard jumps
+              straight forward again. */}
+          {step === 0 ? (
+            <FormActions key="instance-actions">
+              <Button
+                type="primary"
+                htmlType="submit"
+                size="large"
+                icon={<IconArrowRight {...ICON} />}
+                iconPlacement="end"
+              >
+                {t("next")}
+              </Button>
+            </FormActions>
+          ) : (
+            <FormActions key="account-actions">
+              <Button
+                size="large"
+                icon={<IconArrowLeft {...ICON} />}
+                disabled={isSubmitting}
+                onClick={(event) => {
+                  event.preventDefault();
+                  goTo(0);
+                }}
+              >
+                {t("back")}
+              </Button>
+              <Button
+                type="primary"
+                htmlType="submit"
+                size="large"
+                icon={<IconCheck {...ICON} />}
+                loading={isSubmitting}
+                disabled={!policyReady}
+              >
+                {t("submit")}
+              </Button>
+            </FormActions>
+          )}
+        </div>
       </Form>
     </form>
   );

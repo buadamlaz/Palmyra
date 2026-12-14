@@ -68,6 +68,7 @@
     "generate": "Rastgele oluştur",
     "maxViews": "Görüntüleme sınırı",
     "maxDownloads": "İndirme sınırı",
+    "maxDownloadsHelp": "Her dosya, her ziyaretçi için bir kez sayılır: yarıda kalan indirmeyi sürdürmek ya da 12 saat içinde tekrar indirmek yeniden sayılmaz. “Tümünü indir” ZIP'teki her dosyayı sayar.",
     "alias": "Link",
     "aliasHelp": "İsteğe bağlı: 3–64 harf, rakam, _ veya -. Boş bırakılırsa rastgele link oluşur.",
     "aliasHelpEdit": "Değiştirirseniz eski link çalışmaz.",

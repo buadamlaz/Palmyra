@@ -67,6 +67,7 @@
     "generate": "Buat otomatis",
     "maxViews": "Batas dilihat",
     "maxDownloads": "Batas unduhan",
+    "maxDownloadsHelp": "Setiap file dihitung sekali per pengunjung: melanjutkan atau mengunduh ulang dalam 12 jam tidak dihitung lagi. “Unduh semua” menghitung setiap file di dalam ZIP.",
     "alias": "Tautan",
     "aliasHelp": "Opsional: 3–64 huruf, angka, _ atau -. Jika dikosongkan, tautan acak dibuat.",
     "aliasHelpEdit": "Mengubahnya membuat tautan lama tidak berfungsi.",

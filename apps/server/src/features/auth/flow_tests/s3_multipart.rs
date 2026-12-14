@@ -1519,8 +1519,8 @@ async fn it_s3mp_complete_uses_head_object_size() {
     assert_eq!(rig.used().await, i64::try_from(size).unwrap());
     assert_eq!(
         rig.faults.bytes_read.load(Ordering::SeqCst) - read,
-        8_192,
-        "the MIME prefix is one bounded ranged read"
+        0,
+        "finalizing never reads the object's bytes: the type comes from the name"
     );
     assert_eq!(rig.read_object(&key).await, (size, sha256(&data)));
     rig.assert_no_overlap();

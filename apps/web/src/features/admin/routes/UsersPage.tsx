@@ -126,6 +126,7 @@ export function UsersPage({ locales, header }: UsersPageProps) {
       <OneTimeSecretModal
         secret={inviteUrl}
         title={t("invites.link.title")}
+        icon={IconLink}
         description={t("invites.link.description")}
         fieldLabel={t("invites.link.label")}
         testId="invite-link-result"

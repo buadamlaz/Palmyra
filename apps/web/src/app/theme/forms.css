@@ -1,0 +1,9 @@
+/*
+ * Room under a field's validation message, on every form (antd forms and
+ * shared/ui/FormField alike): antd swaps the item's bottom margin for the
+ * message, which is a little shorter, so the next label would touch it.
+ * A bundled stylesheet, allowed by the strict CSP (style-src 'self').
+ */
+.ant-form-item .ant-form-item-explain {
+  padding-bottom: 4px;
+}

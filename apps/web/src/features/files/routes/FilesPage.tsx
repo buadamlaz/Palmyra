@@ -5,10 +5,8 @@ import {
   IconDownload,
   IconEdit,
   IconFolderPlus,
-  IconLayoutGrid,
   IconRefresh,
   IconShare,
-  IconTable,
   IconTrash,
 } from "@tabler/icons-react";
 import {
@@ -21,7 +19,6 @@ import {
   Grid,
   type MenuProps,
   message,
-  Segmented,
   Select,
   Skeleton,
   Table,
@@ -60,6 +57,10 @@ import { uploads, type UploadTarget } from "../upload/manager";
 import { itemKey, type ListItem, type Selection, selectionOf } from "../types";
 import { GridTile } from "../../../shared/ui/GridTile";
 import { OpenFolderIcon } from "../../../shared/ui/OpenFolderIcon";
+import { type ViewMode, ViewToggle } from "../../../shared/ui/ViewToggle";
+import { useJoinedPath, UserText } from "../../../shared/ui/UserText";
+import { ActionsHeader } from "../../../shared/ui/ActionsHeader";
+import { DateTimeText } from "../../../shared/ui/DateTimeText";
 
 const ICON = { "aria-hidden": true, focusable: "false", width: 16, height: 16 } as const;
 const VIEW_KEY = "files-view-mode";
@@ -73,7 +74,6 @@ const SORT_LABELS: Record<SortOrder, string> = {
   "size:desc": "sizeDesc",
   "size:asc": "sizeAsc",
 };
-type ViewMode = "table" | "grid";
 
 function readViewMode(): ViewMode {
   try {
@@ -119,6 +119,7 @@ export interface FilesPageProps {
 /** My Files: browse folders, search, and manage files, laid out like Palmr v3. */
 export function FilesPage({ header, onShare }: FilesPageProps) {
   const { t, i18n } = useTranslation("files");
+  const joinPath = useJoinedPath();
   const { token } = theme.useToken();
   const [params, setParams] = useSearchParams();
   const folderId = params.get("folder");
@@ -289,13 +290,13 @@ export function FilesPage({ header, onShare }: FilesPageProps) {
               style={{ color: token.colorText, fontWeight: 500 }}
               title={item.name}
             >
-              {item.name}
+              <UserText>{item.name}</UserText>
             </ActionLink>
           }
         />
         {item.kind === "file" && item.path !== undefined && searching ? (
           <Typography.Text type="secondary" style={{ fontSize: token.fontSizeSM }} ellipsis>
-            {[t("breadcrumb.root"), ...item.path.map((step) => step.name)].join(" / ")}
+            {joinPath([t("breadcrumb.root"), ...item.path.map((step) => step.name)])}
           </Typography.Text>
         ) : null}
         {phone ? (
@@ -329,11 +330,11 @@ export function FilesPage({ header, onShare }: FilesPageProps) {
       title: t("columns.updated"),
       width: 200,
       responsive: ["md"],
-      render: (_, item) => formatDateTime(item.updatedAt, i18n.language),
+      render: (_, item) => <DateTimeText value={item.updatedAt} />,
     },
     {
       key: "actions",
-      title: <span aria-label={t("columns.actions")} />,
+      title: <ActionsHeader label={t("columns.actions")} />,
       width: 56,
       align: "end",
       render: (_, item) => actionsButton(item),
@@ -369,7 +370,7 @@ export function FilesPage({ header, onShare }: FilesPageProps) {
     label:
       searching || folderId === null
         ? t("breadcrumb.root")
-        : [t("breadcrumb.root"), ...(folder.data?.path ?? []).map((step) => step.name)].join(" / "),
+        : joinPath([t("breadcrumb.root"), ...(folder.data?.path ?? []).map((step) => step.name)]),
   };
   const hasFiles = (event: DragEvent) => event.dataTransfer.types.includes("Files");
 
@@ -420,7 +421,7 @@ export function FilesPage({ header, onShare }: FilesPageProps) {
                 {actionsButton(item)}
               </Flex>
               <Typography.Text strong ellipsis style={{ display: "block", marginTop: 8 }}>
-                {item.name}
+                <UserText>{item.name}</UserText>
               </Typography.Text>
               <Typography.Text type="secondary" style={{ fontSize: token.fontSizeSM }}>
                 {sizeOf(item)}
@@ -465,6 +466,7 @@ export function FilesPage({ header, onShare }: FilesPageProps) {
       return (
         <NameModal
           title={t("create.title")}
+          icon={IconFolderPlus}
           okText={t("create.submit")}
           initialName=""
           onSubmit={async (name) => {
@@ -485,6 +487,7 @@ export function FilesPage({ header, onShare }: FilesPageProps) {
       return (
         <NameModal
           title={t("rename.title")}
+          icon={IconEdit}
           okText={t("rename.submit")}
           initialName={item.name}
           selectStem={item.kind === "file"}
@@ -605,17 +608,13 @@ export function FilesPage({ header, onShare }: FilesPageProps) {
                 popupMatchSelectWidth={false}
                 style={{ minWidth: 190 }}
               />
-              <Segmented<ViewMode>
-                aria-label={t("view.label")}
+              <ViewToggle
                 value={view}
                 onChange={(value) => {
                   setView(value);
                   remember(VIEW_KEY, value);
                 }}
-                options={[
-                  { value: "table", icon: <IconTable {...ICON} />, title: t("view.table") },
-                  { value: "grid", icon: <IconLayoutGrid {...ICON} />, title: t("view.grid") },
-                ]}
+                labels={{ group: t("view.label"), table: t("view.table"), grid: t("view.grid") }}
               />
             </Flex>
           </Flex>

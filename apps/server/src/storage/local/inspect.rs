@@ -8,7 +8,7 @@ use super::paths::{open_dir, open_regular, UploadId, STAGING_BLOB};
 use super::{measure, LocalProvider, Step};
 use crate::storage::error::StorageError;
 use crate::storage::key::ObjectKey;
-use crate::storage::staging::{StagedObject, MIME_PREFIX_BYTES};
+use crate::storage::staging::StagedObject;
 
 impl LocalProvider {
     pub fn measure_staged(&self, id: &UploadId) -> Result<Option<StagedObject>, StorageError> {
@@ -74,12 +74,9 @@ impl LocalProvider {
 }
 
 fn staged_object(file: &File) -> Result<StagedObject, StorageError> {
-    let size = measure(file)?.size;
-    let wanted = usize::try_from(size.min(MIME_PREFIX_BYTES as u64)).unwrap_or(MIME_PREFIX_BYTES);
-    let mut prefix = vec![0_u8; wanted];
-    let filled = read_block(file, &mut prefix)?;
-    prefix.truncate(filled);
-    Ok(StagedObject { size, prefix })
+    Ok(StagedObject {
+        size: measure(file)?.size,
+    })
 }
 
 fn read_block(mut file: &File, buffer: &mut [u8]) -> Result<usize, StorageError> {

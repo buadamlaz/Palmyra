@@ -216,7 +216,6 @@
     }
   },
   "detail": {
-    "back": "← すべてのユーザー",
     "loading": "ユーザーを読み込み中…",
     "notFound": "ユーザーが見つかりません",
     "failed": "このユーザーを読み込めませんでした",
@@ -399,7 +398,8 @@
       "appDescription": "説明",
       "defaultLocale": "既定の言語",
       "showVersion": "Palmyra のバージョン番号を表示する",
-      "poweredByVisible": "「Powered by Palmyra」を表示する"
+      "poweredByVisible": "「Powered by Palmyra」を表示する",
+      "showHomePage": "ホームページを表示する（オフ: サイトのアドレスでサインイン画面を開きます）"
     },
     "network": {
       "title": "公開アドレス",
@@ -413,6 +413,7 @@
       "lanLockedHint": "サーバー環境の PALMYRA_LAN_ACCESS で設定されています。",
       "lanHostnames": "追加のローカル名",
       "lanHostnamesHint": "ネットワーク内でこのサーバーに到達する palmyra.lan などの名前。最大 10 件。",
+      "lanHostnamesForeign": "一般的なローカル名ではありません: {{names}}。DNS をあなたまたはあなたのネットワークが管理している名前だけを追加してください。それ以外の名前では DNS リバインディング対策が働きません。",
       "invalidUrl": "https://files.example.com のように、パスを含まないアドレスを入力してください。暗号化されていない http はローカルネットワークでのみ使用できます。",
       "lockedError": "公開アドレスは PALMYRA_BASE_URL で設定されているため、ここでは変更できません。",
       "confirm": {

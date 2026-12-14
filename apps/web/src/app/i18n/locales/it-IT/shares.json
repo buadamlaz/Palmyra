@@ -69,6 +69,7 @@
     "generate": "Genera",
     "maxViews": "Limite di visualizzazioni",
     "maxDownloads": "Limite di download",
+    "maxDownloadsHelp": "Ogni file conta una volta per visitatore: riprendere o riscaricare entro 12 ore non conta di nuovo. «Scarica tutto» conta ogni file nello ZIP.",
     "alias": "Link",
     "aliasHelp": "Facoltativo: 3–64 lettere, cifre, _ o -. Se vuoto, viene creato un link casuale.",
     "aliasHelpEdit": "Se lo cambi, il vecchio link smette di funzionare.",

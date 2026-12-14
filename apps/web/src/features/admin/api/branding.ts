@@ -5,6 +5,7 @@ import { qk } from "../../../shared/api/query-keys";
 import type { components } from "../../../shared/api/schema";
 
 export type AdminBranding = components["schemas"]["AdminBranding"];
+type AdminSettings = components["schemas"]["AdminSettings"];
 
 /** The instance logo, also served as the favicon. */
 export const LOGO_ROUTE = "/admin/branding/logo";
@@ -63,10 +64,32 @@ export async function readImageSize(
   }
 }
 
+/**
+ * Groups the full settings read hands to their own caches, so the forms shown
+ * beside the logo do not ask for the same values again. SMTP stays out: its
+ * cache is kept only while its form is open.
+ */
+const SEEDED_GROUPS = ["general", "network", "security", "quotas", "public-links"] as const;
+
+function seedGroups(client: QueryClient, all: Partial<AdminSettings>) {
+  for (const group of SEEDED_GROUPS) {
+    const value = all[group];
+    // A cached group may be newer (just saved); it is never overwritten.
+    if (value !== undefined && client.getQueryData(qk.admin.settings(group)) === undefined) {
+      client.setQueryData(qk.admin.settings(group), value);
+    }
+  }
+}
+
 export function useBranding() {
+  const client = useQueryClient();
   return useQuery({
     queryKey: qk.admin.branding(),
-    queryFn: async ({ signal }) => (await apiFetch("get", "/admin/settings", { signal })).branding,
+    queryFn: async ({ signal }) => {
+      const all = await apiFetch("get", "/admin/settings", { signal });
+      seedGroups(client, all);
+      return all.branding;
+    },
   });
 }
 

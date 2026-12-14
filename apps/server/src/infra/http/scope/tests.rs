@@ -230,7 +230,7 @@ fn unit_request_authority_fails_closed_on_ambiguity() {
 #[utoipa::path(get, path = "/test/scope/page", responses((status = 200)))]
 async fn page() -> Response {
     let mut headers = HeaderMap::new();
-    CookiePolicy::from_url(&Url::parse(PUBLIC).unwrap())
+    CookiePolicy::new()
         .append_session_pair(
             &mut headers,
             &Token::mint().unwrap().encode(),

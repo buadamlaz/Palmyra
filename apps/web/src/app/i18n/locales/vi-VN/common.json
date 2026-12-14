@@ -61,5 +61,10 @@
   },
   "search": {
     "submit": "Tìm kiếm"
+  },
+  "noValue": "Không có giá trị",
+  "publicHeader": {
+    "signIn": "Đăng nhập",
+    "dashboard": "Đến bảng điều khiển"
   }
 }

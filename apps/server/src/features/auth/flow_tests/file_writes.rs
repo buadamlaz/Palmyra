@@ -309,9 +309,14 @@ async fn it_file_patch_absent_vs_null() {
 
     let row = stack.file_row(&id).await;
     assert_eq!(
-        (row.6.clone(), row.7, row.8.clone(), row.9.clone()),
-        stored,
-        "storage identity, size and detected type never change"
+        (row.6.clone(), row.7),
+        (stored.0.clone(), stored.1),
+        "storage identity and size never change"
+    );
+    assert_eq!(
+        (row.8.as_str(), row.9.as_str()),
+        ("text/markdown", "extension"),
+        "the type follows the last name (Both.md), never the stored bytes"
     );
     assert_eq!(
         row.1.as_deref(),
@@ -1289,4 +1294,68 @@ impl Stack {
         self.scalar_i64(&format!("SELECT depth FROM {table} WHERE id = '{id}'"))
             .await
     }
+}
+
+#[tokio::test]
+async fn it_file_type_follows_the_name_on_rename_and_move() {
+    let root = TempDir::new().unwrap();
+    let stack = Stack::start(root.path(), &TestClock::new(START)).await;
+    let alice = stack.member("alice", HOST_A).await;
+    let docs = stack.seed_folder(alice.id, None, "Docs", 0).await;
+    // Seeded like a file stored before the type followed the name: a PDF
+    // whose type was read from its bytes.
+    let id = stack.put_file(alice.id, None, "report.pdf", 7).await;
+    let typed = |row: &FileRow| (row.8.clone(), row.9.clone());
+    let legacy = ("application/pdf".to_owned(), "sniffed".to_owned());
+    assert_eq!(typed(&stack.file_row(&id).await), legacy);
+
+    let described = stack
+        .rename_file(&alice, &id, &json!({ "description": "q3" }))
+        .await;
+    assert_eq!(described.status, StatusCode::OK, "{}", described.text());
+    assert_eq!(
+        typed(&stack.file_row(&id).await),
+        legacy,
+        "an unchanged name keeps the stored type"
+    );
+
+    let moved = stack.move_file_to(&alice, &id, Some(&docs)).await;
+    assert_eq!(moved.status, StatusCode::OK, "{}", moved.text());
+    assert_eq!(
+        typed(&stack.file_row(&id).await),
+        legacy,
+        "a move that keeps the name keeps the type"
+    );
+
+    let renamed = stack
+        .rename_file(&alice, &id, &json!({ "name": "report.csv" }))
+        .await;
+    assert_eq!(renamed.status, StatusCode::OK, "{}", renamed.text());
+    assert_eq!(renamed.json()["contentType"], "text/csv");
+    assert_eq!(
+        typed(&stack.file_row(&id).await),
+        ("text/csv".to_owned(), "extension".to_owned())
+    );
+
+    let bare = stack
+        .rename_file(&alice, &id, &json!({ "name": "report" }))
+        .await;
+    assert_eq!(bare.status, StatusCode::OK, "{}", bare.text());
+    assert_eq!(
+        typed(&stack.file_row(&id).await),
+        ("application/octet-stream".to_owned(), "fallback".to_owned()),
+        "no extension, no type"
+    );
+
+    // A move into a folder that already holds the name renames the file:
+    // the new name decides the type again.
+    stack.put_file(alice.id, None, "notes.txt", 1).await;
+    let other = stack.put_file(alice.id, Some(&docs), "notes.txt", 1).await;
+    let collided = stack.move_file_to(&alice, &other, None).await;
+    assert_eq!(collided.status, StatusCode::OK, "{}", collided.text());
+    assert_eq!(collided.json()["name"], "notes (1).txt");
+    assert_eq!(
+        typed(&stack.file_row(&other).await),
+        ("text/plain".to_owned(), "extension".to_owned())
+    );
 }

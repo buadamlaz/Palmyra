@@ -48,10 +48,15 @@ function loginModeOf(state: unknown): LoginMode {
 function SetupRoute() {
   const client = useQueryClient();
   const { bootstrap } = useBootState();
+  const { i18n } = useTranslation();
   const onSetupFinished = useCallback(() => reconcileSetupFinished(client), [client]);
   return (
     <SetupPage
-      defaultLocale={bootstrap.defaultLocale}
+      // The language this page is shown in: the browser's when Palmyra has
+      // it (or the visitor's pick), else the instance default.
+      defaultLocale={
+        bootstrap.supportedLocales.includes(i18n.language) ? i18n.language : bootstrap.defaultLocale
+      }
       supportedLocales={bootstrap.supportedLocales}
       onSetupFinished={onSetupFinished}
     />

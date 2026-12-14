@@ -12,6 +12,7 @@
   "selected_other": "Zaznaczono {{count}} elementu",
   "grantLost": "Twój dostęp do tego udostępnienia wygasł. Otwórz je ponownie, aby kontynuować.",
   "view": {
+    "label": "Widok",
     "table": "Tabela",
     "grid": "Siatka"
   },
@@ -112,5 +113,12 @@
       "text": "Żaden z plików nie dotarł. Sprawdź komunikat poniżej i spróbuj ponownie.",
       "retry": "Spróbuj ponownie"
     }
+  },
+  "home": {
+    "titleLead": "Udostępnianie plików,",
+    "titleTail": "proste i bezpieczne",
+    "description": "Wysyłaj i odbieraj pliki na własnym serwerze. Bez śledzenia, bez stron trzecich, bez limitów, których nie ustawiłeś.",
+    "signIn": "Zaloguj się",
+    "privacy": "Stworzone z myślą o prywatności. Twoje pliki są dostępne tylko dla osób posiadających link do udostępniania przed przesłaniem. Zawsze darmowe i open source."
   }
 }

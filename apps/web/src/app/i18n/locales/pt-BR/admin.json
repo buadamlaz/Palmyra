@@ -216,7 +216,6 @@
     }
   },
   "detail": {
-    "back": "← Todos os usuários",
     "loading": "Carregando usuário…",
     "notFound": "Usuário não encontrado",
     "failed": "Não foi possível carregar este usuário",
@@ -401,7 +400,8 @@
       "appDescription": "Descrição",
       "defaultLocale": "Idioma padrão",
       "showVersion": "Mostrar o número da versão do Palmyra",
-      "poweredByVisible": "Mostrar “Powered by Palmyra”"
+      "poweredByVisible": "Mostrar “Powered by Palmyra”",
+      "showHomePage": "Mostrar a página inicial (desligada: o endereço abre o login)"
     },
     "network": {
       "title": "Endereço público",
@@ -415,6 +415,7 @@
       "lanLockedHint": "Definido por PALMYRA_LAN_ACCESS no ambiente do servidor.",
       "lanHostnames": "Nomes locais extras",
       "lanHostnamesHint": "Nomes como palmyra.lan que levam a este servidor na sua rede. Até 10.",
+      "lanHostnamesForeign": "Não é um nome local típico: {{names}}. Adicione só nomes cujo DNS você ou sua rede controlam; para qualquer outro nome, a proteção contra DNS rebinding não se aplica.",
       "invalidUrl": "Digite um endereço sem caminho, como https://files.example.com. O http sem criptografia só é permitido na rede local.",
       "lockedError": "O endereço público é definido por PALMYRA_BASE_URL e não pode ser alterado aqui.",
       "confirm": {

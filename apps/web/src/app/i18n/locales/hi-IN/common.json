@@ -63,5 +63,10 @@
   },
   "search": {
     "submit": "खोजें"
+  },
+  "noValue": "कोई मान नहीं",
+  "publicHeader": {
+    "signIn": "साइन इन करें",
+    "dashboard": "डैशबोर्ड पर जाएँ"
   }
 }

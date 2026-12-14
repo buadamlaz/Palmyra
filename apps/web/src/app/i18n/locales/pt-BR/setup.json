@@ -17,6 +17,8 @@
   "password": "Senha",
   "passwordHint": "Use pelo menos {{minLength}} caracteres.",
   "submit": "Concluir configuração",
+  "next": "Próximo",
+  "back": "Voltar",
   "retry": "Tentar novamente",
   "validation": {
     "required": "Este campo é obrigatório.",

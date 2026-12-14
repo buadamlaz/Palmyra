@@ -131,6 +131,7 @@ export function LoginForm({ onSignedIn, onMfaRequired, passwordAction }: LoginFo
               control={control}
               render={({ field }) => (
                 <Input
+                  dir="auto"
                   {...field}
                   {...aria}
                   size="large"

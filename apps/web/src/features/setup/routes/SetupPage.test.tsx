@@ -60,7 +60,14 @@ async function renderSetup({
   return { onSetupFinished, user: userEvent.setup() };
 }
 
+/** Leaves the instance step with "Next" and waits for the administrator step. */
+async function toAdminStep(user: ReturnType<typeof userEvent.setup>) {
+  await user.click(screen.getByRole("button", { name: "Next" }));
+  await screen.findByRole("heading", { level: 2, name: "Administrator account" });
+}
+
 async function fillAdmin(user: ReturnType<typeof userEvent.setup>, values = ADMIN) {
+  await toAdminStep(user);
   await user.type(screen.getByLabelText("First name"), values.firstName);
   await user.type(screen.getByLabelText("Last name"), values.lastName);
   await user.type(screen.getByLabelText("Username"), values.username);
@@ -97,21 +104,20 @@ describe("component_setup_form_prefills_palmyra", () => {
     await renderSetup();
 
     expect(screen.getByLabelText<HTMLInputElement>("Instance name").value).toBe("Palmyra");
-    for (const label of [
-      "Language",
-      "Public address (optional)",
-      "First name",
-      "Last name",
-      "Username",
-      "Email",
-      "Password",
-    ]) {
+    for (const label of ["Language", "Public address (optional)"]) {
       expect(screen.getByLabelText(label)).toBeDefined();
     }
     expect(screen.getByLabelText<HTMLInputElement>("Public address (optional)").value).toBe(
       PAGE_ORIGIN,
     );
-    expect(document.querySelectorAll("form input")).toHaveLength(8);
+    expect(document.querySelectorAll("form input")).toHaveLength(3);
+    expect(screen.queryByLabelText("Password")).toBeNull();
+
+    await toAdminStep(userEvent.setup());
+    for (const label of ["First name", "Last name", "Username", "Email", "Password"]) {
+      expect(screen.getByLabelText(label)).toBeDefined();
+    }
+    expect(document.querySelectorAll("form input")).toHaveLength(5);
     expect(screen.queryByLabelText(/smtp|description|token|confirm/i)).toBeNull();
     expect(screen.queryByRole("link")).toBeNull();
   });
@@ -195,10 +201,16 @@ describe("component_setup_public_address", () => {
     const { user } = await renderSetup();
 
     await typeAddress(user, "https://files.example.com/palmyra");
-    await fillAdmin(user);
-    await user.click(await submitButton());
+    await user.click(screen.getByRole("button", { name: "Next" }));
 
+    // Refused on the first step: the wizard stays there, on the field.
     expect(await screen.findByText(INVALID_ADDRESS)).toBeDefined();
+    const field = screen.getByLabelText("Public address (optional)");
+    expect(field.getAttribute("aria-invalid")).toBe("true");
+    await waitFor(() => {
+      expect(document.activeElement).toBe(field);
+    });
+    expect(screen.queryByLabelText("Password")).toBeNull();
     expect(bodies).toHaveLength(0);
   });
 
@@ -215,9 +227,13 @@ describe("component_setup_public_address", () => {
     await fillAdmin(user);
     await user.click(await submitButton());
 
-    const field = screen.getByLabelText("Public address (optional)");
+    // The refused field is on the first step: the wizard goes back to it.
+    const field = await screen.findByLabelText("Public address (optional)");
     await waitFor(() => {
       expect(field.getAttribute("aria-invalid")).toBe("true");
+    });
+    await waitFor(() => {
+      expect(document.activeElement).toBe(field);
     });
     expect(screen.getByText(INVALID_ADDRESS)).toBeDefined();
     expect(bodies).toHaveLength(1);
@@ -228,18 +244,20 @@ describe("component_setup_password_policy_from_setup_status", () => {
   test("the hint and the client check follow passwordMinLength from /setup/status", async () => {
     server.use(
       http.get(STATUS_URL, async () => {
-        await delay(30);
+        await delay(300);
         return HttpResponse.json({ setupCompleted: false, passwordMinLength: 12 });
       }),
     );
     const bodies = captureSetup(() => new HttpResponse(null, { status: 500 }));
     const { user } = await renderSetup();
 
+    await toAdminStep(user);
     expect(screen.getByRole<HTMLButtonElement>("button", { name: "Complete setup" }).disabled).toBe(
       true,
     );
     expect(await screen.findByText("Use at least 12 characters.")).toBeDefined();
 
+    await user.click(screen.getByRole("button", { name: "Back" }));
     await fillAdmin(user, { ...ADMIN, password: "short-pass" });
     await user.click(await submitButton());
 
@@ -270,17 +288,19 @@ describe("component_setup_password_policy_from_setup_status", () => {
     expect(alert.textContent).toContain("Request ID: req-status");
     await user.click(screen.getByRole("button", { name: "Try again" }));
 
+    await toAdminStep(user);
     expect(await screen.findByText("Use at least 10 characters.")).toBeDefined();
     await submitButton();
   });
 
   test("a status that already reports completion reconciles instead of offering the form", async () => {
     serveStatus({ setupCompleted: true });
-    const { onSetupFinished } = await renderSetup();
+    const { onSetupFinished, user } = await renderSetup();
 
     await waitFor(() => {
       expect(onSetupFinished).toHaveBeenCalledTimes(1);
     });
+    await toAdminStep(user);
     expect(screen.getByRole<HTMLButtonElement>("button", { name: "Complete setup" }).disabled).toBe(
       true,
     );
@@ -337,13 +357,20 @@ describe("component_setup_maps_error_codes", () => {
     await fillAdmin(user);
     await user.click(await submitButton());
 
+    // The first refused field leads: the wizard returns to the instance step.
+    const language = await screen.findByLabelText("Language");
     await waitFor(() => {
-      expect(screen.getByLabelText("Email").getAttribute("aria-invalid")).toBe("true");
+      expect(language.getAttribute("aria-invalid")).toBe("true");
     });
-    expect(screen.getByLabelText("Language").getAttribute("aria-invalid")).toBe("true");
-    expect(screen.getByLabelText("Username").getAttribute("aria-invalid")).toBe("false");
-    expect(screen.getAllByText("Check this value.")).toHaveLength(2);
+    expect(screen.getAllByText("Check this value.")).toHaveLength(1);
     expect(document.body.textContent).not.toContain(SERVER_PROSE);
+
+    // The administrator step still shows its own refused field.
+    await user.click(screen.getByRole("button", { name: "Next" }));
+    await screen.findByRole("heading", { level: 2, name: "Administrator account" });
+    expect(screen.getByLabelText("Email").getAttribute("aria-invalid")).toBe("true");
+    expect(screen.getByLabelText("Username").getAttribute("aria-invalid")).toBe("false");
+    expect(screen.getAllByText("Check this value.")).toHaveLength(1);
   });
 
   test("an unexpected failure shows the generic mapped alert with the request id and keeps the input", async () => {
@@ -374,5 +401,100 @@ describe("component_setup_maps_error_codes", () => {
     });
     expect(await screen.findByText("This Palmyra instance has already been set up.")).toBeDefined();
     expect(bodies).toHaveLength(1);
+  });
+});
+
+describe("component_setup_wizard_two_steps", () => {
+  test("Next checks only the instance step; Enter moves on; the focus lands on the new step", async () => {
+    serveStatus();
+    const bodies = captureSetup(() => new HttpResponse(null, { status: 500 }));
+    const { user } = await renderSetup();
+
+    const steps = document.querySelectorAll(".ant-steps-item");
+    expect([...steps].map((item) => item.textContent)).toEqual([
+      "Instance",
+      "Administrator account",
+    ]);
+    expect(steps[0]?.classList.contains("ant-steps-item-process")).toBe(true);
+
+    const name = screen.getByLabelText("Instance name");
+    await user.clear(name);
+    await user.click(screen.getByRole("button", { name: "Next" }));
+    expect(await screen.findByText("This field is required.")).toBeDefined();
+    await waitFor(() => {
+      expect(document.activeElement).toBe(name);
+    });
+    // Admin fields are not checked yet, and nothing is sent.
+    expect(screen.queryByLabelText("Password")).toBeNull();
+
+    await user.type(name, "Acme Files{Enter}");
+    const heading = await screen.findByRole("heading", { level: 2, name: "Administrator account" });
+    await waitFor(() => {
+      expect(document.activeElement).toBe(heading);
+    });
+    expect(
+      document.querySelectorAll(".ant-steps-item")[1]?.classList.contains("ant-steps-item-process"),
+    ).toBe(true);
+    expect(bodies).toHaveLength(0);
+  });
+
+  test("Back keeps everything typed on both steps, and setup sends one request at the end", async () => {
+    serveStatus();
+    const bodies = captureSetup(() =>
+      HttpResponse.json(
+        {
+          user: { id: "u1", username: "ada", email: "ada@example.test", role: "admin" },
+          mustChangePassword: false,
+        },
+        { status: 201 },
+      ),
+    );
+    const { user, onSetupFinished } = await renderSetup();
+
+    await user.clear(screen.getByLabelText("Instance name"));
+    await user.type(screen.getByLabelText("Instance name"), "Acme Files");
+    await fillAdmin(user);
+
+    const back = screen.getByRole("button", { name: "Back" });
+    await user.click(back);
+    const instance = await screen.findByRole("heading", { level: 2, name: "Instance" });
+    // Regression: the Back element must not live on as the Next submit button,
+    // or a real click submits the form and jumps forward again.
+    expect(back.isConnected).toBe(false);
+    expect(screen.getByRole("button", { name: "Next" })).not.toBe(back);
+    await waitFor(() => {
+      expect(document.activeElement).toBe(instance);
+    });
+    expect(screen.getByLabelText<HTMLInputElement>("Instance name").value).toBe("Acme Files");
+
+    await toAdminStep(user);
+    expect(screen.getByLabelText<HTMLInputElement>("Email").value).toBe(ADMIN.email);
+    expect(screen.getByLabelText<HTMLInputElement>("Password").value).toBe(ADMIN.password);
+    await user.click(await submitButton());
+
+    await waitFor(() => {
+      expect(onSetupFinished).toHaveBeenCalledTimes(1);
+    });
+    expect(bodies).toEqual([
+      { appName: "Acme Files", ...ADMIN, locale: "en-US", publicUrl: PAGE_ORIGIN },
+    ]);
+  });
+
+  test("the buttons sit in the shared action row: Back first, the main action at the end", async () => {
+    serveStatus();
+    const { user } = await renderSetup();
+
+    const next = screen.getByRole("button", { name: "Next" });
+    // FormActions: the right-aligned action row used across the app.
+    expect(next.parentElement?.className).toContain("ant-flex-justify-flex-end");
+    expect(next.parentElement?.parentElement?.className).toContain("ant-flex-justify-flex-end");
+
+    await toAdminStep(user);
+    const back = screen.getByRole("button", { name: "Back" });
+    const done = screen.getByRole("button", { name: "Complete setup" });
+    expect(back.parentElement).toBe(done.parentElement);
+    expect(back.nextElementSibling).toBe(done);
+    expect(back.getAttribute("type")).toBe("button");
+    expect(done.getAttribute("type")).toBe("submit");
   });
 });

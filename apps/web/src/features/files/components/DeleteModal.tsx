@@ -6,6 +6,8 @@ import { formatBytes } from "../../../shared/format/bytes";
 import { useDeleteItems } from "../api/mutations";
 import { useDeletionImpact } from "../api/queries";
 import type { Selection } from "../types";
+import { IconTrash } from "@tabler/icons-react";
+import { DialogTitle } from "../../../shared/ui/DialogTitle";
 
 interface DeleteModalProps {
   selection: Selection;
@@ -26,7 +28,7 @@ export function DeleteModal({ selection, onClose, onDeleted }: DeleteModalProps)
   return (
     <Modal
       open
-      title={t("delete.title")}
+      title={<DialogTitle icon={IconTrash}>{t("delete.title")}</DialogTitle>}
       okText={t("delete.submit")}
       cancelText={t("actions.cancel")}
       okButtonProps={{ danger: true, disabled: impact.data === undefined }}

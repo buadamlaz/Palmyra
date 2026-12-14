@@ -71,5 +71,10 @@
   },
   "search": {
     "submit": "بحث"
+  },
+  "noValue": "لا توجد قيمة",
+  "publicHeader": {
+    "signIn": "تسجيل الدخول",
+    "dashboard": "الانتقال إلى لوحة التحكم"
   }
 }

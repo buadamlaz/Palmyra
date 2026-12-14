@@ -13,6 +13,7 @@ import { type AcceptInviteRequest, useAcceptInvite } from "../api/mutations";
 import type { InviteLookup } from "../api/queries";
 import { characters, policyMinLength } from "./passwordRules";
 import { PasswordInput } from "../../../shared/ui/PasswordInput";
+import { UserText } from "../../../shared/ui/UserText";
 
 const DISPLAY_TEXT_MAX = 100;
 const USERNAME_MIN = 3;
@@ -239,7 +240,7 @@ export function InviteAcceptForm({
             data-testid="invite-email"
             style={{ wordBreak: "break-all" }}
           >
-            {invite.email}
+            <UserText>{invite.email}</UserText>
           </Typography.Text>
           <Typography.Text type="secondary" style={{ fontSize: design.fontSizeSM }}>
             {t("invite.emailBound", {
@@ -289,6 +290,7 @@ export function InviteAcceptForm({
               control={control}
               render={({ field }) => (
                 <Input
+                  dir="auto"
                   {...field}
                   {...aria}
                   size="large"

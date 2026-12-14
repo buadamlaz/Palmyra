@@ -46,6 +46,7 @@ import {
   type ReverseShare,
   receivedArchiveUrl,
   receivedContentUrl,
+  receivePageUrl,
   receiveUrl,
   startDownload,
   useCopyReceivedFile,
@@ -63,6 +64,18 @@ import {
 } from "../api/api";
 import { CopyLinkButton, SecurityTag, StateTag } from "../components/parts";
 import { ReverseShareFormModal } from "../components/ReverseShareFormModal";
+import { UserText } from "../../../shared/ui/UserText";
+import { DialogTitle } from "../../../shared/ui/DialogTitle";
+import { ActionsHeader } from "../../../shared/ui/ActionsHeader";
+import { DateTimeText } from "../../../shared/ui/DateTimeText";
+
+function isTextField(element: Element | null): boolean {
+  return (
+    element instanceof HTMLInputElement ||
+    element instanceof HTMLTextAreaElement ||
+    (element instanceof HTMLElement && element.isContentEditable)
+  );
+}
 
 const ICON = { "aria-hidden": true, focusable: "false", width: 16, height: 16 } as const;
 type Filter = "all" | "active" | "ended";
@@ -123,7 +136,7 @@ export function ReverseSharesPage({ header }: ReverseSharesPageProps) {
       if (key === "open") {
         setOpenId(link.id);
       } else if (key === "page") {
-        window.open(receiveUrl(link.alias), "_blank", "noopener");
+        window.open(receivePageUrl(link.alias), "_blank", "noopener");
       } else if (key === "edit") {
         setEditId(link.id);
       } else if (key === "toggle") {
@@ -150,7 +163,7 @@ export function ReverseSharesPage({ header }: ReverseSharesPageProps) {
               setOpenId(link.id);
             }}
           >
-            {link.name ?? link.alias}
+            <UserText>{link.name ?? link.alias}</UserText>
           </ActionLink>
           <Typography.Text type="secondary" style={{ fontSize: token.fontSizeSM }}>
             <bdi dir="ltr">{`/r/${link.alias}`}</bdi>
@@ -191,7 +204,7 @@ export function ReverseSharesPage({ header }: ReverseSharesPageProps) {
     },
     {
       key: "actions",
-      title: <span aria-label={t("columns.actions")} />,
+      title: <ActionsHeader label={t("columns.actions")} />,
       width: 96,
       align: "end",
       render: (_, link) => (
@@ -321,7 +334,10 @@ export function ReverseSharesPage({ header }: ReverseSharesPageProps) {
               options={[
                 { value: "all", label: `${t("filter.all")} · ${String(all.length)}` },
                 { value: "active", label: `${t("filter.active")} · ${String(activeCount)}` },
-                { value: "ended", label: t("filter.ended") },
+                {
+                  value: "ended",
+                  label: `${t("filter.ended")} · ${String(all.length - activeCount)}`,
+                },
               ]}
             />
           </Flex>
@@ -365,7 +381,7 @@ export function ReverseSharesPage({ header }: ReverseSharesPageProps) {
 
       <Modal
         open={deleting !== null}
-        title={t("delete.title")}
+        title={<DialogTitle icon={IconTrash}>{t("delete.title")}</DialogTitle>}
         okText={t("delete.confirm")}
         okButtonProps={{ danger: true, loading: remove.isPending }}
         cancelText={t("form.cancel")}
@@ -459,10 +475,12 @@ function DetailsModal({
         <Flex align="center" gap={token.marginXS} style={{ minWidth: 0 }}>
           <FileTypeIcon contentType={file.contentType} size={28} />
           <Flex vertical style={{ minWidth: 0 }}>
-            <Typography.Text ellipsis>{file.name}</Typography.Text>
+            <Typography.Text ellipsis>
+              <UserText>{file.name}</UserText>
+            </Typography.Text>
             {file.description === null ? null : (
               <Typography.Text type="secondary" ellipsis style={{ fontSize: token.fontSizeSM }}>
-                {file.description}
+                <UserText>{file.description}</UserText>
               </Typography.Text>
             )}
           </Flex>
@@ -476,10 +494,16 @@ function DetailsModal({
       responsive: ["md"],
       render: (_, file) => (
         <Flex vertical style={{ minWidth: 0 }}>
-          <Typography.Text ellipsis>{file.uploaderName ?? t("detail.anonymous")}</Typography.Text>
+          <Typography.Text ellipsis>
+            {file.uploaderName === null ? (
+              t("detail.anonymous")
+            ) : (
+              <UserText>{file.uploaderName}</UserText>
+            )}
+          </Typography.Text>
           {file.uploaderEmail === null ? null : (
             <Typography.Text type="secondary" ellipsis style={{ fontSize: token.fontSizeSM }}>
-              {file.uploaderEmail}
+              <UserText>{file.uploaderEmail}</UserText>
             </Typography.Text>
           )}
         </Flex>
@@ -495,13 +519,12 @@ function DetailsModal({
     {
       key: "at",
       title: t("detail.receivedAt"),
-      width: 150,
       responsive: ["lg"],
-      render: (_, file) => formatDateTime(file.receivedAt, i18n.language),
+      render: (_, file) => <DateTimeText value={file.receivedAt} />,
     },
     {
       key: "actions",
-      title: <span aria-label={t("columns.actions")} />,
+      title: <ActionsHeader label={t("columns.actions")} />,
       width: 132,
       align: "end",
       render: (_, file) => (
@@ -558,12 +581,12 @@ function DetailsModal({
       centered
       styles={{ body: { maxHeight: "calc(100vh - 220px)", overflowY: "auto" } }}
       title={
-        <Flex vertical gap={2}>
-          <span>{t("detail.title")}</span>
-          <Typography.Text type="secondary" style={{ fontWeight: 400, fontSize: token.fontSize }}>
-            {data?.name ?? data?.alias ?? ""}
-          </Typography.Text>
-        </Flex>
+        <DialogTitle
+          icon={IconInbox}
+          subtitle={<UserText>{data?.name ?? data?.alias ?? ""}</UserText>}
+        >
+          {t("detail.title")}
+        </DialogTitle>
       }
       footer={
         <Button type="primary" onClick={onClose}>
@@ -571,7 +594,9 @@ function DetailsModal({
         </Button>
       }
       afterOpenChange={(open) => {
-        if (open) {
+        // The open animation can end after someone has started typing in a
+        // field of the dialog: never pull focus out of it.
+        if (open && !isTextField(document.activeElement)) {
           copyButton.current?.focus({ preventScroll: true });
         }
       }}
@@ -591,7 +616,7 @@ function DetailsModal({
               <bdi dir="ltr">{receiveUrl(data.alias).replace(/^https?:\/\//, "")}</bdi>
             </Typography.Text>
             <Flex gap={token.marginXS} wrap>
-              <StateTag state={data.state} expiresAt={data.expiresAt} />
+              <StateTag state={data.state} expiresAt={data.expiresAt} layout="inline" />
               <SecurityTag password={data.passwordProtected} />
             </Flex>
           </Flex>
@@ -639,7 +664,7 @@ function DetailsModal({
             </Typography.Text>
             {data.description === null ? null : (
               <Typography.Paragraph style={{ marginTop: token.marginXS, marginBottom: 0 }}>
-                {data.description}
+                <UserText>{data.description}</UserText>
               </Typography.Paragraph>
             )}
           </Flex>
@@ -701,7 +726,7 @@ function DetailsModal({
       )}
       <Modal
         open={removing !== null}
-        title={t("detail.deleteFileTitle")}
+        title={<DialogTitle icon={IconTrash}>{t("detail.deleteFileTitle")}</DialogTitle>}
         okText={t("delete.confirm")}
         okButtonProps={{ danger: true, loading: removeFile.isPending }}
         cancelText={t("form.cancel")}

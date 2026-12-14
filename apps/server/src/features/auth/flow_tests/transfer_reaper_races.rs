@@ -6,7 +6,8 @@ use super::finalize::Rig;
 use super::folders::{Member, HOST_A, HOST_B};
 use super::transfer_reaper::{context, job_count, pass, start_upload, tus_marker, Jobs, DAY, HOUR};
 use super::tus::{
-    assert_head_error, assert_tus_error, channel_body, pattern, wait_for_offset, Fault, TusReq, TUS,
+    assert_head_error, assert_tus_error, channel_body, pattern, small_limits, wait_for_offset,
+    Fault, TusReq, TUS,
 };
 use super::tus_patch::{framed_patch, patch};
 use super::*;
@@ -14,6 +15,7 @@ use crate::domain::clock::Clock;
 use crate::features::transfers::finalize::Point;
 use crate::features::transfers::model::SESSION_TTL;
 use crate::features::transfers::reaper::{self, ReaperContext, UploadOutcome};
+use crate::features::transfers::TusLimits;
 use crate::infra::jobs::JobKind;
 
 fn head<'a>(member: &'a Member, id: &str) -> TusReq<'a> {
@@ -111,7 +113,16 @@ async fn it_patch_renewal_after_discovery_is_not_expired() {
 
 #[tokio::test]
 async fn it_leased_upload_is_never_expired_under_its_writer() {
-    let rig = Rig::manual().await;
+    // The writer checkpoints on wall-clock time, and every checkpoint pushes
+    // expires_at forward. One landing between the forced expiry below and the
+    // reaper call made the reaper answer NotDue on a loaded machine, so the
+    // writer here never checkpoints or renews while the test drives it.
+    let rig = Rig::manual_with(TusLimits {
+        flush_interval: HOUR,
+        lease_ttl: 3 * HOUR,
+        ..small_limits()
+    })
+    .await;
     let upload = start_upload(&rig, "a.bin", 30_000, 100).await;
     let reaper_context = context(&rig);
     let id = upload.id.as_str();

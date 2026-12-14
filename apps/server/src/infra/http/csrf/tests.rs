@@ -155,7 +155,7 @@ async fn plain(extension: Extension<Reached>) -> StatusCode {
 async fn login(extension: Extension<Reached>) -> Response {
     reached(extension);
     let mut headers = HeaderMap::new();
-    CookiePolicy::from_base_url(&config(BASE_URL).base_url)
+    CookiePolicy::new()
         .append_session_pair(
             &mut headers,
             &Token::mint().unwrap().encode(),

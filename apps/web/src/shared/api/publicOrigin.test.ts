@@ -3,6 +3,7 @@ import {
   configuredPublicUrl,
   isPublicOriginInput,
   normalizeOriginInput,
+  localAppUrl,
   publicAppUrl,
   resetPublicUrl,
   setPublicUrl,
@@ -56,6 +57,18 @@ describe("publicAppUrl", () => {
     setPublicUrl("https://files.example.com");
     setPublicUrl(null);
     expect(publicAppUrl("/s/a")).toBe(`${window.location.origin}/s/a`);
+  });
+
+  test("a page opened for oneself stays on this origin even with a public address", () => {
+    setPublicUrl("https://files.example.com");
+    expect(
+      localAppUrl("/r/abc", {
+        origin: "http://192.168.1.50:5487",
+        baseURI: "http://192.168.1.50:5487/palmyra/",
+      }),
+    ).toBe("http://192.168.1.50:5487/palmyra/r/abc");
+    expect(localAppUrl("/r/abc")).toBe(`${window.location.origin}/r/abc`);
+    expect(publicAppUrl("/r/abc")).toBe("https://files.example.com/r/abc");
   });
 
   test("the local fallback follows the document <base href>", () => {

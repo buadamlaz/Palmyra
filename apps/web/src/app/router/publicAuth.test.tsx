@@ -298,6 +298,9 @@ describe("component_invite_accept_route", () => {
       await screen.findByRole("heading", { level: 1, name: "Set up two-factor authentication" }),
     ).toBeDefined();
     expect(router.state.location.pathname).toBe("/login/enroll-2fa");
+    // The enrollment page starts enrolling as it opens; let that answer land
+    // so no request outlives the test.
+    expect(await screen.findByTestId("two-factor-secret")).toBeDefined();
   });
 
   test("a taken username keeps the form filled so another one can be chosen", async () => {

@@ -272,6 +272,12 @@ async fn it_share_create_validation() {
         .share(&alice, &json!({ "fileIds": [file], "alias": "q4-REPORT" }))
         .await;
     assert_code(&taken, StatusCode::CONFLICT, "SHARE_ALIAS_TAKEN");
+    for reserved in ["admin", "Login", "PALMYRA"] {
+        let refused = stack
+            .share(&alice, &json!({ "fileIds": [file], "alias": reserved }))
+            .await;
+        assert_code(&refused, StatusCode::CONFLICT, "SHARE_ALIAS_TAKEN");
+    }
     assert_eq!(stack.scalar_i64("SELECT COUNT(*) FROM shares").await, 1);
 }
 
@@ -438,6 +444,15 @@ async fn it_share_update_revokes_grants_when_access_changes() {
         .await;
     assert_code(&clash, StatusCode::CONFLICT, "SHARE_ALIAS_TAKEN");
     assert_eq!(other["alias"], "taken-one");
+    let reserved = stack
+        .api(
+            Method::PATCH,
+            &path,
+            &alice,
+            Some(&json!({ "alias": "Security" })),
+        )
+        .await;
+    assert_code(&reserved, StatusCode::CONFLICT, "SHARE_ALIAS_TAKEN");
     let same = stack
         .api(
             Method::PATCH,

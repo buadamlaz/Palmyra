@@ -9,10 +9,37 @@ Before 1.0, a minor release (0.x.0) may change the data format: back up your
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-14
+
 ### Added
 
-- `SECURITY.md`: supported versions and how to report a vulnerability privately.
-- `CHANGELOG.md`.
+- Public home page at `/`; an administrator can turn it off.
+- Two-step setup: the server first, then the administrator account. It opens
+  in the browser's language.
+- Language and theme menus on public pages.
+- Signed container images (cosign) with a built-in dependency list
+  (`cargo auditable`).
+- `SECURITY.md` and `CHANGELOG.md`.
+
+### Changed
+
+- Receive page: full-screen layout with one header and footer; each limit is
+  shown on its own.
+- One style for dialogs, page headers, tables and empty values across the app.
+- Dependencies updated.
+
+### Fixed
+
+- Sessions show the visitor's IP address.
+- A renamed file gets the icon of its new type.
+- "Open upload page" opens on the address you are using.
+- Accessible names for icon buttons; user text stays isolated in
+  right-to-left languages.
+
+### Security
+
+- "Hide version" also hides it on `/health` and `/openapi.json`.
+- Reserved names such as `admin` cannot be used as link aliases.
 
 ## [0.1.0] - 2026-12-13
 
@@ -48,5 +75,6 @@ The first release of Palmyra, the continuation of
   files or settings.
 - Files are downloaded, never previewed or rendered by the server.
 
-[Unreleased]: https://github.com/buadamlaz/Palmyra/compare/v0.1.0...HEAD
+[Unreleased]: https://github.com/buadamlaz/Palmyra/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/buadamlaz/Palmyra/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/buadamlaz/Palmyra/releases/tag/v0.1.0

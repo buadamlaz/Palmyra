@@ -216,7 +216,6 @@
     }
   },
   "detail": {
-    "back": "← All users",
     "loading": "Loading user…",
     "notFound": "User not found",
     "failed": "Couldn't load this user",
@@ -400,7 +399,8 @@
       "appDescription": "Description",
       "defaultLocale": "Default language",
       "showVersion": "Show the Palmyra version number",
-      "poweredByVisible": "Show “Powered by Palmyra”"
+      "poweredByVisible": "Show “Powered by Palmyra”",
+      "showHomePage": "Show the home page (off: the site address opens the sign-in page)"
     },
     "network": {
       "title": "Public address",
@@ -414,6 +414,7 @@
       "lanLockedHint": "Set by PALMYRA_LAN_ACCESS in the server environment.",
       "lanHostnames": "Extra local names",
       "lanHostnamesHint": "Names such as palmyra.lan that reach this server on your network. Up to 10.",
+      "lanHostnamesForeign": "Not a typical local name: {{names}}. Add only names whose DNS you or your network control; for any other name, the protection against DNS rebinding does not apply.",
       "invalidUrl": "Enter an address without a path, such as https://files.example.com. Plain http is allowed only on the local network.",
       "lockedError": "The public address is set by PALMYRA_BASE_URL and can't be changed here.",
       "confirm": {

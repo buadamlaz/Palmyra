@@ -17,6 +17,8 @@
   "password": "비밀번호",
   "passwordHint": "{{minLength}}자 이상 입력하세요.",
   "submit": "설정 완료",
+  "next": "다음",
+  "back": "이전",
   "retry": "다시 시도",
   "validation": {
     "required": "필수 입력 항목입니다.",

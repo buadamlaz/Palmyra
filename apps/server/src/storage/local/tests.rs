@@ -1692,7 +1692,7 @@ fn unit_staging_hint_is_a_bounded_replaceable_sidecar() {
 }
 
 #[test]
-fn it_local_measure_staged_is_synced_bounded_and_authoritative() {
+fn it_local_measure_staged_is_synced_and_authoritative() {
     let fixture = Fixture::new();
     let large = pattern(3 * 1024 * 1024 + 17, 41);
     let id = fixture.stage(&large);
@@ -1700,8 +1700,6 @@ fn it_local_measure_staged_is_synced_bounded_and_authoritative() {
     let measured = fixture.provider.measure_staged(&id).unwrap().unwrap();
 
     assert_eq!(measured.size, large.len() as u64, "fstat is the size");
-    assert_eq!(measured.prefix.len(), 8_192, "the prefix is bounded");
-    assert_eq!(measured.prefix, large[..8_192]);
     let steps = fixture.recorder.steps();
     assert!(
         steps.contains(&Step::SyncStaging),
@@ -1714,14 +1712,11 @@ fn it_local_measure_staged_is_synced_bounded_and_authoritative() {
 
     let short = fixture.stage(b"tiny");
     let measured = fixture.provider.measure_staged(&short).unwrap().unwrap();
-    assert_eq!(
-        (measured.size, measured.prefix.as_slice()),
-        (4, b"tiny".as_slice())
-    );
+    assert_eq!(measured.size, 4);
 
     let empty = fixture.stage(&[]);
     let measured = fixture.provider.measure_staged(&empty).unwrap().unwrap();
-    assert_eq!((measured.size, measured.prefix.len()), (0, 0));
+    assert_eq!(measured.size, 0);
 
     assert!(fixture
         .provider
@@ -1754,7 +1749,6 @@ fn it_local_inspect_object_and_staged_matches_never_trust_size_alone() {
 
     let inspected = fixture.provider.inspect_object(&key).unwrap().unwrap();
     assert_eq!(inspected.size, bytes.len() as u64);
-    assert_eq!(inspected.prefix, bytes[..8_192]);
     assert!(fixture
         .provider
         .inspect_object(&objects_key())

@@ -170,6 +170,9 @@ describe("component_admin_providers_list", () => {
     expect(screen.getByRole("button", { name: "Add custom provider" })).toBeDefined();
 
     const google = must(presetRows[0]);
+    // As v3's official rows: the row ends at the pencil, with no empty slot after it.
+    const line = must(google.firstElementChild);
+    expect(line.lastElementChild).toBe(within(google).getByRole("button", { name: "Edit Google" }));
     expect(within(google).getByRole("switch", { name: "Enable Google" })).toHaveProperty(
       "ariaChecked",
       "false",
@@ -790,7 +793,7 @@ describe("component_provider_enable_and_delete", () => {
     await waitFor(() => {
       expect(screen.queryByText("Company SSO")).toBeNull();
     });
-    expect(screen.getByText("Provider deleted.")).toBeDefined();
+    expect(await screen.findByText("Provider deleted.")).toBeDefined();
   });
 
   test("a provider with links is refused by the server and the dialog warns about the links up front", async () => {

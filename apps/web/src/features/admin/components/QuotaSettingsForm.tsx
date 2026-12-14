@@ -19,6 +19,7 @@ import {
   optionalBytesOf,
 } from "./BytesInput";
 import { mapSettingsError } from "./settingsErrors";
+import { useSettingsChanges } from "./useSettingsChanges";
 
 const ICON = { "aria-hidden": true, focusable: "false", width: 16, height: 16 } as const;
 
@@ -84,6 +85,10 @@ export function QuotaSettingsForm({ settings }: { settings: QuotaSettings }) {
     setFocus,
     formState: { errors, isDirty },
   } = useForm<QuotaValues>({ resolver: zodResolver(schema), defaultValues: valuesOf(settings) });
+
+  const changed = useSettingsChanges(control, isDirty, schema, (values) =>
+    quotaPatchOf(settings, values),
+  );
 
   function submit(values: QuotaValues) {
     if (update.isPending) {
@@ -153,13 +158,13 @@ export function QuotaSettingsForm({ settings }: { settings: QuotaSettings }) {
             </FormField>
           ))}
           <FormActions>
-            <SavedStatus feedback={feedback} dirty={isDirty} noticeKey="settings.saved" />
+            <SavedStatus feedback={feedback} dirty={changed} noticeKey="settings.saved" />
             <Button
               icon={<IconDeviceFloppy {...ICON} />}
               type="primary"
               htmlType="submit"
               loading={pending}
-              disabled={!isDirty}
+              disabled={!changed}
             >
               {t("settings.save")}
             </Button>

@@ -216,7 +216,7 @@ pub(crate) fn with_query_parameters<S>(
             operation
                 .parameters
                 .get_or_insert_with(Vec::new)
-                .extend(parameters.iter().cloned());
+                .extend(parameters.iter().cloned().map(RefOr::T));
         }
     }
     (schemas, paths, handler)
@@ -269,9 +269,10 @@ pub fn describe(mut openapi: OpenApi) -> OpenApi {
         components.schemas.insert(name, schema);
     }
     for credential in Credential::ALL {
-        components
-            .security_schemes
-            .insert(credential.scheme_name().to_owned(), credential.scheme());
+        components.security_schemes.insert(
+            credential.scheme_name().to_owned(),
+            RefOr::T(credential.scheme()),
+        );
     }
     openapi
 }
@@ -284,6 +285,12 @@ fn envelope_schemas() -> Vec<(String, RefOr<Schema>)> {
 
 pub fn render_document(openapi: OpenApi) -> Result<Vec<u8>, ApiDocsError> {
     serde_json::to_vec(&describe(openapi)).map_err(ApiDocsError::Serialize)
+}
+
+fn render_document_as(openapi: OpenApi, version: &str) -> Result<Vec<u8>, ApiDocsError> {
+    let mut described = describe(openapi);
+    version.clone_into(&mut described.info.version);
+    serde_json::to_vec(&described).map_err(ApiDocsError::Serialize)
 }
 
 pub fn export_document() -> Result<Vec<u8>, ExportError> {
@@ -341,30 +348,60 @@ impl std::error::Error for ApiDocsError {
 #[derive(Debug, Clone)]
 pub struct ApiDocs(Arc<Rendered>);
 
+/// `info.version` of the served document while the administrator hides the version.
+pub const HIDDEN_VERSION: &str = "hidden";
+
 #[derive(Debug)]
 struct Rendered {
+    full: RenderedDocument,
+    versionless: RenderedDocument,
+    page: DocsPage,
+}
+
+#[derive(Debug)]
+struct RenderedDocument {
     document: Bytes,
     etag: HeaderValue,
-    page: DocsPage,
+}
+
+impl RenderedDocument {
+    fn new(document: Vec<u8>) -> Self {
+        let etag = weak_etag(&document);
+        Self {
+            document: Bytes::from(document),
+            etag,
+        }
+    }
 }
 
 impl ApiDocs {
     pub fn new(openapi: OpenApi, base_url: &PublicBaseUrl) -> Result<Self, ApiDocsError> {
-        let document = render_document(openapi)?;
-        let etag = weak_etag(&document);
+        let versionless = render_document_as(openapi.clone(), HIDDEN_VERSION)?;
+        let full = render_document(openapi)?;
         Ok(Self(Arc::new(Rendered {
-            document: Bytes::from(document),
-            etag,
+            full: RenderedDocument::new(full),
+            versionless: RenderedDocument::new(versionless),
             page: DocsPage::new(base_url),
         })))
     }
 
     pub fn document(&self) -> &Bytes {
-        &self.0.document
+        &self.0.full.document
     }
 
     pub fn etag(&self) -> &HeaderValue {
-        &self.0.etag
+        &self.0.full.etag
+    }
+
+    /// The document `/openapi.json` serves: without the server version while
+    /// the administrator hides it, like the health routes and the web footer.
+    pub fn served(&self, show_version: bool) -> (&Bytes, &HeaderValue) {
+        let rendered = if show_version {
+            &self.0.full
+        } else {
+            &self.0.versionless
+        };
+        (&rendered.document, &rendered.etag)
     }
 
     pub fn render_page(&self, nonce: &CspNonce) -> String {
@@ -411,6 +448,8 @@ fn base_path(base_url: &PublicBaseUrl) -> String {
 
 // Scalar's API client joins this server with each operation path, so a sub-path
 // deployment must name its prefix or "Test request" would leave the instance.
+// The prefix comes only from `PALMYRA_BASE_URL`: the `public_url` setting is an
+// origin without a path, so it can never move the API to another prefix.
 fn scalar_configuration(base: &str) -> Value {
     let mut config = json!({
         "url": format!("{base}{}", &OPENAPI_PATH[1..]),
@@ -459,8 +498,9 @@ pub fn routes() -> Routes<AppState> {
     )
 )]
 async fn openapi_document(State(state): State<AppState>, request: Request) -> Response {
-    let docs = state.api_docs();
-    let etag = docs.etag().clone();
+    let show_version = state.settings().load().general.show_version;
+    let (document, etag) = state.api_docs().served(show_version);
+    let etag = etag.clone();
     if matches_validator(request.headers(), &etag) {
         return (
             StatusCode::NOT_MODIFIED,
@@ -475,7 +515,7 @@ async fn openapi_document(State(state): State<AppState>, request: Request) -> Re
             (CACHE_CONTROL, OPENAPI_CACHE_CONTROL),
             (ETAG, etag),
         ],
-        docs.document().clone(),
+        document.clone(),
     )
         .into_response()
 }

@@ -1,10 +1,12 @@
 import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { http, HttpResponse } from "msw";
-import { describe, expect, test } from "vitest";
+import { describe, expect, test, vi } from "vitest";
 import { setPublicUrl } from "../../../shared/api/publicOrigin";
 import { renderFeature } from "../../../test/renderFeature";
 import { server } from "../../../test/server";
+import { must } from "../../../test/must";
+import { receiveUrl } from "../api/api";
 import { ReverseSharesPage } from "./ReverseSharesPage";
 
 const STAMP = "2026-12-01T10:00:00Z";
@@ -134,6 +136,21 @@ describe("ReverseSharesPage", () => {
     const row = within(within(table).getByText("Wedding photos").closest("tr") as HTMLElement);
     expect(row.getByText("/r/in-r1")).toBeDefined();
     expect(row.getByText("No expiry")).toBeDefined();
+    expect(row.getByText("Active").closest(".ant-tag")).not.toBeNull();
+    expect(row.getByText("No expiry").closest(".ant-tag")).toBeNull();
+  });
+
+  test("component_receive_every_filter_shows_its_count", async () => {
+    receiveServer([
+      link("r1", "Wedding photos"),
+      link("r2", "Old contest", { state: "expired" }),
+      link("r3", "Paused", { state: "inactive", isActive: false }),
+    ]);
+    await renderPage();
+    await screen.findByTestId("receive-table");
+    for (const name of ["All · 3", "Active · 1", "Ended · 2"]) {
+      expect(screen.getByRole("radio", { name })).toBeDefined();
+    }
   });
 
   test("component_receive_create_sends_the_default_total_limit_and_shows_the_qr", async () => {
@@ -176,6 +193,27 @@ describe("ReverseSharesPage", () => {
     ).toBeDefined();
   });
 
+  test("component_receive_open_page_stays_on_this_address_and_copy_uses_the_public_one", async () => {
+    receiveServer();
+    setPublicUrl("https://files.example.com");
+    const opened = vi.spyOn(window, "open").mockImplementation(() => null);
+    try {
+      await renderPage();
+      await screen.findByTestId("receive-table");
+      await userEvent.click(screen.getByRole("button", { name: "Actions for Wedding photos" }));
+      await userEvent.click(await screen.findByRole("menuitem", { name: /Open upload page/ }));
+      expect(opened).toHaveBeenCalledWith(
+        `${window.location.origin}/r/in-r1`,
+        "_blank",
+        "noopener",
+      );
+      expect(receiveUrl("in-r1")).toBe("https://files.example.com/r/in-r1");
+    } finally {
+      opened.mockRestore();
+      setPublicUrl(null);
+    }
+  });
+
   test("component_receive_warns_when_public_and_unlimited", async () => {
     receiveServer();
     await renderPage();
@@ -215,6 +253,9 @@ describe("ReverseSharesPage", () => {
     const files = await screen.findByTestId("received-table");
     expect(await within(files).findByText("ceremony.jpg")).toBeDefined();
     expect(within(files).getByText("From the back row")).toBeDefined();
+    // The received date stays on one line, as every date in a table.
+    const received = must(files.querySelector(`time[datetime="${STAMP}"]`));
+    expect(received.parentElement?.style.whiteSpace).toBe("nowrap");
     await userEvent.click(
       within(files).getByRole("button", { name: "Copy ceremony.jpg to My Files" }),
     );

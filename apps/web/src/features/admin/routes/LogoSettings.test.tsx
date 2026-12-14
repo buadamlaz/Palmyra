@@ -105,9 +105,8 @@ describe("logo settings", () => {
     expect(await within(panel()).findByText("Logo updated.")).toBeDefined();
     expect(calls.uploads).toEqual([{ contentType: "image/png", bytes: 2048 }]);
     await waitFor(() => {
-      expect(preview().getAttribute("src")).toMatch(
-        /^\/api\/v1\/public\/branding\/logo\?v=3f2a9c0d&v=\d+$/,
-      );
+      // The server's version alone: one `v`, never a second one from the tab.
+      expect(preview().getAttribute("src")).toBe("/api/v1/public/branding/logo?v=3f2a9c0d");
     });
     expect(within(panel()).getByRole("button", { name: "Restore default" })).toBeDefined();
   });
@@ -161,6 +160,9 @@ describe("logo settings", () => {
     await waitFor(() => {
       expect(within(panel()).queryByRole("button", { name: "Restore default" })).toBeNull();
     });
+    // The default has no version of its own; the tab's revision keeps a cached
+    // custom logo from showing.
+    expect(preview().getAttribute("src")).toMatch(/^\/api\/v1\/public\/branding\/logo\?v=\d+$/);
   });
 
   test("an image outside 16 to 2048 pixels is refused before anything is sent", async () => {

@@ -53,6 +53,24 @@ export function publicAppUrl(
   return `${origin}${base === "/" ? "" : base}${suffix}`;
 }
 
+/**
+ * The absolute address of an app path for the person using this page (the
+ * owner opening their own upload page): this page's origin under the app's
+ * base path, whatever public address is configured. Someone browsing on the
+ * local network stays there, so the page opens without the internet and its
+ * uploads never go through the tunnel.
+ */
+export function localAppUrl(
+  path: string,
+  { origin, baseURI }: Omit<PublicLinkOptions, "publicUrl"> = {},
+): string {
+  return publicAppUrl(path, {
+    publicUrl: null,
+    ...(origin === undefined ? {} : { origin }),
+    ...(baseURI === undefined ? {} : { baseURI }),
+  });
+}
+
 /** `localhost` or a loopback IP literal, which always reaches the instance. */
 export function isLoopbackHost(hostname: string): boolean {
   return (

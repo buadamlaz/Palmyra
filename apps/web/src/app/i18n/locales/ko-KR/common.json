@@ -61,5 +61,10 @@
   },
   "search": {
     "submit": "검색"
+  },
+  "noValue": "값 없음",
+  "publicHeader": {
+    "signIn": "로그인",
+    "dashboard": "대시보드로 이동"
   }
 }

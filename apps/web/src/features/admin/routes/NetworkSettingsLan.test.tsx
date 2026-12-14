@@ -4,6 +4,7 @@
 import { screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { defaultSettings } from "../../../test/adminServer";
+import { isLocalStyleHostname } from "../components/NetworkSettingsForm";
 import { expectNoDialog, findDialog, renderAdmin } from "../../../test/renderAdmin";
 import { resetSessionHarness, stubMatchMedia } from "../../../test/renderSession";
 
@@ -96,5 +97,52 @@ describe("local access off from a local address", () => {
     expect(await within(network()).findByText("Settings saved.")).toBeDefined();
     expect(state.settingsPatches.network).toEqual([{ lanHostnames: ["palmyra.lan"] }]);
     await expectNoDialog();
+  });
+});
+
+describe("extra local names that may belong to someone else", () => {
+  test("local-style names need no warning, others do and still save", async () => {
+    const { state, user } = await openNetwork({
+      settings: withNetwork({
+        publicUrl: "https://files.example.com",
+        effectivePublicUrl: "https://files.example.com",
+      }),
+    });
+    const names = within(network()).getByRole("combobox", { name: "Extra local names" });
+
+    await user.type(names, "palmyra.lan,nas,box.home.arpa,nas.example.com,");
+    expect(within(network()).queryByTestId("network-foreign-names")).toBeNull();
+
+    await user.type(names, "evil.com,");
+    const warning = await within(network()).findByTestId("network-foreign-names");
+    expect(within(warning).getByText(/Not a typical local name: evil\.com\./)).toBeDefined();
+
+    await user.click(saveButton());
+    await waitFor(() => {
+      expect(state.settingsPatches.network).toEqual([
+        {
+          lanHostnames: ["palmyra.lan", "nas", "box.home.arpa", "nas.example.com", "evil.com"],
+        },
+      ]);
+    });
+  });
+});
+
+describe("isLocalStyleHostname", () => {
+  test.each([
+    ["nas", null, true],
+    ["palmyra.lan", null, true],
+    ["printer.local", null, true],
+    ["box.home.arpa", null, true],
+    ["svc.internal", null, true],
+    ["app.localhost", null, true],
+    ["evil.com", null, false],
+    ["nas.example.com", "files.example.com", true],
+    ["example.com", "files.example.com", true],
+    ["nas.example.com", "example.com", true],
+    ["nas.other.com", "files.example.com", false],
+    ["notexample.com", "files.example.com", false],
+  ])("%s with public host %s -> %s", (name, host, expected) => {
+    expect(isLocalStyleHostname(name, host)).toBe(expected);
   });
 });

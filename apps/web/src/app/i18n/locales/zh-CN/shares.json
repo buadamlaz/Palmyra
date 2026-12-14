@@ -67,6 +67,7 @@
     "generate": "随机生成",
     "maxViews": "浏览次数上限",
     "maxDownloads": "下载次数上限",
+    "maxDownloadsHelp": "每个文件对每位访客只计一次：12 小时内续传或重新下载不会再次计数。“全部下载”会计入 ZIP 中的每个文件。",
     "alias": "链接",
     "aliasHelp": "可选：3–64 个字母、数字、_ 或 -。留空将生成随机链接。",
     "aliasHelpEdit": "更改后，旧链接将失效。",

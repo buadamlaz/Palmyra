@@ -63,5 +63,10 @@
   },
   "search": {
     "submit": "جستجو"
+  },
+  "noValue": "بدون مقدار",
+  "publicHeader": {
+    "signIn": "ورود",
+    "dashboard": "رفتن به داشبورد"
   }
 }

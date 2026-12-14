@@ -13,6 +13,8 @@ import { useSetPasswordLogin } from "../api/mutations";
 import { usePasswordLogin } from "../api/queries";
 import { FeedbackAlerts, useActionFeedback } from "./ActionFeedback";
 import { Section } from "./Section";
+import { IconAlertTriangle } from "@tabler/icons-react";
+import { DialogTitle } from "../../../shared/ui/DialogTitle";
 
 type Notice = "disabled" | "enabled";
 
@@ -191,7 +193,9 @@ export function PasswordLoginPanel() {
       {body}
       <Modal
         open={dialogOpen}
-        title={t("passwordLogin.disable.title")}
+        title={
+          <DialogTitle icon={IconAlertTriangle}>{t("passwordLogin.disable.title")}</DialogTitle>
+        }
         okText={t("passwordLogin.disable.confirm")}
         cancelText={t("common.cancel")}
         okButtonProps={{ danger: true, disabled: !understood, loading: change.isPending }}

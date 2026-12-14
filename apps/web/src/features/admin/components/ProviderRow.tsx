@@ -21,6 +21,7 @@ import type { Provider } from "../types";
 import { ProviderChecks, type CheckLine } from "./ProviderChecks";
 import { parseValidationError } from "./providerFormModel";
 import { RedirectUri } from "./RedirectUri";
+import { UserText } from "../../../shared/ui/UserText";
 
 export interface ProviderDragProps {
   dragging: boolean;
@@ -217,7 +218,7 @@ export function ProviderRow({
               }}
             />
             <Typography.Text strong ellipsis>
-              {name}
+              <UserText>{name}</UserText>
             </Typography.Text>
           </Flex>
           <Typography.Text type="secondary" style={{ fontSize: token.fontSizeSM }}>

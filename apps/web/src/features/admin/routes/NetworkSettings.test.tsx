@@ -234,3 +234,43 @@ describe("public address settings", () => {
     expect(state.settingsPatches.network).toEqual([{ lanHostnames: ["palmyra.lan"] }]);
   });
 });
+
+describe("direction", () => {
+  test("the public address reads left to right in every language", async () => {
+    await openNetwork();
+    expect(urlField().getAttribute("dir")).toBe("ltr");
+  });
+});
+
+describe("save is on only when there is something to send", () => {
+  test("removing an extra name and adding it back is no change", async () => {
+    const { state, user } = await openNetwork({
+      settings: withNetwork({ lanHostnames: ["nas.lan", "box.lan"] }),
+    });
+    const close = network().querySelector<HTMLElement>(".ant-tag .ant-tag-close-icon");
+    if (close === null) {
+      throw new Error("no closable name tag");
+    }
+
+    await user.click(close);
+    expect(saveButton().hasAttribute("disabled")).toBe(false);
+    await user.type(within(network()).getByLabelText("Extra local names"), "nas.lan,");
+
+    expect(saveButton().hasAttribute("disabled")).toBe(true);
+    await user.click(saveButton());
+    expect(state.settingsPatches.network).toBeUndefined();
+  });
+
+  test("a trailing slash on the saved address is no change", async () => {
+    const { user } = await openNetwork({
+      settings: withNetwork({
+        publicUrl: "https://files.example.com",
+        effectivePublicUrl: "https://files.example.com",
+      }),
+    });
+
+    await user.type(urlField(), "/");
+
+    expect(saveButton().hasAttribute("disabled")).toBe(true);
+  });
+});

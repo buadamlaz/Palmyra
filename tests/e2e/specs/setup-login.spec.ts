@@ -66,7 +66,6 @@ test("e2e_setup_login_overview_smoke", async ({ page, browser }) => {
   ).toBeVisible();
   const appName = page.getByLabel("Instance name");
   await expect(appName).toHaveValue("Palmyra");
-  await expect(page.getByText("Use at least 8 characters.")).toBeVisible();
 
   await appName.fill(APP_NAME);
   const language = page.getByLabel("Language");
@@ -78,6 +77,13 @@ test("e2e_setup_login_overview_smoke", async ({ page, browser }) => {
   await german.click();
   await expect(language).toHaveAttribute("aria-expanded", "false");
   await expect(german).toHaveCount(1);
+
+  // Step 2 of the setup wizard: the administrator account.
+  await page.getByRole("button", { name: "Next" }).click();
+  await expect(
+    page.getByRole("heading", { level: 2, name: "Administrator account" }),
+  ).toBeFocused();
+  await expect(page.getByText("Use at least 8 characters.")).toBeVisible();
   await page.getByLabel("First name").fill(ADMIN.firstName);
   await page.getByLabel("Last name").fill(ADMIN.lastName);
   await page.getByLabel("Username").fill(ADMIN.username);
@@ -100,7 +106,11 @@ test("e2e_setup_login_overview_smoke", async ({ page, browser }) => {
   const anonymous = await browser.newContext();
   const login = await anonymous.newPage();
   const loginErrors = collectPageErrors(login);
+  // Visitors land on the public home page and sign in from there.
   await login.goto("/");
+  const home = login.getByTestId("home-page");
+  await expect(home).toBeVisible();
+  await home.getByRole("button", { name: "Sign in" }).click();
   await expect(login).toHaveURL(/\/login$/);
   await expect(
     login.getByRole("heading", { level: 1, name: "Sign in" }),
@@ -141,8 +151,10 @@ test("it_setup_seeds_instance_identity", async ({ request }) => {
 });
 
 test("regression_R069_setup_atomic_and_idempotent", async ({ page }) => {
+  // A finished setup sends visitors to the public home page.
   await page.goto("/setup");
-  await expect(page).toHaveURL(/\/login$/);
+  await expect(page).toHaveURL(/\/$/);
+  await expect(page.getByTestId("home-page")).toBeVisible();
 
   const attempts = await page.evaluate(async () => {
     const csrf =
@@ -187,6 +199,7 @@ test("regression_R069_setup_atomic_and_idempotent", async ({ page }) => {
     appName: APP_NAME,
   });
 
+  await page.goto("/login");
   await page.getByLabel("Email or username").fill("eve1");
   await page.getByLabel("Password", { exact: true }).fill("hijack password 1");
   await page.getByRole("button", { name: "Sign in", exact: true }).click();

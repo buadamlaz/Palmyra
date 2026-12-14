@@ -7,6 +7,71 @@ pub struct Alias(String);
 pub struct InvalidAlias;
 
 const ALPHABET: &[u8; 38] = b"abcdefghijklmnopqrstuvwxyz0123456789_-";
+
+/// Names a user may not give a share or receive link: they read as the
+/// instance or its operators speaking (`/r/admin`, `/s/login`), which makes
+/// them useful for phishing other users of the same server. Sorted, so
+/// lookups can binary search; links that already use one keep working.
+const RESERVED: &[&str] = &[
+    "about",
+    "abuse",
+    "account",
+    "accounts",
+    "admin",
+    "administrator",
+    "api",
+    "app",
+    "assets",
+    "auth",
+    "billing",
+    "config",
+    "contact",
+    "dashboard",
+    "docs",
+    "download",
+    "downloads",
+    "files",
+    "health",
+    "help",
+    "home",
+    "info",
+    "login",
+    "logout",
+    "moderator",
+    "oauth",
+    "official",
+    "openapi",
+    "owner",
+    "palmr",
+    "palmyra",
+    "password",
+    "postmaster",
+    "profile",
+    "register",
+    "reset",
+    "root",
+    "security",
+    "settings",
+    "setup",
+    "share",
+    "shares",
+    "signin",
+    "signout",
+    "signup",
+    "staff",
+    "static",
+    "status",
+    "support",
+    "system",
+    "team",
+    "upload",
+    "uploads",
+    "user",
+    "users",
+    "verify",
+    "webmaster",
+    "www",
+];
 const UNBIASED_LIMIT: u8 = 228;
 
 impl Alias {
@@ -45,6 +110,11 @@ impl Alias {
     pub fn as_str(&self) -> &str {
         &self.0
     }
+
+    /// Whether a user may not choose this alias (see `RESERVED`).
+    pub fn is_reserved(&self) -> bool {
+        RESERVED.binary_search(&self.0.as_str()).is_ok()
+    }
 }
 
 fn symbol(byte: u8) -> Option<char> {
@@ -79,7 +149,25 @@ mod tests {
 
     use proptest::prelude::*;
 
-    use super::{symbol, Alias, InvalidAlias, ALPHABET, UNBIASED_LIMIT};
+    use super::{symbol, Alias, InvalidAlias, ALPHABET, RESERVED, UNBIASED_LIMIT};
+
+    #[test]
+    fn unit_reserved_aliases_are_sorted_unique_and_well_formed() {
+        assert!(RESERVED.windows(2).all(|pair| pair[0] < pair[1]));
+        for name in RESERVED {
+            let alias = Alias::parse(name).unwrap();
+            assert_eq!(alias.as_str(), *name);
+            assert!(alias.is_reserved(), "{name}");
+        }
+    }
+
+    #[test]
+    fn unit_reserved_aliases_ignore_case_and_match_whole_names() {
+        assert!(Alias::parse("Admin").unwrap().is_reserved());
+        assert!(Alias::parse("PALMYRA").unwrap().is_reserved());
+        assert!(!Alias::parse("admin-docs").unwrap().is_reserved());
+        assert!(!Alias::parse("clientex").unwrap().is_reserved());
+    }
 
     fn is_canonical(text: &str) -> bool {
         (Alias::MIN_LEN..=Alias::MAX_LEN).contains(&text.len())

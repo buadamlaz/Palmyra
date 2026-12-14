@@ -10,6 +10,7 @@ pub const FIELDS: &[Field] = &[
     Field::new("defaultLocale", "default_locale", Kind::Locale),
     Field::new("hideVersion", "show_version", Kind::InvertedFlag),
     Field::new("poweredByVisible", "powered_by_visible", Kind::Flag),
+    Field::new("showHomePage", "home_page_enabled", Kind::Flag),
 ];
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, ToSchema)]
@@ -23,6 +24,8 @@ pub struct GeneralSettings {
     pub default_locale: String,
     pub hide_version: bool,
     pub powered_by_visible: bool,
+    /// `/` shows the public home page; off, visitors land on the sign-in page.
+    pub show_home_page: bool,
 }
 
 impl From<&AppSettings> for GeneralSettings {
@@ -34,6 +37,7 @@ impl From<&AppSettings> for GeneralSettings {
             default_locale: general.default_locale.as_str().to_owned(),
             hide_version: !general.show_version,
             powered_by_visible: general.powered_by_visible,
+            show_home_page: general.home_page_enabled,
         }
     }
 }
@@ -59,4 +63,6 @@ pub struct GeneralPatch {
     pub hide_version: Option<bool>,
     #[schema(nullable = false)]
     pub powered_by_visible: Option<bool>,
+    #[schema(nullable = false)]
+    pub show_home_page: Option<bool>,
 }

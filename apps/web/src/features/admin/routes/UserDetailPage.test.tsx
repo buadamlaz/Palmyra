@@ -51,7 +51,7 @@ describe("user detail", () => {
       ],
     });
 
-    expect(screen.getByRole("heading", { level: 2, name: "Grace Hopper" })).toBeDefined();
+    expect(screen.getByRole("heading", { level: 1, name: "Grace Hopper" })).toBeDefined();
     expect(screen.getByText("@grace · grace@example.test")).toBeDefined();
     expect(within(section("user-identity")).getByLabelText("First name")).toHaveProperty(
       "value",
@@ -114,13 +114,27 @@ describe("user detail", () => {
     expect(within(section("user-account")).getByText(/no local password to reset/)).toBeDefined();
   });
 
+  test("the header is the app header: breadcrumb back to the users, the user as the title", async () => {
+    await openUser(GRACE_ID);
+
+    const header = screen.getByTestId("page-header");
+    expect(within(header).getByRole("heading", { level: 1, name: "Grace Hopper" })).toBeDefined();
+    const crumbs = within(header).getByRole("navigation");
+    expect(within(crumbs).getByRole("link", { name: "Users" }).getAttribute("href")).toBe(
+      "/admin/users",
+    );
+    expect(within(crumbs).getByText("Grace Hopper").closest("[aria-current=page]")).not.toBeNull();
+    expect(screen.queryByRole("link", { name: /All users/ })).toBeNull();
+  });
+
   test("an unknown user shows a not-found state inside the layout", async () => {
     renderAdmin("/admin/users/019a0000-0000-7000-8000-00000000ffff");
 
-    expect(await screen.findByRole("heading", { level: 2, name: "User not found" })).toBeDefined();
+    expect(await screen.findByRole("heading", { level: 1, name: "User not found" })).toBeDefined();
     expect(await screen.findByText("This user doesn't exist.")).toBeDefined();
     expect(screen.getByTestId("app-shell")).toBeDefined();
-    expect(screen.getByRole("link", { name: "← All users" }).getAttribute("href")).toBe(
+    const crumbs = within(screen.getByTestId("page-header")).getByRole("navigation");
+    expect(within(crumbs).getByRole("link", { name: "Users" }).getAttribute("href")).toBe(
       "/admin/users",
     );
   });
@@ -149,7 +163,7 @@ describe("identity edit", () => {
 
     expect(await within(identity).findByText("Identity saved.")).toBeDefined();
     expect(state.patchUserBodies).toEqual([{ firstName: "Grace M." }]);
-    expect(await screen.findByRole("heading", { level: 2, name: "Grace M. Hopper" })).toBeDefined();
+    expect(await screen.findByRole("heading", { level: 1, name: "Grace M. Hopper" })).toBeDefined();
   });
 
   test("a taken username is reported on the username field", async () => {
@@ -219,6 +233,7 @@ describe("activation, unlock and sessions", () => {
 
     await user.click(within(danger).getByRole("button", { name: "Deactivate user" }));
     const dialog = await findDialog("Deactivate Grace Hopper?");
+    expect(dialog.querySelector(".ant-modal-title svg.tabler-icon-ban")).not.toBeNull();
     expect(state.actions).toEqual([]);
     await user.click(within(dialog).getByRole("button", { name: "Deactivate" }));
 
@@ -537,7 +552,14 @@ describe("quota override", () => {
     });
     expect(state.quotaBodies.at(-1)).toEqual({ mode: "bytes", quotaBytes: 20 * GIB });
 
-    await user.click(within(storage()).getByRole("radio", { name: /Use the instance default/ }));
+    // The server has the body before it answers; the form stays locked until
+    // the answer arrives, so wait for it before choosing the next state.
+    const inherit = () =>
+      within(storage()).getByRole<HTMLInputElement>("radio", { name: /Use the instance default/ });
+    await waitFor(() => {
+      expect(inherit().disabled).toBe(false);
+    });
+    await user.click(inherit());
     await user.click(save());
     await waitFor(() => {
       expect(state.quotaBodies).toHaveLength(3);

@@ -18,6 +18,9 @@ export function bootstrapFixture(overrides: Partial<Bootstrap> = {}): Bootstrap 
     passwordLoginEnabled: true,
     providers: [],
     poweredByVisible: true,
+    // The server default is on; most tests exercise the sign-in flow from `/`,
+    // so they keep the home page off and the home page tests turn it on.
+    homePageEnabled: false,
     version: "0.1.0",
     publicUrl: null,
     accessScope: "public",
