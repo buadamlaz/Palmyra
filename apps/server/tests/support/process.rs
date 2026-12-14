@@ -1,3 +1,4 @@
+use std::ffi::OsString;
 use std::fs::File;
 use std::io::{self, Read};
 use std::net::{Ipv4Addr, TcpListener};
@@ -8,14 +9,20 @@ use std::time::{Duration, Instant};
 use anyhow::{bail, Context, Result};
 use rustix::process::{kill_process, Pid, Signal};
 
+use super::listener::{listens_on, BIND_FAILED};
+
 const TIMEOUT: Duration = Duration::from_secs(30);
 const TEXT_LIMIT: u64 = 1024 * 1024;
+// Fresh ports to try when another process took the chosen one first.
+const RELAUNCHES: u32 = 5;
 
 pub struct ServerProcess {
     child: Child,
     port: u16,
     errors: PathBuf,
     logs: PathBuf,
+    data_dir: PathBuf,
+    env: Vec<(String, OsString)>,
 }
 
 impl ServerProcess {
@@ -24,25 +31,20 @@ impl ServerProcess {
     }
 
     pub fn spawn_with(data_dir: &Path, env: &[(&str, &std::ffi::OsStr)]) -> Result<Self> {
-        let port = free_port()?;
+        let env: Vec<(String, OsString)> = env
+            .iter()
+            .map(|(name, value)| ((*name).to_owned(), (*value).to_owned()))
+            .collect();
         let errors = data_dir.with_extension("server.stderr");
         let logs = data_dir.with_extension("server.stdout");
-        let mut command = palmyra_command(data_dir, port);
-        for (name, value) in env {
-            command.env(name, value);
-        }
-        let child = command
-            .env("PALMYRA_LOG_LEVEL", "warn")
-            .stdin(Stdio::null())
-            .stdout(File::create(&logs)?)
-            .stderr(File::create(&errors)?)
-            .spawn()
-            .context("spawn palmyra serve")?;
+        let (child, port) = launch(data_dir, &env, &errors, &logs)?;
         Ok(Self {
             child,
             port,
             errors,
             logs,
+            data_dir: data_dir.to_path_buf(),
+            env,
         })
     }
 
@@ -69,14 +71,23 @@ impl ServerProcess {
 
     pub async fn wait_ready(&mut self) -> Result<()> {
         let deadline = Instant::now() + TIMEOUT;
+        let mut relaunches = 0;
         while Instant::now() < deadline {
             if let Some(status) = self.child.try_wait()? {
-                bail!(
-                    "palmyra exited before becoming ready: {status}; {}",
-                    read_text(&self.errors)?
-                );
+                let errors = read_text(&self.errors)?;
+                if relaunches < RELAUNCHES
+                    && (errors.contains(BIND_FAILED)
+                        || read_text(&self.logs)?.contains(BIND_FAILED))
+                {
+                    relaunches += 1;
+                    (self.child, self.port) =
+                        launch(&self.data_dir, &self.env, &self.errors, &self.logs)?;
+                    continue;
+                }
+                bail!("palmyra exited before becoming ready: {status}; {errors}");
             }
-            if self.is_ready().await {
+            // Only our own child's answer counts: see support/listener.rs.
+            if self.is_ready().await && listens_on(self.child.id(), self.port) {
                 return Ok(());
             }
             tokio::time::sleep(Duration::from_millis(50)).await;
@@ -105,6 +116,27 @@ impl Drop for ServerProcess {
             let _ = self.child.wait();
         }
     }
+}
+
+fn launch(
+    data_dir: &Path,
+    env: &[(String, OsString)],
+    errors: &Path,
+    logs: &Path,
+) -> Result<(Child, u16)> {
+    let port = free_port()?;
+    let mut command = palmyra_command(data_dir, port);
+    for (name, value) in env {
+        command.env(name, value);
+    }
+    let child = command
+        .env("PALMYRA_LOG_LEVEL", "warn")
+        .stdin(Stdio::null())
+        .stdout(File::create(logs)?)
+        .stderr(File::create(errors)?)
+        .spawn()
+        .context("spawn palmyra serve")?;
+    Ok((child, port))
 }
 
 pub fn palmyra_command(data_dir: &Path, port: u16) -> Command {

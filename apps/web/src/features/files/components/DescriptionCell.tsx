@@ -5,6 +5,8 @@ import { ErrorAlert } from "../../../shared/errors";
 import { useUpdateDescription } from "../api/mutations";
 import type { ListItem } from "../types";
 import { InlineEdit } from "./InlineEdit";
+import { UserText } from "../../../shared/ui/UserText";
+import { NoValue } from "../../../shared/ui/NoValue";
 
 export const DESCRIPTION_MAX_LENGTH = 1000;
 
@@ -19,6 +21,7 @@ export function DescriptionCell({ item }: { item: ListItem }) {
   const [editing, setEditing] = useState(false);
   const current = item.description ?? "";
 
+  const shown = update.isPending ? (update.variables.description ?? "") : current;
   return (
     <Flex vertical gap={token.marginXXS} style={{ minWidth: 0 }}>
       <InlineEdit
@@ -39,11 +42,7 @@ export function DescriptionCell({ item }: { item: ListItem }) {
             ellipsis={{ tooltip: current.length > 0 ? current : false }}
             style={{ minWidth: 0, opacity: update.isPending ? 0.5 : 1 }}
           >
-            {update.isPending
-              ? (update.variables.description ?? "—")
-              : current.length > 0
-                ? current
-                : "—"}
+            {shown.length > 0 ? <UserText>{shown}</UserText> : <NoValue />}
           </Typography.Text>
         }
       />

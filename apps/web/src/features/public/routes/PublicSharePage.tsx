@@ -2,13 +2,11 @@ import { useQueryClient } from "@tanstack/react-query";
 import {
   IconDownload,
   IconFolderOff,
-  IconLayoutGrid,
   IconLinkOff,
   IconLock,
   IconLockOpen,
   IconSearch,
   IconShare,
-  IconTable,
 } from "@tabler/icons-react";
 import {
   Breadcrumb,
@@ -17,7 +15,6 @@ import {
   Form,
   Input,
   type InputRef,
-  Segmented,
   Skeleton,
   Table,
   type TableColumnsType,
@@ -47,6 +44,10 @@ import {
 import { PasswordInput } from "../../../shared/ui/PasswordInput";
 import { GridTile } from "../../../shared/ui/GridTile";
 import { OpenFolderIcon } from "../../../shared/ui/OpenFolderIcon";
+import { type ViewMode, ViewToggle } from "../../../shared/ui/ViewToggle";
+import { UserText } from "../../../shared/ui/UserText";
+import { NoValue } from "../../../shared/ui/NoValue";
+import { ActionsHeader } from "../../../shared/ui/ActionsHeader";
 
 const ICON = { "aria-hidden": true, focusable: "false", width: 16, height: 16 } as const;
 
@@ -195,7 +196,6 @@ function PasswordGate({ share, alias }: { share: PublicShare; alias: string }) {
   );
 }
 
-type ViewMode = "table" | "grid";
 const VIEW_KEY = "palmyra.public.view";
 
 function readViewMode(): ViewMode {
@@ -288,7 +288,7 @@ function Listing({
   };
 
   const sizeOf = (item: PublicShareEntry) =>
-    item.sizeBytes === null ? "—" : formatBytes(item.sizeBytes, language);
+    item.sizeBytes === null ? <NoValue /> : formatBytes(item.sizeBytes, language);
 
   const actions = (item: PublicShareEntry) => (
     <Flex justify="end" gap={token.marginXXS}>
@@ -331,11 +331,11 @@ function Listing({
             open(item.id);
           }}
         >
-          {item.name}
+          <UserText>{item.name}</UserText>
         </ActionLink>
       ) : (
         <Typography.Text strong ellipsis title={item.name}>
-          {item.name}
+          <UserText>{item.name}</UserText>
         </Typography.Text>
       )}
     </Flex>
@@ -350,9 +350,11 @@ function Listing({
       responsive: ["lg"],
       render: (_, item) =>
         item.description === null ? (
-          <Typography.Text type="secondary">-</Typography.Text>
+          <NoValue />
         ) : (
-          <Typography.Text title={item.description}>{item.description}</Typography.Text>
+          <Typography.Text title={item.description}>
+            <UserText>{item.description}</UserText>
+          </Typography.Text>
         ),
     },
     {
@@ -378,7 +380,7 @@ function Listing({
     },
     {
       key: "actions",
-      title: <span style={{ display: "block", textAlign: "end" }}>{t("columns.actions")}</span>,
+      title: <ActionsHeader label={t("columns.actions")} />,
       width: 100,
       render: (_, item) => actions(item),
     },
@@ -452,7 +454,7 @@ function Listing({
                 {actions(item)}
               </Flex>
               <Typography.Text strong ellipsis style={{ display: "block", marginTop: 8 }}>
-                {item.name}
+                <UserText>{item.name}</UserText>
               </Typography.Text>
               <Typography.Text type="secondary" style={{ fontSize: token.fontSizeSM }}>
                 {item.kind === "folder" && item.sizeBytes === null ? t("folder") : sizeOf(item)}
@@ -531,7 +533,7 @@ function Listing({
           </Flex>
           {share.description === null ? null : (
             <Typography.Paragraph type="secondary" style={{ margin: 0, whiteSpace: "pre-line" }}>
-              {share.description}
+              <UserText>{share.description}</UserText>
             </Typography.Paragraph>
           )}
           <Flex gap={token.margin} wrap style={{ fontSize: token.fontSizeSM }}>
@@ -565,14 +567,16 @@ function Listing({
                   key: step.id,
                   title:
                     index === path.length - 1 ? (
-                      <span aria-current="page">{step.name}</span>
+                      <span aria-current="page">
+                        <UserText>{step.name}</UserText>
+                      </span>
                     ) : (
                       <ActionLink
                         onClick={() => {
                           open(step.id);
                         }}
                       >
-                        {step.name}
+                        <UserText>{step.name}</UserText>
                       </ActionLink>
                     ),
                 })),
@@ -589,16 +593,13 @@ function Listing({
                   setQuery(event.target.value);
                 }}
               />
-              <Segmented<ViewMode>
+              <ViewToggle
                 value={view}
                 onChange={(next) => {
                   setView(next);
                   rememberView(next);
                 }}
-                options={[
-                  { value: "table", icon: <IconTable {...ICON} />, title: t("view.table") },
-                  { value: "grid", icon: <IconLayoutGrid {...ICON} />, title: t("view.grid") },
-                ]}
+                labels={{ group: t("view.label"), table: t("view.table"), grid: t("view.grid") }}
               />
             </Flex>
           </Flex>

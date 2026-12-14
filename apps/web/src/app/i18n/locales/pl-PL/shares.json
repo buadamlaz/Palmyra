@@ -70,6 +70,7 @@
     "generate": "Generuj",
     "maxViews": "Limit wyświetleń",
     "maxDownloads": "Limit pobrań",
+    "maxDownloadsHelp": "Każdy plik liczy się raz na odwiedzającego: wznowienie lub ponowne pobranie w ciągu 12 godzin nie jest liczone ponownie. „Pobierz wszystko” liczy każdy plik w archiwum ZIP.",
     "alias": "Link",
     "aliasHelp": "Opcjonalnie: 3–64 liter, cyfr, _ lub -. Puste pole oznacza losowy link.",
     "aliasHelpEdit": "Zmiana sprawi, że stary link przestanie działać.",

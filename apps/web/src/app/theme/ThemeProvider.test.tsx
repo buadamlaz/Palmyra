@@ -7,6 +7,7 @@ import {
   type AccentKey,
   type Appearance,
   composeTheme,
+  focusRing,
   PALMYRA_GREEN,
   PALMYRA_PRIMARY_COLOR,
   PALMYRA_TOKENS,
@@ -178,7 +179,7 @@ describe("palmyra palette", () => {
   test("the Palmyra green switches to its dark variant with dark button text", () => {
     const light = composeTheme("light", { accent: "default", primaryColor: "#22812A" });
     expect(light.token?.colorPrimary).toBe(PALMYRA_GREEN.light.primary);
-    expect(light.components).toBeUndefined();
+    expect(light.components?.Button).toBeUndefined();
 
     const dark = composeTheme("dark", { accent: "default", primaryColor: PALMYRA_PRIMARY_COLOR });
     expect(dark.token?.colorPrimary).toBe(PALMYRA_GREEN.dark.primary);
@@ -190,7 +191,29 @@ describe("palmyra palette", () => {
     const dark = composeTheme("dark", { accent: "default", primaryColor: "#aa0000" });
     expect(dark.token?.colorPrimary).toBe("#aa0000");
     expect(dark.token?.colorLink).toBeUndefined();
-    expect(dark.components).toBeUndefined();
+    expect(dark.components).toEqual(focusRing("#aa0000"));
+  });
+
+  test("every field shares one brand-coloured focus ring", () => {
+    for (const [mode, primaryColor, primary] of [
+      ["light", PALMYRA_PRIMARY_COLOR, PALMYRA_GREEN.light.primary],
+      ["dark", PALMYRA_PRIMARY_COLOR, PALMYRA_GREEN.dark.primary],
+      ["light", "#aa0000", "#aa0000"],
+    ] as const) {
+      const config = composeTheme(mode, { accent: "default", primaryColor });
+      const ring = `0 0 0 2px ${primary}`;
+      expect(config.token?.controlOutlineWidth).toBe(2);
+      for (const field of ["Input", "InputNumber", "DatePicker", "Mentions"] as const) {
+        expect(config.components?.[field]).toEqual({
+          activeBorderColor: primary,
+          activeShadow: ring,
+        });
+      }
+      expect(config.components?.Select).toEqual({
+        activeBorderColor: primary,
+        activeOutlineColor: primary,
+      });
+    }
   });
 });
 

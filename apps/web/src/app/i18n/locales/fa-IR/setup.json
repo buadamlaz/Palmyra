@@ -17,6 +17,8 @@
   "password": "رمز عبور",
   "passwordHint": "دست‌کم {{minLength}} نویسه به کار ببرید.",
   "submit": "تکمیل راه‌اندازی",
+  "next": "بعدی",
+  "back": "بازگشت",
   "retry": "تلاش دوباره",
   "validation": {
     "required": "این فیلد الزامی است.",

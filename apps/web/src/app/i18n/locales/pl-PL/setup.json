@@ -17,6 +17,8 @@
   "password": "Hasło",
   "passwordHint": "Użyj co najmniej {{minLength}} znaków.",
   "submit": "Zakończ konfigurację",
+  "next": "Dalej",
+  "back": "Wstecz",
   "retry": "Spróbuj ponownie",
   "validation": {
     "required": "To pole jest wymagane.",

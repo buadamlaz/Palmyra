@@ -11,6 +11,7 @@ import { FormField } from "../../../shared/ui/FormField";
 import { useCreateInvite } from "../api/mutations";
 import { USER_ROLES, type CreatedInvite, type UserRole } from "../types";
 import { invalidFields, newIdempotencyKey, reportable } from "./feedback";
+import { DialogTitle } from "../../../shared/ui/DialogTitle";
 
 const ICON = { "aria-hidden": true, focusable: "false", width: 16, height: 16 } as const;
 
@@ -54,7 +55,7 @@ export function CreateInviteModal({
   return (
     <Modal
       open={open}
-      title={t("invites.create.title")}
+      title={<DialogTitle icon={IconLink}>{t("invites.create.title")}</DialogTitle>}
       onCancel={() => {
         if (!busy) {
           onClose();
@@ -188,7 +189,7 @@ function CreateInviteForm({ emailEnabled, onClose, onCreated, onBusy }: CreateIn
                 name="email"
                 control={control}
                 render={({ field }) => (
-                  <Input {...field} {...control_} type="email" autoComplete="off" />
+                  <Input dir="ltr" {...field} {...control_} type="email" autoComplete="off" />
                 )}
               />
             )}

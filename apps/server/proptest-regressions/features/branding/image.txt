@@ -1,0 +1,9 @@
+# Seeds for failure cases proptest has generated in the past. It is
+# automatically read and these particular cases re-run before any
+# novel cases are generated.
+#
+# It is recommended to check this file in to source control so that
+# everyone who runs the test benefits from these saved cases.
+cc 776445e21b8cc33cbe984602664c1f03cf1a4b225608d851b00a6407c07d8a14 # shrinks to (_, bytes, _, _) = (Webp, [82, 73, 70, 70, 22, 0, 0, 0, 87, 69, 66, 80, 86, 80, 56, 32, 10, 0, 0, 0, 16, 2, 0, 157, 1, 42, 1, 0, 1, 0], 1, 1), edits = [Insert(17113494068198383590, [0]), Truncate(2962553644257896528)]
+cc ca0c8cd33914379cfd05dd1a0ccffc4195fdf12ac1b0ba41bb637b55a610f3ae # shrinks to (kind, bytes, width, height) = (Webp, [82, 73, 70, 70, 17, 0, 0, 0, 87, 69, 66, 80, 86, 80, 56, 76, 5, 0, 0, 0, 47, 15, 0, 0, 2], 16, 2049)
+cc bac5a78272b0de3c8d7a611643a24fcc6e5922ea98ff667b5ec7f1d3ed7d2e69 # shrinks to (_, bytes, _, _) = (Png, [137, 80, 78, 71, 13, 10, 26, 10, 0, 0, 0, 13, 73, 72, 68, 82, 0, 0, 0, 16, 0, 0, 0, 1, 8, 6, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 73, 69, 78, 68, 174, 66, 96, 130], 16, 1), edits = [Overwrite(12956508624676028284, 16)]

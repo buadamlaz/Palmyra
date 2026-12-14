@@ -10,6 +10,7 @@
   "selected_other": "{{count}} geselecteerd",
   "grantLost": "Je toegang tot deze share is beëindigd. Open hem opnieuw om door te gaan.",
   "view": {
+    "label": "Weergave",
     "table": "Tabel",
     "grid": "Raster"
   },
@@ -102,5 +103,12 @@
       "text": "Geen van de bestanden is aangekomen. Bekijk de melding hieronder en probeer het opnieuw.",
       "retry": "Opnieuw proberen"
     }
+  },
+  "home": {
+    "titleLead": "Bestanden delen,",
+    "titleTail": "eenvoudig en veilig",
+    "description": "Verstuur en ontvang bestanden op je eigen server. Geen tracking, geen derden, geen limieten die jij niet hebt ingesteld.",
+    "signIn": "Inloggen",
+    "privacy": "Gebouwd met privacy in gedachten. Je bestanden voor upload zijn alleen toegankelijk voor degenen met de deel link. Altijd gratis en open source."
   }
 }

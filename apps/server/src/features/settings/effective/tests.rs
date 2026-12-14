@@ -94,7 +94,6 @@ impl Harness {
             Arc::new(clock.clone()),
             settings.clone(),
             Arc::new(KeyRing::new(&instance_key)),
-            &config.base_url,
         );
         Self {
             _root: root,

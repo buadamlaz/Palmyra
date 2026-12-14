@@ -49,7 +49,7 @@ One parser serves local and proxied S3 responses (`domain::http_range`):
 
 ## Content type and disposition
 
-* `Content-Type` is the type stored by the finalizer (extension, sniffed prefix and the hybrid policy of M07-T11). A value that is not a parseable media type is served as `application/octet-stream`. `X-Content-Type-Options: nosniff` is always present.
+* `Content-Type` is the stored type, which comes from the file name's extension alone: the finalizer sets it and a rename or a move that changes the name recomputes it. The bytes are never read to decide it (`domain::mime`). A value that is not a parseable media type is served as `application/octet-stream`. `X-Content-Type-Options: nosniff` is always present.
 * `Content-Disposition` comes only from `domain::content_disposition` (RFC 6266 with an ASCII `filename` fallback and an RFC 5987 `filename*`). The fallback is `[A-Za-z0-9._ -]` with everything else `_`, so `Relatório Anual (2026).pdf` becomes `Relatorio Anual _2026_.pdf`.
 * Every file is served as `attachment`, whatever its type and whatever the request asks for (R-025): Palmyra never renders a file on the application origin. Every response that carries a file is also sandboxed by its content-security policy, PDFs included.
 

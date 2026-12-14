@@ -216,7 +216,6 @@
     }
   },
   "detail": {
-    "back": "← Alle gebruikers",
     "loading": "Gebruiker laden…",
     "notFound": "Gebruiker niet gevonden",
     "failed": "Deze gebruiker kan niet worden geladen",
@@ -400,7 +399,8 @@
       "appDescription": "Beschrijving",
       "defaultLocale": "Standaardtaal",
       "showVersion": "Het Palmyra-versienummer tonen",
-      "poweredByVisible": "“Powered by Palmyra” tonen"
+      "poweredByVisible": "“Powered by Palmyra” tonen",
+      "showHomePage": "Startpagina tonen (uit: het adres opent het inloggen)"
     },
     "network": {
       "title": "Openbaar adres",
@@ -414,6 +414,7 @@
       "lanLockedHint": "Ingesteld door PALMYRA_LAN_ACCESS in de serveromgeving.",
       "lanHostnames": "Extra lokale namen",
       "lanHostnamesHint": "Namen zoals palmyra.lan die op je netwerk naar deze server leiden. Maximaal 10.",
+      "lanHostnamesForeign": "Geen gebruikelijke lokale naam: {{names}}. Voeg alleen namen toe waarvan jij of je netwerk de DNS beheert; voor andere namen geldt de bescherming tegen DNS-rebinding niet.",
       "invalidUrl": "Voer een adres zonder pad in, zoals https://files.example.com. Onversleuteld http is alleen toegestaan op het lokale netwerk.",
       "lockedError": "Het openbare adres wordt ingesteld door PALMYRA_BASE_URL en kan hier niet worden gewijzigd.",
       "confirm": {

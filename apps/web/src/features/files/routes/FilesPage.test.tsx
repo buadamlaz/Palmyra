@@ -216,6 +216,39 @@ describe("component_files_browser", () => {
     expect(within(table).queryByRole("textbox", { name: "New name for notes.pdf" })).toBeNull();
   });
 
+  test("a rename that changes the extension redraws the type icon", async () => {
+    const SHEET = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
+    let renamed = false;
+    const current = () =>
+      renamed ? { ...file("f1", "notes.xlsx"), contentType: SHEET } : file("f1", "notes.pdf");
+    server.use(
+      http.get("*/api/v1/files", () => HttpResponse.json(page([current()]))),
+      http.patch("*/api/v1/files/f1", () => {
+        renamed = true;
+        return HttpResponse.json(current());
+      }),
+    );
+    await renderPage();
+    const table = await screen.findByTestId("files-table");
+    const toneOf = (name: string) =>
+      within(table)
+        .getByText(name)
+        .closest("tr")
+        ?.querySelector("[data-tone]")
+        ?.getAttribute("data-tone");
+    expect(toneOf("notes.pdf")).toBe("pdf");
+
+    await userEvent.click(within(table).getByRole("button", { name: "Rename notes.pdf" }));
+    const input = within(table).getByRole("textbox", { name: "New name for notes.pdf" });
+    await userEvent.clear(input);
+    await userEvent.type(input, "notes.xlsx");
+    await userEvent.click(within(table).getByRole("button", { name: "Save" }));
+
+    await waitFor(() => {
+      expect(toneOf("notes.xlsx")).toBe("sheet");
+    });
+  });
+
   test("the cross cancels a rename without a request", async () => {
     listing();
     let calls = 0;
@@ -282,6 +315,8 @@ describe("component_files_browser", () => {
 
     const dialog = await screen.findByRole("dialog");
     expect(await within(dialog).findByText("Client share")).toBeDefined();
+    // As in Palmr v3, the title carries the action icon.
+    expect(dialog.querySelector(".ant-modal-title svg.tabler-icon-trash")).not.toBeNull();
     await userEvent.click(within(dialog).getByRole("button", { name: "Delete" }));
 
     await waitFor(() => {
@@ -350,6 +385,30 @@ describe("component_files_browser", () => {
     vi.restoreAllMocks();
   });
 
+  test("in a right-to-left language a name is isolated from the page direction", async () => {
+    listing();
+    await renderFeature(
+      <MemoryRouter initialEntries={["/files"]}>
+        <FilesPage header={(actions) => <div>{actions}</div>} />
+      </MemoryRouter>,
+      { locale: "he-IL" },
+    );
+    const table = await screen.findByTestId("files-table");
+    expect(within(table).getByText("notes.pdf").tagName).toBe("BDI");
+    expect(within(table).getByText("Projects").tagName).toBe("BDI");
+  });
+
+  test("the view switch and the search button are named for screen readers", async () => {
+    listing();
+    await renderPage();
+    await screen.findByTestId("files-table");
+
+    const group = screen.getByRole("radiogroup", { name: "View" });
+    expect(within(group).getByRole("radio", { name: "Table" })).toBeDefined();
+    expect(within(group).getByRole("radio", { name: "Grid" })).toBeDefined();
+    expect(screen.getByRole("button", { name: "Search" })).toBeDefined();
+  });
+
   test("the grid view is remembered", async () => {
     listing();
     window.localStorage.removeItem("files-view-mode");
@@ -373,6 +432,8 @@ describe("component_files_browser", () => {
     );
     expect(tones).toEqual(["folder", "pdf"]);
     expect(within(table).getByRole("columnheader", { name: "Description" })).toBeDefined();
+    // Screen readers name the actions column, as in every table.
+    expect(within(table).getByRole("columnheader", { name: "Actions" })).toBeDefined();
   });
 
   test("a description is edited in place and saved on Enter", async () => {

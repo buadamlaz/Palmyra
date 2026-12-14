@@ -1,3 +1,6 @@
+#[path = "support/listener.rs"]
+mod listener;
+
 use std::fs::{self, File};
 use std::io::{self, Read};
 use std::net::{Ipv4Addr, TcpListener, TcpStream};
@@ -16,6 +19,7 @@ const LOCK_FILE: &str = "runtime/instance.lock";
 const DATA_DIR_IN_USE: &str = "STARTUP_DATA_DIR_IN_USE";
 const EX_CONFIG: i32 = 78;
 const TIMEOUT: Duration = Duration::from_secs(30);
+const RELAUNCHES: u32 = 5;
 const TEXT_LIMIT: u64 = 1024 * 1024;
 
 struct Server {
@@ -23,13 +27,25 @@ struct Server {
     port: u16,
     logs: PathBuf,
     errors: PathBuf,
+    data_dir: PathBuf,
 }
 
 impl Server {
     fn spawn(data_dir: &Path, name: &str) -> Result<Self> {
-        let port = free_port()?;
         let logs = data_dir.with_extension(format!("{name}.stdout"));
         let errors = data_dir.with_extension(format!("{name}.stderr"));
+        let (child, port) = Self::launch(data_dir, &logs, &errors)?;
+        Ok(Self {
+            child,
+            port,
+            logs,
+            errors,
+            data_dir: data_dir.to_path_buf(),
+        })
+    }
+
+    fn launch(data_dir: &Path, logs: &Path, errors: &Path) -> Result<(Child, u16)> {
+        let port = free_port()?;
         let child = Command::new(env!("CARGO_BIN_EXE_palmyra"))
             .env_clear()
             .env("PALMYRA_DATA_DIR", data_dir)
@@ -39,31 +55,37 @@ impl Server {
             .env("PALMYRA_LOG_FORMAT", "json")
             .env("PALMYRA_LOG_LEVEL", "info")
             .stdin(Stdio::null())
-            .stdout(File::create(&logs)?)
-            .stderr(File::create(&errors)?)
+            .stdout(File::create(logs)?)
+            .stderr(File::create(errors)?)
             .spawn()
             .context("spawn palmyra")?;
-        Ok(Self {
-            child,
-            port,
-            logs,
-            errors,
-        })
+        Ok((child, port))
     }
 
     async fn wait_ready(&mut self) -> Result<()> {
-        let url = format!("http://127.0.0.1:{}/health/ready", self.port);
         let client = reqwest::Client::new();
         let deadline = Instant::now() + TIMEOUT;
+        let mut relaunches = 0;
         while Instant::now() < deadline {
             if let Some(status) = self.child.try_wait()? {
-                bail!(
-                    "palmyra exited before becoming ready: {status}; {}",
-                    read_text(&self.errors)?
-                );
+                let errors = read_text(&self.errors)?;
+                if relaunches < RELAUNCHES
+                    && (errors.contains(listener::BIND_FAILED)
+                        || read_text(&self.logs)?.contains(listener::BIND_FAILED))
+                {
+                    relaunches += 1;
+                    (self.child, self.port) =
+                        Self::launch(&self.data_dir, &self.logs, &self.errors)?;
+                    continue;
+                }
+                bail!("palmyra exited before becoming ready: {status}; {errors}");
             }
+            let url = format!("http://127.0.0.1:{}/health/ready", self.port);
             if let Ok(response) = client.get(&url).send().await {
-                if response.status() == reqwest::StatusCode::OK {
+                // Only our own child's answer counts: see support/listener.rs.
+                if response.status() == reqwest::StatusCode::OK
+                    && listener::listens_on(self.pid(), self.port)
+                {
                     return Ok(());
                 }
             }

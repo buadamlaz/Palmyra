@@ -216,7 +216,6 @@
     }
   },
   "detail": {
-    "back": "← सभी उपयोगकर्ता",
     "loading": "उपयोगकर्ता लोड हो रहा है…",
     "notFound": "उपयोगकर्ता नहीं मिला",
     "failed": "इस उपयोगकर्ता को लोड नहीं किया जा सका",
@@ -400,7 +399,8 @@
       "appDescription": "विवरण",
       "defaultLocale": "डिफ़ॉल्ट भाषा",
       "showVersion": "Palmyra का संस्करण नंबर दिखाएँ",
-      "poweredByVisible": "“Powered by Palmyra” दिखाएँ"
+      "poweredByVisible": "“Powered by Palmyra” दिखाएँ",
+      "showHomePage": "होम पेज दिखाएँ (बंद होने पर साइट का पता साइन-इन पेज खोलता है)"
     },
     "network": {
       "title": "सार्वजनिक पता",
@@ -414,6 +414,7 @@
       "lanLockedHint": "सर्वर एनवायरनमेंट में PALMYRA_LAN_ACCESS से तय होता है।",
       "lanHostnames": "अतिरिक्त स्थानीय नाम",
       "lanHostnamesHint": "palmyra.lan जैसे नाम जो आपके नेटवर्क पर इस सर्वर तक पहुँचते हैं। अधिकतम 10।",
+      "lanHostnamesForeign": "यह सामान्य स्थानीय नाम नहीं है: {{names}}. केवल वे नाम जोड़ें जिनका DNS आप या आपका नेटवर्क नियंत्रित करता है; किसी अन्य नाम पर DNS rebinding से सुरक्षा लागू नहीं होती।",
       "invalidUrl": "बिना पथ वाला पता दर्ज करें, जैसे https://files.example.com. बिना एन्क्रिप्शन वाला http केवल स्थानीय नेटवर्क पर अनुमत है।",
       "lockedError": "सार्वजनिक पता PALMYRA_BASE_URL द्वारा सेट है और इसे यहाँ बदला नहीं जा सकता।",
       "confirm": {

@@ -32,7 +32,6 @@ const SUBMIT_OUTSIDE_ACTIONS = new Set([
   "features/auth/components/NewPasswordForm.tsx",
   "features/auth/components/SecondFactorForm.tsx",
   "features/auth/components/RecentAuthModal.tsx",
-  "features/setup/components/SetupForm.tsx",
   "features/admin/components/CreateUserModal.tsx",
   "features/admin/components/CreateInviteModal.tsx",
   "features/public/routes/PublicSharePage.tsx",
@@ -51,6 +50,28 @@ function walk(dir) {
 
 function lineOf(text, index) {
   return text.slice(0, index).split("\n").length;
+}
+
+/**
+ * The `title={...}` value on the JSX tag opened at `from`, or null when the
+ * tag has none. Braces are counted, so `() =>` inside a prop does not end the tag.
+ */
+function modalTitle(text, from) {
+  let depth = 0;
+  for (let i = from; i < text.length; i += 1) {
+    const char = text[i];
+    if (char === "{") {
+      if (depth === 0 && /\btitle=$/.test(text.slice(Math.max(from, i - 6), i))) {
+        return text.slice(i + 1, i + 160);
+      }
+      depth += 1;
+    } else if (char === "}") {
+      depth -= 1;
+    } else if (char === ">" && depth === 0) {
+      return null;
+    }
+  }
+  return null;
 }
 
 function waived(lines, line) {
@@ -101,6 +122,40 @@ for (const path of walk(sourceRoot)) {
     for (const match of text.matchAll(/\bmaxWidth\s*:/g)) {
       report(match.index, "no maxWidth in a card with an action row (buttons must reach the card edge)");
     }
+  }
+
+  // 5. An address or e-mail field reads left to right in every language:
+  //    Arabic, Persian and Hebrew pages would otherwise right-align it and
+  //    scramble its punctuation while typing.
+  for (const match of text.matchAll(/<Input\b[^>]*?\b(?:type|inputMode)="(?:url|email)"/gs)) {
+    if (!/\bdir="ltr"/.test(match[0])) {
+      report(match.index, 'an url or e-mail <Input> needs dir="ltr"');
+    }
+  }
+
+  // 6. Every dialog title shows the action's icon, as in Palmr v3:
+  //    shared/ui/DialogTitle, or a shared dialog that draws it from an icon prop.
+  //    (The navigation drawers are menus, not dialogs.)
+  for (const match of text.matchAll(/<Modal\b/g)) {
+    const title = modalTitle(text, match.index + match[0].length);
+    if (title !== null && !/^\s*(?:\(\s*)?<DialogTitle\b/.test(title)) {
+      report(match.index, "a dialog title is <DialogTitle icon={...}> (shared/ui/DialogTitle)");
+    }
+  }
+
+  // 7. One mark for an empty value: shared/ui/NoValue (a quiet "—" that
+  //    screen readers announce as words), never a bare dash in the markup.
+  if (file.endsWith(".tsx") && file !== "shared/ui/NoValue.tsx") {
+    for (const match of text.matchAll(/(?:\?\?|[?:])\s*["'][-\u2013\u2014]["']|>\s*[-\u2013\u2014]\s*</g)) {
+      report(match.index, "an empty value is <NoValue /> (shared/ui/NoValue), not a bare dash");
+    }
+  }
+
+  // 8. A row-actions column header is <ActionsHeader> (read, never drawn,
+  //    never clipped): not an empty span with an aria-label, which screen
+  //    readers skip, nor a visible word squeezed into the narrow column.
+  for (const match of text.matchAll(/key:\s*"actions",\s*title:(?!\s*<ActionsHeader\b)/g)) {
+    report(match.index, "a row-actions column title is <ActionsHeader label={...} /> (shared/ui/ActionsHeader)");
   }
 }
 

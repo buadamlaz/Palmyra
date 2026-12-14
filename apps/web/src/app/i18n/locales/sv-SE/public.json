@@ -10,6 +10,7 @@
   "selected_other": "{{count}} valda",
   "grantLost": "Din åtkomst till den här delningen har upphört. Öppna den igen för att fortsätta.",
   "view": {
+    "label": "Vy",
     "table": "Tabell",
     "grid": "Rutnät"
   },
@@ -102,5 +103,12 @@
       "text": "Ingen av filerna kom fram. Läs meddelandet nedan och försök igen.",
       "retry": "Försök igen"
     }
+  },
+  "home": {
+    "titleLead": "Fildelning,",
+    "titleTail": "enkel och säker",
+    "description": "Skicka och ta emot filer på din egen server. Ingen spårning, inga tredje parter, inga gränser du inte har satt.",
+    "signIn": "Logga in",
+    "privacy": "Byggd med integritet i åtanke. Dina filer är endast tillgängliga för de med delningslänken före uppladdning. För alltid gratis och öppen källkod."
   }
 }

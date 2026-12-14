@@ -1,7 +1,9 @@
 import { cleanup, configure } from "@testing-library/react";
+import { HttpNetworkFrame } from "msw/experimental";
 import { afterAll, afterEach, beforeAll } from "vitest";
 import { resetBrandingRevision } from "../shared/api/brandingRevision";
 import { resetPublicUrl } from "../shared/api/publicOrigin";
+import { resetVisitorPreferences } from "../app/bootstrap/visitorPreferences";
 import { server } from "./server";
 
 // jsdom implements neither matchMedia nor ResizeObserver, and Ant Design's
@@ -57,11 +59,16 @@ const unhandled: string[] = [];
 
 beforeAll(() => {
   server.listen({
-    onUnhandledRequest: (request, print) => {
-      unhandled.push(`${request.method} ${new URL(request.url).pathname}`);
-      // Fail the request at once, as the "error" strategy does, instead of
-      // letting it reach the real network.
-      print.error();
+    onUnhandledFrame: ({ frame, defaults }) => {
+      unhandled.push(
+        frame instanceof HttpNetworkFrame
+          ? `${frame.data.request.method} ${new URL(frame.data.request.url).pathname}`
+          : `${frame.protocol} frame`,
+      );
+      defaults.error();
+      // The defaults only print; rejecting fails the request at once, as the
+      // "error" strategy does, instead of letting it reach the real network.
+      throw new Error("Unhandled request in a test");
     },
   });
 });
@@ -71,6 +78,7 @@ afterEach(() => {
   server.resetHandlers();
   resetPublicUrl();
   resetBrandingRevision();
+  resetVisitorPreferences();
   if (unhandled.length > 0) {
     const requests = unhandled.splice(0).join(", ");
     throw new Error(`Unhandled requests: ${requests}`);

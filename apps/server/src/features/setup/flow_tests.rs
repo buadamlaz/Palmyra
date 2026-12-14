@@ -95,7 +95,6 @@ impl Stack {
             Arc::new(clock.clone()),
             settings.handle(),
             settings.keys(),
-            &config.base_url,
         );
         let setup = SetupService::new(
             pools.clone(),

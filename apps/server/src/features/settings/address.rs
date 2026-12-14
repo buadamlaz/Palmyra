@@ -7,6 +7,7 @@
 
 use std::sync::Arc;
 
+use arc_swap::ArcSwapOption;
 use url::Url;
 
 use super::model::AppSettings;
@@ -19,6 +20,15 @@ pub struct PublicAddress {
     settings: SettingsHandle,
     /// `PALMYRA_LAN_ACCESS`, which wins over the stored setting.
     lan_access: Option<bool>,
+    /// The last snapshot and the settings it was built from: every request
+    /// classifies its host against it, so it is rebuilt only when the
+    /// settings change, not copied per request.
+    cache: Arc<ArcSwapOption<CachedSnapshot>>,
+}
+
+struct CachedSnapshot {
+    source: Arc<AppSettings>,
+    snapshot: Arc<AddressSnapshot>,
 }
 
 impl std::fmt::Debug for PublicAddress {
@@ -49,13 +59,16 @@ impl PublicAddress {
             operator: Arc::new(operator),
             settings,
             lan_access: None,
+            cache: Arc::new(ArcSwapOption::empty()),
         }
     }
 
     /// Applies `PALMYRA_LAN_ACCESS`: when set it decides local network access.
     #[must_use]
-    pub const fn with_lan_access(mut self, lan_access: Option<bool>) -> Self {
+    pub fn with_lan_access(mut self, lan_access: Option<bool>) -> Self {
         self.lan_access = lan_access;
+        // A snapshot built without the override must not be reused.
+        self.cache = Arc::new(ArcSwapOption::empty());
         self
     }
 
@@ -97,9 +110,24 @@ impl PublicAddress {
             .unwrap_or_else(|| self.operator.url().clone())
     }
 
-    pub fn snapshot(&self) -> AddressSnapshot {
+    /// The address as it stands, shared until the settings change.
+    pub fn snapshot(&self) -> Arc<AddressSnapshot> {
         let settings = self.settings.load();
-        let configured = configured(&self.operator, &settings);
+        if let Some(cached) = self.cache.load().as_ref() {
+            if Arc::ptr_eq(&cached.source, &settings) {
+                return Arc::clone(&cached.snapshot);
+            }
+        }
+        let snapshot = Arc::new(self.build(&settings));
+        self.cache.store(Some(Arc::new(CachedSnapshot {
+            source: settings,
+            snapshot: Arc::clone(&snapshot),
+        })));
+        snapshot
+    }
+
+    fn build(&self, settings: &AppSettings) -> AddressSnapshot {
+        let configured = configured(&self.operator, settings);
         AddressSnapshot {
             effective: configured
                 .clone()
@@ -204,5 +232,30 @@ mod tests {
             Some("https://files.example.com")
         );
         assert!(!snapshot.lan_access_enabled);
+    }
+
+    #[test]
+    fn snapshot_is_shared_until_the_settings_change() {
+        let handle = SettingsHandle::new(AppSettings::defaults());
+        let address = PublicAddress::new(operator(&[]), handle.clone());
+        let first = address.snapshot();
+        assert!(std::sync::Arc::ptr_eq(&first, &address.snapshot()));
+        assert!(std::sync::Arc::ptr_eq(&first, &address.clone().snapshot()));
+
+        let mut changed = AppSettings::defaults();
+        changed.general.lan_hostnames = vec!["nas.home".to_owned()];
+        handle.replace_for_test(changed);
+        let second = address.snapshot();
+        assert!(!std::sync::Arc::ptr_eq(&first, &second));
+        assert_eq!(second.lan_hostnames, ["nas.home"]);
+    }
+
+    #[test]
+    fn lan_access_override_is_not_served_from_an_earlier_snapshot() {
+        let address =
+            PublicAddress::new(operator(&[]), SettingsHandle::new(AppSettings::defaults()));
+        let before = address.snapshot().lan_access_enabled;
+        let forced = address.with_lan_access(Some(!before));
+        assert_eq!(forced.snapshot().lan_access_enabled, !before);
     }
 }

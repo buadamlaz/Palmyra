@@ -2354,7 +2354,7 @@ export interface components {
         AdminUserItem: {
             counts: components["schemas"]["AdminUserCounts"];
             createdAt: string;
-            effectiveQuotaBytes: null | components["schemas"]["ByteCount"];
+            effectiveQuotaBytes: components["schemas"]["ByteCount"] | null;
             email: string;
             firstName: string;
             hasLocalPassword: boolean;
@@ -2367,7 +2367,7 @@ export interface components {
             lastName: string;
             mustChangePassword: boolean;
             pendingEmail: string | null;
-            quotaBytes: null | components["schemas"]["ByteCount"];
+            quotaBytes: components["schemas"]["ByteCount"] | null;
             /** @example admin */
             role: string;
             twoFactorEnabled: boolean;
@@ -2377,14 +2377,14 @@ export interface components {
         AdminUserQuota: {
             /** @description `true` when the effective cap is below the bytes the user already holds. */
             belowCurrentUsage: boolean;
-            effectiveQuotaBytes: null | components["schemas"]["ByteCount"];
-            instanceDefaultQuotaBytes: null | components["schemas"]["ByteCount"];
+            effectiveQuotaBytes: components["schemas"]["ByteCount"] | null;
+            instanceDefaultQuotaBytes: components["schemas"]["ByteCount"] | null;
             /**
              * @description `inherit`, `unlimited` or `bytes`.
              * @example bytes
              */
             mode: string;
-            quotaBytes: null | components["schemas"]["ByteCount"];
+            quotaBytes: components["schemas"]["ByteCount"] | null;
         };
         AffectedShare: {
             alias: string;
@@ -2498,6 +2498,8 @@ export interface components {
             defaultLocale: string;
             /** @description Versioned with `?v=` while an uploaded logo is active. */
             faviconUrl: string | null;
+            /** @description `/` shows the public home page to visitors (else the sign-in page). */
+            homePageEnabled: boolean;
             /** @description Versioned with `?v=` while an uploaded logo is active. */
             logoUrl: string | null;
             passwordLoginEnabled: boolean;
@@ -2638,7 +2640,7 @@ export interface components {
             expiresAt: string;
             id: string;
             /**
-             * @description The one-time invite link, built from the configured public base URL.
+             * @description The one-time invite link, built from the public address (the `public_url` setting, or `PALMYRA_BASE_URL` when set).
              * @example https://palmyra.example.com/invite/9f3c…
              */
             inviteUrl: string;
@@ -2662,7 +2664,7 @@ export interface components {
             allowEmailLinking?: boolean | null;
             /** @description Defaults to `false`. Auto-provisioned accounts are always role `user`. */
             autoProvision?: boolean | null;
-            claimMapping?: null | components["schemas"]["ClaimMappingRequest"];
+            claimMapping?: components["schemas"]["ClaimMappingRequest"] | null;
             clientId: string;
             /**
              * Format: password
@@ -2673,13 +2675,13 @@ export interface components {
             displayName: string;
             /** @description Defaults to `false`. */
             enabled?: boolean | null;
-            endpoints?: null | components["schemas"]["EndpointsRequest"];
+            endpoints?: components["schemas"]["EndpointsRequest"] | null;
             /**
              * @description OIDC only. Discovery runs from `<issuerUrl>/.well-known/openid-configuration`, and the document's `issuer` must equal this value exactly.
              * @example https://sso.example.com/application/o/palmyra/
              */
             issuerUrl?: string | null;
-            preset?: null | components["schemas"]["Preset"];
+            preset?: components["schemas"]["Preset"] | null;
             protocol: components["schemas"]["Protocol"];
             /**
              * @description An OIDC provider must request `openid`.
@@ -2700,7 +2702,7 @@ export interface components {
              * @description Defaults to the end of the list.
              */
             sortOrder?: number | null;
-            tokenAuthMethod?: null | components["schemas"]["TokenAuthMethod"];
+            tokenAuthMethod?: components["schemas"]["TokenAuthMethod"] | null;
         };
         CreateReverseShareRequest: {
             /** @description Custom link segment, 3 to 64 of `A-Z a-z 0-9 _ -`, stored lowercase. */
@@ -2708,8 +2710,8 @@ export interface components {
             /** @description Up to 50 extensions such as `pdf` or `.JPG`; stored lowercase without the dot. */
             allowedExtensions?: string[] | null;
             description?: string | null;
-            descriptionField?: null | components["schemas"]["FieldPolicy"];
-            emailField?: null | components["schemas"]["FieldPolicy"];
+            descriptionField?: components["schemas"]["FieldPolicy"] | null;
+            emailField?: components["schemas"]["FieldPolicy"] | null;
             /**
              * @description Absent or `null`: the administrator's default lifetime, if any.
              * @example 2026-12-17T12:00:00.000Z
@@ -2717,7 +2719,7 @@ export interface components {
             expiresAt?: string | null;
             /** @description Default `true`. */
             isActive?: boolean | null;
-            layout?: null | components["schemas"]["ReverseShareLayout"];
+            layout?: components["schemas"]["ReverseShareLayout"] | null;
             /**
              * Format: int64
              * @description Absent uses the administrator's default.
@@ -2735,7 +2737,7 @@ export interface components {
              */
             maxTotalBytes?: number | null;
             name?: string | null;
-            nameField?: null | components["schemas"]["FieldPolicy"];
+            nameField?: components["schemas"]["FieldPolicy"] | null;
             /** @description Email the owner when an uploader finishes. Absent uses the administrator's default. */
             notifyOwner?: boolean | null;
             /** @description 8 to 256 characters. Stored only as an Argon2id hash. */
@@ -3033,7 +3035,7 @@ export interface components {
             /** @description Breadth-first by level, then by normalized name, then by id. A parent always precedes its children. */
             nodes: components["schemas"]["FolderTreeNode"][];
             truncated: boolean;
-            truncationPoint: null | components["schemas"]["TruncationPoint"];
+            truncationPoint: components["schemas"]["TruncationPoint"] | null;
         };
         FolderTreeNode: {
             /** @description `true` when the folder has at least one child folder, whether or not it is part of this response. */
@@ -3061,6 +3063,7 @@ export interface components {
             defaultLocale?: string;
             hideVersion?: boolean;
             poweredByVisible?: boolean;
+            showHomePage?: boolean;
         };
         GeneralSettings: {
             /** @example Self-hosted file transfer */
@@ -3071,47 +3074,53 @@ export interface components {
             defaultLocale: string;
             hideVersion: boolean;
             poweredByVisible: boolean;
+            /** @description `/` shows the public home page; off, visitors land on the sign-in page. */
+            showHomePage: boolean;
         };
         /** @enum {string} */
         HealthDataPlane: "direct" | "proxied";
         HealthLive: {
             status: components["schemas"]["HealthLiveStatus"];
-            version: string;
+            /** @description The server version; omitted when the administrator hides it (General settings, "Hide version"). */
+            version?: string | null;
         };
         /** @enum {string} */
         HealthLiveStatus: "ok";
         HealthNotReady: {
-            reason?: null | components["schemas"]["HealthReason"];
+            reason?: components["schemas"]["HealthReason"] | null;
             status: components["schemas"]["HealthNotReadyStatus"];
-            version: string;
+            /** @description The server version; omitted when the administrator hides it (General settings, "Hide version"). */
+            version?: string | null;
         };
         /** @enum {string} */
         HealthNotReadyStatus: "not_ready";
         HealthReady: {
-            dataPlane?: null | components["schemas"]["HealthDataPlane"];
-            database?: null | components["schemas"]["DatabaseHealthStatus"];
-            migrations?: null | components["schemas"]["MigrationHealthStatus"];
+            dataPlane?: components["schemas"]["HealthDataPlane"] | null;
+            database?: components["schemas"]["DatabaseHealthStatus"] | null;
+            migrations?: components["schemas"]["MigrationHealthStatus"] | null;
             /**
              * Format: int64
              * @description The largest object the proxied data plane accepts; present only when `dataPlane` is `proxied`.
              */
             proxyCeilingBytes?: number | null;
             status: components["schemas"]["HealthReadyStatus"];
-            storage?: null | components["schemas"]["StorageHealthStatus"];
-            version: string;
+            storage?: components["schemas"]["StorageHealthStatus"] | null;
+            /** @description The server version; omitted when the administrator hides it (General settings, "Hide version"). */
+            version?: string | null;
         };
         /** @enum {string} */
         HealthReadyStatus: "ready";
         /** @enum {string} */
         HealthReason: "storage_down" | "storage_unreachable" | "database_not_writable" | "database_unavailable" | "migrations_pending";
         HealthSummary: {
-            database?: null | components["schemas"]["DatabaseHealthStatus"];
+            database?: components["schemas"]["DatabaseHealthStatus"] | null;
             live: boolean;
             ready: boolean;
-            reason?: null | components["schemas"]["HealthReason"];
+            reason?: components["schemas"]["HealthReason"] | null;
             status: components["schemas"]["HealthSummaryStatus"];
-            storage?: null | components["schemas"]["StorageHealthStatus"];
-            version: string;
+            storage?: components["schemas"]["StorageHealthStatus"] | null;
+            /** @description The server version; omitted when the administrator hides it (General settings, "Hide version"). */
+            version?: string | null;
         };
         /** @enum {string} */
         HealthSummaryStatus: "ok" | "degraded" | "not_ready";
@@ -3232,7 +3241,7 @@ export interface components {
         };
         MeResponse: {
             capabilities: components["schemas"]["MeCapabilities"];
-            restriction: null | components["schemas"]["RestrictionName"];
+            restriction: components["schemas"]["RestrictionName"] | null;
             session: components["schemas"]["MeSession"];
             user: components["schemas"]["MeUser"];
         };
@@ -3442,7 +3451,7 @@ export interface components {
             items: {
                 counts: components["schemas"]["AdminUserCounts"];
                 createdAt: string;
-                effectiveQuotaBytes: null | components["schemas"]["ByteCount"];
+                effectiveQuotaBytes: components["schemas"]["ByteCount"] | null;
                 email: string;
                 firstName: string;
                 hasLocalPassword: boolean;
@@ -3455,7 +3464,7 @@ export interface components {
                 lastName: string;
                 mustChangePassword: boolean;
                 pendingEmail: string | null;
-                quotaBytes: null | components["schemas"]["ByteCount"];
+                quotaBytes: components["schemas"]["ByteCount"] | null;
                 /** @example admin */
                 role: string;
                 twoFactorEnabled: boolean;
@@ -3576,7 +3585,10 @@ export interface components {
                 linkedUserCount: number;
                 preset: components["schemas"]["Preset"];
                 protocol: components["schemas"]["Protocol"];
-                /** @description Derived from `PALMYRA_BASE_URL`; register exactly this value at the identity provider. */
+                /**
+                 * @description Derived from the public address (the `public_url` setting, or `PALMYRA_BASE_URL` when set); register exactly this value at the
+                 *     identity provider.
+                 */
                 readonly redirectUri: string;
                 scopes: string[];
                 slug: string;
@@ -3724,7 +3736,7 @@ export interface components {
                 /** Format: int32 */
                 completedFileCount: number;
                 createdAt: string;
-                error: null | components["schemas"]["TransferItemError"];
+                error: components["schemas"]["TransferItemError"] | null;
                 expiresAt: string;
                 /** Format: int32 */
                 fileCount: number;
@@ -3868,7 +3880,10 @@ export interface components {
             linkedUserCount: number;
             preset: components["schemas"]["Preset"];
             protocol: components["schemas"]["Protocol"];
-            /** @description Derived from `PALMYRA_BASE_URL`; register exactly this value at the identity provider. */
+            /**
+             * @description Derived from the public address (the `public_url` setting, or `PALMYRA_BASE_URL` when set); register exactly this value at the
+             *     identity provider.
+             */
             readonly redirectUri: string;
             scopes: string[];
             slug: string;
@@ -4025,7 +4040,7 @@ export interface components {
             name: string;
         };
         PublicShareListing: {
-            folder: null | components["schemas"]["PublicShareFolder"];
+            folder: components["schemas"]["PublicShareFolder"] | null;
             /**
              * @description Root items in the order they were added; in a folder, subfolders
              *     first, then files, each by name.
@@ -4152,7 +4167,7 @@ export interface components {
             email: string;
             id: string;
             invitedAt: string;
-            lastSendState: null | components["schemas"]["LinkMailState"];
+            lastSendState: components["schemas"]["LinkMailState"] | null;
             /** @description When the last invitation mail was queued; `null` when none was. */
             lastSentAt: string | null;
             /** Format: int64 */
@@ -4388,7 +4403,7 @@ export interface components {
             id: string;
             /** @description When the last mail was queued; `null` when none was. */
             lastNotifiedAt: string | null;
-            lastNotifyState: null | components["schemas"]["LinkMailState"];
+            lastNotifyState: components["schemas"]["LinkMailState"] | null;
             /** Format: int64 */
             notifyCount: number;
         };
@@ -4481,7 +4496,7 @@ export interface components {
              * @example ada@example.com
              */
             to: string;
-            useUnsavedSettings?: null | components["schemas"]["SmtpUnsavedSettings"];
+            useUnsavedSettings?: components["schemas"]["SmtpUnsavedSettings"] | null;
         };
         SmtpTestResult: {
             /** Format: int64 */
@@ -4581,7 +4596,7 @@ export interface components {
             /** Format: int32 */
             attempts: number;
             clientId: string;
-            error: null | components["schemas"]["TransferItemError"];
+            error: components["schemas"]["TransferItemError"] | null;
             /** @description The resulting file. Non-null only once the item is `completed` and its file row exists. */
             fileId: string | null;
             itemId: string;
@@ -4589,8 +4604,8 @@ export interface components {
             protocol: components["schemas"]["TransferProtocol"];
             /** @description The full relative path including the name; `null` for a file placed directly in the target folder. */
             relativePath: string | null;
-            s3?: null | components["schemas"]["TransferS3Plan"];
-            sizeBytes: null | components["schemas"]["ByteCount"];
+            s3?: components["schemas"]["TransferS3Plan"] | null;
+            sizeBytes: components["schemas"]["ByteCount"] | null;
             /** @description `created` is the durable `pending` state: planned, with no protocol resource yet. */
             state: components["schemas"]["TransferItemState"];
             /**
@@ -4600,7 +4615,7 @@ export interface components {
              *     which names the owner already received.
              */
             storedName?: string | null;
-            tus?: null | components["schemas"]["TransferTusPlan"];
+            tus?: components["schemas"]["TransferTusPlan"] | null;
             /** @description Persisted, authoritative progress. It is `0` until a protocol resource records bytes. */
             uploadedBytes: components["schemas"]["ByteCount"];
         };
@@ -4633,7 +4648,7 @@ export interface components {
              * @description The planned part count. `null` while the size is unknown.
              */
             partCount: number | null;
-            partSizeBytes: null | components["schemas"]["ByteCount"];
+            partSizeBytes: components["schemas"]["ByteCount"] | null;
             /** Format: int32 */
             presignTtlSeconds: number;
         };
@@ -4643,7 +4658,7 @@ export interface components {
             /** Format: int32 */
             completedFileCount: number;
             createdAt: string;
-            error: null | components["schemas"]["TransferItemError"];
+            error: components["schemas"]["TransferItemError"] | null;
             expiresAt: string;
             /** Format: int32 */
             fileCount: number;
@@ -4657,7 +4672,7 @@ export interface components {
         };
         TransferSessionView: {
             createdAt: string;
-            error: null | components["schemas"]["TransferItemError"];
+            error: components["schemas"]["TransferItemError"] | null;
             expiresAt: string;
             files: components["schemas"]["TransferFileView"][];
             id: string;
@@ -5228,7 +5243,7 @@ export interface operations {
             path?: never;
             cookie?: never;
         };
-        /** @description The body carries no URL of any kind: the invite link is always the configured public base URL plus `/invite/{token}`. */
+        /** @description The body carries no URL of any kind: the invite link is always the public address (the `public_url` setting, or `PALMYRA_BASE_URL` when set) plus `/invite/{token}`. */
         requestBody: {
             content: {
                 "application/json": components["schemas"]["CreateInviteRequest"];
@@ -7495,7 +7510,7 @@ export interface operations {
             };
             cookie?: never;
         };
-        /** @description The new address is normalized with the canonical identity rules. It becomes the user's pending address; the current address stays canonical and keeps working for sign-in until the new one is verified. A previous pending change of the same user is replaced and its verification link stops working. The link is built from the configured public base URL only. */
+        /** @description The new address is normalized with the canonical identity rules. It becomes the user's pending address; the current address stays canonical and keeps working for sign-in until the new one is verified. A previous pending change of the same user is replaced and its verification link stops working. The link is built from the public address (the `public_url` setting, or `PALMYRA_BASE_URL` when set) only. */
         requestBody: {
             content: {
                 "application/json": components["schemas"]["ChangeEmailRequest"];
@@ -8896,7 +8911,7 @@ export interface operations {
             path?: never;
             cookie?: never;
         };
-        /** @description `identifier` is an e-mail address or a username. The body carries no URL of any kind: the e-mailed link is always the configured public base URL plus `/reset-password/{token}`. */
+        /** @description `identifier` is an e-mail address or a username. The body carries no URL of any kind: the e-mailed link is always the public address (the `public_url` setting, or `PALMYRA_BASE_URL` when set) plus `/reset-password/{token}`. */
         requestBody: {
             content: {
                 "application/json": components["schemas"]["ForgotPasswordRequest"];
@@ -10447,7 +10462,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description The whole file, streamed with an exact `Content-Length` and no content encoding. `Content-Type` is the server-detected type stored at upload, `X-Content-Type-Options: nosniff` is always present, and the response is `Cache-Control: private, no-cache` with a strong `ETag`. */
+            /** @description The whole file, streamed with an exact `Content-Length` and no content encoding. `Content-Type` is the type of the file name's extension, stored when the file is uploaded or renamed (the bytes are never inspected), `X-Content-Type-Options: nosniff` is always present, and the response is `Cache-Control: private, no-cache` with a strong `ETag`. */
             200: {
                 headers: {
                     /** @description `bytes`. */
@@ -17312,7 +17327,7 @@ export interface operations {
                 headers: {
                     /** @description `no-store`. */
                     "Cache-Control"?: string;
-                    /** @description Absolute URL of the upload, built from the configured public base URL. */
+                    /** @description Absolute URL of the upload, built from the public address (the `public_url` setting, or `PALMYRA_BASE_URL` when set). */
                     Location?: string;
                     /** @description `1.0.0`. */
                     "Tus-Resumable"?: string;

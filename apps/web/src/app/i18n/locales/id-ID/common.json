@@ -61,5 +61,10 @@
   },
   "search": {
     "submit": "Cari"
+  },
+  "noValue": "Tidak ada nilai",
+  "publicHeader": {
+    "signIn": "Masuk",
+    "dashboard": "Ke dasbor"
   }
 }

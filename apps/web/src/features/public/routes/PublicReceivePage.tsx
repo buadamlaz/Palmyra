@@ -1,10 +1,15 @@
 import {
   IconCircleCheck,
+  IconClock,
   IconCloudUpload,
+  IconDatabase,
+  IconFileCheck,
+  IconFiles,
   IconInbox,
   IconLinkOff,
   IconLock,
   IconRefresh,
+  IconRuler,
   IconX,
 } from "@tabler/icons-react";
 import {
@@ -34,6 +39,9 @@ import {
   useStartUpload,
 } from "../api/receive";
 import { PasswordInput } from "../../../shared/ui/PasswordInput";
+import { UserText } from "../../../shared/ui/UserText";
+import { glassSurface, useOnPublicPhoto, usePublicPhoto } from "../../../shared/ui/publicFrame";
+import backdropPhoto from "../receive-backdrop.webp";
 
 const ICON = { "aria-hidden": true, focusable: "false", width: 16, height: 16 } as const;
 
@@ -56,68 +64,44 @@ interface Picked {
   problem: string | null;
 }
 
+/** One limit of the link, shown as its own piece. */
+interface Rule {
+  key: string;
+  icon: typeof IconClock;
+  text: string;
+  /** Only the list of accepted types may break inside itself. */
+  wraps?: boolean;
+}
+
 function statusOf(error: unknown): number | null {
   return error instanceof ApiError ? error.status : null;
 }
 
 function Panel({ children, testId }: { children: ReactNode; testId: string }) {
   const { token } = theme.useToken();
+  // Over the photo the card is frosted glass (WeTransfer style), a bit narrower.
+  const onPhoto = useOnPublicPhoto();
   return (
     <section
       data-testid={testId}
+      data-surface={onPhoto ? "glass" : "card"}
       style={{
         width: "100%",
-        maxWidth: 640,
+        maxWidth: onPhoto ? 520 : 640,
         boxSizing: "border-box",
-        background: token.colorBgContainer,
-        border: `${String(token.lineWidth)}px ${token.lineType} ${token.colorBorderSecondary}`,
+        ...(onPhoto
+          ? { ...glassSurface(token, 78), boxShadow: "0 24px 64px rgba(0, 0, 0, 0.45)" }
+          : {
+              background: token.colorBgContainer,
+              border: `${String(token.lineWidth)}px ${token.lineType} ${token.colorBorderSecondary}`,
+              boxShadow: token.boxShadowTertiary,
+            }),
         borderRadius: token.borderRadiusLG * 1.5,
-        boxShadow: token.boxShadowTertiary,
         padding: `clamp(${String(token.paddingLG)}px, 5vw, ${String(token.paddingXL)}px)`,
       }}
     >
       {children}
     </section>
-  );
-}
-
-/** The full-background frame: a wide brand-tinted backdrop, the card on top. */
-function Hero({ children, title }: { children: ReactNode; title: string }) {
-  const { token } = theme.useToken();
-  return (
-    <div
-      data-testid="receive-hero"
-      style={{
-        width: "100%",
-        maxWidth: 1280,
-        minHeight: "min(72vh, 760px)",
-        boxSizing: "border-box",
-        display: "flex",
-        flexWrap: "wrap",
-        alignItems: "center",
-        gap: token.marginXL,
-        padding: `clamp(${String(token.paddingLG)}px, 5vw, ${String(token.paddingXL * 2)}px)`,
-        borderRadius: token.borderRadiusLG * 2,
-        // Theme tokens only, so the backdrop follows the light and dark themes.
-        background: `linear-gradient(135deg, ${token.colorPrimaryBg} 0%, ${token.colorPrimaryBgHover} 55%, ${token.colorPrimaryBorder} 100%)`,
-      }}
-    >
-      <div style={{ flex: "1 1 360px", minWidth: 0, display: "flex", justifyContent: "center" }}>
-        {children}
-      </div>
-      <Typography.Title
-        level={2}
-        style={{
-          flex: "1 1 280px",
-          margin: 0,
-          color: token.colorTextHeading,
-          fontSize: "clamp(28px, 4vw, 48px)",
-          lineHeight: 1.15,
-        }}
-      >
-        {title}
-      </Typography.Title>
-    </div>
   );
 }
 
@@ -196,6 +180,8 @@ export function PublicReceivePage({ alias, onHome }: PublicReceivePageProps) {
   );
 
   const link = meta.data;
+  // The full-background layout: the photo behind the whole public frame.
+  usePublicPhoto(link?.layout === "hero" ? backdropPhoto : null);
   if (meta.isError) {
     const status = statusOf(meta.error);
     return status === 404 || status === 410 ? (
@@ -232,23 +218,44 @@ export function PublicReceivePage({ alias, onHome }: PublicReceivePageProps) {
   const ready = picked.filter((pick) => pick.problem === null);
   const title = link.name ?? t("receive.untitled");
 
-  const rules: string[] = [];
+  // Each limit is one piece that moves to the next line whole; only the list
+  // of accepted types (which can be long) may wrap inside itself.
+  const rules: Rule[] = [];
   if (link.allowedExtensions !== null) {
-    rules.push(t("receive.rules.types", { list: link.allowedExtensions.join(", ") }));
+    rules.push({
+      key: "types",
+      icon: IconFileCheck,
+      text: t("receive.rules.types", { list: link.allowedExtensions.join(", ") }),
+      wraps: true,
+    });
   }
   if (link.maxFileSizeBytes !== null) {
-    rules.push(
-      t("receive.rules.size", { size: formatBytes(link.maxFileSizeBytes, i18n.language) }),
-    );
+    rules.push({
+      key: "size",
+      icon: IconRuler,
+      text: t("receive.rules.size", { size: formatBytes(link.maxFileSizeBytes, i18n.language) }),
+    });
   }
   if (link.remainingFiles !== null) {
-    rules.push(t("receive.rules.files", { n: link.remainingFiles, count: link.remainingFiles }));
+    rules.push({
+      key: "files",
+      icon: IconFiles,
+      text: t("receive.rules.files", { n: link.remainingFiles, count: link.remainingFiles }),
+    });
   }
   if (link.remainingBytes !== null) {
-    rules.push(t("receive.rules.total", { size: formatBytes(link.remainingBytes, i18n.language) }));
+    rules.push({
+      key: "total",
+      icon: IconDatabase,
+      text: t("receive.rules.total", { size: formatBytes(link.remainingBytes, i18n.language) }),
+    });
   }
   if (link.expiresAt !== null) {
-    rules.push(t("receive.rules.expires", { date: formatDateTime(link.expiresAt, i18n.language) }));
+    rules.push({
+      key: "expires",
+      icon: IconClock,
+      text: t("receive.rules.expires", { date: formatDateTime(link.expiresAt, i18n.language) }),
+    });
   }
 
   /** Why a file cannot go through this link, checked before anything is sent. */
@@ -381,13 +388,47 @@ export function PublicReceivePage({ alias, onHome }: PublicReceivePageProps) {
             </Flex>
             {link.description === null ? null : (
               <Typography.Paragraph type="secondary" style={{ margin: 0 }}>
-                {link.description}
+                <UserText>{link.description}</UserText>
               </Typography.Paragraph>
             )}
             {rules.length === 0 ? null : (
-              <Typography.Text type="secondary" style={{ fontSize: token.fontSizeSM }}>
-                {rules.join(" · ")}
-              </Typography.Text>
+              <ul
+                data-testid="receive-rules"
+                style={{
+                  display: "flex",
+                  flexWrap: "wrap",
+                  gap: `${String(token.marginXXS)}px ${String(token.marginSM)}px`,
+                  margin: 0,
+                  padding: 0,
+                  listStyle: "none",
+                  color: token.colorTextSecondary,
+                  fontSize: token.fontSizeSM,
+                }}
+              >
+                {rules.map(({ key, icon: Icon, text, wraps = false }) => (
+                  <li
+                    key={key}
+                    data-rule={key}
+                    style={{
+                      display: "inline-flex",
+                      alignItems: "flex-start",
+                      gap: token.marginXXS,
+                      minWidth: 0,
+                      whiteSpace: wraps ? "normal" : "nowrap",
+                      overflowWrap: "anywhere",
+                    }}
+                  >
+                    <Icon
+                      aria-hidden="true"
+                      focusable="false"
+                      width={14}
+                      height={14}
+                      style={{ flex: "none", marginTop: 2 }}
+                    />
+                    <span>{text}</span>
+                  </li>
+                ))}
+              </ul>
             )}
           </Flex>
 
@@ -408,7 +449,9 @@ export function PublicReceivePage({ alias, onHome }: PublicReceivePageProps) {
                     size={28}
                   />
                   <Flex vertical style={{ flex: 1, minWidth: 0 }}>
-                    <Typography.Text ellipsis>{entry.name}</Typography.Text>
+                    <Typography.Text ellipsis>
+                      <UserText>{entry.name}</UserText>
+                    </Typography.Text>
                     <Progress
                       size="small"
                       percent={entry.size === 0 ? 100 : Math.floor((entry.sent / entry.size) * 100)}
@@ -508,7 +551,9 @@ export function PublicReceivePage({ alias, onHome }: PublicReceivePageProps) {
                         size={28}
                       />
                       <Flex vertical style={{ flex: 1, minWidth: 0 }}>
-                        <Typography.Text ellipsis>{pick.file.name}</Typography.Text>
+                        <Typography.Text ellipsis>
+                          <UserText>{pick.file.name}</UserText>
+                        </Typography.Text>
                         <Typography.Text
                           type={pick.problem === null ? "secondary" : "danger"}
                           style={{ fontSize: token.fontSizeSM }}
@@ -558,7 +603,7 @@ export function PublicReceivePage({ alias, onHome }: PublicReceivePageProps) {
                     { type: "email", message: t("receive.fields.emailInvalid") },
                   ]}
                 >
-                  <Input type="email" autoComplete="email" maxLength={254} />
+                  <Input dir="ltr" type="email" autoComplete="email" maxLength={254} />
                 </Form.Item>
               )}
               {link.descriptionField === "hidden" ? null : (
@@ -630,5 +675,5 @@ export function PublicReceivePage({ alias, onHome }: PublicReceivePageProps) {
     );
   };
 
-  return link.layout === "hero" ? <Hero title={title}>{card()}</Hero> : card();
+  return card();
 }

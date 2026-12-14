@@ -61,5 +61,10 @@
   },
   "search": {
     "submit": "検索"
+  },
+  "noValue": "値なし",
+  "publicHeader": {
+    "signIn": "サインイン",
+    "dashboard": "ダッシュボードへ"
   }
 }

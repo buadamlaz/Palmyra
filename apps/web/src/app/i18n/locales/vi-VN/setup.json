@@ -17,6 +17,8 @@
   "password": "Mật khẩu",
   "passwordHint": "Dùng ít nhất {{minLength}} ký tự.",
   "submit": "Hoàn tất thiết lập",
+  "next": "Tiếp theo",
+  "back": "Quay lại",
   "retry": "Thử lại",
   "validation": {
     "required": "Trường này là bắt buộc.",

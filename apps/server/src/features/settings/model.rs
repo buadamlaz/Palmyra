@@ -78,6 +78,7 @@ pub enum Slot {
     DefaultLocale,
     ShowVersion,
     PoweredByVisible,
+    HomePageEnabled,
     PublicUrl,
     LanAccessEnabled,
     LanHostnames,
@@ -167,6 +168,7 @@ pub const SETTINGS_REGISTRY: &[SettingSpec] = &[
     spec!("default_locale", General, String, DefaultLocale),
     spec!("show_version", General, Boolean, ShowVersion),
     spec!("powered_by_visible", General, Boolean, PoweredByVisible),
+    spec!("home_page_enabled", General, Boolean, HomePageEnabled),
     spec!("public_url", General, String, PublicUrl),
     spec!("lan_access_enabled", General, Boolean, LanAccessEnabled),
     spec!("lan_hostnames", General, Json, LanHostnames),
@@ -399,6 +401,8 @@ pub struct GeneralSettings {
     pub default_locale: LocaleCode,
     pub show_version: bool,
     pub powered_by_visible: bool,
+    /// `/` shows the public home page to visitors; off, it opens the sign-in page.
+    pub home_page_enabled: bool,
     /// The administrator-chosen public origin; `None` when unset. The
     /// operator's `PALMYRA_BASE_URL` wins over it.
     pub public_url: Option<Url>,
@@ -541,6 +545,7 @@ impl AppSettings {
                 default_locale: LocaleCode::EnUs,
                 show_version: true,
                 powered_by_visible: true,
+                home_page_enabled: true,
                 public_url: None,
                 lan_access_enabled: true,
                 lan_hostnames: Vec::new(),
@@ -651,6 +656,9 @@ pub fn apply_value(
         }
         Slot::PoweredByVisible => {
             settings.general.powered_by_visible = value.as_bool().ok_or_else(malformed)?;
+        }
+        Slot::HomePageEnabled => {
+            settings.general.home_page_enabled = value.as_bool().ok_or_else(malformed)?;
         }
         Slot::PublicUrl => {
             settings.general.public_url = optional_string(value)

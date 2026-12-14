@@ -165,7 +165,13 @@ export function IdentityCard({ user }: { user: UserDetail }) {
                   name="username"
                   control={control}
                   render={({ field }) => (
-                    <Input {...field} {...control_} autoComplete="off" autoCapitalize="none" />
+                    <Input
+                      dir="auto"
+                      {...field}
+                      {...control_}
+                      autoComplete="off"
+                      autoCapitalize="none"
+                    />
                   )}
                 />
               )}

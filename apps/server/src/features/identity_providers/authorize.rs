@@ -180,7 +180,7 @@ fn is_safe_return_to(value: &str) -> bool {
 
 impl super::service::IdentityProviderService {
     pub fn cookie_policy(&self) -> CookiePolicy {
-        CookiePolicy::from_url(&self.base_url())
+        CookiePolicy::new()
     }
 
     /// The public, non-sensitive provider list. When the global provider toggle

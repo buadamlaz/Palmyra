@@ -216,7 +216,6 @@
     }
   },
   "detail": {
-    "back": "← כל המשתמשים",
     "loading": "טוען משתמש…",
     "notFound": "המשתמש לא נמצא",
     "failed": "לא ניתן לטעון את המשתמש הזה",
@@ -401,7 +400,8 @@
       "appDescription": "תיאור",
       "defaultLocale": "שפת ברירת מחדל",
       "showVersion": "הצגת מספר הגרסה של Palmyra",
-      "poweredByVisible": "הצגת ״Powered by Palmyra״"
+      "poweredByVisible": "הצגת ״Powered by Palmyra״",
+      "showHomePage": "הצגת דף הבית (כבוי: כתובת האתר פותחת את ההתחברות)"
     },
     "network": {
       "title": "כתובת ציבורית",
@@ -415,6 +415,7 @@
       "lanLockedHint": "נקבע על ידי PALMYRA_LAN_ACCESS בסביבת השרת.",
       "lanHostnames": "שמות מקומיים נוספים",
       "lanHostnamesHint": "שמות כמו palmyra.lan שמובילים לשרת הזה ברשת שלכם. עד 10.",
+      "lanHostnamesForeign": "זה לא שם מקומי טיפוסי: {{names}}. הוסיפו רק שמות שה-DNS שלהם בשליטתכם או בשליטת הרשת שלכם; עבור כל שם אחר, ההגנה מפני DNS rebinding לא חלה.",
       "invalidUrl": "הזינו כתובת ללא נתיב, למשל https://files.example.com. ‏http לא מוצפן מותר רק ברשת המקומית.",
       "lockedError": "הכתובת הציבורית מוגדרת על ידי PALMYRA_BASE_URL ואי אפשר לשנות אותה כאן.",
       "confirm": {

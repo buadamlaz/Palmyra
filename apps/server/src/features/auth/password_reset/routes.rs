@@ -55,7 +55,7 @@ pub fn routes() -> Routes<AppState> {
     request_body(
         content = ForgotPasswordRequest,
         content_type = "application/json",
-        description = "`identifier` is an e-mail address or a username. The body carries no URL of any kind: the e-mailed link is always the configured public base URL plus `/reset-password/{token}`."
+        description = "`identifier` is an e-mail address or a username. The body carries no URL of any kind: the e-mailed link is always the public address (the `public_url` setting, or `PALMYRA_BASE_URL` when set) plus `/reset-password/{token}`."
     ),
     responses(
         (

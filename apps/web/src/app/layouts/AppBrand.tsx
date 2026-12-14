@@ -1,6 +1,7 @@
 import { theme, Typography } from "antd";
 import { type CSSProperties, useState } from "react";
 import { brandingAssetUrl, useBrandingRevision } from "../../shared/api/brandingRevision";
+import { UserText } from "../../shared/ui/UserText";
 
 export interface AppBrandProps {
   appName: string;
@@ -64,7 +65,7 @@ export function AppBrand({
             letterSpacing: "-0.015em",
           }}
         >
-          {appName}
+          <UserText>{appName}</UserText>
         </Typography.Text>
       ) : null}
     </div>

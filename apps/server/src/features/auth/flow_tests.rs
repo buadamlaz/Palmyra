@@ -4,7 +4,7 @@ use std::path::Path;
 use std::sync::Arc;
 use std::time::Duration;
 
-use argon2::password_hash::{PasswordHasher, SaltString};
+use argon2::password_hash::PasswordHasher;
 use argon2::{Algorithm, Argon2, Params, Version};
 use axum::body::{Body, Bytes};
 use axum::extract::{ConnectInfo, Request};
@@ -259,7 +259,6 @@ impl Stack {
             Arc::new(clock.clone()),
             settings.handle(),
             settings.keys(),
-            &config.base_url,
         );
         let (audit, drain) = audit::channel(
             audit::AUDIT_CHANNEL_CAPACITY,
@@ -343,7 +342,7 @@ impl Stack {
             pools.clone(),
             Arc::new(clock.clone()),
             downloads.clone(),
-            crate::infra::http::cookies::CookiePolicy::from_base_url(&config.base_url),
+            crate::infra::http::cookies::CookiePolicy::new(),
             config.zip_max_entries,
         )
         .unwrap();
@@ -490,9 +489,7 @@ impl Stack {
                     transfers: transfers.clone(),
                     email: email.clone(),
                     storage: local_provider,
-                    cookies: crate::infra::http::cookies::CookiePolicy::from_base_url(
-                        &config.base_url,
-                    ),
+                    cookies: crate::infra::http::cookies::CookiePolicy::new(),
                 },
             )
             .unwrap();
@@ -2030,10 +2027,9 @@ async fn it_login_upgrades_stale_password_hash() {
     let root = TempDir::new().unwrap();
     let stack = Stack::start(root.path(), &TestClock::new(START)).await;
     let params = Params::new(12_288, 1, 1, Some(32)).unwrap();
-    let salt = SaltString::encode_b64(&[7_u8; 16]).unwrap();
     let stale = Secret::new(
         Argon2::new(Algorithm::Argon2id, Version::V0x13, params)
-            .hash_password(PASSWORD.as_bytes(), &salt)
+            .hash_password_with_salt(PASSWORD.as_bytes(), &[7_u8; 16])
             .unwrap()
             .to_string(),
     );

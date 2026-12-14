@@ -1,5 +1,5 @@
 import { IconCheck, IconCopy, IconLock, IconWorld } from "@tabler/icons-react";
-import { Button, Tag, Tooltip } from "antd";
+import { Button, Flex, Tag, theme, Tooltip, Typography } from "antd";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { copyText } from "../../../shared/ui/links";
@@ -46,18 +46,43 @@ function leftOf(expiresAt: string, language: string): string {
   );
 }
 
-export function StateTag({ state, expiresAt }: { state: ShareState; expiresAt: string | null }) {
+/** `stacked` in table cells, `inline` next to other tags. */
+export type StateTagLayout = "stacked" | "inline";
+
+export function StateTag({
+  state,
+  expiresAt,
+  layout = "stacked",
+}: {
+  state: ShareState;
+  expiresAt: string | null;
+  layout?: StateTagLayout;
+}) {
   const { t, i18n } = useTranslation("shares");
+  const { token } = theme.useToken();
   if (state !== "active") {
     const color = state === "expired" || state === "exhausted" ? "error" : "default";
     return <Tag color={color}>{t(`state.${state}`)}</Tag>;
   }
+  // The badge always names the state; how long an active link still works is
+  // a separate, quieter line, so the Status column never mixes the two.
+  const expiry =
+    expiresAt === null
+      ? t("expiry.never")
+      : t("expiry.left", { time: leftOf(expiresAt, i18n.language) });
   return (
-    <Tag color={expiresAt === null ? "default" : "processing"}>
-      {expiresAt === null
-        ? t("expiry.never")
-        : t("expiry.left", { time: leftOf(expiresAt, i18n.language) })}
-    </Tag>
+    <Flex
+      vertical={layout === "stacked"}
+      align={layout === "stacked" ? "flex-start" : "center"}
+      gap={layout === "stacked" ? token.marginXXS : token.marginXS}
+    >
+      <Tag color="success" style={{ marginInlineEnd: 0 }}>
+        {t("state.active")}
+      </Tag>
+      <Typography.Text type="secondary" style={{ fontSize: token.fontSizeSM }}>
+        {expiry}
+      </Typography.Text>
+    </Flex>
   );
 }
 

@@ -21,6 +21,8 @@ import { DashboardCard } from "../../../shared/ui/DashboardCard";
 import { FileTypeIcon } from "../../../shared/ui/FileTypeIcon";
 import { TableFrame, TableHeaderCell } from "../../../shared/ui/TableFrame";
 import { useRecentFiles } from "../api/queries";
+import { useJoinedPath, UserText } from "../../../shared/ui/UserText";
+import { NoValue } from "../../../shared/ui/NoValue";
 
 type RecentFile = components["schemas"]["RecentFile"];
 
@@ -36,6 +38,7 @@ function folderLink(file: RecentFile): string {
 /** The overview's "recent uploads": the newest files anywhere in My Files. */
 export function RecentFilesCard() {
   const { t, i18n } = useTranslation("files");
+  const joinPath = useJoinedPath();
   const { token } = theme.useToken();
   const navigate = useNavigate();
   const recent = useRecentFiles(LIMIT);
@@ -53,7 +56,7 @@ export function RecentFilesCard() {
             {/* A real link: reachable with Tab, opens with Enter, middle-click works. */}
             <Link to={folderLink(file)} title={file.name} style={{ minWidth: 0 }}>
               <Typography.Text strong ellipsis style={{ color: "inherit" }}>
-                {file.name}
+                <UserText>{file.name}</UserText>
               </Typography.Text>
             </Link>
             <Typography.Text type="secondary" ellipsis style={{ fontSize: token.fontSizeSM }}>
@@ -61,7 +64,7 @@ export function RecentFilesCard() {
                 ? `${formatBytes(file.sizeBytes, i18n.language)} · ${formatDateTime(file.createdAt, i18n.language)}`
                 : file.path.length === 0
                   ? t("recent.root")
-                  : file.path.map((step) => step.name).join(" / ")}
+                  : joinPath(file.path.map((step) => step.name))}
             </Typography.Text>
           </Flex>
         </Flex>
@@ -71,11 +74,14 @@ export function RecentFilesCard() {
       key: "description",
       title: t("recent.columns.description"),
       responsive: ["lg"],
-      render: (_, file) => (
-        <Typography.Text type="secondary" ellipsis>
-          {file.description ?? "—"}
-        </Typography.Text>
-      ),
+      render: (_, file) =>
+        file.description === null ? (
+          <NoValue />
+        ) : (
+          <Typography.Text type="secondary" ellipsis>
+            <UserText>{file.description}</UserText>
+          </Typography.Text>
+        ),
     },
     {
       key: "size",

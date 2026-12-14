@@ -17,6 +17,8 @@
   "password": "パスワード",
   "passwordHint": "{{minLength}} 文字以上で入力してください。",
   "submit": "セットアップを完了",
+  "next": "次へ",
+  "back": "戻る",
   "retry": "再試行",
   "validation": {
     "required": "この項目は必須です。",

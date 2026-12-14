@@ -63,5 +63,10 @@
   },
   "search": {
     "submit": "Αναζήτηση"
+  },
+  "noValue": "Καμία τιμή",
+  "publicHeader": {
+    "signIn": "Σύνδεση",
+    "dashboard": "Μετάβαση στον πίνακα"
   }
 }

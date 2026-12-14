@@ -14,6 +14,7 @@ import { USER_ROLES, type CreateUserRequest, type UserRole, type UserRow } from 
 import { BytesInput, type BytesValue, bytesOf, isWithinByteRange } from "./BytesInput";
 import { detailNumber, invalidFields, newIdempotencyKey, reportable } from "./feedback";
 import { PasswordInput } from "../../../shared/ui/PasswordInput";
+import { DialogTitle } from "../../../shared/ui/DialogTitle";
 
 const ICON = { "aria-hidden": true, focusable: "false", width: 16, height: 16 } as const;
 
@@ -120,7 +121,7 @@ export function CreateUserModal({ open, locales, onClose, onCreated }: CreateUse
   return (
     <Modal
       open={open}
-      title={t("users.create.title")}
+      title={<DialogTitle icon={IconUserPlus}>{t("users.create.title")}</DialogTitle>}
       onCancel={() => {
         if (!submitting) {
           onClose();
@@ -323,7 +324,13 @@ function CreateUserForm({ formId, locales, onClose, onCreated, onBusy }: CreateU
                 name="username"
                 control={control}
                 render={({ field }) => (
-                  <Input {...field} {...control_} autoComplete="off" autoCapitalize="none" />
+                  <Input
+                    dir="auto"
+                    {...field}
+                    {...control_}
+                    autoComplete="off"
+                    autoCapitalize="none"
+                  />
                 )}
               />
             )}
@@ -334,7 +341,7 @@ function CreateUserForm({ formId, locales, onClose, onCreated, onBusy }: CreateU
                 name="email"
                 control={control}
                 render={({ field }) => (
-                  <Input {...field} {...control_} type="email" autoComplete="off" />
+                  <Input dir="ltr" {...field} {...control_} type="email" autoComplete="off" />
                 )}
               />
             )}

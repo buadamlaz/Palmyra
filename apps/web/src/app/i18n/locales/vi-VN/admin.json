@@ -216,7 +216,6 @@
     }
   },
   "detail": {
-    "back": "← Tất cả người dùng",
     "loading": "Đang tải người dùng…",
     "notFound": "Không tìm thấy người dùng",
     "failed": "Không thể tải người dùng này",
@@ -399,7 +398,8 @@
       "appDescription": "Mô tả",
       "defaultLocale": "Ngôn ngữ mặc định",
       "showVersion": "Hiển thị số phiên bản Palmyra",
-      "poweredByVisible": "Hiển thị “Powered by Palmyra”"
+      "poweredByVisible": "Hiển thị “Powered by Palmyra”",
+      "showHomePage": "Hiển thị trang chủ (tắt: địa chỉ trang mở trang đăng nhập)"
     },
     "network": {
       "title": "Địa chỉ công khai",
@@ -413,6 +413,7 @@
       "lanLockedHint": "Được đặt bởi PALMYRA_LAN_ACCESS trong môi trường máy chủ.",
       "lanHostnames": "Tên cục bộ bổ sung",
       "lanHostnamesHint": "Các tên như palmyra.lan trỏ đến máy chủ này trong mạng của bạn. Tối đa 10.",
+      "lanHostnamesForeign": "Không phải tên cục bộ thông thường: {{names}}. Chỉ thêm những tên mà bạn hoặc mạng của bạn kiểm soát DNS; với mọi tên khác, cơ chế bảo vệ chống DNS rebinding không áp dụng.",
       "invalidUrl": "Nhập địa chỉ không có đường dẫn, ví dụ https://files.example.com. http không mã hóa chỉ được phép trong mạng nội bộ.",
       "lockedError": "Địa chỉ công khai được đặt bởi PALMYRA_BASE_URL và không thể thay đổi tại đây.",
       "confirm": {

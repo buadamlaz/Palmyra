@@ -216,7 +216,6 @@
     }
   },
   "detail": {
-    "back": "← همه کاربران",
     "loading": "در حال بارگذاری کاربر…",
     "notFound": "کاربر پیدا نشد",
     "failed": "بارگذاری این کاربر ممکن نبود",
@@ -400,7 +399,8 @@
       "appDescription": "توضیحات",
       "defaultLocale": "زبان پیش‌فرض",
       "showVersion": "نمایش شماره نسخه Palmyra",
-      "poweredByVisible": "نمایش «Powered by Palmyra»"
+      "poweredByVisible": "نمایش «Powered by Palmyra»",
+      "showHomePage": "نمایش صفحهٔ اصلی (خاموش: نشانی سایت صفحهٔ ورود را باز می‌کند)"
     },
     "network": {
       "title": "نشانی عمومی",
@@ -414,6 +414,7 @@
       "lanLockedHint": "با PALMYRA_LAN_ACCESS در محیط سرور تعیین می‌شود.",
       "lanHostnames": "نام‌های محلی بیشتر",
       "lanHostnamesHint": "نام‌هایی مانند palmyra.lan که در شبکهٔ شما به این سرور می‌رسند. حداکثر ۱۰.",
+      "lanHostnamesForeign": "یک نام محلی معمول نیست: {{names}}. فقط نام‌هایی را اضافه کنید که DNS آن‌ها در کنترل شما یا شبکهٔ شماست؛ برای هر نام دیگری، محافظت در برابر DNS rebinding اعمال نمی‌شود.",
       "invalidUrl": "نشانی‌ای بدون مسیر وارد کنید، مانند https://files.example.com. ‏http رمزنگاری‌نشده فقط در شبکهٔ محلی مجاز است.",
       "lockedError": "نشانی عمومی با PALMYRA_BASE_URL تعیین شده و اینجا قابل تغییر نیست.",
       "confirm": {

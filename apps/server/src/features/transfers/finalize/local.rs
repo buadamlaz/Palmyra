@@ -354,10 +354,7 @@ impl Finalizer {
         self.reached(Point::StagingSynced).await?;
         let object = match &located {
             Located::Staged(object) | Located::Placed(object) => object.clone(),
-            Located::Missing => StagedObject {
-                size: 0,
-                prefix: Vec::new(),
-            },
+            Located::Missing => StagedObject { size: 0 },
             Located::Conflict => {
                 return self
                     .fail_retryable(
@@ -404,8 +401,7 @@ impl Finalizer {
         let extension = NameCandidate::new(ctx.name.as_str())
             .map(|name| name.extension())
             .unwrap_or_default();
-        let hint = ctx.filetype_hint();
-        let mime = resolve_mime(&object.prefix, Some(extension.as_str()), hint.as_deref());
+        let mime = resolve_mime(Some(extension.as_str()));
         self.reached(Point::MimeResolved).await?;
 
         if !self.record_intent(ctx.item).await? {

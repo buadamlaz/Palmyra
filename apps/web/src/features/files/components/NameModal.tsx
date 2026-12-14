@@ -3,11 +3,13 @@ import { useId, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ErrorAlert } from "../../../shared/errors";
 import { useFocusOnOpen } from "../../../shared/ui/dialogFocus";
+import { type DialogIcon, DialogTitle } from "../../../shared/ui/DialogTitle";
 
 export const NAME_MAX_LENGTH = 255;
 
 interface NameModalProps {
   title: string;
+  icon: DialogIcon;
   okText: string;
   initialName: string;
   /** Selects the name without its extension when the dialog opens (renaming a file). */
@@ -20,6 +22,7 @@ interface NameModalProps {
 /** Asks for one name: a new folder, or a new name for a file or folder. Mount it to open it. */
 export function NameModal({
   title,
+  icon,
   okText,
   initialName,
   selectStem = false,
@@ -57,7 +60,7 @@ export function NameModal({
   return (
     <Modal
       open
-      title={title}
+      title={<DialogTitle icon={icon}>{title}</DialogTitle>}
       okText={okText}
       cancelText={t("actions.cancel")}
       confirmLoading={pending}

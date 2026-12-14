@@ -17,6 +17,8 @@
   "password": "סיסמה",
   "passwordHint": "השתמשו לפחות ב-{{minLength}} תווים.",
   "submit": "סיום ההגדרה",
+  "next": "הבא",
+  "back": "חזרה",
   "retry": "נסו שוב",
   "validation": {
     "required": "שדה זה הוא חובה.",

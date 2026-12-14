@@ -216,7 +216,6 @@
     }
   },
   "detail": {
-    "back": "← Усі користувачі",
     "loading": "Завантаження користувача…",
     "notFound": "Користувача не знайдено",
     "failed": "Не вдалося завантажити користувача",
@@ -402,7 +401,8 @@
       "appDescription": "Опис",
       "defaultLocale": "Типова мова",
       "showVersion": "Показувати номер версії Palmyra",
-      "poweredByVisible": "Показувати «Powered by Palmyra»"
+      "poweredByVisible": "Показувати «Powered by Palmyra»",
+      "showHomePage": "Показувати головну сторінку (вимк.: адреса сайту відкриває вхід)"
     },
     "network": {
       "title": "Публічна адреса",
@@ -416,6 +416,7 @@
       "lanLockedHint": "Задається змінною PALMYRA_LAN_ACCESS в оточенні сервера.",
       "lanHostnames": "Додаткові локальні імена",
       "lanHostnamesHint": "Імена на кшталт palmyra.lan, що ведуть до цього сервера у вашій мережі. Не більше 10.",
+      "lanHostnamesForeign": "Нетипове локальне ім'я: {{names}}. Додавайте лише імена, DNS яких контролюєте ви або ваша мережа; для інших імен захист від DNS rebinding не діє.",
       "invalidUrl": "Введіть адресу без шляху, наприклад https://files.example.com. Незашифрований http дозволено лише в локальній мережі.",
       "lockedError": "Публічну адресу задано змінною PALMYRA_BASE_URL, її не можна змінити тут.",
       "confirm": {

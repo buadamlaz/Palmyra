@@ -17,6 +17,8 @@
   "password": "Passwort",
   "passwordHint": "Verwenden Sie mindestens {{minLength}} Zeichen.",
   "submit": "Einrichtung abschließen",
+  "next": "Weiter",
+  "back": "Zurück",
   "retry": "Erneut versuchen",
   "validation": {
     "required": "Dieses Feld ist erforderlich.",

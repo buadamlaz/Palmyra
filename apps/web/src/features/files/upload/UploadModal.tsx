@@ -15,6 +15,8 @@ import { useUsageLimits } from "../api/queries";
 import { ItemIcon } from "../components/fileKinds";
 import { type UploadEntry, uploads } from "./manager";
 import { formatDuration, totalsOf, useUploads } from "./useUploads";
+import { UserText } from "../../../shared/ui/UserText";
+import { DialogTitle } from "../../../shared/ui/DialogTitle";
 
 const ICON = { "aria-hidden": true, focusable: "false", width: 16, height: 16 } as const;
 
@@ -165,7 +167,7 @@ function Row({ entry }: { entry: UploadEntry }) {
       <Flex vertical gap={6} style={{ flex: 1, minWidth: 0 }}>
         <Flex justify="space-between" gap={token.marginSM}>
           <Typography.Text strong ellipsis style={{ minWidth: 0 }}>
-            {entry.name}
+            <UserText>{entry.name}</UserText>
           </Typography.Text>
           <Typography.Text type="secondary" style={{ flex: "none", fontSize: token.fontSizeSM }}>
             {size(entry.size)}
@@ -228,12 +230,9 @@ export function UploadModal() {
     <Modal
       open={open}
       title={
-        <Flex vertical gap={2}>
-          <span>{t("upload.title")}</span>
-          <Typography.Text type="secondary" style={{ fontWeight: 400, fontSize: token.fontSize }}>
-            {t("upload.target", { path: target.label })}
-          </Typography.Text>
-        </Flex>
+        <DialogTitle icon={IconCloudUpload} subtitle={t("upload.target", { path: target.label })}>
+          {t("upload.title")}
+        </DialogTitle>
       }
       width={640}
       onCancel={() => {

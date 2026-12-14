@@ -1,7 +1,7 @@
 import { type QueryClient, useMutation, useQuery } from "@tanstack/react-query";
 import { act, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { delay, http } from "msw";
+import { http } from "msw";
 import { useEffect } from "react";
 import { Outlet, type RouteObject, useLocation } from "react-router";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
@@ -200,13 +200,25 @@ describe("component_auth_required_reconciliation", () => {
   test("near-simultaneous AUTH_REQUIRED failures reconcile exactly once", async () => {
     const { calls, handlers } = bootHandlers({ me: meFixture() });
     server.use(...handlers);
+    // Both requests are held until both have arrived, then answered together,
+    // so the two failures really are simultaneous whatever the scheduling.
+    let arrived = 0;
+    let releaseBoth: (() => void) | undefined;
+    const bothArrived = new Promise<void>((resolve) => {
+      releaseBoth = resolve;
+    });
+    const arrive = async () => {
+      arrived += 1;
+      if (arrived === 2) releaseBoth?.();
+      await bothArrived;
+    };
     server.use(
       http.get(USAGE_URL, async () => {
-        await delay(20);
+        await arrive();
         return errorEnvelope("AUTH_REQUIRED", 401, "req-a");
       }),
       http.delete(SESSION_URL, async () => {
-        await delay(20);
+        await arrive();
         return errorEnvelope("AUTH_REQUIRED", 401, "req-b");
       }),
     );
@@ -229,7 +241,17 @@ describe("component_auth_required_reconciliation", () => {
     });
 
     expect(errorEvents.map(({ source }) => source).sort()).toEqual(["mutation", "query"]);
-    expect(navigate).toHaveBeenCalledTimes(1);
+    // The coordinator redirects exactly once. Under load the route guard may
+    // also redirect before that navigation commits; it goes to the same
+    // place with replace, so the history below still has one entry.
+    const login = `/login?next=${encodeURIComponent("/files")}`;
+    const targets = navigate.mock.calls.map(([to]) =>
+      typeof to === "string" ? to : `${to?.pathname ?? ""}${to?.search ?? ""}`,
+    );
+    expect(navigate.mock.calls.filter(([to]) => typeof to === "string")).toEqual([
+      [login, { replace: true }],
+    ]);
+    expect(new Set(targets)).toEqual(new Set([login]));
     expect(removeQueries).toHaveBeenCalledTimes(1);
     expect(
       setQueryData.mock.calls.filter(

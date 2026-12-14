@@ -17,6 +17,8 @@
   "password": "Contraseña",
   "passwordHint": "Usa al menos {{minLength}} caracteres.",
   "submit": "Completar configuración",
+  "next": "Siguiente",
+  "back": "Atrás",
   "retry": "Reintentar",
   "validation": {
     "required": "Este campo es obligatorio.",

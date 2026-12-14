@@ -216,7 +216,6 @@
     }
   },
   "detail": {
-    "back": "← كل المستخدمين",
     "loading": "جارٍ تحميل المستخدم…",
     "notFound": "المستخدم غير موجود",
     "failed": "تعذّر تحميل هذا المستخدم",
@@ -404,7 +403,8 @@
       "appDescription": "الوصف",
       "defaultLocale": "اللغة الافتراضية",
       "showVersion": "إظهار رقم إصدار Palmyra",
-      "poweredByVisible": "إظهار «Powered by Palmyra»"
+      "poweredByVisible": "إظهار «Powered by Palmyra»",
+      "showHomePage": "إظهار الصفحة الرئيسية (عند الإيقاف: يفتح عنوان الموقع صفحة تسجيل الدخول)"
     },
     "network": {
       "title": "العنوان العام",
@@ -418,6 +418,7 @@
       "lanLockedHint": "يحدده PALMYRA_LAN_ACCESS في بيئة الخادم.",
       "lanHostnames": "أسماء محلية إضافية",
       "lanHostnamesHint": "أسماء مثل palmyra.lan تصل إلى هذا الخادم على شبكتك. حتى ١٠.",
+      "lanHostnamesForeign": "ليس اسمًا محليًا معتادًا: {{names}}. أضف فقط الأسماء التي تتحكم أنت أو شبكتك في DNS الخاص بها؛ لأي اسم آخر لا تنطبق الحماية من DNS rebinding.",
       "invalidUrl": "أدخل عنوانًا بلا مسار، مثل https://files.example.com. لا يُسمح باستخدام http غير المشفّر إلا على الشبكة المحلية.",
       "lockedError": "العنوان العام مُعيَّن بواسطة PALMYRA_BASE_URL ولا يمكن تغييره هنا.",
       "confirm": {

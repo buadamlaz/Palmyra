@@ -18,13 +18,13 @@ import {
   IconEdit,
   IconKey,
   IconLockOpen,
+  IconShield,
   IconShieldCheck,
   IconUser,
 } from "@tabler/icons-react";
-import { type CSSProperties, useState } from "react";
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, useNavigate } from "react-router";
-import { formatDateTime } from "../../../shared/format/dateTime";
 import { TableFrame, TableHeaderCell } from "../../../shared/ui/TableFrame";
 import {
   useActivateUser,
@@ -39,17 +39,11 @@ import { ConfirmDialog } from "./ConfirmDialog";
 import { OneTimeSecretModal } from "./OneTimeSecretModal";
 import { isOverQuota, StorageUsage } from "./StorageUsage";
 import { ActiveTag, RoleTag, SecurityTags } from "./UserTags";
+import { UserText } from "../../../shared/ui/UserText";
+import { ActionsHeader } from "../../../shared/ui/ActionsHeader";
+import { DateTimeText } from "../../../shared/ui/DateTimeText";
 
 const ICON = { "aria-hidden": true, focusable: "false", width: 16, height: 16 } as const;
-
-const VISUALLY_HIDDEN: CSSProperties = {
-  position: "absolute",
-  width: 1,
-  height: 1,
-  overflow: "hidden",
-  clipPath: "inset(50%)",
-  whiteSpace: "nowrap",
-};
 
 export type UserNotice = "activated" | "deactivated" | "unlocked" | "roleChanged";
 
@@ -163,6 +157,7 @@ function RowActions({ user, onFailure, onNotice }: RowActionsProps) {
       <ConfirmDialog
         open={confirming === "deactivate"}
         title={t("users.deactivate.title", { name })}
+        icon={IconBan}
         description={<Typography.Text>{t("users.deactivate.description")}</Typography.Text>}
         confirmLabel={t("users.deactivate.confirm")}
         danger
@@ -175,6 +170,7 @@ function RowActions({ user, onFailure, onNotice }: RowActionsProps) {
       <ConfirmDialog
         open={confirming === "role"}
         title={t("detail.account.roleDialog.title", { name })}
+        icon={IconShield}
         description={
           <Typography.Text>
             {t("detail.account.roleDialog.description", { role: t(`roles.${nextRole}`) })}
@@ -202,6 +198,7 @@ function RowActions({ user, onFailure, onNotice }: RowActionsProps) {
       <ConfirmDialog
         open={confirming === "reset"}
         title={t("detail.account.resetDialog.title", { name })}
+        icon={IconKey}
         description={
           <Typography.Text>{t("detail.account.resetDialog.description")}</Typography.Text>
         }
@@ -222,6 +219,7 @@ function RowActions({ user, onFailure, onNotice }: RowActionsProps) {
       <OneTimeSecretModal
         secret={temporaryPassword}
         title={t("detail.account.resetResult.title")}
+        icon={IconKey}
         description={t("detail.account.resetResult.description", { name })}
         fieldLabel={t("detail.account.resetResult.label")}
         testId="temporary-password-result"
@@ -256,9 +254,8 @@ export function UsersTable({
   onFailure,
   onNotice,
 }: UsersTableProps) {
-  const { t, i18n } = useTranslation("admin");
+  const { t } = useTranslation("admin");
   const { token } = theme.useToken();
-  const locale = i18n.language;
   const small = { fontSize: token.fontSizeSM } as const;
   // Below the tablet width the name gives way first and only the status badge stays.
   const screens = Grid.useBreakpoint();
@@ -299,7 +296,7 @@ export function UsersTable({
                 whiteSpace: "nowrap",
               }}
             >
-              {fullName(user) === "" ? user.username : fullName(user)}
+              <UserText>{fullName(user) === "" ? user.username : fullName(user)}</UserText>
             </Link>
             <Typography.Text type="secondary" ellipsis style={{ fontSize: token.fontSizeSM }}>
               {t("users.usernameLine", { username: user.username })}
@@ -315,7 +312,7 @@ export function UsersTable({
       render: (_value, user) => (
         <Flex vertical style={{ minWidth: 0, maxWidth: 220 }}>
           <Typography.Text type="secondary" ellipsis={{ tooltip: user.email }}>
-            {user.email}
+            <UserText>{user.email}</UserText>
           </Typography.Text>
           {user.pendingEmail === null ? null : (
             <Typography.Text type="warning" style={small} data-testid="pending-email">
@@ -345,13 +342,14 @@ export function UsersTable({
       key: "lastLogin",
       title: t("users.columns.lastSignIn"),
       responsive: ["xl"],
-      render: (_value, user) => (
-        <Typography.Text type="secondary" style={{ whiteSpace: "nowrap" }}>
-          {user.lastLoginAt === null
-            ? t("users.neverSignedIn")
-            : formatDateTime(user.lastLoginAt, locale)}
-        </Typography.Text>
-      ),
+      render: (_value, user) =>
+        user.lastLoginAt === null ? (
+          <Typography.Text type="secondary" style={{ whiteSpace: "nowrap" }}>
+            {t("users.neverSignedIn")}
+          </Typography.Text>
+        ) : (
+          <DateTimeText value={user.lastLoginAt} secondary />
+        ),
     },
     {
       key: "storage",
@@ -369,7 +367,7 @@ export function UsersTable({
     },
     {
       key: "actions",
-      title: <span style={VISUALLY_HIDDEN}>{t("users.columns.actions")}</span>,
+      title: <ActionsHeader label={t("users.columns.actions")} />,
       align: "end",
       width: 56,
       // The menu stays in reach when a tighter window scrolls the table.

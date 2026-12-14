@@ -249,6 +249,7 @@ export function LogoSettings() {
       <ConfirmDialog
         open={confirming}
         title={t("settings.logo.resetDialog.title")}
+        icon={IconPhotoOff}
         description={
           <Typography.Text>{t("settings.logo.resetDialog.description")}</Typography.Text>
         }

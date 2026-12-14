@@ -5,6 +5,11 @@ import { useTranslation } from "react-i18next";
 import { useUpdatePreferences } from "../../features/settings";
 import { localeOptions } from "../../shared/format/locale";
 import { useBootState } from "../bootstrap/bootState";
+import {
+  setVisitorLocale,
+  setVisitorTheme,
+  useVisitorPreferences,
+} from "../bootstrap/visitorPreferences";
 import { isLocaleCode } from "../i18n/catalog";
 import { THEME_PREFERENCES, type ThemePreference, toThemePreference } from "../theme/appearance";
 import { useResolvedThemeMode } from "../theme/useResolvedThemeMode";
@@ -22,17 +27,22 @@ function useIconButtonStyle() {
   return { width: 40, height: 40, fontSize: 20, color: token.colorTextSecondary };
 }
 
-/** Palmr v3's header language switcher: a globe button listing the instance locales. */
+/**
+ * Palmr v3's header language switcher: a globe button listing the instance
+ * locales. A signed-in user's pick is saved to the account, a visitor's to
+ * this browser.
+ */
 export function LanguageSwitcher() {
-  const { t } = useTranslation("common");
+  const { t, i18n } = useTranslation("common");
   const { bootstrap, me } = useBootState();
+  const visitor = useVisitorPreferences();
   const updatePreferences = useUpdatePreferences();
   const style = useIconButtonStyle();
   const options = useMemo(
     () => localeOptions(bootstrap.supportedLocales.filter(isLocaleCode)),
     [bootstrap.supportedLocales],
   );
-  const current = me?.user.locale;
+  const current = me === null ? (visitor.locale ?? i18n.language) : me.user.locale;
   const items: MenuProps["items"] = options.map((option) => ({
     key: option.value,
     label: <span lang={option.value}>{option.label}</span>,
@@ -44,10 +54,15 @@ export function LanguageSwitcher() {
       menu={{
         items,
         selectable: true,
-        selectedKeys: current === undefined ? [] : [current],
+        selectedKeys: [current],
         style: { maxHeight: 360, overflowY: "auto" },
         onClick: ({ key }) => {
-          if (key !== current) {
+          if (key === current || !isLocaleCode(key)) {
+            return;
+          }
+          if (me === null) {
+            setVisitorLocale(key);
+          } else {
             updatePreferences.mutate({ locale: key });
           }
         },
@@ -65,13 +80,14 @@ export function LanguageSwitcher() {
   );
 }
 
-/** Palmr v3's mode toggle: light, dark or follow the system. */
+/** Palmr v3's mode toggle: light, dark or follow the system (the default). */
 export function ThemeToggle() {
   const { t } = useTranslation(["common", "settings"]);
   const { me } = useBootState();
+  const visitor = useVisitorPreferences();
   const updatePreferences = useUpdatePreferences();
   const style = useIconButtonStyle();
-  const preference = toThemePreference(me?.user.theme);
+  const preference = me === null ? visitor.theme : toThemePreference(me.user.theme);
   const mode = useResolvedThemeMode(preference);
   const Current = mode === "dark" ? IconMoon : IconSun;
   const items: MenuProps["items"] = THEME_PREFERENCES.map((option) => {
@@ -96,7 +112,12 @@ export function ThemeToggle() {
         selectedKeys: [preference],
         onClick: ({ key }) => {
           const next = toThemePreference(key);
-          if (next !== preference) {
+          if (next === preference) {
+            return;
+          }
+          if (me === null) {
+            setVisitorTheme(next);
+          } else {
             updatePreferences.mutate({ theme: next });
           }
         },

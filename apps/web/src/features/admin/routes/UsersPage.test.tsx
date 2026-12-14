@@ -120,6 +120,9 @@ describe("component_admin_users_table_usage", () => {
       "Storage",
       "Actions",
     ]);
+    // The actions header is read, never drawn: no word clipped in the narrow column.
+    const actions = within(frame).getByRole("columnheader", { name: "Actions" });
+    expect(within(actions).getByText("Actions").style.clipPath).toBe("inset(50%)");
   });
 
   test("on a phone only the user, the status and the actions stay", async () => {

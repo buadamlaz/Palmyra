@@ -67,5 +67,10 @@
   },
   "search": {
     "submit": "Шукати"
+  },
+  "noValue": "Немає значення",
+  "publicHeader": {
+    "signIn": "Увійти",
+    "dashboard": "Перейти до панелі"
   }
 }

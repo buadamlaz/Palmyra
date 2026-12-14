@@ -216,7 +216,6 @@
     }
   },
   "detail": {
-    "back": "← Semua pengguna",
     "loading": "Memuat pengguna…",
     "notFound": "Pengguna tidak ditemukan",
     "failed": "Tidak dapat memuat pengguna ini",
@@ -399,7 +398,8 @@
       "appDescription": "Deskripsi",
       "defaultLocale": "Bahasa default",
       "showVersion": "Tampilkan nomor versi Palmyra",
-      "poweredByVisible": "Tampilkan “Powered by Palmyra”"
+      "poweredByVisible": "Tampilkan “Powered by Palmyra”",
+      "showHomePage": "Tampilkan beranda (mati: alamat situs membuka halaman masuk)"
     },
     "network": {
       "title": "Alamat publik",
@@ -413,6 +413,7 @@
       "lanLockedHint": "Ditentukan oleh PALMYRA_LAN_ACCESS di lingkungan server.",
       "lanHostnames": "Nama lokal tambahan",
       "lanHostnamesHint": "Nama seperti palmyra.lan yang mengarah ke server ini di jaringan Anda. Maksimal 10.",
+      "lanHostnamesForeign": "Bukan nama lokal yang umum: {{names}}. Tambahkan hanya nama yang DNS-nya Anda atau jaringan Anda kendalikan; untuk nama lain, perlindungan terhadap DNS rebinding tidak berlaku.",
       "invalidUrl": "Masukkan alamat tanpa path, seperti https://files.example.com. http tanpa enkripsi hanya diizinkan di jaringan lokal.",
       "lockedError": "Alamat publik ditetapkan oleh PALMYRA_BASE_URL dan tidak dapat diubah di sini.",
       "confirm": {

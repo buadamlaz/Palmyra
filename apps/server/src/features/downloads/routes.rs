@@ -89,7 +89,7 @@ fn archive_parameters() -> Vec<Parameter> {
     tag = "downloads",
     params(("id" = String, Path, description = "File UUIDv7")),
     responses(
-        (status = 200, description = "The whole file, streamed with an exact `Content-Length` and no content encoding. `Content-Type` is the server-detected type stored at upload, `X-Content-Type-Options: nosniff` is always present, and the response is `Cache-Control: private, no-cache` with a strong `ETag`.",
+        (status = 200, description = "The whole file, streamed with an exact `Content-Length` and no content encoding. `Content-Type` is the type of the file name's extension, stored when the file is uploaded or renamed (the bytes are never inspected), `X-Content-Type-Options: nosniff` is always present, and the response is `Cache-Control: private, no-cache` with a strong `ETag`.",
             content((FileBytes = "application/octet-stream")),
             headers(
                 ("Content-Length" = i64, description = "The exact size of the file in bytes."),

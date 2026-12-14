@@ -129,6 +129,7 @@ export function ForgotPassword({ onBack }: ForgotPasswordProps) {
                 control={control}
                 render={({ field }) => (
                   <Input
+                    dir="auto"
                     {...field}
                     {...aria}
                     size="large"

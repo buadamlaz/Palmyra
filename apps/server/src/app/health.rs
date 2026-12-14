@@ -296,14 +296,18 @@ pub enum MigrationHealthStatus {
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, ToSchema)]
 pub struct HealthLive {
     status: HealthLiveStatus,
-    version: &'static str,
+    /// The server version; omitted when the administrator hides it (General settings, "Hide version").
+    #[serde(skip_serializing_if = "Option::is_none")]
+    version: Option<&'static str>,
 }
 
 impl HealthLive {
-    const CURRENT: Self = Self {
-        status: HealthLiveStatus::Ok,
-        version: VERSION,
-    };
+    const fn new(version: Option<&'static str>) -> Self {
+        Self {
+            status: HealthLiveStatus::Ok,
+            version,
+        }
+    }
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, ToSchema)]
@@ -322,11 +326,13 @@ pub struct HealthReady {
     #[serde(rename = "proxyCeilingBytes", skip_serializing_if = "Option::is_none")]
     #[schema(minimum = 0)]
     proxy_ceiling_bytes: Option<u64>,
-    version: &'static str,
+    /// The server version; omitted when the administrator hides it (General settings, "Hide version").
+    #[serde(skip_serializing_if = "Option::is_none")]
+    version: Option<&'static str>,
 }
 
 impl HealthReady {
-    fn new(dependencies: DependencyHealth) -> Self {
+    fn new(dependencies: DependencyHealth, version: Option<&'static str>) -> Self {
         Self {
             status: HealthReadyStatus::Ready,
             storage: dependencies.storage.map(StorageState::status),
@@ -338,7 +344,7 @@ impl HealthReady {
             proxy_ceiling_bytes: dependencies
                 .data_plane
                 .and_then(|plane| plane.proxy_ceiling_bytes),
-            version: VERSION,
+            version,
         }
     }
 }
@@ -348,15 +354,17 @@ pub struct HealthNotReady {
     status: HealthNotReadyStatus,
     #[serde(skip_serializing_if = "Option::is_none")]
     reason: Option<HealthReason>,
-    version: &'static str,
+    /// The server version; omitted when the administrator hides it (General settings, "Hide version").
+    #[serde(skip_serializing_if = "Option::is_none")]
+    version: Option<&'static str>,
 }
 
 impl HealthNotReady {
-    const fn new(reason: Option<HealthReason>) -> Self {
+    const fn new(reason: Option<HealthReason>, version: Option<&'static str>) -> Self {
         Self {
             status: HealthNotReadyStatus::NotReady,
             reason,
-            version: VERSION,
+            version,
         }
     }
 }
@@ -372,11 +380,13 @@ pub struct HealthSummary {
     database: Option<DatabaseHealthStatus>,
     #[serde(skip_serializing_if = "Option::is_none")]
     reason: Option<HealthReason>,
-    version: &'static str,
+    /// The server version; omitted when the administrator hides it (General settings, "Hide version").
+    #[serde(skip_serializing_if = "Option::is_none")]
+    version: Option<&'static str>,
 }
 
 impl HealthSummary {
-    fn new(assessment: Assessment) -> Self {
+    fn new(assessment: Assessment, version: Option<&'static str>) -> Self {
         let storage = assessment.dependencies.storage.map(StorageState::status);
         let status = match (assessment.ready, storage) {
             (false, _) => HealthSummaryStatus::NotReady,
@@ -393,7 +403,7 @@ impl HealthSummary {
                 .database
                 .and_then(DatabaseState::status),
             reason: assessment.reason,
-            version: VERSION,
+            version,
         }
     }
 }
@@ -411,8 +421,8 @@ pub fn routes() -> Routes<AppState> {
     tag = "health",
     responses((status = 200, description = "The process is responsive.", body = HealthLive))
 )]
-async fn live() -> Response {
-    json_response(StatusCode::OK, &HealthLive::CURRENT)
+async fn live(State(state): State<AppState>) -> Response {
+    json_response(StatusCode::OK, &HealthLive::new(published_version(&state)))
 }
 
 #[utoipa::path(
@@ -426,12 +436,16 @@ async fn live() -> Response {
 )]
 async fn ready(State(state): State<AppState>) -> Response {
     let assessment = state.health().assess();
+    let version = published_version(&state);
     if assessment.ready {
-        json_response(StatusCode::OK, &HealthReady::new(assessment.dependencies))
+        json_response(
+            StatusCode::OK,
+            &HealthReady::new(assessment.dependencies, version),
+        )
     } else {
         json_response(
             StatusCode::SERVICE_UNAVAILABLE,
-            &HealthNotReady::new(assessment.reason),
+            &HealthNotReady::new(assessment.reason, version),
         )
     }
 }
@@ -447,7 +461,22 @@ async fn ready(State(state): State<AppState>) -> Response {
 )]
 async fn summary(State(state): State<AppState>) -> Response {
     let assessment = state.health().assess();
-    json_response(assessment.status_code(), &HealthSummary::new(assessment))
+    let version = published_version(&state);
+    json_response(
+        assessment.status_code(),
+        &HealthSummary::new(assessment, version),
+    )
+}
+
+// These routes are public, so they follow the same "Hide version" setting as
+// the web app's footer: an administrator who hides the version hides it here too.
+fn published_version(state: &AppState) -> Option<&'static str> {
+    state
+        .settings()
+        .load()
+        .general
+        .show_version
+        .then_some(VERSION)
 }
 
 fn json_response(status: StatusCode, body: &impl Serialize) -> Response {

@@ -674,3 +674,25 @@ fn unit_openapi_document_carries_no_source_traceability() {
         assert!(!document.contains(leaked), "{leaked}");
     }
 }
+
+#[test]
+fn unit_openapi_document_hides_the_version_when_the_administrator_does() {
+    let base_url = config(&[]).base_url;
+    let docs = ApiDocs::new(application_routes().build().unwrap().openapi, &base_url).unwrap();
+
+    let (shown, shown_etag) = docs.served(true);
+    assert_eq!(shown, docs.document());
+    assert_eq!(shown_etag, docs.etag());
+
+    let (hidden, hidden_etag) = docs.served(false);
+    assert_ne!(hidden_etag, docs.etag());
+    assert_eq!(hidden_etag, &weak_etag(hidden));
+    let shown: Value = serde_json::from_slice(shown).unwrap();
+    let hidden: Value = serde_json::from_slice(hidden).unwrap();
+    assert_eq!(shown["info"]["version"], VERSION);
+    assert_eq!(hidden["info"]["version"], super::HIDDEN_VERSION);
+
+    let mut shown = shown;
+    shown["info"]["version"] = json!(super::HIDDEN_VERSION);
+    assert_eq!(shown, hidden, "only info.version differs");
+}

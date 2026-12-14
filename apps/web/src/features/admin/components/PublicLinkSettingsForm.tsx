@@ -12,6 +12,7 @@ import { useUpdatePublicLinkSettings } from "../api/mutations";
 import type { PublicLinkPatch, PublicLinkSettings } from "../types";
 import { FeedbackAlerts, SavedStatus, useActionFeedback } from "./ActionFeedback";
 import { mapSettingsError } from "./settingsErrors";
+import { useSettingsChanges } from "./useSettingsChanges";
 
 const ICON = { "aria-hidden": true, focusable: "false", width: 16, height: 16 } as const;
 
@@ -120,6 +121,10 @@ export function PublicLinkSettingsForm({ settings }: { settings: PublicLinkSetti
   });
   const unlimited = useWatch({ control, name: "unlimited" });
   const mailEnabled = useWatch({ control, name: "mailEnabled" });
+
+  const changed = useSettingsChanges(control, isDirty, schema, (values) =>
+    publicLinkPatchOf(settings, values),
+  );
 
   function submit(values: PublicLinkValues) {
     if (update.isPending) {
@@ -251,13 +256,13 @@ export function PublicLinkSettingsForm({ settings }: { settings: PublicLinkSetti
             )}
           </FormField>
           <FormActions>
-            <SavedStatus feedback={feedback} dirty={isDirty} noticeKey="settings.saved" />
+            <SavedStatus feedback={feedback} dirty={changed} noticeKey="settings.saved" />
             <Button
               icon={<IconDeviceFloppy {...ICON} />}
               type="primary"
               htmlType="submit"
               loading={pending}
-              disabled={!isDirty}
+              disabled={!changed}
             >
               {t("settings.save")}
             </Button>

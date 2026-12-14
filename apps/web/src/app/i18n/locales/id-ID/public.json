@@ -9,6 +9,7 @@
   "selected_other": "{{count}} dipilih",
   "grantLost": "Akses Anda ke tautan berbagi ini telah berakhir. Buka lagi untuk melanjutkan.",
   "view": {
+    "label": "Tampilan",
     "table": "Tabel",
     "grid": "Kisi"
   },
@@ -97,5 +98,12 @@
       "text": "Tidak ada file yang sampai. Periksa pesan di bawah, lalu coba lagi.",
       "retry": "Coba lagi"
     }
+  },
+  "home": {
+    "titleLead": "Berbagi file,",
+    "titleTail": "sederhana dan aman",
+    "description": "Kirim dan terima file di server Anda sendiri. Tanpa pelacakan, tanpa pihak ketiga, tanpa batas yang tidak Anda tetapkan.",
+    "signIn": "Masuk",
+    "privacy": "Dibangun dengan mengutamakan privasi. File Anda hanya dapat diakses oleh mereka yang memiliki tautan berbagi sebelum unggah. Selamanya gratis dan open source."
   }
 }

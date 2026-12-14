@@ -61,5 +61,10 @@
   },
   "search": {
     "submit": "ค้นหา"
+  },
+  "noValue": "ไม่มีค่า",
+  "publicHeader": {
+    "signIn": "เข้าสู่ระบบ",
+    "dashboard": "ไปที่แดชบอร์ด"
   }
 }

@@ -216,7 +216,6 @@
     }
   },
   "detail": {
-    "back": "← Tüm kullanıcılar",
     "loading": "Kullanıcı yükleniyor…",
     "notFound": "Kullanıcı bulunamadı",
     "failed": "Bu kullanıcı yüklenemedi",
@@ -400,7 +399,8 @@
       "appDescription": "Açıklama",
       "defaultLocale": "Varsayılan dil",
       "showVersion": "Palmyra sürüm numarasını göster",
-      "poweredByVisible": "“Powered by Palmyra” ibaresini göster"
+      "poweredByVisible": "“Powered by Palmyra” ibaresini göster",
+      "showHomePage": "Ana sayfayı göster (kapalıyken site adresi giriş sayfasını açar)"
     },
     "network": {
       "title": "Dış adres",
@@ -414,6 +414,7 @@
       "lanLockedHint": "Sunucu ortamındaki PALMYRA_LAN_ACCESS ile belirlenir.",
       "lanHostnames": "Ek yerel adlar",
       "lanHostnamesHint": "Ağınızda bu sunucuya ulaşan palmyra.lan gibi adlar. En fazla 10.",
+      "lanHostnamesForeign": "Tipik bir yerel ad değil: {{names}}. Yalnızca DNS'ini sizin ya da ağınızın kontrol ettiği adları ekleyin; diğer adlarda DNS rebinding koruması devre dışı kalır.",
       "invalidUrl": "https://files.example.com gibi, yol içermeyen bir adres girin. Şifrelenmemiş http yalnızca yerel ağda kullanılabilir.",
       "lockedError": "Dış adres PALMYRA_BASE_URL ile belirlendiği için burada değiştirilemez.",
       "confirm": {

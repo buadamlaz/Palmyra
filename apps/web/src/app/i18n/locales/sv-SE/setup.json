@@ -17,6 +17,8 @@
   "password": "Lösenord",
   "passwordHint": "Använd minst {{minLength}} tecken.",
   "submit": "Slutför konfigurationen",
+  "next": "Nästa",
+  "back": "Tillbaka",
   "retry": "Försök igen",
   "validation": {
     "required": "Fältet är obligatoriskt.",

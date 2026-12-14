@@ -68,6 +68,7 @@
     "generate": "Generate",
     "maxViews": "View limit",
     "maxDownloads": "Download limit",
+    "maxDownloadsHelp": "Each file counts once per visitor: resuming it or downloading it again within 12 hours does not count again. “Download all” counts every file in the ZIP.",
     "alias": "Link",
     "aliasHelp": "Optional: 3–64 letters, digits, _ or -. Left empty, a random link is made.",
     "aliasHelpEdit": "Changing it stops the old link from working.",

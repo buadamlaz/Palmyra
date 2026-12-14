@@ -477,3 +477,16 @@ describe("smtp test", () => {
     expect(state.smtpTestBodies).toHaveLength(2);
   });
 });
+
+describe("smtp save state", () => {
+  test("spaces the server trims are no change", async () => {
+    const { state, user } = await openSmtp();
+
+    await user.type(input("Host"), "  ");
+
+    const save = within(form()).getByRole("button", { name: "Save changes" });
+    expect(save.hasAttribute("disabled")).toBe(true);
+    await user.click(save);
+    expect(state.settingsPatches.smtp).toBeUndefined();
+  });
+});

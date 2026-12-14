@@ -54,7 +54,7 @@ pub fn routes() -> Routes<AppState> {
     request_body(
         content = ChangeEmailRequest,
         content_type = "application/json",
-        description = "The new address is normalized with the canonical identity rules. It becomes the user's pending address; the current address stays canonical and keeps working for sign-in until the new one is verified. A previous pending change of the same user is replaced and its verification link stops working. The link is built from the configured public base URL only."
+        description = "The new address is normalized with the canonical identity rules. It becomes the user's pending address; the current address stays canonical and keeps working for sign-in until the new one is verified. A previous pending change of the same user is replaced and its verification link stops working. The link is built from the public address (the `public_url` setting, or `PALMYRA_BASE_URL` when set) only."
     ),
     responses(
         (status = 202, description = "Accepted. The pending address, a live verification and its durable verification message are recorded in one transaction together with `USER_EMAIL_CHANGE_REQUESTED`; the message is delivered later by the outbox worker. The verification token is never part of the response."),

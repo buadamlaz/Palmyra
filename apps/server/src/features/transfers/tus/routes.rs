@@ -191,7 +191,7 @@ async fn options_capabilities(
         (status = 201, description = "The upload resource exists for the planned item. A repeated creation for the same item returns the existing resource. `Upload-Offset` is the number of bytes durably persisted.",
             headers(
                 ("Tus-Resumable" = String, description = "`1.0.0`."),
-                ("Location" = String, description = "Absolute URL of the upload, built from the configured public base URL."),
+                ("Location" = String, description = "Absolute URL of the upload, built from the public address (the `public_url` setting, or `PALMYRA_BASE_URL` when set)."),
                 ("Upload-Expires" = String, description = "RFC 7231 IMF-fixdate."),
                 ("Upload-Offset" = i64, description = "Bytes durably persisted."),
                 ("Cache-Control" = String, description = "`no-store`."),

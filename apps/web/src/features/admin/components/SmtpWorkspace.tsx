@@ -1,4 +1,4 @@
-import { IconDeviceFloppy } from "@tabler/icons-react";
+import { IconDeviceFloppy, IconKey } from "@tabler/icons-react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import {
   Alert,
@@ -36,6 +36,7 @@ import { detailText } from "./feedback";
 import { Section } from "./Section";
 import { mapSettingsError } from "./settingsErrors";
 import { PasswordInput } from "../../../shared/ui/PasswordInput";
+import { useSettingsChanges } from "./useSettingsChanges";
 
 const ICON = { "aria-hidden": true, focusable: "false", width: 16, height: 16 } as const;
 
@@ -237,6 +238,10 @@ export function SmtpWorkspace({ settings }: { settings: SmtpSettings }) {
   const clearPassword = useWatch({ control, name: "clearPassword" });
   const typedPassword = useWatch({ control, name: "password" }) !== "";
 
+  const changed = useSettingsChanges(control, isDirty, schema, (values) =>
+    smtpPatchOf(settings, values),
+  );
+
   function submit(values: SmtpValues) {
     if (update.isPending) {
       return;
@@ -394,6 +399,7 @@ export function SmtpWorkspace({ settings }: { settings: SmtpSettings }) {
                             control={control}
                             render={({ field }) => (
                               <Input
+                                dir="ltr"
                                 {...field}
                                 {...control_}
                                 autoComplete="off"
@@ -479,6 +485,7 @@ export function SmtpWorkspace({ settings }: { settings: SmtpSettings }) {
                             control={control}
                             render={({ field }) => (
                               <Input
+                                dir="ltr"
                                 {...field}
                                 {...control_}
                                 disabled={noAuth || locked}
@@ -604,7 +611,13 @@ export function SmtpWorkspace({ settings }: { settings: SmtpSettings }) {
                             name="fromEmail"
                             control={control}
                             render={({ field }) => (
-                              <Input {...field} {...control_} type="email" autoComplete="off" />
+                              <Input
+                                dir="ltr"
+                                {...field}
+                                {...control_}
+                                type="email"
+                                autoComplete="off"
+                              />
                             )}
                           />
                         )}
@@ -615,13 +628,13 @@ export function SmtpWorkspace({ settings }: { settings: SmtpSettings }) {
               ) : null}
               <div style={{ marginTop: token.marginXS }}>
                 <FormActions>
-                  <SavedStatus feedback={feedback} dirty={isDirty} noticeKey="settings.saved" />
+                  <SavedStatus feedback={feedback} dirty={changed} noticeKey="settings.saved" />
                   <Button
                     icon={<IconDeviceFloppy {...ICON} />}
                     type="primary"
                     htmlType="submit"
                     loading={pending}
-                    disabled={!isDirty}
+                    disabled={!changed}
                   >
                     {t("settings.save")}
                   </Button>
@@ -644,6 +657,7 @@ export function SmtpWorkspace({ settings }: { settings: SmtpSettings }) {
                 {t("smtp.test.recipient")}
               </label>
               <Input
+                dir="ltr"
                 id={recipientId}
                 type="email"
                 value={recipient}
@@ -690,6 +704,7 @@ export function SmtpWorkspace({ settings }: { settings: SmtpSettings }) {
       <ConfirmDialog
         open={confirmingClear}
         title={t("smtp.password.clearDialog.title")}
+        icon={IconKey}
         description={
           <Typography.Text>{t("smtp.password.clearDialog.description")}</Typography.Text>
         }

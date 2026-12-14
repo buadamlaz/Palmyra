@@ -117,6 +117,48 @@ describe("PublicSharePage", () => {
     expect(within(list).getByRole("button", { name: "Download contract.pdf" })).toBeDefined();
   });
 
+  test("component_public_share_empty_values_use_the_one_no_value_mark", async () => {
+    shareServer();
+    await renderPage();
+    const list = await screen.findByTestId("share-items");
+    await within(list).findByText("contract.pdf");
+
+    const marks = within(list).getAllByTestId("no-value");
+    expect(marks.length).toBeGreaterThan(0);
+    for (const mark of marks) {
+      expect(mark.textContent).toBe("—No value");
+    }
+    // No bare dash anywhere in the list: the folder size and the missing
+    // descriptions all go through the one mark.
+    for (const dash of ["-", "–", "—"]) {
+      for (const element of within(list).queryAllByText(dash)) {
+        expect(element.closest("[data-testid=no-value]")).not.toBeNull();
+      }
+    }
+  });
+
+  test("component_public_share_names_are_isolated_in_a_right_to_left_language", async () => {
+    shareServer();
+    await renderFeature(
+      <MemoryRouter initialEntries={["/s/teslim"]}>
+        <PublicSharePage alias="teslim" onHome={vi.fn()} />
+      </MemoryRouter>,
+      { locale: "fa-IR" },
+    );
+    const list = await screen.findByTestId("share-items");
+    expect(within(list).getByText("contract.pdf").tagName).toBe("BDI");
+    expect(within(list).getByText("Photos").tagName).toBe("BDI");
+  });
+
+  test("component_public_share_view_switch_is_named_for_screen_readers", async () => {
+    shareServer();
+    await renderPage();
+    await screen.findByTestId("share-items");
+    const group = screen.getByRole("radiogroup", { name: "View" });
+    expect(within(group).getByRole("radio", { name: "Table" })).toBeDefined();
+    expect(within(group).getByRole("radio", { name: "Grid" })).toBeDefined();
+  });
+
   test("component_public_share_opens_a_shared_folder_and_returns_to_the_root", async () => {
     const state = shareServer();
     await renderPage();

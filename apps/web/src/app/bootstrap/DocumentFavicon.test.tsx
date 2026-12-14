@@ -71,7 +71,6 @@ test("the link the server's shell rendered is updated, not duplicated", () => {
     bumpBrandingRevision(1_700_000_000_000);
   });
   expect(links()).toHaveLength(1);
-  expect(shell.getAttribute("href")).toBe(
-    "/api/v1/public/branding/favicon?v=3f2a9c0d&v=1700000000000",
-  );
+  // A versioned URL is new already: the tab's revision is not appended.
+  expect(shell.getAttribute("href")).toBe("/api/v1/public/branding/favicon?v=3f2a9c0d");
 });

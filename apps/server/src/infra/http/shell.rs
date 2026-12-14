@@ -3,6 +3,7 @@ use std::fmt;
 use std::io;
 use std::ops::Range;
 
+use minijinja::value::Serde;
 use minijinja::{AutoEscape, Environment, UndefinedBehavior};
 use serde::Serialize;
 
@@ -98,7 +99,7 @@ impl ShellRenderer {
     fn render_head(&self, context: &ShellContext<'_>) -> Result<String, minijinja::Error> {
         self.environment
             .get_template(HEAD_TEMPLATE_NAME)?
-            .render(context)
+            .render(Serde(context))
     }
 }
 

@@ -119,7 +119,7 @@ async fn list_invites(
     request_body(
         content = CreateInviteRequest,
         content_type = "application/json",
-        description = "The body carries no URL of any kind: the invite link is always the configured public base URL plus `/invite/{token}`."
+        description = "The body carries no URL of any kind: the invite link is always the public address (the `public_url` setting, or `PALMYRA_BASE_URL` when set) plus `/invite/{token}`."
     ),
     responses(
         (status = 201, description = "The invite is created. `inviteUrl` is returned only here (and on a keyed replay) so it can be delivered by hand.", body = CreateInviteResponse),

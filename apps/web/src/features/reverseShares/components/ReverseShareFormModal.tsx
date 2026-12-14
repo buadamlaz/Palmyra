@@ -63,6 +63,7 @@ import {
 } from "../model";
 import { CopyLinkButton } from "./parts";
 import { PasswordInput } from "../../../shared/ui/PasswordInput";
+import { DialogTitle } from "../../../shared/ui/DialogTitle";
 
 const ICON = { "aria-hidden": true, focusable: "false", width: 16, height: 16 } as const;
 const POLICIES: readonly FieldPolicy[] = ["hidden", "optional", "required"];
@@ -217,12 +218,7 @@ export function ReverseShareFormModal(props: Props) {
         open
         centered
         width={460}
-        title={
-          <Flex align="center" gap={token.marginXS}>
-            <IconLink aria-hidden="true" width={20} height={20} />
-            {t("created.title")}
-          </Flex>
-        }
+        title={<DialogTitle icon={IconLink}>{t("created.title")}</DialogTitle>}
         onCancel={props.onClose}
         footer={
           <Flex justify="end" gap={token.marginXS}>
@@ -260,7 +256,12 @@ export function ReverseShareFormModal(props: Props) {
           {qrFailed ? <Alert type="warning" showIcon title={t("created.qrFailed")} /> : null}
           <Typography.Text type="secondary">{t("created.ready")}</Typography.Text>
           <Flex gap={token.marginXS}>
-            <Input readOnly value={receiveUrl(created.alias)} aria-label={t("created.title")} />
+            <Input
+              dir="ltr"
+              readOnly
+              value={receiveUrl(created.alias)}
+              aria-label={t("created.title")}
+            />
             <CopyLinkButton alias={created.alias} />
           </Flex>
           <Flex gap={token.marginXS} wrap>
@@ -289,7 +290,13 @@ export function ReverseShareFormModal(props: Props) {
   // the form starts with the administrator's values.
   if (policy.data === undefined && !policy.isError) {
     return (
-      <Modal open title={t("form.title")} onCancel={props.onClose} footer={null} centered>
+      <Modal
+        open
+        title={<DialogTitle icon={IconInbox}>{t("form.title")}</DialogTitle>}
+        onCancel={props.onClose}
+        footer={null}
+        centered
+      >
         <Skeleton active paragraph={{ rows: 4 }} />
       </Modal>
     );
@@ -346,10 +353,9 @@ export function ReverseShareFormModal(props: Props) {
     <Modal
       open
       title={
-        <Flex align="center" gap={token.marginXS}>
-          <IconInbox aria-hidden="true" width={20} height={20} />
+        <DialogTitle icon={IconInbox}>
           {editing ? t("form.editTitle") : t("form.title")}
-        </Flex>
+        </DialogTitle>
       }
       onCancel={props.onClose}
       width={560}

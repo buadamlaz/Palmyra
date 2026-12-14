@@ -14,6 +14,8 @@ export interface RenderSessionOptions {
   routes: RouteObject[];
   initialEntries: string[];
   seed?: (queryClient: QueryClient) => void;
+  /** `navigator.languages` of the simulated browser. */
+  browserLanguages?: readonly string[];
 }
 
 const disconnects: (() => void)[] = [];
@@ -31,7 +33,12 @@ export function stubMatchMedia() {
   }));
 }
 
-export function renderSession({ routes, initialEntries, seed }: RenderSessionOptions) {
+export function renderSession({
+  routes,
+  initialEntries,
+  seed,
+  browserLanguages = [],
+}: RenderSessionOptions) {
   const session = createSessionCoordinator();
   const handleError = session.handleError;
   const errorEvents: Parameters<typeof handleError>[0][] = [];
@@ -67,7 +74,7 @@ export function renderSession({ routes, initialEntries, seed }: RenderSessionOpt
         i18n={createI18n()}
         router={router}
         cspNonce={undefined}
-        browserLanguages={[]}
+        browserLanguages={browserLanguages}
       />
     </ConfigProvider>,
   );

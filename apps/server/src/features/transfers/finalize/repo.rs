@@ -29,7 +29,6 @@ const LOAD_CONTEXT: &str = "SELECT t.id, t.transfer_session_id, t.state AS item_
         ts.completed_file_count, ts.completed_bytes,
         u.username AS owner_label,
         tu.id AS tus_id, tu.state AS tus_state, tu.upload_length, tu.upload_offset,
-        tu.metadata_json,
         s3.id AS s3_id, s3.s3_upload_id, s3.bucket AS s3_bucket, s3.object_key AS s3_object_key,
         s3.total_size_bytes AS s3_total, s3.part_size_bytes AS s3_part_size,
         s3.part_count AS s3_part_count, s3.state AS s3_state
@@ -126,7 +125,6 @@ pub struct TusRef {
     pub state: TusState,
     pub length: Option<ByteSize>,
     pub offset: ByteSize,
-    pub metadata_json: String,
 }
 
 #[derive(Debug, Clone)]
@@ -177,15 +175,6 @@ impl ItemContext {
     pub fn running_quota(&self) -> bool {
         self.declared.is_none() && self.reserved == ByteSize::ZERO
     }
-
-    pub fn filetype_hint(&self) -> Option<String> {
-        let tus = self.tus.as_ref()?;
-        let parsed: serde_json::Value = serde_json::from_str(&tus.metadata_json).ok()?;
-        parsed
-            .get("filetype")
-            .and_then(serde_json::Value::as_str)
-            .map(str::to_owned)
-    }
 }
 
 fn context_from(row: &SqliteRow) -> Result<ItemContext, TransferError> {
@@ -205,7 +194,6 @@ fn context_from(row: &SqliteRow) -> Result<ItemContext, TransferError> {
                 state: TusState::parse(&tus_state).ok_or_else(|| invariant("tus_state"))?,
                 length: optional_bytes(row, "upload_length")?,
                 offset: bytes(row, "upload_offset")?,
-                metadata_json: column(row, "metadata_json")?,
             })
         }
     };

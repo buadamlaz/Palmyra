@@ -28,12 +28,8 @@ export function FormField({ id, label, error, extra, style, children }: FormFiel
       {...(error
         ? {
             validateStatus: "error",
-            // Room under the message, so it does not touch the next label.
-            help: (
-              <span id={helpId} style={{ display: "block", paddingBottom: 4 }}>
-                {error}
-              </span>
-            ),
+            // The room under the message comes from app/theme/forms.css.
+            help: <span id={helpId}>{error}</span>,
           }
         : {})}
       {...(extra ? { extra: <span id={extraId}>{extra}</span> } : {})}

@@ -63,5 +63,10 @@
   },
   "search": {
     "submit": "Sök"
+  },
+  "noValue": "Inget värde",
+  "publicHeader": {
+    "signIn": "Logga in",
+    "dashboard": "Till översikten"
   }
 }

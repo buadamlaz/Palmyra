@@ -1,4 +1,4 @@
-import { IconRefresh } from "@tabler/icons-react";
+import { IconMail, IconRefresh } from "@tabler/icons-react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Alert, Button, Flex, Form, Input, theme, Typography } from "antd";
 import type { TFunction } from "i18next";
@@ -14,6 +14,7 @@ import type { UserDetail } from "../types";
 import { FeedbackAlerts, useActionFeedback } from "./ActionFeedback";
 import { ConfirmDialog } from "./ConfirmDialog";
 import { Section } from "./Section";
+import { UserText } from "../../../shared/ui/UserText";
 
 const ICON = { "aria-hidden": true, focusable: "false", width: 16, height: 16 } as const;
 
@@ -91,7 +92,7 @@ export function EmailCard({ user }: { user: UserDetail }) {
         <Flex vertical gap={2}>
           <Typography.Text type="secondary">{t("detail.email.current")}</Typography.Text>
           <Typography.Text strong data-testid="canonical-email">
-            {user.email}
+            <UserText>{user.email}</UserText>
           </Typography.Text>
         </Flex>
         <FeedbackAlerts
@@ -158,7 +159,7 @@ export function EmailCard({ user }: { user: UserDetail }) {
                   name="email"
                   control={control}
                   render={({ field }) => (
-                    <Input {...field} {...control_} type="email" autoComplete="off" />
+                    <Input dir="ltr" {...field} {...control_} type="email" autoComplete="off" />
                   )}
                 />
               )}
@@ -174,6 +175,7 @@ export function EmailCard({ user }: { user: UserDetail }) {
       <ConfirmDialog
         open={cancelling}
         title={t("detail.email.cancelDialog.title")}
+        icon={IconMail}
         description={
           <Typography.Text>
             {t("detail.email.cancelDialog.description", { email: user.pendingEmail ?? "" })}

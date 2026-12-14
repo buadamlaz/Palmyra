@@ -68,6 +68,7 @@
     "generate": "Genereren",
     "maxViews": "Weergavelimiet",
     "maxDownloads": "Downloadlimiet",
+    "maxDownloadsHelp": "Elk bestand telt één keer per bezoeker: hervatten of opnieuw downloaden binnen 12 uur telt niet opnieuw. ‘Alles downloaden’ telt elk bestand in de ZIP.",
     "alias": "Link",
     "aliasHelp": "Optioneel: 3–64 letters, cijfers, _ of -. Leeg gelaten wordt een willekeurige link gemaakt.",
     "aliasHelpEdit": "Als je dit wijzigt, werkt de oude link niet meer.",

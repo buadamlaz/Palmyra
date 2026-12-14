@@ -5,6 +5,7 @@ import { useTranslation } from "react-i18next";
 import { ErrorAlert } from "../errors";
 import { formatDateTime } from "../format/dateTime";
 import { EmailTagsInput, emailListRule, MAX_LINK_RECIPIENTS } from "./EmailTagsInput";
+import { UserText } from "./UserText";
 
 const ICON = { "aria-hidden": true, focusable: "false", width: 16, height: 16 } as const;
 
@@ -145,7 +146,9 @@ export function LinkMailPanel({
               }}
             >
               <Flex vertical style={{ flex: 1, minWidth: 180 }}>
-                <Typography.Text ellipsis>{row.email}</Typography.Text>
+                <Typography.Text ellipsis>
+                  <UserText>{row.email}</UserText>
+                </Typography.Text>
                 <Typography.Text type="secondary" style={{ fontSize: token.fontSizeSM }}>
                   {/* No state and no mail: the address was added while it was still
                     in its cooldown, so nothing was queued for it. */}

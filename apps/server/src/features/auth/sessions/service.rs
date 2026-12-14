@@ -6,7 +6,6 @@ use http::HeaderMap;
 use time::Duration;
 
 use crate::app::auth_class::AuthClass;
-use crate::config::PublicBaseUrl;
 use crate::domain::clock::Clock;
 use crate::domain::role::Role;
 use crate::domain::secret::Secret;
@@ -67,14 +66,13 @@ impl SessionService {
         clock: Arc<dyn Clock>,
         settings: SettingsHandle,
         keys: Arc<KeyRing>,
-        base_url: &PublicBaseUrl,
     ) -> Self {
         Self {
             pools,
             clock,
             settings,
             keys,
-            cookies: CookiePolicy::from_base_url(base_url),
+            cookies: CookiePolicy::new(),
         }
     }
 
@@ -93,9 +91,11 @@ impl SessionService {
 
     pub fn client(request: &Request) -> SessionClient {
         let resolved = request.extensions().get::<ResolvedClient>();
-        let ip_address = resolved
-            .filter(|client| client.via_trusted_proxy())
-            .map(|client| client.ip().to_string());
+        // The same address the audit log and the rate limits use: the
+        // visitor behind a trusted proxy, otherwise the connecting peer.
+        // Forwarded headers are only read from a trusted proxy, so a client
+        // cannot choose what is shown here.
+        let ip_address = resolved.map(|client| client.ip().to_string());
         // Lockouts count per IPv6 /64 like every rate limit; the session
         // keeps the full address for display.
         let lock_address = resolved.map(|client| limit_address(client.ip()).to_string());

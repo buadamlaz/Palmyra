@@ -216,7 +216,6 @@
     }
   },
   "detail": {
-    "back": "← ผู้ใช้ทั้งหมด",
     "loading": "กำลังโหลดผู้ใช้…",
     "notFound": "ไม่พบผู้ใช้",
     "failed": "โหลดผู้ใช้นี้ไม่ได้",
@@ -399,7 +398,8 @@
       "appDescription": "คำอธิบาย",
       "defaultLocale": "ภาษาเริ่มต้น",
       "showVersion": "แสดงหมายเลขเวอร์ชันของ Palmyra",
-      "poweredByVisible": "แสดง “Powered by Palmyra”"
+      "poweredByVisible": "แสดง “Powered by Palmyra”",
+      "showHomePage": "แสดงหน้าแรก (ปิด: ที่อยู่เว็บไซต์จะเปิดหน้าเข้าสู่ระบบ)"
     },
     "network": {
       "title": "ที่อยู่สาธารณะ",
@@ -413,6 +413,7 @@
       "lanLockedHint": "กำหนดโดย PALMYRA_LAN_ACCESS ในสภาพแวดล้อมของเซิร์ฟเวอร์",
       "lanHostnames": "ชื่อภายในเพิ่มเติม",
       "lanHostnamesHint": "ชื่ออย่าง palmyra.lan ที่ชี้มายังเซิร์ฟเวอร์นี้ในเครือข่ายของคุณ สูงสุด 10 ชื่อ",
+      "lanHostnamesForeign": "ไม่ใช่ชื่อภายในเครือข่ายทั่วไป: {{names}} เพิ่มเฉพาะชื่อที่คุณหรือเครือข่ายของคุณควบคุม DNS ได้ สำหรับชื่ออื่น การป้องกัน DNS rebinding จะไม่มีผล",
       "invalidUrl": "ป้อนที่อยู่ที่ไม่มีพาธ เช่น https://files.example.com โดย http ที่ไม่เข้ารหัสใช้ได้เฉพาะในเครือข่ายภายในเท่านั้น",
       "lockedError": "ที่อยู่สาธารณะถูกกำหนดโดย PALMYRA_BASE_URL และเปลี่ยนที่นี่ไม่ได้",
       "confirm": {

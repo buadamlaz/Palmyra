@@ -534,7 +534,13 @@ fn bounded_text(
 }
 
 pub fn parse_alias(alias: &str) -> Result<Alias, ShareError> {
-    Alias::parse(alias).map_err(|_| ShareError::invalid(&["alias"]))
+    let alias = Alias::parse(alias).map_err(|_| ShareError::invalid(&["alias"]))?;
+    // A reserved name answers like one already in use: from the user's side it
+    // is taken, and the list of such names stays an implementation detail.
+    if alias.is_reserved() {
+        return Err(ShareError::AliasTaken);
+    }
+    Ok(alias)
 }
 
 pub fn parse_limit(limit: Option<u32>, field: &'static str) -> Result<Option<i64>, ShareError> {

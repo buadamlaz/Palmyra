@@ -54,6 +54,9 @@ import {
 import { CopyLinkButton, SecurityTag, StateTag } from "../components/parts";
 import { ShareFormModal } from "../components/ShareFormModal";
 import { LinkMailPanel } from "../../../shared/ui/LinkMailPanel";
+import { UserText } from "../../../shared/ui/UserText";
+import { DialogTitle } from "../../../shared/ui/DialogTitle";
+import { ActionsHeader } from "../../../shared/ui/ActionsHeader";
 
 const ICON = { "aria-hidden": true, focusable: "false", width: 16, height: 16 } as const;
 type Filter = "all" | "active" | "ended";
@@ -144,7 +147,7 @@ export function SharesPage({ header, onCreate }: SharesPageProps) {
               setOpenId(share.id);
             }}
           >
-            {share.name ?? share.alias}
+            <UserText>{share.name ?? share.alias}</UserText>
           </ActionLink>
           <Typography.Text type="secondary" style={{ fontSize: token.fontSizeSM }}>
             <bdi dir="ltr">{`/s/${share.alias}`}</bdi>
@@ -189,7 +192,7 @@ export function SharesPage({ header, onCreate }: SharesPageProps) {
     },
     {
       key: "actions",
-      title: <span aria-label={t("columns.actions")} />,
+      title: <ActionsHeader label={t("columns.actions")} />,
       width: 96,
       align: "end",
       render: (_, share) => (
@@ -309,7 +312,10 @@ export function SharesPage({ header, onCreate }: SharesPageProps) {
               options={[
                 { value: "all", label: `${t("filter.all")} · ${String(all.length)}` },
                 { value: "active", label: `${t("filter.active")} · ${String(activeCount)}` },
-                { value: "ended", label: t("filter.ended") },
+                {
+                  value: "ended",
+                  label: `${t("filter.ended")} · ${String(all.length - activeCount)}`,
+                },
               ]}
             />
           </Flex>
@@ -353,7 +359,7 @@ export function SharesPage({ header, onCreate }: SharesPageProps) {
 
       <Modal
         open={deleting !== null}
-        title={t("delete.title")}
+        title={<DialogTitle icon={IconTrash}>{t("delete.title")}</DialogTitle>}
         okText={t("delete.confirm")}
         okButtonProps={{ danger: true, loading: remove.isPending }}
         cancelText={t("form.cancel")}
@@ -437,12 +443,12 @@ function ShareDetailsModal({
       centered
       styles={{ body: { maxHeight: "calc(100vh - 220px)", overflowY: "auto" } }}
       title={
-        <Flex vertical gap={2}>
-          <span>{t("detail.title")}</span>
-          <Typography.Text type="secondary" style={{ fontWeight: 400, fontSize: token.fontSize }}>
-            {data?.name ?? data?.alias ?? ""}
-          </Typography.Text>
-        </Flex>
+        <DialogTitle
+          icon={IconShare}
+          subtitle={<UserText>{data?.name ?? data?.alias ?? ""}</UserText>}
+        >
+          {t("detail.title")}
+        </DialogTitle>
       }
       footer={
         <Button type="primary" onClick={onClose}>
@@ -464,7 +470,7 @@ function ShareDetailsModal({
               <bdi dir="ltr">{shareUrl(data.alias).replace(/^https?:\/\//, "")}</bdi>
             </Typography.Text>
             <Flex gap={token.marginXS} wrap>
-              <StateTag state={data.state} expiresAt={data.expiresAt} />
+              <StateTag state={data.state} expiresAt={data.expiresAt} layout="inline" />
               <SecurityTag password={data.passwordProtected} />
             </Flex>
           </Flex>
@@ -517,7 +523,7 @@ function ShareDetailsModal({
             </Typography.Text>
             {data.description === null ? null : (
               <Typography.Paragraph style={{ marginTop: token.marginXS, marginBottom: 0 }}>
-                {data.description}
+                <UserText>{data.description}</UserText>
               </Typography.Paragraph>
             )}
           </Flex>
@@ -544,7 +550,7 @@ function ShareDetailsModal({
                   {item.kind === "folder" ? <IconFolderFilled {...ICON} /> : <IconFile {...ICON} />}
                 </span>
                 <Typography.Text ellipsis style={{ flex: 1, minWidth: 0 }}>
-                  {item.name}
+                  <UserText>{item.name}</UserText>
                 </Typography.Text>
                 {item.sizeBytes === null ? null : (
                   <Typography.Text type="secondary" style={{ fontSize: token.fontSizeSM }}>

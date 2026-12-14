@@ -135,7 +135,7 @@ impl CsrfGuard {
     /// A guard over the live public address.
     pub fn with_address(address: PublicAddress) -> Self {
         Self {
-            cookies: CookiePolicy::from_base_url(address.operator()),
+            cookies: CookiePolicy::new(),
             address,
         }
     }

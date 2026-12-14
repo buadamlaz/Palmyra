@@ -3,7 +3,6 @@ use std::fmt;
 use http::header::{COOKIE, SET_COOKIE};
 use http::{HeaderMap, HeaderValue};
 
-use crate::config::PublicBaseUrl;
 use crate::domain::secret::Secret;
 
 pub const SESSION_COOKIE: &str = "palmyra_session";
@@ -140,20 +139,20 @@ pub(crate) mod browser {
     }
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub struct CookiePolicy {
-    secure: bool,
-}
+/// Every cookie is rendered `Secure`. The edge ([`enforce_secure_flag`], run
+/// by the scope middleware on every response) is the one place that decides
+/// per request: it keeps `Secure` (and the `__Host-` name) on an https scope
+/// and drops it on a plain-http local one. A response that somehow skipped
+/// the edge therefore fails closed: a browser ignores a `Secure` cookie on
+/// http instead of receiving an unprotected one on https.
+const RENDERED_SECURE: bool = true;
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub struct CookiePolicy;
 
 impl CookiePolicy {
-    pub fn from_base_url(base_url: &PublicBaseUrl) -> Self {
-        Self::from_url(base_url.url())
-    }
-
-    pub fn from_url(base_url: &url::Url) -> Self {
-        Self {
-            secure: base_url.scheme() == "https",
-        }
+    pub const fn new() -> Self {
+        Self
     }
 
     pub fn append_session_pair(
@@ -168,7 +167,7 @@ impl CookiePolicy {
             SESSION_COOKIE,
             session.expose_secret(),
             true,
-            self.secure,
+            RENDERED_SECURE,
             Some(max_age_seconds),
         )?;
         append_cookie(
@@ -176,14 +175,14 @@ impl CookiePolicy {
             CSRF_COOKIE,
             csrf.expose_secret(),
             false,
-            self.secure,
+            RENDERED_SECURE,
             Some(max_age_seconds),
         )
     }
 
     pub fn expire_session_pair(self, headers: &mut HeaderMap) -> Result<(), CookieError> {
-        append_cookie(headers, SESSION_COOKIE, "", true, self.secure, Some(0))?;
-        append_cookie(headers, CSRF_COOKIE, "", false, self.secure, Some(0))
+        append_cookie(headers, SESSION_COOKIE, "", true, RENDERED_SECURE, Some(0))?;
+        append_cookie(headers, CSRF_COOKIE, "", false, RENDERED_SECURE, Some(0))
     }
 
     pub fn append_device(
@@ -197,13 +196,13 @@ impl CookiePolicy {
             DEVICE_COOKIE,
             device.expose_secret(),
             true,
-            self.secure,
+            RENDERED_SECURE,
             Some(max_age_seconds),
         )
     }
 
     pub fn expire_device(self, headers: &mut HeaderMap) -> Result<(), CookieError> {
-        append_cookie(headers, DEVICE_COOKIE, "", true, self.secure, Some(0))
+        append_cookie(headers, DEVICE_COOKIE, "", true, RENDERED_SECURE, Some(0))
     }
 
     pub fn append_anonymous_csrf(
@@ -216,7 +215,7 @@ impl CookiePolicy {
             CSRF_COOKIE,
             csrf.expose_secret(),
             false,
-            self.secure,
+            RENDERED_SECURE,
             None,
         )
     }
@@ -234,7 +233,7 @@ impl CookiePolicy {
             name,
             grant.expose_secret(),
             true,
-            self.secure,
+            RENDERED_SECURE,
             Some(max_age_seconds),
         )
     }
@@ -254,7 +253,7 @@ impl CookiePolicy {
                 name,
                 value: token.expose_secret(),
                 http_only: true,
-                secure: self.secure,
+                secure: RENDERED_SECURE,
                 max_age_seconds: Some(max_age_seconds),
                 path: REVERSE_SHARE_COOKIE_PATH,
                 same_site: "Strict",
@@ -273,7 +272,7 @@ impl CookiePolicy {
                 name,
                 value: "",
                 http_only: true,
-                secure: self.secure,
+                secure: RENDERED_SECURE,
                 max_age_seconds: Some(0),
                 path: REVERSE_SHARE_COOKIE_PATH,
                 same_site: "Strict",
@@ -292,7 +291,7 @@ impl CookiePolicy {
             OAUTH_COOKIE,
             binding.expose_secret(),
             true,
-            self.secure,
+            RENDERED_SECURE,
             Some(max_age_seconds),
             OAUTH_COOKIE_PATH,
         )
@@ -304,7 +303,7 @@ impl CookiePolicy {
             OAUTH_COOKIE,
             "",
             true,
-            self.secure,
+            RENDERED_SECURE,
             Some(0),
             OAUTH_COOKIE_PATH,
         )
@@ -500,25 +499,28 @@ mod tests {
     use http::header::{HeaderValue, COOKIE, SET_COOKIE};
     use http::HeaderMap;
 
-    use super::{read, CookieError, CookiePolicy, CSRF_COOKIE, DEVICE_COOKIE, SESSION_COOKIE};
-    use crate::config::{EnvironmentSource, OperatorConfig};
+    use super::{
+        enforce_secure_flag, read, CookieError, CookiePolicy, CSRF_COOKIE, DEVICE_COOKIE,
+        HOST_PREFIX, SESSION_COOKIE,
+    };
     use crate::domain::secret::Secret;
 
-    fn policy(base_url: &str) -> CookiePolicy {
-        let config = OperatorConfig::load(&EnvironmentSource::from_vars([(
-            "PALMYRA_BASE_URL",
-            base_url,
-        )]))
-        .unwrap()
-        .config;
-        CookiePolicy::from_base_url(&config.base_url)
+    /// The `Set-Cookie` values of `headers` as the edge leaves them for a
+    /// scope that is (`secure`) or is not https.
+    fn at_edge(mut headers: HeaderMap, secure: bool) -> Vec<String> {
+        enforce_secure_flag(&mut headers, secure);
+        headers
+            .get_all(SET_COOKIE)
+            .iter()
+            .map(|value| value.to_str().unwrap().to_owned())
+            .collect()
     }
 
     #[test]
     #[allow(non_snake_case, reason = "the accepted regression identifier is R-092")]
     fn regression_R092_multiple_set_cookie_headers() {
         let mut headers = HeaderMap::new();
-        policy("https://files.example.test")
+        CookiePolicy::new()
             .append_session_pair(
                 &mut headers,
                 &Secret::new("session-token".to_owned()),
@@ -542,95 +544,79 @@ mod tests {
         assert!(!values.iter().any(|value| value.contains(", palmyra_")));
     }
 
+    // Cookies leave the application `Secure`; only the edge drops the flag,
+    // so a response that never met the edge fails closed.
     #[test]
-    fn unit_cookie_secure_comes_only_from_base_url() {
-        let mut https = HeaderMap::new();
-        policy("https://files.example.test")
+    fn unit_cookies_are_rendered_secure_and_the_edge_decides() {
+        let mut headers = HeaderMap::new();
+        CookiePolicy::new()
             .append_session_pair(
-                &mut https,
+                &mut headers,
                 &Secret::new("one".to_owned()),
                 &Secret::new("two".to_owned()),
                 1,
             )
             .unwrap();
-        assert!(https
+        assert!(headers
             .get_all(SET_COOKIE)
             .iter()
             .all(|value| value.to_str().unwrap().contains("; Secure")));
 
-        let mut http = HeaderMap::new();
-        policy("http://localhost:5487")
-            .append_session_pair(
-                &mut http,
-                &Secret::new("one".to_owned()),
-                &Secret::new("two".to_owned()),
-                1,
-            )
-            .unwrap();
-        assert!(http
-            .get_all(SET_COOKIE)
+        assert!(at_edge(headers.clone(), true)
             .iter()
-            .all(|value| !value.to_str().unwrap().contains("; Secure")));
+            .all(|value| value.starts_with(HOST_PREFIX) && value.contains("; Secure")));
+        assert!(at_edge(headers, false)
+            .iter()
+            .all(|value| !value.starts_with(HOST_PREFIX) && !value.contains("Secure")));
     }
 
     #[test]
-    fn unit_device_cookie_flags_follow_base_url() {
-        let mut https = HeaderMap::new();
-        let secure = policy("https://files.example.test");
-        secure
+    fn unit_device_cookie_flags() {
+        let mut headers = HeaderMap::new();
+        let policy = CookiePolicy::new();
+        policy
             .append_device(
-                &mut https,
+                &mut headers,
                 &Secret::new("device-token".to_owned()),
                 2_592_000,
             )
             .unwrap();
-        secure.expire_device(&mut https).unwrap();
-        let values: Vec<&str> = https
-            .get_all(SET_COOKIE)
-            .iter()
-            .map(|value| value.to_str().unwrap())
-            .collect();
+        policy.expire_device(&mut headers).unwrap();
         assert_eq!(
-            values,
+            at_edge(headers.clone(), true),
             [
-                "palmyra_device=device-token; Path=/; SameSite=Lax; Max-Age=2592000; Secure; HttpOnly",
-                "palmyra_device=; Path=/; SameSite=Lax; Max-Age=0; Secure; HttpOnly",
+                "__Host-palmyra_device=device-token; Path=/; SameSite=Lax; Max-Age=2592000; Secure; HttpOnly",
+                "__Host-palmyra_device=; Path=/; SameSite=Lax; Max-Age=0; Secure; HttpOnly",
             ]
         );
-
-        let mut http = HeaderMap::new();
-        policy("http://localhost:5487")
-            .append_device(&mut http, &Secret::new("device-token".to_owned()), 60)
-            .unwrap();
         assert_eq!(
-            http.get(SET_COOKIE).unwrap(),
-            &format!("{DEVICE_COOKIE}=device-token; Path=/; SameSite=Lax; Max-Age=60; HttpOnly")
+            at_edge(headers, false),
+            [
+                format!(
+                    "{DEVICE_COOKIE}=device-token; Path=/; SameSite=Lax; Max-Age=2592000; HttpOnly"
+                ),
+                format!("{DEVICE_COOKIE}=; Path=/; SameSite=Lax; Max-Age=0; HttpOnly"),
+            ]
         );
     }
 
     #[test]
-    fn unit_oauth_binding_cookie_attributes_follow_base_url() {
-        let mut https = HeaderMap::new();
-        policy("https://files.example.test")
-            .append_oauth_binding(&mut https, &Secret::new("binding".to_owned()), 600)
+    fn unit_oauth_binding_cookie_attributes() {
+        let mut headers = HeaderMap::new();
+        let policy = CookiePolicy::new();
+        policy
+            .append_oauth_binding(&mut headers, &Secret::new("binding".to_owned()), 600)
             .unwrap();
+        policy.expire_oauth_binding(&mut headers).unwrap();
         assert_eq!(
-            https.get(SET_COOKIE).unwrap(),
-            "palmyra_oauth=binding; Path=/api/v1/auth/providers; SameSite=Lax; Max-Age=600; Secure; HttpOnly"
+            at_edge(headers.clone(), true),
+            [
+                "palmyra_oauth=binding; Path=/api/v1/auth/providers; SameSite=Lax; Max-Age=600; Secure; HttpOnly",
+                "palmyra_oauth=; Path=/api/v1/auth/providers; SameSite=Lax; Max-Age=0; Secure; HttpOnly",
+            ]
         );
-
-        let mut http = HeaderMap::new();
-        let open = policy("http://localhost:5487");
-        open.append_oauth_binding(&mut http, &Secret::new("binding".to_owned()), 600)
-            .unwrap();
-        open.expire_oauth_binding(&mut http).unwrap();
-        let values: Vec<&str> = http
-            .get_all(SET_COOKIE)
-            .iter()
-            .map(|value| value.to_str().unwrap())
-            .collect();
         assert_eq!(
-            values,
+            at_edge(headers, false),
             [
                 "palmyra_oauth=binding; Path=/api/v1/auth/providers; SameSite=Lax; Max-Age=600; HttpOnly",
                 "palmyra_oauth=; Path=/api/v1/auth/providers; SameSite=Lax; Max-Age=0; HttpOnly",
@@ -639,33 +625,23 @@ mod tests {
     }
 
     #[test]
-    fn unit_share_grant_cookie_attributes_follow_base_url() {
-        let mut https = HeaderMap::new();
-        policy("https://files.example.test")
+    fn unit_share_grant_cookie_attributes() {
+        let mut headers = HeaderMap::new();
+        CookiePolicy::new()
             .append_share_grant(
-                &mut https,
+                &mut headers,
                 "palmyra_share_abc",
                 &Secret::new("grant".to_owned()),
                 3600,
             )
             .unwrap();
         assert_eq!(
-            https.get(SET_COOKIE).unwrap(),
-            "palmyra_share_abc=grant; Path=/; SameSite=Lax; Max-Age=3600; Secure; HttpOnly"
+            at_edge(headers.clone(), true),
+            ["palmyra_share_abc=grant; Path=/; SameSite=Lax; Max-Age=3600; Secure; HttpOnly"]
         );
-
-        let mut http = HeaderMap::new();
-        policy("http://localhost:5487")
-            .append_share_grant(
-                &mut http,
-                "palmyra_share_abc",
-                &Secret::new("grant".to_owned()),
-                60,
-            )
-            .unwrap();
         assert_eq!(
-            http.get(SET_COOKIE).unwrap(),
-            "palmyra_share_abc=grant; Path=/; SameSite=Lax; Max-Age=60; HttpOnly"
+            at_edge(headers, false),
+            ["palmyra_share_abc=grant; Path=/; SameSite=Lax; Max-Age=3600; HttpOnly"]
         );
     }
 

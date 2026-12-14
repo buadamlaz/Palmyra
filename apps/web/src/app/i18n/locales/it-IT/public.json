@@ -11,6 +11,7 @@
   "selected_other": "{{count}} selezionati",
   "grantLost": "Il tuo accesso a questa condivisione è terminato. Aprila di nuovo per continuare.",
   "view": {
+    "label": "Visualizzazione",
     "table": "Tabella",
     "grid": "Griglia"
   },
@@ -107,5 +108,12 @@
       "text": "Nessun file è arrivato. Controlla il messaggio qui sotto e riprova.",
       "retry": "Riprova"
     }
+  },
+  "home": {
+    "titleLead": "Condivisione file,",
+    "titleTail": "semplice e sicura",
+    "description": "Invia e ricevi file sul tuo server. Nessun tracciamento, nessuna terza parte, nessun limite che non hai scelto tu.",
+    "signIn": "Accedi",
+    "privacy": "Costruito pensando alla privacy. I tuoi file prima del caricamento sono accessibili solo a chi ha il link di condivisione. Sempre gratuito e open source."
   }
 }

@@ -209,6 +209,24 @@ describe("route loaders", () => {
     });
   });
 
+  test("the General group asks once: the full read fills the general and network forms", async () => {
+    const { router, state } = await startAtOverview();
+
+    await act(async () => {
+      await router.navigate("/admin/settings#general");
+    });
+
+    expect(await screen.findByTestId("settings-general")).toBeDefined();
+    expect(await screen.findByTestId("settings-network")).toBeDefined();
+    await waitFor(() => {
+      expect(state.calls.settings.all).toBe(1);
+    });
+    expect(state.calls.settings.general).toBeUndefined();
+    expect(state.calls.settings.network).toBeUndefined();
+    // SMTP is not kept from that read.
+    expect(state.calls.settings.smtp).toBeUndefined();
+  });
+
   test("/admin/smtp primes the smtp settings query", async () => {
     const { router, queryClient, state } = await startAtOverview();
 

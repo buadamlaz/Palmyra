@@ -7,6 +7,7 @@ import "@fontsource/outfit/500.css";
 import "@fontsource/outfit/600.css";
 import "@fontsource/outfit/700.css";
 import "antd/dist/reset.css";
+import "./app/theme/forms.css";
 import { z } from "zod";
 import { App } from "./app/App";
 

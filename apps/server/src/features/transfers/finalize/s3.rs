@@ -1,14 +1,11 @@
-use tokio::io::AsyncReadExt as _;
-
 use crate::domain::bytes::ByteSize;
 use crate::domain::mime::resolve_mime;
 use crate::domain::naming::NameCandidate;
 use crate::features::audit::model::ClientMetadata;
 use crate::storage::error::StorageError;
 use crate::storage::key::ObjectKey;
-use crate::storage::provider::{MultipartHandle, ObjectStat, PutHint, StorageProvider};
+use crate::storage::provider::{MultipartHandle, ObjectStat, PutHint};
 use crate::storage::s3::service_code;
-use crate::storage::staging::MIME_PREFIX_BYTES;
 
 use super::super::error::TransferError;
 use super::super::model::{SessionItemId, TransferProvider, UploadKind};
@@ -62,35 +59,6 @@ fn part_rejection(error: &StorageError) -> TransferError {
         },
         _ => TransferError::MultipartPartRejected,
     }
-}
-
-async fn read_prefix(
-    provider: &dyn StorageProvider,
-    key: &ObjectKey,
-    size: u64,
-) -> Result<Vec<u8>, StorageError> {
-    let wanted = size.min(MIME_PREFIX_BYTES as u64);
-    let Ok(wanted) = usize::try_from(wanted) else {
-        return Ok(Vec::new());
-    };
-    if wanted == 0 {
-        return Ok(Vec::new());
-    }
-    let (_, mut body) = provider.open_range(key, 0, wanted as u64).await?;
-    let mut prefix = vec![0_u8; wanted];
-    let mut filled = 0;
-    while filled < prefix.len() {
-        let read = body
-            .read(&mut prefix[filled..])
-            .await
-            .map_err(StorageError::from)?;
-        if read == 0 {
-            break;
-        }
-        filled += read;
-    }
-    prefix.truncate(filled);
-    Ok(prefix)
 }
 
 impl Finalizer {
@@ -488,13 +456,10 @@ impl Finalizer {
             }
             super::local::Preflight::Superseded => return self.settled_elsewhere(ctx.item).await,
         }
-        let prefix = read_prefix(provider.as_ref(), key, stat.size)
-            .await
-            .map_err(FinalizeError::Storage)?;
         let extension = NameCandidate::new(ctx.name.as_str())
             .map(|name| name.extension())
             .unwrap_or_default();
-        let mime = resolve_mime(&prefix, Some(extension.as_str()), None);
+        let mime = resolve_mime(Some(extension.as_str()));
         self.reached(Point::MimeResolved).await?;
 
         let proof = FinalizationProof {

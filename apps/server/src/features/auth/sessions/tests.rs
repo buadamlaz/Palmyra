@@ -93,7 +93,6 @@ impl Harness {
             Arc::new(clock.clone()),
             settings.clone(),
             keys,
-            &config.base_url,
         );
         Self {
             _root: root,
@@ -2021,4 +2020,39 @@ async fn it_session_active_count_uses_the_user_active_index() {
     let plan = plan.join("\n");
     assert!(plan.contains("ix_sessions_user_active"), "{plan}");
     assert!(!plan.contains("SCAN"), "{plan}");
+}
+
+#[test]
+fn unit_session_ip_is_the_resolved_client_address() {
+    use crate::config::TrustProxy;
+    use crate::infra::http::proxy::TrustedProxies;
+
+    let proxy: ipnet::IpNet = "10.0.0.5/32".parse().unwrap();
+    let proxies = TrustedProxies::new(&TrustProxy::AllowList(vec![proxy]));
+    let session_ip = |peer: &str, forwarded: Option<&str>| {
+        let mut headers = HeaderMap::new();
+        if let Some(value) = forwarded {
+            headers.insert("x-forwarded-for", HeaderValue::from_str(value).unwrap());
+        }
+        let client = proxies.resolve(peer.parse().unwrap(), &headers);
+        let mut request = Request::builder().body(Body::empty()).unwrap();
+        request.extensions_mut().insert(client);
+        SessionService::client(&request).ip_address
+    };
+
+    assert_eq!(
+        session_ip("192.168.1.40", None),
+        Some("192.168.1.40".to_owned()),
+        "a direct connection on the local network keeps its own address"
+    );
+    assert_eq!(
+        session_ip("10.0.0.5", Some("198.51.100.9")),
+        Some("198.51.100.9".to_owned()),
+        "behind a trusted proxy the visitor's address is kept"
+    );
+    assert_eq!(
+        session_ip("192.168.1.40", Some("198.51.100.9")),
+        Some("192.168.1.40".to_owned()),
+        "a forwarded header from an untrusted peer is ignored"
+    );
 }

@@ -1,28 +1,26 @@
-import { Alert, Flex, Grid, Skeleton, Tag, theme } from "antd";
+import { Alert, Flex, Grid, Skeleton, Tag, theme, Typography } from "antd";
 import { useTranslation } from "react-i18next";
-import { Link, useParams } from "react-router";
+import type { ReactNode } from "react";
+import { useParams } from "react-router";
 import { ApiError, ErrorAlert } from "../../../shared/errors";
 import { useUser } from "../api/queries";
 import { AccountCard } from "../components/AccountCard";
 import { DangerZone } from "../components/DangerZone";
 import { EmailCard } from "../components/EmailCard";
 import { IdentityCard } from "../components/IdentityCard";
-import { PageHeader } from "../components/PageHeader";
 import { SessionsCard } from "../components/SessionsCard";
 import { StorageCard } from "../components/StorageCard";
 import { ActiveTag, RoleTag } from "../components/UserTags";
 
-function BackLink() {
-  const { t } = useTranslation("admin");
-  return <Link to="/admin/users">{t("detail.back")}</Link>;
-}
+/** Renders the app's page header for this user (the v3 header lives in the app shell). */
+export type UserDetailHeader = (title: string) => ReactNode;
 
-export function UserDetailPage() {
+export function UserDetailPage({ header }: { header: UserDetailHeader }) {
   const { userId = "" } = useParams();
-  return <UserDetail key={userId} userId={userId} />;
+  return <UserDetail key={userId} userId={userId} header={header} />;
 }
 
-function UserDetail({ userId }: { userId: string }) {
+function UserDetail({ userId, header }: { userId: string; header: UserDetailHeader }) {
   const { t } = useTranslation("admin");
   const { token } = theme.useToken();
   const screens = Grid.useBreakpoint();
@@ -32,7 +30,7 @@ function UserDetail({ userId }: { userId: string }) {
   if (user.isPending) {
     return (
       <section data-testid="admin-user-page">
-        <PageHeader title={t("detail.loading")} back={<BackLink />} />
+        {header(t("detail.loading"))}
         <Skeleton active paragraph={{ rows: 8 }} />
       </section>
     );
@@ -41,7 +39,7 @@ function UserDetail({ userId }: { userId: string }) {
     const missing = user.error instanceof ApiError && user.error.code === "USER_NOT_FOUND";
     return (
       <section data-testid="admin-user-page">
-        <PageHeader title={t(missing ? "detail.notFound" : "detail.failed")} back={<BackLink />} />
+        {header(t(missing ? "detail.notFound" : "detail.failed"))}
         <ErrorAlert error={user.error} />
       </section>
     );
@@ -52,27 +50,32 @@ function UserDetail({ userId }: { userId: string }) {
 
   return (
     <section data-testid="admin-user-page" data-user-id={detail.id}>
-      <PageHeader
-        title={name === "" ? detail.username : name}
-        back={<BackLink />}
-        description={t("detail.subtitle", { username: detail.username, email: detail.email })}
-        extra={
-          <Flex gap={token.marginXS} align="center" wrap>
-            <RoleTag role={detail.role} />
-            <ActiveTag active={detail.isActive} />
-            {detail.isLockedOut ? (
-              <Tag color="warning" variant="filled" style={{ marginInlineEnd: 0 }}>
-                {t("tags.locked")}
-              </Tag>
-            ) : null}
-            {detail.overQuota ? (
-              <Tag color="warning" variant="filled" style={{ marginInlineEnd: 0 }}>
-                {t("storage.overQuota")}
-              </Tag>
-            ) : null}
-          </Flex>
-        }
-      />
+      {header(name === "" ? detail.username : name)}
+      <Flex
+        justify="space-between"
+        align="center"
+        gap={token.marginSM}
+        wrap
+        style={{ marginTop: -token.marginSM, marginBottom: token.marginLG }}
+      >
+        <Typography.Text type="secondary">
+          {t("detail.subtitle", { username: detail.username, email: detail.email })}
+        </Typography.Text>
+        <Flex gap={token.marginXS} align="center" wrap>
+          <RoleTag role={detail.role} />
+          <ActiveTag active={detail.isActive} />
+          {detail.isLockedOut ? (
+            <Tag color="warning" variant="filled" style={{ marginInlineEnd: 0 }}>
+              {t("tags.locked")}
+            </Tag>
+          ) : null}
+          {detail.overQuota ? (
+            <Tag color="warning" variant="filled" style={{ marginInlineEnd: 0 }}>
+              {t("storage.overQuota")}
+            </Tag>
+          ) : null}
+        </Flex>
+      </Flex>
       {detail.isActive ? null : (
         <Alert
           type="info"

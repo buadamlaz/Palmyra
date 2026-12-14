@@ -11,6 +11,7 @@
   "selected_other": "{{count}} seleccionados",
   "grantLost": "Tu acceso a este enlace compartido ha terminado. Ábrelo de nuevo para continuar.",
   "view": {
+    "label": "Vista",
     "table": "Tabla",
     "grid": "Cuadrícula"
   },
@@ -107,5 +108,12 @@
       "text": "No llegó ninguno de los archivos. Revisa el mensaje de abajo y vuelve a intentarlo.",
       "retry": "Reintentar"
     }
+  },
+  "home": {
+    "titleLead": "Compartir archivos,",
+    "titleTail": "simple y seguro",
+    "description": "Envía y recibe archivos en tu propio servidor. Sin rastreo, sin terceros, sin límites que no hayas puesto tú.",
+    "signIn": "Iniciar sesión",
+    "privacy": "Construido con la privacidad en mente. Tus archivos antes de la subida son accesibles solo para aquellos con el enlace de compartición. Siempre libre y de código abierto."
   }
 }

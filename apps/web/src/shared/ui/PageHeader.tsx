@@ -2,6 +2,7 @@ import { IconChevronRight } from "@tabler/icons-react";
 import { Breadcrumb, Flex, theme, Typography } from "antd";
 import type { ReactNode } from "react";
 import { Link } from "react-router";
+import { UserText } from "./UserText";
 
 const ICON_SLOT = { display: "inline-flex", flex: "none" } as const;
 
@@ -32,7 +33,7 @@ function crumbFace(icon: ReactNode, label: ReactNode, gap: number) {
           {icon}
         </span>
       )}
-      {label}
+      <UserText>{label}</UserText>
     </span>
   );
 }

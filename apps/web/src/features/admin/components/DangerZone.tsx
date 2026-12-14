@@ -116,6 +116,7 @@ export function DangerZone({ user }: { user: UserDetail }) {
       <ConfirmDialog
         open={confirming === "deactivate"}
         title={t("detail.danger.deactivate.dialogTitle", { name })}
+        icon={IconBan}
         description={
           <Typography.Text>{t("detail.danger.deactivate.dialogDescription")}</Typography.Text>
         }
@@ -141,6 +142,7 @@ export function DangerZone({ user }: { user: UserDetail }) {
       <ConfirmDialog
         open={confirming === "revoke"}
         title={t("detail.danger.revoke.dialogTitle", { name })}
+        icon={IconLogout}
         description={
           <Typography.Text>{t("detail.danger.revoke.dialogDescription")}</Typography.Text>
         }

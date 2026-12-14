@@ -7,6 +7,7 @@ import { BootstrapProvider } from "./bootstrap/BootstrapProvider";
 import { DocumentFavicon } from "./bootstrap/DocumentFavicon";
 import { useBootState } from "./bootstrap/bootState";
 import { bootPresentation } from "./bootstrap/presentation";
+import { useVisitorPreferences } from "./bootstrap/visitorPreferences";
 import { RootErrorBoundary } from "./error/RootErrorBoundary";
 import type { StaleChunkRecovery } from "./error/staleChunk";
 import type { LocaleLoaders } from "./i18n/useLocaleBridge";
@@ -39,9 +40,10 @@ function BootedPresentation({
   children,
 }: BootedPresentationProps) {
   const state = useBootState();
+  const visitor = useVisitorPreferences();
   const { locale, appearance } = useMemo(
-    () => bootPresentation(state, browserLanguages),
-    [state, browserLanguages],
+    () => bootPresentation(state, browserLanguages, visitor),
+    [state, browserLanguages, visitor],
   );
   return (
     <PresentationProviders

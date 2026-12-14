@@ -147,6 +147,9 @@ describe("component_forced_password_change", () => {
     ).toBeDefined();
     expect(router.state.location.pathname).toBe("/login/enroll-2fa");
     expect(screen.queryByTestId("app-shell")).toBeNull();
+    // The enrollment page starts enrolling as it opens; let that answer land
+    // so no request outlives the test.
+    expect(await screen.findByTestId("two-factor-secret")).toBeDefined();
   });
 
   test("the client never lifts the restriction itself", async () => {
@@ -239,7 +242,7 @@ describe("component_mandatory_two_factor_enrollment", () => {
 
     expect(await screen.findByText("This setup expired")).toBeDefined();
     await user.click(screen.getByRole("button", { name: "Start again" }));
-    expect(await screen.findByTestId("qr-code")).toBeDefined();
+    expect(await screen.findByTestId("two-factor-secret")).toBeDefined();
     expect(twoFactor.enrollCalls).toBe(2);
   });
 

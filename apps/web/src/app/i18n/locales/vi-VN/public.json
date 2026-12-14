@@ -9,6 +9,7 @@
   "selected_other": "Đã chọn {{count}}",
   "grantLost": "Quyền truy cập của bạn vào mục chia sẻ này đã kết thúc. Hãy mở lại để tiếp tục.",
   "view": {
+    "label": "Chế độ xem",
     "table": "Bảng",
     "grid": "Lưới"
   },
@@ -97,5 +98,12 @@
       "text": "Không có tệp nào được gửi tới. Hãy xem thông báo bên dưới rồi thử lại.",
       "retry": "Thử lại"
     }
+  },
+  "home": {
+    "titleLead": "Chia sẻ tệp,",
+    "titleTail": "đơn giản và an toàn",
+    "description": "Gửi và nhận tệp trên máy chủ của riêng bạn. Không theo dõi, không bên thứ ba, không giới hạn nào bạn không tự đặt.",
+    "signIn": "Đăng nhập",
+    "privacy": "Được xây dựng với sự riêng tư. Các tệp của bạn chỉ có thể được truy cập bởi những người có liên kết chia sẻ trước khi tải lên. Mãi mãi miễn phí và mã nguồn mở."
   }
 }

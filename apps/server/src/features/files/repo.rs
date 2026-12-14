@@ -3,6 +3,7 @@ use std::str::FromStr;
 use sqlx::sqlite::SqliteRow;
 use sqlx::{QueryBuilder, Row, Sqlite, SqliteConnection};
 
+use crate::domain::mime::resolve_mime;
 use crate::domain::naming::NameCandidate;
 use crate::domain::time::Timestamp;
 use crate::features::folders::visibility::folder_hidden_sql;
@@ -37,12 +38,18 @@ const FIND_SOURCE: &str = concat!(
     " AS hidden FROM files f WHERE f.id = ?1 AND f.owner_id = ?2"
 );
 
+// A file's type follows its name (see `domain::mime`): a new name brings the
+// type of its extension, an unchanged name keeps the stored type.
 const RENAME: &str = "UPDATE files \
-    SET name = ?1, name_normalized = ?2, extension = ?3, updated_at = ?4 \
+    SET mime_type = CASE WHEN name = ?1 THEN mime_type ELSE ?7 END, \
+        mime_source = CASE WHEN name = ?1 THEN mime_source ELSE ?8 END, \
+        name = ?1, name_normalized = ?2, extension = ?3, updated_at = ?4 \
     WHERE id = ?5 AND owner_id = ?6";
 
 const RELOCATE: &str = "UPDATE files \
-    SET folder_id = ?1, name = ?2, name_normalized = ?3, extension = ?4, updated_at = ?5 \
+    SET mime_type = CASE WHEN name = ?2 THEN mime_type ELSE ?8 END, \
+        mime_source = CASE WHEN name = ?2 THEN mime_source ELSE ?9 END, \
+        folder_id = ?1, name = ?2, name_normalized = ?3, extension = ?4, updated_at = ?5 \
     WHERE id = ?6 AND owner_id = ?7";
 
 const SET_DESCRIPTION: &str =
@@ -117,6 +124,7 @@ pub async fn rename(
     candidate: &NameCandidate,
     at: Timestamp,
 ) -> Result<Attempt<()>, FileError> {
+    let mime = resolve_mime(Some(candidate.extension().as_ref()));
     let result = sqlx::query(RENAME)
         .bind(candidate.display())
         .bind(candidate.normalized())
@@ -124,6 +132,8 @@ pub async fn rename(
         .bind(at.to_string())
         .bind(id.to_string())
         .bind(owner.to_string())
+        .bind(mime.essence())
+        .bind(mime.source().as_str())
         .execute(connection)
         .await;
     stored_or_taken(result)
@@ -141,6 +151,7 @@ pub async fn relocate(
     relocation: &Relocation,
     candidate: &NameCandidate,
 ) -> Result<Attempt<()>, FileError> {
+    let mime = resolve_mime(Some(candidate.extension().as_ref()));
     let result = sqlx::query(RELOCATE)
         .bind(relocation.folder.map(|folder| folder.to_string()))
         .bind(candidate.display())
@@ -149,6 +160,8 @@ pub async fn relocate(
         .bind(relocation.at.to_string())
         .bind(relocation.id.to_string())
         .bind(relocation.owner.to_string())
+        .bind(mime.essence())
+        .bind(mime.source().as_str())
         .execute(connection)
         .await;
     stored_or_taken(result)

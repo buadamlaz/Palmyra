@@ -1,9 +1,8 @@
 use std::fmt;
 use std::hint::black_box;
 
-use argon2::password_hash::{
-    self, PasswordHash, PasswordHasher, PasswordVerifier, Salt, SaltString,
-};
+use argon2::password_hash::phc::PasswordHash;
+use argon2::password_hash::{self, PasswordHasher, PasswordVerifier};
 use argon2::{Algorithm, Argon2, Params, Version};
 
 use super::{fill_random, CryptoError};
@@ -38,9 +37,8 @@ pub enum PasswordVerification {
 pub fn hash_password(password: &[u8]) -> Result<Secret<String>, CryptoError> {
     let mut salt = [0_u8; ARGON2_SALT_LEN];
     fill_random(&mut salt)?;
-    let salt = SaltString::encode_b64(&salt).map_err(|_| CryptoError::PasswordHashing)?;
     hasher()
-        .hash_password(password, &salt)
+        .hash_password_with_salt(password, &salt)
         .map(|hash| Secret::new(hash.to_string()))
         .map_err(|_| CryptoError::PasswordHashing)
 }
@@ -54,7 +52,7 @@ pub fn verify_password(password: &[u8], stored: &str) -> Result<PasswordVerifica
         Ok(()) => Ok(PasswordVerification::Verified {
             needs_rehash: needs_rehash(&parsed),
         }),
-        Err(password_hash::Error::Password) => Ok(PasswordVerification::Mismatch),
+        Err(password_hash::Error::PasswordInvalid) => Ok(PasswordVerification::Mismatch),
         Err(_) => Err(CryptoError::MalformedPasswordHash),
     }
 }
@@ -82,7 +80,7 @@ fn hasher() -> Argon2<'static> {
     Argon2::new(ARGON2_ALGORITHM, ARGON2_VERSION, PARAMS)
 }
 
-fn needs_rehash(hash: &PasswordHash<'_>) -> bool {
+fn needs_rehash(hash: &PasswordHash) -> bool {
     let current_algorithm = hash.algorithm == ARGON2_ALGORITHM.ident();
     let current_version = hash.version == Some(u32::from(ARGON2_VERSION));
     let current_params = Params::try_from(hash).is_ok_and(|params| {
@@ -92,13 +90,13 @@ fn needs_rehash(hash: &PasswordHash<'_>) -> bool {
             && params.keyid().is_empty()
             && params.data().is_empty()
     });
-    let current_salt = hash.salt.is_some_and(|salt| {
-        let mut buffer = [0_u8; Salt::MAX_LENGTH];
-        salt.decode_b64(&mut buffer)
-            .is_ok_and(|decoded| decoded.len() == ARGON2_SALT_LEN)
-    });
+    let current_salt = hash
+        .salt
+        .as_ref()
+        .is_some_and(|salt| salt.len() == ARGON2_SALT_LEN);
     let current_output = hash
         .hash
+        .as_ref()
         .is_some_and(|output| output.len() == ARGON2_OUTPUT_LEN);
 
     !(current_algorithm && current_version && current_params && current_salt && current_output)
@@ -106,7 +104,8 @@ fn needs_rehash(hash: &PasswordHash<'_>) -> bool {
 
 #[cfg(test)]
 mod tests {
-    use argon2::password_hash::{PasswordHash, PasswordHasher, SaltString};
+    use argon2::password_hash::phc::PasswordHash;
+    use argon2::password_hash::PasswordHasher;
     use argon2::{Algorithm, Argon2, Params, Version};
     use rstest::rstest;
 
@@ -122,6 +121,24 @@ mod tests {
         needs_rehash: false,
     };
     const STALE: PasswordVerification = PasswordVerification::Verified { needs_rehash: true };
+
+    /// A hash written by Palmyra 0.1.0 (argon2 0.5): later builds must verify
+    /// it, or every existing account is locked out after an upgrade.
+    const GOLDEN_PHC: &str = "$argon2id$v=19$m=19456,t=2,p=1$BwcHBwcHBwcHBwcHBwcHBw$eZ8SueF3EIJEgtgpg1rLafWpNVv3dMTwc0KCOxG5CSg";
+
+    #[test]
+    fn unit_password_verifies_hashes_from_earlier_releases() {
+        assert_eq!(verify_password(PASSWORD, GOLDEN_PHC).unwrap(), CURRENT);
+        let again = super::hasher()
+            .hash_password_with_salt(PASSWORD, &[7_u8; 16])
+            .unwrap()
+            .to_string();
+        assert_eq!(again, GOLDEN_PHC, "same inputs, same PHC string");
+        assert_eq!(
+            verify_password(b"wrong horse", GOLDEN_PHC).unwrap(),
+            PasswordVerification::Mismatch
+        );
+    }
 
     struct Profile {
         algorithm: Algorithm,
@@ -156,9 +173,8 @@ mod tests {
         let salt_bytes: Vec<u8> = (0..profile.salt_len)
             .map(|index| index as u8 ^ 0xa5)
             .collect();
-        let salt = SaltString::encode_b64(&salt_bytes).unwrap();
         Argon2::new(profile.algorithm, profile.version, params)
-            .hash_password(PASSWORD, &salt)
+            .hash_password_with_salt(PASSWORD, &salt_bytes)
             .unwrap()
             .to_string()
     }
@@ -180,11 +196,7 @@ mod tests {
 
         assert!(phc.starts_with("$argon2id$v=19$m=19456,t=2,p=1$"), "{phc}");
         let parsed = PasswordHash::new(phc).unwrap();
-        let mut salt = [0_u8; 64];
-        assert_eq!(
-            parsed.salt.unwrap().decode_b64(&mut salt).unwrap().len(),
-            16
-        );
+        assert_eq!(parsed.salt.unwrap().len(), 16);
         assert_eq!(parsed.hash.unwrap().len(), 32);
         assert_ne!(first.expose_secret(), second.expose_secret());
         assert_eq!(verify_password(PASSWORD, phc).unwrap(), CURRENT);

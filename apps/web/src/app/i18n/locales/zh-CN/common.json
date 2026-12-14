@@ -61,5 +61,10 @@
   },
   "search": {
     "submit": "搜索"
+  },
+  "noValue": "无值",
+  "publicHeader": {
+    "signIn": "登录",
+    "dashboard": "前往仪表盘"
   }
 }

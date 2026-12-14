@@ -2,12 +2,14 @@ import { IconCopy } from "@tabler/icons-react";
 import { Alert, Button, Flex, Input, Modal, theme, Typography } from "antd";
 import { useId, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { type DialogIcon, DialogTitle } from "../../../shared/ui/DialogTitle";
 
 const ICON = { "aria-hidden": true, focusable: "false", width: 16, height: 16 } as const;
 
 interface OneTimeSecretModalProps {
   secret: string | null;
   title: string;
+  icon: DialogIcon;
   description: string;
   fieldLabel: string;
   testId: string;
@@ -19,6 +21,7 @@ type CopyState = "idle" | "copied" | "failed";
 export function OneTimeSecretModal({
   secret,
   title,
+  icon,
   description,
   fieldLabel,
   testId,
@@ -49,7 +52,7 @@ export function OneTimeSecretModal({
   return (
     <Modal
       open={secret !== null}
-      title={title}
+      title={<DialogTitle icon={icon}>{title}</DialogTitle>}
       onCancel={close}
       footer={
         <Button type="primary" onClick={close}>

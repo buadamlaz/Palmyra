@@ -423,7 +423,7 @@ impl Recovery {
         )
         .await
         .map_err(StartupError::from)?;
-        match Self::assemble(config, access, &pools, Arc::clone(&clock)).await {
+        match Self::assemble(access, &pools, Arc::clone(&clock)).await {
             Ok((settings, sessions, audit)) => Ok(Self {
                 pools,
                 clock,
@@ -439,7 +439,6 @@ impl Recovery {
     }
 
     async fn assemble(
-        config: &OperatorConfig,
         access: &DataAccess,
         pools: &DbPools,
         clock: Arc<dyn Clock>,
@@ -451,7 +450,6 @@ impl Recovery {
             Arc::clone(&clock),
             settings.handle(),
             settings.keys(),
-            &config.base_url,
         );
         let (audit, _) = audit::channel(1, pools.clone(), clock);
         Ok((settings, sessions, audit))

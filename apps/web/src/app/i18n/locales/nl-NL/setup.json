@@ -17,6 +17,8 @@
   "password": "Wachtwoord",
   "passwordHint": "Gebruik minimaal {{minLength}} tekens.",
   "submit": "Installatie voltooien",
+  "next": "Volgende",
+  "back": "Terug",
   "retry": "Opnieuw proberen",
   "validation": {
     "required": "Dit veld is verplicht.",

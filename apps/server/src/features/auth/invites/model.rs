@@ -63,7 +63,7 @@ impl JsonRequest for CreateInviteRequest {
 #[serde(rename_all = "camelCase")]
 pub struct CreateInviteResponse {
     pub id: String,
-    /// The one-time invite link, built from the configured public base URL.
+    /// The one-time invite link, built from the public address (the `public_url` setting, or `PALMYRA_BASE_URL` when set).
     #[schema(example = "https://palmyra.example.com/invite/9f3c…")]
     pub invite_url: String,
     #[schema(value_type = String, format = DateTime, example = "2026-09-23T14:20:00.000Z")]

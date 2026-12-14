@@ -63,5 +63,10 @@
   },
   "search": {
     "submit": "Zoeken"
+  },
+  "noValue": "Geen waarde",
+  "publicHeader": {
+    "signIn": "Inloggen",
+    "dashboard": "Naar dashboard"
   }
 }

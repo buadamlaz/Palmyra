@@ -10,6 +10,7 @@
   "selected_other": "{{count}} öğe seçildi",
   "grantLost": "Bu paylaşıma erişiminiz sona erdi. Devam etmek için yeniden açın.",
   "view": {
+    "label": "Görünüm",
     "table": "Tablo",
     "grid": "Izgara"
   },
@@ -102,5 +103,12 @@
       "text": "Dosyaların hiçbiri ulaşmadı. Aşağıdaki mesajı kontrol edip tekrar deneyin.",
       "retry": "Tekrar dene"
     }
+  },
+  "home": {
+    "titleLead": "Dosya paylaşımı,",
+    "titleTail": "basit ve güvenli",
+    "description": "Dosyalarınızı kendi sunucunuzda gönderin ve alın. Takip yok, üçüncü taraf yok, sizin koymadığınız sınır yok.",
+    "signIn": "Giriş yap",
+    "privacy": "Gizlilik göz önünde bulundurularak tasarlanmıştır. Yüklemeden önceki dosyalar, yalnızca paylaşım bağlantısına sahip olanlar tarafından erişilebilir. Her zaman ücretsiz ve açık kaynaktır."
   }
 }

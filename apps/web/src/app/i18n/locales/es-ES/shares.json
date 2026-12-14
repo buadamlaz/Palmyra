@@ -69,6 +69,7 @@
     "generate": "Generar",
     "maxViews": "Límite de vistas",
     "maxDownloads": "Límite de descargas",
+    "maxDownloadsHelp": "Cada archivo cuenta una vez por visitante: reanudarlo o volver a descargarlo en 12 horas no cuenta de nuevo. «Descargar todo» cuenta cada archivo del ZIP.",
     "alias": "Enlace",
     "aliasHelp": "Opcional: de 3 a 64 letras, dígitos, _ o -. Si lo dejas vacío, se crea un enlace aleatorio.",
     "aliasHelpEdit": "Si lo cambias, el enlace anterior dejará de funcionar.",

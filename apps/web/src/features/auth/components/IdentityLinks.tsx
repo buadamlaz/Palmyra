@@ -1,4 +1,4 @@
-import { IconTrash } from "@tabler/icons-react";
+import { IconLinkOff, IconTrash } from "@tabler/icons-react";
 import { Alert, Button, Flex, Modal, Skeleton, theme, Typography } from "antd";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -15,6 +15,7 @@ import { useStartIdentityLink, useUnlinkIdentity } from "../api/mutations";
 import { type IdentityLinkItem, useIdentityLinks } from "../api/queries";
 import { type LoginProvider, ProviderIcon } from "./ProviderButtons";
 import { FormActions } from "../../../shared/ui/FormActions";
+import { DialogTitle } from "../../../shared/ui/DialogTitle";
 
 const ICON = { "aria-hidden": true, focusable: "false", width: 16, height: 16 } as const;
 
@@ -237,7 +238,11 @@ export function IdentityLinks({ providers, callbackError = null, onUnlinked }: I
       </Flex>
       <Modal
         open={target !== null && !unlinkRefused}
-        title={t("identityLinks.unlink.title", { provider: target?.providerDisplayName ?? "" })}
+        title={
+          <DialogTitle icon={IconLinkOff}>
+            {t("identityLinks.unlink.title", { provider: target?.providerDisplayName ?? "" })}
+          </DialogTitle>
+        }
         okText={t("identityLinks.unlink.confirm")}
         cancelText={t("identityLinks.unlink.cancel")}
         okButtonProps={{ danger: true, loading: unlink.isPending }}

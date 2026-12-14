@@ -75,7 +75,7 @@ impl KeyRing {
         let ciphertext = self
             .cipher(purpose)
             .encrypt(
-                XNonce::from_slice(&nonce),
+                <&XNonce>::from(&nonce),
                 Payload {
                     msg: plaintext,
                     aad,
@@ -100,7 +100,7 @@ impl KeyRing {
         }
         self.cipher(purpose)
             .decrypt(
-                XNonce::from_slice(&sealed.nonce),
+                <&XNonce>::from(&sealed.nonce),
                 Payload {
                     msg: &sealed.ciphertext,
                     aad,
@@ -111,7 +111,7 @@ impl KeyRing {
     }
 
     fn cipher(&self, purpose: SealPurpose) -> XChaCha20Poly1305 {
-        XChaCha20Poly1305::new(Key::from_slice(self.seal_key(purpose).expose_secret()))
+        XChaCha20Poly1305::new(<&Key>::from(self.seal_key(purpose).expose_secret()))
     }
 }
 
@@ -142,6 +142,70 @@ mod tests {
             sealed.key_version(),
         )
         .unwrap()
+    }
+
+    fn unhex(text: &str) -> Vec<u8> {
+        (0..text.len())
+            .step_by(2)
+            .map(|at| u8::from_str_radix(&text[at..at + 2], 16).unwrap())
+            .collect()
+    }
+
+    /// Envelopes sealed by Palmyra 0.1.0 (chacha20poly1305 0.10): every later
+    /// build must still open them, or upgraded instances lose their secrets.
+    const GOLDEN: [(SealPurpose, &str, &str); 7] = [
+        (
+            SealPurpose::Totp,
+            "9cf4771e1242249769c4027783a61e43e1444fc046b8532e",
+            "18bcedac8122392b95500017e853ca096dd85b35cbbaca4cb667ccdb417af7f0",
+        ),
+        (
+            SealPurpose::Smtp,
+            "05e3103856ecd94a726ef8089cb68f69a157c5531cf4cfed",
+            "752333ed6bc5c90bb28aab3d1ba0476d6f44dc5f0fe063a332dbb22a7bef8e6a",
+        ),
+        (
+            SealPurpose::Idp,
+            "f81955b7c5872ab3409ab40ce35878e835b1f33db3723a7b",
+            "d6327d9d1a05c9b929ce765b2b5078aea0f10e1696adef3da182f180ca59b597",
+        ),
+        (
+            SealPurpose::Oidc,
+            "334da5adc5fcdc8055dd25660d2854cff35edde4e33ccec6",
+            "190b5505fb83c069ff0a5d3e038385fe4e3df2c3ed9df60059376a198e888034",
+        ),
+        (
+            SealPurpose::OutboxToken,
+            "e7fb879ff0d9e4d43ede597f3255c87d9dbe2b94c0f88c64",
+            "387e505911ee9896c3db3711db1d2d9cb1f1f21260ed1e1a427449d6e328a142",
+        ),
+        (
+            SealPurpose::InviteToken,
+            "10353ae2aaca4182648173f12f2e411359b4e6cd7ea23da1",
+            "8b7ed125aa0ca9474b158b527c9aa4dee5b2b18784146610d655593cc602c499",
+        ),
+        (
+            SealPurpose::IdempotencyReplay,
+            "bf652e1f947208c3617c906138e913cc33e692141c887e20",
+            "dfc3539e373a646cbd263274ee482ec94c6c9ac7e83ce3d02bb28bb4de1ae071",
+        ),
+    ];
+
+    #[test]
+    fn unit_aead_opens_envelopes_sealed_by_earlier_releases() {
+        let ring = KeyRing::from_root(b"aead-root-sentinel-key-bytes-042");
+        assert_eq!(GOLDEN.len(), SealPurpose::ALL.len());
+        for (purpose, nonce, ciphertext) in GOLDEN {
+            let sealed =
+                SealedSecret::from_parts(unhex(ciphertext), &unhex(nonce), KEY_VERSION).unwrap();
+            let opened = ring.open(purpose, b"golden\0row", &sealed).unwrap();
+            assert_eq!(
+                opened.expose_secret(),
+                b"golden-plaintext",
+                "{}",
+                purpose.label()
+            );
+        }
     }
 
     #[test]

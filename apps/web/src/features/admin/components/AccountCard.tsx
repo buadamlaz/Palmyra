@@ -1,4 +1,4 @@
-import { IconDeviceFloppy, IconKey, IconLockOpen } from "@tabler/icons-react";
+import { IconDeviceFloppy, IconKey, IconLockOpen, IconShield } from "@tabler/icons-react";
 import { Button, Flex, Select, Tag, theme, Typography } from "antd";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -216,6 +216,7 @@ export function AccountCard({ user }: { user: UserDetail }) {
       <ConfirmDialog
         open={confirmingRole}
         title={t("detail.account.roleDialog.title", { name })}
+        icon={IconShield}
         description={
           <Typography.Text>
             {t("detail.account.roleDialog.description", { role: t(`roles.${pendingRole}`) })}
@@ -246,6 +247,7 @@ export function AccountCard({ user }: { user: UserDetail }) {
       <ConfirmDialog
         open={confirmingReset}
         title={t("detail.account.resetDialog.title", { name })}
+        icon={IconKey}
         description={
           <Typography.Text>{t("detail.account.resetDialog.description")}</Typography.Text>
         }
@@ -270,6 +272,7 @@ export function AccountCard({ user }: { user: UserDetail }) {
       <OneTimeSecretModal
         secret={temporaryPassword}
         title={t("detail.account.resetResult.title")}
+        icon={IconKey}
         description={t("detail.account.resetResult.description", { name })}
         fieldLabel={t("detail.account.resetResult.label")}
         testId="temporary-password-result"

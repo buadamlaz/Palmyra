@@ -1,10 +1,13 @@
 import { Modal } from "antd";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
+import { type DialogIcon, DialogTitle } from "../../../shared/ui/DialogTitle";
 
 interface ConfirmDialogProps {
   open: boolean;
   title: string;
+  /** The action's icon, shown before the title. */
+  icon: DialogIcon;
   description: ReactNode;
   confirmLabel: string;
   danger?: boolean;
@@ -16,6 +19,7 @@ interface ConfirmDialogProps {
 export function ConfirmDialog({
   open,
   title,
+  icon,
   description,
   confirmLabel,
   danger = false,
@@ -27,7 +31,7 @@ export function ConfirmDialog({
   return (
     <Modal
       open={open}
-      title={title}
+      title={<DialogTitle icon={icon}>{title}</DialogTitle>}
       okText={confirmLabel}
       cancelText={t("common.cancel")}
       okButtonProps={{ danger, loading }}
