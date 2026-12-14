@@ -341,7 +341,7 @@ The server embeds the web app at compile time, so build the web app first. Devel
 
 ## 🔒 Security
 
-Please report vulnerabilities privately through [GitHub security advisories](https://github.com/buadamlaz/Palmyra/security/advisories/new), not through public issues.
+Please report vulnerabilities privately through [GitHub security advisories](https://github.com/buadamlaz/Palmyra/security/advisories/new), not through public issues. Supported versions and response times are in [SECURITY.md](SECURITY.md); release history is in [CHANGELOG.md](CHANGELOG.md).
 
 ## 👨‍💻 Maintainer and Original Author
 
