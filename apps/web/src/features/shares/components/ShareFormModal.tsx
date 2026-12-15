@@ -50,6 +50,7 @@ import {
 import { CopyLinkButton, downloadQr, hasLetterAndDigit, randomPassword } from "./parts";
 import { PasswordInput } from "../../../shared/ui/PasswordInput";
 import { DialogTitle } from "../../../shared/ui/DialogTitle";
+import { scrollingModalBody } from "../../../shared/ui/modalBody";
 
 const ICON = { "aria-hidden": true, focusable: "false", width: 16, height: 16 } as const;
 
@@ -293,7 +294,7 @@ export function ShareFormModal(props: Props) {
       cancelText={t("form.cancel")}
       okButtonProps={{ loading: busy, htmlType: "submit", form: "share-form" }}
       afterOpenChange={focusName}
-      styles={{ body: { maxHeight: "calc(100vh - 180px)", overflowY: "auto" } }}
+      styles={{ body: scrollingModalBody(180) }}
       destroyOnHidden
     >
       <Form<Values>

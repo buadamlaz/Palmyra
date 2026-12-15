@@ -9,6 +9,17 @@ Before 1.0, a minor release (0.x.0) may change the data format: back up your
 
 ## [Unreleased]
 
+## [0.3.1] - 2026-12-15
+
+### Changed
+
+- Design improvements: the receive page header and footer now match the home
+  page, and the language and theme menus read correctly over the photo.
+
+### Fixed
+
+- The focus ring of form fields is no longer cut off at the edges of dialogs.
+
 ## [0.3.0] - 2026-12-15
 
 ### Added
@@ -101,7 +112,8 @@ The first release of Palmyra, the continuation of
   files or settings.
 - Files are downloaded, never previewed or rendered by the server.
 
-[Unreleased]: https://github.com/buadamlaz/Palmyra/compare/v0.3.0...HEAD
+[Unreleased]: https://github.com/buadamlaz/Palmyra/compare/v0.3.1...HEAD
+[0.3.1]: https://github.com/buadamlaz/Palmyra/compare/v0.3.0...v0.3.1
 [0.3.0]: https://github.com/buadamlaz/Palmyra/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/buadamlaz/Palmyra/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/buadamlaz/Palmyra/releases/tag/v0.1.0

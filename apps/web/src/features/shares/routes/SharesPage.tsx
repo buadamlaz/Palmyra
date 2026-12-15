@@ -57,6 +57,7 @@ import { LinkMailPanel } from "../../../shared/ui/LinkMailPanel";
 import { UserText } from "../../../shared/ui/UserText";
 import { DialogTitle } from "../../../shared/ui/DialogTitle";
 import { ActionsHeader } from "../../../shared/ui/ActionsHeader";
+import { scrollingModalBody } from "../../../shared/ui/modalBody";
 
 const ICON = { "aria-hidden": true, focusable: "false", width: 16, height: 16 } as const;
 type Filter = "all" | "active" | "ended";
@@ -441,7 +442,7 @@ function ShareDetailsModal({
       onCancel={onClose}
       width={640}
       centered
-      styles={{ body: { maxHeight: "calc(100vh - 220px)", overflowY: "auto" } }}
+      styles={{ body: scrollingModalBody(220) }}
       title={
         <DialogTitle
           icon={IconShare}

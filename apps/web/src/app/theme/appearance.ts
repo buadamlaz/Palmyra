@@ -1,4 +1,5 @@
 import { theme, type ThemeConfig } from "antd";
+import { FOCUS_RING_WIDTH } from "../../shared/ui/modalBody";
 
 type ThemeToken = NonNullable<ThemeConfig["token"]>;
 
@@ -157,9 +158,6 @@ export const PALMYRA_GREEN = {
     primaryBgHover: string;
   }
 >;
-
-/** The width of the focus ring, antd's `controlOutlineWidth`. */
-const FOCUS_RING_WIDTH = 2;
 
 /**
  * One clearly visible focus ring in the brand colour for every field: text,

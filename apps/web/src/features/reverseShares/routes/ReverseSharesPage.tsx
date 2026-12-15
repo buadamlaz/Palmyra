@@ -70,6 +70,7 @@ import { UserText } from "../../../shared/ui/UserText";
 import { DialogTitle } from "../../../shared/ui/DialogTitle";
 import { ActionsHeader } from "../../../shared/ui/ActionsHeader";
 import { DateTimeText } from "../../../shared/ui/DateTimeText";
+import { scrollingModalBody } from "../../../shared/ui/modalBody";
 
 function isTextField(element: Element | null): boolean {
   return (
@@ -607,7 +608,7 @@ function DetailsModal({
       onCancel={onClose}
       width={880}
       centered
-      styles={{ body: { maxHeight: "calc(100vh - 220px)", overflowY: "auto" } }}
+      styles={{ body: scrollingModalBody(220) }}
       title={
         <DialogTitle
           icon={IconInbox}
