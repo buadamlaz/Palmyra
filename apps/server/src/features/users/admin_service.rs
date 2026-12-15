@@ -22,11 +22,14 @@ use crate::features::auth::lockout;
 use crate::features::auth::login::password_login_enabled;
 use crate::features::auth::password_reset::error::PasswordResetError;
 use crate::features::auth::password_reset::repo as reset_links;
+use crate::features::auth::security_notice;
 use crate::features::auth::sessions::{
     AuthenticatedPrincipal, RevokedReason, SessionError, SessionItem, SessionService,
 };
 use crate::features::auth::trusted_devices::repo as trusted_devices;
 use crate::features::auth::trusted_devices::TrustedDeviceError;
+use crate::features::email::model::SecurityEvent;
+use crate::features::email::EmailService;
 use crate::features::identity_providers::password_login::{
     assert_safe_sso_after_change, Projection, SsoGuardError,
 };
@@ -264,6 +267,7 @@ pub struct AdminUserService {
     sessions: SessionService,
     audit: AuditService,
     idempotency: IdempotencyService,
+    email: EmailService,
 }
 
 impl AdminUserService {
@@ -274,6 +278,7 @@ impl AdminUserService {
         keys: Arc<KeyRing>,
         sessions: SessionService,
         audit: AuditService,
+        email: EmailService,
     ) -> Self {
         let idempotency =
             IdempotencyService::new(pools.clone(), Arc::clone(&clock), Arc::clone(&keys));
@@ -285,6 +290,7 @@ impl AdminUserService {
             sessions,
             audit,
             idempotency,
+            email,
         }
     }
 
@@ -626,7 +632,15 @@ impl AdminUserService {
                             lockout_cleared,
                         });
                     self.record_lifecycle(tx, spec, admin, &user, at, client)
-                        .await
+                        .await?;
+                    security_notice::notify_in_tx(
+                        &self.email,
+                        tx,
+                        &user,
+                        SecurityEvent::PasswordChanged,
+                    )
+                    .await;
+                    Ok(())
                 },
             )
             .await?;
@@ -676,7 +690,15 @@ impl AdminUserService {
                         revoked,
                     );
                     self.record_lifecycle(tx, spec, admin, &user, at, client)
-                        .await
+                        .await?;
+                    security_notice::notify_in_tx(
+                        &self.email,
+                        tx,
+                        &user,
+                        SecurityEvent::SessionsRevoked,
+                    )
+                    .await;
+                    Ok(())
                 },
             )
             .await

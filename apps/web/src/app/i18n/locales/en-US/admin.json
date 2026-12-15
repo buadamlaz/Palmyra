@@ -400,6 +400,7 @@
       "defaultLocale": "Default language",
       "showVersion": "Show the Palmyra version number",
       "poweredByVisible": "Show “Powered by Palmyra”",
+      "emailLogoVisible": "Show the logo in emails",
       "showHomePage": "Show the home page (off: the site address opens the sign-in page)"
     },
     "network": {

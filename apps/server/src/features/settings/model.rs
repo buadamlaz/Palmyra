@@ -78,6 +78,7 @@ pub enum Slot {
     DefaultLocale,
     ShowVersion,
     PoweredByVisible,
+    EmailLogoEnabled,
     HomePageEnabled,
     PublicUrl,
     LanAccessEnabled,
@@ -87,7 +88,6 @@ pub enum Slot {
     FaviconMode,
     LoginBackgroundMode,
     OgImageMode,
-    EmailLogoMode,
     LogoVersion,
     SmtpEnabled,
     SmtpHost,
@@ -168,6 +168,7 @@ pub const SETTINGS_REGISTRY: &[SettingSpec] = &[
     spec!("default_locale", General, String, DefaultLocale),
     spec!("show_version", General, Boolean, ShowVersion),
     spec!("powered_by_visible", General, Boolean, PoweredByVisible),
+    spec!("email_logo_enabled", General, Boolean, EmailLogoEnabled),
     spec!("home_page_enabled", General, Boolean, HomePageEnabled),
     spec!("public_url", General, String, PublicUrl),
     spec!("lan_access_enabled", General, Boolean, LanAccessEnabled),
@@ -182,7 +183,6 @@ pub const SETTINGS_REGISTRY: &[SettingSpec] = &[
         LoginBackgroundMode
     ),
     spec!("og_image_mode", Branding, String, OgImageMode),
-    spec!("email_logo_mode", Branding, String, EmailLogoMode),
     spec!("logo_version", Branding, String, LogoVersion),
     spec!("smtp_enabled", Smtp, Boolean, SmtpEnabled),
     spec!("smtp_host", Smtp, String, SmtpHost),
@@ -323,32 +323,6 @@ impl AssetMode {
     }
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum EmailLogoMode {
-    Inherit,
-    Custom,
-    None,
-}
-
-impl EmailLogoMode {
-    pub const fn as_str(self) -> &'static str {
-        match self {
-            Self::Inherit => "inherit",
-            Self::Custom => "custom",
-            Self::None => "none",
-        }
-    }
-
-    pub fn parse(text: &str) -> Option<Self> {
-        match text {
-            "inherit" => Some(Self::Inherit),
-            "custom" => Some(Self::Custom),
-            "none" => Some(Self::None),
-            _ => None,
-        }
-    }
-}
-
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
 #[serde(rename_all = "lowercase")]
 pub enum SmtpSecurity {
@@ -401,6 +375,8 @@ pub struct GeneralSettings {
     pub default_locale: LocaleCode,
     pub show_version: bool,
     pub powered_by_visible: bool,
+    /// Mails carry the site logo inline; off, they show the name only.
+    pub email_logo_enabled: bool,
     /// `/` shows the public home page to visitors; off, it opens the sign-in page.
     pub home_page_enabled: bool,
     /// The administrator-chosen public origin; `None` when unset. The
@@ -419,7 +395,6 @@ pub struct BrandingSettings {
     pub favicon_mode: AssetMode,
     pub login_background_mode: AssetMode,
     pub og_image_mode: AssetMode,
-    pub email_logo_mode: EmailLogoMode,
     /// Digest prefix of the uploaded logo; `None` while no upload is active.
     pub logo_version: Option<String>,
 }
@@ -545,6 +520,7 @@ impl AppSettings {
                 default_locale: LocaleCode::EnUs,
                 show_version: true,
                 powered_by_visible: true,
+                email_logo_enabled: true,
                 home_page_enabled: true,
                 public_url: None,
                 lan_access_enabled: true,
@@ -556,7 +532,6 @@ impl AppSettings {
                 favicon_mode: AssetMode::Default,
                 login_background_mode: AssetMode::Default,
                 og_image_mode: AssetMode::Default,
-                email_logo_mode: EmailLogoMode::Inherit,
                 logo_version: None,
             },
             smtp: SmtpSettings {
@@ -657,6 +632,9 @@ pub fn apply_value(
         Slot::PoweredByVisible => {
             settings.general.powered_by_visible = value.as_bool().ok_or_else(malformed)?;
         }
+        Slot::EmailLogoEnabled => {
+            settings.general.email_logo_enabled = value.as_bool().ok_or_else(malformed)?;
+        }
         Slot::HomePageEnabled => {
             settings.general.home_page_enabled = value.as_bool().ok_or_else(malformed)?;
         }
@@ -695,11 +673,6 @@ pub fn apply_value(
         Slot::OgImageMode => {
             settings.branding.og_image_mode = string(value)
                 .and_then(AssetMode::parse)
-                .ok_or_else(malformed)?;
-        }
-        Slot::EmailLogoMode => {
-            settings.branding.email_logo_mode = string(value)
-                .and_then(EmailLogoMode::parse)
                 .ok_or_else(malformed)?;
         }
         Slot::LogoVersion => {

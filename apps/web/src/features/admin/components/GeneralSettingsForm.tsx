@@ -23,6 +23,7 @@ interface GeneralValues {
   defaultLocale: string;
   showVersion: boolean;
   poweredByVisible: boolean;
+  emailLogoVisible: boolean;
   showHomePage: boolean;
 }
 
@@ -32,6 +33,7 @@ const FIELD_OF_KEY: Readonly<Record<string, keyof GeneralValues>> = {
   defaultLocale: "defaultLocale",
   hideVersion: "showVersion",
   poweredByVisible: "poweredByVisible",
+  emailLogoVisible: "emailLogoVisible",
   showHomePage: "showHomePage",
 };
 
@@ -42,6 +44,7 @@ function valuesOf(settings: GeneralSettings): GeneralValues {
     defaultLocale: settings.defaultLocale,
     showVersion: !settings.hideVersion,
     poweredByVisible: settings.poweredByVisible,
+    emailLogoVisible: settings.emailLogoVisible,
     showHomePage: settings.showHomePage,
   };
 }
@@ -53,6 +56,7 @@ function patchOf(current: GeneralSettings, values: GeneralValues): GeneralPatch 
     defaultLocale: values.defaultLocale,
     hideVersion: !values.showVersion,
     poweredByVisible: values.poweredByVisible,
+    emailLogoVisible: values.emailLogoVisible,
     showHomePage: values.showHomePage,
   });
 }
@@ -64,6 +68,7 @@ function generalSchema(t: TFunction<"admin">) {
     defaultLocale: z.string().min(1, t("validation.required")),
     showVersion: z.boolean(),
     poweredByVisible: z.boolean(),
+    emailLogoVisible: z.boolean(),
     showHomePage: z.boolean(),
   });
 }
@@ -219,6 +224,23 @@ export function GeneralSettingsForm({ settings, locales }: GeneralSettingsFormPr
                 />
                 <label htmlFor={id("poweredByVisible")}>
                   {t("settings.general.poweredByVisible")}
+                </label>
+              </Flex>
+            )}
+          />
+          <Controller
+            name="emailLogoVisible"
+            control={control}
+            render={({ field }) => (
+              <Flex align="center" gap={token.marginXS} style={{ marginBottom: token.marginXS }}>
+                <Switch
+                  id={id("emailLogoVisible")}
+                  checked={field.value}
+                  onChange={field.onChange}
+                  disabled={pending}
+                />
+                <label htmlFor={id("emailLogoVisible")}>
+                  {t("settings.general.emailLogoVisible")}
                 </label>
               </Flex>
             )}

@@ -10,6 +10,7 @@ use crate::domain::clock::Clock;
 use crate::features::audit;
 use crate::features::auth;
 use crate::features::backups::{job as backups_job, BackupService};
+use crate::features::branding::BrandingService;
 use crate::features::email::{self, EmailService, SmtpTransport};
 use crate::features::folders::delete::{self as folder_deletion, DeleteTreeContext};
 use crate::features::quota::reconcile::{self as quota_reconcile, QuotaReconcileContext};
@@ -78,6 +79,13 @@ async fn execute(
             .with_lan_access(config.lan_access),
         Arc::new(SmtpTransport),
     );
+    let email = if kind == JobKind::EmailSend {
+        let provider =
+            storage::build_provider(config, Arc::clone(&clock)).map_err(StartupError::from)?;
+        email.with_branding(BrandingService::new(pools.reader().clone(), provider))
+    } else {
+        email
+    };
     let registry = email::register_jobs(registry, email);
     let registry = auth::sessions::register_jobs(registry, pools.clone(), Arc::clone(&clock));
     let registry = prune_tokens::register_jobs(

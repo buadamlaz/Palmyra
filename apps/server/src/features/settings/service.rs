@@ -208,7 +208,7 @@ mod tests {
     use crate::domain::clock::TestClock;
     use crate::features::settings::error::STARTUP_SETTINGS_DECRYPT_FAILED;
     use crate::features::settings::model::{
-        AssetMode, EmailLogoMode, Group, SenderFieldPolicy, SmtpSecurity, SETTINGS_REGISTRY,
+        AssetMode, Group, SenderFieldPolicy, SmtpSecurity, SETTINGS_REGISTRY,
     };
     use crate::features::settings::snapshot;
     use crate::infra::crypto::aead::SealedSecret;
@@ -309,7 +309,7 @@ mod tests {
         assert_eq!(settings.branding.favicon_mode, AssetMode::Default);
         assert_eq!(settings.branding.login_background_mode, AssetMode::Default);
         assert_eq!(settings.branding.og_image_mode, AssetMode::Default);
-        assert_eq!(settings.branding.email_logo_mode, EmailLogoMode::Inherit);
+        assert!(settings.general.email_logo_enabled);
 
         assert_eq!(settings.security.password_min_length, 8);
         assert_eq!(settings.security.public_link_password_min_length, 8);

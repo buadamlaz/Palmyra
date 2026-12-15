@@ -97,7 +97,7 @@ async fn manifest(State(state): State<AppState>, request: Request) -> Response {
         (
             "asset" = String,
             Path,
-            description = "logo | favicon | login-background | og-image | email-logo"
+            description = "logo | favicon | login-background | og-image"
         )
     ),
     responses(

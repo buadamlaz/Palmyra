@@ -399,6 +399,7 @@
       "defaultLocale": "Bahasa default",
       "showVersion": "Tampilkan nomor versi Palmyra",
       "poweredByVisible": "Tampilkan “Powered by Palmyra”",
+      "emailLogoVisible": "Tampilkan logo di email",
       "showHomePage": "Tampilkan beranda (mati: alamat situs membuka halaman masuk)"
     },
     "network": {

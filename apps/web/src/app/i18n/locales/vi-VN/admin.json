@@ -399,6 +399,7 @@
       "defaultLocale": "Ngôn ngữ mặc định",
       "showVersion": "Hiển thị số phiên bản Palmyra",
       "poweredByVisible": "Hiển thị “Powered by Palmyra”",
+      "emailLogoVisible": "Hiển thị logo trong email",
       "showHomePage": "Hiển thị trang chủ (tắt: địa chỉ trang mở trang đăng nhập)"
     },
     "network": {

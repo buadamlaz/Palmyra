@@ -400,6 +400,7 @@
       "defaultLocale": "Standardsprache",
       "showVersion": "Palmyra-Versionsnummer anzeigen",
       "poweredByVisible": "„Powered by Palmyra“ anzeigen",
+      "emailLogoVisible": "Logo in E-Mails anzeigen",
       "showHomePage": "Startseite anzeigen (aus: die Adresse öffnet die Anmeldung)"
     },
     "network": {

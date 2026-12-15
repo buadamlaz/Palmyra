@@ -1,14 +1,93 @@
 <!doctype html>
 <html lang="{{ locale }}" dir="{{ text_direction }}">
-  <head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>{% block subject %}{% endblock %}</title>
-  </head>
-  <body>
-    {% if logo_url %}<p><img src="{{ logo_url }}" alt="{{ app_name }}" width="48" style="height:auto"></p>{% endif %}
-    {% block content %}{% endblock %}
-    <hr>
-    <p>{% include "frag." ~ locale ~ ".common.footer" %}</p>
-  </body>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="x-apple-disable-message-reformatting">
+<meta name="color-scheme" content="light dark">
+<meta name="supported-color-schemes" content="light dark">
+<title>{% block subject %}{% endblock %}</title>
+<style>
+body, table, td, a { -webkit-text-size-adjust: 100%; -ms-text-size-adjust: 100%; }
+table, td { mso-table-lspace: 0pt; mso-table-rspace: 0pt; }
+img { border: 0; line-height: 100%; outline: none; text-decoration: none; }
+@media (max-width: 600px) {
+  .px { padding-left: 24px !important; padding-right: 24px !important; }
+  .btn { width: 100% !important; }
+  .btn a { display: block !important; }
+}
+@media (prefers-color-scheme: dark) {
+  .bg { background-color: #0b0b0b !important; }
+  .card { background-color: #171717 !important; border-color: #2e2e32 !important; }
+  .text { color: #fafafa !important; }
+  .muted { color: #a1a1aa !important; }
+  .box { background-color: #27272a !important; }
+  .rule { border-color: #2e2e32 !important; }
+  .btn td { background-color: #3fae3a !important; }
+  .btn a { color: #052e16 !important; }
+  .link { color: #5cc755 !important; }
+  .chip { background-color: #14281a !important; }
+}
+</style>
+</head>
+<body class="bg" style="margin:0; padding:0; background-color:#f7f7f8;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" class="bg" style="background-color:#f7f7f8;">
+<tr>
+<td align="center" style="padding:32px 16px;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:560px; font-family:Outfit,'Segoe UI',system-ui,-apple-system,Roboto,'Noto Sans','Noto Sans Arabic',sans-serif;">
+<tr>
+<td style="padding:0 4px 20px 4px;">
+<table role="presentation" cellpadding="0" cellspacing="0" border="0">
+<tr>
+{% if logo_url %}<td style="vertical-align:middle;"><img src="{{ logo_url }}" width="32" height="32" alt="{{ app_name }}" style="display:block; width:32px; height:32px;"></td>
+<td width="10" style="width:10px;"></td>
+{% endif %}<td class="text" style="vertical-align:middle; font-size:18px; font-weight:600; color:#09090b;">{{ app_name }}</td>
+</tr>
+</table>
+</td>
+</tr>
+<tr>
+<td class="card" style="background-color:#ffffff; border:1px solid #e4e4e7; border-radius:12px;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+<tr>
+<td class="px" style="padding:36px 40px 8px 40px;">
+<table role="presentation" cellpadding="0" cellspacing="0" border="0">
+<tr>
+<td class="chip" width="44" height="44" align="center" style="width:44px; height:44px; background-color:#ecf7ec; border-radius:10px; font-size:22px; line-height:44px;">{% block icon %}{% endblock %}</td>
+</tr>
+</table>
+<h1 class="text" style="margin:20px 0 8px 0; font-size:22px; line-height:30px; font-weight:600; color:#09090b;">{% block heading %}{% endblock %}</h1>
+{% if recipient_name %}<p class="text" style="margin:0 0 6px 0; font-size:15px; line-height:24px; color:#09090b;">{% include "frag." ~ locale ~ ".common.greeting" %}</p>
+{% endif %}{% block content %}{% endblock %}
+<table role="presentation" cellpadding="0" cellspacing="0" border="0" class="btn" style="margin:28px 0 8px 0;">
+<tr>
+<td align="center" bgcolor="#22812a" style="background-color:#22812a; border-radius:8px;"><a href="{{ action_url }}" target="_blank" style="display:inline-block; padding:12px 28px; font-size:15px; line-height:20px; font-weight:600; color:#ffffff; text-decoration:none; border-radius:8px;">{% block action %}{% endblock %}</a></td>
+</tr>
+</table>
+{% block notes %}{% endblock %}
+</td>
+</tr>
+<tr>
+<td class="px" style="padding:20px 40px 32px 40px;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+<tr>
+<td class="rule" style="border-top:1px solid #e4e4e7; padding-top:20px;">
+<p class="muted" style="margin:0 0 4px 0; font-size:12px; line-height:18px; color:#6a6a73;">{% include "frag." ~ locale ~ ".common.link_fallback" %}</p>
+<p style="margin:0; font-size:12px; line-height:18px; word-break:break-all;" dir="ltr"><a class="link" href="{{ action_url }}" style="color:#22812a; text-decoration:underline;">{{ action_url }}</a></p>
+</td>
+</tr>
+</table>
+</td>
+</tr>
+</table>
+</td>
+</tr>
+<tr>
+<td align="center" class="muted" style="padding:20px 16px 0 16px; font-size:12px; line-height:18px; color:#6a6a73;">{% include "frag." ~ locale ~ ".common.footer" %}</td>
+</tr>
+</table>
+</td>
+</tr>
+</table>
+</body>
 </html>

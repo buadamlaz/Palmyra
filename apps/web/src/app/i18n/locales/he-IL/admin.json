@@ -401,6 +401,7 @@
       "defaultLocale": "שפת ברירת מחדל",
       "showVersion": "הצגת מספר הגרסה של Palmyra",
       "poweredByVisible": "הצגת ״Powered by Palmyra״",
+      "emailLogoVisible": "הצגת הלוגו בהודעות דוא״ל",
       "showHomePage": "הצגת דף הבית (כבוי: כתובת האתר פותחת את ההתחברות)"
     },
     "network": {

@@ -13,10 +13,13 @@ use crate::features::audit::service::AuditService;
 use crate::features::auth::lockout;
 use crate::features::auth::login::password_login_enabled;
 use crate::features::auth::repo as accounts;
+use crate::features::auth::security_notice;
 use crate::features::auth::sessions::RevokedReason;
 use crate::features::auth::trusted_devices::repo as trusted_devices;
 use crate::features::auth::AuthService;
-use crate::features::email::model::{LocalePreference, MailKind, MailParams, NewMail, Recipient};
+use crate::features::email::model::{
+    LocalePreference, MailKind, MailParams, NewMail, Recipient, SecurityEvent,
+};
 use crate::features::email::EmailService;
 use crate::features::settings::SettingsHandle;
 use crate::features::users::model::{NormalizedIdentifier, User};
@@ -246,6 +249,7 @@ impl PasswordResetService {
         )
         .with_client(client.clone());
         self.audit.record_in_tx(tx, &event).await?;
+        security_notice::notify_in_tx(&self.email, tx, &user, SecurityEvent::PasswordChanged).await;
         Ok(())
     }
 

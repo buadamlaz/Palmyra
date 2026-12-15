@@ -1,5 +1,4 @@
-import type { GlobalToken } from "antd";
-import { createContext, type CSSProperties, useContext, useEffect } from "react";
+import { createContext, useContext, useEffect } from "react";
 
 /**
  * The frame of the public pages (home, share and receive links) can show a
@@ -32,14 +31,4 @@ export function usePublicPhoto(url: string | null): void {
 /** Whether the public frame currently shows a photo. */
 export function useOnPublicPhoto(): boolean {
   return useContext(PublicFrameContext).photo !== null;
-}
-
-/** Frosted glass over the photo: the surface colour, partly see-through, blurred behind. */
-export function glassSurface(token: GlobalToken, opacity = 72): CSSProperties {
-  return {
-    background: `color-mix(in srgb, ${token.colorBgContainer} ${String(opacity)}%, transparent)`,
-    backdropFilter: "blur(16px) saturate(140%)",
-    WebkitBackdropFilter: "blur(16px) saturate(140%)",
-    border: `${String(token.lineWidth)}px ${token.lineType} rgba(255, 255, 255, 0.12)`,
-  };
 }

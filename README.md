@@ -11,13 +11,13 @@
 <div align="center">
 
 [![License: AGPL-3.0-only](https://img.shields.io/badge/license-AGPL--3.0--only-2b9727)](LICENSE)
-[![Version](https://img.shields.io/badge/version-0.3.0-2b9727)](https://github.com/buadamlaz/Palmyra/releases)
+[![Version](https://img.shields.io/badge/version-0.3.1-2b9727)](https://github.com/buadamlaz/Palmyra/releases)
 [![Built with Rust](https://img.shields.io/badge/server-Rust-2b9727)](apps/server)
 [![React](https://img.shields.io/badge/web-React%2019-2b9727)](apps/web)
 
 </div>
 
-> **Status: 0.3.0, pre-1.0.** Every feature below works and is covered by tests, but the data format may still change before 1.0. Back up your data directory before upgrading.
+> **Status: 0.3.1, pre-1.0.** Every feature below works and is covered by tests, but the data format may still change before 1.0. Back up your data directory before upgrading.
 
 🔗 **For detailed documentation visit:** [docs/operator](docs/operator) (configuration, reverse proxy, backups, recovery)
 
@@ -98,7 +98,7 @@ Images are published to GitHub Container Registry for **amd64 and arm64** (serve
 |---|---|
 | `latest` | The newest stable release |
 | `0.3` | The newest 0.3.x release (bug fixes only) |
-| `0.3.0` | Exactly this release |
+| `0.3.1` | Exactly this release |
 
 ### Docker Compose
 
@@ -133,7 +133,7 @@ The image is **distroless and runs as a non-root user** (UID 10001) with no shel
 Release images from 0.2.0 on are **signed with [cosign](https://docs.sigstore.dev/)** (keyless, by this repository's GitHub Actions workflow) and carry build provenance and an SBOM. The Palmyra binary also embeds its dependency list, so scanners such as Trivy or Grype can check the Rust crates inside the distroless image.
 
 ```bash
-cosign verify ghcr.io/buadamlaz/palmyra:0.3.0 \
+cosign verify ghcr.io/buadamlaz/palmyra:0.3.1 \
   --certificate-identity-regexp '^https://github\.com/buadamlaz/Palmyra/\.github/workflows/publish-image\.yml@refs/' \
   --certificate-oidc-issuer https://token.actions.githubusercontent.com
 ```

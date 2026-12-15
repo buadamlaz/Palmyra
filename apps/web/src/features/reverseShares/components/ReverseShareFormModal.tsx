@@ -64,6 +64,7 @@ import {
 import { CopyLinkButton } from "./parts";
 import { PasswordInput } from "../../../shared/ui/PasswordInput";
 import { DialogTitle } from "../../../shared/ui/DialogTitle";
+import { scrollingModalBody } from "../../../shared/ui/modalBody";
 
 const ICON = { "aria-hidden": true, focusable: "false", width: 16, height: 16 } as const;
 const POLICIES: readonly FieldPolicy[] = ["hidden", "optional", "required"];
@@ -364,7 +365,7 @@ export function ReverseShareFormModal(props: Props) {
       cancelText={t("form.cancel")}
       okButtonProps={{ loading: busy, htmlType: "submit", form: "receive-form" }}
       afterOpenChange={focusName}
-      styles={{ body: { maxHeight: "calc(100vh - 180px)", overflowY: "auto" } }}
+      styles={{ body: scrollingModalBody(180) }}
       destroyOnHidden
     >
       <Form<Values>

@@ -402,6 +402,7 @@
       "defaultLocale": "Язык по умолчанию",
       "showVersion": "Показывать номер версии Palmyra",
       "poweredByVisible": "Показывать «Powered by Palmyra»",
+      "emailLogoVisible": "Показывать логотип в письмах",
       "showHomePage": "Показывать главную страницу (выкл.: адрес сайта открывает вход)"
     },
     "network": {

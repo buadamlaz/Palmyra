@@ -16,8 +16,12 @@ use crate::features::audit::model::{
 };
 use crate::features::audit::repo as audit_repo;
 use crate::features::auth::restrictions::AccountSecurity;
+use crate::features::auth::security_notice;
+use crate::features::email::model::SecurityEvent;
+use crate::features::email::EmailService;
 use crate::features::settings::SettingsHandle;
 use crate::features::users::model::UserId;
+use crate::features::users::repo as users;
 use crate::infra::crypto::hash::TokenDigest;
 use crate::infra::crypto::hkdf::KeyRing;
 use crate::infra::crypto::token::Token;
@@ -58,6 +62,7 @@ pub struct SessionService {
     settings: SettingsHandle,
     keys: Arc<KeyRing>,
     cookies: CookiePolicy,
+    security_mail: Option<EmailService>,
 }
 
 impl SessionService {
@@ -73,7 +78,16 @@ impl SessionService {
             settings,
             keys,
             cookies: CookiePolicy::new(),
+            security_mail: None,
         }
+    }
+
+    /// Mails the account owner a security notice when they sign out their
+    /// other sessions, or every session.
+    #[must_use]
+    pub fn with_security_mail(mut self, email: EmailService) -> Self {
+        self.security_mail = Some(email);
+        self
     }
 
     pub const fn cookie_policy(&self) -> CookiePolicy {
@@ -624,6 +638,12 @@ impl SessionService {
             )
             .with_target(Target::new(TargetType::User).id(&principal.user_id.to_string()));
         audit_repo::insert(tx, self.clock.as_ref(), &event).await?;
+        if let Some(email) = &self.security_mail {
+            if let Ok(Some(user)) = users::find_by_id_in_tx(tx, principal.user_id).await {
+                security_notice::notify_in_tx(email, tx, &user, SecurityEvent::SessionsRevoked)
+                    .await;
+            }
+        }
         Ok(())
     }
 

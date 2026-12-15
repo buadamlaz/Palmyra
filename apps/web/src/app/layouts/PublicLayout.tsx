@@ -1,9 +1,9 @@
 import { IconLayoutDashboard, IconLogin2 } from "@tabler/icons-react";
-import { Button, ConfigProvider, Flex, Layout, theme } from "antd";
+import { Button, Flex, Layout, theme } from "antd";
 import { type ReactNode, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, Outlet, useNavigate } from "react-router";
-import { glassSurface, PublicFrameContext, useOnPublicPhoto } from "../../shared/ui/publicFrame";
+import { PublicFrameContext, useOnPublicPhoto } from "../../shared/ui/publicFrame";
 import { useBootState } from "../bootstrap/bootState";
 import { PATHS } from "../router/paths";
 import { AppBrand } from "./AppBrand";
@@ -21,7 +21,6 @@ function PublicHeader() {
   const { token } = theme.useToken();
   const { t } = useTranslation(["common", "public"]);
   const navigate = useNavigate();
-  const onPhoto = useOnPublicPhoto();
   return (
     <header
       data-testid="public-header"
@@ -35,12 +34,8 @@ function PublicHeader() {
         gap: token.marginSM,
         height: 64,
         paddingInline: `clamp(${String(token.padding)}px, 4vw, ${String(token.paddingXL)}px)`,
-        ...(onPhoto
-          ? { ...glassSurface(token, 55), borderInline: 0, borderTop: 0 }
-          : {
-              background: token.colorBgContainer,
-              borderBottom: `${String(token.lineWidth)}px ${token.lineType} ${token.colorBorderSecondary}`,
-            }),
+        background: token.colorBgContainer,
+        borderBottom: `${String(token.lineWidth)}px ${token.lineType} ${token.colorBorderSecondary}`,
       }}
     >
       <Link
@@ -103,29 +98,10 @@ function PublicMain({ children }: { children: ReactNode }) {
 }
 
 /**
- * Over a photo the bars use light text, so they read on any picture. The app theme sets its text colours itself, so the dark algorithm
- * alone would keep them dark: they are set here too.
- */
-const ON_PHOTO_THEME = {
-  algorithm: theme.darkAlgorithm,
-  token: {
-    colorText: "rgba(255, 255, 255, 0.92)",
-    colorTextSecondary: "rgba(255, 255, 255, 0.78)",
-    colorTextTertiary: "rgba(255, 255, 255, 0.66)",
-    colorTextDescription: "rgba(255, 255, 255, 0.66)",
-  },
-};
-
-function OnPhotoTheme({ children }: { children: ReactNode }) {
-  const onPhoto = useOnPublicPhoto();
-  return onPhoto ? <ConfigProvider theme={ON_PHOTO_THEME}>{children}</ConfigProvider> : children;
-}
-
-/**
  * The frame of every page a visitor opens without an account (the home page,
  * share and receive links): one header, the page, one footer. A page may put
- * a photo behind it all (usePublicPhoto); the frame then dims it and turns its
- * bars dark, while the page's own cards keep the app's usual look.
+ * a photo behind it all (usePublicPhoto); the frame then dims it, while the
+ * header, the footer and the page's own cards keep the app's usual look.
  */
 export function PublicLayout({ children }: { children?: ReactNode }) {
   const { token } = theme.useToken();
@@ -155,13 +131,9 @@ export function PublicLayout({ children }: { children?: ReactNode }) {
           data-testid="public-layout"
           style={{ minHeight: "100dvh", background: "transparent" }}
         >
-          <OnPhotoTheme>
-            <PublicHeader />
-          </OnPhotoTheme>
+          <PublicHeader />
           <PublicMain>{children ?? <Outlet />}</PublicMain>
-          <OnPhotoTheme>
-            <PublicFooter />
-          </OnPhotoTheme>
+          <PublicFooter />
         </Layout>
       </div>
     </PublicFrameContext.Provider>

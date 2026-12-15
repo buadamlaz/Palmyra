@@ -400,6 +400,7 @@
       "defaultLocale": "Varsayılan dil",
       "showVersion": "Palmyra sürüm numarasını göster",
       "poweredByVisible": "“Powered by Palmyra” ibaresini göster",
+      "emailLogoVisible": "E-postalarda logoyu göster",
       "showHomePage": "Ana sayfayı göster (kapalıyken site adresi giriş sayfasını açar)"
     },
     "network": {

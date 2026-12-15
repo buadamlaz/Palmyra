@@ -400,6 +400,7 @@
       "defaultLocale": "डिफ़ॉल्ट भाषा",
       "showVersion": "Palmyra का संस्करण नंबर दिखाएँ",
       "poweredByVisible": "“Powered by Palmyra” दिखाएँ",
+      "emailLogoVisible": "ईमेल में लोगो दिखाएँ",
       "showHomePage": "होम पेज दिखाएँ (बंद होने पर साइट का पता साइन-इन पेज खोलता है)"
     },
     "network": {

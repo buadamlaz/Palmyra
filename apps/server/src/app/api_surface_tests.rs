@@ -1420,11 +1420,12 @@ fn it_openapi_admin_settings_routes_declare_typed_contracts() {
         "defaultLocale",
         "hideVersion",
         "poweredByVisible",
+        "emailLogoVisible",
         "showHomePage",
     ] {
         assert!(general.contains(&name), "{name}");
     }
-    assert_eq!(general.len(), 6);
+    assert_eq!(general.len(), 7);
     assert_eq!(
         schemas["SecurityPatch"]["properties"]
             .as_object()

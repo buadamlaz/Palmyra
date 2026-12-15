@@ -15,6 +15,7 @@ import { BytesInput, type BytesValue, bytesOf, isWithinByteRange } from "./Bytes
 import { detailNumber, invalidFields, newIdempotencyKey, reportable } from "./feedback";
 import { PasswordInput } from "../../../shared/ui/PasswordInput";
 import { DialogTitle } from "../../../shared/ui/DialogTitle";
+import { scrollingModalBody } from "../../../shared/ui/modalBody";
 
 const ICON = { "aria-hidden": true, focusable: "false", width: 16, height: 16 } as const;
 
@@ -147,7 +148,7 @@ export function CreateUserModal({ open, locales, onClose, onCreated }: CreateUse
       centered
       width={500}
       mask={{ closable: false }}
-      styles={{ body: { maxHeight: "calc(100vh - 220px)", overflowY: "auto" } }}
+      styles={{ body: scrollingModalBody(220) }}
     >
       <CreateUserForm
         formId={formId}

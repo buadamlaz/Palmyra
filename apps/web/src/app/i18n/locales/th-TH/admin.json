@@ -399,6 +399,7 @@
       "defaultLocale": "ภาษาเริ่มต้น",
       "showVersion": "แสดงหมายเลขเวอร์ชันของ Palmyra",
       "poweredByVisible": "แสดง “Powered by Palmyra”",
+      "emailLogoVisible": "แสดงโลโก้ในอีเมล",
       "showHomePage": "แสดงหน้าแรก (ปิด: ที่อยู่เว็บไซต์จะเปิดหน้าเข้าสู่ระบบ)"
     },
     "network": {
