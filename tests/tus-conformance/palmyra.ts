@@ -117,7 +117,7 @@ export class Palmyra {
         )
         .get(uploadId) as { key: string; state: string } | undefined;
       return row?.state === "completed"
-        ? join(this.dataDir, "storage", row.key)
+        ? join(this.dataDir, "files", row.key)
         : null;
     } finally {
       database.close();
