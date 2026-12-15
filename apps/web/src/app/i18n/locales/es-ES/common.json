@@ -70,5 +70,21 @@
   "publicHeader": {
     "signIn": "Iniciar sesión",
     "dashboard": "Ir al panel"
+  },
+  "picker": {
+    "drop": "Arrastra archivos o carpetas aquí",
+    "addFiles": "Añadir archivos",
+    "addFolder": "Añadir carpeta",
+    "dropHere": "Suelta para añadirlos",
+    "title": "Archivos",
+    "clear": "Quitar todo",
+    "remove": "Quitar {{name}}",
+    "removeFolder": "Quitar la carpeta {{name}}",
+    "summary_one": "{{n}} archivo · {{size}}",
+    "summary_many": "{{n}} archivos · {{size}}",
+    "summary_other": "{{n}} archivos · {{size}}",
+    "problems_one": "{{n}} archivo no se puede enviar",
+    "problems_many": "{{n}} archivos no se pueden enviar",
+    "problems_other": "{{n}} archivos no se pueden enviar"
   }
 }

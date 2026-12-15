@@ -128,13 +128,13 @@ describe("AdminLayout", () => {
     expect(await screen.findByRole("heading", { level: 1, name: "Settings" })).toBeDefined();
     const toggles = await screen.findAllByRole("button", { expanded: false });
     expect(
-      ["general", "email", "providers", "security", "storage"].map((key) =>
+      ["general", "email", "providers", "security", "storage", "backup"].map((key) =>
         within(screen.getByTestId(`settings-group-${key}`))
           .getByRole("button")
           .getAttribute("aria-expanded"),
       ),
-    ).toEqual(["false", "false", "false", "false", "false"]);
-    expect(toggles.length).toBeGreaterThanOrEqual(5);
+    ).toEqual(["false", "false", "false", "false", "false", "false"]);
+    expect(toggles.length).toBeGreaterThanOrEqual(6);
     expect(screen.queryByTestId("settings-quotas")).toBeNull();
 
     await user.click(within(screen.getByTestId("settings-group-storage")).getByRole("button"));
@@ -155,7 +155,7 @@ describe("AdminLayout", () => {
     });
     expect(router.state.location.hash).toBe(hash);
     await screen.findByTestId("admin-settings-page");
-    for (const key of ["general", "email", "providers", "security", "storage"]) {
+    for (const key of ["general", "email", "providers", "security", "storage", "backup"]) {
       expect(
         within(screen.getByTestId(`settings-group-${key}`))
           .getAllByRole("button")[0]

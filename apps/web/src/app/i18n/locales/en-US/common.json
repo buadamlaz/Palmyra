@@ -68,5 +68,19 @@
   "publicHeader": {
     "signIn": "Sign in",
     "dashboard": "Go to dashboard"
+  },
+  "picker": {
+    "drop": "Drag files or folders here",
+    "addFiles": "Add files",
+    "addFolder": "Add folder",
+    "dropHere": "Drop to add them",
+    "title": "Files",
+    "clear": "Remove all",
+    "remove": "Remove {{name}}",
+    "removeFolder": "Remove folder {{name}}",
+    "summary_one": "{{n}} file · {{size}}",
+    "summary_other": "{{n}} files · {{size}}",
+    "problems_one": "{{n}} file cannot be sent",
+    "problems_other": "{{n}} files cannot be sent"
   }
 }

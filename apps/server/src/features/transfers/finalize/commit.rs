@@ -465,6 +465,10 @@ impl Committer {
         intake::check_room(&record, received, 1, proof.size.to_i64()).map_err(refused)?;
         let retention_days = settings.retention.received_retention_days;
         drop(settings);
+        // The folder tree of the upload is kept on the received file; no
+        // folder is created in the owner's My Files for it.
+        let directory =
+            DirectoryPath::parse_prefix(&ctx.directory).map_err(|_| invariant("relative_path"))?;
         insert_object(tx, proof, now).await?;
         let (id, name) = intake::insert_received(
             tx,
@@ -475,6 +479,7 @@ impl Committer {
                 upload_session,
                 object: proof.final_object_id,
                 requested_name: &ctx.name,
+                directory: &directory,
                 size: proof.size,
                 mime: &proof.mime,
                 uploader_name: session.uploader_name.as_deref(),
@@ -792,6 +797,11 @@ pub async fn destination_of(
     ctx: &ItemContext,
     owner: UserId,
 ) -> Result<Option<FolderId>, FolderError> {
+    // A receive-link upload lands in Received with its folder path kept on the
+    // file; it has no My Files destination to resolve.
+    if ctx.reverse_share.is_some() {
+        return Ok(None);
+    }
     let directory = DirectoryPath::parse_prefix(&ctx.directory).map_err(|_| {
         FolderError::RepositoryInvariant {
             column: "relative_path",

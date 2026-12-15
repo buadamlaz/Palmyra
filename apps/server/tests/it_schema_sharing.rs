@@ -13,13 +13,12 @@ const LATER: &str = "2026-01-01T12:00:00.000Z";
 const RESTRICT_VIOLATION: &str = "1811";
 const ALICE: &str = "user-alice";
 const BOB: &str = "user-bob";
-const SHARING_TABLES: [&str; 6] = [
+const SHARING_TABLES: [&str; 5] = [
     "shares",
     "share_items",
     "share_recipients",
     "share_grants",
     "share_access_events",
-    "embed_grants",
 ];
 
 macro_rules! arguments {
@@ -217,22 +216,6 @@ impl MigratedDatabase {
         .await
     }
 
-    async fn embed(
-        &mut self,
-        id: &str,
-        file: &str,
-        owner: &str,
-        public_id: &str,
-        token_hash: &str,
-    ) -> Result<Outcome> {
-        self.run(
-            "INSERT INTO embed_grants (id, file_id, owner_id, public_id, token_hash, created_at)
-             VALUES (?1, ?2, ?3, ?4, ?5, ?6)",
-            arguments![id, file, owner, public_id, token_hash, NOW],
-        )
-        .await
-    }
-
     async fn close(self) -> Result<()> {
         self.connection.close().await?;
         self.application.shutdown().await;
@@ -421,115 +404,6 @@ async fn it_schema_share_alias_canonical_check() -> Result<()> {
 }
 
 #[tokio::test(flavor = "multi_thread")]
-async fn it_schema_embed_grants_cascade_with_file() -> Result<()> {
-    let mut database = MigratedDatabase::open("it_schema_embed_grants_cascade_with_file").await?;
-    let schema = Schema::introspect(&mut database.connection).await?;
-    assert_eq!(
-        delete_actions(&schema, "embed_grants"),
-        [
-            action("file_id", "files", "CASCADE"),
-            action("owner_id", "users", "RESTRICT"),
-        ]
-    );
-    assert!(!schema
-        .table("embed_grants")
-        .expect("embed_grants")
-        .owns_bytes());
-    assert_unique_index(
-        &schema,
-        "embed_grants",
-        "ux_embed_grants_token",
-        &["token_hash"],
-        false,
-    );
-    assert_unique_index(
-        &schema,
-        "embed_grants",
-        "ux_embed_grants_public_id",
-        &["public_id"],
-        false,
-    );
-
-    let db = &mut database;
-    let photo_object = db.file("photo", ALICE, 1).await?;
-    let clip_object = db.file("clip", ALICE, 2).await?;
-    for (id, file, public_id, token) in [
-        ("embed-photo-1", "photo", "embed-public-0001", 1),
-        ("embed-photo-2", "photo", "embed-public-0002", 2),
-        ("embed-clip", "clip", "embed-public-0003", 3),
-    ] {
-        assert_eq!(
-            db.embed(id, file, ALICE, public_id, &digest(token)).await?,
-            Accepted
-        );
-    }
-    assert_eq!(
-        db.embed(
-            "embed-missing",
-            "missing",
-            ALICE,
-            "embed-public-0004",
-            &digest(4)
-        )
-        .await?,
-        Foreign
-    );
-    let object_state = "SELECT state || ':' || refcount || ':' || updated_at
-                          FROM storage_objects WHERE id = ?1";
-    let before = db
-        .strings(object_state, arguments![photo_object.as_str()])
-        .await?;
-    assert_eq!(before, [format!("active:1:{NOW}")]);
-
-    assert_eq!(
-        db.run(
-            "DELETE FROM files WHERE id = 'photo'",
-            SqliteArguments::default()
-        )
-        .await?,
-        Accepted
-    );
-    assert_eq!(
-        db.strings(
-            "SELECT id FROM embed_grants ORDER BY id",
-            SqliteArguments::default()
-        )
-        .await?,
-        ["embed-clip"]
-    );
-    assert_eq!(
-        db.strings(object_state, arguments![photo_object.as_str()])
-            .await?,
-        before
-    );
-    assert_eq!(
-        db.strings(object_state, arguments![clip_object.as_str()])
-            .await?,
-        [format!("active:1:{NOW}")]
-    );
-
-    let clip_grant_owned_by_bob = "UPDATE embed_grants SET owner_id = ?1 WHERE id = 'embed-clip'";
-    assert_eq!(
-        db.run(clip_grant_owned_by_bob, arguments![BOB]).await?,
-        Accepted
-    );
-    assert_eq!(
-        db.run("DELETE FROM users WHERE id = ?1", arguments![BOB])
-            .await?,
-        Foreign
-    );
-    assert_eq!(
-        db.count(
-            "SELECT count(*) FROM embed_grants WHERE owner_id = ?1",
-            arguments![BOB]
-        )
-        .await?,
-        1
-    );
-    database.close().await
-}
-
-#[tokio::test(flavor = "multi_thread")]
 async fn it_schema_sharing_roots_recipients_and_capabilities() -> Result<()> {
     let mut database =
         MigratedDatabase::open("it_schema_sharing_roots_recipients_and_capabilities").await?;
@@ -608,13 +482,11 @@ async fn it_schema_sharing_roots_recipients_and_capabilities() -> Result<()> {
             "last_outbox_id",
         ]
     );
-    for table in ["share_grants", "embed_grants"] {
-        let tokens: Vec<String> = column_names(&schema, table)
-            .into_iter()
-            .filter(|name| name.contains("token") || name.contains("secret"))
-            .collect();
-        assert_eq!(tokens, ["token_hash"], "{table}");
-    }
+    let tokens: Vec<String> = column_names(&schema, "share_grants")
+        .into_iter()
+        .filter(|name| name.contains("token") || name.contains("secret"))
+        .collect();
+    assert_eq!(tokens, ["token_hash"]);
 
     let db = &mut database;
     db.file("report", ALICE, 1).await?;
@@ -693,16 +565,6 @@ async fn it_schema_sharing_roots_recipients_and_capabilities() -> Result<()> {
         Check
     );
     assert_eq!(db.grant("g5", "missing", &digest(5)).await?, Foreign);
-    db.file("clip", ALICE, 3).await?;
-    assert_eq!(
-        db.embed("e1", "clip", ALICE, "embed-public-0001", &digest(9)[..63])
-            .await?,
-        Check
-    );
-    assert_eq!(
-        db.embed("e2", "clip", ALICE, "short", &digest(9)).await?,
-        Check
-    );
 
     for (id, kind, counted_as, grant, file, expected) in [
         ("ev-view", "view", "view", Some("g1"), None, Accepted),
@@ -831,7 +693,7 @@ async fn it_schema_sharing_roots_recipients_and_capabilities() -> Result<()> {
     assert_eq!(
         db.count("SELECT count(*) FROM files", SqliteArguments::default())
             .await?,
-        2
+        1
     );
     assert_eq!(
         db.count(

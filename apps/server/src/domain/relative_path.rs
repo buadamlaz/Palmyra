@@ -123,6 +123,10 @@ impl RelativePath {
             leaf,
         })
     }
+    #[cfg(test)]
+    pub fn len(&self) -> usize {
+        self.directory.len() + 1
+    }
 
     pub const fn directory(&self) -> &DirectoryPath {
         &self.directory
@@ -130,10 +134,6 @@ impl RelativePath {
 
     pub const fn leaf(&self) -> &NameCandidate {
         &self.leaf
-    }
-
-    pub fn len(&self) -> usize {
-        self.directory.len() + 1
     }
 
     pub fn joined(&self) -> String {
@@ -144,6 +144,7 @@ impl RelativePath {
         }
     }
 
+    #[cfg(test)]
     pub fn split(self) -> (DirectoryPath, NameCandidate) {
         (self.directory, self.leaf)
     }

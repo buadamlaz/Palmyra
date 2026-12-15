@@ -84,6 +84,7 @@ impl RequestScope {
         self.origin.as_ref()
     }
 
+    #[cfg(test)]
     /// Cookies set on this response carry `Secure`.
     pub const fn secure(&self) -> bool {
         self.secure
@@ -94,6 +95,7 @@ impl RequestScope {
         self.hsts
     }
 
+    #[cfg(test)]
     /// The configured public address (`PALMYRA_BASE_URL` or the `public_url`
     /// setting); `None` when only the local default is in effect.
     pub const fn public_url(&self) -> Option<&Url> {

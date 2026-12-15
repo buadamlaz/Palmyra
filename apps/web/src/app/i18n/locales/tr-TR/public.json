@@ -61,10 +61,8 @@
       "expires": "{{date}} tarihine kadar açık"
     },
     "drop": {
-      "title": "Dosyaları buraya bırakın veya seçmek için tıklayın",
       "text": "Dosyalarınız doğrudan size bu linki gönderen kişiye gider."
     },
-    "remove": "{{name}} dosyasını kaldır",
     "fields": {
       "name": "Adınız",
       "email": "E-posta adresiniz",

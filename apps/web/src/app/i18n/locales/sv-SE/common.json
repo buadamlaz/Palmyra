@@ -68,5 +68,19 @@
   "publicHeader": {
     "signIn": "Logga in",
     "dashboard": "Till översikten"
+  },
+  "picker": {
+    "drop": "Dra filer eller mappar hit",
+    "addFiles": "Lägg till filer",
+    "addFolder": "Lägg till mapp",
+    "dropHere": "Släpp för att lägga till",
+    "title": "Filer",
+    "clear": "Ta bort alla",
+    "remove": "Ta bort {{name}}",
+    "removeFolder": "Ta bort mappen {{name}}",
+    "summary_one": "{{n}} fil · {{size}}",
+    "summary_other": "{{n}} filer · {{size}}",
+    "problems_one": "{{n}} fil kan inte skickas",
+    "problems_other": "{{n}} filer kan inte skickas"
   }
 }

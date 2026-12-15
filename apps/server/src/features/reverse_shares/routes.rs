@@ -28,8 +28,8 @@ use crate::infra::http::request_id::{tag_error, RequestId};
 
 use super::error::ReverseShareError;
 use super::model::{
-    CopiedFileView, CopyReceivedFileRequest, CreateReverseShareRequest,
-    InviteToReverseShareRequest, NewReverseShare, ReceivedFileId, ReceivedFileView,
+    CreateReverseShareRequest, InviteToReverseShareRequest, MoveReceivedFilesRequest,
+    MovedFileView, MovedFilesView, NewReverseShare, ReceivedFileId, ReceivedFileView,
     ReverseShareChange, ReverseShareId, ReverseShareInviteId, ReverseShareInviteView,
     ReverseShareView, SetReverseSharePasswordRequest, UpdateReverseShareRequest,
 };
@@ -82,7 +82,8 @@ pub fn routes() -> Routes<AppState> {
         .route(CONTENT_ROUTE, routes!(received_archive))
         .route(CONTENT_ROUTE, routes!(received_content))
         .route(WRITE_ROUTE, routes!(delete_received_file))
-        .route(CREATE_ROUTE, routes!(copy_received_file))
+        .route(WRITE_ROUTE, routes!(move_received_file))
+        .route(WRITE_ROUTE, routes!(move_all_received_files))
         .route(READ_ROUTE, routes!(list_reverse_share_invites))
         .route(WRITE_ROUTE, routes!(invite_to_reverse_share))
         .route(WRITE_ROUTE, routes!(resend_reverse_share_invite))
@@ -487,61 +488,95 @@ async fn delete_received_file(
 
 #[utoipa::path(
     post,
-    path = "/api/v1/received-files/{id}/copy",
+    path = "/api/v1/received-files/{id}/move",
     tag = "reverse-shares",
     params(("id" = String, Path, description = "Received file UUIDv7")),
-    request_body(content = CopyReceivedFileRequest, content_type = "application/json"),
+    request_body(content = MoveReceivedFilesRequest, content_type = "application/json"),
     responses(
-        (status = 201, description = "An independent copy now exists in My Files; it is charged to the owner's quota. A sibling with the same name gives the copy a numbered name.", body = CopiedFileView),
+        (status = 200, description = "The received file is now a My Files file below `folderId`, in the folder tree it was uploaded in (created where missing, joined where a folder of that name exists). The stored bytes are not copied and the owner's usage does not change: a received file already counts against the quota. The link keeps counting the file toward its limits. A sibling with the same name gives the file a numbered name. Audited as `RECEIVED_FILE_MOVED`.", body = MovedFileView),
         (status = 400, description = "The body is not parseable JSON.", body = ApiErrorBody),
         (status = 401, description = "Authentication required.", body = ApiErrorBody),
         (status = 403, description = "The CSRF proof or origin is missing or not allowed, or the session is restricted.", body = ApiErrorBody),
         (status = 404, description = "`FILE_NOT_FOUND` or `FOLDER_NOT_FOUND`.", body = ApiErrorBody),
-        (status = 409, description = "`FILE_NAME_CONFLICT`, `IDEMPOTENCY_KEY_CONFLICT` or `IDEMPOTENCY_REQUEST_IN_PROGRESS`.", body = ApiErrorBody),
+        (status = 409, description = "`FILE_NAME_CONFLICT`.", body = ApiErrorBody),
         (status = 415, description = "The request is not JSON.", body = ApiErrorBody),
+        (status = 422, description = "`FOLDER_DEPTH_EXCEEDED`.", body = ApiErrorBody),
         (status = 429, description = "Rate limited.", body = ApiErrorBody),
-        (status = 503, description = "`STORAGE_UNAVAILABLE`.", body = ApiErrorBody),
-        (status = 507, description = "`QUOTA_EXCEEDED`.", body = ApiErrorBody),
     )
 )]
-async fn copy_received_file(
+async fn move_received_file(
     Extension(service): Extension<ReverseShareService>,
     Authenticated(principal): Authenticated,
     Path(id): Path<String>,
-    idempotency: IdempotencyRequest,
     request: Request,
 ) -> Response {
     let request_id = RequestId::of(&request);
     let caller = caller(principal.user_id, &principal.username, &request);
-    let body = match json::read_value(request.into_body()).await {
-        Ok(body) => body,
-        Err(error) => return tag_error(error, request_id.as_ref()).into_response(),
-    };
-    let claim = match claim(&service, idempotency, &body).await {
-        Ok(claim) => claim,
-        Err(response) => return response,
-    };
     let outcome = async {
         let id = id
             .parse::<ReceivedFileId>()
             .map_err(|_| ReverseShareError::ReceivedNotFound)?;
-        let parsed =
-            json::parse::<CopyReceivedFileRequest>(body).map_err(ReverseShareError::Api)?;
-        let folder = parsed
-            .folder_id
-            .map(|raw| raw.parse::<FolderId>())
-            .transpose()
-            .map_err(|_| ReverseShareError::FolderNotFound)?;
-        service.copy_received(&caller, id, folder, &claim).await
+        let folder = move_destination(request).await?;
+        service.move_received(&caller, id, folder).await
     }
     .await;
     match outcome {
-        Ok(view) => json_response(StatusCode::CREATED, &view, request_id.as_ref()),
-        Err(error) => {
-            release(&service, claim).await;
-            failure(&error, request_id.as_ref())
-        }
+        Ok(view) => json_response(StatusCode::OK, &view, request_id.as_ref()),
+        Err(error) => failure(&error, request_id.as_ref()),
     }
+}
+
+#[utoipa::path(
+    post,
+    path = "/api/v1/reverse-shares/{id}/received/move",
+    tag = "reverse-shares",
+    params(("id" = String, Path, description = "Receive link UUIDv7")),
+    request_body(content = MoveReceivedFilesRequest, content_type = "application/json"),
+    responses(
+        (status = 200, description = "Every received file of the link moved to My Files in one transaction, each in the folder tree it was uploaded in below `folderId`: all of them or none. Nothing is copied, usage does not change, and the link keeps counting the files toward its limits. Each file is audited as `RECEIVED_FILE_MOVED`.", body = MovedFilesView),
+        (status = 400, description = "The body is not parseable JSON.", body = ApiErrorBody),
+        (status = 401, description = "Authentication required.", body = ApiErrorBody),
+        (status = 403, description = "The CSRF proof or origin is missing or not allowed, or the session is restricted.", body = ApiErrorBody),
+        (status = 404, description = "`REVERSE_SHARE_NOT_FOUND` or `FOLDER_NOT_FOUND`.", body = ApiErrorBody),
+        (status = 409, description = "`FILE_NAME_CONFLICT`.", body = ApiErrorBody),
+        (status = 415, description = "The request is not JSON.", body = ApiErrorBody),
+        (status = 422, description = "`FOLDER_DEPTH_EXCEEDED`.", body = ApiErrorBody),
+        (status = 429, description = "Rate limited.", body = ApiErrorBody),
+    )
+)]
+async fn move_all_received_files(
+    Extension(service): Extension<ReverseShareService>,
+    Authenticated(principal): Authenticated,
+    Path(id): Path<String>,
+    request: Request,
+) -> Response {
+    let request_id = RequestId::of(&request);
+    let caller = caller(principal.user_id, &principal.username, &request);
+    let outcome = async {
+        let id = id
+            .parse::<ReverseShareId>()
+            .map_err(|_| ReverseShareError::NotFound)?;
+        let folder = move_destination(request).await?;
+        service.move_all_received(&caller, id, folder).await
+    }
+    .await;
+    match outcome {
+        Ok(view) => json_response(StatusCode::OK, &view, request_id.as_ref()),
+        Err(error) => failure(&error, request_id.as_ref()),
+    }
+}
+
+/// The My Files folder named by a move request; `None` is the root.
+async fn move_destination(request: Request) -> Result<Option<FolderId>, ReverseShareError> {
+    let body = json::read_value(request.into_body())
+        .await
+        .map_err(ReverseShareError::Api)?;
+    let parsed = json::parse::<MoveReceivedFilesRequest>(body).map_err(ReverseShareError::Api)?;
+    parsed
+        .folder_id
+        .map(|raw| raw.parse::<FolderId>())
+        .transpose()
+        .map_err(|_| ReverseShareError::FolderNotFound)
 }
 
 async fn claim(

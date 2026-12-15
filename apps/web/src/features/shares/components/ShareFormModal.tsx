@@ -500,7 +500,13 @@ export function ShareFormModal(props: Props) {
             label={t("form.alias")}
             extra={editing ? t("form.aliasHelpEdit") : t("form.aliasHelp")}
             // The server also refuses a leading "--" (it reads like an option).
-            rules={[{ pattern: /^(?!--)[A-Za-z0-9_-]{3,64}$/, message: t("form.aliasInvalid") }]}
+            // Starts and ends with a letter or digit, as the server requires of a new alias.
+            rules={[
+              {
+                pattern: /^[A-Za-z0-9][A-Za-z0-9_-]{1,62}[A-Za-z0-9]$/,
+                message: t("form.aliasInvalid"),
+              },
+            ]}
           >
             <Input dir="ltr" prefix="/s/" maxLength={64} autoComplete="off" />
           </Form.Item>

@@ -51,9 +51,6 @@ const FIND_RECEIPT: &str =
 const DETACH_SHARE_ITEMS: &str =
     "DELETE FROM share_items WHERE file_id IN (SELECT value FROM json_each(?1))";
 
-const REVOKE_EMBEDS: &str = "DELETE FROM embed_grants
-      WHERE owner_id = ?2 AND file_id IN (SELECT value FROM json_each(?1))";
-
 const WRITE_FILE_RECEIPTS: &str = "INSERT OR IGNORE INTO deletion_receipts
         (id, resource_kind, owner_id, deleted_at)
       SELECT value, 'file', ?2, ?3 FROM json_each(?1)";
@@ -207,7 +204,6 @@ pub struct Removal {
     pub files: u64,
     pub bytes: u64,
     pub shares_detached: u64,
-    pub embeds_revoked: u64,
 }
 
 fn json_list<'a>(ids: impl IntoIterator<Item = &'a str>) -> Result<String, DeleteError> {
@@ -247,12 +243,6 @@ pub(crate) async fn remove_files_in_tx(
         .execute(tx.executor())
         .await?
         .rows_affected();
-    let embeds_revoked = sqlx::query(REVOKE_EMBEDS)
-        .bind(&ids)
-        .bind(&owner_text)
-        .execute(tx.executor())
-        .await?
-        .rows_affected();
     sqlx::query(WRITE_FILE_RECEIPTS)
         .bind(&ids)
         .bind(&owner_text)
@@ -277,7 +267,6 @@ pub(crate) async fn remove_files_in_tx(
         files: removed,
         bytes: bytes.get(),
         shares_detached,
-        embeds_revoked,
     })
 }
 
@@ -346,7 +335,6 @@ async fn delete_file_in_tx(
             files: removal.files,
             bytes_released: removal.bytes,
             shares_detached: removal.shares_detached,
-            embeds_revoked: removal.embeds_revoked,
         }),
         caller.actor(),
         Outcome::Success,
@@ -496,8 +484,7 @@ impl FileService {
             Some(Missing::Folder) => return Err(FileError::Folder(FolderError::NotFound)),
             None => {}
         }
-        let now = Timestamp::try_from(self.clock.now())?;
-        Ok(deletion_impact(reader, owner, &selection.files, &selection.folders, now).await?)
+        Ok(deletion_impact(reader, owner, &selection.files, &selection.folders).await?)
     }
 
     pub async fn batch_delete(

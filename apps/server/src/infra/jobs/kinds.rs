@@ -46,9 +46,6 @@ impl KindPolicy {
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub enum JobKind {
     EmailSend,
-    ShareNotifyRecipients,
-    ReverseShareNotifyOwner,
-    ReceivedRetentionSweep,
     TusExpireStale,
     S3AbortAbandonedMultipart,
     S3ReconcileMultipart,
@@ -59,18 +56,14 @@ pub enum JobKind {
     TokensPrune,
     QuotaReconcile,
     AvatarFetchExternal,
-    ImageNormalize,
     FoldersDeleteTree,
     ReverseShareDeleteCascade,
-    ReceivedCopyToMyFiles,
+    BackupsRun,
 }
 
 impl JobKind {
-    pub const ALL: [Self; 18] = [
+    pub const ALL: [Self; 14] = [
         Self::EmailSend,
-        Self::ShareNotifyRecipients,
-        Self::ReverseShareNotifyOwner,
-        Self::ReceivedRetentionSweep,
         Self::TusExpireStale,
         Self::S3AbortAbandonedMultipart,
         Self::S3ReconcileMultipart,
@@ -81,18 +74,14 @@ impl JobKind {
         Self::TokensPrune,
         Self::QuotaReconcile,
         Self::AvatarFetchExternal,
-        Self::ImageNormalize,
         Self::FoldersDeleteTree,
         Self::ReverseShareDeleteCascade,
-        Self::ReceivedCopyToMyFiles,
+        Self::BackupsRun,
     ];
 
     pub const fn as_str(self) -> &'static str {
         match self {
             Self::EmailSend => "email.send",
-            Self::ShareNotifyRecipients => "share.notify_recipients",
-            Self::ReverseShareNotifyOwner => "reverse_share.notify_owner",
-            Self::ReceivedRetentionSweep => "received.retention_sweep",
             Self::TusExpireStale => "tus.expire_stale",
             Self::S3AbortAbandonedMultipart => "s3.abort_abandoned_multipart",
             Self::S3ReconcileMultipart => "s3.reconcile_multipart",
@@ -103,34 +92,29 @@ impl JobKind {
             Self::TokensPrune => "tokens.prune",
             Self::QuotaReconcile => "quota.reconcile",
             Self::AvatarFetchExternal => "avatar.fetch_external",
-            Self::ImageNormalize => "image.normalize",
             Self::FoldersDeleteTree => "folders.delete_tree",
             Self::ReverseShareDeleteCascade => "reverse_share.delete_cascade",
-            Self::ReceivedCopyToMyFiles => "received.copy_to_my_files",
+            Self::BackupsRun => "backups.run",
         }
     }
 
     pub const fn policy(self) -> KindPolicy {
         match self {
-            Self::EmailSend | Self::ShareNotifyRecipients => KindPolicy::new(Priority::HIGH, 10),
-            Self::ReverseShareNotifyOwner => KindPolicy::new(Priority::NORMAL, 10),
-            Self::ReceivedRetentionSweep | Self::TusExpireStale => {
-                KindPolicy::new(Priority::LOW, 5)
-            }
+            Self::EmailSend => KindPolicy::new(Priority::HIGH, 10),
+            Self::TusExpireStale => KindPolicy::new(Priority::LOW, 5),
             Self::S3AbortAbandonedMultipart | Self::S3ReconcileMultipart => {
                 KindPolicy::new(Priority::NORMAL, 8)
             }
-            Self::StorageDeleteBlob
-            | Self::FoldersDeleteTree
-            | Self::ReverseShareDeleteCascade
-            | Self::ReceivedCopyToMyFiles => KindPolicy::new(Priority::NORMAL, 12),
+            Self::StorageDeleteBlob | Self::FoldersDeleteTree | Self::ReverseShareDeleteCascade => {
+                KindPolicy::new(Priority::NORMAL, 12)
+            }
             Self::StorageOrphanSweep
             | Self::AuditRetentionSweep
             | Self::SessionsPrune
             | Self::TokensPrune
             | Self::QuotaReconcile
-            | Self::AvatarFetchExternal => KindPolicy::new(Priority::LOW, 3),
-            Self::ImageNormalize => KindPolicy::new(Priority::NORMAL, 5),
+            | Self::AvatarFetchExternal
+            | Self::BackupsRun => KindPolicy::new(Priority::LOW, 3),
         }
     }
 }
@@ -176,9 +160,6 @@ mod tests {
             names,
             [
                 "email.send",
-                "share.notify_recipients",
-                "reverse_share.notify_owner",
-                "received.retention_sweep",
                 "tus.expire_stale",
                 "s3.abort_abandoned_multipart",
                 "s3.reconcile_multipart",
@@ -189,13 +170,12 @@ mod tests {
                 "tokens.prune",
                 "quota.reconcile",
                 "avatar.fetch_external",
-                "image.normalize",
                 "folders.delete_tree",
                 "reverse_share.delete_cascade",
-                "received.copy_to_my_files",
+                "backups.run",
             ]
         );
-        assert_eq!(names.iter().collect::<BTreeSet<_>>().len(), 18);
+        assert_eq!(names.iter().collect::<BTreeSet<_>>().len(), 14);
 
         for kind in JobKind::ALL {
             let name = kind.as_str();

@@ -61,10 +61,8 @@
       "expires": "Öppen till {{date}}"
     },
     "drop": {
-      "title": "Släpp filer här eller klicka för att välja",
       "text": "Dina filer går direkt till personen som skickade den här länken."
     },
-    "remove": "Ta bort {{name}}",
     "fields": {
       "name": "Ditt namn",
       "email": "Din e-post",

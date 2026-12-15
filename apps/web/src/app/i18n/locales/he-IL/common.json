@@ -70,5 +70,21 @@
   "publicHeader": {
     "signIn": "התחברות",
     "dashboard": "מעבר ללוח הבקרה"
+  },
+  "picker": {
+    "drop": "גררו לכאן קבצים או תיקיות",
+    "addFiles": "הוספת קבצים",
+    "addFolder": "הוספת תיקייה",
+    "dropHere": "שחררו כדי להוסיף",
+    "title": "קבצים",
+    "clear": "הסרת הכול",
+    "remove": "הסרת {{name}}",
+    "removeFolder": "הסרת התיקייה {{name}}",
+    "summary_one": "קובץ אחד · {{size}}",
+    "summary_two": "שני קבצים · {{size}}",
+    "summary_other": "{{n}} קבצים · {{size}}",
+    "problems_one": "לא ניתן לשלוח קובץ אחד",
+    "problems_two": "לא ניתן לשלוח שני קבצים",
+    "problems_other": "לא ניתן לשלוח {{n}} קבצים"
   }
 }

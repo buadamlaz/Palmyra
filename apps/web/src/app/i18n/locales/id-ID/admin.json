@@ -789,5 +789,54 @@
       "disabled": "Login kata sandi dimatikan.",
       "enabled": "Login kata sandi diaktifkan."
     }
+  },
+  "backup": {
+    "title": "Cadangan",
+    "description": "Cadangkan basis data dan kunci instans, secara manual atau terjadwal",
+    "schedule": {
+      "title": "Cadangan otomatis",
+      "description": "Palmyra membuat cadangan sendiri dan menyimpan yang terbaru.",
+      "frequency": "Frekuensi",
+      "keepCount": "Jumlah cadangan yang disimpan",
+      "hint": "Hanya cadangan otomatis yang dihitung dan dihapus (1–{{max}}). Cadangan manual tetap ada sampai Anda menghapusnya.",
+      "save": "Simpan",
+      "saved": "Tersimpan"
+    },
+    "frequency": {
+      "off": "Mati",
+      "daily": "Setiap hari",
+      "weekly": "Setiap minggu",
+      "monthly": "Setiap bulan"
+    },
+    "list": {
+      "title": "Cadangan",
+      "description": "Setiap cadangan adalah satu ZIP berisi basis data (palmyra.db) dan kunci instans (instance.key).",
+      "create": "Cadangkan sekarang",
+      "empty": "Belum ada cadangan",
+      "automatic": "Otomatis",
+      "manual": "Manual",
+      "download": "Unduh",
+      "downloadNamed": "Unduh {{name}}",
+      "delete": "Hapus",
+      "deleteNamed": "Hapus {{name}}",
+      "location": "Disimpan di server pada:",
+      "columns": {
+        "name": "Cadangan",
+        "createdAt": "Dibuat",
+        "size": "Ukuran",
+        "actions": "Tindakan"
+      }
+    },
+    "restore": {
+      "title": "Jaga keamanan cadangan dan cara memulihkan",
+      "contents": "Cadangan berisi kunci instans yang membuka rahasia di basis data (dua faktor, SMTP, dan penyedia masuk). Simpan seperti kata sandi.",
+      "steps": "Untuk memulihkan: hentikan Palmyra, taruh palmyra.db dan instance.key dari ZIP ke direktori data, hapus palmyra.db-wal dan palmyra.db-shm di sana jika ada, lalu jalankan Palmyra.",
+      "storage": "File yang diunggah tidak termasuk: cadangkan folder penyimpanan (atau bucket S3) secara terpisah."
+    },
+    "delete": {
+      "title": "Hapus cadangan",
+      "description": "{{name}} akan dihapus dari server. Tindakan ini tidak dapat dibatalkan.",
+      "confirm": "Hapus"
+    }
   }
 }

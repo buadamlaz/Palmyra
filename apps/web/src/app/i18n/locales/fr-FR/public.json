@@ -63,10 +63,8 @@
       "expires": "Ouvert jusqu’au {{date}}"
     },
     "drop": {
-      "title": "Déposez des fichiers ici ou cliquez pour choisir",
       "text": "Vos fichiers vont directement à la personne qui vous a envoyé ce lien."
     },
-    "remove": "Retirer {{name}}",
     "fields": {
       "name": "Votre nom",
       "email": "Votre e-mail",

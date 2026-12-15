@@ -66,5 +66,17 @@
   "publicHeader": {
     "signIn": "サインイン",
     "dashboard": "ダッシュボードへ"
+  },
+  "picker": {
+    "drop": "ファイルまたはフォルダーをここにドラッグ",
+    "addFiles": "ファイルを追加",
+    "addFolder": "フォルダーを追加",
+    "dropHere": "ドロップして追加",
+    "title": "ファイル",
+    "clear": "すべて削除",
+    "remove": "{{name}} を削除",
+    "removeFolder": "フォルダー {{name}} を削除",
+    "summary_other": "{{n}} 件のファイル · {{size}}",
+    "problems_other": "{{n}} 件のファイルは送信できません"
   }
 }

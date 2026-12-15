@@ -72,5 +72,23 @@
   "publicHeader": {
     "signIn": "Увійти",
     "dashboard": "Перейти до панелі"
+  },
+  "picker": {
+    "drop": "Перетягніть сюди файли або папки",
+    "addFiles": "Додати файли",
+    "addFolder": "Додати папку",
+    "dropHere": "Відпустіть, щоб додати",
+    "title": "Файли",
+    "clear": "Прибрати все",
+    "remove": "Прибрати {{name}}",
+    "removeFolder": "Прибрати папку {{name}}",
+    "summary_one": "{{n}} файл · {{size}}",
+    "summary_few": "{{n}} файли · {{size}}",
+    "summary_many": "{{n}} файлів · {{size}}",
+    "summary_other": "{{n}} файлу · {{size}}",
+    "problems_one": "{{n}} файл не можна надіслати",
+    "problems_few": "{{n}} файли не можна надіслати",
+    "problems_many": "{{n}} файлів не можна надіслати",
+    "problems_other": "{{n}} файлу не можна надіслати"
   }
 }

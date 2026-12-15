@@ -16,11 +16,6 @@ export function setPublicUrl(url: string | null): void {
   configured = trimmed === "" ? null : trimmed;
 }
 
-/** The configured public address, or `null` when only this page's origin is known. */
-export function configuredPublicUrl(): string | null {
-  return configured;
-}
-
 /** Test hook: forgets the configured public address. */
 export function resetPublicUrl(): void {
   configured = null;

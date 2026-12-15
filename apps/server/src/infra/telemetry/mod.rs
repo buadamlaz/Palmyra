@@ -1,5 +1,4 @@
 mod json;
-mod presigned;
 mod stderr;
 
 use std::fmt;
@@ -13,7 +12,6 @@ use tracing_subscriber::layer::SubscriberExt;
 use tracing_subscriber::Registry;
 
 use json::JsonLayer;
-pub use presigned::RedactedPresignedUrl;
 pub use stderr::write_startup_failure;
 
 pub const STARTUP_TRACING_INIT_FAILED: &str = "STARTUP_TRACING_INIT_FAILED";

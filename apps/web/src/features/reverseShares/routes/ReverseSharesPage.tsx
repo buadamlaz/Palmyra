@@ -1,10 +1,11 @@
 import {
-  IconClipboardCopy,
+  IconArrowsMove,
   IconDots,
   IconDownload,
   IconEdit,
   IconExternalLink,
   IconEye,
+  IconFolder,
   IconInbox,
   IconPlus,
   IconRefresh,
@@ -49,7 +50,8 @@ import {
   receivePageUrl,
   receiveUrl,
   startDownload,
-  useCopyReceivedFile,
+  useMoveAllReceivedFiles,
+  useMoveReceivedFile,
   useDeleteReceivedFile,
   useDeleteReverseShare,
   useDeleteReverseShareInvite,
@@ -431,7 +433,8 @@ function DetailsModal({
   const files = useReceivedFiles(id);
   const update = useUpdateReverseShare();
   const removeFile = useDeleteReceivedFile();
-  const copy = useCopyReceivedFile();
+  const move = useMoveReceivedFile();
+  const moveAll = useMoveAllReceivedFiles();
   const policy = useLinkPolicy(id !== null);
   const invites = useReverseShareInvites(id);
   const invite = useInviteToReverseShare();
@@ -441,18 +444,29 @@ function DetailsModal({
   // The dialog is reused for every link: an error belongs to the link it happened on.
   const resetUpdate = update.reset;
   const resetRemoveFile = removeFile.reset;
-  const resetCopy = copy.reset;
+  const resetMove = move.reset;
+  const resetMoveAll = moveAll.reset;
   const resetInvite = invite.reset;
   const resetResend = resend.reset;
   const resetRemoveInvite = removeInvite.reset;
   useEffect(() => {
     resetUpdate();
     resetRemoveFile();
-    resetCopy();
+    resetMove();
+    resetMoveAll();
     resetInvite();
     resetResend();
     resetRemoveInvite();
-  }, [id, resetUpdate, resetRemoveFile, resetCopy, resetInvite, resetResend, resetRemoveInvite]);
+  }, [
+    id,
+    resetUpdate,
+    resetRemoveFile,
+    resetMove,
+    resetMoveAll,
+    resetInvite,
+    resetResend,
+    resetRemoveInvite,
+  ]);
   const [toast, holder] = message.useMessage();
   const [removing, setRemoving] = useState<ReceivedFile | null>(null);
   const data = link.data;
@@ -478,6 +492,19 @@ function DetailsModal({
             <Typography.Text ellipsis>
               <UserText>{file.name}</UserText>
             </Typography.Text>
+            {file.directory === "" ? null : (
+              <Typography.Text
+                type="secondary"
+                ellipsis
+                data-testid="received-directory"
+                style={{ fontSize: token.fontSizeSM }}
+              >
+                <Flex component="span" align="center" gap={4}>
+                  <IconFolder {...ICON} width={14} height={14} />
+                  <UserText>{file.directory}</UserText>
+                </Flex>
+              </Typography.Text>
+            )}
             {file.description === null ? null : (
               <Typography.Text type="secondary" ellipsis style={{ fontSize: token.fontSizeSM }}>
                 <UserText>{file.description}</UserText>
@@ -540,17 +567,18 @@ function DetailsModal({
               }}
             />
           </Tooltip>
-          <Tooltip title={t("detail.copyToFiles")}>
+          <Tooltip title={t("detail.moveToFiles")}>
             <Button
               type="text"
               size="small"
-              icon={<IconClipboardCopy {...ICON} />}
-              aria-label={t("detail.copyNamed", { name: file.name })}
-              loading={copy.isPending && copy.variables === file.id}
+              icon={<IconArrowsMove {...ICON} />}
+              aria-label={t("detail.moveNamed", { name: file.name })}
+              loading={move.isPending && move.variables === file.id}
+              disabled={moveAll.isPending}
               onClick={() => {
-                copy.mutate(file.id, {
-                  onSuccess: (copied) => {
-                    void toast.success(t("detail.copied", { name: copied.name }));
+                move.mutate(file.id, {
+                  onSuccess: (moved) => {
+                    void toast.success(t("detail.moved", { name: moved.name }));
                   },
                 });
               }}
@@ -673,18 +701,35 @@ function DetailsModal({
               <Typography.Title level={5} style={{ margin: 0 }}>
                 {`${t("detail.files")} · ${String(received.length)}`}
               </Typography.Title>
-              <Button
-                icon={<IconDownload {...ICON} />}
-                disabled={received.length === 0}
-                onClick={() => {
-                  startDownload(receivedArchiveUrl(data.id));
-                }}
-              >
-                {t("detail.downloadAll")}
-              </Button>
+              <Flex gap={token.marginXS} wrap>
+                <Button
+                  icon={<IconArrowsMove {...ICON} />}
+                  disabled={received.length === 0 || move.isPending}
+                  loading={moveAll.isPending}
+                  onClick={() => {
+                    moveAll.mutate(data.id, {
+                      onSuccess: () => {
+                        void toast.success(t("detail.movedAll"));
+                      },
+                    });
+                  }}
+                >
+                  {t("detail.moveAll")}
+                </Button>
+                <Button
+                  icon={<IconDownload {...ICON} />}
+                  disabled={received.length === 0}
+                  onClick={() => {
+                    startDownload(receivedArchiveUrl(data.id));
+                  }}
+                >
+                  {t("detail.downloadAll")}
+                </Button>
+              </Flex>
             </Flex>
             {files.isError ? <ErrorAlert error={files.error} /> : null}
-            {copy.isError ? <ErrorAlert error={copy.error} /> : null}
+            {move.isError ? <ErrorAlert error={move.error} /> : null}
+            {moveAll.isError ? <ErrorAlert error={moveAll.error} /> : null}
             <Table<ReceivedFile>
               data-testid="received-table"
               rowKey="id"

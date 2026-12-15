@@ -5,16 +5,22 @@ use std::sync::Arc;
 
 use crate::domain::clock::Clock;
 use crate::domain::time::Timestamp;
+use crate::features::backups::job as backups_job;
 use crate::features::quota::reconcile as quota_reconcile;
 use crate::features::transfers::finalize;
 use crate::features::transfers::reaper as transfer_reaper;
 use crate::features::transfers::s3::reapers as s3_reapers;
 use crate::infra::db::{DbPools, InstanceId};
 use crate::infra::jobs::claim::{Enqueued, MAX_ROWS_PER_TX};
+use crate::infra::jobs::prune_tokens;
 use crate::infra::jobs::JobsError;
+use crate::storage::lifecycle::sweep as orphan_sweep;
 
 pub const JOBS_STEP: &str = "jobs";
 pub const QUOTA_SCHEDULE_STEP: &str = "quota.schedule_reconcile";
+pub const BACKUPS_SCHEDULE_STEP: &str = "backups.schedule_run";
+pub const TOKENS_PRUNE_STEP: &str = "tokens.schedule_prune";
+pub const ORPHAN_SWEEP_STEP: &str = "storage.schedule_orphan_sweep";
 pub const TUS_LEASES_STEP: &str = "tus.release_orphan_leases";
 pub const FINALIZE_REDRIVE_STEP: &str = "transfers.finalize_redrive";
 pub const TUS_EXPIRE_STEP: &str = "tus.schedule_expire_stale";
@@ -124,6 +130,9 @@ impl ReconcileRegistry {
             .register(FINALIZE_REDRIVE_STEP, finalize_redrive_step)
             .register(TUS_EXPIRE_STEP, tus_expire_step)
             .register(S3_REAPERS_STEP, s3_reapers_step)
+            .register(BACKUPS_SCHEDULE_STEP, backups_schedule_step)
+            .register(TOKENS_PRUNE_STEP, tokens_prune_step)
+            .register(ORPHAN_SWEEP_STEP, orphan_sweep_step)
     }
 
     #[must_use]
@@ -160,6 +169,7 @@ impl ReconcileRegistry {
                 ),
             }
             outcomes.push(StepOutcome {
+                #[cfg(test)]
                 id: step.id,
                 result,
             });
@@ -178,14 +188,9 @@ impl fmt::Debug for ReconcileRegistry {
 
 #[derive(Debug)]
 pub struct StepOutcome {
+    #[cfg(test)]
     id: &'static str,
     result: Result<u64, ReconcileError>,
-}
-
-impl StepOutcome {
-    pub const fn result(&self) -> &Result<u64, ReconcileError> {
-        &self.result
-    }
 }
 
 #[derive(Debug)]
@@ -212,12 +217,44 @@ impl ReconcileReport {
             .sum()
     }
 
+    #[cfg(test)]
     pub fn outcome(&self, id: &str) -> Option<&Result<u64, ReconcileError>> {
         self.outcomes
             .iter()
             .find(|outcome| outcome.id == id)
-            .map(StepOutcome::result)
+            .map(|outcome| &outcome.result)
     }
+}
+
+fn tokens_prune_step(context: ReconcileContext) -> StepFuture {
+    Box::pin(async move {
+        scheduled(prune_tokens::ensure_scheduled(&context.pools, context.clock.as_ref()).await)
+    })
+}
+
+fn orphan_sweep_step(context: ReconcileContext) -> StepFuture {
+    Box::pin(async move {
+        scheduled(orphan_sweep::ensure_scheduled(&context.pools, context.clock.as_ref()).await)
+    })
+}
+
+/// One job queued, or none when that run was already there.
+fn scheduled(outcome: Result<Enqueued, JobsError>) -> Result<u64, ReconcileError> {
+    match outcome {
+        Ok(Enqueued::Inserted(_)) => Ok(1),
+        Ok(Enqueued::Deduplicated) => Ok(0),
+        Err(error) => Err(ReconcileError::new(error.kind(), error.to_string())),
+    }
+}
+
+fn backups_schedule_step(context: ReconcileContext) -> StepFuture {
+    Box::pin(async move {
+        match backups_job::ensure_scheduled(&context.pools, context.clock.as_ref()).await {
+            Ok(Enqueued::Inserted(_)) => Ok(1),
+            Ok(Enqueued::Deduplicated) => Ok(0),
+            Err(error) => Err(ReconcileError::new(error.kind(), error.to_string())),
+        }
+    })
 }
 
 fn quota_schedule_step(context: ReconcileContext) -> StepFuture {

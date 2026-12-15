@@ -815,7 +815,6 @@ pub struct FileDeletedFacts {
     pub files: u64,
     pub bytes_released: u64,
     pub shares_detached: u64,
-    pub embeds_revoked: u64,
 }
 
 pub fn file_deleted(facts: &FileDeletedFacts) -> ActionSpec {
@@ -824,7 +823,6 @@ pub fn file_deleted(facts: &FileDeletedFacts) -> ActionSpec {
         ("files", Value::from(facts.files)),
         ("bytes_released", Value::from(facts.bytes_released)),
         ("shares_detached", Value::from(facts.shares_detached)),
-        ("embeds_revoked", Value::from(facts.embeds_revoked)),
     ]);
     ActionSpec::new(AuditAction::FileDeleted, metadata)
 }
@@ -927,6 +925,39 @@ pub fn transfer_expired(facts: &TransferEndedFacts<'_>) -> ActionSpec {
     transfer_ended(AuditAction::TransferExpired, facts)
 }
 
+/// The automatic backup schedule before and after an administrator changed it.
+pub fn backup_schedule_changed(from: (&str, u32), to: (&str, u32)) -> ActionSpec {
+    let metadata = Metadata::json(&[
+        ("fromFrequency", Value::from(from.0)),
+        ("fromKeepCount", Value::from(from.1)),
+        ("toFrequency", Value::from(to.0)),
+        ("toKeepCount", Value::from(to.1)),
+    ]);
+    ActionSpec::new(AuditAction::BackupScheduleChanged, metadata)
+}
+
+/// A backup archive (database and instance key) was written.
+pub fn backup_created(automatic: bool, size_bytes: u64) -> ActionSpec {
+    let metadata = Metadata::json(&[
+        ("automatic", Value::from(automatic)),
+        ("sizeBytes", Value::from(size_bytes)),
+    ]);
+    ActionSpec::new(AuditAction::BackupCreated, metadata)
+}
+
+/// A backup archive left the server: it carries the instance key.
+pub fn backup_downloaded(size_bytes: u64) -> ActionSpec {
+    let metadata = Metadata::json(&[("sizeBytes", Value::from(size_bytes))]);
+    ActionSpec::new(AuditAction::BackupDownloaded, metadata)
+}
+
+/// A backup archive was removed, by an administrator or by the retention of
+/// automatic backups.
+pub fn backup_deleted(automatic: bool) -> ActionSpec {
+    let metadata = Metadata::json(&[("automatic", Value::from(automatic))]);
+    ActionSpec::new(AuditAction::BackupDeleted, metadata)
+}
+
 #[cfg(test)]
 mod tests {
     use serde_json::Value;
@@ -987,19 +1018,12 @@ mod tests {
             files: u64::MAX,
             bytes_released: u64::MAX,
             shares_detached: u64::MAX,
-            embeds_revoked: u64::MAX,
         });
         assert_eq!(file.action(), AuditAction::FileDeleted);
         assert_eq!(file.action().write_path(), WritePath::InTransaction);
         assert_eq!(
             fields(&file),
-            [
-                "bytes_released",
-                "embeds_revoked",
-                "files",
-                "scope",
-                "shares_detached"
-            ]
+            ["bytes_released", "files", "scope", "shares_detached"]
         );
         let folder = folder_deleted(&FolderDeletedFacts {
             files: u64::MAX,
@@ -1362,10 +1386,11 @@ pub fn received_file_deleted(bytes_released: u64) -> ActionSpec {
     ActionSpec::new(AuditAction::ReceivedFileDeleted, metadata)
 }
 
-pub fn received_file_copied(file_id: &str, size_bytes: u64) -> ActionSpec {
+/// A received file now lives in My Files: the same stored bytes, no copy.
+pub fn received_file_moved(file_id: &str, size_bytes: u64) -> ActionSpec {
     let metadata = Metadata::json(&[
         ("file_id", Value::from(file_id)),
         ("size_bytes", Value::from(size_bytes)),
     ]);
-    ActionSpec::new(AuditAction::ReceivedFileCopied, metadata)
+    ActionSpec::new(AuditAction::ReceivedFileMoved, metadata)
 }

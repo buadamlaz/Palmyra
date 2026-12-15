@@ -6,7 +6,6 @@ import type { components } from "../../../shared/api/schema";
 export type TwoFactorStatus = components["schemas"]["TwoFactorStatus"];
 export type TrustedDeviceItem = components["schemas"]["TrustedDeviceItem"];
 export type TrustedDeviceList = components["schemas"]["TrustedDeviceList"];
-export type ResetCheck = components["schemas"]["ResetCheckResponse"];
 export type InviteLookup = components["schemas"]["InviteLookupResponse"];
 export type IdentityLinkItem = components["schemas"]["IdentityLinkItem"];
 export type IdentityLinkPage = components["schemas"]["Page_IdentityLinkItem"];

@@ -9,6 +9,32 @@ Before 1.0, a minor release (0.x.0) may change the data format: back up your
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-15
+
+### Added
+
+- Folder upload: "Add folder" and folder drag and drop keep the folder tree,
+  on receive links and in My Files. Received folders keep their tree in the
+  ZIP download and when moved to My Files.
+- Settings → Backup: back up the database and instance key now, or daily,
+  weekly or monthly with a number of backups to keep; download or delete them.
+
+### Changed
+
+- Upload area: a compact drop zone with "Add files" and "Add folder"; the
+  chosen files are listed in a fixed-height, scrolling list.
+- Received files: "Copy to My Files" is replaced by "Move to My Files" and
+  "Move all". Nothing is copied; the link's limits still count moved files.
+- Receive link full background: today's Bing picture, or the default photo
+  when it cannot be fetched. The form sits on a solid card.
+- Link names start and end with a letter or digit.
+- Expired sign-in tokens, finished jobs and unused stored files are now
+  cleaned up automatically.
+
+### Removed
+
+- Unused code and the unused embed-link table.
+
 ## [0.2.0] - 2026-12-14
 
 ### Added
@@ -75,6 +101,7 @@ The first release of Palmyra, the continuation of
   files or settings.
 - Files are downloaded, never previewed or rendered by the server.
 
-[Unreleased]: https://github.com/buadamlaz/Palmyra/compare/v0.2.0...HEAD
+[Unreleased]: https://github.com/buadamlaz/Palmyra/compare/v0.3.0...HEAD
+[0.3.0]: https://github.com/buadamlaz/Palmyra/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/buadamlaz/Palmyra/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/buadamlaz/Palmyra/releases/tag/v0.1.0

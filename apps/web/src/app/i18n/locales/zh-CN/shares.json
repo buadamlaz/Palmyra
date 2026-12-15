@@ -71,7 +71,7 @@
     "alias": "链接",
     "aliasHelp": "可选：3–64 个字母、数字、_ 或 -。留空将生成随机链接。",
     "aliasHelpEdit": "更改后，旧链接将失效。",
-    "aliasInvalid": "请使用 3–64 个字母、数字、_ 或 -。",
+    "aliasInvalid": "使用 3–64 个字母、数字、_ 或 -，且须以字母或数字开头和结尾。",
     "description": "描述",
     "showOwner": "在分享页面显示我的名字",
     "cancel": "取消",

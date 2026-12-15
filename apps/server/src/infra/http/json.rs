@@ -44,6 +44,10 @@ impl JsonField {
             required: true,
         }
     }
+    #[cfg(test)]
+    pub const fn is_required(&self) -> bool {
+        self.required
+    }
 
     pub const fn optional(name: &'static str, kind: JsonKind) -> Self {
         Self {
@@ -55,10 +59,6 @@ impl JsonField {
 
     pub const fn name(&self) -> &'static str {
         self.name
-    }
-
-    pub const fn is_required(&self) -> bool {
-        self.required
     }
 
     fn accepts(&self, value: Option<&Value>) -> bool {

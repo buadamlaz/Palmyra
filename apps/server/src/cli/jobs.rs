@@ -9,6 +9,7 @@ use crate::config::OperatorConfig;
 use crate::domain::clock::Clock;
 use crate::features::audit;
 use crate::features::auth;
+use crate::features::backups::{job as backups_job, BackupService};
 use crate::features::email::{self, EmailService, SmtpTransport};
 use crate::features::folders::delete::{self as folder_deletion, DeleteTreeContext};
 use crate::features::quota::reconcile::{self as quota_reconcile, QuotaReconcileContext};
@@ -92,6 +93,16 @@ async fn execute(
     let registry = folder_deletion::register_jobs(
         registry,
         DeleteTreeContext::new(pools.clone(), Arc::clone(&clock), audit_service.clone()),
+    );
+    let registry = backups_job::register_jobs(
+        registry,
+        BackupService::new(
+            pools.clone(),
+            Arc::clone(&clock),
+            audit_service.clone(),
+            access.root().to_path_buf(),
+            config.db_synchronous,
+        ),
     );
     let registry = if matches!(
         kind,

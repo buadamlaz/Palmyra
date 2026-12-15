@@ -474,7 +474,6 @@ impl Stack {
                 settings: settings.handle(),
                 audit: audit.clone(),
                 downloads: downloads.clone(),
-                storage: Arc::clone(&local_provider),
                 zip_max_entries: config.zip_max_entries,
                 email: email.clone(),
             },
@@ -501,8 +500,15 @@ impl Stack {
             base_url: address.clone(),
             auth: auth.clone(),
             email: email.clone(),
-            audit,
+            audit: audit.clone(),
         });
+        let backups = crate::features::backups::BackupService::new(
+            pools.clone(),
+            Arc::new(clock.clone()),
+            audit,
+            root.to_path_buf(),
+            SqliteSynchronous::Full,
+        );
         let setup = SetupService::new(
             pools.clone(),
             Arc::new(clock.clone()),
@@ -555,7 +561,11 @@ impl Stack {
                 },
             )))
             .layer(Extension(setup))
-            .layer(Extension(sessions.clone()));
+            .layer(Extension(sessions.clone()))
+            .layer(Extension(backups))
+            .layer(Extension(
+                crate::features::backdrop::BackdropService::offline(Arc::new(clock.clone())),
+            ));
         let edge = HttpEdge::new(
             Arc::new(clock.clone()),
             TrustedProxies::new(&config.trust_proxy),
@@ -2186,6 +2196,8 @@ mod admin_settings;
 mod admin_smtp;
 mod admin_users;
 mod authorize;
+mod backdrop;
+mod backups;
 mod callback;
 mod checksum_gate;
 mod dashboard;

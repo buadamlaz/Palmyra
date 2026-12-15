@@ -72,7 +72,7 @@
     "alias": "Länk",
     "aliasHelp": "Valfritt: 3–64 bokstäver, siffror, _ eller -. Om fältet lämnas tomt skapas en slumpmässig länk.",
     "aliasHelpEdit": "Om du ändrar den slutar den gamla länken fungera.",
-    "aliasInvalid": "Använd 3–64 bokstäver, siffror, _ eller -.",
+    "aliasInvalid": "Använd 3–64 bokstäver, siffror, _ eller -, med en bokstav eller siffra först och sist.",
     "description": "Beskrivning",
     "showOwner": "Visa mitt namn på delningssidan",
     "cancel": "Avbryt",

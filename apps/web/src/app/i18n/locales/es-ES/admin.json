@@ -793,5 +793,54 @@
       "disabled": "El inicio de sesión con contraseña está desactivado.",
       "enabled": "El inicio de sesión con contraseña está activado."
     }
+  },
+  "backup": {
+    "title": "Copia de seguridad",
+    "description": "Copia la base de datos y la clave de la instancia, a mano o de forma programada",
+    "schedule": {
+      "title": "Copias automáticas",
+      "description": "Palmyra hace copias por sí solo y conserva las más recientes.",
+      "frequency": "Frecuencia",
+      "keepCount": "Copias que se conservan",
+      "hint": "Solo se cuentan y eliminan las copias automáticas (1–{{max}}). Las copias manuales se quedan hasta que las elimines.",
+      "save": "Guardar",
+      "saved": "Guardado"
+    },
+    "frequency": {
+      "off": "Desactivado",
+      "daily": "Cada día",
+      "weekly": "Cada semana",
+      "monthly": "Cada mes"
+    },
+    "list": {
+      "title": "Copias",
+      "description": "Cada copia es un ZIP con la base de datos (palmyra.db) y la clave de la instancia (instance.key).",
+      "create": "Hacer copia ahora",
+      "empty": "Aún no hay copias",
+      "automatic": "Automática",
+      "manual": "Manual",
+      "download": "Descargar",
+      "downloadNamed": "Descargar {{name}}",
+      "delete": "Eliminar",
+      "deleteNamed": "Eliminar {{name}}",
+      "location": "Guardadas en el servidor en:",
+      "columns": {
+        "name": "Copia",
+        "createdAt": "Creada",
+        "size": "Tamaño",
+        "actions": "Acciones"
+      }
+    },
+    "restore": {
+      "title": "Protege las copias y cómo restaurarlas",
+      "contents": "Una copia contiene la clave de la instancia, que desbloquea los secretos de la base de datos (doble factor, SMTP y proveedores de inicio de sesión). Guárdala como una contraseña.",
+      "steps": "Para restaurar: detén Palmyra, coloca palmyra.db e instance.key del ZIP en el directorio de datos, elimina allí palmyra.db-wal y palmyra.db-shm si existen, y luego inicia Palmyra.",
+      "storage": "Los archivos subidos no están en la copia: haz copia de la carpeta de almacenamiento (o del bucket S3) por separado."
+    },
+    "delete": {
+      "title": "Eliminar copia",
+      "description": "{{name}} se eliminará del servidor. No se puede deshacer.",
+      "confirm": "Eliminar"
+    }
   }
 }

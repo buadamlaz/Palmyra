@@ -72,7 +72,7 @@
     "alias": "Link",
     "aliasHelp": "İsteğe bağlı: 3–64 harf, rakam, _ veya -. Boş bırakılırsa rastgele link oluşur.",
     "aliasHelpEdit": "Değiştirirseniz eski link çalışmaz.",
-    "aliasInvalid": "3–64 harf, rakam, _ veya - kullanın.",
+    "aliasInvalid": "3–64 harf, rakam, _ veya - kullanın; harf ya da rakamla başlayıp bitmeli.",
     "description": "Açıklama",
     "showOwner": "Paylaşım sayfasında adımı göster",
     "cancel": "İptal",

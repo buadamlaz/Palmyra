@@ -40,6 +40,7 @@ pub enum HealthReason {
 }
 
 impl HealthReason {
+    #[cfg(test)]
     pub const ALL: [Self; 5] = [
         Self::StorageDown,
         Self::StorageUnreachable,

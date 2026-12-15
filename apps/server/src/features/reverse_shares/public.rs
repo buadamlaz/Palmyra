@@ -493,9 +493,6 @@ impl PublicReverseShareService {
         let instance = self.settings.load().quotas.max_file_size_bytes;
         let limit = intake::effective_max_size(&opened.record, instance);
         for file in &validated.files {
-            if !file.directory.segments().is_empty() {
-                return Err(ReverseShareError::invalid(&["files"]));
-            }
             let size = file.size.ok_or(ReverseShareError::invalid(&["files"]))?;
             intake::check_size(limit, size.get())?;
             if !super::model::extension_allowed(

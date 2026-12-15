@@ -2,6 +2,13 @@ use std::fmt;
 use std::fmt::Write as _;
 use std::sync::Arc;
 use std::time::Duration;
+#[cfg(test)]
+pub fn supported_mode(method: &Method, path: &str) -> IdempotencyMode {
+    SUPPORTED_ROUTES
+        .iter()
+        .find(|route| route.method == method && route.path == path)
+        .map_or(IdempotencyMode::None, |route| route.mode)
+}
 
 use axum::extract::{FromRequestParts, MatchedPath};
 use axum::response::{IntoResponse, Response};
@@ -117,7 +124,7 @@ const fn supported_with_limit(
     }
 }
 
-pub const SUPPORTED_ROUTES: [SupportedRoute; 11] = [
+pub const SUPPORTED_ROUTES: [SupportedRoute; 7] = [
     supported_with_limit(
         "/api/v1/transfers/sessions",
         IdempotencyMode::Plaintext,
@@ -127,32 +134,9 @@ pub const SUPPORTED_ROUTES: [SupportedRoute; 11] = [
     supported("/api/v1/shares", IdempotencyMode::Plaintext),
     supported("/api/v1/shares/{id}/notify", IdempotencyMode::Plaintext),
     supported("/api/v1/reverse-shares", IdempotencyMode::Plaintext),
-    supported(
-        "/api/v1/received-files/{id}/copy",
-        IdempotencyMode::Plaintext,
-    ),
-    supported(
-        "/api/v1/received-files/batch/copy",
-        IdempotencyMode::Plaintext,
-    ),
-    supported(
-        "/api/v1/received-files/{id}/move",
-        IdempotencyMode::Plaintext,
-    ),
-    supported(
-        "/api/v1/received-files/batch/move",
-        IdempotencyMode::Plaintext,
-    ),
     supported("/api/v1/admin/users", IdempotencyMode::Plaintext),
     supported("/api/v1/admin/invites", IdempotencyMode::Sealed),
 ];
-
-pub fn supported_mode(method: &Method, path: &str) -> IdempotencyMode {
-    SUPPORTED_ROUTES
-        .iter()
-        .find(|route| route.method == method && route.path == path)
-        .map_or(IdempotencyMode::None, |route| route.mode)
-}
 
 pub fn envelope_limit(method: &Method, path: &str) -> usize {
     SUPPORTED_ROUTES
@@ -185,16 +169,12 @@ impl IdempotencyRoute {
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum ScopeKind {
     User,
-    ReverseShareGrant,
-    ReverseShareLink,
 }
 
 impl ScopeKind {
     pub const fn as_str(self) -> &'static str {
         match self {
             Self::User => "user",
-            Self::ReverseShareGrant => "reverse_share_grant",
-            Self::ReverseShareLink => "reverse_share_link",
         }
     }
 }
@@ -208,14 +188,6 @@ pub struct IdempotencyScope {
 impl IdempotencyScope {
     pub fn user<E>(user_id: Id<E>) -> Self {
         Self::new(ScopeKind::User, user_id)
-    }
-
-    pub fn reverse_share_grant<E>(upload_session_id: Id<E>) -> Self {
-        Self::new(ScopeKind::ReverseShareGrant, upload_session_id)
-    }
-
-    pub fn reverse_share_link<E>(reverse_share_id: Id<E>) -> Self {
-        Self::new(ScopeKind::ReverseShareLink, reverse_share_id)
     }
 
     fn new<E>(kind: ScopeKind, id: Id<E>) -> Self {
@@ -465,6 +437,7 @@ impl ReplayEnvelope {
         }
     }
 
+    #[cfg(test)]
     #[must_use]
     pub fn with_location(mut self, location: HeaderValue) -> Self {
         self.location = Some(location);
@@ -1217,26 +1190,6 @@ mod tests {
                 (
                     Method::POST,
                     "/api/v1/reverse-shares",
-                    IdempotencyMode::Plaintext
-                ),
-                (
-                    Method::POST,
-                    "/api/v1/received-files/{id}/copy",
-                    IdempotencyMode::Plaintext
-                ),
-                (
-                    Method::POST,
-                    "/api/v1/received-files/batch/copy",
-                    IdempotencyMode::Plaintext
-                ),
-                (
-                    Method::POST,
-                    "/api/v1/received-files/{id}/move",
-                    IdempotencyMode::Plaintext
-                ),
-                (
-                    Method::POST,
-                    "/api/v1/received-files/batch/move",
                     IdempotencyMode::Plaintext
                 ),
                 (

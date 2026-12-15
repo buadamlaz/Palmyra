@@ -20,8 +20,8 @@ use uuid::Uuid;
 
 use super::paths::{ObjectLocation, Root};
 use super::{
-    is_low_space, CloneStep, CopyRangeStep, FinalizeRoute, Finalized, FsOps, LocalProvider,
-    StagingWriter, Step, SystemOps, UploadId, DIRECTORY_MODE, FILE_MODE,
+    CloneStep, CopyRangeStep, FinalizeRoute, Finalized, FsOps, LocalProvider, StagingWriter, Step,
+    SystemOps, UploadId, DIRECTORY_MODE, FILE_MODE,
 };
 use crate::storage::error::StorageError;
 use crate::storage::key::{BrandingKind, KeyNamespace, ObjectKey};
@@ -1489,77 +1489,6 @@ fn unit_local_reflink_capability_is_cached_once_per_root() {
 }
 
 #[test]
-fn regression_65_disk_space_detection() {
-    let fixture = Fixture::new();
-
-    let report = fixture.provider.capacity();
-    let CapacityReport::Available(capacity) = report else {
-        panic!("a local root must report capacity when statvfs succeeds");
-    };
-    assert!(capacity.total_bytes > 0);
-    assert!(capacity.available_bytes <= capacity.total_bytes);
-
-    let objects_ino = fs::metadata(fixture.data.join("storage/objects"))
-        .unwrap()
-        .ino();
-    let data_ino = fs::metadata(&fixture.data).unwrap().ino();
-    assert_ne!(objects_ino, data_ino);
-    let targets = fixture.recorder.statvfs_targets();
-    assert!(!targets.is_empty());
-    assert!(targets.iter().all(|ino| *ino == objects_ino));
-    assert!(targets.iter().all(|ino| *ino != data_ino));
-
-    fixture.recorder.fail_statvfs(Errno::INVAL);
-    assert_eq!(fixture.provider.capacity(), CapacityReport::Unavailable);
-    assert!(!matches!(
-        fixture.provider.capacity(),
-        CapacityReport::Available(_)
-    ));
-
-    let floor = 1024 * 1024 * 1024;
-    assert!(is_low_space(&Capacity {
-        total_bytes: 2 * floor,
-        available_bytes: floor - 1,
-    }));
-    assert!(!is_low_space(&Capacity {
-        total_bytes: 2 * floor,
-        available_bytes: floor,
-    }));
-
-    let huge = 1_000 * floor;
-    let threshold = huge / 50;
-    assert!(threshold > floor);
-    assert!(is_low_space(&Capacity {
-        total_bytes: huge,
-        available_bytes: threshold - 1,
-    }));
-    assert!(!is_low_space(&Capacity {
-        total_bytes: huge,
-        available_bytes: threshold,
-    }));
-
-    let bytes = pattern(100_000, 5);
-    let key = place(&fixture, &bytes);
-    let dst = objects_key();
-    assert_eq!(
-        fixture.provider.copy(&key, &dst).unwrap().size,
-        bytes.len() as u64
-    );
-
-    let source = include_str!("capacity.rs");
-    for token in [
-        "QuotaOnDevice",
-        "StorageFull",
-        "used_bytes",
-        "quota",
-        "users.",
-        "Command::new",
-    ] {
-        assert!(!source.contains(token), "capacity.rs contains {token}");
-    }
-}
-
-#[test]
 fn unit_local_no_whole_object_read_paths() {
     let sources = [
         ("read.rs", include_str!("read.rs")),
@@ -1920,4 +1849,53 @@ fn it_local_interrupted_copy_temp_is_discarded_on_the_next_attempt() {
     assert_eq!(finalized.route, FinalizeRoute::CrossDeviceCopy);
     assert_eq!(file_digest(&fixture.final_path(&key)), digest(&bytes));
     assert!(!exists(&stale), "the stale temp was discarded");
+}
+
+#[test]
+fn regression_65_disk_space_detection() {
+    let fixture = Fixture::new();
+
+    let report = fixture.provider.capacity();
+    let CapacityReport::Available(capacity) = report else {
+        panic!("a local root must report capacity when statvfs succeeds");
+    };
+    assert!(capacity.total_bytes > 0);
+    assert!(capacity.available_bytes <= capacity.total_bytes);
+
+    let objects_ino = fs::metadata(fixture.data.join("storage/objects"))
+        .unwrap()
+        .ino();
+    let data_ino = fs::metadata(&fixture.data).unwrap().ino();
+    assert_ne!(objects_ino, data_ino);
+    let targets = fixture.recorder.statvfs_targets();
+    assert!(!targets.is_empty());
+    assert!(targets.iter().all(|ino| *ino == objects_ino));
+    assert!(targets.iter().all(|ino| *ino != data_ino));
+
+    fixture.recorder.fail_statvfs(Errno::INVAL);
+    assert_eq!(fixture.provider.capacity(), CapacityReport::Unavailable);
+    assert!(!matches!(
+        fixture.provider.capacity(),
+        CapacityReport::Available(_)
+    ));
+
+    let bytes = pattern(100_000, 5);
+    let key = place(&fixture, &bytes);
+    let dst = objects_key();
+    assert_eq!(
+        fixture.provider.copy(&key, &dst).unwrap().size,
+        bytes.len() as u64
+    );
+
+    let source = include_str!("capacity.rs");
+    for token in [
+        "QuotaOnDevice",
+        "StorageFull",
+        "used_bytes",
+        "quota",
+        "users.",
+        "Command::new",
+    ] {
+        assert!(!source.contains(token), "capacity.rs contains {token}");
+    }
 }

@@ -2,7 +2,6 @@ use serde::Serialize;
 use sqlx::{Row, Sqlite};
 use utoipa::ToSchema;
 
-use crate::domain::time::Timestamp;
 use crate::features::files::FileId;
 use crate::features::quota::arith::Limbs;
 use crate::features::users::model::UserId;
@@ -73,12 +72,6 @@ SELECT 'totals' AS kind, NULL AS id, NULL AS name, NULL AS alias,
        (SELECT COALESCE(SUM((size_bytes >> 21) & 2097151), 0) FROM doomed_files) AS n4,
        (SELECT COALESCE(SUM(size_bytes >> 42), 0) FROM doomed_files) AS n5
 UNION ALL
-SELECT 'embeds', NULL, NULL, NULL,
-       (SELECT COUNT(*) FROM embed_grants g
-         WHERE g.owner_id = ?1 AND g.file_id IN (SELECT id FROM doomed_files)
-           AND g.revoked_at IS NULL AND (g.expires_at IS NULL OR g.expires_at > ?4)),
-       0, 0, 0, 0
-UNION ALL
 SELECT 'share_count', NULL, NULL, NULL, (SELECT COUNT(*) FROM affected_shares), 0, 0, 0, 0
 UNION ALL
 SELECT * FROM (
@@ -90,7 +83,7 @@ SELECT * FROM (
            0, 0, 0, 0
       FROM affected_shares s
      ORDER BY s.alias, s.id
-     LIMIT ?5
+     LIMIT ?4
 )";
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, ToSchema)]
@@ -115,8 +108,6 @@ pub struct DeletionImpact {
     pub affected_shares: Vec<AffectedShare>,
     #[schema(minimum = 0)]
     pub affected_share_count: u64,
-    #[schema(minimum = 0)]
-    pub affected_embeds: u64,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -174,7 +165,6 @@ pub async fn deletion_impact<'e, E>(
     owner: UserId,
     files: &[FileId],
     folders: &[FolderId],
-    now: Timestamp,
 ) -> Result<DeletionImpact, FolderError>
 where
     E: sqlx::Executor<'e, Database = Sqlite>,
@@ -183,7 +173,6 @@ where
         .bind(owner.to_string())
         .bind(id_list(files)?)
         .bind(id_list(folders)?)
-        .bind(now.to_string())
         .bind(MAX_LISTED_SHARES)
         .fetch_all(executor)
         .await?;
@@ -194,7 +183,6 @@ where
         total_bytes: WireBytes::MAX,
         affected_shares: Vec::new(),
         affected_share_count: 0,
-        affected_embeds: 0,
     };
     for row in &rows {
         let kind: String = row.try_get("kind").map_err(|_| invariant("kind"))?;
@@ -212,7 +200,6 @@ where
                     .map_err(|_| invariant("total_bytes"))?;
                 impact.total_bytes = WireBytes::clamped(total).0;
             }
-            "embeds" => impact.affected_embeds = count(row, "n1")?,
             "share_count" => impact.affected_share_count = count(row, "n1")?,
             "share" => impact.affected_shares.push(AffectedShare {
                 id: row.try_get("id").map_err(|_| invariant("id"))?,

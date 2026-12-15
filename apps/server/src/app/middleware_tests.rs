@@ -25,13 +25,13 @@ use uuid::Uuid;
 
 use super::auth_class::AuthClass;
 use super::router::{
-    application_routes, with_test_middleware, BytePath, Deadline, HttpEdge, RateLimitClass,
-    RequestBody, ResponseEncoding, RouteError, RoutePolicy, Routes, Transport,
+    with_test_middleware, BytePath, Deadline, HttpEdge, RateLimitClass, RequestBody,
+    ResponseEncoding, RoutePolicy, Routes, Transport,
 };
 use crate::config::{EnvironmentSource, LogFormat, OperatorConfig, TrustProxy};
 use crate::domain::clock::TestClock;
 use crate::infra::http::csrf::{with_test_csrf, CsrfGuard, RequestContent};
-use crate::infra::http::headers::{CspNonce, SecurityHeaders, SecurityPolicy};
+use crate::infra::http::headers::{CspNonce, SecurityHeaders};
 use crate::infra::http::limits::{BodyLimit, ControlPlaneLimits};
 use crate::infra::http::proxy::{ResolvedClient, TrustedProxies};
 use crate::infra::http::request_id::RequestId;
@@ -163,24 +163,9 @@ async fn shell_nonce(Extension(nonce): Extension<CspNonce>) -> Response {
     json_response(&json!({ "nonce": nonce.as_str() }))
 }
 
-#[utoipa::path(get, path = "/e/{token}", params(("token" = String, Path)), responses((status = 200)))]
-async fn embed_viewer() -> Response {
-    object_bytes().await
-}
-
-#[utoipa::path(get, path = "/api/v1/public/embeds/{token}", params(("token" = String, Path)), responses((status = 200)))]
-async fn embed_metadata() -> Response {
-    json_response(&json!({ "contentType": "image/png" }))
-}
-
 #[utoipa::path(get, path = "/api/v1/public/shares/{alias}", params(("alias" = String, Path)), responses((status = 200)))]
 async fn public_share() -> Response {
     json_response(&json!({ "alias": "share" }))
-}
-
-#[utoipa::path(get, path = "/test/embed-lookalike", responses((status = 200)))]
-async fn embed_lookalike() -> Response {
-    json_response(&json!({}))
 }
 
 fn test_routes(limits: ControlPlaneLimits) -> Routes<()> {
@@ -194,16 +179,7 @@ fn test_routes(limits: ControlPlaneLimits) -> Routes<()> {
         .route(DOWNLOAD, routes!(slow_download))
         .route(DOWNLOAD, routes!(object_bytes))
         .route(CONTROL_PLANE, routes!(shell_nonce))
-        .route(
-            DOWNLOAD.with_security(SecurityPolicy::Embed),
-            routes!(embed_viewer),
-        )
-        .route(
-            PUBLIC_READ.with_security(SecurityPolicy::Embed),
-            routes!(embed_metadata),
-        )
         .route(PUBLIC_READ, routes!(public_share))
-        .route(PUBLIC_READ, routes!(embed_lookalike))
 }
 
 fn operator_config(vars: &[(&str, &str)]) -> OperatorConfig {
@@ -932,74 +908,20 @@ async fn it_s3_public_origin_in_data_plane_directives() {
 }
 
 #[tokio::test]
-async fn it_no_route_relaxes_frame_ancestors_except_embeds() {
-    let production = application_routes().build().unwrap().inventory;
-    assert_eq!(
-        production
-            .entries()
-            .iter()
-            .filter(|entry| entry.policy().security() == SecurityPolicy::Embed)
-            .count(),
-        0
-    );
-    for entry in production.entries() {
-        assert!(entry.policy().security().permits_path(entry.path()));
-    }
-
-    let inventory = test_routes(ControlPlaneLimits::default())
-        .build()
-        .unwrap()
-        .inventory;
-    let embeds: Vec<&str> = inventory
-        .entries()
-        .iter()
-        .filter(|entry| entry.policy().security() == SecurityPolicy::Embed)
-        .map(|entry| entry.path())
-        .collect();
-    assert_eq!(embeds, ["/api/v1/public/embeds/{token}", "/e/{token}"]);
-
-    for (uri, relaxed) in [
-        ("/e/AbC", true),
-        ("/api/v1/public/embeds/AbC", true),
-        ("/api/v1/public/shares/abc", false),
-        ("/test/embed-lookalike", false),
-        ("/test/echo", false),
-        ("/e/AbC/extra", false),
-        ("/e", false),
-        ("/api/v1/public/embeds", false),
+async fn it_no_route_relaxes_frame_ancestors() {
+    for uri in [
+        "/api/v1/public/shares/abc",
+        "/test/echo",
+        "/e/AbC",
+        "/api/v1/public/embeds/AbC",
     ] {
         let response = send(get(uri)).await;
-        let nonce = csp_nonce(&response);
-        let headers = response.headers();
-        if relaxed {
-            assert_eq!(response.status(), StatusCode::OK, "{uri}");
-            assert_eq!(
-                csp(&response),
-                canonical_csp(&nonce).replace("frame-ancestors 'none'", "frame-ancestors *"),
-                "{uri}"
-            );
-            assert_eq!(headers["cross-origin-resource-policy"], "cross-origin");
-        } else {
-            assert_strict_security_headers(&response);
-        }
-        assert_eq!(headers["cross-origin-opener-policy"], "same-origin");
+        assert_strict_security_headers(&response);
+        assert_eq!(
+            response.headers()["cross-origin-opener-policy"],
+            "same-origin"
+        );
     }
-
-    let error = Routes::<()>::new()
-        .route(
-            PUBLIC_READ.with_security(SecurityPolicy::Embed),
-            routes!(public_share),
-        )
-        .build()
-        .err()
-        .unwrap();
-    assert_eq!(
-        error.errors(),
-        [RouteError::EmbedPolicyOutsideEmbedRoutes {
-            method: Method::GET,
-            path: "/api/v1/public/shares/{alias}".to_owned(),
-        }]
-    );
 }
 
 #[tokio::test]
@@ -1028,13 +950,6 @@ async fn it_cors_not_origin_reflecting() {
             .unwrap(),
     )
     .await;
-    let embed = send(
-        request(Method::GET, "/e/AbC", UNTRUSTED_PEER)
-            .header(ORIGIN, EVIL_ORIGIN)
-            .body(Body::empty())
-            .unwrap(),
-    )
-    .await;
     let missing = send(
         request(Method::GET, "/test/missing", UNTRUSTED_PEER)
             .header(ORIGIN, EVIL_ORIGIN)
@@ -1043,7 +958,7 @@ async fn it_cors_not_origin_reflecting() {
     )
     .await;
 
-    for response in [&preflight, &simple, &credentialed, &embed, &missing] {
+    for response in [&preflight, &simple, &credentialed, &missing] {
         for (name, value) in response.headers() {
             assert!(!name.as_str().starts_with("access-control-"), "{name}");
             let value = value.to_str().unwrap();

@@ -1,5 +1,7 @@
 use std::fs::File;
-use std::io::{self, Read, Write};
+#[cfg(test)]
+use std::io::Read;
+use std::io::{self, Write};
 use std::os::fd::{AsFd, BorrowedFd};
 
 use rustix::fs::{Mode, OFlags};
@@ -14,6 +16,7 @@ use crate::storage::error::StorageError;
 #[derive(Debug)]
 pub struct StagingWriter {
     file: File,
+    #[cfg(test)]
     buffer_bytes: usize,
 }
 
@@ -26,6 +29,7 @@ impl StagingWriter {
         self.file.write_all(chunk).map_err(StorageError::from)
     }
 
+    #[cfg(test)]
     pub fn append_from(&mut self, source: &mut dyn Read, limit: u64) -> Result<u64, StorageError> {
         let mut buffer = vec![0_u8; self.buffer_bytes];
         let mut source = source.take(limit);
@@ -79,6 +83,7 @@ impl LocalProvider {
         Ok(self.writer(file))
     }
 
+    #[cfg(test)]
     pub fn open_staging(&self, upload_id: &UploadId) -> Result<StagingWriter, StorageError> {
         let dir = open_dir(self.uploads.as_fd(), upload_id.as_str())?;
         let file = open_regular(
@@ -138,6 +143,7 @@ impl LocalProvider {
     pub(super) fn writer(&self, file: File) -> StagingWriter {
         StagingWriter {
             file,
+            #[cfg(test)]
             buffer_bytes: self.buffer_bytes,
         }
     }

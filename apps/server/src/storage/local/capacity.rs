@@ -1,19 +1,8 @@
 use std::os::fd::AsFd;
 
 use super::LocalProvider;
-use crate::storage::provider::{
-    Capacity, CapacityReport, LocalStorageDescriptor, StorageDescriptor,
-};
+use crate::storage::provider::{CapacityReport, LocalStorageDescriptor, StorageDescriptor};
 use crate::storage::ProviderKind;
-
-const GIB: u64 = 1024 * 1024 * 1024;
-const LOW_SPACE_PERCENT: u64 = 50;
-
-pub fn is_low_space(capacity: &Capacity) -> bool {
-    let floor = GIB;
-    let percentage = capacity.total_bytes / LOW_SPACE_PERCENT;
-    capacity.available_bytes < floor.max(percentage)
-}
 
 impl LocalProvider {
     pub fn capacity(&self) -> CapacityReport {

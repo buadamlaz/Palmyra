@@ -72,5 +72,23 @@
   "publicHeader": {
     "signIn": "Zaloguj się",
     "dashboard": "Przejdź do panelu"
+  },
+  "picker": {
+    "drop": "Przeciągnij tutaj pliki lub foldery",
+    "addFiles": "Dodaj pliki",
+    "addFolder": "Dodaj folder",
+    "dropHere": "Upuść, aby dodać",
+    "title": "Pliki",
+    "clear": "Usuń wszystko",
+    "remove": "Usuń {{name}}",
+    "removeFolder": "Usuń folder {{name}}",
+    "summary_one": "{{n}} plik · {{size}}",
+    "summary_few": "{{n}} pliki · {{size}}",
+    "summary_many": "{{n}} plików · {{size}}",
+    "summary_other": "{{n}} pliku · {{size}}",
+    "problems_one": "{{n}} pliku nie można wysłać",
+    "problems_few": "{{n}} plików nie można wysłać",
+    "problems_many": "{{n}} plików nie można wysłać",
+    "problems_other": "{{n}} pliku nie można wysłać"
   }
 }

@@ -1,7 +1,7 @@
 use std::sync::Arc;
 use std::time::Duration;
 
-use super::claim::MAX_ROWS_PER_TX;
+use super::claim::{prune_succeeded, Enqueued, MAX_ROWS_PER_TX};
 use super::recurring::Recurring;
 use super::{ClaimedJob, Idempotency, JobKind, JobPayload, JobsError, Registry};
 use crate::domain::clock::Clock;
@@ -210,6 +210,13 @@ async fn prune(_job: ClaimedJob, context: PruneContext) -> anyhow::Result<()> {
             "tokens prune step finished"
         );
     }
+    // Finished jobs are kept a day for diagnosis, then dropped with the tokens.
+    loop {
+        let pruned = prune_succeeded(&context.pools, context.clock.as_ref()).await?;
+        if pruned < u64::from(MAX_ROWS_PER_TX) {
+            break;
+        }
+    }
     let recurring = Recurring::new(JobKind::TokensPrune, TOKENS_PRUNE_PERIOD)?;
     let payload = JobPayload::empty();
     context
@@ -227,13 +234,14 @@ async fn prune(_job: ClaimedJob, context: PruneContext) -> anyhow::Result<()> {
     Ok(())
 }
 
-pub async fn ensure_scheduled(pools: &DbPools, clock: &dyn Clock) -> anyhow::Result<()> {
-    let recurring = Recurring::new(JobKind::TokensPrune, TOKENS_PRUNE_PERIOD)?;
+/// Starts the hourly chain at boot; every run schedules the next.
+pub async fn ensure_scheduled(pools: &DbPools, clock: &dyn Clock) -> Result<Enqueued, JobsError> {
+    let recurring = Recurring::new(JobKind::TokensPrune, TOKENS_PRUNE_PERIOD)
+        .map_err(|_| JobsError::CorruptRow("tokens_prune_period"))?;
     let payload = JobPayload::empty();
     pools
         .write_tx(clock, "tokens.schedule_prune", async |tx| {
             recurring.schedule(tx, clock, &payload).await
         })
-        .await?;
-    Ok(())
+        .await
 }

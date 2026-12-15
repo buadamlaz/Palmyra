@@ -90,7 +90,6 @@
   "upload": {
     "title": "Unggah file",
     "target": "Tujuan: {{path}}",
-    "drop": "Tambahkan file atau seret ke sini",
     "dropPage": "Lepas file di sini untuk mengunggah",
     "limit": "Maksimal {{size}} per file",
     "resumable": "File besar diunggah per bagian dan dilanjutkan setelah koneksi terputus",

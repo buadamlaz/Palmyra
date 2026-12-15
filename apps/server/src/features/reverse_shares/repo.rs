@@ -102,8 +102,10 @@ const COMMITTED_AND_IN_FLIGHT: &str = "SELECT \
       WHERE s.reverse_share_id = rs.id) \
     FROM reverse_shares rs WHERE rs.id = ?1";
 
-const RECEIVED_TOTALS: &str = "SELECT COUNT(*), COALESCE(SUM(size_bytes), 0) \
-    FROM received_files WHERE reverse_share_id = ?1";
+/// What the link has taken in: its counters, which a move to My Files leaves
+/// as they are (the link's limit is what its uploaders were promised), while a
+/// delete or the retention gives the room back.
+const RECEIVED_TOTALS: &str = "SELECT file_count, total_bytes FROM reverse_shares WHERE id = ?1";
 
 const INSERT_SESSION: &str = "INSERT INTO reverse_share_upload_sessions \
     (id, reverse_share_id, token_hash, uploader_name, uploader_email, uploader_email_normalized, \
@@ -184,7 +186,7 @@ const REMOVE_RECEIVED_COUNTERS: &str = "UPDATE reverse_shares \
 
 macro_rules! received_columns {
     () => {
-        "r.id, r.name, r.description, r.size_bytes, r.mime_type, r.uploader_name, \
+        "r.id, r.name, r.directory, r.description, r.size_bytes, r.mime_type, r.uploader_name, \
          r.uploader_email, r.received_at"
     };
 }
@@ -201,7 +203,7 @@ const LIST_RECEIVED: &str = concat!(
 const FIND_RECEIVED: &str = concat!(
     "SELECT ",
     received_columns!(),
-    ", r.reverse_share_id, r.storage_object_id, o.object_key, o.provider \
+    ", r.reverse_share_id, r.storage_object_id \
       FROM received_files r JOIN storage_objects o ON o.id = r.storage_object_id \
       JOIN reverse_shares rs ON rs.id = r.reverse_share_id \
       WHERE r.id = ?1 AND r.owner_id = ?2 AND o.state = 'active' \
@@ -209,7 +211,7 @@ const FIND_RECEIVED: &str = concat!(
         AND (rs.suspended_reason IS NULL OR rs.suspended_reason <> 'deleting')"
 );
 
-const ARCHIVE_ENTRIES: &str = "SELECT r.name, r.size_bytes, o.object_key, o.provider \
+const ARCHIVE_ENTRIES: &str = "SELECT r.directory, r.name, r.size_bytes, o.object_key, o.provider \
     FROM received_files r JOIN storage_objects o ON o.id = r.storage_object_id \
     WHERE r.reverse_share_id = ?1 AND r.owner_id = ?2 AND o.state = 'active' \
       AND (r.expires_at IS NULL OR r.expires_at > ?4) \
@@ -219,6 +221,19 @@ const DOOMED_RECEIVED: &str = "SELECT id, storage_object_id, size_bytes FROM rec
     WHERE reverse_share_id = ?1 ORDER BY id LIMIT ?2";
 
 const DELETE_RECEIVED: &str = "DELETE FROM received_files WHERE id = ?1 AND owner_id = ?2";
+
+/// Every received file of a link that can move now, shallow folders first.
+const LIST_MOVABLE: &str = concat!(
+    "SELECT ",
+    received_columns!(),
+    ", r.reverse_share_id, r.storage_object_id \
+      FROM received_files r JOIN storage_objects o ON o.id = r.storage_object_id \
+      JOIN reverse_shares rs ON rs.id = r.reverse_share_id \
+      WHERE r.reverse_share_id = ?1 AND r.owner_id = ?2 AND o.state = 'active' \
+        AND (r.expires_at IS NULL OR r.expires_at > ?3) \
+        AND (rs.suspended_reason IS NULL OR rs.suspended_reason <> 'deleting') \
+      ORDER BY r.directory_normalized, r.name_normalized, r.id"
+);
 
 const TRANSFER_REFERENCES: &str = "SELECT \
     (SELECT COUNT(*) FROM transfer_sessions ts JOIN reverse_share_upload_sessions s \
@@ -867,8 +882,29 @@ pub struct ReceivedObject {
     pub record: ReceivedFileRecord,
     pub reverse_share_id: String,
     pub storage_object_id: StorageObjectId,
-    pub object_key: String,
-    pub provider: String,
+}
+
+pub async fn list_movable(
+    connection: &mut SqliteConnection,
+    owner: UserId,
+    id: ReverseShareId,
+    now: Timestamp,
+) -> Result<Vec<ReceivedObject>, ReverseShareError> {
+    let rows = sqlx::query(LIST_MOVABLE)
+        .bind(id.to_string())
+        .bind(owner.to_string())
+        .bind(now.to_string())
+        .fetch_all(connection)
+        .await?;
+    rows.iter()
+        .map(|row| {
+            Ok(ReceivedObject {
+                record: received_from(row)?,
+                reverse_share_id: column(row, "reverse_share_id")?,
+                storage_object_id: parsed(row, "storage_object_id")?,
+            })
+        })
+        .collect()
 }
 
 pub async fn find_received<'e, E>(
@@ -892,8 +928,6 @@ where
                 record: received_from(row)?,
                 reverse_share_id: column(row, "reverse_share_id")?,
                 storage_object_id: parsed(row, "storage_object_id")?,
-                object_key: column(row, "object_key")?,
-                provider: column(row, "provider")?,
             })
         })
         .transpose()
@@ -901,6 +935,8 @@ where
 
 #[derive(Debug, Clone)]
 pub struct ArchiveEntry {
+    /// `/`-separated folder of the file; empty at the root.
+    pub directory: String,
     pub name: String,
     pub size_bytes: i64,
     pub object_key: String,
@@ -917,7 +953,7 @@ pub async fn archive_entries<'e, E>(
 where
     E: sqlx::Executor<'e, Database = Sqlite>,
 {
-    let rows: Vec<(String, i64, String, String)> = sqlx::query_as(ARCHIVE_ENTRIES)
+    let rows: Vec<(String, String, i64, String, String)> = sqlx::query_as(ARCHIVE_ENTRIES)
         .bind(id.to_string())
         .bind(owner.to_string())
         .bind(limit)
@@ -926,12 +962,15 @@ where
         .await?;
     Ok(rows
         .into_iter()
-        .map(|(name, size_bytes, object_key, provider)| ArchiveEntry {
-            name,
-            size_bytes,
-            object_key,
-            provider,
-        })
+        .map(
+            |(directory, name, size_bytes, object_key, provider)| ArchiveEntry {
+                directory,
+                name,
+                size_bytes,
+                object_key,
+                provider,
+            },
+        )
         .collect())
 }
 
@@ -1075,6 +1114,7 @@ fn received_from(row: &SqliteRow) -> Result<ReceivedFileRecord, ReverseShareErro
     Ok(ReceivedFileRecord {
         id: parsed(row, "id")?,
         name: column(row, "name")?,
+        directory: column(row, "directory")?,
         description: column(row, "description")?,
         size_bytes: column(row, "size_bytes")?,
         mime_type: column(row, "mime_type")?,

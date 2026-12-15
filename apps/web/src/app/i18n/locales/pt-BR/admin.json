@@ -793,5 +793,54 @@
       "disabled": "O login com senha está desativado.",
       "enabled": "O login com senha está ativado."
     }
+  },
+  "backup": {
+    "title": "Backup",
+    "description": "Faça backup do banco de dados e da chave da instância, manualmente ou em uma programação",
+    "schedule": {
+      "title": "Backups automáticos",
+      "description": "O Palmyra faz backups sozinho e mantém os mais recentes.",
+      "frequency": "Frequência",
+      "keepCount": "Backups a manter",
+      "hint": "Somente os backups automáticos são contados e excluídos (1–{{max}}). Backups manuais ficam até você excluí-los.",
+      "save": "Salvar",
+      "saved": "Salvo"
+    },
+    "frequency": {
+      "off": "Desativado",
+      "daily": "Todo dia",
+      "weekly": "Toda semana",
+      "monthly": "Todo mês"
+    },
+    "list": {
+      "title": "Backups",
+      "description": "Cada backup é um ZIP com o banco de dados (palmyra.db) e a chave da instância (instance.key).",
+      "create": "Fazer backup agora",
+      "empty": "Nenhum backup ainda",
+      "automatic": "Automático",
+      "manual": "Manual",
+      "download": "Baixar",
+      "downloadNamed": "Baixar {{name}}",
+      "delete": "Excluir",
+      "deleteNamed": "Excluir {{name}}",
+      "location": "Armazenados no servidor em:",
+      "columns": {
+        "name": "Backup",
+        "createdAt": "Criado",
+        "size": "Tamanho",
+        "actions": "Ações"
+      }
+    },
+    "restore": {
+      "title": "Proteja os backups e como restaurar",
+      "contents": "Um backup contém a chave da instância, que desbloqueia os segredos do banco de dados (dois fatores, SMTP e provedores de login). Guarde-o como uma senha.",
+      "steps": "Para restaurar: pare o Palmyra, coloque palmyra.db e instance.key do ZIP no diretório de dados, exclua ali palmyra.db-wal e palmyra.db-shm se existirem e inicie o Palmyra.",
+      "storage": "Os arquivos enviados não estão no backup: faça backup da pasta de armazenamento (ou do bucket S3) separadamente."
+    },
+    "delete": {
+      "title": "Excluir backup",
+      "description": "{{name}} será excluído do servidor. Não é possível desfazer.",
+      "confirm": "Excluir"
+    }
   }
 }

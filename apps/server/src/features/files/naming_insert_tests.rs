@@ -815,7 +815,7 @@ async fn it_naming_insert_exhaustion_and_invalid_names_surface_as_api_errors() {
 }
 
 #[tokio::test]
-async fn it_naming_insert_received_files_share_one_flat_namespace() {
+async fn it_naming_insert_received_files_share_one_namespace_per_directory() {
     let harness = Harness::open().await;
     harness
         .pools
@@ -834,10 +834,15 @@ async fn it_naming_insert_received_files_share_one_flat_namespace() {
         .await
         .unwrap();
 
-    for (requested, expected) in [
-        ("invoice.pdf", "invoice.pdf"),
-        ("invoice.pdf", "invoice (1).pdf"),
-        ("Invoice.PDF", "Invoice (2).PDF"),
+    // The same name is free again in another directory of the link, and a
+    // directory is compared in its normalized form.
+    for (directory, requested, expected) in [
+        ("", "invoice.pdf", "invoice.pdf"),
+        ("", "invoice.pdf", "invoice (1).pdf"),
+        ("", "Invoice.PDF", "Invoice (2).PDF"),
+        ("links", "invoice.pdf", "invoice.pdf"),
+        ("links", "invoice.pdf", "invoice (1).pdf"),
+        ("links/old", "invoice.pdf", "invoice.pdf"),
     ] {
         let stored = harness
             .pools
@@ -847,8 +852,9 @@ async fn it_naming_insert_received_files_share_one_flat_namespace() {
                     let sql = format!(
                         "INSERT INTO received_files
                              (id, owner_id, reverse_share_id, storage_object_id, name,
-                              name_normalized, size_bytes, received_at, updated_at)
-                         VALUES (?1, ?2, 'rs-1', ?3, ?4, ?5, 0, ?6, ?6) {}",
+                              name_normalized, directory, directory_normalized, size_bytes,
+                              received_at, updated_at)
+                         VALUES (?1, ?2, 'rs-1', ?3, ?4, ?5, ?7, ?7, 0, ?6, ?6) {}",
                         NameNamespace::ReceivedFiles.conflict_clause()
                     );
                     let result = sqlx::query(crate::infra::db::composed_sql(&sql))
@@ -858,6 +864,7 @@ async fn it_naming_insert_received_files_share_one_flat_namespace() {
                         .bind(candidate.display())
                         .bind(candidate.normalized())
                         .bind(NOW)
+                        .bind(directory)
                         .execute(tx.executor())
                         .await
                         .map_err(DbError::from)?;

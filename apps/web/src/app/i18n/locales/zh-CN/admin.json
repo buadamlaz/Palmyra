@@ -789,5 +789,54 @@
       "disabled": "密码登录已关闭。",
       "enabled": "密码登录已开启。"
     }
+  },
+  "backup": {
+    "title": "备份",
+    "description": "手动或按计划备份数据库和实例密钥",
+    "schedule": {
+      "title": "自动备份",
+      "description": "Palmyra 会自动备份并保留最新的备份。",
+      "frequency": "频率",
+      "keepCount": "保留的备份数",
+      "hint": "只统计并删除自动备份（1–{{max}}）。手动备份会一直保留，直到你删除。",
+      "save": "保存",
+      "saved": "已保存"
+    },
+    "frequency": {
+      "off": "关闭",
+      "daily": "每天",
+      "weekly": "每周",
+      "monthly": "每月"
+    },
+    "list": {
+      "title": "备份",
+      "description": "每个备份是一个 ZIP，包含数据库（palmyra.db）和实例密钥（instance.key）。",
+      "create": "立即备份",
+      "empty": "还没有备份",
+      "automatic": "自动",
+      "manual": "手动",
+      "download": "下载",
+      "downloadNamed": "下载 {{name}}",
+      "delete": "删除",
+      "deleteNamed": "删除 {{name}}",
+      "location": "在服务器上的存放位置：",
+      "columns": {
+        "name": "备份",
+        "createdAt": "创建时间",
+        "size": "大小",
+        "actions": "操作"
+      }
+    },
+    "restore": {
+      "title": "妥善保管备份及恢复方法",
+      "contents": "备份包含实例密钥，可解开数据库中的机密（双重验证、SMTP 和登录提供商）。请像密码一样保管。",
+      "steps": "恢复方法：停止 Palmyra，把 ZIP 中的 palmyra.db 和 instance.key 放入数据目录，删除该处的 palmyra.db-wal 和 palmyra.db-shm（如有），然后启动 Palmyra。",
+      "storage": "上传的文件不在备份中：请另外备份存储文件夹（或 S3 存储桶）。"
+    },
+    "delete": {
+      "title": "删除备份",
+      "description": "{{name}} 将从服务器删除，且无法撤销。",
+      "confirm": "删除"
+    }
   }
 }

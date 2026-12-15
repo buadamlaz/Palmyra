@@ -68,5 +68,19 @@
   "publicHeader": {
     "signIn": "Anmelden",
     "dashboard": "Zum Dashboard"
+  },
+  "picker": {
+    "drop": "Dateien oder Ordner hierher ziehen",
+    "addFiles": "Dateien hinzufügen",
+    "addFolder": "Ordner hinzufügen",
+    "dropHere": "Zum Hinzufügen loslassen",
+    "title": "Dateien",
+    "clear": "Alle entfernen",
+    "remove": "{{name}} entfernen",
+    "removeFolder": "Ordner {{name}} entfernen",
+    "summary_one": "{{n}} Datei · {{size}}",
+    "summary_other": "{{n}} Dateien · {{size}}",
+    "problems_one": "{{n}} Datei kann nicht gesendet werden",
+    "problems_other": "{{n}} Dateien können nicht gesendet werden"
   }
 }

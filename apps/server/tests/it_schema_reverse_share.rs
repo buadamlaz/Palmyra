@@ -615,7 +615,11 @@ async fn it_schema_received_name_unique_per_rs() -> Result<()> {
         &schema,
         "received_files",
         "ux_received_files_name",
-        &["reverse_share_id", "name_normalized"],
+        &[
+            "reverse_share_id",
+            "directory_normalized",
+            "name_normalized",
+        ],
         false,
     );
     assert_unique_index(
@@ -1102,7 +1106,6 @@ async fn it_schema_rs_upload_session_capability_and_locale() -> Result<()> {
     assert_eq!(
         reverse_share_tables,
         [
-            "embed_grants",
             "reverse_share_assets",
             "reverse_share_invites",
             "reverse_share_password_failures",

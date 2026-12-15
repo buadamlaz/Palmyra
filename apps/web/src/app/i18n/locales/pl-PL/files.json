@@ -96,7 +96,6 @@
   "upload": {
     "title": "Prześlij pliki",
     "target": "Miejsce docelowe: {{path}}",
-    "drop": "Dodaj pliki lub przeciągnij je tutaj",
     "dropPage": "Upuść pliki tutaj, aby je przesłać",
     "limit": "Do {{size}} na plik",
     "resumable": "Duże pliki są przesyłane w częściach i wznawiane po zerwaniu połączenia",

@@ -7,8 +7,6 @@ import {
 } from "@tanstack/react-query";
 import { mutationOperationOf, type RandomSource, retryOptions } from "./retryPolicy";
 
-export type QueryErrorSource = "query" | "mutation";
-
 export type GlobalQueryError =
   | { source: "query"; error: unknown; client: QueryClient; query: Query<unknown, unknown> }
   | {

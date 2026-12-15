@@ -789,5 +789,54 @@
       "disabled": "パスワードサインインはオフです。",
       "enabled": "パスワードサインインはオンです。"
     }
+  },
+  "backup": {
+    "title": "バックアップ",
+    "description": "データベースとインスタンスキーを手動またはスケジュールでバックアップ",
+    "schedule": {
+      "title": "自動バックアップ",
+      "description": "Palmyra が自動でバックアップを取り、新しいものを保持します。",
+      "frequency": "頻度",
+      "keepCount": "保持するバックアップ数",
+      "hint": "数えて削除されるのは自動バックアップのみです（1–{{max}}）。手動バックアップは削除するまで残ります。",
+      "save": "保存",
+      "saved": "保存しました"
+    },
+    "frequency": {
+      "off": "オフ",
+      "daily": "毎日",
+      "weekly": "毎週",
+      "monthly": "毎月"
+    },
+    "list": {
+      "title": "バックアップ",
+      "description": "各バックアップは、データベース（palmyra.db）とインスタンスキー（instance.key）を含む 1 つの ZIP です。",
+      "create": "今すぐバックアップ",
+      "empty": "バックアップはまだありません",
+      "automatic": "自動",
+      "manual": "手動",
+      "download": "ダウンロード",
+      "downloadNamed": "{{name}} をダウンロード",
+      "delete": "削除",
+      "deleteNamed": "{{name}} を削除",
+      "location": "サーバー上の保存先:",
+      "columns": {
+        "name": "バックアップ",
+        "createdAt": "取得日時",
+        "size": "サイズ",
+        "actions": "操作"
+      }
+    },
+    "restore": {
+      "title": "バックアップの保護と復元方法",
+      "contents": "バックアップには、データベース内の秘密（2 段階認証、SMTP、サインインプロバイダー）を開くインスタンスキーが含まれます。パスワードと同様に保管してください。",
+      "steps": "復元するには: Palmyra を停止し、ZIP 内の palmyra.db と instance.key をデータディレクトリに置き、そこにある palmyra.db-wal と palmyra.db-shm を削除してから Palmyra を起動します。",
+      "storage": "アップロードされたファイルはバックアップに含まれません。ストレージフォルダー（または S3 バケット）を別途バックアップしてください。"
+    },
+    "delete": {
+      "title": "バックアップを削除",
+      "description": "{{name}} はサーバーから削除されます。元に戻せません。",
+      "confirm": "削除"
+    }
   }
 }

@@ -176,10 +176,6 @@ impl World {
     }
 }
 
-pub(super) fn token(prefix: &str, n: u32) -> String {
-    format!("{prefix}{n:0>20}")
-}
-
 impl World {
     pub(super) async fn share(&self, owner: UserId, alias: &str, items: &[(&str, &str)]) -> String {
         let id = FolderId::generate(&self.stack.clock).to_string();
@@ -202,30 +198,6 @@ impl World {
         }
         self.stack.execute(&sql).await;
         id
-    }
-
-    pub(super) async fn embed(
-        &self,
-        owner: UserId,
-        file: &str,
-        n: u32,
-        revoked: bool,
-        expires: Option<&str>,
-    ) {
-        let id = FolderId::generate(&self.stack.clock);
-        let revoked = if revoked {
-            format!("'{SEEDED_AT}'")
-        } else {
-            "NULL".to_owned()
-        };
-        let expires = expires.map_or_else(|| "NULL".to_owned(), |at| format!("'{at}'"));
-        self.stack
-            .execute(&format!(
-                "INSERT INTO embed_grants (id, file_id, owner_id, public_id, token_hash, created_at, expires_at, revoked_at)
-                 VALUES ('{id}', '{file}', '{owner}', '{}', '{n:0>64}', '{SEEDED_AT}', {expires}, {revoked})",
-                token("emb", n),
-            ))
-            .await;
     }
 }
 
@@ -453,12 +425,6 @@ async fn it_delete_impact_counts_shares() {
     world.share(alice.id, "echo", &[("folder", &o)]).await;
     world.share(alice.id, "hotel", &[("folder", &p)]).await;
     world.share(bob.id, "zulu", &[("file", &bob_file.id)]).await;
-    world.embed(alice.id, &r1.id, 1, false, None).await;
-    world.embed(alice.id, &s1.id, 2, true, None).await;
-    world.embed(alice.id, &o1.id, 3, false, None).await;
-    world
-        .embed(alice.id, &r2.id, 4, false, Some("2026-01-01T00:00:00.000Z"))
-        .await;
 
     let folder = world
         .stack
@@ -469,7 +435,6 @@ async fn it_delete_impact_counts_shares() {
     assert_eq!(folder["files"], 3);
     assert_eq!(folder["folders"], 2);
     assert_eq!(folder["totalBytes"], 22);
-    assert_eq!(folder["affectedEmbeds"], 1);
     assert_eq!(folder["affectedShareCount"], 4);
     assert_eq!(
         share_summary(&folder),
@@ -495,7 +460,6 @@ async fn it_delete_impact_counts_shares() {
         (1.into(), 0.into())
     );
     assert_eq!(file["totalBytes"], 5);
-    assert_eq!(file["affectedEmbeds"], 1);
     assert_eq!(
         share_summary(&file),
         [
@@ -519,7 +483,6 @@ async fn it_delete_impact_counts_shares() {
         (1.into(), 1.into(), 2.into())
     );
     assert_eq!(share_summary(&nested), [("hotel".to_owned(), 1)]);
-    assert_eq!(nested["affectedEmbeds"], 0);
     assert_eq!(q1.id.len(), 36);
 
     let overlapping = world
@@ -815,7 +778,6 @@ async fn it_file_delete_commits_every_effect_in_one_transaction() {
             &[("file", &doomed.id), ("file", &other.id)],
         )
         .await;
-    world.embed(alice.id, &doomed.id, 1, false, None).await;
     let before = world.used_bytes(alice.id).await;
     assert_eq!(before, 12 + 5);
 
@@ -834,7 +796,6 @@ async fn it_file_delete_commits_every_effect_in_one_transaction() {
         0
     );
     assert_eq!(world.count("SELECT COUNT(*) FROM share_items").await, 1);
-    assert_eq!(world.count("SELECT COUNT(*) FROM embed_grants").await, 0);
     let object: (String, i64, Option<String>, Option<String>) = sqlx::query_as(
         "SELECT state, refcount, tombstoned_at, deleted_at FROM storage_objects WHERE id = ?1",
     )
@@ -903,8 +864,7 @@ async fn it_file_delete_commits_every_effect_in_one_transaction() {
             "scope": "file",
             "files": 1,
             "bytes_released": 12,
-            "shares_detached": 1,
-            "embeds_revoked": 1
+            "shares_detached": 1
         })
     );
     assert!(!audit.4.contains(&doomed.key) && !audit.4.contains(&doomed.object_id));
@@ -943,7 +903,6 @@ async fn it_file_delete_quota_underflow_rolls_the_whole_deletion_back() {
     let alice = world.stack.member("alice", HOST_A).await;
     let file = world.blob(alice.id, None, "kept.bin", b"0123456789").await;
     world.share(alice.id, "kept", &[("file", &file.id)]).await;
-    world.embed(alice.id, &file.id, 1, false, None).await;
     world
         .stack
         .execute(&format!(
@@ -962,7 +921,6 @@ async fn it_file_delete_quota_underflow_rolls_the_whole_deletion_back() {
     assert_eq!(failed.error_code(), "INTERNAL_ERROR");
     assert_eq!(world.count("SELECT COUNT(*) FROM files").await, 1);
     assert_eq!(world.count("SELECT COUNT(*) FROM share_items").await, 1);
-    assert_eq!(world.count("SELECT COUNT(*) FROM embed_grants").await, 1);
     assert_eq!(
         world
             .count("SELECT COUNT(*) FROM storage_objects WHERE state = 'active'")

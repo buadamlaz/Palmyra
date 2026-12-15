@@ -70,5 +70,21 @@
   "publicHeader": {
     "signIn": "Entrar",
     "dashboard": "Ir para o painel"
+  },
+  "picker": {
+    "drop": "Arraste arquivos ou pastas para cá",
+    "addFiles": "Adicionar arquivos",
+    "addFolder": "Adicionar pasta",
+    "dropHere": "Solte para adicioná-los",
+    "title": "Arquivos",
+    "clear": "Remover tudo",
+    "remove": "Remover {{name}}",
+    "removeFolder": "Remover a pasta {{name}}",
+    "summary_one": "{{n}} arquivo · {{size}}",
+    "summary_many": "{{n}} arquivos · {{size}}",
+    "summary_other": "{{n}} arquivos · {{size}}",
+    "problems_one": "{{n}} arquivo não pode ser enviado",
+    "problems_many": "{{n}} arquivos não podem ser enviados",
+    "problems_other": "{{n}} arquivos não podem ser enviados"
   }
 }

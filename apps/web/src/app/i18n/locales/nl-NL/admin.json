@@ -791,5 +791,54 @@
       "disabled": "Inloggen met wachtwoord staat uit.",
       "enabled": "Inloggen met wachtwoord staat aan."
     }
+  },
+  "backup": {
+    "title": "Back-up",
+    "description": "Maak een back-up van de database en de instantiesleutel, met de hand of volgens schema",
+    "schedule": {
+      "title": "Automatische back-ups",
+      "description": "Palmyra maakt zelf back-ups en bewaart de nieuwste.",
+      "frequency": "Frequentie",
+      "keepCount": "Te bewaren back-ups",
+      "hint": "Alleen automatische back-ups worden geteld en verwijderd (1–{{max}}). Handmatige back-ups blijven tot u ze verwijdert.",
+      "save": "Opslaan",
+      "saved": "Opgeslagen"
+    },
+    "frequency": {
+      "off": "Uit",
+      "daily": "Elke dag",
+      "weekly": "Elke week",
+      "monthly": "Elke maand"
+    },
+    "list": {
+      "title": "Back-ups",
+      "description": "Elke back-up is één ZIP met de database (palmyra.db) en de instantiesleutel (instance.key).",
+      "create": "Nu back-up maken",
+      "empty": "Nog geen back-ups",
+      "automatic": "Automatisch",
+      "manual": "Handmatig",
+      "download": "Downloaden",
+      "downloadNamed": "{{name}} downloaden",
+      "delete": "Verwijderen",
+      "deleteNamed": "{{name}} verwijderen",
+      "location": "Op de server opgeslagen in:",
+      "columns": {
+        "name": "Back-up",
+        "createdAt": "Gemaakt",
+        "size": "Grootte",
+        "actions": "Acties"
+      }
+    },
+    "restore": {
+      "title": "Back-ups veilig bewaren en terugzetten",
+      "contents": "Een back-up bevat de instantiesleutel, die de geheimen in de database ontgrendelt (tweestapsverificatie, SMTP en aanmeldproviders). Bewaar hem als een wachtwoord.",
+      "steps": "Terugzetten: stop Palmyra, zet palmyra.db en instance.key uit de ZIP in de datamap, verwijder daar palmyra.db-wal en palmyra.db-shm als ze bestaan en start Palmyra.",
+      "storage": "Geüploade bestanden zitten niet in de back-up: maak apart een back-up van de opslagmap (of de S3-bucket)."
+    },
+    "delete": {
+      "title": "Back-up verwijderen",
+      "description": "{{name}} wordt van de server verwijderd. Dit kan niet ongedaan worden gemaakt.",
+      "confirm": "Verwijderen"
+    }
   }
 }

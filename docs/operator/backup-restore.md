@@ -12,6 +12,19 @@ The database backup alone is **not** a complete backup.
 
 `/data/uploads/` holds unfinished uploads and is not part of a backup.
 
+## Backups from the Settings page
+
+Administrators can take backups in the web app under **Settings → Backup**, without a shell:
+
+- **Back up now** writes one ZIP holding a consistent copy of the database (`palmyra.db`, taken with `VACUUM INTO` while the server keeps serving) and `instance.key`.
+- **Automatic backups** take the same ZIP every day, week or month (30 days). The schedule is checked hourly. Only the newest automatic backups are kept, up to the count you set (1–100). Backups taken by hand are never deleted by the schedule.
+- Backups are written to `backups/` in the data directory (`/data/backups/`), owner-only, as `palmyra-backup-<UTC time>-auto.zip` or `-manual.zip`. A backup appears under its final name only when it is complete.
+- Downloading or deleting a backup needs a recent sign-in. Creating, downloading and deleting backups and changing the schedule are audited (`BACKUP_CREATED`, `BACKUP_DOWNLOADED`, `BACKUP_DELETED`, `BACKUP_SCHEDULE_CHANGED`).
+
+These backups do **not** include the file storage, and they live on the same disk as the data they protect. Copy them elsewhere, together with a backup of the storage root or the S3 bucket. A backup holds `instance.key`, so keep it as safe as a password.
+
+To restore one, unzip it and follow [Restore](#restore): `palmyra.db` is the database backup file and `instance.key` goes next to it.
+
 ## Backing up the database
 
 ```sh

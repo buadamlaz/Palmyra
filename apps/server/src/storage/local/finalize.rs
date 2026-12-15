@@ -32,6 +32,7 @@ pub struct Finalized {
 }
 
 impl LocalProvider {
+    #[cfg(test)]
     pub fn finalize_staged(
         &self,
         upload_id: &UploadId,

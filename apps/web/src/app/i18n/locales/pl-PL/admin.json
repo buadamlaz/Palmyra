@@ -795,5 +795,54 @@
       "disabled": "Logowanie hasłem jest wyłączone.",
       "enabled": "Logowanie hasłem jest włączone."
     }
+  },
+  "backup": {
+    "title": "Kopia zapasowa",
+    "description": "Kopia bazy danych i klucza instancji, ręcznie lub według harmonogramu",
+    "schedule": {
+      "title": "Automatyczne kopie",
+      "description": "Palmyra sama tworzy kopie i zachowuje najnowsze.",
+      "frequency": "Częstotliwość",
+      "keepCount": "Liczba zachowywanych kopii",
+      "hint": "Liczone i usuwane są tylko kopie automatyczne (1–{{max}}). Kopie ręczne pozostają, dopóki ich nie usuniesz.",
+      "save": "Zapisz",
+      "saved": "Zapisano"
+    },
+    "frequency": {
+      "off": "Wyłączone",
+      "daily": "Codziennie",
+      "weekly": "Co tydzień",
+      "monthly": "Co miesiąc"
+    },
+    "list": {
+      "title": "Kopie",
+      "description": "Każda kopia to jeden plik ZIP z bazą danych (palmyra.db) i kluczem instancji (instance.key).",
+      "create": "Utwórz kopię teraz",
+      "empty": "Brak kopii",
+      "automatic": "Automatyczna",
+      "manual": "Ręczna",
+      "download": "Pobierz",
+      "downloadNamed": "Pobierz {{name}}",
+      "delete": "Usuń",
+      "deleteNamed": "Usuń {{name}}",
+      "location": "Przechowywane na serwerze w:",
+      "columns": {
+        "name": "Kopia",
+        "createdAt": "Utworzono",
+        "size": "Rozmiar",
+        "actions": "Akcje"
+      }
+    },
+    "restore": {
+      "title": "Chroń kopie i przywracanie",
+      "contents": "Kopia zawiera klucz instancji, który odblokowuje sekrety w bazie danych (dwuskładnikowe, SMTP i dostawcy logowania). Przechowuj ją jak hasło.",
+      "steps": "Aby przywrócić: zatrzymaj Palmyrę, umieść palmyra.db i instance.key z pliku ZIP w katalogu danych, usuń tam palmyra.db-wal i palmyra.db-shm, jeśli istnieją, i uruchom Palmyrę.",
+      "storage": "Przesłane pliki nie są w kopii: wykonaj osobno kopię folderu magazynu (lub zasobnika S3)."
+    },
+    "delete": {
+      "title": "Usuń kopię",
+      "description": "{{name}} zostanie usunięta z serwera. Tej operacji nie można cofnąć.",
+      "confirm": "Usuń"
+    }
   }
 }

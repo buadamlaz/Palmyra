@@ -39,7 +39,7 @@ impl Jitter {
             }
         }))
     }
-
+    #[cfg(test)]
     pub fn from_fn(sample: impl Fn() -> u32 + Send + Sync + 'static) -> Self {
         Self(Arc::new(sample))
     }

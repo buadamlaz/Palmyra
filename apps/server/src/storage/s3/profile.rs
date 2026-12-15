@@ -36,6 +36,7 @@ impl ProfileLimits {
         supports_server_side_copy: true,
     };
 
+    #[cfg(test)]
     pub const fn usable_parts(&self) -> u32 {
         self.max_parts - self.safety_margin
     }
@@ -55,6 +56,7 @@ pub enum ProviderProfile {
 }
 
 impl ProviderProfile {
+    #[cfg(test)]
     pub const ALL: [Self; 9] = [
         Self::Generic,
         Self::Aws,
@@ -112,6 +114,7 @@ impl ProviderProfile {
         }
     }
 
+    #[cfg(test)]
     pub const fn config_profile(self) -> S3Profile {
         match self {
             Self::Generic => S3Profile::Generic,

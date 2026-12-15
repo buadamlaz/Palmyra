@@ -324,6 +324,7 @@ impl ReverseShareView {
 pub struct ReceivedFileRecord {
     pub id: ReceivedFileId,
     pub name: String,
+    pub directory: String,
     pub description: Option<String>,
     pub size_bytes: i64,
     pub mime_type: String,
@@ -337,6 +338,10 @@ pub struct ReceivedFileRecord {
 pub struct ReceivedFileView {
     pub id: String,
     pub name: String,
+    /// The folder the file was in below the uploaded folder's parent,
+    /// `/`-separated (`Brochure/Links`); empty for a file sent on its own.
+    #[schema(example = "Brochure/Links")]
+    pub directory: String,
     /// The note the uploader left with the submission.
     #[schema(required = true)]
     pub description: Option<String>,
@@ -356,6 +361,7 @@ impl From<ReceivedFileRecord> for ReceivedFileView {
         Self {
             id: record.id.to_string(),
             name: record.name,
+            directory: record.directory,
             description: record.description,
             size_bytes: record.size_bytes,
             content_type: record.mime_type,
@@ -519,13 +525,14 @@ impl JsonRequest for SetReverseSharePasswordRequest {
     const FIELDS: &'static [JsonField] = &[JsonField::required("password", JsonKind::String)];
 }
 
-/// The My Files file a received file was copied to.
+/// The My Files file a received file became.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
-pub struct CopiedFileView {
+pub struct MovedFileView {
     pub file_id: String,
     pub name: String,
-    /// `null` for the My Files root.
+    /// The folder the file landed in: below the destination, the folder tree
+    /// it was uploaded in. `null` for the My Files root.
     #[schema(required = true)]
     pub folder_id: Option<String>,
     #[schema(minimum = 0)]
@@ -535,15 +542,27 @@ pub struct CopiedFileView {
     pub renamed_to: Option<String>,
 }
 
+/// What moving every received file of a link did.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, ToSchema)]
+#[serde(rename_all = "camelCase")]
+pub struct MovedFilesView {
+    #[schema(minimum = 0)]
+    pub moved: u64,
+    /// How many got a numbered name because a sibling already had theirs.
+    #[schema(minimum = 0)]
+    pub renamed: u64,
+}
+
 #[derive(Debug, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
-pub struct CopyReceivedFileRequest {
-    /// The My Files folder the copy lands in; `null` or absent is the My Files root.
+pub struct MoveReceivedFilesRequest {
+    /// The My Files folder the files land in, each below it in the folder
+    /// tree it was uploaded in; `null` or absent is the My Files root.
     #[schema(nullable = true)]
     pub folder_id: Option<String>,
 }
 
-impl JsonRequest for CopyReceivedFileRequest {
+impl JsonRequest for MoveReceivedFilesRequest {
     const FIELDS: &'static [JsonField] = &[JsonField::optional("folderId", JsonKind::String)];
 }
 
@@ -578,7 +597,10 @@ pub fn parse_alias(alias: &str) -> Result<Alias, ReverseShareError> {
     if alias.starts_with("--") {
         return Err(ReverseShareError::invalid(&["alias"]));
     }
-    let alias = Alias::parse(alias).map_err(|_| ReverseShareError::invalid(&["alias"]))?;
+    let alias = Alias::parse(alias)
+        .ok()
+        .filter(Alias::has_plain_edges)
+        .ok_or_else(|| ReverseShareError::invalid(&["alias"]))?;
     // A reserved name answers like one already in use: from the user's side it
     // is taken, and the list of such names stays an implementation detail.
     if alias.is_reserved() {
@@ -923,7 +945,7 @@ pub struct UploadSessionView {
 #[derive(Debug, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct CreateReverseShareTransferRequest {
-    /// One to 2 000 files, each with a known `sizeBytes`. `relativePath` is not accepted.
+    /// One to 2 000 files, each with a known `sizeBytes`. A file of an uploaded folder carries its `relativePath`; the received file keeps that folder, and nothing is created in the owner's My Files.
     #[schema(value_type = Vec<crate::features::transfers::model::TransferFileRequest>, min_items = 1, max_items = 2000)]
     pub files: Vec<Value>,
 }

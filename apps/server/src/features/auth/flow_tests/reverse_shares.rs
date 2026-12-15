@@ -122,8 +122,24 @@ impl Stack {
 
     /// Plans, creates and fully sends one file; returns the transfer view.
     async fn rs_upload(&self, alias: &str, visitor: &Visitor, name: &str, data: &[u8]) -> Value {
+        self.rs_upload_at(alias, visitor, name, data).await
+    }
+
+    /// Like `rs_upload`, for a file at `path` (`Folder/Sub/name.ext`) inside an
+    /// uploaded folder; a bare name sends it on its own.
+    async fn rs_upload_at(&self, alias: &str, visitor: &Visitor, path: &str, data: &[u8]) -> Value {
+        let name = path.rsplit('/').next().unwrap();
+        let mut file = json!({ "clientId": "c0", "name": name, "sizeBytes": data.len() });
+        if path.contains('/') {
+            file["relativePath"] = json!(path);
+        }
         let planned = self
-            .rs_transfer(alias, visitor, &[(name, data.len() as u64)])
+            .anonymous(
+                Method::POST,
+                &format!("{PUBLIC}/{alias}/transfers"),
+                Some(visitor),
+                Some(&json!({ "files": [file] })),
+            )
             .await;
         assert_eq!(planned.status, StatusCode::CREATED, "{}", planned.text());
         let view = planned.json();
@@ -140,7 +156,14 @@ impl Stack {
                     .header("cookie", &visitor.cookie())
                     .header("x-palmyra-csrf", &visitor.csrf)
                     .header("upload-length", &data.len().to_string())
-                    .header("upload-metadata", &metadata(&session, &item, name, &[])),
+                    .header(
+                        "upload-metadata",
+                        &if path.contains('/') {
+                            metadata(&session, &item, name, &[("relativePath", path)])
+                        } else {
+                            metadata(&session, &item, name, &[])
+                        },
+                    ),
             )
             .await;
         assert_eq!(created.status, StatusCode::CREATED, "{}", created.text());
@@ -617,7 +640,7 @@ async fn it_rs_anonymous_upload_reaches_the_owner() {
         2
     );
 
-    // The owner sees, reads, archives, copies and deletes it.
+    // The owner sees, reads, archives and deletes it.
     let files = stack
         .read(&format!("{OWNER_API}/{id}/files"), &rig.alice)
         .await;
@@ -655,30 +678,6 @@ async fn it_rs_anonymous_upload_reaches_the_owner() {
             rig.alice.id
         ))
         .await;
-    let copied = stack
-        .api(
-            Method::POST,
-            &format!("{RECEIVED}/{received}/copy"),
-            &rig.alice,
-            Some(&json!({ "folderId": null })),
-        )
-        .await;
-    assert_eq!(copied.status, StatusCode::CREATED, "{}", copied.text());
-    let file = copied.json()["fileId"].as_str().unwrap().to_owned();
-    let copy = stack
-        .read(&format!("/api/v1/files/{file}/content"), &rig.alice)
-        .await;
-    assert_eq!(&copy.body[..], data);
-    assert_eq!(
-        stack
-            .rs_scalar(&format!(
-                "SELECT used_bytes FROM users WHERE id = '{}'",
-                rig.alice.id
-            ))
-            .await,
-        used_before + data.len() as i64
-    );
-
     let deleted = stack
         .api(
             Method::DELETE,
@@ -696,6 +695,143 @@ async fn it_rs_anonymous_upload_reaches_the_owner() {
             .await,
         0
     );
+    // Deleting gives the bytes back to the owner's usage.
+    assert_eq!(
+        stack
+            .rs_scalar(&format!(
+                "SELECT used_bytes FROM users WHERE id = '{}'",
+                rig.alice.id
+            ))
+            .await,
+        used_before - data.len() as i64
+    );
+    assert_code(
+        &stack
+            .read(&format!("{RECEIVED}/{received}/content"), &rig.alice)
+            .await,
+        StatusCode::NOT_FOUND,
+        "FILE_NOT_FOUND",
+    );
+}
+
+#[tokio::test]
+async fn it_rs_uploaded_folder_keeps_its_tree() {
+    let rig = Rig::new().await;
+    let stack = &rig.stack;
+    let view = stack
+        .rs_create(&rig.alice, &json!({ "name": "Print" }))
+        .await;
+    let alias = alias_of(&view);
+    let id = id_of(&view);
+    let visitor = stack.rs_opened(&alias, &json!({})).await;
+    for (path, data) in [
+        ("Brochure/brochure.indd", b"indd".as_slice()),
+        ("Brochure/Links/logo.png", b"png-1".as_slice()),
+        ("brochure.indd", b"loose".as_slice()),
+        ("Brochure/Links/LOGO.png", b"png-2".as_slice()),
+    ] {
+        stack.rs_upload_at(&alias, &visitor, path, data).await;
+        rig.settle().await;
+    }
+    assert_eq!(
+        stack.rs_scalar("SELECT COUNT(*) FROM folders").await,
+        0,
+        "no folder is created in the owner's My Files"
+    );
+
+    // The owner sees each file in its folder; a name is unique per folder.
+    let files = stack
+        .read(&format!("{OWNER_API}/{id}/files"), &rig.alice)
+        .await;
+    assert_eq!(files.status, StatusCode::OK, "{}", files.text());
+    let mut listed: Vec<(String, String)> = files
+        .json()
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|file| {
+            (
+                file["directory"].as_str().unwrap().to_owned(),
+                file["name"].as_str().unwrap().to_owned(),
+            )
+        })
+        .collect();
+    listed.sort();
+    assert_eq!(
+        listed,
+        [
+            ("".to_owned(), "brochure.indd".to_owned()),
+            ("Brochure".to_owned(), "brochure.indd".to_owned()),
+            ("Brochure/Links".to_owned(), "LOGO (1).png".to_owned()),
+            ("Brochure/Links".to_owned(), "logo.png".to_owned()),
+        ]
+    );
+
+    // The archive holds the same tree.
+    let archive = stack
+        .read(&format!("{OWNER_API}/{id}/archive"), &rig.alice)
+        .await;
+    assert_eq!(archive.status, StatusCode::OK, "{}", archive.text());
+    let contains = |needle: &[u8]| archive.body.windows(needle.len()).any(|w| w == needle);
+    assert!(contains(b"Brochure/Links/logo.png"));
+    assert!(contains(b"Brochure/brochure.indd"));
+
+    // Moving all of them into My Files rebuilds the same tree, joining a
+    // folder of that name already there; nothing is copied and the owner's
+    // usage does not change.
+    let existing = stack.create(&rig.alice, "Brochure", None).await;
+    assert_eq!(existing.status, StatusCode::CREATED, "{}", existing.text());
+    let objects_before = stack
+        .rs_scalar("SELECT COUNT(*) FROM storage_objects")
+        .await;
+    let used_before = stack
+        .rs_scalar(&format!(
+            "SELECT used_bytes FROM users WHERE id = '{}'",
+            rig.alice.id
+        ))
+        .await;
+    let moved = stack
+        .api(
+            Method::POST,
+            &format!("{OWNER_API}/{id}/received/move"),
+            &rig.alice,
+            Some(&json!({ "folderId": null })),
+        )
+        .await;
+    assert_eq!(moved.status, StatusCode::OK, "{}", moved.text());
+    assert_eq!(moved.json(), json!({ "moved": 4, "renamed": 0 }));
+    assert_eq!(
+        stack.rs_scalar("SELECT COUNT(*) FROM folders").await,
+        2,
+        "Brochure is joined, Brochure/Links is created"
+    );
+    assert_eq!(
+        my_files_tree(stack).await,
+        [
+            "/brochure.indd",
+            "Brochure/Links/LOGO (1).png",
+            "Brochure/Links/logo.png",
+            "Brochure/brochure.indd",
+        ]
+    );
+    for (path, data) in [
+        ("Brochure/Links/logo.png", b"png-1".as_slice()),
+        ("Brochure/Links/LOGO (1).png", b"png-2".as_slice()),
+        ("Brochure/brochure.indd", b"indd".as_slice()),
+        ("/brochure.indd", b"loose".as_slice()),
+    ] {
+        let file = my_file_id(stack, path).await;
+        let content = stack
+            .read(&format!("/api/v1/files/{file}/content"), &rig.alice)
+            .await;
+        assert_eq!(&content.body[..], data, "{path}");
+    }
+    assert_eq!(
+        stack
+            .rs_scalar("SELECT COUNT(*) FROM storage_objects")
+            .await,
+        objects_before
+    );
     assert_eq!(
         stack
             .rs_scalar(&format!(
@@ -705,12 +841,157 @@ async fn it_rs_anonymous_upload_reaches_the_owner() {
             .await,
         used_before
     );
+    let left = stack
+        .read(&format!("{OWNER_API}/{id}/files"), &rig.alice)
+        .await;
+    assert_eq!(left.json(), json!([]));
+    assert_eq!(
+        stack
+            .rs_scalar("SELECT COUNT(*) FROM audit_events WHERE action = 'RECEIVED_FILE_MOVED'")
+            .await,
+        4
+    );
+    // The link still counts what it took in.
+    assert_eq!(
+        stack
+            .rs_scalar(&format!(
+                "SELECT file_count FROM reverse_shares WHERE id = '{id}'"
+            ))
+            .await,
+        4
+    );
+}
+
+/// Every My Files file as `folder/path/name`, or `/name` at the root, sorted.
+async fn my_files_tree(stack: &Stack) -> Vec<String> {
+    let joined = stack
+        .rs_text(
+            "WITH RECURSIVE tree(id, path) AS (
+                 SELECT id, name FROM folders WHERE parent_id IS NULL
+                 UNION ALL
+                 SELECT f.id, tree.path || '/' || f.name FROM folders f JOIN tree ON f.parent_id = tree.id)
+             SELECT group_concat(COALESCE(tree.path, '') || '/' || files.name, char(10))
+               FROM files LEFT JOIN tree ON tree.id = files.folder_id",
+        )
+        .await;
+    let mut paths: Vec<String> = joined.lines().map(str::to_owned).collect();
+    paths.sort();
+    paths
+}
+
+async fn my_file_id(stack: &Stack, path: &str) -> String {
+    let (folder, name) = path.rsplit_once('/').unwrap();
+    let mut parent = String::from("IS NULL");
+    for segment in folder.split('/').filter(|segment| !segment.is_empty()) {
+        let id = stack
+            .rs_text(&format!(
+                "SELECT id FROM folders WHERE name = '{segment}' AND parent_id {parent}"
+            ))
+            .await;
+        parent = format!("= '{id}'");
+    }
+    stack
+        .rs_text(&format!(
+            "SELECT id FROM files WHERE name = '{name}' AND folder_id {parent}"
+        ))
+        .await
+}
+
+#[tokio::test]
+async fn it_rs_move_keeps_the_link_limit_and_names_a_clash() {
+    let rig = Rig::new().await;
+    let stack = &rig.stack;
+    let view = stack
+        .rs_create(&rig.alice, &json!({ "name": "Print", "maxFiles": 1 }))
+        .await;
+    let alias = alias_of(&view);
+    let id = id_of(&view);
+    let visitor = stack.rs_opened(&alias, &json!({})).await;
+    stack
+        .rs_upload_at(&alias, &visitor, "Job/cover.pdf", b"cover")
+        .await;
+    rig.settle().await;
+    let received = stack
+        .read(&format!("{OWNER_API}/{id}/files"), &rig.alice)
+        .await
+        .json()[0]["id"]
+        .as_str()
+        .unwrap()
+        .to_owned();
+
+    // A file of that name is already in the destination tree.
+    let target = stack.create(&rig.alice, "Inbox", None).await.json()["id"]
+        .as_str()
+        .unwrap()
+        .to_owned();
+    let job = stack.create(&rig.alice, "Job", Some(&target)).await.json()["id"]
+        .as_str()
+        .unwrap()
+        .to_owned();
+    stack
+        .execute(&format!(
+            "INSERT INTO storage_objects (id, object_key, provider, size_bytes, state, refcount,
+                 created_at, updated_at, finalized_at)
+             VALUES ('0192f3a1-0000-7000-8000-00000000c1a5', 'objects/c1/a5/0000000000000000000000000000c1a5', 'local', 1, 'active', 1,
+                 '2026-01-01T00:00:00Z', '2026-01-01T00:00:00Z', '2026-01-01T00:00:00Z');
+             INSERT INTO files (id, owner_id, folder_id, storage_object_id, name, name_normalized,
+                 size_bytes, created_at, updated_at)
+             VALUES ('0192f3a1-0000-7000-8000-00000000f11e', '{}', '{job}',
+                 '0192f3a1-0000-7000-8000-00000000c1a5', 'cover.pdf', 'cover.pdf', 1,
+                 '2026-01-01T00:00:00Z', '2026-01-01T00:00:00Z')",
+            rig.alice.id
+        ))
+        .await;
+
+    let moved = stack
+        .api(
+            Method::POST,
+            &format!("{RECEIVED}/{received}/move"),
+            &rig.alice,
+            Some(&json!({ "folderId": target })),
+        )
+        .await;
+    assert_eq!(moved.status, StatusCode::OK, "{}", moved.text());
+    assert_eq!(moved.json()["folderId"], json!(job), "joined Inbox/Job");
+    assert_eq!(moved.json()["renamedTo"], json!("cover (1).pdf"));
+    assert_eq!(moved.json()["name"], json!("cover (1).pdf"));
+
+    // A second move of the same file finds nothing to move.
     assert_code(
         &stack
-            .read(&format!("{RECEIVED}/{received}/content"), &rig.alice)
+            .api(
+                Method::POST,
+                &format!("{RECEIVED}/{received}/move"),
+                &rig.alice,
+                Some(&json!({ "folderId": target })),
+            )
             .await,
         StatusCode::NOT_FOUND,
         "FILE_NOT_FOUND",
+    );
+
+    // Another user cannot move into or out of someone else's files.
+    let bob = stack.member("bob", HOST_B).await;
+    assert_code(
+        &stack
+            .api(
+                Method::POST,
+                &format!("{OWNER_API}/{id}/received/move"),
+                &bob,
+                Some(&json!({})),
+            )
+            .await,
+        StatusCode::NOT_FOUND,
+        "REVERSE_SHARE_NOT_FOUND",
+    );
+
+    // The link promised one file: moving it out does not free the room.
+    assert_code(
+        &stack
+            .rs_transfer(&alias, &visitor, &[("again.pdf", 1)])
+            .await,
+        StatusCode::CONFLICT,
+        "REVERSE_SHARE_LIMIT_REACHED",
     );
 }
 
@@ -764,12 +1045,13 @@ async fn it_rs_limits_are_enforced_at_admission() {
         StatusCode::CONFLICT,
         "REVERSE_SHARE_LIMIT_REACHED",
     );
+    // A folder path is accepted, but its last segment must be the file name.
     let folder = stack
         .anonymous(
             Method::POST,
             &format!("{PUBLIC}/{alias}/transfers"),
             Some(&visitor),
-            Some(&json!({ "files": [{ "clientId": "d", "name": "d.pdf", "sizeBytes": 1, "relativePath": "x/d.pdf" }] })),
+            Some(&json!({ "files": [{ "clientId": "d", "name": "d.pdf", "sizeBytes": 1, "relativePath": "x/e.pdf" }] })),
         )
         .await;
     assert_code(

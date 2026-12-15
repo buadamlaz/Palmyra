@@ -31,14 +31,17 @@ impl S3TlsConfig {
         &self.config
     }
 
+    #[cfg(test)]
     pub const fn policy(&self) -> S3TlsPolicy {
         self.policy
     }
 
+    #[cfg(test)]
     pub const fn root_count(&self) -> usize {
         self.root_count
     }
 
+    #[cfg(test)]
     pub const fn verifies_certificates(&self) -> bool {
         self.policy.verify_certificates
     }

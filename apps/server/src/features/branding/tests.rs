@@ -44,7 +44,7 @@ use crate::features::settings::SettingsHandle;
 use crate::infra::db::{DbPools, MIGRATOR};
 use crate::infra::http::csrf::{AnonymousCsrf, CsrfGuard};
 use crate::infra::http::etag::weak_etag;
-use crate::infra::http::headers::{SecurityHeaders, SecurityPolicy};
+use crate::infra::http::headers::SecurityHeaders;
 use crate::infra::http::proxy::TrustedProxies;
 use crate::infra::http::shell::FRESH_INSTALL_APP_NAME;
 use crate::infra::http::static_assets::dist_directory::DistDirectory;
@@ -598,7 +598,6 @@ fn svc_manifest_route_is_public_rl_none() {
     assert_eq!(policy.auth(), AuthClass::Public);
     assert_eq!(policy.rate_limit(), RateLimitClass::None);
     assert_eq!(policy.transport(), Transport::ControlPlane);
-    assert_eq!(policy.security(), SecurityPolicy::Default);
     assert_eq!(policy.request_log(), RequestLog::Standard);
     assert!(entry.layers().compresses_response());
     assert!(assembled.openapi.paths.paths.contains_key(MANIFEST_PATH));

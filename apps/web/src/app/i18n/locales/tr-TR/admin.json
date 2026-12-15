@@ -791,5 +791,54 @@
       "disabled": "Şifreyle oturum açma kapalı.",
       "enabled": "Şifreyle oturum açma açık."
     }
+  },
+  "backup": {
+    "title": "Yedekleme",
+    "description": "Veritabanını ve sunucu anahtarını elle ya da zamanlanmış olarak yedekleyin",
+    "schedule": {
+      "title": "Otomatik yedekleme",
+      "description": "Palmyra yedeği kendisi alır ve en yenilerini saklar.",
+      "frequency": "Sıklık",
+      "keepCount": "Saklanacak yedek sayısı",
+      "hint": "Yalnızca otomatik yedekler sayılır ve silinir (1–{{max}}). Elle alınan yedekler siz silene kadar kalır.",
+      "save": "Kaydet",
+      "saved": "Kaydedildi"
+    },
+    "frequency": {
+      "off": "Kapalı",
+      "daily": "Her gün",
+      "weekly": "Her hafta",
+      "monthly": "Her ay"
+    },
+    "list": {
+      "title": "Yedekler",
+      "description": "Her yedek, veritabanını (palmyra.db) ve sunucu anahtarını (instance.key) içeren tek bir ZIP dosyasıdır.",
+      "create": "Şimdi yedekle",
+      "empty": "Henüz yedek yok",
+      "automatic": "Otomatik",
+      "manual": "Elle",
+      "download": "İndir",
+      "downloadNamed": "{{name}} dosyasını indir",
+      "delete": "Sil",
+      "deleteNamed": "{{name}} dosyasını sil",
+      "location": "Sunucuda saklandığı klasör:",
+      "columns": {
+        "name": "Yedek",
+        "createdAt": "Alındığı zaman",
+        "size": "Boyut",
+        "actions": "İşlemler"
+      }
+    },
+    "restore": {
+      "title": "Yedekleri güvende tutun ve geri yükleme",
+      "contents": "Yedek, veritabanındaki gizli bilgileri (iki adımlı doğrulama, SMTP ve giriş sağlayıcı sırları) açan sunucu anahtarını içerir. Bir parola gibi saklayın.",
+      "steps": "Geri yüklemek için: Palmyra'yı durdurun, ZIP'teki palmyra.db ve instance.key dosyalarını veri klasörüne koyun, oradaki palmyra.db-wal ve palmyra.db-shm dosyalarını silin, sonra Palmyra'yı başlatın.",
+      "storage": "Yüklenen dosyalar yedeğe dahil değildir: depolama klasörünü (veya S3 bucket'ını) ayrıca yedekleyin."
+    },
+    "delete": {
+      "title": "Yedeği sil",
+      "description": "{{name}} sunucudan silinecek. Bu işlem geri alınamaz.",
+      "confirm": "Sil"
+    }
   }
 }

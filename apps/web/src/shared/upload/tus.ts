@@ -16,6 +16,8 @@ export interface TusTarget {
   transferSessionId: string;
   itemId: string;
   name: string;
+  /** `Folder/Sub/name.ext` for a file inside an uploaded folder; empty otherwise. */
+  relativePath?: string;
   contentType: string;
   size: number;
   /** Further metadata pairs a backend needs, e.g. a reverse share session. */
@@ -43,6 +45,9 @@ function metadata(target: TusTarget): string {
   ];
   if (target.contentType !== "") {
     pairs.push(["filetype", target.contentType]);
+  }
+  if (target.relativePath !== undefined && target.relativePath !== "") {
+    pairs.push(["relativePath", target.relativePath]);
   }
   for (const [key, value] of target.extra ?? []) {
     pairs.push([key, value]);

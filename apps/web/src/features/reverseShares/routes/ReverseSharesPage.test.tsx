@@ -109,16 +109,27 @@ function receiveServer(
         status: 201,
       });
     }),
-    http.post("*/api/v1/received-files/:id/copy", ({ params }) => {
+    http.post("*/api/v1/received-files/:id/move", async ({ params, request }) => {
       writes.push({
         method: "post",
-        path: `/received-files/${String(params.id)}/copy`,
-        body: null,
+        path: `/received-files/${String(params.id)}/move`,
+        body: await request.json(),
       });
-      return HttpResponse.json(
-        { fileId: "x1", name: "ceremony.jpg", folderId: null, sizeBytes: 2048, renamedTo: null },
-        { status: 201 },
-      );
+      return HttpResponse.json({
+        fileId: "x1",
+        name: "ceremony.jpg",
+        folderId: null,
+        sizeBytes: 2048,
+        renamedTo: null,
+      });
+    }),
+    http.post("*/api/v1/reverse-shares/:id/received/move", async ({ params, request }) => {
+      writes.push({
+        method: "post",
+        path: `/reverse-shares/${String(params.id)}/received/move`,
+        body: await request.json(),
+      });
+      return HttpResponse.json({ moved: 1, renamed: 0 });
     }),
   );
   return writes;
@@ -245,7 +256,7 @@ describe("ReverseSharesPage", () => {
     expect(writes).toHaveLength(0);
   });
 
-  test("component_receive_details_list_received_files_and_copy_them", async () => {
+  test("component_receive_details_list_received_files_and_move_them", async () => {
     const writes = receiveServer();
     await renderPage();
     const table = await screen.findByTestId("receive-table");
@@ -257,11 +268,32 @@ describe("ReverseSharesPage", () => {
     const received = must(files.querySelector(`time[datetime="${STAMP}"]`));
     expect(received.parentElement?.style.whiteSpace).toBe("nowrap");
     await userEvent.click(
-      within(files).getByRole("button", { name: "Copy ceremony.jpg to My Files" }),
+      within(files).getByRole("button", { name: "Move ceremony.jpg to My Files" }),
     );
     await waitFor(() => {
-      expect(writes.map((write) => write.path)).toContain("/received-files/f1/copy");
+      expect(writes).toContainEqual({
+        method: "post",
+        path: "/received-files/f1/move",
+        body: { folderId: null },
+      });
     });
+    expect(await screen.findByText("ceremony.jpg is now in My Files.")).toBeDefined();
+  });
+
+  test("component_receive_details_move_all_to_my_files", async () => {
+    const writes = receiveServer();
+    await renderPage();
+    const table = await screen.findByTestId("receive-table");
+    await userEvent.click(within(table).getByText("Wedding photos"));
+    const files = await screen.findByTestId("received-table");
+    expect(await within(files).findByText("ceremony.jpg")).toBeDefined();
+    await userEvent.click(screen.getByRole("button", { name: "Move all" }));
+    await waitFor(() => {
+      expect(
+        writes.some((write) => /^\/reverse-shares\/.+\/received\/move$/.test(write.path)),
+      ).toBe(true);
+    });
+    expect(await screen.findByText("The files are now in My Files.")).toBeDefined();
   });
 
   test("component_receive_details_invite_by_email", async () => {

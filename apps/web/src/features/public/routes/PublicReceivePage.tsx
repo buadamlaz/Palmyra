@@ -10,20 +10,8 @@ import {
   IconLock,
   IconRefresh,
   IconRuler,
-  IconX,
 } from "@tabler/icons-react";
-import {
-  Alert,
-  Button,
-  Flex,
-  Form,
-  Input,
-  Progress,
-  Skeleton,
-  theme,
-  Typography,
-  Upload,
-} from "antd";
+import { Alert, Button, Flex, Form, Input, Progress, Skeleton, theme, Typography } from "antd";
 import { type ReactNode, useEffect, useState, useSyncExternalStore } from "react";
 import { useTranslation } from "react-i18next";
 import { ApiError, ErrorAlert } from "../../../shared/errors";
@@ -31,6 +19,9 @@ import { formatBytes } from "../../../shared/format/bytes";
 import { formatDateTime } from "../../../shared/format/dateTime";
 import { FileTypeIcon } from "../../../shared/ui/FileTypeIcon";
 import { isActive, UploadManager } from "../../../shared/upload/engine";
+import type { PickedFile } from "../../../shared/upload/pick";
+import { PickedList } from "../../../shared/upload/PickedList";
+import { UploadPicker } from "../../../shared/upload/UploadPicker";
 import {
   extensionOf,
   receiveBackend,
@@ -40,8 +31,8 @@ import {
 } from "../api/receive";
 import { PasswordInput } from "../../../shared/ui/PasswordInput";
 import { UserText } from "../../../shared/ui/UserText";
-import { glassSurface, useOnPublicPhoto, usePublicPhoto } from "../../../shared/ui/publicFrame";
-import backdropPhoto from "../receive-backdrop.webp";
+import { useOnPublicPhoto, usePublicPhoto } from "../../../shared/ui/publicFrame";
+import { useReceivePhoto } from "../hooks/useReceivePhoto";
 
 const ICON = { "aria-hidden": true, focusable: "false", width: 16, height: 16 } as const;
 
@@ -61,6 +52,8 @@ interface Details {
 interface Picked {
   key: string;
   file: File;
+  /** `Folder/Sub/name.ext` inside a picked folder; empty for a file picked alone. */
+  relativePath: string;
   problem: string | null;
 }
 
@@ -79,20 +72,20 @@ function statusOf(error: unknown): number | null {
 
 function Panel({ children, testId }: { children: ReactNode; testId: string }) {
   const { token } = theme.useToken();
-  // Over the photo the card is frosted glass (WeTransfer style), a bit narrower.
+  // Over the photo the same solid card stands out with a deeper shadow, a bit narrower.
   const onPhoto = useOnPublicPhoto();
   return (
     <section
       data-testid={testId}
-      data-surface={onPhoto ? "glass" : "card"}
+      data-surface={onPhoto ? "photo-card" : "card"}
       style={{
         width: "100%",
         maxWidth: onPhoto ? 520 : 640,
         boxSizing: "border-box",
+        background: token.colorBgContainer,
         ...(onPhoto
-          ? { ...glassSurface(token, 78), boxShadow: "0 24px 64px rgba(0, 0, 0, 0.45)" }
+          ? { boxShadow: "0 24px 64px rgba(0, 0, 0, 0.35)" }
           : {
-              background: token.colorBgContainer,
               border: `${String(token.lineWidth)}px ${token.lineType} ${token.colorBorderSecondary}`,
               boxShadow: token.boxShadowTertiary,
             }),
@@ -180,8 +173,8 @@ export function PublicReceivePage({ alias, onHome }: PublicReceivePageProps) {
   );
 
   const link = meta.data;
-  // The full-background layout: the photo behind the whole public frame.
-  usePublicPhoto(link?.layout === "hero" ? backdropPhoto : null);
+  // The full-background layout: today's photo (or the default one) behind the whole frame.
+  usePublicPhoto(useReceivePhoto(link?.layout === "hero"));
   if (meta.isError) {
     const status = statusOf(meta.error);
     return status === 404 || status === 410 ? (
@@ -275,20 +268,21 @@ export function PublicReceivePage({ alias, onHome }: PublicReceivePageProps) {
     return null;
   };
 
-  const add = (files: File[]) => {
+  const add = (files: readonly PickedFile[]) => {
     setLimitError(null);
     setPicked((current) => [
       ...current,
-      ...files.map((file) => ({
+      ...files.map(({ file, relativePath }) => ({
         key: nextKey(),
         file,
+        relativePath,
         problem: problemOf(file),
       })),
     ]);
   };
 
   const send = async (details: Details) => {
-    const files = ready.map((pick) => pick.file);
+    const files = ready.map(({ file, relativePath }) => ({ file, relativePath }));
     if (files.length === 0) {
       return;
     }
@@ -298,7 +292,7 @@ export function PublicReceivePage({ alias, onHome }: PublicReceivePageProps) {
       );
       return;
     }
-    const total = files.reduce((sum, file) => sum + file.size, 0);
+    const total = files.reduce((sum, { file }) => sum + file.size, 0);
     if (link.remainingBytes !== null && total > link.remainingBytes) {
       setLimitError(
         t("receive.problem.total", { size: formatBytes(link.remainingBytes, i18n.language) }),
@@ -342,7 +336,14 @@ export function PublicReceivePage({ alias, onHome }: PublicReceivePageProps) {
               color={failed.length === 0 ? token.colorSuccess : token.colorWarning}
             />
             <Typography.Title level={1} style={{ margin: 0, fontSize: token.fontSizeHeading3 }}>
-              {failed.length === 0 ? t("receive.done.title") : t("receive.done.partial")}
+              {failed.length === 0 ? (
+                <>
+                  <span>{t("receive.done.title")}</span>
+                  <span aria-hidden="true"> 🎉</span>
+                </>
+              ) : (
+                t("receive.done.partial")
+              )}
             </Typography.Title>
             <Typography.Text type="secondary">
               {t("receive.done.text", { n: landed.length, count: landed.length })}
@@ -440,36 +441,47 @@ export function PublicReceivePage({ alias, onHome }: PublicReceivePageProps) {
                   total: formatBytes(totalBytes, i18n.language),
                 })}
               </Typography.Text>
-              {entries.map((entry) => (
-                <Flex key={entry.key} align="center" gap={token.marginSM}>
-                  <FileTypeIcon
-                    contentType={
-                      entry.contentType === "" ? "application/octet-stream" : entry.contentType
-                    }
-                    size={28}
-                  />
-                  <Flex vertical style={{ flex: 1, minWidth: 0 }}>
-                    <Typography.Text ellipsis>
-                      <UserText>{entry.name}</UserText>
-                    </Typography.Text>
-                    <Progress
-                      size="small"
-                      percent={entry.size === 0 ? 100 : Math.floor((entry.sent / entry.size) * 100)}
-                      status={
-                        entry.state === "error"
-                          ? "exception"
-                          : entry.state === "done"
-                            ? "success"
-                            : "active"
+              <Flex
+                vertical
+                gap={token.marginSM}
+                data-testid="receive-progress-list"
+                style={{ maxHeight: 320, overflowY: "auto", paddingInlineEnd: token.paddingXXS }}
+              >
+                {entries.map((entry) => (
+                  <Flex key={entry.key} align="center" gap={token.marginSM}>
+                    <FileTypeIcon
+                      contentType={
+                        entry.contentType === "" ? "application/octet-stream" : entry.contentType
                       }
-                      aria-label={entry.name}
+                      size={28}
                     />
-                    {entry.state === "error" && problems.length > 1 ? (
-                      <ErrorAlert error={entry.error} />
-                    ) : null}
+                    <Flex vertical style={{ flex: 1, minWidth: 0 }}>
+                      <Typography.Text ellipsis>
+                        <UserText>
+                          {entry.relativePath === "" ? entry.name : entry.relativePath}
+                        </UserText>
+                      </Typography.Text>
+                      <Progress
+                        size="small"
+                        percent={
+                          entry.size === 0 ? 100 : Math.floor((entry.sent / entry.size) * 100)
+                        }
+                        status={
+                          entry.state === "error"
+                            ? "exception"
+                            : entry.state === "done"
+                              ? "success"
+                              : "active"
+                        }
+                        aria-label={entry.name}
+                      />
+                      {entry.state === "error" && problems.length > 1 ? (
+                        <ErrorAlert error={entry.error} />
+                      ) : null}
+                    </Flex>
                   </Flex>
-                </Flex>
-              ))}
+                ))}
+              </Flex>
               {problems.length === 1 ? <ErrorAlert error={problems[0]} /> : null}
             </Flex>
           ) : (
@@ -508,72 +520,27 @@ export function PublicReceivePage({ alias, onHome }: PublicReceivePageProps) {
                   </Button>
                 </Flex>
               ) : null}
-              <Upload.Dragger
-                multiple
-                showUploadList={false}
-                beforeUpload={(_file, list) => {
-                  // Called once per file with the whole selection: take it on the first call.
-                  if (_file === list[0]) {
-                    add(list);
-                  }
-                  return false;
-                }}
-                {...(link.allowedExtensions === null
-                  ? {}
-                  : { accept: link.allowedExtensions.map((ext) => `.${ext}`).join(",") })}
-                style={{ marginBottom: token.margin }}
-              >
-                <Flex
-                  vertical
-                  align="center"
-                  gap={token.marginXS}
-                  style={{ padding: token.padding }}
-                >
-                  <IconCloudUpload
-                    aria-hidden="true"
-                    width={40}
-                    height={40}
-                    color={token.colorPrimary}
+              <Flex vertical gap={token.marginSM} style={{ marginBottom: token.margin }}>
+                <UploadPicker
+                  testId="receive-picker"
+                  hint={t("receive.drop.text")}
+                  {...(link.allowedExtensions === null
+                    ? {}
+                    : { accept: link.allowedExtensions.map((ext) => `.${ext}`).join(",") })}
+                  onPick={add}
+                />
+                {picked.length === 0 ? null : (
+                  <PickedList
+                    items={picked}
+                    onRemove={(keys) => {
+                      setPicked((current) => current.filter((item) => !keys.includes(item.key)));
+                    }}
+                    onClear={() => {
+                      setPicked([]);
+                    }}
                   />
-                  <Typography.Text strong>{t("receive.drop.title")}</Typography.Text>
-                  <Typography.Text type="secondary">{t("receive.drop.text")}</Typography.Text>
-                </Flex>
-              </Upload.Dragger>
-
-              {picked.length === 0 ? null : (
-                <Flex vertical gap={token.marginXS} style={{ marginBottom: token.margin }}>
-                  {picked.map((pick) => (
-                    <Flex key={pick.key} align="center" gap={token.marginSM}>
-                      <FileTypeIcon
-                        contentType={
-                          pick.file.type === "" ? "application/octet-stream" : pick.file.type
-                        }
-                        size={28}
-                      />
-                      <Flex vertical style={{ flex: 1, minWidth: 0 }}>
-                        <Typography.Text ellipsis>
-                          <UserText>{pick.file.name}</UserText>
-                        </Typography.Text>
-                        <Typography.Text
-                          type={pick.problem === null ? "secondary" : "danger"}
-                          style={{ fontSize: token.fontSizeSM }}
-                        >
-                          {pick.problem ?? formatBytes(pick.file.size, i18n.language)}
-                        </Typography.Text>
-                      </Flex>
-                      <Button
-                        type="text"
-                        size="small"
-                        icon={<IconX {...ICON} />}
-                        aria-label={t("receive.remove", { name: pick.file.name })}
-                        onClick={() => {
-                          setPicked((current) => current.filter((item) => item.key !== pick.key));
-                        }}
-                      />
-                    </Flex>
-                  ))}
-                </Flex>
-              )}
+                )}
+              </Flex>
 
               {link.nameField === "hidden" ? null : (
                 <Form.Item

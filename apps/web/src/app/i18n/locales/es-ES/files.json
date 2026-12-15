@@ -94,7 +94,6 @@
   "upload": {
     "title": "Subir archivos",
     "target": "Destino: {{path}}",
-    "drop": "Añade archivos o arrástralos aquí",
     "dropPage": "Suelta los archivos aquí para subirlos",
     "limit": "Hasta {{size}} por archivo",
     "resumable": "Los archivos grandes se suben por partes y se reanudan tras un corte de conexión",

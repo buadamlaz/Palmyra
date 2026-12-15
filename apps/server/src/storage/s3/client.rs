@@ -10,6 +10,7 @@ use aws_sdk_s3::config::{
     BehaviorVersion, Config, Credentials, Region, RequestChecksumCalculation,
     StalledStreamProtectionConfig,
 };
+#[cfg(test)]
 use aws_sdk_s3::presigning::PresigningConfig;
 use aws_smithy_runtime_api::client::connector_metadata::ConnectorMetadata;
 use aws_smithy_runtime_api::client::http::{
@@ -24,11 +25,13 @@ use tower::Service;
 use url::Url;
 
 use crate::config::StorageConfig;
-use crate::domain::secret::{Secret, REDACTED};
+#[cfg(test)]
+use crate::domain::secret::Secret;
+use crate::domain::secret::REDACTED;
 
-use super::config::{public_origin, ResolvedS3Config, S3SetupError};
+use super::config::{ResolvedS3Config, S3SetupError};
 use super::profile::ProviderProfile;
-use super::tls::{self, S3TlsConfig, S3TlsPolicy};
+use super::tls::{self, S3TlsConfig};
 
 const CREDENTIALS_PROVIDER_NAME: &str = "palmyra-static";
 pub(super) const CONNECT_TIMEOUT: Duration = Duration::from_secs(10);
@@ -56,10 +59,12 @@ impl S3Shared {
         self.resolved.force_path_style
     }
 
-    pub const fn tls_policy(&self) -> S3TlsPolicy {
+    #[cfg(test)]
+    pub const fn tls_policy(&self) -> super::tls::S3TlsPolicy {
         self.resolved.tls_policy()
     }
 
+    #[cfg(test)]
     pub const fn multipart_ttl(&self) -> Duration {
         self.resolved.multipart_ttl
     }
@@ -68,10 +73,12 @@ impl S3Shared {
         self.resolved.require_part_checksums
     }
 
+    #[cfg(test)]
     pub(crate) fn access_key(&self) -> &Secret<String> {
         &self.resolved.access_key
     }
 
+    #[cfg(test)]
     pub(crate) fn secret_key(&self) -> &Secret<String> {
         &self.resolved.secret_key
     }
@@ -104,6 +111,7 @@ impl fmt::Debug for S3Shared {
 pub struct InternalClient {
     client: aws_sdk_s3::Client,
     endpoint: Url,
+    #[cfg(test)]
     shared: Arc<S3Shared>,
 }
 
@@ -112,10 +120,12 @@ impl InternalClient {
         &self.client
     }
 
+    #[cfg(test)]
     pub fn endpoint(&self) -> &Url {
         &self.endpoint
     }
 
+    #[cfg(test)]
     pub(crate) fn shared(&self) -> &Arc<S3Shared> {
         &self.shared
     }
@@ -132,6 +142,7 @@ impl fmt::Debug for InternalClient {
 pub struct PublicSigner {
     client: aws_sdk_s3::Client,
     endpoint: Url,
+    #[cfg(test)]
     shared: Arc<S3Shared>,
 }
 
@@ -144,10 +155,12 @@ impl PublicSigner {
         &self.client
     }
 
+    #[cfg(test)]
     pub fn presigning_config(&self, ttl: Duration) -> Result<PresigningConfig, S3SetupError> {
         PresigningConfig::expires_in(ttl).map_err(|_| S3SetupError::PresigningConfiguration)
     }
 
+    #[cfg(test)]
     pub(crate) fn shared(&self) -> &Arc<S3Shared> {
         &self.shared
     }
@@ -163,6 +176,7 @@ impl fmt::Debug for PublicSigner {
 
 pub struct S3Clients {
     shared: Arc<S3Shared>,
+    #[cfg(test)]
     base: Config,
     internal: InternalClient,
     public: PublicSigner,
@@ -175,7 +189,6 @@ impl S3Clients {
         let StorageConfig::S3(s3) = storage else {
             return Ok(None);
         };
-
         let resolved = ResolvedS3Config::from_config(s3);
         if !resolved.verify_certificates {
             tracing::warn!(
@@ -205,16 +218,19 @@ impl S3Clients {
         let internal = InternalClient {
             client: client_for(&base, &shared.resolved.endpoint, &internal_tls),
             endpoint: shared.resolved.endpoint.clone(),
+            #[cfg(test)]
             shared: Arc::clone(&shared),
         };
         let public = PublicSigner {
             client: client_for(&base, &shared.resolved.public_endpoint, &public_tls),
             endpoint: shared.resolved.public_endpoint.clone(),
+            #[cfg(test)]
             shared: Arc::clone(&shared),
         };
 
         Ok(Some(Self {
             shared,
+            #[cfg(test)]
             base,
             internal,
             public,
@@ -231,6 +247,7 @@ impl S3Clients {
         &self.public
     }
 
+    #[cfg(test)]
     pub fn internal_tls(&self) -> &S3TlsConfig {
         &self.internal_tls
     }
@@ -239,14 +256,16 @@ impl S3Clients {
         &self.public_tls
     }
 
+    #[cfg(test)]
     pub fn public_origin(&self) -> Option<String> {
-        public_origin(&self.public.endpoint)
+        super::config::public_origin(&self.public.endpoint)
     }
 
     pub(crate) fn shared(&self) -> &Arc<S3Shared> {
         &self.shared
     }
 
+    #[cfg(test)]
     pub(crate) fn base_config(&self) -> &Config {
         &self.base
     }

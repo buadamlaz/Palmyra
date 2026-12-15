@@ -66,5 +66,17 @@
   "publicHeader": {
     "signIn": "Đăng nhập",
     "dashboard": "Đến bảng điều khiển"
+  },
+  "picker": {
+    "drop": "Kéo tệp hoặc thư mục vào đây",
+    "addFiles": "Thêm tệp",
+    "addFolder": "Thêm thư mục",
+    "dropHere": "Thả để thêm",
+    "title": "Tệp",
+    "clear": "Xóa tất cả",
+    "remove": "Xóa {{name}}",
+    "removeFolder": "Xóa thư mục {{name}}",
+    "summary_other": "{{n}} tệp · {{size}}",
+    "problems_other": "Không thể gửi {{n}} tệp"
   }
 }

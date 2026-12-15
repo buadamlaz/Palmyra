@@ -539,13 +539,13 @@ async fn it_jobs_backoff_jitter_bounds() {
 
     let harness = Harness::open().await;
     let registry =
-        Registry::default().register(JobKind::ImageNormalize, idempotency(), |_job| async {
+        Registry::default().register(JobKind::TusExpireStale, idempotency(), |_job| async {
             Err(anyhow::anyhow!("fixture failure"))
         });
     let dispatcher =
         harness.dispatcher(registry, Jitter::from_fn(|| u32::MAX), JobAudit::detached());
     let Enqueued::Inserted(id) = harness
-        .enqueue(&NewJob::new(JobKind::ImageNormalize, JobPayload::empty()))
+        .enqueue(&NewJob::new(JobKind::TusExpireStale, JobPayload::empty()))
         .await
     else {
         panic!("unkeyed enqueue inserts");

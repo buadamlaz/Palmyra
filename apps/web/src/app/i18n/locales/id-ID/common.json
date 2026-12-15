@@ -66,5 +66,17 @@
   "publicHeader": {
     "signIn": "Masuk",
     "dashboard": "Ke dasbor"
+  },
+  "picker": {
+    "drop": "Seret file atau folder ke sini",
+    "addFiles": "Tambah file",
+    "addFolder": "Tambah folder",
+    "dropHere": "Lepaskan untuk menambahkan",
+    "title": "File",
+    "clear": "Hapus semua",
+    "remove": "Hapus {{name}}",
+    "removeFolder": "Hapus folder {{name}}",
+    "summary_other": "{{n}} file · {{size}}",
+    "problems_other": "{{n}} file tidak dapat dikirim"
   }
 }

@@ -791,5 +791,54 @@
       "disabled": "Lösenordsinloggning är av.",
       "enabled": "Lösenordsinloggning är på."
     }
+  },
+  "backup": {
+    "title": "Säkerhetskopiering",
+    "description": "Säkerhetskopiera databasen och instansnyckeln, för hand eller enligt schema",
+    "schedule": {
+      "title": "Automatiska säkerhetskopior",
+      "description": "Palmyra tar säkerhetskopior själv och behåller de senaste.",
+      "frequency": "Frekvens",
+      "keepCount": "Säkerhetskopior att behålla",
+      "hint": "Bara automatiska säkerhetskopior räknas och tas bort (1–{{max}}). Manuella säkerhetskopior finns kvar tills du tar bort dem.",
+      "save": "Spara",
+      "saved": "Sparat"
+    },
+    "frequency": {
+      "off": "Av",
+      "daily": "Varje dag",
+      "weekly": "Varje vecka",
+      "monthly": "Varje månad"
+    },
+    "list": {
+      "title": "Säkerhetskopior",
+      "description": "Varje säkerhetskopia är en ZIP med databasen (palmyra.db) och instansnyckeln (instance.key).",
+      "create": "Säkerhetskopiera nu",
+      "empty": "Inga säkerhetskopior än",
+      "automatic": "Automatisk",
+      "manual": "Manuell",
+      "download": "Ladda ned",
+      "downloadNamed": "Ladda ned {{name}}",
+      "delete": "Ta bort",
+      "deleteNamed": "Ta bort {{name}}",
+      "location": "Sparas på servern i:",
+      "columns": {
+        "name": "Säkerhetskopia",
+        "createdAt": "Tagen",
+        "size": "Storlek",
+        "actions": "Åtgärder"
+      }
+    },
+    "restore": {
+      "title": "Skydda säkerhetskopior och återställning",
+      "contents": "En säkerhetskopia innehåller instansnyckeln som låser upp hemligheterna i databasen (tvåfaktor, SMTP och inloggningsleverantörer). Förvara den som ett lösenord.",
+      "steps": "Återställ: stoppa Palmyra, lägg palmyra.db och instance.key från ZIP-filen i datakatalogen, ta bort palmyra.db-wal och palmyra.db-shm där om de finns och starta Palmyra.",
+      "storage": "Uppladdade filer ingår inte: säkerhetskopiera lagringsmappen (eller S3-bucketen) separat."
+    },
+    "delete": {
+      "title": "Ta bort säkerhetskopia",
+      "description": "{{name}} tas bort från servern. Det går inte att ångra.",
+      "confirm": "Ta bort"
+    }
   }
 }

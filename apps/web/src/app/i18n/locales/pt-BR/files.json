@@ -94,7 +94,6 @@
   "upload": {
     "title": "Enviar arquivos",
     "target": "Destino: {{path}}",
-    "drop": "Adicione arquivos ou arraste-os para cá",
     "dropPage": "Solte os arquivos aqui para enviá-los",
     "limit": "Até {{size}} por arquivo",
     "resumable": "Arquivos grandes são enviados em partes e continuam após uma queda de conexão",

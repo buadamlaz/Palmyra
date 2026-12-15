@@ -59,10 +59,8 @@
       "expires": "Terbuka hingga {{date}}"
     },
     "drop": {
-      "title": "Letakkan file di sini atau klik untuk memilih",
       "text": "File Anda langsung dikirim ke orang yang memberi Anda tautan ini."
     },
-    "remove": "Hapus {{name}}",
     "fields": {
       "name": "Nama Anda",
       "email": "Email Anda",

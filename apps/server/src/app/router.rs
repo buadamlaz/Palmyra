@@ -22,6 +22,8 @@ use super::state::AppState;
 use crate::domain::clock::Clock;
 use crate::domain::error_code::ErrorCode;
 use crate::features::auth;
+use crate::features::backdrop;
+use crate::features::backups;
 use crate::features::branding;
 use crate::features::downloads;
 use crate::features::files;
@@ -36,7 +38,7 @@ use crate::infra::http::encoding::{
 };
 use crate::infra::http::error::ApiError;
 use crate::infra::http::extractors;
-use crate::infra::http::headers::{apply_security_headers, SecurityHeaders, SecurityPolicy};
+use crate::infra::http::headers::{apply_security_headers, SecurityHeaders};
 use crate::infra::http::idempotency::IdempotencyRoute;
 use crate::infra::http::limits::{enforce_deadline, limit_body, BodyLimit, ControlPlaneLimits};
 use crate::infra::http::panic::catch_panic;
@@ -214,7 +216,6 @@ pub struct RoutePolicy {
     auth: AuthClass,
     rate_limit: RateLimitClass,
     transport: Transport,
-    security: SecurityPolicy,
     request_log: RequestLog,
     idempotency: IdempotencyMode,
     request_content: RequestContent,
@@ -230,7 +231,6 @@ impl RoutePolicy {
             auth,
             rate_limit,
             transport,
-            security: SecurityPolicy::Default,
             request_log: RequestLog::Standard,
             idempotency: IdempotencyMode::None,
             request_content: RequestContent::Json,
@@ -248,11 +248,6 @@ impl RoutePolicy {
 
     pub const fn protocol(&self) -> ProtocolHeaders {
         self.protocol
-    }
-
-    pub const fn with_security(mut self, security: SecurityPolicy) -> Self {
-        self.security = security;
-        self
     }
 
     pub const fn with_request_log(mut self, request_log: RequestLog) -> Self {
@@ -300,10 +295,6 @@ impl RoutePolicy {
 
     pub const fn transport(&self) -> Transport {
         self.transport
-    }
-
-    pub const fn security(&self) -> SecurityPolicy {
-        self.security
     }
 
     pub const fn request_log(&self) -> RequestLog {
@@ -389,7 +380,6 @@ pub enum RouteError {
     InvalidPath { path: String },
     Duplicate { method: Method, path: String },
     BytePathWithoutOptOut { method: Method, path: String },
-    EmbedPolicyOutsideEmbedRoutes { method: Method, path: String },
     AuthClassTagDeclared { method: Method, path: String },
     IdempotencyNotApplicable { method: Method, path: String },
     AnonymousCsrfOutsidePublicSurface { method: Method, path: String },
@@ -408,10 +398,6 @@ impl fmt::Display for RouteError {
             Self::BytePathWithoutOptOut { method, path } => write!(
                 f,
                 "{method} {path} is a byte path but declares no request-body, compression or timeout opt-out"
-            ),
-            Self::EmbedPolicyOutsideEmbedRoutes { method, path } => write!(
-                f,
-                "{method} {path} declares the embed security policy outside the embed routes"
             ),
             Self::AuthClassTagDeclared { method, path } => write!(
                 f,
@@ -569,12 +555,6 @@ where
                         path: entry.path.clone(),
                     });
                 }
-                if !policy.security.permits_path(&entry.path) {
-                    errors.push(RouteError::EmbedPolicyOutsideEmbedRoutes {
-                        method: entry.method.clone(),
-                        path: entry.path.clone(),
-                    });
-                }
                 if self.entries.contains_key(&entry.key())
                     || declared
                         .iter()
@@ -603,11 +583,9 @@ where
                     ratelimit::layer::require_principal_admission(handler),
                 ),
             );
-            let mut handler = policy.request_log.apply(
-                policy
-                    .security
-                    .apply(layers.apply(handler, policy.rate_limit)),
-            );
+            let mut handler = policy
+                .request_log
+                .apply(layers.apply(handler, policy.rate_limit));
             if policy.protocol == ProtocolHeaders::Tus {
                 handler = handler.route_layer(from_fn(transfers::tus::routes::protocol_headers));
             }
@@ -690,6 +668,8 @@ pub fn application_routes() -> Routes<AppState> {
         .merge(setup::routes::routes())
         .merge(settings::routes::routes())
         .merge(settings::admin_routes::routes())
+        .merge(backups::routes::routes())
+        .merge(backdrop::routes::routes())
         .merge(transfers::routes::routes())
         .merge(transfers::s3::routes::routes())
         .merge(transfers::tus::routes::routes())
@@ -747,6 +727,7 @@ impl HttpEdge {
         }
     }
 
+    #[cfg(test)]
     pub fn rate_limits(&self) -> &Arc<RateLimiter> {
         &self.rate_limits
     }

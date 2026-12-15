@@ -55,20 +55,12 @@ impl PublicScope {
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum RateLimitPrincipal {
     Session(IdentityDigest),
-    ReverseShareGrant(IdentityDigest),
 }
 
 impl RateLimitPrincipal {
     pub fn session(stable_id: &[u8]) -> Self {
         Self::Session(IdentityDigest::derive(
             b"palmyra:ratelimit:session",
-            stable_id,
-        ))
-    }
-
-    pub fn reverse_share_grant(stable_id: &[u8]) -> Self {
-        Self::ReverseShareGrant(IdentityDigest::derive(
-            b"palmyra:ratelimit:reverse-share-grant",
             stable_id,
         ))
     }
@@ -124,7 +116,6 @@ pub fn limit_address(ip: IpAddr) -> IpAddr {
 pub enum RateLimitKey {
     ResolvedIp(IpAddr),
     SessionId(IdentityDigest),
-    ReverseShareGrant(IdentityDigest),
     MfaPendingToken(IdentityDigest),
     NormalizedAccount(IdentityDigest),
     IpAndPublicScope { ip: IpAddr, scope: PublicScope },
@@ -181,13 +172,10 @@ impl Subject {
             Dimension::ResolvedIp => Some(ip),
             Dimension::SessionOrIp => Some(match self.principal {
                 Some(RateLimitPrincipal::Session(session)) => RateLimitKey::SessionId(session),
-                Some(RateLimitPrincipal::ReverseShareGrant(_)) | None => ip,
+                None => ip,
             }),
             Dimension::SessionOrGrantOrIp => Some(match self.principal {
                 Some(RateLimitPrincipal::Session(session)) => RateLimitKey::SessionId(session),
-                Some(RateLimitPrincipal::ReverseShareGrant(grant)) => {
-                    RateLimitKey::ReverseShareGrant(grant)
-                }
                 None => ip,
             }),
             Dimension::IpAndPublicScope => Some(match self.scope {
@@ -199,7 +187,7 @@ impl Subject {
                 (None, Some(RateLimitPrincipal::Session(session))) => {
                     RateLimitKey::SessionId(session)
                 }
-                (None, Some(RateLimitPrincipal::ReverseShareGrant(_)) | None) => ip,
+                (None, None) => ip,
             }),
             Dimension::NormalizedAccount => self
                 .account
@@ -266,25 +254,11 @@ mod tests {
     }
 
     #[test]
-    fn unit_principal_identities_are_domain_separated() {
-        let session = RateLimitPrincipal::session(b"0192f3a7");
-        let grant = RateLimitPrincipal::reverse_share_grant(b"0192f3a7");
-        let (RateLimitPrincipal::Session(left), RateLimitPrincipal::ReverseShareGrant(right)) =
-            (session, grant)
-        else {
-            panic!("constructors produce their own variants");
-        };
-        assert_ne!(left, right);
-    }
-
-    #[test]
     fn unit_subject_keys_follow_dimension_fallbacks() {
         let client = ip("198.51.100.7");
         let session = RateLimitPrincipal::session(b"session-a");
-        let grant = RateLimitPrincipal::reverse_share_grant(b"grant-a");
         let anonymous = Subject::new(client);
         let signed_in = anonymous.with_principal(Some(session));
-        let uploader = anonymous.with_principal(Some(grant));
 
         assert_eq!(
             anonymous.key_for(Dimension::SessionOrIp),
@@ -293,14 +267,6 @@ mod tests {
         assert!(matches!(
             signed_in.key_for(Dimension::SessionOrIp),
             Some(RateLimitKey::SessionId(_))
-        ));
-        assert_eq!(
-            uploader.key_for(Dimension::SessionOrIp),
-            Some(RateLimitKey::ResolvedIp(client))
-        );
-        assert!(matches!(
-            uploader.key_for(Dimension::SessionOrGrantOrIp),
-            Some(RateLimitKey::ReverseShareGrant(_))
         ));
         assert_eq!(
             anonymous.key_for(Dimension::IpAndPublicScope),

@@ -68,5 +68,19 @@
   "publicHeader": {
     "signIn": "साइन इन करें",
     "dashboard": "डैशबोर्ड पर जाएँ"
+  },
+  "picker": {
+    "drop": "फ़ाइलें या फ़ोल्डर यहाँ खींचें",
+    "addFiles": "फ़ाइलें जोड़ें",
+    "addFolder": "फ़ोल्डर जोड़ें",
+    "dropHere": "जोड़ने के लिए छोड़ें",
+    "title": "फ़ाइलें",
+    "clear": "सभी हटाएँ",
+    "remove": "{{name}} हटाएँ",
+    "removeFolder": "फ़ोल्डर {{name}} हटाएँ",
+    "summary_one": "{{n}} फ़ाइल · {{size}}",
+    "summary_other": "{{n}} फ़ाइलें · {{size}}",
+    "problems_one": "{{n}} फ़ाइल भेजी नहीं जा सकती",
+    "problems_other": "{{n}} फ़ाइलें भेजी नहीं जा सकतीं"
   }
 }

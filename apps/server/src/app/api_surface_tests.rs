@@ -3393,7 +3393,7 @@ fn it_openapi_public_share_contract_exposes_no_internal_identity() {
     }
 }
 
-const REVERSE_SHARE_ROUTES: [(&str, Method, AuthClass, RateLimitClass, bool); 27] = [
+const REVERSE_SHARE_ROUTES: [(&str, Method, AuthClass, RateLimitClass, bool); 28] = [
     (
         "/api/v1/reverse-shares/{id}/invites",
         Method::GET,
@@ -3500,11 +3500,18 @@ const REVERSE_SHARE_ROUTES: [(&str, Method, AuthClass, RateLimitClass, bool); 27
         false,
     ),
     (
-        "/api/v1/received-files/{id}/copy",
+        "/api/v1/received-files/{id}/move",
         Method::POST,
         AuthClass::Authenticated,
         RateLimitClass::Write,
-        true,
+        false,
+    ),
+    (
+        "/api/v1/reverse-shares/{id}/received/move",
+        Method::POST,
+        AuthClass::Authenticated,
+        RateLimitClass::Write,
+        false,
     ),
     (
         "/api/v1/public/reverse-shares/{alias}",

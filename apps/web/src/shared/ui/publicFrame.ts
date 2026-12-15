@@ -4,8 +4,9 @@ import { createContext, type CSSProperties, useContext, useEffect } from "react"
 /**
  * The frame of the public pages (home, share and receive links) can show a
  * full-page photo behind everything. A page asks for one while it is shown;
- * the frame then dims the photo and turns its bars and cards to frosted glass,
- * so any picture stays readable.
+ * the frame then dims the photo and turns its bars to frosted glass, so any
+ * picture stays readable. An empty URL keeps the photo layout with only the
+ * dark backdrop, while the picture is still being chosen.
  */
 export interface PublicFrame {
   photo: string | null;
