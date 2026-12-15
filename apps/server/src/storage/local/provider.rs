@@ -16,12 +16,12 @@ impl LocalProvider {
     #[cfg(test)]
     pub(crate) fn temporary() -> Self {
         let root = tempfile::TempDir::new().unwrap_or_else(|error| panic!("{error}"));
-        for dir in ["storage/objects", "uploads", "branding"] {
+        for dir in ["files/objects", "files/uploads", "branding"] {
             std::fs::create_dir_all(root.path().join(dir))
                 .unwrap_or_else(|error| panic!("{error}"));
         }
-        let mut provider =
-            Self::open(root.path(), 262_144).unwrap_or_else(|error| panic!("{error}"));
+        let mut provider = Self::open(root.path(), &root.path().join("files"), 262_144)
+            .unwrap_or_else(|error| panic!("{error}"));
         provider._owned_root = Some(root);
         provider
     }

@@ -446,7 +446,7 @@ async fn it_startup_installs_local_provider_and_probes_it() {
         json(&body).get("dataPlane").is_none(),
         "local storage has no object-store data plane: {body}"
     );
-    let probes = data.path().join("storage").join("_palmyra").join("probe");
+    let probes = data.path().join("files").join("_palmyra").join("probe");
     assert!(probes.is_dir());
     assert_eq!(std::fs::read_dir(&probes).unwrap().count(), 0);
     assert_eq!(
@@ -458,7 +458,7 @@ async fn it_startup_installs_local_provider_and_probes_it() {
 #[tokio::test]
 async fn it_storage_factory_builds_one_real_provider_per_kind() {
     let data = TempDir::new().unwrap();
-    for dir in ["storage/objects", "uploads", "branding"] {
+    for dir in ["files/objects", "files/uploads", "branding"] {
         std::fs::create_dir_all(data.path().join(dir)).unwrap();
     }
     let clock = Arc::new(TestClock::new(datetime!(2026-09-25 12:00 UTC)));

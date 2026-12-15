@@ -94,6 +94,10 @@ fn config(vars: &[(&str, &str)]) -> OperatorConfig {
         .config
 }
 
+fn data_config(root: &std::path::Path) -> OperatorConfig {
+    config(&[("PALMYRA_DATA_DIR", root.to_str().unwrap())])
+}
+
 fn s3_config() -> OperatorConfig {
     config(&[
         ("PALMYRA_STORAGE_PROVIDER", "s3"),
@@ -632,12 +636,14 @@ async fn unit_shutdown_signals_share_one_path() {
 fn unit_prepare_data_orders_data_dir_before_instance_key() {
     let root = TempDir::new().unwrap();
 
-    let (data_dir, key) = prepare_data(root.path()).unwrap();
+    let (data_dir, key) = prepare_data(&data_config(root.path())).unwrap();
 
     assert_eq!(data_dir.root(), root.path());
     for relative in OWNED_DIRECTORIES {
         assert!(root.path().join(relative).is_dir(), "{relative}");
     }
+    assert!(root.path().join("files/objects").is_dir());
+    assert!(root.path().join("files/uploads").is_dir());
     assert_eq!(key.expose_secret().len(), 32);
     assert!(root.path().join(INSTANCE_KEY_FILE).is_file());
     assert!(!root.path().join("palmyra.db").exists());
@@ -648,7 +654,7 @@ fn unit_prepare_data_stops_before_key_when_data_dir_fails() {
     let parent = TempDir::new().unwrap();
     let missing = parent.path().join("data");
 
-    let error = prepare_data(&missing).unwrap_err();
+    let error = prepare_data(&data_config(&missing)).unwrap_err();
 
     assert_eq!(error.code(), Some(STARTUP_DATA_DIR_NOT_WRITABLE));
     assert_eq!(error.exit_code(), 78);
@@ -663,7 +669,7 @@ fn unit_prepare_data_stops_before_key_when_data_dir_fails() {
         std::os::unix::fs::PermissionsExt::from_mode(0o500),
     )
     .unwrap();
-    let error = prepare_data(readonly.path()).unwrap_err();
+    let error = prepare_data(&data_config(readonly.path())).unwrap_err();
     std::fs::set_permissions(
         readonly.path(),
         std::os::unix::fs::PermissionsExt::from_mode(0o700),
@@ -683,7 +689,7 @@ fn unit_prepare_data_rejects_invalid_key_after_validating_tree() {
     )
     .unwrap();
 
-    let error = prepare_data(root.path()).unwrap_err();
+    let error = prepare_data(&data_config(root.path())).unwrap_err();
 
     assert_eq!(error.code(), Some(STARTUP_INSTANCE_KEY_INVALID));
     assert_eq!(error.exit_code(), 78);
@@ -691,7 +697,7 @@ fn unit_prepare_data_rejects_invalid_key_after_validating_tree() {
         error,
         StartupError::InstanceKey(InstanceKeyError::Invalid { .. })
     ));
-    assert!(root.path().join("storage/objects").is_dir());
+    assert!(root.path().join("files/objects").is_dir());
     assert_eq!(
         std::fs::metadata(root.path().join(INSTANCE_KEY_FILE))
             .unwrap()
@@ -703,7 +709,7 @@ fn unit_prepare_data_rejects_invalid_key_after_validating_tree() {
 #[test]
 fn unit_startup_failure_is_one_line_with_code() {
     let error = StartupError::DataDir(DataDirError {
-        path: "/data/storage/objects".into(),
+        path: "/files/objects".into(),
         operation: DataDirOperation::Create,
         cause: DataDirCause::Io(io::Error::from(io::ErrorKind::ReadOnlyFilesystem)),
         identity: super::data_dir::ProcessIdentity {
@@ -711,14 +717,15 @@ fn unit_startup_failure_is_one_line_with_code() {
             gid: 10001,
         },
         observed: None,
-        data_root: false,
+        volume: super::data_dir::Volume::Files,
+        root: false,
     });
 
     let mut out = Vec::new();
     write_startup_failure(&mut out, &error).unwrap();
     let line = String::from_utf8(out).unwrap();
 
-    assert!(line.starts_with("FATAL: STARTUP_DATA_DIR_NOT_WRITABLE: Palmyra cannot use /data/storage/objects (operation: create;"));
+    assert!(line.starts_with("FATAL: STARTUP_DATA_DIR_NOT_WRITABLE: Palmyra cannot use /files/objects (operation: create;"));
     assert!(line.contains("running as uid=10001 gid=10001"));
     assert!(line.contains("remove `:ro`"));
     assert_eq!(line.matches('\n').count(), 1);
@@ -728,7 +735,7 @@ fn unit_startup_failure_is_one_line_with_code() {
 #[test]
 fn unit_startup_error_log_is_structured() {
     let error = StartupError::DataDir(DataDirError {
-        path: "/data/uploads".into(),
+        path: "/files/uploads".into(),
         operation: DataDirOperation::Fsync,
         cause: DataDirCause::Io(io::Error::from(io::ErrorKind::StorageFull)),
         identity: super::data_dir::ProcessIdentity {
@@ -741,7 +748,8 @@ fn unit_startup_error_log_is_structured() {
             gid: 0,
             mode: 0o755,
         }),
-        data_root: false,
+        volume: super::data_dir::Volume::Files,
+        root: false,
     });
 
     let (_, lines) = captured(|| error.log());
@@ -750,7 +758,7 @@ fn unit_startup_error_log_is_structured() {
     let line = &lines[0];
     assert_eq!(line["level"], "ERROR");
     assert_eq!(line["startup_error"], STARTUP_DATA_DIR_NOT_WRITABLE);
-    assert_eq!(line["path"], "/data/uploads");
+    assert_eq!(line["path"], "/files/uploads");
     assert_eq!(line["operation"], "fsync");
     assert_eq!(line["uid"], 1000);
     assert_eq!(line["observed_parent"], false);

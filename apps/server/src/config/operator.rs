@@ -1,7 +1,7 @@
 use std::collections::BTreeMap;
 use std::ffi::OsString;
 use std::net::IpAddr;
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 use std::time::Duration;
 
 use figment::value::{Dict, Map, Value};
@@ -23,6 +23,7 @@ pub enum Variable {
     Port,
     BaseUrl,
     DataDir,
+    FilesDir,
     TrustProxy,
     LanAccess,
     LogLevel,
@@ -52,11 +53,12 @@ pub enum Variable {
 }
 
 impl Variable {
-    pub const ALL: [Self; 30] = [
+    pub const ALL: [Self; 31] = [
         Self::Host,
         Self::Port,
         Self::BaseUrl,
         Self::DataDir,
+        Self::FilesDir,
         Self::TrustProxy,
         Self::LanAccess,
         Self::LogLevel,
@@ -91,6 +93,7 @@ impl Variable {
             Self::Port => "PALMYRA_PORT",
             Self::BaseUrl => "PALMYRA_BASE_URL",
             Self::DataDir => "PALMYRA_DATA_DIR",
+            Self::FilesDir => "PALMYRA_FILES_DIR",
             Self::TrustProxy => "PALMYRA_TRUST_PROXY",
             Self::LanAccess => "PALMYRA_LAN_ACCESS",
             Self::LogLevel => "PALMYRA_LOG_LEVEL",
@@ -162,6 +165,7 @@ pub struct OperatorConfig {
     pub port: u16,
     pub base_url: PublicBaseUrl,
     pub data_dir: PathBuf,
+    pub files_dir: FilesDir,
     pub trust_proxy: TrustProxy,
     /// `PALMYRA_LAN_ACCESS`: when set, decides local network access over the
     /// stored setting, the way out after turning it off by mistake.
@@ -178,6 +182,45 @@ pub struct OperatorConfig {
     pub upload_buffer_bytes: u32,
     pub max_concurrent_transfers: u16,
     pub setup_default_language: Option<String>,
+}
+
+/// Where uploaded files live. `PALMYRA_FILES_DIR` puts them on their own
+/// volume, so a large disk can hold the files while the database stays on a
+/// fast one; unset, they live in `files` inside the data directory.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct FilesDir {
+    pub path: PathBuf,
+    /// Set by the operator: then the directory is a mounted volume and must
+    /// already exist, the same rule as for the data directory.
+    pub configured: bool,
+}
+
+impl FilesDir {
+    pub const DEFAULT_NAME: &str = "files";
+
+    pub(super) fn resolve(configured: Option<PathBuf>, data_dir: &Path) -> Self {
+        match configured {
+            Some(path) => Self {
+                path,
+                configured: true,
+            },
+            None => Self {
+                path: data_dir.join(Self::DEFAULT_NAME),
+                configured: false,
+            },
+        }
+    }
+}
+
+impl OperatorConfig {
+    /// The files directory, when files are kept on local disk; with S3 they
+    /// live in the bucket and no files directory is used.
+    pub const fn local_files_dir(&self) -> Option<&FilesDir> {
+        match self.storage {
+            StorageConfig::Local => Some(&self.files_dir),
+            StorageConfig::S3(_) => None,
+        }
+    }
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -399,7 +442,7 @@ pub(super) mod tests {
     use std::time::Duration;
 
     use super::{
-        ConfigWarning, EnvironmentSource, LoadedConfig, LogFormat, OperatorConfig,
+        ConfigWarning, EnvironmentSource, FilesDir, LoadedConfig, LogFormat, OperatorConfig,
         PublicBaseUrlSource, S3Profile, S3TlsVerification, SqliteSynchronous, StorageConfig,
         TrustProxy, Variable,
     };
@@ -453,6 +496,13 @@ pub(super) mod tests {
         assert_eq!(config.base_url.url().as_str(), "http://localhost:5487/");
         assert_eq!(config.base_url.source(), PublicBaseUrlSource::Defaulted);
         assert_eq!(config.data_dir, PathBuf::from("/data"));
+        assert_eq!(
+            config.files_dir,
+            FilesDir {
+                path: PathBuf::from("/data/files"),
+                configured: false
+            }
+        );
         assert_eq!(config.trust_proxy, TrustProxy::Auto);
         assert_eq!(config.log_level, "info");
         assert_eq!(config.log_format, LogFormat::Json);
@@ -520,6 +570,7 @@ pub(super) mod tests {
                 ("PALMYRA_MAX_CONCURRENT_TRANSFERS", "2"),
                 ("PALMYRA_STORAGE_ORPHAN_REAP", "true"),
                 ("PALMYRA_DEFAULT_LANGUAGE", "pt-BR"),
+                ("PALMYRA_FILES_DIR", "/mnt/disk2/palmyra"),
             ],
         );
         let LoadedConfig { config, warnings } = load_owned(vars).unwrap();
@@ -532,6 +583,13 @@ pub(super) mod tests {
         );
         assert_eq!(config.base_url.source(), PublicBaseUrlSource::Configured);
         assert_eq!(config.data_dir, PathBuf::from("/srv/palmyra"));
+        assert_eq!(
+            config.files_dir,
+            FilesDir {
+                path: PathBuf::from("/mnt/disk2/palmyra"),
+                configured: true
+            }
+        );
         assert_eq!(
             config.trust_proxy,
             TrustProxy::AllowList(vec![
@@ -803,6 +861,7 @@ pub(super) mod tests {
                 "PALMYRA_PORT",
                 "PALMYRA_BASE_URL",
                 "PALMYRA_DATA_DIR",
+                "PALMYRA_FILES_DIR",
                 "PALMYRA_TRUST_PROXY",
                 "PALMYRA_LAN_ACCESS",
                 "PALMYRA_LOG_LEVEL",

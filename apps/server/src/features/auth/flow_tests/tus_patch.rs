@@ -60,7 +60,7 @@ pub(super) async fn head_offset(stack: &Stack, member: &Member, id: &str) -> u64
 fn blob_path(stack: &Stack, id: &str) -> std::path::PathBuf {
     stack
         .data_dir
-        .join("uploads")
+        .join("files/uploads")
         .join(id.replace('-', ""))
         .join("blob")
 }

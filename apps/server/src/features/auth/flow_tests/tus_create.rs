@@ -796,7 +796,7 @@ async fn it_tus_create_recovers_from_staging_and_database_failures() {
         "the retry heals staging"
     );
 
-    std::fs::remove_dir_all(root.path().join("uploads").join(id.replace('-', ""))).unwrap();
+    std::fs::remove_dir_all(root.path().join("files/uploads").join(id.replace('-', ""))).unwrap();
     let head = stack
         .tus_send(TusReq::new(Method::HEAD, &format!("{TUS}/{id}"), &alice))
         .await;

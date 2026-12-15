@@ -328,11 +328,13 @@ impl Stack {
             email.clone(),
         );
         let (downloads, local_provider) = {
-            for dir in ["storage/objects", "uploads", "branding"] {
+            for dir in ["files/objects", "files/uploads", "branding"] {
                 std::fs::create_dir_all(root.join(dir)).unwrap();
             }
-            let provider: Arc<dyn crate::storage::provider::StorageProvider> =
-                Arc::new(crate::storage::local::LocalProvider::open(root, 262_144).unwrap());
+            let provider: Arc<dyn crate::storage::provider::StorageProvider> = Arc::new(
+                crate::storage::local::LocalProvider::open(root, &root.join("files"), 262_144)
+                    .unwrap(),
+            );
             (
                 crate::features::downloads::DownloadService::new(
                     pools.clone(),

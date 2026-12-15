@@ -106,7 +106,7 @@ impl Rig {
     }
 
     fn object_path(&self, key: &str) -> std::path::PathBuf {
-        self.owner.data_dir.join("storage").join(key)
+        self.owner.data_dir.join("files").join(key)
     }
 
     async fn stored_path(&self, file: &str) -> Result<std::path::PathBuf> {

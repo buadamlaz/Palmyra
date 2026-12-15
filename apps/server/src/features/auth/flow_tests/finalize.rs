@@ -300,7 +300,7 @@ impl Rig {
     }
 
     pub(super) async fn final_path(&self, item: &str) -> std::path::PathBuf {
-        self.root.join("storage").join(self.final_key(item).await)
+        self.root.join("files").join(self.final_key(item).await)
     }
 
     pub(super) fn staging_exists(&self, upload: &str) -> bool {

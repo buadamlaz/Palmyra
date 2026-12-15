@@ -575,7 +575,10 @@ async fn it_cli_jobs_run_once_drains_a_folder_deletion_and_erases_its_blobs() ->
 
     let root = DataRoot::new("palmyra-cli-delete-tree-")?;
     assert_success(&root.palmyra(&["migrate"])?);
-    let blobs = root.data.join("storage/objects/00/00");
+    // The first run marks the files directory while the database lists no
+    // files, the way the first server start does.
+    assert_success(&root.palmyra(&["jobs", "run-once", "--kind", "folders.delete_tree"])?);
+    let blobs = root.data.join("files/objects/00/00");
     fs::create_dir_all(&blobs)?;
 
     let mut connection = open_writer(&root.database()).await?;

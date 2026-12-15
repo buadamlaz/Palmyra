@@ -202,7 +202,7 @@ pub async fn seed_local_file(
 ) -> Result<Seeded> {
     let oid = Uuid::now_v7().simple().to_string();
     let key = format!("objects/{}/{}/{oid}", &oid[..2], &oid[2..4]);
-    let path = data_dir.join("storage").join(&key);
+    let path = data_dir.join("files").join(&key);
     std::fs::create_dir_all(path.parent().context("object directory")?)?;
     std::fs::write(&path, bytes)?;
     let object_id = Uuid::now_v7().to_string();

@@ -33,7 +33,6 @@ use super::error::StorageError;
 use super::provider::{Capacity, ObjectStat};
 use crate::domain::clock::{Clock, SystemClock};
 
-const STORAGE_DIR: &str = "storage";
 const OBJECTS_DIR: &str = "objects";
 const UPLOADS_DIR: &str = "uploads";
 const BRANDING_DIR: &str = "branding";
@@ -285,12 +284,19 @@ pub struct LocalProvider {
 }
 
 impl LocalProvider {
-    pub fn open(data_dir: &Path, buffer_bytes: u32) -> Result<Self, StorageError> {
-        Self::with_ops(data_dir, buffer_bytes, Box::new(SystemOps))
+    /// Files and uploads in progress live under `files_dir`; the brand images
+    /// stay in the data directory next to the database.
+    pub fn open(
+        data_dir: &Path,
+        files_dir: &Path,
+        buffer_bytes: u32,
+    ) -> Result<Self, StorageError> {
+        Self::with_ops(data_dir, files_dir, buffer_bytes, Box::new(SystemOps))
     }
 
     fn with_ops(
         data_dir: &Path,
+        files_dir: &Path,
         buffer_bytes: u32,
         ops: Box<dyn FsOps>,
     ) -> Result<Self, StorageError> {
@@ -300,12 +306,12 @@ impl LocalProvider {
             .ok_or_else(|| {
                 StorageError::Config("the upload buffer must hold at least one byte".to_owned())
             })?;
-        let storage = open_root(data_dir, STORAGE_DIR)?;
+        let storage = open_root(files_dir, ".")?;
         let objects = open_dir(storage.as_fd(), OBJECTS_DIR)?;
         Ok(Self {
             storage,
             objects,
-            uploads: open_root(data_dir, UPLOADS_DIR)?,
+            uploads: open_root(files_dir, UPLOADS_DIR)?,
             branding: open_root(data_dir, BRANDING_DIR)?,
             buffer_bytes,
             reflink: AtomicU8::new(REFLINK_UNKNOWN),
@@ -350,8 +356,8 @@ impl std::fmt::Debug for LocalProvider {
     }
 }
 
-fn open_root(data_dir: &Path, name: &str) -> Result<OwnedFd, StorageError> {
-    let canonical = std::fs::canonicalize(data_dir.join(name))?;
+fn open_root(parent: &Path, name: &str) -> Result<OwnedFd, StorageError> {
+    let canonical = std::fs::canonicalize(parent.join(name))?;
     rustix::fs::open(
         &canonical,
         OFlags::RDONLY | OFlags::DIRECTORY | OFlags::NOFOLLOW | OFlags::CLOEXEC,

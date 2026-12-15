@@ -369,7 +369,10 @@ async fn it_staging_removal_failures_stay_retryable_and_are_never_marked_early()
     assert_eq!(io.staging_failed, 1, "{io:?}");
     assert!(tus_marker(&rig, &upload.id).await.1.is_none());
 
-    let directory = rig.root.join("uploads").join(upload.id.replace('-', ""));
+    let directory = rig
+        .root
+        .join("files/uploads")
+        .join(upload.id.replace('-', ""));
     std::fs::write(directory.join("stray.tmp"), b"left behind").unwrap();
     let partial = pass(&rig).await;
     assert_eq!(
@@ -399,7 +402,7 @@ async fn it_missing_staging_pieces_count_as_removed() {
     let blobless = start_upload(&rig, "a.bin", 500, 100).await;
     let hintless = start_upload(&rig, "b.bin", 500, 100).await;
     let dirless = start_upload(&rig, "c.bin", 500, 100).await;
-    let root = rig.root.join("uploads");
+    let root = rig.root.join("files/uploads");
     std::fs::remove_file(root.join(blobless.id.replace('-', "")).join("blob")).unwrap();
     std::fs::remove_file(root.join(hintless.id.replace('-', "")).join("meta.json")).unwrap();
     std::fs::remove_dir_all(root.join(dirless.id.replace('-', ""))).unwrap();
@@ -509,12 +512,15 @@ async fn it_staging_removal_stays_inside_the_canonical_upload_directory() {
     let outside = rig.root.join("outside");
     std::fs::create_dir_all(&outside).unwrap();
     std::fs::write(outside.join("precious.txt"), b"do not delete").unwrap();
-    let decoy = rig.root.join("uploads").join("not-an-upload-id");
+    let decoy = rig.root.join("files/uploads").join("not-an-upload-id");
     std::fs::create_dir_all(&decoy).unwrap();
     std::fs::write(decoy.join("keep.txt"), b"keep").unwrap();
 
     let linked = start_upload(&rig, "linked.bin", 500, 100).await;
-    let linked_dir = rig.root.join("uploads").join(linked.id.replace('-', ""));
+    let linked_dir = rig
+        .root
+        .join("files/uploads")
+        .join(linked.id.replace('-', ""));
     std::fs::remove_dir_all(&linked_dir).unwrap();
     std::os::unix::fs::symlink(&outside, &linked_dir).unwrap();
 
@@ -530,7 +536,7 @@ async fn it_staging_removal_stays_inside_the_canonical_upload_directory() {
     assert!(decoy.join("keep.txt").exists());
     assert!(!rig
         .root
-        .join("uploads")
+        .join("files/uploads")
         .join(upload.id.replace('-', ""))
         .exists());
 }

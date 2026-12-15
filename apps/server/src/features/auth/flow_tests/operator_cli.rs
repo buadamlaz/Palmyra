@@ -807,7 +807,7 @@ async fn it_cli_recovery_refuses_while_instance_lock_held() {
     );
     stack.stop().await;
 
-    let data_dir = DataDir::prepare(root.path()).unwrap();
+    let data_dir = DataDir::prepare(root.path(), None).unwrap();
     let (server, _) = InstanceLock::acquire(data_dir.root(), &clock).unwrap();
     let (recovered, recover_output) = run_recover(root.path(), &clock, "ada").await;
     let (reset, reset_output) = run_reset(root.path(), &clock, ada).await;

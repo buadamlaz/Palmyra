@@ -533,14 +533,14 @@ impl Stack {
         use std::io::Read as _;
         let path = self
             .data_dir
-            .join("uploads")
+            .join("files/uploads")
             .join(id.replace('-', ""))
             .join("meta.json");
         std::io::read_to_string(std::fs::File::open(path).unwrap().take(8_192)).unwrap()
     }
 
     pub(super) fn staging_dirs(&self) -> Vec<String> {
-        let mut names: Vec<String> = std::fs::read_dir(self.data_dir.join("uploads"))
+        let mut names: Vec<String> = std::fs::read_dir(self.data_dir.join("files/uploads"))
             .map(|entries| {
                 entries
                     .map(|entry| entry.unwrap().file_name().to_string_lossy().into_owned())
@@ -554,7 +554,7 @@ impl Stack {
     pub(super) fn staged_bytes(&self, id: &str) -> Option<Vec<u8>> {
         let path = self
             .data_dir
-            .join("uploads")
+            .join("files/uploads")
             .join(id.replace('-', ""))
             .join("blob");
         use std::io::Read as _;

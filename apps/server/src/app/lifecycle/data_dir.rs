@@ -6,6 +6,8 @@ use std::path::{Path, PathBuf};
 
 use rustix::fs::{Mode, RawMode};
 
+use crate::config::FilesDir;
+
 pub const STARTUP_DATA_DIR_NOT_WRITABLE: &str = "STARTUP_DATA_DIR_NOT_WRITABLE";
 pub const STARTUP_UPLOADS_STORAGE_CROSS_DEVICE: &str = "STARTUP_UPLOADS_STORAGE_CROSS_DEVICE";
 
@@ -13,16 +15,28 @@ pub const PROCESS_UMASK: RawMode = 0o027;
 pub const OWNED_DIRECTORY_MODE: u32 = 0o750;
 const PROBE_FILE_MODE: u32 = 0o600;
 
-pub const OWNED_DIRECTORIES: [&str; 6] = [
-    "storage",
-    "storage/objects",
-    "uploads",
-    "branding",
-    "runtime",
-    "backup",
-];
+pub const OWNED_DIRECTORIES: [&str; 3] = ["branding", "runtime", "backup"];
+/// Inside the files directory: finished files, and uploads still arriving.
+/// Both stay on one volume so a finished upload moves into place by rename.
+pub const FILES_DIRECTORIES: [&str; 2] = ["objects", "uploads"];
 const UPLOADS: &str = "uploads";
-const OBJECTS: &str = "storage/objects";
+const OBJECTS: &str = "objects";
+
+/// Which of the two volumes a path belongs to, for the operator's hint.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Volume {
+    Data,
+    Files,
+}
+
+impl Volume {
+    pub const fn variable(self) -> &'static str {
+        match self {
+            Self::Data => "PALMYRA_DATA_DIR",
+            Self::Files => "PALMYRA_FILES_DIR",
+        }
+    }
+}
 
 const PROBE_PREFIX: &str = ".palmyra-write-test-";
 const PROBE_PAYLOAD: &[u8] = b"palmyra write probe";
@@ -89,7 +103,9 @@ pub struct DataDirError {
     pub cause: DataDirCause,
     pub identity: ProcessIdentity,
     pub observed: Option<ObservedPath>,
-    pub(super) data_root: bool,
+    pub(super) volume: Volume,
+    /// The path is the volume's own root, not a folder Palmyra makes in it.
+    pub(super) root: bool,
 }
 
 impl DataDirError {
@@ -97,7 +113,13 @@ impl DataDirError {
         STARTUP_DATA_DIR_NOT_WRITABLE
     }
 
-    fn new(path: &Path, operation: DataDirOperation, cause: DataDirCause, data_root: bool) -> Self {
+    fn new(
+        path: &Path,
+        operation: DataDirOperation,
+        cause: DataDirCause,
+        volume: Volume,
+        root: bool,
+    ) -> Self {
         let observed =
             observe(path, false).or_else(|| path.parent().and_then(|parent| observe(parent, true)));
         Self {
@@ -106,14 +128,16 @@ impl DataDirError {
             cause,
             identity: ProcessIdentity::effective(),
             observed,
-            data_root,
+            volume,
+            root,
         }
     }
 
     fn hint(&self) -> String {
         let ProcessIdentity { uid, gid } = self.identity;
+        let variable = self.volume.variable();
         let ownership = format!(
-            "fix ownership on the host once, for example `chown -R {uid}:{gid} <host directory mounted at PALMYRA_DATA_DIR>`, or run the container as the owning user with Docker `user:`; Palmyra never changes ownership itself"
+            "fix ownership on the host once, for example `chown -R {uid}:{gid} <host directory mounted at {variable}>`, or run the container as the owning user with Docker `user:`; Palmyra never changes ownership itself"
         );
         match &self.cause {
             DataDirCause::NotADirectory => format!("{} must be a directory", self.path.display()),
@@ -121,9 +145,9 @@ impl DataDirError {
                 "the filesystem returned different bytes than were written; check the volume and its storage stack".to_owned()
             }
             DataDirCause::Io(error) => match error.kind() {
-                io::ErrorKind::NotFound if self.data_root => {
-                    "PALMYRA_DATA_DIR does not exist; the persistent volume is probably not mounted. Palmyra never creates the data directory itself".to_owned()
-                }
+                io::ErrorKind::NotFound if self.root => format!(
+                    "{variable} does not exist; its volume is probably not mounted. Palmyra never creates this directory itself"
+                ),
                 io::ErrorKind::ReadOnlyFilesystem => {
                     "the volume is mounted read-only; remove `:ro` from the mount".to_owned()
                 }
@@ -190,6 +214,7 @@ pub struct CrossDevice {
 #[derive(Debug)]
 pub struct DataDir {
     root: PathBuf,
+    files: Option<PathBuf>,
     cross_device: Option<CrossDevice>,
 }
 
@@ -198,16 +223,23 @@ impl DataDir {
         &self.root
     }
 
+    /// The files directory, when files are kept on local disk.
+    pub fn files(&self) -> Option<&Path> {
+        self.files.as_deref()
+    }
+
     pub const fn cross_device(&self) -> Option<CrossDevice> {
         self.cross_device
     }
 
-    pub fn prepare(root: &Path) -> Result<Self, DataDirError> {
-        Self::prepare_with(root, device_id)
+    /// `files` is `None` when files live in S3: then no files directory is used.
+    pub fn prepare(root: &Path, files: Option<&FilesDir>) -> Result<Self, DataDirError> {
+        Self::prepare_with(root, files, device_id)
     }
 
     pub fn prepare_with(
         root: &Path,
+        files: Option<&FilesDir>,
         device_of: impl Fn(&Path) -> io::Result<u64>,
     ) -> Result<Self, DataDirError> {
         let probe_id = probe_id().map_err(|error| {
@@ -215,20 +247,41 @@ impl DataDir {
                 root,
                 DataDirOperation::Create,
                 DataDirCause::Io(error),
+                Volume::Data,
                 true,
             )
         })?;
 
-        require_directory(root, true)?;
-        probe(root, &probe_id, true)?;
+        require_directory(root, Volume::Data, true)?;
+        probe(root, &probe_id, Volume::Data, true)?;
         for relative in OWNED_DIRECTORIES {
             let path = root.join(relative);
-            ensure_directory(&path)?;
-            probe(&path, &probe_id, false)?;
+            ensure_directory(&path, Volume::Data)?;
+            probe(&path, &probe_id, Volume::Data, false)?;
         }
 
-        let uploads = root.join(UPLOADS);
-        let objects = root.join(OBJECTS);
+        let Some(files) = files else {
+            return Ok(Self {
+                root: root.to_path_buf(),
+                files: None,
+                cross_device: None,
+            });
+        };
+        let files_root = &files.path;
+        if files.configured {
+            require_directory(files_root, Volume::Files, true)?;
+        } else {
+            ensure_directory(files_root, Volume::Files)?;
+        }
+        probe(files_root, &probe_id, Volume::Files, true)?;
+        for relative in FILES_DIRECTORIES {
+            let path = files_root.join(relative);
+            ensure_directory(&path, Volume::Files)?;
+            probe(&path, &probe_id, Volume::Files, false)?;
+        }
+
+        let uploads = files_root.join(UPLOADS);
+        let objects = files_root.join(OBJECTS);
         let uploads_device =
             device_of(&uploads).map_err(|error| metadata_failed(&uploads, error))?;
         let objects_device =
@@ -236,6 +289,7 @@ impl DataDir {
 
         Ok(Self {
             root: root.to_path_buf(),
+            files: Some(files_root.clone()),
             cross_device: (uploads_device != objects_device).then_some(CrossDevice {
                 uploads_device,
                 objects_device,
@@ -257,6 +311,7 @@ fn metadata_failed(path: &Path, error: io::Error) -> DataDirError {
         path,
         DataDirOperation::Metadata,
         DataDirCause::Io(error),
+        Volume::Files,
         false,
     )
 }
@@ -274,37 +329,40 @@ fn observe(path: &Path, parent: bool) -> Option<ObservedPath> {
     })
 }
 
-fn require_directory(path: &Path, root: bool) -> Result<(), DataDirError> {
+fn require_directory(path: &Path, volume: Volume, root: bool) -> Result<(), DataDirError> {
     match fs::metadata(path) {
         Ok(metadata) if metadata.is_dir() => Ok(()),
         Ok(_) => Err(DataDirError::new(
             path,
             DataDirOperation::Metadata,
             DataDirCause::NotADirectory,
+            volume,
             root,
         )),
         Err(error) => Err(DataDirError::new(
             path,
             DataDirOperation::Metadata,
             DataDirCause::Io(error),
+            volume,
             root,
         )),
     }
 }
 
-fn ensure_directory(path: &Path) -> Result<(), DataDirError> {
+fn ensure_directory(path: &Path, volume: Volume) -> Result<(), DataDirError> {
     match fs::symlink_metadata(path) {
-        Ok(_) => require_directory(path, false),
+        Ok(_) => require_directory(path, volume, false),
         Err(error) if error.kind() == io::ErrorKind::NotFound => {
             match DirBuilder::new().mode(OWNED_DIRECTORY_MODE).create(path) {
                 Ok(()) => Ok(()),
                 Err(error) if error.kind() == io::ErrorKind::AlreadyExists => {
-                    require_directory(path, false)
+                    require_directory(path, volume, false)
                 }
                 Err(error) => Err(DataDirError::new(
                     path,
                     DataDirOperation::Mkdir,
                     DataDirCause::Io(error),
+                    volume,
                     false,
                 )),
             }
@@ -313,14 +371,15 @@ fn ensure_directory(path: &Path) -> Result<(), DataDirError> {
             path,
             DataDirOperation::Metadata,
             DataDirCause::Io(error),
+            volume,
             false,
         )),
     }
 }
 
-fn probe(dir: &Path, probe_id: &str, root: bool) -> Result<(), DataDirError> {
+fn probe(dir: &Path, probe_id: &str, volume: Volume, root: bool) -> Result<(), DataDirError> {
     let path = dir.join(format!("{PROBE_PREFIX}{probe_id}"));
-    let failed = |operation, cause| DataDirError::new(dir, operation, cause, root);
+    let failed = |operation, cause| DataDirError::new(dir, operation, cause, volume, root);
 
     let file = OpenOptions::new()
         .read(true)
@@ -367,7 +426,7 @@ mod tests {
     use std::fs::{self, Permissions};
     use std::io;
     use std::os::unix::fs::{MetadataExt, PermissionsExt};
-    use std::path::Path;
+    use std::path::{Path, PathBuf};
     use std::sync::Mutex;
 
     use rstest::rstest;
@@ -375,8 +434,24 @@ mod tests {
 
     use super::{
         apply_process_umask, DataDir, DataDirCause, DataDirOperation, ProcessIdentity,
-        OWNED_DIRECTORIES, PROBE_PREFIX, PROCESS_UMASK, STARTUP_DATA_DIR_NOT_WRITABLE,
+        FILES_DIRECTORIES, OWNED_DIRECTORIES, PROBE_PREFIX, PROCESS_UMASK,
+        STARTUP_DATA_DIR_NOT_WRITABLE,
     };
+    use crate::config::FilesDir;
+
+    fn files_in(root: &Path) -> FilesDir {
+        FilesDir {
+            path: root.join(FilesDir::DEFAULT_NAME),
+            configured: false,
+        }
+    }
+
+    fn configured(path: PathBuf) -> FilesDir {
+        FilesDir {
+            path,
+            configured: true,
+        }
+    }
 
     fn is_root() -> bool {
         rustix::process::geteuid().is_root()
@@ -409,20 +484,81 @@ mod tests {
         expected
     }
 
+    fn files_tree() -> Vec<String> {
+        let mut expected: Vec<String> = FILES_DIRECTORIES.iter().map(|d| (*d).to_owned()).collect();
+        expected.sort();
+        expected
+    }
+
+    fn full_tree() -> Vec<String> {
+        let mut expected = owned_tree();
+        expected.push(FilesDir::DEFAULT_NAME.to_owned());
+        expected.extend(
+            files_tree()
+                .iter()
+                .map(|dir| format!("{}/{dir}", FilesDir::DEFAULT_NAME)),
+        );
+        expected.sort();
+        expected
+    }
+
     #[test]
     fn unit_data_dir_creates_owned_tree_and_leaves_no_probe() {
         let root = TempDir::new().unwrap();
 
-        let data_dir = DataDir::prepare(root.path()).unwrap();
+        let data_dir = DataDir::prepare(root.path(), Some(&files_in(root.path()))).unwrap();
 
         assert_eq!(data_dir.root(), root.path());
-        assert_eq!(tree(root.path()), owned_tree());
+        assert_eq!(
+            data_dir.files(),
+            Some(root.path().join(FilesDir::DEFAULT_NAME).as_path())
+        );
+        assert_eq!(tree(root.path()), full_tree());
         assert_eq!(data_dir.cross_device(), None);
-        for relative in OWNED_DIRECTORIES {
-            let metadata = fs::metadata(root.path().join(relative)).unwrap();
+        for relative in full_tree() {
+            let metadata = fs::metadata(root.path().join(&relative)).unwrap();
             assert!(metadata.is_dir());
             assert_eq!(metadata.mode() & 0o7027, 0, "{relative}");
         }
+    }
+
+    #[test]
+    fn unit_data_dir_without_local_files_makes_no_files_directory() {
+        let root = TempDir::new().unwrap();
+
+        let data_dir = DataDir::prepare(root.path(), None).unwrap();
+
+        assert_eq!(data_dir.files(), None);
+        assert_eq!(tree(root.path()), owned_tree());
+    }
+
+    #[test]
+    fn unit_data_dir_configured_files_directory_holds_the_files() {
+        let root = TempDir::new().unwrap();
+        let disk = TempDir::new().unwrap();
+
+        let data_dir =
+            DataDir::prepare(root.path(), Some(&configured(disk.path().to_path_buf()))).unwrap();
+
+        assert_eq!(data_dir.files(), Some(disk.path()));
+        assert_eq!(tree(root.path()), owned_tree());
+        assert_eq!(tree(disk.path()), files_tree());
+    }
+
+    #[test]
+    fn unit_data_dir_missing_configured_files_directory_is_not_created() {
+        let root = TempDir::new().unwrap();
+        let parent = TempDir::new().unwrap();
+        let files = parent.path().join("files");
+
+        let error = DataDir::prepare(root.path(), Some(&configured(files.clone()))).unwrap_err();
+
+        assert_eq!(error.path, files);
+        assert_eq!(error.operation, DataDirOperation::Metadata);
+        assert!(error
+            .to_string()
+            .contains("PALMYRA_FILES_DIR does not exist"));
+        assert!(!files.exists());
     }
 
     #[test]
@@ -434,15 +570,16 @@ mod tests {
         fs::write(root.path().join(".palmyra-write-test-1"), b"stale").unwrap();
         fs::create_dir(root.path().join("minio-data")).unwrap();
 
-        DataDir::prepare(root.path()).unwrap();
-        DataDir::prepare(root.path()).unwrap();
+        DataDir::prepare(root.path(), Some(&files_in(root.path()))).unwrap();
+        DataDir::prepare(root.path(), Some(&files_in(root.path()))).unwrap();
 
-        let mut expected = owned_tree();
+        let mut expected = full_tree();
         expected.extend(
             [
                 ".palmyra-write-test-1",
                 "minio-data",
                 "palmyra.db",
+                "uploads",
                 "uploads/0192",
                 "uploads/0192/blob",
             ]
@@ -463,12 +600,15 @@ mod tests {
         let parent = TempDir::new().unwrap();
         let root = parent.path().join("data");
 
-        let error = DataDir::prepare(&root).unwrap_err();
+        let error = DataDir::prepare(&root, None).unwrap_err();
 
         assert_eq!(error.code(), STARTUP_DATA_DIR_NOT_WRITABLE);
         assert_eq!(error.operation, DataDirOperation::Metadata);
         assert_eq!(error.path, root);
         assert!(matches!(&error.cause, DataDirCause::Io(e) if e.kind() == io::ErrorKind::NotFound));
+        assert!(error
+            .to_string()
+            .contains("PALMYRA_DATA_DIR does not exist"));
         assert!(error.to_string().contains("not mounted"));
         assert!(error.to_string().contains("; parent owner uid="));
         assert!(!root.exists());
@@ -481,7 +621,7 @@ mod tests {
         let root = parent.path().join("data");
         fs::write(&root, b"").unwrap();
 
-        let error = DataDir::prepare(&root).unwrap_err();
+        let error = DataDir::prepare(&root, None).unwrap_err();
 
         assert_eq!(error.operation, DataDirOperation::Metadata);
         assert!(matches!(error.cause, DataDirCause::NotADirectory));
@@ -493,14 +633,11 @@ mod tests {
         let root = TempDir::new().unwrap();
         fs::write(root.path().join("branding"), b"not a directory").unwrap();
 
-        let error = DataDir::prepare(root.path()).unwrap_err();
+        let error = DataDir::prepare(root.path(), None).unwrap_err();
 
         assert_eq!(error.path, root.path().join("branding"));
         assert!(matches!(error.cause, DataDirCause::NotADirectory));
-        assert_eq!(
-            tree(root.path()),
-            ["branding", "storage", "storage/objects", "uploads"]
-        );
+        assert_eq!(tree(root.path()), ["branding"]);
     }
 
     #[test]
@@ -509,7 +646,7 @@ mod tests {
         let elsewhere = TempDir::new().unwrap();
         std::os::unix::fs::symlink(elsewhere.path(), root.path().join("branding")).unwrap();
 
-        DataDir::prepare(root.path()).unwrap();
+        DataDir::prepare(root.path(), None).unwrap();
 
         assert!(fs::symlink_metadata(root.path().join("branding"))
             .unwrap()
@@ -527,7 +664,7 @@ mod tests {
         let root = TempDir::new().unwrap();
         fs::set_permissions(root.path(), Permissions::from_mode(0o500)).unwrap();
 
-        let error = DataDir::prepare(root.path()).unwrap_err();
+        let error = DataDir::prepare(root.path(), None).unwrap_err();
         fs::set_permissions(root.path(), Permissions::from_mode(0o700)).unwrap();
 
         assert_eq!(error.code(), STARTUP_DATA_DIR_NOT_WRITABLE);
@@ -552,8 +689,9 @@ mod tests {
     }
 
     #[rstest]
-    #[case::objects("storage/objects")]
-    #[case::uploads("uploads")]
+    #[case::files("files")]
+    #[case::objects("files/objects")]
+    #[case::uploads("files/uploads")]
     #[case::branding("branding")]
     #[case::runtime("runtime")]
     #[case::backup("backup")]
@@ -563,13 +701,13 @@ mod tests {
             return;
         }
         let root = TempDir::new().unwrap();
-        for dir in OWNED_DIRECTORIES {
+        for dir in full_tree() {
             fs::create_dir_all(root.path().join(dir)).unwrap();
         }
         let blocked = root.path().join(relative);
         fs::set_permissions(&blocked, Permissions::from_mode(0o555)).unwrap();
 
-        let error = DataDir::prepare(root.path()).unwrap_err();
+        let error = DataDir::prepare(root.path(), Some(&files_in(root.path()))).unwrap_err();
         fs::set_permissions(&blocked, Permissions::from_mode(0o755)).unwrap();
 
         assert_eq!(error.code(), STARTUP_DATA_DIR_NOT_WRITABLE);
@@ -585,7 +723,8 @@ mod tests {
         let root = TempDir::new().unwrap();
         let queried = Mutex::new(Vec::new());
 
-        let data_dir = DataDir::prepare_with(root.path(), |path| {
+        let files = files_in(root.path());
+        let data_dir = DataDir::prepare_with(root.path(), Some(&files), |path| {
             queried.lock().unwrap().push(path.to_path_buf());
             Ok(if path.ends_with("uploads") {
                 0x0801
@@ -600,14 +739,11 @@ mod tests {
         assert_eq!(cross.objects_device, 0x0900);
         assert_eq!(
             *queried.lock().unwrap(),
-            [
-                root.path().join("uploads"),
-                root.path().join("storage/objects")
-            ]
+            [files.path.join("uploads"), files.path.join("objects")]
         );
-        assert_eq!(tree(root.path()), owned_tree());
+        assert_eq!(tree(root.path()), full_tree());
 
-        let same = DataDir::prepare_with(root.path(), |_| Ok(7)).unwrap();
+        let same = DataDir::prepare_with(root.path(), Some(&files), |_| Ok(7)).unwrap();
         assert_eq!(same.cross_device(), None);
     }
 
@@ -615,13 +751,13 @@ mod tests {
     fn unit_data_dir_device_lookup_failure_names_metadata() {
         let root = TempDir::new().unwrap();
 
-        let error = DataDir::prepare_with(root.path(), |_| {
+        let error = DataDir::prepare_with(root.path(), Some(&files_in(root.path())), |_| {
             Err(io::Error::from(io::ErrorKind::PermissionDenied))
         })
         .unwrap_err();
 
         assert_eq!(error.operation, DataDirOperation::Metadata);
-        assert_eq!(error.path, root.path().join("uploads"));
+        assert_eq!(error.path, root.path().join("files/uploads"));
     }
 
     #[test]

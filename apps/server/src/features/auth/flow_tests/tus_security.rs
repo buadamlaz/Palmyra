@@ -493,7 +493,7 @@ async fn regression_290_utf8_filename_large_upload() {
         );
     }
     let mut staged = Vec::new();
-    walk(&root.path().join("uploads"), &mut staged);
+    walk(&root.path().join("files/uploads"), &mut staged);
     staged.sort();
     let mut expected: Vec<String> = ids
         .iter()

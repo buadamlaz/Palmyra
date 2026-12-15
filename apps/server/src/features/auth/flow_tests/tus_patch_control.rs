@@ -62,7 +62,7 @@ fn blob_len(stack: &Stack, id: &str) -> u64 {
     std::fs::metadata(
         stack
             .data_dir
-            .join("uploads")
+            .join("files/uploads")
             .join(id.replace('-', ""))
             .join("blob"),
     )

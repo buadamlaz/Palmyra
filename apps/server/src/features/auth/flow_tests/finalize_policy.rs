@@ -898,7 +898,7 @@ async fn it_finalize_missing_bytes_fail_without_inventing_content() {
     gate.wait_until_entered().await;
     std::fs::remove_dir_all(
         rig.root
-            .join("uploads")
+            .join("files/uploads")
             .join(pushed.upload.replace('-', "")),
     )
     .unwrap();

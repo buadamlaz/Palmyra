@@ -177,7 +177,7 @@ async fn it_e2e_fixture_finalize_kill_before_commit_recovers_exactly_once() -> R
     );
     wait_until("the staging directory to be removed", || async {
         Ok(!data_dir
-            .join("uploads")
+            .join("files/uploads")
             .join(upload.id.replace('-', ""))
             .exists())
     })
