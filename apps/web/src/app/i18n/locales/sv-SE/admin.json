@@ -400,6 +400,7 @@
       "defaultLocale": "Standardspråk",
       "showVersion": "Visa Palmyras versionsnummer",
       "poweredByVisible": "Visa ”Powered by Palmyra”",
+      "emailLogoVisible": "Visa logotypen i e-post",
       "showHomePage": "Visa startsidan (av: adressen öppnar inloggningen)"
     },
     "network": {

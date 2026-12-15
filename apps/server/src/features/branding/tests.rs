@@ -39,7 +39,7 @@ use crate::app::router::{
 use crate::app::state::{AppState, StorageRuntime};
 use crate::config::{EnvironmentSource, OperatorConfig, SqliteSynchronous};
 use crate::domain::clock::TestClock;
-use crate::features::settings::model::{AppSettings, AssetMode, EmailLogoMode};
+use crate::features::settings::model::{AppSettings, AssetMode};
 use crate::features::settings::SettingsHandle;
 use crate::infra::db::{DbPools, MIGRATOR};
 use crate::infra::http::csrf::{AnonymousCsrf, CsrfGuard};
@@ -661,7 +661,6 @@ fn all_disabled() -> AppSettings {
     settings.branding.favicon_mode = AssetMode::Disabled;
     settings.branding.login_background_mode = AssetMode::Disabled;
     settings.branding.og_image_mode = AssetMode::Disabled;
-    settings.branding.email_logo_mode = EmailLogoMode::None;
     settings
 }
 
@@ -685,44 +684,6 @@ fn unit_branding_fresh_install_resolution() {
         resolve(branding, BrandingAsset::OgImage),
         AssetResolution::Bundled(BundledAsset::OgImage)
     );
-    assert_eq!(branding.email_logo_mode, EmailLogoMode::Inherit);
-    assert_eq!(
-        resolve(branding, BrandingAsset::EmailLogo),
-        AssetResolution::Bundled(BundledAsset::Logo)
-    );
-}
-
-#[rstest]
-#[case::inherit_default(
-    EmailLogoMode::Inherit,
-    AssetMode::Default,
-    AssetResolution::Bundled(BundledAsset::Logo)
-)]
-#[case::inherit_custom(
-    EmailLogoMode::Inherit,
-    AssetMode::Custom,
-    AssetResolution::Custom(BrandingAsset::Logo)
-)]
-#[case::inherit_disabled(EmailLogoMode::Inherit, AssetMode::Disabled, AssetResolution::Disabled)]
-#[case::custom(
-    EmailLogoMode::Custom,
-    AssetMode::Disabled,
-    AssetResolution::Custom(BrandingAsset::EmailLogo)
-)]
-#[case::none_default(EmailLogoMode::None, AssetMode::Default, AssetResolution::Disabled)]
-#[case::none_custom(EmailLogoMode::None, AssetMode::Custom, AssetResolution::Disabled)]
-fn unit_branding_email_logo_resolution(
-    #[case] email: EmailLogoMode,
-    #[case] logo: AssetMode,
-    #[case] expected: AssetResolution,
-) {
-    let mut settings = AppSettings::defaults();
-    settings.branding.email_logo_mode = email;
-    settings.branding.logo_mode = logo;
-    assert_eq!(
-        resolve(&settings.branding, BrandingAsset::EmailLogo),
-        expected
-    );
 }
 
 #[rstest]
@@ -742,7 +703,6 @@ fn unit_branding_main_asset_mode_resolution(#[case] asset: BrandingAsset) {
             BrandingAsset::Favicon => branding.favicon_mode = mode,
             BrandingAsset::LoginBackground => branding.login_background_mode = mode,
             BrandingAsset::OgImage => branding.og_image_mode = mode,
-            BrandingAsset::EmailLogo => unreachable!(),
         }
         assert_eq!(resolve(&settings.branding, asset), expected, "{mode:?}");
         assert_eq!(
@@ -757,13 +717,7 @@ fn unit_branding_asset_segments_are_the_public_contract() {
     let segments: Vec<&str> = BrandingAsset::ALL.iter().map(|a| a.segment()).collect();
     assert_eq!(
         segments,
-        [
-            "logo",
-            "favicon",
-            "login-background",
-            "og-image",
-            "email-logo"
-        ]
+        ["logo", "favicon", "login-background", "og-image",]
     );
     for asset in BrandingAsset::ALL {
         assert_eq!(BrandingAsset::from_segment(asset.segment()), Some(asset));
@@ -790,13 +744,7 @@ fn unit_branding_asset_segments_are_the_public_contract() {
     let kinds: Vec<&str> = BrandingAsset::ALL.iter().map(|a| a.kind()).collect();
     assert_eq!(
         kinds,
-        [
-            "logo",
-            "favicon",
-            "login_background",
-            "og_default_image",
-            "email_logo"
-        ]
+        ["logo", "favicon", "login_background", "og_default_image",]
     );
 }
 
@@ -841,7 +789,6 @@ async fn it_public_branding_defaults_served() {
         ("favicon", FAVICON_PNG),
         ("login-background", LOGIN_BACKGROUND_PNG),
         ("og-image", OG_IMAGE_PNG),
-        ("email-logo", LOGO_PNG),
     ] {
         let path = format!("/api/v1/public/branding/{segment}");
         let fetched = send(app(&dist, &[]), branding_get(&path, &[])).await;
@@ -924,13 +871,7 @@ async fn it_public_branding_is_identical_for_every_visitor() {
 #[tokio::test]
 async fn it_public_branding_disabled_404() {
     let dist = built_dist();
-    for segment in [
-        "logo",
-        "favicon",
-        "login-background",
-        "og-image",
-        "email-logo",
-    ] {
+    for segment in ["logo", "favicon", "login-background", "og-image"] {
         let path = format!("/api/v1/public/branding/{segment}");
         let fetched = send(
             app_with_settings(&dist, &[], all_disabled(), None),
@@ -949,27 +890,6 @@ async fn it_public_branding_disabled_404() {
             "{segment}"
         );
     }
-
-    let mut inherit_disabled = AppSettings::defaults();
-    inherit_disabled.branding.logo_mode = AssetMode::Disabled;
-    let fetched = send(
-        app_with_settings(&dist, &[], inherit_disabled, None),
-        branding_get("/api/v1/public/branding/email-logo", &[]),
-    )
-    .await;
-    assert_error_code(&fetched, StatusCode::NOT_FOUND, "BRANDING_ASSET_UNKNOWN");
-
-    let mut none_with_logo = AppSettings::defaults();
-    none_with_logo.branding.email_logo_mode = EmailLogoMode::None;
-    let dist_app = app_with_settings(&dist, &[], none_with_logo, None);
-    let email = send(
-        dist_app.clone(),
-        branding_get("/api/v1/public/branding/email-logo", &[]),
-    )
-    .await;
-    assert_error_code(&email, StatusCode::NOT_FOUND, "BRANDING_ASSET_UNKNOWN");
-    let logo = send(dist_app, branding_get("/api/v1/public/branding/logo", &[])).await;
-    assert_eq!(logo.status, StatusCode::OK);
 }
 
 #[tokio::test]
@@ -1133,18 +1053,6 @@ async fn it_public_branding_custom_asset_streamed_from_storage() {
     assert!(!std::str::from_utf8(fetched.header(ETAG).as_bytes())
         .unwrap()
         .contains("branding/"));
-
-    let inherited = send(
-        app_with_settings(
-            &dist,
-            &[],
-            custom_logo_and_favicon(),
-            Some(harness.service()),
-        ),
-        branding_get("/api/v1/public/branding/email-logo", &[]),
-    )
-    .await;
-    assert_eq!(inherited.body.as_ref(), CUSTOM_LOGO);
 
     let revalidated = send(
         app_with_settings(

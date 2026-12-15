@@ -3176,6 +3176,7 @@ export interface components {
              * @example en-US
              */
             defaultLocale?: string;
+            emailLogoVisible?: boolean;
             hideVersion?: boolean;
             poweredByVisible?: boolean;
             showHomePage?: boolean;
@@ -3187,6 +3188,8 @@ export interface components {
             appName: string;
             /** @example en-US */
             defaultLocale: string;
+            /** @description Mails carry the site logo inline; off, they show the name only. */
+            emailLogoVisible: boolean;
             hideVersion: boolean;
             poweredByVisible: boolean;
             /** @description `/` shows the public home page; off, visitors land on the sign-in page. */
@@ -12602,7 +12605,7 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                /** @description logo | favicon | login-background | og-image | email-logo */
+                /** @description logo | favicon | login-background | og-image */
                 asset: string;
             };
             cookie?: never;

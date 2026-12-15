@@ -1,7 +1,7 @@
 {% extends "layout.html.j2" %}
 {% block subject %}{% include "frag." ~ locale ~ ".security_notification.subject" %}{% endblock %}
-{% block content %}
-<p>{% if recipient_name %}{% include "frag." ~ locale ~ ".common.greeting" %}{% endif %}</p>
-<p>{% include "frag." ~ locale ~ ".security_notification.event." ~ event %}</p>
-<p><a href="{{ action_url }}">{% include "frag." ~ locale ~ ".security_notification.action" %}</a></p>
-{% endblock %}
+{% block icon %}&#128737;&#65039;{% endblock %}
+{% block heading %}{% include "frag." ~ locale ~ ".security_notification.subject" %}{% endblock %}
+{% block content %}<p class="muted" style="margin:0 0 4px 0; font-size:15px; line-height:24px; color:#6a6a73;">{% include "frag." ~ locale ~ ".security_notification.event." ~ event %}</p>{% endblock %}
+{% block action %}{% include "frag." ~ locale ~ ".security_notification.action" %}{% endblock %}
+{% block notes %}<p class="muted" style="margin:16px 0 0 0; font-size:13px; line-height:20px; color:#6a6a73;">{% include "frag." ~ locale ~ ".security_notification.not_you" %}</p>{% endblock %}

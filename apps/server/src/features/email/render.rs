@@ -494,32 +494,51 @@ mod tests {
     const HOSTILE_RTL: &str = "name\u{202e}evil";
 
     fn params_for(kind: MailKind) -> MailParams {
-        let names = FileNames::new([HOSTILE_TD, HOSTILE_IMG, HOSTILE_AMP, HOSTILE_RTL]);
+        params_from(
+            kind,
+            [
+                HOSTILE_IMG,
+                HOSTILE_TD,
+                HOSTILE_JS,
+                HOSTILE_AMP,
+                HOSTILE_RTL,
+            ],
+        )
+    }
+
+    /// The same mail with harmless text: the markup every mail of `kind` has.
+    fn plain_params_for(kind: MailKind) -> MailParams {
+        params_from(kind, ["Ada", "Q3 report", "Grace", "Tax forms", "notes"])
+    }
+
+    fn params_from(kind: MailKind, text: [&str; 5]) -> MailParams {
+        let [img, td, js, amp, rtl] = text;
+        let names = FileNames::new([td, img, amp, rtl]);
         match kind {
             MailKind::PasswordReset => MailParams::PasswordReset { expiry_minutes: 60 },
             MailKind::EmailVerification => MailParams::EmailVerification { expiry_minutes: 60 },
             MailKind::Invite => MailParams::Invite {
-                inviter_name: DisplayText::new(HOSTILE_IMG),
+                inviter_name: DisplayText::new(img),
                 expiry_hours: 24,
             },
             MailKind::ShareRecipientNotify => MailParams::ShareRecipientNotify {
-                sender_name: DisplayText::new(HOSTILE_IMG),
-                share_name: DisplayText::new(HOSTILE_TD),
+                sender_name: DisplayText::new(img),
+                share_name: DisplayText::new(td),
                 share_alias: DisplayText::new("abc123"),
                 file_names: names,
                 password_protected: true,
             },
             MailKind::ReverseShareOwnerNotify => MailParams::ReverseShareOwnerNotify {
-                uploader_name: DisplayText::new(HOSTILE_JS),
-                link_name: DisplayText::new(HOSTILE_AMP),
+                uploader_name: DisplayText::new(js),
+                link_name: DisplayText::new(amp),
                 file_names: names,
             },
             MailKind::SecurityNotification => MailParams::SecurityNotification {
                 event: SecurityEvent::PasswordChanged,
             },
             MailKind::ReverseShareInvite => MailParams::ReverseShareInvite {
-                sender_name: DisplayText::new(HOSTILE_IMG),
-                link_name: DisplayText::new(HOSTILE_TD),
+                sender_name: DisplayText::new(img),
+                link_name: DisplayText::new(td),
                 link_alias: DisplayText::new("abc123"),
                 password_protected: true,
                 expires_at: Some(DisplayText::new("2026-12-31T12:00:00.000Z")),
@@ -533,16 +552,44 @@ mod tests {
         locale: LocaleCode,
         app_name: &str,
     ) -> RenderedMail {
-        let params = params_for(kind);
+        render_params(
+            renderer,
+            kind,
+            locale,
+            app_name,
+            &params_for(kind),
+            HOSTILE_TD,
+        )
+    }
+
+    fn render_plain(renderer: &MailRenderer, kind: MailKind, locale: LocaleCode) -> RenderedMail {
+        render_params(
+            renderer,
+            kind,
+            locale,
+            "Palmyra",
+            &plain_params_for(kind),
+            "Ada",
+        )
+    }
+
+    fn render_params(
+        renderer: &MailRenderer,
+        kind: MailKind,
+        locale: LocaleCode,
+        app_name: &str,
+        params: &MailParams,
+        recipient_name: &str,
+    ) -> RenderedMail {
         let action_url = format!("{BASE}/s/abc123");
         let request = RenderRequest {
             kind,
             locale,
-            recipient_name: Some(HOSTILE_TD),
+            recipient_name: Some(recipient_name),
             app_name,
             logo_url: None,
             action_url: &action_url,
-            params: &params,
+            params,
         };
         renderer.render(&request).unwrap()
     }
@@ -602,19 +649,23 @@ mod tests {
                 assert!(rendered.text.contains(BASE));
                 assert!(!rendered.text.is_empty());
 
+                // The layout draws its own tables; hostile text adds no
+                // element at all: the markup equals that of harmless text.
                 let parsed = tags(&rendered.html);
-                for forbidden in ["script", "img", "iframe", "object", "embed", "form", "td"] {
+                for forbidden in ["script", "img", "iframe", "object", "embed", "form"] {
                     assert!(
                         !parsed.iter().any(|tag| tag == forbidden),
                         "{forbidden} element rendered for {kind} in {locale}"
                     );
                 }
+                let plain = render_plain(&renderer, kind, *locale);
+                assert_eq!(parsed, tags(&plain.html), "{kind} in {locale}");
 
+                // The button and the copy-paste line: both the server's link.
                 let links = anchors(&rendered.html);
-                assert_eq!(links.len(), 1, "{kind} in {locale}");
                 assert_eq!(
-                    links[0],
-                    format!("{BASE}/s/abc123"),
+                    links,
+                    vec![format!("{BASE}/s/abc123"); 2],
                     "server-derived link expected for {kind} in {locale}"
                 );
 

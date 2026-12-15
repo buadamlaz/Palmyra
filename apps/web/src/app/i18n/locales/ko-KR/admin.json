@@ -399,6 +399,7 @@
       "defaultLocale": "기본 언어",
       "showVersion": "Palmyra 버전 번호 표시",
       "poweredByVisible": "“Powered by Palmyra” 표시",
+      "emailLogoVisible": "이메일에 로고 표시",
       "showHomePage": "홈페이지 표시 (끄면 사이트 주소가 로그인 페이지를 엽니다)"
     },
     "network": {

@@ -4,7 +4,8 @@ use std::pin::Pin;
 use std::sync::Mutex;
 use std::time::Duration;
 
-use lettre::message::{Mailbox, MultiPart};
+use lettre::message::header::ContentType;
+use lettre::message::{Attachment, Mailbox, MultiPart, SinglePart};
 use lettre::transport::smtp::authentication::{Credentials, DEFAULT_MECHANISMS};
 use lettre::transport::smtp::client::{
     AsyncSmtpConnection, CertificateStore, Tls, TlsParameters, TlsParametersBuilder,
@@ -181,7 +182,19 @@ pub struct OutboundMessage {
     pub subject: String,
     pub html: String,
     pub text: String,
+    pub inline_logo: Option<InlineImage>,
 }
+
+/// An image carried inside the message; the HTML part shows it through
+/// [`INLINE_LOGO_SRC`], so it loads without the mail client fetching anything.
+#[derive(Debug, Clone)]
+pub struct InlineImage {
+    pub content_type: String,
+    pub bytes: Vec<u8>,
+}
+
+pub const INLINE_LOGO_ID: &str = "brand-logo";
+pub const INLINE_LOGO_SRC: &str = "cid:brand-logo";
 
 pub type TransportFuture<'a> =
     Pin<Box<dyn Future<Output = Result<(), TransportError>> + Send + 'a>>;
@@ -463,11 +476,29 @@ fn build_message(
         .from(from)
         .to(to)
         .subject(message.subject.clone())
-        .multipart(MultiPart::alternative_plain_html(
+        .multipart(body(message)?)
+        .map_err(|_| TransportError::InvalidConfiguration)
+}
+
+fn body(message: &OutboundMessage) -> Result<MultiPart, TransportError> {
+    let Some(logo) = &message.inline_logo else {
+        return Ok(MultiPart::alternative_plain_html(
             message.text.clone(),
             message.html.clone(),
+        ));
+    };
+    let content_type =
+        ContentType::parse(&logo.content_type).map_err(|_| TransportError::InvalidConfiguration)?;
+    Ok(MultiPart::alternative()
+        .singlepart(SinglePart::plain(message.text.clone()))
+        .multipart(
+            MultiPart::related()
+                .singlepart(SinglePart::html(message.html.clone()))
+                .singlepart(
+                    Attachment::new_inline(INLINE_LOGO_ID.to_owned())
+                        .body(logo.bytes.clone(), content_type),
+                ),
         ))
-        .map_err(|_| TransportError::InvalidConfiguration)
 }
 
 fn tls_parameters(config: &SmtpConfig) -> Result<TlsParameters, TransportError> {
@@ -647,7 +678,27 @@ mod tests {
             subject: "Subject".to_owned(),
             html: "<p>html</p>".to_owned(),
             text: "text".to_owned(),
+            inline_logo: None,
         }
+    }
+
+    #[test]
+    fn unit_inline_logo_travels_in_a_related_part() {
+        let config = SmtpConfig::from_settings(&settings(true, SmtpSecurity::Starttls)).unwrap();
+        assert_eq!(INLINE_LOGO_SRC, format!("cid:{INLINE_LOGO_ID}"));
+        let plain =
+            String::from_utf8(build_message(&config, &message()).unwrap().formatted()).unwrap();
+        assert!(!plain.contains("multipart/related"));
+        let mut with_logo = message();
+        with_logo.inline_logo = Some(InlineImage {
+            content_type: "image/png".to_owned(),
+            bytes: vec![0x89, b'P', b'N', b'G'],
+        });
+        let raw =
+            String::from_utf8(build_message(&config, &with_logo).unwrap().formatted()).unwrap();
+        assert!(raw.contains("multipart/related"));
+        assert!(raw.contains(&format!("Content-ID: <{INLINE_LOGO_ID}>")));
+        assert!(raw.contains("Content-Disposition: inline"));
     }
 
     #[test]

@@ -399,6 +399,7 @@
       "defaultLocale": "既定の言語",
       "showVersion": "Palmyra のバージョン番号を表示する",
       "poweredByVisible": "「Powered by Palmyra」を表示する",
+      "emailLogoVisible": "メールにロゴを表示する",
       "showHomePage": "ホームページを表示する（オフ: サイトのアドレスでサインイン画面を開きます）"
     },
     "network": {

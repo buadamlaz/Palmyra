@@ -401,6 +401,7 @@
       "defaultLocale": "Lingua predefinita",
       "showVersion": "Mostra il numero di versione di Palmyra",
       "poweredByVisible": "Mostra «Powered by Palmyra»",
+      "emailLogoVisible": "Mostra il logo nelle email",
       "showHomePage": "Mostra la home page (disattivata: l’indirizzo apre l’accesso)"
     },
     "network": {

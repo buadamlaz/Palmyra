@@ -400,6 +400,7 @@
       "defaultLocale": "زبان پیش‌فرض",
       "showVersion": "نمایش شماره نسخه Palmyra",
       "poweredByVisible": "نمایش «Powered by Palmyra»",
+      "emailLogoVisible": "نمایش لوگو در ایمیل‌ها",
       "showHomePage": "نمایش صفحهٔ اصلی (خاموش: نشانی سایت صفحهٔ ورود را باز می‌کند)"
     },
     "network": {

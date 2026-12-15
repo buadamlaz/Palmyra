@@ -142,6 +142,7 @@ export function defaultSettings() {
     defaultLocale: "en-US",
     hideVersion: false,
     poweredByVisible: true,
+    emailLogoVisible: true,
     showHomePage: true,
   };
   const security: Security = {

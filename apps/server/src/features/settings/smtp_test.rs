@@ -298,6 +298,7 @@ fn test_message(config: &SmtpConfig, to: Email, app_name: &str) -> OutboundMessa
         subject,
         html,
         text,
+        inline_logo: None,
     }
 }
 

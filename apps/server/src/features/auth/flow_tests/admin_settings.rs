@@ -185,6 +185,7 @@ async fn it_settings_admin_get_and_patch_round_trip() {
                 "defaultLocale": "en-US",
                 "hideVersion": false,
                 "poweredByVisible": true,
+                "emailLogoVisible": true,
                 "showHomePage": true,
             },
             "security": {
@@ -250,6 +251,7 @@ async fn it_settings_admin_get_and_patch_round_trip() {
                 "defaultLocale": "pt-BR",
                 "hideVersion": true,
                 "poweredByVisible": false,
+                "emailLogoVisible": false,
                 "showHomePage": false,
             }),
         )
@@ -262,6 +264,7 @@ async fn it_settings_admin_get_and_patch_round_trip() {
             "defaultLocale": "pt-BR",
             "hideVersion": true,
             "poweredByVisible": false,
+            "emailLogoVisible": false,
             "showHomePage": false,
         })
     );
@@ -270,6 +273,7 @@ async fn it_settings_admin_get_and_patch_round_trip() {
     assert_eq!(settings.app_name(), "Nova Files");
     assert!(!settings.general.show_version);
     assert!(!settings.general.powered_by_visible);
+    assert!(!settings.general.email_logo_enabled);
     assert!(!settings.general.home_page_enabled);
 
     let security = stack
@@ -533,6 +537,7 @@ async fn it_settings_wrong_json_types_and_invalid_values() {
         ("general", "hideVersion", json!("yes")),
         ("general", "hideVersion", json!(1)),
         ("general", "poweredByVisible", json!("true")),
+        ("general", "emailLogoVisible", json!(1)),
         ("general", "showHomePage", json!(1)),
         ("security", "passwordMinLength", json!("12")),
         ("security", "passwordMinLength", json!(12.5)),
@@ -833,6 +838,7 @@ async fn it_settings_patch_absent_vs_null() {
         ("general", "defaultLocale"),
         ("general", "hideVersion"),
         ("general", "poweredByVisible"),
+        ("general", "emailLogoVisible"),
         ("general", "showHomePage"),
         ("security", "passwordMinLength"),
         ("security", "publicLinkPasswordMinLength"),

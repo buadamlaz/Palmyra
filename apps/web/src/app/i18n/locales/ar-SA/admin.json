@@ -404,6 +404,7 @@
       "defaultLocale": "اللغة الافتراضية",
       "showVersion": "إظهار رقم إصدار Palmyra",
       "poweredByVisible": "إظهار «Powered by Palmyra»",
+      "emailLogoVisible": "إظهار الشعار في رسائل البريد الإلكتروني",
       "showHomePage": "إظهار الصفحة الرئيسية (عند الإيقاف: يفتح عنوان الموقع صفحة تسجيل الدخول)"
     },
     "network": {

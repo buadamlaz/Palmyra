@@ -8,11 +8,14 @@ use crate::features::audit::model::{
     Actor, AuditEvent, ClientMetadata, Outcome, Target, TargetType,
 };
 use crate::features::audit::service::AuditService;
+use crate::features::auth::security_notice;
 use crate::features::auth::sessions::{
     AuthenticatedPrincipal, MintedSession, RevokedReason, SessionError,
 };
 use crate::features::auth::trusted_devices::repo as trusted_devices;
 use crate::features::auth::AuthService;
+use crate::features::email::model::SecurityEvent;
+use crate::features::email::EmailService;
 use crate::features::settings::SettingsHandle;
 use crate::features::users::model::{User, UserId};
 use crate::features::users::repo as users;
@@ -48,6 +51,7 @@ pub struct TotpService {
     keys: Arc<KeyRing>,
     auth: AuthService,
     audit: AuditService,
+    email: EmailService,
 }
 
 impl TotpService {
@@ -58,6 +62,7 @@ impl TotpService {
         keys: Arc<KeyRing>,
         auth: AuthService,
         audit: AuditService,
+        email: EmailService,
     ) -> Self {
         Self {
             pools,
@@ -66,6 +71,7 @@ impl TotpService {
             keys,
             auth,
             audit,
+            email,
         }
     }
 
@@ -190,6 +196,13 @@ impl TotpService {
                     now,
                 )
                 .await?;
+                security_notice::notify_in_tx(
+                    &self.email,
+                    tx,
+                    &user,
+                    SecurityEvent::TwoFactorEnabled,
+                )
+                .await;
                 Ok((session, now))
             })
             .await?;
@@ -233,7 +246,15 @@ impl TotpService {
                     client,
                     now,
                 )
-                .await
+                .await?;
+                security_notice::notify_in_tx(
+                    &self.email,
+                    tx,
+                    &user,
+                    SecurityEvent::TwoFactorDisabled,
+                )
+                .await;
+                Ok(())
             })
             .await
     }

@@ -5,10 +5,13 @@ use axum::body::Bytes;
 use http::{HeaderMap, HeaderValue};
 use rust_embed::RustEmbed;
 
+use tokio::io::AsyncReadExt;
+
+use super::image::MAX_IMAGE_BYTES;
 use super::manifest::WebAppManifest;
 use super::model::{AssetResolution, BrandingAsset, BundledAsset, ManifestSettings};
 use super::repo::{self, CurrentAsset};
-use crate::features::settings::model::{AssetMode, BrandingSettings, EmailLogoMode};
+use crate::features::settings::model::{AssetMode, BrandingSettings};
 use crate::infra::db::{DbError, ReadPool};
 use crate::infra::http::etag::{matches_validator, weak_etag, weak_etag_from_sha256};
 use crate::storage::error::StorageError;
@@ -50,11 +53,6 @@ pub const fn resolve(branding: &BrandingSettings, asset: BrandingAsset) -> Asset
             BundledAsset::LoginBackground,
         ),
         BrandingAsset::OgImage => main(branding.og_image_mode, asset, BundledAsset::OgImage),
-        BrandingAsset::EmailLogo => match branding.email_logo_mode {
-            EmailLogoMode::Inherit => resolve(branding, BrandingAsset::Logo),
-            EmailLogoMode::Custom => AssetResolution::Custom(BrandingAsset::EmailLogo),
-            EmailLogoMode::None => AssetResolution::Disabled,
-        },
     }
 }
 
@@ -145,6 +143,39 @@ pub struct BrandingService {
 impl BrandingService {
     pub fn new(reader: ReadPool, storage: Arc<dyn StorageProvider>) -> Self {
         Self { reader, storage }
+    }
+
+    /// Reads an uploaded asset whole, for a mail that carries it inline.
+    /// `None` while nothing is uploaded or the object is over the upload cap.
+    pub async fn read_custom(
+        &self,
+        asset: BrandingAsset,
+    ) -> Result<Option<(String, Vec<u8>)>, CustomAssetError> {
+        let Some(CurrentAsset {
+            mime_type,
+            object_key,
+            ..
+        }) = repo::current(&self.reader, asset)
+            .await
+            .map_err(CustomAssetError::Db)?
+        else {
+            return Ok(None);
+        };
+        let key = ObjectKey::parse(&object_key)
+            .map_err(|_| CustomAssetError::Storage(StorageError::InvalidKey))?;
+        let (stat, body) = self
+            .storage
+            .open_read(&key)
+            .await
+            .map_err(CustomAssetError::Storage)?;
+        let cap = u64::try_from(MAX_IMAGE_BYTES).unwrap_or(u64::MAX);
+        if stat.size > cap {
+            return Ok(None);
+        }
+        let mut bytes = Vec::new();
+        let read = body.take(cap).read_to_end(&mut bytes).await;
+        read.map_err(|error| CustomAssetError::Storage(StorageError::from(error)))?;
+        Ok(Some((mime_type, bytes)))
     }
 
     pub async fn open_custom(

@@ -829,12 +829,21 @@ async fn initialize(
     let storage = StorageRuntime::new(storage, monitor.status());
     let settings_service = settings;
     let settings = settings_service.handle();
+    let outbox = EmailService::new(
+        database.pools().clone(),
+        Arc::clone(&clock),
+        Arc::clone(&email_keys),
+        settings.clone(),
+        address.clone(),
+        Arc::new(SmtpTransport),
+    );
     let sessions = SessionService::new(
         database.pools().clone(),
         Arc::clone(&clock),
         settings.clone(),
         Arc::clone(&email_keys),
-    );
+    )
+    .with_security_mail(outbox.clone());
     let (audit_service, audit_drain) = audit::channel(
         audit::AUDIT_CHANNEL_CAPACITY,
         database.pools().clone(),
@@ -864,6 +873,7 @@ async fn initialize(
         settings.clone(),
         auth.clone(),
         audit_service.clone(),
+        outbox.clone(),
     );
     let admin_users = AdminUserService::new(
         database.pools().clone(),
@@ -872,19 +882,12 @@ async fn initialize(
         Arc::clone(&email_keys),
         sessions.clone(),
         audit_service.clone(),
+        outbox.clone(),
     );
     let folders = FolderService::new(
         database.pools().clone(),
         Arc::clone(&clock),
         Arc::clone(&email_keys),
-    );
-    let outbox = EmailService::new(
-        database.pools().clone(),
-        Arc::clone(&clock),
-        Arc::clone(&email_keys),
-        settings.clone(),
-        address.clone(),
-        Arc::new(SmtpTransport),
     );
     let shares = ShareService::new(
         database.pools().clone(),
@@ -1001,6 +1004,7 @@ async fn initialize(
         Arc::clone(&email_keys),
         auth.clone(),
         audit_service.clone(),
+        outbox.clone(),
     );
     let password_reset = PasswordResetService::new(
         database.pools().clone(),
@@ -1283,7 +1287,11 @@ fn start_jobs(
         PublicAddress::new(config.base_url.clone(), settings.clone())
             .with_lan_access(config.lan_access),
         Arc::new(SmtpTransport),
-    );
+    )
+    .with_branding(BrandingService::new(
+        pools.reader().clone(),
+        Arc::clone(&provider),
+    ));
     let registry = email::register_jobs(registry, email);
     let registry =
         crate::features::auth::sessions::register_jobs(registry, pools.clone(), Arc::clone(clock));

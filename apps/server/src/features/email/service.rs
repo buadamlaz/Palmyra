@@ -10,6 +10,10 @@ use super::model::{
 use super::render::{MailRenderer, RenderRequest};
 use super::repo::{self, NewOutboxRow};
 use super::transport::{EmailTransport, OutboundMailbox, OutboundMessage, SmtpConfig};
+use super::transport::{InlineImage, INLINE_LOGO_SRC};
+use crate::features::branding::model::{AssetResolution, BrandingAsset};
+use crate::features::branding::service::resolve as resolve_asset;
+use crate::features::branding::BrandingService;
 
 use crate::domain::clock::Clock;
 use crate::domain::time::Timestamp;
@@ -33,6 +37,7 @@ pub struct EmailService {
     address: PublicAddress,
     renderer: MailRenderer,
     transport: Arc<dyn EmailTransport>,
+    branding: Option<BrandingService>,
 }
 
 impl std::fmt::Debug for EmailService {
@@ -58,7 +63,16 @@ impl EmailService {
             address: address.into(),
             renderer: MailRenderer::new(),
             transport,
+            branding: None,
         }
+    }
+
+    /// Lets delivery embed an uploaded site logo; the bundled logo needs no
+    /// storage and is embedded without it.
+    #[must_use]
+    pub fn with_branding(mut self, branding: BrandingService) -> Self {
+        self.branding = Some(branding);
+        self
     }
 
     pub async fn enqueue(
@@ -172,7 +186,8 @@ impl EmailService {
                 return Ok(());
             }
         };
-        let message = match self.render(&row, &settings, token.as_deref()) {
+        let logo = self.inline_logo(&settings).await;
+        let message = match self.render(&row, &settings, token.as_deref(), logo) {
             Ok(message) => message,
             Err(()) => {
                 self.settle_failed(id, RENDER_FAILURE_CODE).await?;
@@ -192,6 +207,40 @@ impl EmailService {
                     self.record_retry_error(id, error.code()).await?;
                 }
                 anyhow::bail!("email delivery failed: {}", error.code())
+            }
+        }
+    }
+
+    /// The site logo, carried inside the mail so it shows without the client
+    /// fetching anything. `None` while the setting is off, the logo is
+    /// disabled, or an uploaded logo cannot be read.
+    async fn inline_logo(
+        &self,
+        settings: &crate::features::settings::model::AppSettings,
+    ) -> Option<InlineImage> {
+        if !settings.general.email_logo_enabled {
+            return None;
+        }
+        match resolve_asset(&settings.branding, BrandingAsset::Logo) {
+            AssetResolution::Disabled => None,
+            AssetResolution::Bundled(asset) => asset.load().map(|logo| InlineImage {
+                content_type: logo.content_type.to_str().unwrap_or("image/png").to_owned(),
+                bytes: logo.bytes.to_vec(),
+            }),
+            AssetResolution::Custom(asset) => {
+                match self.branding.as_ref()?.read_custom(asset).await {
+                    Ok(image) => image.map(|(content_type, bytes)| InlineImage {
+                        content_type,
+                        bytes,
+                    }),
+                    Err(error) => {
+                        tracing::warn!(
+                            ?error,
+                            "the site logo could not be read; the mail goes without it"
+                        );
+                        None
+                    }
+                }
             }
         }
     }
@@ -219,6 +268,7 @@ impl EmailService {
         row: &OutboxRow,
         settings: &crate::features::settings::model::AppSettings,
         token: Option<&str>,
+        inline_logo: Option<InlineImage>,
     ) -> Result<OutboundMessage, ()> {
         let link = link_from(row.kind, &row.params).map_err(|_| ())?;
         // Links always go to the public address, whichever host queued the mail.
@@ -230,9 +280,7 @@ impl EmailService {
                 locale: row.locale,
                 recipient_name: row.to_name.as_ref().map(|name| name.as_str()),
                 app_name: settings.app_name(),
-                // Emails carry no logo yet: an image only loads from a public
-                // address the instance may not have. Rendering supports it.
-                logo_url: None,
+                logo_url: inline_logo.as_ref().map(|_| INLINE_LOGO_SRC),
                 action_url: &action_url,
                 params: &row.params,
             })
@@ -254,6 +302,7 @@ impl EmailService {
             subject: rendered.subject,
             html: rendered.html,
             text: rendered.text,
+            inline_logo,
         })
     }
 

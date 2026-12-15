@@ -22,12 +22,15 @@ use crate::features::auth::login::{password_login_enabled, CredentialProof};
 use crate::features::auth::model::{AccountView, MeUser};
 use crate::features::auth::repo as accounts;
 use crate::features::auth::restrictions::proved_temporary_password;
+use crate::features::auth::security_notice;
 use crate::features::auth::sessions::{
     AuthenticatedPrincipal, MintedSession, PreparedSessionCredentials, RevokedReason, SessionError,
     SessionRestriction,
 };
 use crate::features::auth::trusted_devices::repo as trusted_devices;
 use crate::features::auth::AuthService;
+use crate::features::email::model::SecurityEvent;
+use crate::features::email::EmailService;
 use crate::features::settings::SettingsHandle;
 use crate::infra::crypto::password::hash_password;
 use crate::infra::crypto::CryptoError;
@@ -357,6 +360,7 @@ pub struct ProfileService {
     settings: SettingsHandle,
     auth: AuthService,
     audit: AuditService,
+    email: EmailService,
 }
 
 impl ProfileService {
@@ -366,6 +370,7 @@ impl ProfileService {
         settings: SettingsHandle,
         auth: AuthService,
         audit: AuditService,
+        email: EmailService,
     ) -> Self {
         Self {
             pools,
@@ -373,6 +378,7 @@ impl ProfileService {
             settings,
             auth,
             audit,
+            email,
         }
     }
 
@@ -693,6 +699,8 @@ impl ProfileService {
         )
         .with_client(client.clone());
         self.audit.record_in_tx(tx, &event).await?;
+        security_notice::notify_in_tx(&self.email, tx, &current, SecurityEvent::PasswordChanged)
+            .await;
         Ok(minted)
     }
 

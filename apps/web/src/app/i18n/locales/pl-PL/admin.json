@@ -402,6 +402,7 @@
       "defaultLocale": "Język domyślny",
       "showVersion": "Pokazuj numer wersji Palmyra",
       "poweredByVisible": "Pokazuj „Powered by Palmyra”",
+      "emailLogoVisible": "Pokazuj logo w e-mailach",
       "showHomePage": "Pokaż stronę główną (wyłączona: adres otwiera logowanie)"
     },
     "network": {

@@ -11,7 +11,17 @@ Before 1.0, a minor release (0.x.0) may change the data format: back up your
 
 ## [0.3.1] - 2026-12-15
 
+### Added
+
+- Security notices: the account owner gets an email when their password
+  changes, two-step verification is turned on or off, or their sessions are
+  signed out.
+- Settings → General: "Show the logo in emails" carries the site logo inside
+  every email.
+
 ### Changed
+
+- Emails have a new design, with dark mode and phone layouts.
 
 - Design improvements: the receive page header and footer now match the home
   page, and the language and theme menus read correctly over the photo.

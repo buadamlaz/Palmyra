@@ -89,6 +89,7 @@ impl Stack {
         self.mail
             .captured()
             .iter()
+            .filter(|captured| captured.message.text.contains(LINK_PREFIX))
             .map(|captured| mailed_token(&captured.message.text))
             .collect()
     }
@@ -1518,4 +1519,44 @@ fn unit_reset_errors_map_to_canonical_codes() {
         assert_eq!(api.status().as_u16(), status, "{code}");
         assert_eq!(api.code().as_str(), code);
     }
+}
+
+#[tokio::test]
+async fn it_reset_mails_a_security_notice() {
+    let root = TempDir::new().unwrap();
+    let clock = TestClock::new(START);
+    let stack = Stack::start(root.path(), &clock).await;
+    stack.enable_smtp().await;
+    stack
+        .user(UserSpec::local("ada", "ada@example.test", &password_hash()))
+        .await;
+    let token = stack.issued_token("ada", 41).await;
+    assert_eq!(stack.mail.captured().len(), 1);
+
+    let done = stack.reset_password(&token, REPLACEMENT, 42).await;
+    assert_eq!(done.status, StatusCode::NO_CONTENT, "{}", done.text());
+    stack.deliver_mail().await;
+
+    let captured = stack.mail.captured();
+    assert_eq!(captured.len(), 2);
+    let notice = &captured[1].message;
+    assert_eq!(notice.to.email.as_str(), "ada@example.test");
+    assert!(
+        notice.subject.contains("Security notice"),
+        "{}",
+        notice.subject
+    );
+    assert!(
+        notice.text.contains("password was changed"),
+        "{}",
+        notice.text
+    );
+    assert!(
+        notice.text.contains("If this was not you"),
+        "{}",
+        notice.text
+    );
+    assert!(notice.html.contains("src=\"cid:brand-logo\""));
+    assert!(notice.inline_logo.is_some());
+    assert!(!notice.text.contains(LINK_PREFIX), "{}", notice.text);
 }

@@ -400,6 +400,7 @@
       "defaultLocale": "Προεπιλεγμένη γλώσσα",
       "showVersion": "Εμφάνιση του αριθμού έκδοσης του Palmyra",
       "poweredByVisible": "Εμφάνιση του «Powered by Palmyra»",
+      "emailLogoVisible": "Εμφάνιση του λογότυπου στα email",
       "showHomePage": "Εμφάνιση αρχικής σελίδας (ανενεργή: η διεύθυνση ανοίγει τη σύνδεση)"
     },
     "network": {

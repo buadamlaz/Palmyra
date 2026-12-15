@@ -11,16 +11,14 @@ pub enum BrandingAsset {
     Favicon,
     LoginBackground,
     OgImage,
-    EmailLogo,
 }
 
 impl BrandingAsset {
-    pub const ALL: [Self; 5] = [
+    pub const ALL: [Self; 4] = [
         Self::Logo,
         Self::Favicon,
         Self::LoginBackground,
         Self::OgImage,
-        Self::EmailLogo,
     ];
 
     pub fn from_segment(segment: &str) -> Option<Self> {
@@ -35,7 +33,6 @@ impl BrandingAsset {
             Self::Favicon => "favicon",
             Self::LoginBackground => "login-background",
             Self::OgImage => "og-image",
-            Self::EmailLogo => "email-logo",
         }
     }
 
@@ -45,7 +42,6 @@ impl BrandingAsset {
             Self::Favicon => "favicon",
             Self::LoginBackground => "login_background",
             Self::OgImage => "og_default_image",
-            Self::EmailLogo => "email_logo",
         }
     }
 
@@ -55,7 +51,6 @@ impl BrandingAsset {
             Self::Favicon => "/api/v1/public/branding/favicon",
             Self::LoginBackground => "/api/v1/public/branding/login-background",
             Self::OgImage => "/api/v1/public/branding/og-image",
-            Self::EmailLogo => "/api/v1/public/branding/email-logo",
         }
     }
 }

@@ -254,12 +254,22 @@ impl Stack {
         .await
         .unwrap();
         let address = PublicAddress::new(config.base_url.clone(), settings.handle());
+        let mail = Arc::new(CapturingTransport::new());
+        let email = EmailService::new(
+            pools.clone(),
+            Arc::new(clock.clone()),
+            settings.keys(),
+            settings.handle(),
+            address.clone(),
+            mail.clone(),
+        );
         let sessions = SessionService::new(
             pools.clone(),
             Arc::new(clock.clone()),
             settings.handle(),
             settings.keys(),
-        );
+        )
+        .with_security_mail(email.clone());
         let (audit, drain) = audit::channel(
             audit::AUDIT_CHANNEL_CAPACITY,
             pools.clone(),
@@ -281,6 +291,7 @@ impl Stack {
             settings.keys(),
             auth.clone(),
             audit.clone(),
+            email.clone(),
         );
         let profile = ProfileService::new(
             pools.clone(),
@@ -288,15 +299,7 @@ impl Stack {
             settings.handle(),
             auth.clone(),
             audit.clone(),
-        );
-        let mail = Arc::new(CapturingTransport::new());
-        let email = EmailService::new(
-            pools.clone(),
-            Arc::new(clock.clone()),
-            settings.keys(),
-            settings.handle(),
-            address.clone(),
-            mail.clone(),
+            email.clone(),
         );
         let resets = PasswordResetService::new(
             pools.clone(),
@@ -313,6 +316,7 @@ impl Stack {
             settings.keys(),
             sessions.clone(),
             audit.clone(),
+            email.clone(),
         );
         let folders = FolderService::new(pools.clone(), Arc::new(clock.clone()), settings.keys());
         let shares = crate::features::shares::ShareService::new(
