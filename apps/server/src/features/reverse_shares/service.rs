@@ -1,3 +1,4 @@
+use std::collections::HashMap;
 use std::sync::Arc;
 
 use http::{HeaderMap, StatusCode};
@@ -9,6 +10,7 @@ use crate::domain::alias::Alias;
 use crate::domain::bytes::ByteSize;
 use crate::domain::clock::Clock;
 use crate::domain::email::Email;
+use crate::domain::relative_path::DirectoryPath;
 use crate::domain::secret::Secret;
 use crate::domain::time::Timestamp;
 use crate::features::audit::actions::{self, ReverseShareFacts};
@@ -17,7 +19,7 @@ use crate::features::audit::model::{
 };
 use crate::features::audit::service::AuditService;
 use crate::features::downloads::archive::{ArchivePlan, ArchiveSource, PlanError, PreparedArchive};
-use crate::features::downloads::zip::sanitize_segment;
+use crate::features::downloads::zip::{sanitize_segment, NodeId};
 use crate::features::downloads::{Delivery, DownloadError, DownloadRequest, DownloadService};
 use crate::features::email::link_mail::{
     self, address_cooldown, hourly_room, sender_name, LinkMail, MAX_LINK_ADDRESSES,
@@ -27,8 +29,10 @@ use crate::features::email::model::{DisplayText, MailParams};
 use crate::features::email::EmailService;
 use crate::features::files::naming_insert::{Attempt, NameAttempts, NameNamespace};
 use crate::features::files::FileId;
-use crate::features::folders::{resolve_writable_folder, FolderError, FolderId};
-use crate::features::quota::service::{decrement_used, increment_used, QuotaService};
+use crate::features::folders::{
+    ensure_child_in_tx, resolve_writable_folder, FolderError, FolderId,
+};
+use crate::features::quota::service::{decrement_used, QuotaService};
 use crate::features::settings::SettingsHandle;
 use crate::features::transfers::cancel::{close_live_session, Closing};
 use crate::features::transfers::model::TransferSessionId;
@@ -42,19 +46,14 @@ use crate::infra::http::pagination::{
     cursor_parameter, limit_parameter, CursorKey, Page, PageRequest, QueryParams, SortAllowlist,
     SortDirection, SortField, SortKeyKind, SortValue, TotalCount,
 };
-use crate::storage::caps::CopyStrategy;
-use crate::storage::key::{KeyNamespace, ObjectKey};
-use crate::storage::lifecycle::{
-    parse_provider, tombstone, tombstone_uncommitted, DeletionReason, PlacedObject, StorageObjectId,
-};
-use crate::storage::provider::{PutHint, StorageProvider};
+use crate::storage::lifecycle::{tombstone, DeletionReason};
 
 use super::error::{LinkLimit, ReverseShareError};
 use super::intake::ensure_open;
 use super::model::{
-    check_password, CopiedFileView, NewReverseShare, ReceivedFileId, ReceivedFileView,
-    ReverseShareChange, ReverseShareId, ReverseShareInviteId, ReverseShareInviteView,
-    ReverseShareRecord, ReverseShareView, DELETE_BATCH, PUBLIC_ID_LEN,
+    check_password, MovedFileView, MovedFilesView, NewReverseShare, ReceivedFileId,
+    ReceivedFileView, ReverseShareChange, ReverseShareId, ReverseShareInviteId,
+    ReverseShareInviteView, ReverseShareRecord, ReverseShareView, DELETE_BATCH, PUBLIC_ID_LEN,
 };
 use super::reaper::remove_link_batch;
 use super::repo::{self, InsertReverseShare, StoredReverseShare};
@@ -102,7 +101,6 @@ pub struct ReverseShareService {
     audit: AuditService,
     idempotency: IdempotencyService,
     downloads: DownloadService,
-    storage: Arc<dyn StorageProvider>,
     quota: QuotaService,
     zip_max_entries: u32,
     email: EmailService,
@@ -115,7 +113,6 @@ pub struct ReverseShareServiceParts {
     pub settings: SettingsHandle,
     pub audit: AuditService,
     pub downloads: DownloadService,
-    pub storage: Arc<dyn StorageProvider>,
     pub zip_max_entries: u32,
     pub email: EmailService,
 }
@@ -136,7 +133,6 @@ impl ReverseShareService {
             audit: parts.audit,
             idempotency,
             downloads: parts.downloads,
-            storage: parts.storage,
             quota,
             zip_max_entries: parts.zip_max_entries,
             email: parts.email,
@@ -834,9 +830,32 @@ impl ReverseShareService {
             return Err(ReverseShareError::ReceivedNotFound);
         }
         let mut plan = ArchivePlan::new(self.zip_max_entries);
+        // Each folder of an uploaded tree becomes one directory of the archive,
+        // so a package arrives with its links where it expects them.
+        let mut directories: HashMap<String, NodeId> = HashMap::new();
         for entry in entries {
+            let mut parent = None;
+            let mut path = String::new();
+            for segment in entry
+                .directory
+                .split('/')
+                .filter(|segment| !segment.is_empty())
+            {
+                if !path.is_empty() {
+                    path.push('/');
+                }
+                path.push_str(segment);
+                parent = Some(match directories.get(&path) {
+                    Some(node) => *node,
+                    None => {
+                        let node = plan.directory(parent, segment).map_err(plan_error)?;
+                        directories.insert(path.clone(), node);
+                        node
+                    }
+                });
+            }
             plan.file(
-                None,
+                parent,
                 &entry.name,
                 ArchiveSource {
                     object_key: entry.object_key,
@@ -949,148 +968,82 @@ impl ReverseShareService {
             .await
     }
 
-    /// Copies a received file into My Files as an independent file with its
-    /// own stored object, charged to the owner's quota.
-    pub async fn copy_received(
+    /// Moves a received file into My Files: the same stored bytes become a My
+    /// Files file below `folder`, in the folder tree it was uploaded in. No
+    /// byte is copied and the owner's usage does not change (a received file
+    /// already counts against the quota); the link keeps counting it, so its
+    /// limit still holds what its uploaders were promised.
+    pub async fn move_received(
         &self,
         caller: &ReverseShareCaller,
         id: ReceivedFileId,
         folder: Option<FolderId>,
-        claim: &Claim,
-    ) -> Result<CopiedFileView, ReverseShareError> {
-        let source = repo::find_received(
-            self.pools.reader().executor(),
-            caller.owner,
-            id,
-            self.now()?,
-        )
-        .await?
-        .ok_or(ReverseShareError::ReceivedNotFound)?;
-        let configured = self.storage.describe().provider;
-        let provider = parse_provider(&source.provider)
-            .ok_or(ReverseShareError::RepositoryInvariant { column: "provider" })?;
-        if provider != configured {
-            return Err(ReverseShareError::StorageUnavailable);
-        }
-        let size = size_of(source.record.size_bytes)?;
-        let src = ObjectKey::parse(&source.object_key).map_err(|_| {
-            ReverseShareError::RepositoryInvariant {
-                column: "object_key",
-            }
-        })?;
-        let dst = ObjectKey::allocate(KeyNamespace::Objects);
-        match self.storage.caps().copy_strategy() {
-            CopyStrategy::ServerSide => {
-                self.storage.copy(&src, &dst).await?;
-            }
-            CopyStrategy::Unsupported => {
-                let (_, body) = self.storage.open_read(&src).await?;
-                self.storage
-                    .put_stream(
-                        &dst,
-                        body,
-                        PutHint {
-                            declared_len: Some(size.get()),
-                            content_type: None,
-                        },
-                    )
-                    .await?;
-            }
-        }
-        let object = StorageObjectId::generate(self.clock.as_ref());
+    ) -> Result<MovedFileView, ReverseShareError> {
         let now = self.now()?;
-        let committed = self
-            .pools
-            .write_tx(self.clock.as_ref(), "received_files.copy", async |tx| {
-                self.copy_in_tx(tx, caller, &source, folder, object, &dst, size, claim, now)
-                    .await
+        self.pools
+            .write_tx(self.clock.as_ref(), "received_files.move", async |tx| {
+                let source = repo::find_received(tx.executor(), caller.owner, id, now)
+                    .await?
+                    .ok_or(ReverseShareError::ReceivedNotFound)?;
+                let mut tree = MoveTree::new(folder);
+                self.move_in_tx(tx, caller, &source, &mut tree, now).await
             })
-            .await;
-        if committed.is_err() {
-            let placed = PlacedObject {
-                id: object,
-                key: &dst,
-                provider: configured,
-                measured_size: Some(size.get()),
-            };
-            let cleanup = self
-                .pools
-                .write_tx(
-                    self.clock.as_ref(),
-                    "received_files.copy_cleanup",
-                    async |tx| {
-                        tombstone_uncommitted(
-                            tx,
-                            self.clock.as_ref(),
-                            &placed,
-                            DeletionReason::CopyFailed,
-                        )
-                        .await
-                        .map_err(ReverseShareError::from)
-                    },
-                )
-                .await;
-            if let Err(error) = cleanup {
-                tracing::error!(
-                    kind = error.kind(),
-                    "the copied object could not be released"
-                );
-            }
-        }
-        committed
+            .await
     }
 
-    #[expect(
-        clippy::too_many_arguments,
-        reason = "the copy commits the facts gathered before the transaction in one place"
-    )]
-    async fn copy_in_tx(
+    /// Moves every received file of a link into My Files in one transaction:
+    /// all of them land, each in its uploaded folder tree below `folder`, or
+    /// none does.
+    pub async fn move_all_received(
+        &self,
+        caller: &ReverseShareCaller,
+        id: ReverseShareId,
+        folder: Option<FolderId>,
+    ) -> Result<MovedFilesView, ReverseShareError> {
+        let now = self.now()?;
+        self.pools
+            .write_tx(self.clock.as_ref(), "received_files.move_all", async |tx| {
+                repo::find_owned(tx.executor(), caller.owner, id)
+                    .await?
+                    .ok_or(ReverseShareError::NotFound)?;
+                let sources = repo::list_movable(tx.executor(), caller.owner, id, now).await?;
+                let mut tree = MoveTree::new(folder);
+                let mut moved = MovedFilesView {
+                    moved: 0,
+                    renamed: 0,
+                };
+                for source in &sources {
+                    let view = self.move_in_tx(tx, caller, source, &mut tree, now).await?;
+                    moved.moved += 1;
+                    moved.renamed += u64::from(view.renamed_to.is_some());
+                }
+                Ok(moved)
+            })
+            .await
+    }
+
+    async fn move_in_tx(
         &self,
         tx: &mut WriteTx<'_>,
         caller: &ReverseShareCaller,
         source: &repo::ReceivedObject,
-        folder: Option<FolderId>,
-        object: StorageObjectId,
-        key: &ObjectKey,
-        size: ByteSize,
-        claim: &Claim,
+        tree: &mut MoveTree,
         now: Timestamp,
-    ) -> Result<CopiedFileView, ReverseShareError> {
-        if let Some(folder) = folder {
-            resolve_writable_folder(&mut *tx.executor(), caller.owner, folder)
-                .await
-                .map_err(|error| match error {
-                    FolderError::NotFound | FolderError::Deleting => {
-                        ReverseShareError::FolderNotFound
-                    }
-                    FolderError::Db(error) => ReverseShareError::Db(error),
-                    _ => ReverseShareError::RepositoryInvariant { column: "folders" },
-                })?;
-        }
-        self.quota.admit(tx, caller.owner, size).await?;
-        let (mime_source, checksum, checksum_algo): (String, Option<String>, Option<String>) =
-            sqlx::query_as(
-                "SELECT r.mime_source, o.checksum, o.checksum_algo
-                   FROM received_files r JOIN storage_objects o ON o.id = r.storage_object_id
-                  WHERE r.id = ?1",
-            )
-            .bind(source.record.id.to_string())
-            .fetch_one(tx.executor())
+    ) -> Result<MovedFileView, ReverseShareError> {
+        let size = size_of(source.record.size_bytes)?;
+        let directory = DirectoryPath::parse_prefix(&source.record.directory).map_err(|_| {
+            ReverseShareError::RepositoryInvariant {
+                column: "directory",
+            }
+        })?;
+        let folder = tree
+            .resolve(tx, self.clock.as_ref(), caller.owner, &directory, now)
             .await?;
-        sqlx::query(
-            "INSERT INTO storage_objects (id, object_key, provider, size_bytes, checksum,
-                checksum_algo, state, refcount, created_at, updated_at, finalized_at)
-             VALUES (?1, ?2, ?3, ?4, ?5, ?6, 'active', 1, ?7, ?7, ?7)",
-        )
-        .bind(object.to_string())
-        .bind(key.as_str())
-        .bind(&source.provider)
-        .bind(size.to_i64())
-        .bind(checksum.as_deref())
-        .bind(checksum_algo.as_deref())
-        .bind(now.to_string())
-        .execute(tx.executor())
-        .await?;
+        let mime_source: String =
+            sqlx::query_scalar("SELECT mime_source FROM received_files WHERE id = ?1")
+                .bind(source.record.id.to_string())
+                .fetch_one(tx.executor())
+                .await?;
         let file_id = FileId::generate(self.clock.as_ref());
         let namespace = if folder.is_some() {
             NameNamespace::FilesInFolder
@@ -1115,7 +1068,7 @@ impl ReverseShareService {
                 .bind(file_id.to_string())
                 .bind(caller.owner.to_string())
                 .bind(folder.map(|folder| folder.to_string()))
-                .bind(object.to_string())
+                .bind(source.storage_object_id.to_string())
                 .bind(candidate.display())
                 .bind(candidate.normalized())
                 .bind(candidate.extension())
@@ -1129,8 +1082,14 @@ impl ReverseShareService {
                 break candidate.display().to_owned();
             }
         };
-        increment_used(tx, caller.owner, size).await?;
-        let view = CopiedFileView {
+        // The stored object now belongs to the My Files file: the received
+        // row goes without a tombstone, a usage change or a counter change.
+        if !repo::delete_received(tx.executor(), caller.owner, &source.record.id.to_string())
+            .await?
+        {
+            return Err(ReverseShareError::ReceivedNotFound);
+        }
+        let view = MovedFileView {
             file_id: file_id.to_string(),
             name: name.clone(),
             folder_id: folder.map(|folder| folder.to_string()),
@@ -1140,7 +1099,7 @@ impl ReverseShareService {
         let event = self
             .event(
                 caller,
-                actions::received_file_copied(&view.file_id, size.get()),
+                actions::received_file_moved(&view.file_id, size.get()),
                 TargetType::ReceivedFile,
                 &source.record.id.to_string(),
                 now,
@@ -1151,11 +1110,6 @@ impl ReverseShareService {
                     .label(&source.record.name),
             );
         self.audit.record_in_tx(tx, &event).await?;
-        let body = serde_json::to_value(&view)
-            .map_err(|_| ReverseShareError::RepositoryInvariant { column: "response" })?;
-        self.idempotency
-            .complete(tx, claim, &ReplayEnvelope::new(StatusCode::CREATED, body))
-            .await?;
         Ok(view)
     }
 
@@ -1307,6 +1261,83 @@ fn link_mail_disabled() -> ReverseShareError {
     ReverseShareError::Api(ApiError::new(
         crate::domain::error_code::ErrorCode::LinkMailDisabled,
     ))
+}
+
+fn folder_error(error: FolderError) -> ReverseShareError {
+    match error {
+        FolderError::NotFound | FolderError::Deleting => ReverseShareError::FolderNotFound,
+        FolderError::DepthExceeded => ReverseShareError::Api(ApiError::new(
+            crate::domain::error_code::ErrorCode::FolderDepthExceeded,
+        )),
+        FolderError::Db(error) => ReverseShareError::Db(error),
+        _ => ReverseShareError::RepositoryInvariant { column: "folders" },
+    }
+}
+
+/// The My Files folders a move lands in: the destination, then below it the
+/// folder tree each file was uploaded in, created where missing and joined
+/// where a folder of that name is already there. Resolved once per folder for
+/// a whole link.
+struct MoveTree {
+    destination: Option<FolderId>,
+    /// The destination's checked depth below the root; `None` until first used.
+    depth: Option<i64>,
+    resolved: HashMap<String, (FolderId, i64)>,
+}
+
+impl MoveTree {
+    fn new(destination: Option<FolderId>) -> Self {
+        Self {
+            destination,
+            depth: None,
+            resolved: HashMap::new(),
+        }
+    }
+
+    async fn resolve(
+        &mut self,
+        tx: &mut WriteTx<'_>,
+        clock: &dyn Clock,
+        owner: UserId,
+        directory: &DirectoryPath,
+        now: Timestamp,
+    ) -> Result<Option<FolderId>, ReverseShareError> {
+        let depth = match self.depth {
+            Some(depth) => depth,
+            None => {
+                let depth = match self.destination {
+                    Some(folder) => {
+                        let target = resolve_writable_folder(&mut *tx.executor(), owner, folder)
+                            .await
+                            .map_err(folder_error)?;
+                        i64::from(target.depth) + 1
+                    }
+                    None => 0,
+                };
+                self.depth = Some(depth);
+                depth
+            }
+        };
+        let mut folder = self.destination;
+        let mut depth = depth;
+        let mut key = String::new();
+        for segment in directory.segments() {
+            key.push('/');
+            key.push_str(segment.normalized());
+            if let Some(&(id, below)) = self.resolved.get(&key) {
+                folder = Some(id);
+                depth = below;
+                continue;
+            }
+            let step = ensure_child_in_tx(tx, clock, owner, folder, depth, segment, now)
+                .await
+                .map_err(folder_error)?;
+            folder = Some(step.id);
+            depth += 1;
+            self.resolved.insert(key.clone(), (step.id, depth));
+        }
+        Ok(folder)
+    }
 }
 
 #[cfg(test)]

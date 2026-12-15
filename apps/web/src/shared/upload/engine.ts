@@ -1,5 +1,6 @@
 import { ApiError } from "../errors";
 import { randomKey as newKey } from "../random";
+import type { PickedFile } from "./pick";
 import { ChunkError, createUpload, readOffset, sendChunk, terminate } from "./tus";
 
 /** Bytes per PATCH: small enough to resume cheaply, large enough to stay fast. */
@@ -27,6 +28,8 @@ export interface UploadEntry {
   readonly key: string;
   readonly batchId: string;
   readonly name: string;
+  /** `Folder/Sub/name.ext` inside an uploaded folder; empty for a file sent alone. */
+  readonly relativePath: string;
   readonly size: number;
   readonly contentType: string;
   readonly sent: number;
@@ -57,6 +60,7 @@ export interface PlanRequest {
     clientId: string;
     name: string;
     sizeBytes: number;
+    relativePath?: string;
     declaredContentType?: string;
   }[];
 }
@@ -224,16 +228,24 @@ export class UploadManager {
     this.emit({ entries: keep });
   }
 
-  /** Plans the files on the server (quota is reserved there) and queues them. */
-  async add(files: readonly File[], target: UploadTarget): Promise<void> {
-    if (files.length === 0) {
+  /**
+   * Plans the files on the server (quota is reserved there) and queues them.
+   * A file of a picked folder keeps its place in the folder tree.
+   */
+  async add(picked: readonly (File | PickedFile)[], target: UploadTarget): Promise<void> {
+    if (picked.length === 0) {
       return;
     }
+    const chosen = picked.map((item) =>
+      item instanceof File ? { file: item, relativePath: "" } : item,
+    );
+    const files = chosen.map((item) => item.file);
     const batchId = newKey();
-    const added: UploadEntry[] = files.map((file) => ({
+    const added: UploadEntry[] = chosen.map(({ file, relativePath }) => ({
       key: newKey(),
       batchId,
       name: file.name,
+      relativePath,
       size: file.size,
       contentType: file.type,
       sent: 0,
@@ -266,6 +278,7 @@ export class UploadManager {
           clientId: entry.key,
           name: entry.name,
           sizeBytes: entry.size,
+          ...(entry.relativePath === "" ? {} : { relativePath: entry.relativePath }),
           ...(entry.contentType === "" ? {} : { declaredContentType: entry.contentType }),
         })),
       });
@@ -392,6 +405,7 @@ export class UploadManager {
             transferSessionId: runtime.sessionId ?? "",
             itemId: runtime.itemId ?? "",
             name: entry.name,
+            relativePath: entry.relativePath,
             contentType: entry.contentType,
             size: entry.size,
             extra: this.backend.tusMetadata?.() ?? [],

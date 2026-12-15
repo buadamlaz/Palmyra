@@ -5,7 +5,6 @@ import { qk } from "../../../shared/api/query-keys";
 import type { components } from "../../../shared/api/schema";
 import type { UploadBackend } from "../../../shared/upload/engine";
 
-export type PublicReceive = components["schemas"]["PublicReverseShare"];
 export type StartUploadSession = components["schemas"]["StartUploadSessionRequest"];
 
 const key = qk.public.receive;
@@ -63,6 +62,7 @@ export function receiveBackend(alias: string): UploadBackend {
             clientId: file.clientId,
             name: file.name,
             sizeBytes: file.sizeBytes,
+            ...(file.relativePath === undefined ? {} : { relativePath: file.relativePath }),
           })),
         },
       }),

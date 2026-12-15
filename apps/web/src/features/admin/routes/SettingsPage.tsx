@@ -1,5 +1,6 @@
 import { Button, Flex, message, Skeleton, theme, Typography } from "antd";
 import {
+  IconArchive,
   IconDatabase,
   IconMail,
   IconPlus,
@@ -13,6 +14,7 @@ import { useTranslation } from "react-i18next";
 import { useLocation } from "react-router";
 import { ErrorAlert } from "../../../shared/errors";
 import { useProviderPresets, useProviders, useSettings } from "../api/queries";
+import { BackupPanel } from "../components/BackupPanel";
 import { GeneralSettingsForm } from "../components/GeneralSettingsForm";
 import { useBranding } from "../api/branding";
 import { LogoSettings } from "../components/LogoSettings";
@@ -32,7 +34,14 @@ import { SmtpWorkspace } from "../components/SmtpWorkspace";
 import { FormActions } from "../../../shared/ui/FormActions";
 
 /** The groups in Palmr v3's order. */
-export const SETTINGS_GROUPS = ["general", "email", "providers", "security", "storage"] as const;
+export const SETTINGS_GROUPS = [
+  "general",
+  "email",
+  "providers",
+  "security",
+  "storage",
+  "backup",
+] as const;
 
 export type SettingsGroupKey = (typeof SETTINGS_GROUPS)[number];
 
@@ -328,6 +337,12 @@ export function AdminSettingsPage({ locales }: AdminSettingsPageProps) {
           {(settings) => <QuotaSettingsForm settings={settings} />}
         </SettingsLoader>
       ),
+    },
+    backup: {
+      icon: <IconArchive {...ICON} />,
+      title: t("backup.title"),
+      description: t("backup.description"),
+      body: () => <BackupPanel />,
     },
   };
 

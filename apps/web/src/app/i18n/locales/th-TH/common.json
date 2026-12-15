@@ -66,5 +66,17 @@
   "publicHeader": {
     "signIn": "เข้าสู่ระบบ",
     "dashboard": "ไปที่แดชบอร์ด"
+  },
+  "picker": {
+    "drop": "ลากไฟล์หรือโฟลเดอร์มาที่นี่",
+    "addFiles": "เพิ่มไฟล์",
+    "addFolder": "เพิ่มโฟลเดอร์",
+    "dropHere": "ปล่อยเพื่อเพิ่ม",
+    "title": "ไฟล์",
+    "clear": "นำออกทั้งหมด",
+    "remove": "นำ {{name}} ออก",
+    "removeFolder": "นำโฟลเดอร์ {{name}} ออก",
+    "summary_other": "{{n}} ไฟล์ · {{size}}",
+    "problems_other": "ส่งไม่ได้ {{n}} ไฟล์"
   }
 }

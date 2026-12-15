@@ -92,7 +92,6 @@
   "upload": {
     "title": "Upload files",
     "target": "Destination: {{path}}",
-    "drop": "Add files or drag them here",
     "dropPage": "Drop files to upload them here",
     "limit": "Up to {{size}} per file",
     "resumable": "Large files go up in parts and resume after a dropped connection",

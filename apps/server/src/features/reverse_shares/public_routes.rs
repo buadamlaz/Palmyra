@@ -230,7 +230,7 @@ async fn finish_upload_session(
     request_body(
         content = CreateReverseShareTransferRequest,
         content_type = "application/json",
-        description = "Plans a batch like `POST /api/v1/transfers/sessions`, for the link instead of My Files. Every file needs a known `sizeBytes`; folders (`relativePath`) are not accepted. The link's file count (counting files still uploading), size and type limits and the owner's quota are checked now and again when each file is stored."
+        description = "Plans a batch like `POST /api/v1/transfers/sessions`, for the link instead of My Files. Every file needs a known `sizeBytes`; a file of an uploaded folder carries its `relativePath`, and the received file keeps that folder. The link's file count (counting files still uploading), size and type limits and the owner's quota are checked now and again when each file is stored."
     ),
     responses(
         (status = 201, description = "The planned transfer. Each file's `tus.createUrl` is this link's own TUS endpoint; `fileId` stays `null`.", body = TransferSessionView),

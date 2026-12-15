@@ -55,7 +55,6 @@ const GRANTS_TEMPLATE: &str = "/api/v1/test/idempotency/grants";
 const UNSUPPORTED: &str = "/api/v1/test/idempotency/unsupported";
 const USER_HEADER: &str = "x-test-user";
 const LINK_HEADER: &str = "x-test-link";
-const GRANT_HEADER: &str = "x-test-grant";
 const HOLD_HEADER: &str = "x-test-hold";
 const KEY: &str = "client-key-0001-aaaaaaaaaaaaaaaa";
 const BODY_SENTINEL: &str = "body-secret-sentinel-4c7a91";
@@ -250,8 +249,7 @@ fn test_scope(headers: &HeaderMap) -> Option<IdempotencyScope> {
     };
     header(USER_HEADER)
         .map(IdempotencyScope::user)
-        .or_else(|| header(GRANT_HEADER).map(IdempotencyScope::reverse_share_grant))
-        .or_else(|| header(LINK_HEADER).map(IdempotencyScope::reverse_share_link))
+        .or_else(|| header(LINK_HEADER).map(IdempotencyScope::user))
 }
 
 async fn resolve_test_scope(mut request: Request, next: Next) -> Response {
@@ -841,7 +839,6 @@ async fn it_idempotency_sealed_payload_never_plaintext() {
     let harness = Harness::open().await;
     let link = principal(&harness.clock);
     let other_link = principal(&harness.clock);
-    let grant = principal(&harness.clock);
     let sealed_key = "sealed-client-key-0005-sentinel";
     let body = json!({ "name": "guest", "secret": BODY_SENTINEL });
     let first_call = Call::scoped(GRANTS, (LINK_HEADER, &link), sealed_key, &body);
@@ -880,8 +877,7 @@ async fn it_idempotency_sealed_payload_never_plaintext() {
     assert!(!contains(&ciphertext, CAPABILITY));
     assert!(!contains(&ciphertext, GRANT_COOKIE_VALUE));
 
-    let link_scope =
-        IdempotencyScope::reverse_share_link(Id::<TestPrincipal>::from_str(&link).unwrap());
+    let link_scope = IdempotencyScope::user(Id::<TestPrincipal>::from_str(&link).unwrap());
     let sealed = SealedSecret::from_parts(ciphertext.clone(), &nonce, key_version).unwrap();
     let opened = harness
         .keys
@@ -893,14 +889,10 @@ async fn it_idempotency_sealed_payload_never_plaintext() {
         .unwrap();
     assert!(contains(opened.expose_secret(), CAPABILITY));
     let other_id = principal(&harness.clock);
-    let other_scope =
-        IdempotencyScope::reverse_share_link(Id::<TestPrincipal>::from_str(&other_link).unwrap());
-    let grant_scope =
-        IdempotencyScope::reverse_share_grant(Id::<TestPrincipal>::from_str(&link).unwrap());
+    let other_scope = IdempotencyScope::user(Id::<TestPrincipal>::from_str(&other_link).unwrap());
     for aad in [
         replay_aad(&other_id, &link_scope, GRANTS_TEMPLATE),
         replay_aad(&id, &other_scope, GRANTS_TEMPLATE),
-        replay_aad(&id, &grant_scope, GRANTS_TEMPLATE),
         replay_aad(&id, &link_scope, "/api/v1/admin/invites"),
     ] {
         assert_eq!(
@@ -940,14 +932,6 @@ async fn it_idempotency_sealed_payload_never_plaintext() {
     assert_eq!(refused.code(), "INTERNAL_ERROR");
     assert!(refused.header(SET_COOKIE).is_none());
     error_bodies.push(refused.text);
-
-    let granted = call(
-        &harness,
-        &Call::scoped(GRANTS, (GRANT_HEADER, &grant), sealed_key, &body),
-    )
-    .await;
-    assert_eq!(granted.status, StatusCode::CREATED);
-    assert!(!granted.replayed());
 
     let user = principal(&harness.clock);
     let plaintext_cookie = call(

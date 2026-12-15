@@ -13,12 +13,18 @@ export async function copyText(text: string): Promise<void> {
     field.setAttribute("readonly", "");
     field.style.position = "fixed";
     field.style.opacity = "0";
-    document.body.append(field);
+    // Inside the open dialog, if any: a dialog keeps focus within itself, so a
+    // field outside it cannot be selected and nothing would be copied.
+    const previous = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    const dialog = previous?.closest("[role=dialog]") ?? null;
+    (dialog ?? document.body).append(field);
+    field.focus({ preventScroll: true });
     field.select();
     // The only copy path an insecure (plain HTTP) page has.
     // eslint-disable-next-line @typescript-eslint/no-deprecated
     document.execCommand("copy");
     field.remove();
+    previous?.focus({ preventScroll: true });
   }
 }
 

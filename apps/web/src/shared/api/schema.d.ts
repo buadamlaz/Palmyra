@@ -20,6 +20,70 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/backups": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["get_backups"];
+        put?: never;
+        post: operations["create_backup"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/backups/schedule": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["put_schedule"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/backups/{name}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["download_backup"];
+        put?: never;
+        post?: never;
+        delete: operations["delete_backup"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/backups/{name}/check": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["check_backup"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/branding/logo": {
         parameters: {
             query?: never;
@@ -1268,6 +1332,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/public/backdrop/image": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["get_backdrop_image"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/public/branding/{asset}": {
         parameters: {
             query?: never;
@@ -1556,7 +1636,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/received-files/{id}/copy": {
+    "/api/v1/received-files/{id}/move": {
         parameters: {
             query?: never;
             header?: never;
@@ -1565,7 +1645,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        post: operations["copy_received_file"];
+        post: operations["move_received_file"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1695,6 +1775,22 @@ export interface paths {
         put: operations["set_reverse_share_password"];
         post?: never;
         delete: operations["remove_reverse_share_password"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/reverse-shares/{id}/received/move": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["move_all_received_files"];
+        delete?: never;
         options?: never;
         head?: never;
         patch?: never;
@@ -2425,6 +2521,8 @@ export interface components {
             /** @description Required for a password-protected share; ignored otherwise. */
             password?: string | null;
         };
+        /** Format: binary */
+        BackupBytes: string;
         BackupCodesResponse: {
             /**
              * @example [
@@ -2438,6 +2536,40 @@ export interface components {
              * @example 2026-09-22T14:09:12.311Z
              */
             generatedAt: string;
+        };
+        /**
+         * @description How often an automatic backup is taken.
+         * @enum {string}
+         */
+        BackupFrequency: "off" | "daily" | "weekly" | "monthly";
+        /** @description The Backups settings page. */
+        BackupOverview: {
+            /** @description Newest first. */
+            backups: components["schemas"]["BackupView"][];
+            /** @description The folder on the server that holds the backups. */
+            directory: string;
+            schedule: components["schemas"]["BackupSchedule"];
+        };
+        /** @description The automatic backup schedule. */
+        BackupSchedule: {
+            frequency: components["schemas"]["BackupFrequency"];
+            /**
+             * Format: int32
+             * @description How many automatic backups are kept; the oldest beyond it are deleted.
+             *     Backups taken by hand are never deleted by the schedule.
+             */
+            keepCount: number;
+        };
+        /** @description One backup archive: a ZIP of `palmyra.db` and `instance.key`. */
+        BackupView: {
+            /** @description Taken by the schedule (`true`) or by an administrator (`false`). */
+            automatic: boolean;
+            /** @description When the backup was taken (UTC). */
+            createdAt: string;
+            /** @description The file name, e.g. `palmyra-backup-20261215T093005Z-auto.zip`. */
+            name: string;
+            /** Format: int64 */
+            sizeBytes: number;
         };
         BatchDeleteFailure: {
             code: components["schemas"]["ErrorCode"];
@@ -2587,21 +2719,6 @@ export interface components {
         };
         /** @enum {string} */
         CompletedState: "completed";
-        /** @description The My Files file a received file was copied to. */
-        CopiedFileView: {
-            fileId: string;
-            /** @description `null` for the My Files root. */
-            folderId: string | null;
-            name: string;
-            /** @description The stored name when a sibling already had the received name; otherwise `null`. */
-            renamedTo: string | null;
-            /** Format: int64 */
-            sizeBytes: number;
-        };
-        CopyReceivedFileRequest: {
-            /** @description The My Files folder the copy lands in; `null` or absent is the My Files root. */
-            folderId?: string | null;
-        };
         CreateFolderRequest: {
             description?: string | null;
             /** @example 2026 */
@@ -2744,7 +2861,7 @@ export interface components {
             password?: string | null;
         };
         CreateReverseShareTransferRequest: {
-            /** @description One to 2 000 files, each with a known `sizeBytes`. `relativePath` is not accepted. */
+            /** @description One to 2 000 files, each with a known `sizeBytes`. A file of an uploaded folder carries its `relativePath`; the received file keeps that folder, and nothing is created in the owner's My Files. */
             files: components["schemas"]["TransferFileRequest"][];
         };
         CreateShareRequest: {
@@ -2820,8 +2937,6 @@ export interface components {
         /** @enum {string} */
         DatabaseHealthStatus: "ok";
         DeletionImpact: {
-            /** Format: int64 */
-            affectedEmbeds: number;
             /** Format: int64 */
             affectedShareCount: number;
             affectedShares: components["schemas"]["AffectedShare"][];
@@ -3305,6 +3420,37 @@ export interface components {
              * @example 0192f3a1-0000-7000-8000-000000000001
              */
             parentId: string | null;
+        };
+        MoveReceivedFilesRequest: {
+            /**
+             * @description The My Files folder the files land in, each below it in the folder
+             *     tree it was uploaded in; `null` or absent is the My Files root.
+             */
+            folderId?: string | null;
+        };
+        /** @description The My Files file a received file became. */
+        MovedFileView: {
+            fileId: string;
+            /**
+             * @description The folder the file landed in: below the destination, the folder tree
+             *     it was uploaded in. `null` for the My Files root.
+             */
+            folderId: string | null;
+            name: string;
+            /** @description The stored name when a sibling already had the received name; otherwise `null`. */
+            renamedTo: string | null;
+            /** Format: int64 */
+            sizeBytes: number;
+        };
+        /** @description What moving every received file of a link did. */
+        MovedFilesView: {
+            /** Format: int64 */
+            moved: number;
+            /**
+             * Format: int64
+             * @description How many got a numbered name because a sibling already had theirs.
+             */
+            renamed: number;
         };
         MovedItem: {
             id: string;
@@ -4102,6 +4248,12 @@ export interface components {
             contentType: string;
             /** @description The note the uploader left with the submission. */
             description: string | null;
+            /**
+             * @description The folder the file was in below the uploaded folder's parent,
+             *     `/`-separated (`Brochure/Links`); empty for a file sent on its own.
+             * @example Brochure/Links
+             */
+            directory: string;
             id: string;
             name: string;
             receivedAt: string;
@@ -5031,6 +5183,352 @@ export interface operations {
             };
             /** @description `VALIDATION_ERROR` for an unknown field, a non-boolean member or `confirm` that is not `true`. */
             422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description Rate limited. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+        };
+    };
+    get_backups: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The automatic backup schedule and every backup in the data directory's `backups` folder, newest first. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BackupOverview"];
+                };
+            };
+            /** @description Authentication required. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description Administrator role required. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description Rate limited. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+        };
+    };
+    create_backup: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description A backup was taken now: a consistent copy of the database (SQLite `VACUUM INTO`, taken while the server keeps serving) and `instance.key`, in one ZIP. It is never deleted by the schedule's retention. Audited as `BACKUP_CREATED`. A backup already running finishes first. */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BackupView"];
+                };
+            };
+            /** @description Authentication required. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description Administrator role required, or the CSRF proof or origin is missing or not allowed. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description Rate limited. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+        };
+    };
+    put_schedule: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description `frequency` is `off`, `daily`, `weekly` or `monthly` (30 days); `keepCount` (1–100) is how many automatic backups are kept. A changed schedule is audited as `BACKUP_SCHEDULE_CHANGED`, and automatic backups beyond a smaller count are deleted at once. */
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BackupSchedule"];
+            };
+        };
+        responses: {
+            /** @description The schedule after the change. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BackupSchedule"];
+                };
+            };
+            /** @description The body is not parseable JSON. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description Authentication required. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description Administrator role required, or the CSRF proof or origin is missing or not allowed. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description The request is not JSON. */
+            415: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description `VALIDATION_ERROR` (`details.fields`) for an unknown frequency, a count outside 1–100, or an unknown member. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description Rate limited. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+        };
+    };
+    download_backup: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The backup's file name */
+                name: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The backup ZIP as an attachment: `palmyra.db` and `instance.key`. Audited as `BACKUP_DOWNLOADED`. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/zip": components["schemas"]["BackupBytes"];
+                };
+            };
+            /** @description Authentication required. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description Administrator role or recent authentication (`AUTH_RECENT_AUTH_REQUIRED`) required. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description `NOT_FOUND`: no backup has this name. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description Rate limited. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+        };
+    };
+    delete_backup: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The backup's file name */
+                name: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The backup was deleted and `BACKUP_DELETED` was audited. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Authentication required. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description Administrator role or recent authentication (`AUTH_RECENT_AUTH_REQUIRED`) required, or the CSRF proof or origin is missing or not allowed. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description `NOT_FOUND`: no backup has this name. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description Rate limited. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+        };
+    };
+    check_backup: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The backup's file name */
+                name: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The backup exists and the session's recent sign-in is current, so the download that follows is not refused. Nothing is changed. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Authentication required. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description Administrator role or recent authentication (`AUTH_RECENT_AUTH_REQUIRED`) required, or the CSRF proof or origin is missing or not allowed. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description `NOT_FOUND`: no backup has this name. */
+            404: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -10610,7 +11108,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description What deleting the file would remove: `files` is 1, `folders` is 0 and `totalBytes` is its stored size. `affectedShares` lists, without duplicates, the caller's Shares that reference the file directly or through a live folder root that contains it, each with `remainingItems`, the number of that Share's root items still present after the deletion; `affectedShareCount` is the total when the list is capped at 100. `affectedEmbeds` counts the active, unexpired embed grants of the file. Read-only and advisory: the state is validated again when the file is deleted. */
+            /** @description What deleting the file would remove: `files` is 1, `folders` is 0 and `totalBytes` is its stored size. `affectedShares` lists, without duplicates, the caller's Shares that reference the file directly or through a live folder root that contains it, each with `remainingItems`, the number of that Share's root items still present after the deletion; `affectedShareCount` is the total when the list is capped at 100. Read-only and advisory: the state is validated again when the file is deleted. */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -11333,7 +11831,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description What deleting the folder and everything below it would remove, from one bounded recursive statement: `folders` counts the folder rows that would be deleted, the selected folder included, `files` and `totalBytes` cover the whole subtree. `affectedShares` lists, without duplicates, the caller's Shares that reference the folder, a folder or file inside it, or a live folder root above it, each with `remainingItems`, the number of that Share's root items still present after the deletion; `affectedShareCount` is the total when the list is capped at 100. `affectedEmbeds` counts the active, unexpired embed grants of the files below. Read-only and advisory. */
+            /** @description What deleting the folder and everything below it would remove, from one bounded recursive statement: `folders` counts the folder rows that would be deleted, the selected folder included, `files` and `totalBytes` cover the whole subtree. `affectedShares` lists, without duplicates, the caller's Shares that reference the folder, a folder or file inside it, or a live folder root above it, each with `remainingItems`, the number of that Share's root items still present after the deletion; `affectedShareCount` is the total when the list is capped at 100. Read-only and advisory. */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -12054,6 +12552,51 @@ export interface operations {
             };
         };
     };
+    get_backdrop_image: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Today's Bing picture for the receive-link pages as JPEG, fetched by the server and served from this instance. Asking starts a background refresh when it is older than six hours; no request waits on Bing. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "image/jpeg": number[];
+                };
+            };
+            /** @description The cached picture is still current. */
+            304: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No picture has been fetched; the web app shows its default photo. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description Rate limited. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+        };
+    };
     public_branding: {
         parameters: {
             query?: never;
@@ -12476,7 +13019,7 @@ export interface operations {
             };
             cookie?: never;
         };
-        /** @description Plans a batch like `POST /api/v1/transfers/sessions`, for the link instead of My Files. Every file needs a known `sizeBytes`; folders (`relativePath`) are not accepted. The link's file count (counting files still uploading), size and type limits and the owner's quota are checked now and again when each file is stored. */
+        /** @description Plans a batch like `POST /api/v1/transfers/sessions`, for the link instead of My Files. Every file needs a known `sizeBytes`; a file of an uploaded folder carries its `relativePath`, and the received file keeps that folder. The link's file count (counting files still uploading), size and type limits and the owner's quota are checked now and again when each file is stored. */
         requestBody: {
             content: {
                 "application/json": components["schemas"]["CreateReverseShareTransferRequest"];
@@ -13727,7 +14270,7 @@ export interface operations {
             };
         };
     };
-    copy_received_file: {
+    move_received_file: {
         parameters: {
             query?: never;
             header?: never;
@@ -13739,17 +14282,17 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["CopyReceivedFileRequest"];
+                "application/json": components["schemas"]["MoveReceivedFilesRequest"];
             };
         };
         responses: {
-            /** @description An independent copy now exists in My Files; it is charged to the owner's quota. A sibling with the same name gives the copy a numbered name. */
-            201: {
+            /** @description The received file is now a My Files file below `folderId`, in the folder tree it was uploaded in (created where missing, joined where a folder of that name exists). The stored bytes are not copied and the owner's usage does not change: a received file already counts against the quota. The link keeps counting the file toward its limits. A sibling with the same name gives the file a numbered name. Audited as `RECEIVED_FILE_MOVED`. */
+            200: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["CopiedFileView"];
+                    "application/json": components["schemas"]["MovedFileView"];
                 };
             };
             /** @description The body is not parseable JSON. */
@@ -13788,7 +14331,7 @@ export interface operations {
                     "application/json": components["schemas"]["ApiErrorBody"];
                 };
             };
-            /** @description `FILE_NAME_CONFLICT`, `IDEMPOTENCY_KEY_CONFLICT` or `IDEMPOTENCY_REQUEST_IN_PROGRESS`. */
+            /** @description `FILE_NAME_CONFLICT`. */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -13806,26 +14349,17 @@ export interface operations {
                     "application/json": components["schemas"]["ApiErrorBody"];
                 };
             };
+            /** @description `FOLDER_DEPTH_EXCEEDED`. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
             /** @description Rate limited. */
             429: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiErrorBody"];
-                };
-            };
-            /** @description `STORAGE_UNAVAILABLE`. */
-            503: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiErrorBody"];
-                };
-            };
-            /** @description `QUOTA_EXCEEDED`. */
-            507: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -14785,6 +15319,105 @@ export interface operations {
             };
             /** @description `REVERSE_SHARE_NOT_FOUND`. */
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description Rate limited. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+        };
+    };
+    move_all_received_files: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Receive link UUIDv7 */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MoveReceivedFilesRequest"];
+            };
+        };
+        responses: {
+            /** @description Every received file of the link moved to My Files in one transaction, each in the folder tree it was uploaded in below `folderId`: all of them or none. Nothing is copied, usage does not change, and the link keeps counting the files toward its limits. Each file is audited as `RECEIVED_FILE_MOVED`. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MovedFilesView"];
+                };
+            };
+            /** @description The body is not parseable JSON. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description Authentication required. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description The CSRF proof or origin is missing or not allowed, or the session is restricted. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description `REVERSE_SHARE_NOT_FOUND` or `FOLDER_NOT_FOUND`. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description `FILE_NAME_CONFLICT`. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description The request is not JSON. */
+            415: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description `FOLDER_DEPTH_EXCEEDED`. */
+            422: {
                 headers: {
                     [name: string]: unknown;
                 };

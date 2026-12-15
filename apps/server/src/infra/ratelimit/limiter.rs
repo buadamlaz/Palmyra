@@ -228,6 +228,7 @@ impl RateLimiter {
         Ok(())
     }
 
+    #[cfg(test)]
     pub fn tracked_keys(&self, class: RateLimitClass) -> usize {
         self.buckets(class)
             .iter()

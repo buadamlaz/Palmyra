@@ -72,7 +72,7 @@
     "alias": "Link",
     "aliasHelp": "Optioneel: 3–64 letters, cijfers, _ of -. Leeg gelaten wordt een willekeurige link gemaakt.",
     "aliasHelpEdit": "Als je dit wijzigt, werkt de oude link niet meer.",
-    "aliasInvalid": "Gebruik 3–64 letters, cijfers, _ of -.",
+    "aliasInvalid": "Gebruik 3–64 letters, cijfers, _ of -, beginnend en eindigend met een letter of cijfer.",
     "description": "Beschrijving",
     "showOwner": "Mijn naam tonen op de sharepagina",
     "cancel": "Annuleren",

@@ -92,7 +92,6 @@
   "upload": {
     "title": "Bestanden uploaden",
     "target": "Bestemming: {{path}}",
-    "drop": "Voeg bestanden toe of sleep ze hierheen",
     "dropPage": "Zet bestanden hier neer om ze te uploaden",
     "limit": "Maximaal {{size}} per bestand",
     "resumable": "Grote bestanden worden in delen geüpload en hervat na een verbroken verbinding",

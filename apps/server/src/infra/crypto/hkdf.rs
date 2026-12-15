@@ -63,12 +63,15 @@ impl MacPurpose {
     }
 }
 
+/// Every purpose, for the tests that walk the whole label registry.
+#[cfg(test)]
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum KeyPurpose {
     Seal(SealPurpose),
     Mac(MacPurpose),
 }
 
+#[cfg(test)]
 impl KeyPurpose {
     pub const ALL: [Self; 10] = [
         Self::Seal(SealPurpose::Totp),

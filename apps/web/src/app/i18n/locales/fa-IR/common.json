@@ -68,5 +68,19 @@
   "publicHeader": {
     "signIn": "ورود",
     "dashboard": "رفتن به داشبورد"
+  },
+  "picker": {
+    "drop": "فایل‌ها یا پوشه‌ها را اینجا بکشید",
+    "addFiles": "افزودن فایل",
+    "addFolder": "افزودن پوشه",
+    "dropHere": "برای افزودن رها کنید",
+    "title": "فایل‌ها",
+    "clear": "حذف همه",
+    "remove": "حذف {{name}}",
+    "removeFolder": "حذف پوشهٔ {{name}}",
+    "summary_one": "{{n}} فایل · {{size}}",
+    "summary_other": "{{n}} فایل · {{size}}",
+    "problems_one": "{{n}} فایل قابل ارسال نیست",
+    "problems_other": "{{n}} فایل قابل ارسال نیست"
   }
 }

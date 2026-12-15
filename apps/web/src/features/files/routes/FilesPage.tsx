@@ -61,6 +61,7 @@ import { type ViewMode, ViewToggle } from "../../../shared/ui/ViewToggle";
 import { useJoinedPath, UserText } from "../../../shared/ui/UserText";
 import { ActionsHeader } from "../../../shared/ui/ActionsHeader";
 import { DateTimeText } from "../../../shared/ui/DateTimeText";
+import { fromDataTransfer } from "../../../shared/upload/pick";
 
 const ICON = { "aria-hidden": true, focusable: "false", width: 16, height: 16 } as const;
 const VIEW_KEY = "files-view-mode";
@@ -547,9 +548,11 @@ export function FilesPage({ header, onShare }: FilesPageProps) {
           }
           event.preventDefault();
           setDragging(false);
-          const files = [...event.dataTransfer.files];
           uploads.openPanel(uploadTarget);
-          void uploads.add(files, uploadTarget);
+          // Folders are walked through and keep their tree below the current folder.
+          void fromDataTransfer(event.dataTransfer).then((picked) =>
+            uploads.add(picked, uploadTarget),
+          );
         }}
         style={{
           position: "relative",

@@ -2,11 +2,11 @@ import { afterEach, describe, expect, test, vi } from "vitest";
 import { ApiError, type ErrorCode } from "../errors";
 import { createQueryClient } from "./queryClient";
 import {
-  idempotentMutationRetry,
   RETRY_AFTER_CAP_MS,
   RETRY_CLASS,
   retryClassOf,
   retryDelay,
+  retryOptions,
   shouldRetry,
 } from "./retryPolicy";
 
@@ -74,7 +74,7 @@ test("unit_retry_policy_by_error_class", async () => {
 
   const postNetwork = apiError({ code: "CLIENT_NETWORK_ERROR", method: "POST" });
   expect(await countMutationAttempts(postNetwork)).toBe(1);
-  expect(await countMutationAttempts(postNetwork, idempotentMutationRetry)).toBe(4);
+  expect(await countMutationAttempts(postNetwork, retryOptions("idempotentMutation"))).toBe(4);
   expect(
     await countMutationAttempts(apiError({ code: "CLIENT_NETWORK_ERROR", method: "PUT" })),
   ).toBe(4);

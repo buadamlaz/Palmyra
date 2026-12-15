@@ -72,7 +72,7 @@
     "alias": "Link",
     "aliasHelp": "Optional: 3–64 letters, digits, _ or -. Left empty, a random link is made.",
     "aliasHelpEdit": "Changing it stops the old link from working.",
-    "aliasInvalid": "Use 3–64 letters, digits, _ or -.",
+    "aliasInvalid": "Use 3–64 letters, digits, _ or -, starting and ending with a letter or digit.",
     "description": "Description",
     "showOwner": "Show my name on the share page",
     "cancel": "Cancel",

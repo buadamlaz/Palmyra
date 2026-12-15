@@ -15,6 +15,7 @@ use super::error::ApiError;
 use super::request_id::{tag_error, RequestId};
 use super::scope::RequestScope;
 use crate::app::auth_class::{AbsentSession, AuthClass};
+#[cfg(test)]
 use crate::config::PublicBaseUrl;
 use crate::domain::error_code::ErrorCode;
 use crate::features::settings::PublicAddress;
@@ -126,6 +127,7 @@ pub struct CsrfGuard {
 }
 
 impl CsrfGuard {
+    #[cfg(test)]
     /// A guard over a fixed operator base URL and the documented setting
     /// defaults.
     pub fn new(base_url: &PublicBaseUrl) -> Self {

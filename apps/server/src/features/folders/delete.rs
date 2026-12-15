@@ -184,8 +184,7 @@ impl FolderService {
         {
             return Err(FolderError::NotFound);
         }
-        let now = Timestamp::try_from(self.clock.now())?;
-        deletion_impact(reader, owner, &[], &[id], now).await
+        deletion_impact(reader, owner, &[], &[id]).await
     }
 }
 
@@ -425,7 +424,6 @@ async fn step_in_tx(
                 files: removal.files,
                 bytes_released: removal.bytes,
                 shares_detached: removal.shares_detached,
-                embeds_revoked: removal.embeds_revoked,
             }),
             Actor::user(&owner.to_string(), &label),
             Outcome::Success,

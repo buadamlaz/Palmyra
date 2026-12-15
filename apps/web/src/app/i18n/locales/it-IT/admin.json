@@ -793,5 +793,54 @@
       "disabled": "L'accesso con password è disattivato.",
       "enabled": "L'accesso con password è attivo."
     }
+  },
+  "backup": {
+    "title": "Backup",
+    "description": "Esegui il backup del database e della chiave dell'istanza, a mano o in base a una pianificazione",
+    "schedule": {
+      "title": "Backup automatici",
+      "description": "Palmyra esegue i backup da solo e conserva i più recenti.",
+      "frequency": "Frequenza",
+      "keepCount": "Backup da conservare",
+      "hint": "Vengono contati ed eliminati solo i backup automatici (1–{{max}}). I backup manuali restano finché non li elimini.",
+      "save": "Salva",
+      "saved": "Salvato"
+    },
+    "frequency": {
+      "off": "Disattivato",
+      "daily": "Ogni giorno",
+      "weekly": "Ogni settimana",
+      "monthly": "Ogni mese"
+    },
+    "list": {
+      "title": "Backup",
+      "description": "Ogni backup è uno ZIP con il database (palmyra.db) e la chiave dell'istanza (instance.key).",
+      "create": "Esegui backup ora",
+      "empty": "Ancora nessun backup",
+      "automatic": "Automatico",
+      "manual": "Manuale",
+      "download": "Scarica",
+      "downloadNamed": "Scarica {{name}}",
+      "delete": "Elimina",
+      "deleteNamed": "Elimina {{name}}",
+      "location": "Salvati sul server in:",
+      "columns": {
+        "name": "Backup",
+        "createdAt": "Creato",
+        "size": "Dimensione",
+        "actions": "Azioni"
+      }
+    },
+    "restore": {
+      "title": "Proteggi i backup e ripristino",
+      "contents": "Un backup contiene la chiave dell'istanza, che sblocca i segreti nel database (due fattori, SMTP e provider di accesso). Conservalo come una password.",
+      "steps": "Per ripristinare: arresta Palmyra, metti palmyra.db e instance.key dello ZIP nella cartella dati, elimina lì palmyra.db-wal e palmyra.db-shm se presenti, poi avvia Palmyra.",
+      "storage": "I file caricati non sono nel backup: esegui a parte il backup della cartella di archiviazione (o del bucket S3)."
+    },
+    "delete": {
+      "title": "Elimina backup",
+      "description": "{{name}} verrà eliminato dal server. L'operazione non può essere annullata.",
+      "confirm": "Elimina"
+    }
   }
 }

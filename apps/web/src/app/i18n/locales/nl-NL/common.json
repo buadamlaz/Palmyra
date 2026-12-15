@@ -68,5 +68,19 @@
   "publicHeader": {
     "signIn": "Inloggen",
     "dashboard": "Naar dashboard"
+  },
+  "picker": {
+    "drop": "Sleep bestanden of mappen hierheen",
+    "addFiles": "Bestanden toevoegen",
+    "addFolder": "Map toevoegen",
+    "dropHere": "Loslaten om toe te voegen",
+    "title": "Bestanden",
+    "clear": "Alles verwijderen",
+    "remove": "{{name}} verwijderen",
+    "removeFolder": "Map {{name}} verwijderen",
+    "summary_one": "{{n}} bestand · {{size}}",
+    "summary_other": "{{n}} bestanden · {{size}}",
+    "problems_one": "{{n}} bestand kan niet worden verzonden",
+    "problems_other": "{{n}} bestanden kunnen niet worden verzonden"
   }
 }

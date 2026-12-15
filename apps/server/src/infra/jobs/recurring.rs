@@ -43,6 +43,7 @@ impl Recurring {
         Ok(Self { kind, period })
     }
 
+    #[cfg(test)]
     pub const fn kind(self) -> JobKind {
         self.kind
     }

@@ -73,7 +73,7 @@
     "alias": "Link",
     "aliasHelp": "Facoltativo: 3–64 lettere, cifre, _ o -. Se vuoto, viene creato un link casuale.",
     "aliasHelpEdit": "Se lo cambi, il vecchio link smette di funzionare.",
-    "aliasInvalid": "Usa 3–64 lettere, cifre, _ o -.",
+    "aliasInvalid": "Usa 3–64 lettere, cifre, _ o -, iniziando e finendo con una lettera o una cifra.",
     "description": "Descrizione",
     "showOwner": "Mostra il mio nome nella pagina di condivisione",
     "cancel": "Annulla",

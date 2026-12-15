@@ -2,9 +2,8 @@ use std::fmt;
 use std::sync::Arc;
 
 use axum::extract::{Request, State};
-use axum::middleware::{from_fn, Next};
+use axum::middleware::Next;
 use axum::response::{IntoResponse, Response};
-use axum::routing::MethodRouter;
 use http::header::{
     HeaderMap, HeaderName, HeaderValue, CONTENT_DISPOSITION, CONTENT_SECURITY_POLICY,
     REFERRER_POLICY, STRICT_TRANSPORT_SECURITY, X_CONTENT_TYPE_OPTIONS,
@@ -27,7 +26,6 @@ const NOSNIFF: HeaderValue = HeaderValue::from_static("nosniff");
 const STRICT_ORIGIN_WHEN_CROSS_ORIGIN: HeaderValue =
     HeaderValue::from_static("strict-origin-when-cross-origin");
 const SAME_ORIGIN: HeaderValue = HeaderValue::from_static("same-origin");
-const CROSS_ORIGIN: HeaderValue = HeaderValue::from_static("cross-origin");
 const DENIED_FEATURES: HeaderValue =
     HeaderValue::from_static("camera=(), microphone=(), geolocation=(), payment=()");
 const ONE_YEAR_HSTS: HeaderValue = HeaderValue::from_static("max-age=31536000");
@@ -46,8 +44,6 @@ const NONCE_LESS_CSP: HeaderValue = HeaderValue::from_static(
 
 const NONCE_BYTES: usize = 16;
 const HEX: &[u8; 16] = b"0123456789abcdef";
-
-const EMBED_PREFIXES: [&str; 2] = ["/e/", "/api/v1/public/embeds/"];
 
 #[derive(Clone)]
 pub struct CspNonce(String);
@@ -79,44 +75,6 @@ impl fmt::Debug for CspNonce {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         f.write_str("CspNonce(..)")
     }
-}
-
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
-pub enum SecurityPolicy {
-    #[default]
-    Default,
-    Embed,
-}
-
-impl SecurityPolicy {
-    pub fn permits_path(self, path: &str) -> bool {
-        match self {
-            Self::Default => true,
-            Self::Embed => EMBED_PREFIXES.iter().any(|prefix| path.starts_with(prefix)),
-        }
-    }
-
-    pub(crate) fn apply<S>(self, handler: MethodRouter<S>) -> MethodRouter<S>
-    where
-        S: Clone + Send + Sync + 'static,
-    {
-        match self {
-            Self::Default => handler,
-            Self::Embed => handler.route_layer(from_fn(mark_embed_response)),
-        }
-    }
-}
-
-// Only this module can construct the marker, so a handler cannot opt its own
-// response into the embed relaxation; only a route declared with
-// `SecurityPolicy::Embed` gets it.
-#[derive(Clone, Copy)]
-struct EmbedResponse(());
-
-async fn mark_embed_response(request: Request, next: Next) -> Response {
-    let mut response = next.run(request).await;
-    response.extensions_mut().insert(EmbedResponse(()));
-    response
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -151,17 +109,13 @@ impl SecurityHeaders {
         Self { storage_origin }
     }
 
-    fn content_security_policy(&self, nonce: &CspNonce, policy: SecurityPolicy) -> HeaderValue {
+    fn content_security_policy(&self, nonce: &CspNonce) -> HeaderValue {
         let nonce = format!("'nonce-{}'", nonce.as_str());
         let storage = self
             .storage_origin
             .as_ref()
             .map(|origin| format!(" {}", origin.0))
             .unwrap_or_default();
-        let frame_ancestors = match policy {
-            SecurityPolicy::Default => "'none'",
-            SecurityPolicy::Embed => "*",
-        };
         let rendered = format!(
             "default-src 'self'; \
              script-src 'self' {nonce}; \
@@ -174,21 +128,15 @@ impl SecurityHeaders {
              frame-src 'none'; \
              form-action 'self'; \
              base-uri 'self'; \
-             frame-ancestors {frame_ancestors}"
+             frame-ancestors 'none'"
         );
         HeaderValue::try_from(rendered).unwrap_or(NONCE_LESS_CSP)
     }
 
-    fn apply(&self, headers: &mut HeaderMap, nonce: Option<&CspNonce>, policy: SecurityPolicy) {
-        let (csp, resource_policy) = match nonce {
-            Some(nonce) => (
-                self.content_security_policy(nonce, policy),
-                match policy {
-                    SecurityPolicy::Default => SAME_ORIGIN,
-                    SecurityPolicy::Embed => CROSS_ORIGIN,
-                },
-            ),
-            None => (NONCE_LESS_CSP, SAME_ORIGIN),
+    fn apply(&self, headers: &mut HeaderMap, nonce: Option<&CspNonce>) {
+        let csp = match nonce {
+            Some(nonce) => self.content_security_policy(nonce),
+            None => NONCE_LESS_CSP,
         };
         let csp = if serves_user_content(headers) {
             sandboxed(&csp)
@@ -198,7 +146,7 @@ impl SecurityHeaders {
         headers.insert(CONTENT_SECURITY_POLICY, csp);
         headers.insert(X_CONTENT_TYPE_OPTIONS, NOSNIFF);
         headers.insert(REFERRER_POLICY, STRICT_ORIGIN_WHEN_CROSS_ORIGIN);
-        headers.insert(CROSS_ORIGIN_RESOURCE_POLICY, resource_policy);
+        headers.insert(CROSS_ORIGIN_RESOURCE_POLICY, SAME_ORIGIN);
         headers.insert(CROSS_ORIGIN_OPENER_POLICY, SAME_ORIGIN);
         headers.insert(PERMISSIONS_POLICY, DENIED_FEATURES);
     }
@@ -234,17 +182,13 @@ pub async fn apply_security_headers(
         tracing::error!("the operating system random source failed; the request was refused");
         let mut response =
             tag_error(ApiError::internal(), RequestId::of(&request).as_ref()).into_response();
-        security.apply(response.headers_mut(), None, SecurityPolicy::Default);
+        security.apply(response.headers_mut(), None);
         return response;
     };
     request.extensions_mut().insert(nonce.clone());
 
     let mut response = next.run(request).await;
-    let policy = match response.extensions_mut().remove::<EmbedResponse>() {
-        Some(_) => SecurityPolicy::Embed,
-        None => SecurityPolicy::Default,
-    };
-    security.apply(response.headers_mut(), Some(&nonce), policy);
+    security.apply(response.headers_mut(), Some(&nonce));
     let scope = RequestScope::of(response.extensions()).cloned();
     apply_transport_security(response.headers_mut(), scope.as_ref());
     response
@@ -269,8 +213,7 @@ mod tests {
     use url::Url;
 
     use super::{
-        apply_transport_security, CspNonce, SecurityHeaders, SecurityPolicy, StorageOrigin,
-        NONCE_LESS_CSP,
+        apply_transport_security, CspNonce, SecurityHeaders, StorageOrigin, NONCE_LESS_CSP,
     };
     use crate::config::{EnvironmentSource, OperatorConfig};
     use crate::features::settings::address::AddressSnapshot;
@@ -317,9 +260,9 @@ mod tests {
         CspNonce::generate().unwrap()
     }
 
-    fn csp(security: &SecurityHeaders, nonce: &CspNonce, policy: SecurityPolicy) -> String {
+    fn csp(security: &SecurityHeaders, nonce: &CspNonce) -> String {
         security
-            .content_security_policy(nonce, policy)
+            .content_security_policy(nonce)
             .to_str()
             .unwrap()
             .to_owned()
@@ -337,7 +280,7 @@ mod tests {
         let security = SecurityHeaders::new(&config(&[]));
         let nonce = CspNonce("0123456789abcdef0123456789abcdef".to_owned());
         assert_eq!(
-            csp(&security, &nonce, SecurityPolicy::Default),
+            csp(&security, &nonce),
             "default-src 'self'; \
              script-src 'self' 'nonce-0123456789abcdef0123456789abcdef'; \
              style-src 'self' 'nonce-0123456789abcdef0123456789abcdef'; \
@@ -356,8 +299,8 @@ mod tests {
     #[test]
     fn unit_csp_directive_order_is_stable() {
         let security = SecurityHeaders::new(&with_s3(&[]));
-        for policy in [SecurityPolicy::Default, SecurityPolicy::Embed] {
-            let rendered = csp(&security, &nonce(), policy);
+        {
+            let rendered = csp(&security, &nonce());
             let names: Vec<&str> = rendered
                 .split("; ")
                 .map(|directive| directive.split(' ').next().unwrap())
@@ -372,8 +315,8 @@ mod tests {
             SecurityHeaders::new(&config(&[])),
             SecurityHeaders::new(&with_s3(&[])),
         ] {
-            for policy in [SecurityPolicy::Default, SecurityPolicy::Embed] {
-                let rendered = csp(&security, &nonce(), policy);
+            {
+                let rendered = csp(&security, &nonce());
                 assert!(!rendered.contains("unsafe-"), "{rendered}");
                 assert_eq!(directive(&rendered, "object-src"), "object-src 'none'");
                 assert_eq!(directive(&rendered, "frame-src"), "frame-src 'none'");
@@ -394,7 +337,7 @@ mod tests {
     fn unit_script_and_style_share_the_nonce() {
         let security = SecurityHeaders::new(&config(&[]));
         let nonce = nonce();
-        let rendered = csp(&security, &nonce, SecurityPolicy::Default);
+        let rendered = csp(&security, &nonce);
         let source = format!("'nonce-{}'", nonce.as_str());
         assert_eq!(
             directive(&rendered, "script-src"),
@@ -431,7 +374,7 @@ mod tests {
     fn unit_local_storage_adds_no_external_origin() {
         let security = SecurityHeaders::new(&config(&[]));
         assert_eq!(security.storage_origin, None);
-        let rendered = csp(&security, &nonce(), SecurityPolicy::Default);
+        let rendered = csp(&security, &nonce());
         assert_eq!(directive(&rendered, "connect-src"), "connect-src 'self'");
         assert_eq!(
             directive(&rendered, "img-src"),
@@ -469,7 +412,7 @@ mod tests {
         #[case] origin: &str,
     ) {
         let security = SecurityHeaders::new(&with_s3(extra));
-        let rendered = csp(&security, &nonce(), SecurityPolicy::Default);
+        let rendered = csp(&security, &nonce());
         assert_eq!(
             directive(&rendered, "connect-src"),
             format!("connect-src 'self' {origin}")
@@ -524,43 +467,24 @@ mod tests {
     }
 
     #[test]
-    fn unit_embed_policy_is_distinct_and_only_relaxes_framing() {
+    fn unit_responses_are_same_origin_and_never_framable() {
         let security = SecurityHeaders::new(&with_s3(&[]));
-        let nonce = nonce();
-        let strict = csp(&security, &nonce, SecurityPolicy::Default);
-        let embed = csp(&security, &nonce, SecurityPolicy::Embed);
-        assert_ne!(SecurityPolicy::Default, SecurityPolicy::Embed);
-        assert_eq!(SecurityPolicy::default(), SecurityPolicy::Default);
+        let mut headers = HeaderMap::new();
+        security.apply(&mut headers, Some(&nonce()));
+        assert_eq!(headers["cross-origin-resource-policy"], "same-origin");
+        assert_eq!(headers["cross-origin-opener-policy"], "same-origin");
+        let rendered = headers[CONTENT_SECURITY_POLICY].to_str().unwrap();
         assert_eq!(
-            directive(&strict, "frame-ancestors"),
+            directive(rendered, "frame-ancestors"),
             "frame-ancestors 'none'"
         );
-        assert_eq!(directive(&embed, "frame-ancestors"), "frame-ancestors *");
-        assert_eq!(
-            strict.replace("frame-ancestors 'none'", "frame-ancestors *"),
-            embed
-        );
-    }
-
-    #[test]
-    fn unit_resource_policy_follows_security_policy() {
-        let security = SecurityHeaders::new(&config(&[]));
-        let nonce = nonce();
-        let mut strict = HeaderMap::new();
-        security.apply(&mut strict, Some(&nonce), SecurityPolicy::Default);
-        let mut embed = HeaderMap::new();
-        security.apply(&mut embed, Some(&nonce), SecurityPolicy::Embed);
-        assert_eq!(strict["cross-origin-resource-policy"], "same-origin");
-        assert_eq!(embed["cross-origin-resource-policy"], "cross-origin");
-        assert_eq!(strict["cross-origin-opener-policy"], "same-origin");
-        assert_eq!(embed["cross-origin-opener-policy"], "same-origin");
     }
 
     #[test]
     fn unit_missing_nonce_falls_back_to_strict_policy() {
         let security = SecurityHeaders::new(&with_s3(&[]));
         let mut headers = HeaderMap::new();
-        security.apply(&mut headers, None, SecurityPolicy::Embed);
+        security.apply(&mut headers, None);
         assert_eq!(headers[CONTENT_SECURITY_POLICY], NONCE_LESS_CSP);
         assert_eq!(headers["cross-origin-resource-policy"], "same-origin");
     }
@@ -572,8 +496,8 @@ mod tests {
         headers.insert(CONTENT_SECURITY_POLICY, "default-src *".parse().unwrap());
         headers.append(CONTENT_SECURITY_POLICY, "script-src *".parse().unwrap());
         headers.insert("referrer-policy", "unsafe-url".parse().unwrap());
-        security.apply(&mut headers, Some(&nonce()), SecurityPolicy::Default);
-        security.apply(&mut headers, Some(&nonce()), SecurityPolicy::Default);
+        security.apply(&mut headers, Some(&nonce()));
+        security.apply(&mut headers, Some(&nonce()));
         for name in [
             "content-security-policy",
             "x-content-type-options",
@@ -593,8 +517,8 @@ mod tests {
     #[test]
     fn unit_object_src_is_none_everywhere() {
         let security = SecurityHeaders::new(&with_s3(&[]));
-        for policy in [SecurityPolicy::Default, SecurityPolicy::Embed] {
-            let rendered = csp(&security, &nonce(), policy);
+        {
+            let rendered = csp(&security, &nonce());
             assert_eq!(directive(&rendered, "object-src"), "object-src 'none'");
         }
         assert_eq!(
@@ -628,7 +552,7 @@ mod tests {
             if let Some(disposition) = disposition {
                 headers.insert(CONTENT_DISPOSITION, disposition.parse().unwrap());
             }
-            security.apply(&mut headers, nonce.as_ref(), SecurityPolicy::Default);
+            security.apply(&mut headers, nonce.as_ref());
             let policy = headers[CONTENT_SECURITY_POLICY].to_str().unwrap();
             assert_eq!(policy.ends_with("; sandbox"), sandboxed, "{policy}");
             assert_eq!(policy.matches("sandbox").count(), usize::from(sandboxed));
@@ -643,7 +567,7 @@ mod tests {
             "https://files.example.com",
         )]));
         let mut headers = HeaderMap::new();
-        security.apply(&mut headers, Some(&nonce()), SecurityPolicy::Default);
+        security.apply(&mut headers, Some(&nonce()));
         assert!(headers.get(STRICT_TRANSPORT_SECURITY).is_none());
 
         let snapshot = |public: &str| AddressSnapshot {
@@ -666,7 +590,7 @@ mod tests {
             let scope = classify(parse_authority(host).as_ref(), address, forwarded_https);
             for nonce in [Some(nonce()), None] {
                 let mut headers = HeaderMap::new();
-                security.apply(&mut headers, nonce.as_ref(), SecurityPolicy::Embed);
+                security.apply(&mut headers, nonce.as_ref());
                 apply_transport_security(&mut headers, Some(&scope));
                 assert_eq!(
                     headers.get(STRICT_TRANSPORT_SECURITY).is_some(),
@@ -681,18 +605,5 @@ mod tests {
         let mut headers = HeaderMap::new();
         apply_transport_security(&mut headers, None);
         assert!(headers.get(STRICT_TRANSPORT_SECURITY).is_none());
-    }
-
-    #[rstest]
-    #[case::viewer("/e/{token}", true)]
-    #[case::metadata("/api/v1/public/embeds/{token}", true)]
-    #[case::bare_prefix("/e", false)]
-    #[case::lookalike("/embed/{token}", false)]
-    #[case::share("/api/v1/public/shares/{alias}", false)]
-    #[case::nested_word("/api/v1/files/{id}/embeds", false)]
-    #[case::sibling("/api/v1/public/embedsx/{token}", false)]
-    fn unit_embed_policy_is_confined_to_embed_prefixes(#[case] path: &str, #[case] embed: bool) {
-        assert_eq!(SecurityPolicy::Embed.permits_path(path), embed);
-        assert!(SecurityPolicy::Default.permits_path(path));
     }
 }

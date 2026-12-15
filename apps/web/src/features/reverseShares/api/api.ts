@@ -158,13 +158,27 @@ export function useDeleteReceivedFile() {
   });
 }
 
-export function useCopyReceivedFile() {
+/** Moves a received file to the My Files root, in the folder tree it was uploaded in. */
+export function useMoveReceivedFile() {
   const client = useQueryClient();
   return useMutation({
     mutationFn: (id: string) =>
-      apiFetch("post", "/received-files/{id}/copy", {
+      apiFetch("post", "/received-files/{id}/move", { path: { id }, body: { folderId: null } }),
+    onSuccess: () =>
+      Promise.all([
+        refreshWithUsage(client),
+        client.invalidateQueries({ queryKey: qk.files.all() }),
+      ]),
+  });
+}
+
+/** Moves every received file of a link to the My Files root, each in its uploaded folder tree. */
+export function useMoveAllReceivedFiles() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (id: string) =>
+      apiFetch("post", "/reverse-shares/{id}/received/move", {
         path: { id },
-        headers: { "Idempotency-Key": randomKey() },
         body: { folderId: null },
       }),
     onSuccess: () =>

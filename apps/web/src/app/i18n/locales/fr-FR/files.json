@@ -94,7 +94,6 @@
   "upload": {
     "title": "Téléverser des fichiers",
     "target": "Destination : {{path}}",
-    "drop": "Ajoutez des fichiers ou glissez-les ici",
     "dropPage": "Déposez les fichiers ici pour les téléverser",
     "limit": "Jusqu’à {{size}} par fichier",
     "resumable": "Les gros fichiers sont envoyés par morceaux et reprennent après une coupure de connexion",

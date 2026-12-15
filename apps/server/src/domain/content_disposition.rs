@@ -7,14 +7,12 @@ pub const EMPTY_ASCII_FALLBACK: &str = "download";
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum DispositionType {
     Attachment,
-    Inline,
 }
 
 impl DispositionType {
     pub const fn as_str(self) -> &'static str {
         match self {
             Self::Attachment => "attachment",
-            Self::Inline => "inline",
         }
     }
 }
@@ -30,10 +28,6 @@ impl ContentDisposition {
         Self::new(DispositionType::Attachment, name)
     }
 
-    pub fn inline(name: &str) -> Self {
-        Self::new(DispositionType::Inline, name)
-    }
-
     pub fn new(kind: DispositionType, name: &str) -> Self {
         let display: String = name.nfc().collect();
         let value = format!(
@@ -45,10 +39,12 @@ impl ContentDisposition {
         Self { kind, value }
     }
 
+    #[cfg(test)]
     pub const fn kind(&self) -> DispositionType {
         self.kind
     }
 
+    #[cfg(test)]
     pub fn as_str(&self) -> &str {
         &self.value
     }
@@ -178,10 +174,8 @@ mod tests {
 
     fn assert_safe(name: &str) {
         let expected: String = name.nfc().collect();
-        for (kind, disposition) in [
-            ("attachment", ContentDisposition::attachment(name)),
-            ("inline", ContentDisposition::inline(name)),
-        ] {
+        {
+            let (kind, disposition) = ("attachment", ContentDisposition::attachment(name));
             let header = disposition.to_header_value();
             assert_eq!(header.as_bytes(), disposition.as_str().as_bytes());
             assert!(
@@ -262,57 +256,6 @@ mod tests {
         ];
         for name in corpus {
             assert_safe(name);
-        }
-    }
-
-    #[test]
-    fn unit_content_disposition_exact_forms() {
-        for (name, fallback, encoded) in [
-            (
-                "Relatório Anual.pdf",
-                "Relatorio Anual.pdf",
-                "Relat%C3%B3rio%20Anual.pdf",
-            ),
-            ("README", "README", "README"),
-            ("Makefile", "Makefile", "Makefile"),
-            (".env", ".env", ".env"),
-            ("archive.tar.gz", "archive.tar.gz", "archive.tar.gz"),
-            (
-                "say \"hi\\there\".txt",
-                "say hithere.txt",
-                "say%20%22hi%5Cthere%22.txt",
-            ),
-            ("line\r\nbreak", "line_break", "line%0D%0Abreak"),
-            ("%0d%0a", "_0d_0a", "%250d%250a"),
-            ("a  (b)  c", "a _b_ c", "a%20%20%28b%29%20%20c"),
-            (
-                "年度報告書.pdf",
-                "_.pdf",
-                "%E5%B9%B4%E5%BA%A6%E5%A0%B1%E5%91%8A%E6%9B%B8.pdf",
-            ),
-            (
-                "Straße Æon Łódź",
-                "Strasse AEon Lodz",
-                "Stra%C3%9Fe%20%C3%86on%20%C5%81%C3%B3d%C5%BA",
-            ),
-            ("", "download", ""),
-            ("\u{0301}", "download", "%CC%81"),
-            ("  padded  ", "padded", "%20%20padded%20%20"),
-            ("Cafe\u{0301}", "Cafe", "Caf%C3%A9"),
-        ] {
-            assert_eq!(
-                ascii_fallback(&name.nfc().collect::<String>()),
-                fallback,
-                "{name:?}"
-            );
-            assert_eq!(
-                ContentDisposition::attachment(name).as_str(),
-                format!("attachment; filename=\"{fallback}\"; filename*=UTF-8''{encoded}"),
-            );
-            assert_eq!(
-                ContentDisposition::inline(name).as_str(),
-                format!("inline; filename=\"{fallback}\"; filename*=UTF-8''{encoded}"),
-            );
         }
     }
 

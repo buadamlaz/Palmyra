@@ -10,9 +10,9 @@ use crate::domain::time::{InvalidTimestamp, Timestamp};
 use crate::features::audit::actions::{self, OrphanSweepCounts};
 use crate::features::audit::model::{Actor, AuditEvent, Outcome, Target, TargetType};
 use crate::infra::db::{DbError, DbPools};
-use crate::infra::jobs::claim::MAX_ROWS_PER_TX;
+use crate::infra::jobs::claim::{Enqueued, MAX_ROWS_PER_TX};
 use crate::infra::jobs::recurring::Recurring;
-use crate::infra::jobs::{ClaimedJob, JobKind, JobPayload};
+use crate::infra::jobs::{ClaimedJob, JobKind, JobPayload, JobsError};
 use crate::storage::error::StorageError;
 use crate::storage::key::ObjectKey;
 use crate::storage::provider::{ListCursor, ListEntry, MAX_LIST_PAGE_SIZE};
@@ -458,13 +458,14 @@ pub(super) async fn run(_job: ClaimedJob, context: LifecycleContext) -> anyhow::
     Ok(())
 }
 
-pub async fn ensure_scheduled(pools: &DbPools, clock: &dyn Clock) -> anyhow::Result<()> {
-    let recurring = Recurring::new(JobKind::StorageOrphanSweep, ORPHAN_SWEEP_PERIOD)?;
+/// Starts the daily chain at boot; every run schedules the next.
+pub async fn ensure_scheduled(pools: &DbPools, clock: &dyn Clock) -> Result<Enqueued, JobsError> {
+    let recurring = Recurring::new(JobKind::StorageOrphanSweep, ORPHAN_SWEEP_PERIOD)
+        .map_err(|_| JobsError::CorruptRow("orphan_sweep_period"))?;
     let payload = JobPayload::empty();
     pools
         .write_tx(clock, "storage.schedule_orphan_sweep", async |tx| {
             recurring.schedule(tx, clock, &payload).await
         })
-        .await?;
-    Ok(())
+        .await
 }

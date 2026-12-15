@@ -71,7 +71,7 @@
     "alias": "Liên kết",
     "aliasHelp": "Tùy chọn: 3–64 chữ cái, chữ số, _ hoặc -. Để trống sẽ tạo liên kết ngẫu nhiên.",
     "aliasHelpEdit": "Đổi sẽ làm liên kết cũ ngừng hoạt động.",
-    "aliasInvalid": "Dùng 3–64 chữ cái, chữ số, _ hoặc -.",
+    "aliasInvalid": "Dùng 3–64 chữ cái, chữ số, _ hoặc -, bắt đầu và kết thúc bằng chữ cái hoặc chữ số.",
     "description": "Mô tả",
     "showOwner": "Hiện tên tôi trên trang chia sẻ",
     "cancel": "Hủy",

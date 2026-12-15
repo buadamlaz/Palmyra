@@ -103,43 +103,66 @@ function PublicMain({ children }: { children: ReactNode }) {
 }
 
 /**
+ * Over a photo the bars use light text, so they read on any picture. The app theme sets its text colours itself, so the dark algorithm
+ * alone would keep them dark: they are set here too.
+ */
+const ON_PHOTO_THEME = {
+  algorithm: theme.darkAlgorithm,
+  token: {
+    colorText: "rgba(255, 255, 255, 0.92)",
+    colorTextSecondary: "rgba(255, 255, 255, 0.78)",
+    colorTextTertiary: "rgba(255, 255, 255, 0.66)",
+    colorTextDescription: "rgba(255, 255, 255, 0.66)",
+  },
+};
+
+function OnPhotoTheme({ children }: { children: ReactNode }) {
+  const onPhoto = useOnPublicPhoto();
+  return onPhoto ? <ConfigProvider theme={ON_PHOTO_THEME}>{children}</ConfigProvider> : children;
+}
+
+/**
  * The frame of every page a visitor opens without an account (the home page,
  * share and receive links): one header, the page, one footer. A page may put
- * a photo behind it all (usePublicPhoto); the frame then dims it and switches
- * to the dark glass look, so the bars and cards read on any picture.
+ * a photo behind it all (usePublicPhoto); the frame then dims it and turns its
+ * bars dark, while the page's own cards keep the app's usual look.
  */
 export function PublicLayout({ children }: { children?: ReactNode }) {
   const { token } = theme.useToken();
   const [photo, setPhoto] = useState<string | null>(null);
   const frame = useMemo(() => ({ photo, setPhoto }), [photo]);
+  // A dark veil over the picture keeps the bars readable on any photo.
+  const veil =
+    "linear-gradient(180deg, rgba(0, 0, 0, 0.42) 0%, rgba(0, 0, 0, 0.2) 45%, rgba(0, 0, 0, 0.55) 100%)";
   return (
     <PublicFrameContext.Provider value={frame}>
       <div
         data-testid="public-backdrop"
-        data-photo={photo === null ? "none" : "shown"}
+        data-photo={photo === null ? "none" : photo === "" ? "pending" : "shown"}
         style={{
           minHeight: "100dvh",
           ...(photo === null
             ? { background: token.colorBgLayout }
             : {
-                // A dark veil over the picture keeps light text readable on any photo.
                 backgroundColor: "#0b0f0d",
-                backgroundImage: `linear-gradient(180deg, rgba(0, 0, 0, 0.42) 0%, rgba(0, 0, 0, 0.28) 45%, rgba(0, 0, 0, 0.62) 100%), url("${photo}")`,
+                backgroundImage: photo === "" ? veil : `${veil}, url("${photo}")`,
                 backgroundSize: "cover",
                 backgroundPosition: "center",
               }),
         }}
       >
-        <ConfigProvider theme={photo === null ? {} : { algorithm: theme.darkAlgorithm }}>
-          <Layout
-            data-testid="public-layout"
-            style={{ minHeight: "100dvh", background: "transparent" }}
-          >
+        <Layout
+          data-testid="public-layout"
+          style={{ minHeight: "100dvh", background: "transparent" }}
+        >
+          <OnPhotoTheme>
             <PublicHeader />
-            <PublicMain>{children ?? <Outlet />}</PublicMain>
+          </OnPhotoTheme>
+          <PublicMain>{children ?? <Outlet />}</PublicMain>
+          <OnPhotoTheme>
             <PublicFooter />
-          </Layout>
-        </ConfigProvider>
+          </OnPhotoTheme>
+        </Layout>
       </div>
     </PublicFrameContext.Provider>
   );

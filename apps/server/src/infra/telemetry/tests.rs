@@ -8,8 +8,7 @@ use tracing_subscriber::fmt::time::FormatTime;
 use tracing_subscriber::fmt::MakeWriter;
 
 use super::{
-    build_dispatch, init, parse_filter, LogFormat, RedactedPresignedUrl, TelemetryInitError,
-    STARTUP_TRACING_INIT_FAILED,
+    build_dispatch, init, parse_filter, LogFormat, TelemetryInitError, STARTUP_TRACING_INIT_FAILED,
 };
 use crate::domain::secret::Secret;
 
@@ -241,33 +240,6 @@ fn unit_log_json_never_contains_secret_values() {
     assert_eq!(lines[0]["access_key"], "<redacted>");
     assert_eq!(lines[0]["secret_key"], "<redacted>");
     assert_eq!(lines[1]["config"], "Some(<redacted>)");
-}
-
-#[test]
-fn unit_presigned_url_redacted_in_logs() {
-    let presigned = "https://storage.example.com/bucket/object?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=AKIAEXAMPLE%2F20260101&X-Amz-Expires=900&X-Amz-Signature=0d1e2f3a4b5c6d7e8f9a";
-    for format in [LogFormat::Json, LogFormat::Pretty] {
-        let output = capture("info", format, || {
-            tracing::info!(url = %RedactedPresignedUrl::new(presigned), "presign.issued");
-            tracing::info!(url = ?RedactedPresignedUrl::new(presigned), "presign.issued");
-        });
-
-        let text = output.text();
-        assert_eq!(
-            text.matches("<presigned:storage.example.com/bucket/object>")
-                .count(),
-            2
-        );
-        for leaked in [
-            "X-Amz-Signature",
-            "0d1e2f3a4b5c6d7e8f9a",
-            "AKIAEXAMPLE",
-            "X-Amz-Expires",
-            "?",
-        ] {
-            assert!(!text.contains(leaked), "{leaked}");
-        }
-    }
 }
 
 #[test]

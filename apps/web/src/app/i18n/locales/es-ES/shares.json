@@ -73,7 +73,7 @@
     "alias": "Enlace",
     "aliasHelp": "Opcional: de 3 a 64 letras, dígitos, _ o -. Si lo dejas vacío, se crea un enlace aleatorio.",
     "aliasHelpEdit": "Si lo cambias, el enlace anterior dejará de funcionar.",
-    "aliasInvalid": "Usa de 3 a 64 letras, dígitos, _ o -.",
+    "aliasInvalid": "Usa de 3 a 64 letras, dígitos, _ o -; debe empezar y terminar con una letra o un dígito.",
     "description": "Descripción",
     "showOwner": "Mostrar mi nombre en la página del enlace",
     "cancel": "Cancelar",

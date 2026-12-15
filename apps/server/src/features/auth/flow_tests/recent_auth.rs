@@ -3,7 +3,7 @@ use utoipa_axum::routes;
 use super::*;
 use crate::features::auth::routes::REAUTHENTICATE_ROUTE;
 use crate::features::auth::sessions::{AuthMethod, NewSession};
-use crate::infra::http::extractors::{AdminRecentAuth, AuthenticatedRecentAuth};
+use crate::infra::http::extractors::{Admin, AuthenticatedRecentAuth};
 
 const REAUTH: &str = "/api/v1/auth/reauthenticate";
 const RECENT: &str = "/api/v1/test/recent";
@@ -16,7 +16,7 @@ async fn recent(AuthenticatedRecentAuth(_): AuthenticatedRecentAuth) -> StatusCo
 }
 
 #[utoipa::path(get, path = "/api/v1/test/admin-recent", responses((status = 204)))]
-async fn admin_recent(AdminRecentAuth(_): AdminRecentAuth) -> StatusCode {
+async fn admin_recent(Admin(_): Admin) -> StatusCode {
     StatusCode::NO_CONTENT
 }
 

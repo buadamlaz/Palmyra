@@ -71,6 +71,15 @@ CREATE TABLE audit_events (
     FOREIGN KEY (actor_user_id) REFERENCES users(id) ON DELETE SET NULL
 );
 
+-- table backup_schedule
+CREATE TABLE backup_schedule (
+    id          INTEGER NOT NULL PRIMARY KEY CHECK (id = 1),
+    frequency   TEXT    NOT NULL DEFAULT 'off'
+                        CHECK (frequency IN ('off', 'daily', 'weekly', 'monthly')),
+    keep_count  INTEGER NOT NULL DEFAULT 7 CHECK (keep_count BETWEEN 1 AND 100),
+    updated_at  TEXT    NULL
+);
+
 -- table branding_assets
 CREATE TABLE "branding_assets" (
     id                TEXT    NOT NULL PRIMARY KEY,
@@ -151,24 +160,6 @@ CREATE TABLE email_verifications (
 
     FOREIGN KEY (user_id)      REFERENCES users(id) ON DELETE CASCADE,
     FOREIGN KEY (requested_by) REFERENCES users(id) ON DELETE SET NULL
-);
-
--- table embed_grants
-CREATE TABLE embed_grants (
-    id               TEXT    NOT NULL PRIMARY KEY,
-    file_id          TEXT    NOT NULL,
-    owner_id         TEXT    NOT NULL,
-    public_id        TEXT    NOT NULL CHECK (length(public_id) BETWEEN 16 AND 32),
-    token_hash       TEXT    NOT NULL CHECK (length(token_hash) = 64),
-    label            TEXT    NULL CHECK (label IS NULL OR length(label) <= 100),
-    created_at       TEXT    NOT NULL,
-    expires_at       TEXT    NULL,
-    revoked_at       TEXT    NULL,
-    last_accessed_at TEXT    NULL,
-    access_count     INTEGER NOT NULL DEFAULT 0 CHECK (access_count >= 0),
-
-    FOREIGN KEY (file_id)  REFERENCES files(id) ON DELETE CASCADE,
-    FOREIGN KEY (owner_id) REFERENCES users(id) ON DELETE RESTRICT
 );
 
 -- table file_deletion_queue
@@ -543,7 +534,9 @@ CREATE TABLE received_files (
     uploader_ip        TEXT    NULL CHECK (uploader_ip IS NULL OR length(uploader_ip) <= 45),
     received_at        TEXT    NOT NULL,
     updated_at         TEXT    NOT NULL,
-    expires_at         TEXT    NULL,
+    expires_at         TEXT    NULL, directory TEXT NOT NULL DEFAULT ''
+    CHECK (length(directory) <= 1024), directory_normalized TEXT NOT NULL DEFAULT ''
+    CHECK (length(directory_normalized) <= 1024),
 
     FOREIGN KEY (owner_id)          REFERENCES users(id)                          ON DELETE RESTRICT,
     FOREIGN KEY (reverse_share_id)  REFERENCES reverse_shares(id)                 ON DELETE RESTRICT,
@@ -1208,15 +1201,6 @@ CREATE INDEX ix_email_outbox_link_mail ON email_outbox(created_at)
 -- index ix_email_verifications_expiry
 CREATE INDEX ix_email_verifications_expiry ON email_verifications(expires_at);
 
--- index ix_embed_grants_expiry
-CREATE INDEX ix_embed_grants_expiry    ON embed_grants(expires_at) WHERE expires_at IS NOT NULL;
-
--- index ix_embed_grants_file
-CREATE INDEX ix_embed_grants_file      ON embed_grants(file_id);
-
--- index ix_embed_grants_owner
-CREATE INDEX ix_embed_grants_owner     ON embed_grants(owner_id, created_at DESC);
-
 -- index ix_file_deletion_queue_pending
 CREATE INDEX ix_file_deletion_queue_pending
     ON file_deletion_queue(not_before) WHERE state IN ('pending','failed');
@@ -1517,12 +1501,6 @@ CREATE UNIQUE INDEX ux_email_verifications_live
 -- index ux_email_verifications_token_hash
 CREATE UNIQUE INDEX ux_email_verifications_token_hash ON email_verifications(token_hash);
 
--- index ux_embed_grants_public_id
-CREATE UNIQUE INDEX ux_embed_grants_public_id ON embed_grants(public_id);
-
--- index ux_embed_grants_token
-CREATE UNIQUE INDEX ux_embed_grants_token     ON embed_grants(token_hash);
-
 -- index ux_file_deletion_queue_object
 CREATE UNIQUE INDEX ux_file_deletion_queue_object ON file_deletion_queue(storage_object_id);
 
@@ -1578,7 +1556,8 @@ CREATE UNIQUE INDEX ux_password_reset_token_hash ON password_reset_tokens(token_
 CREATE UNIQUE INDEX ux_quota_res_session_held ON quota_reservations(transfer_session_id) WHERE state = 'held';
 
 -- index ux_received_files_name
-CREATE UNIQUE INDEX ux_received_files_name    ON received_files(reverse_share_id, name_normalized);
+CREATE UNIQUE INDEX ux_received_files_name
+    ON received_files(reverse_share_id, directory_normalized, name_normalized);
 
 -- index ux_received_storage_object
 CREATE UNIQUE INDEX ux_received_storage_object ON received_files(storage_object_id);

@@ -59,10 +59,8 @@
       "expires": "Mở đến {{date}}"
     },
     "drop": {
-      "title": "Thả tệp vào đây hoặc nhấp để chọn",
       "text": "Tệp của bạn được gửi thẳng đến người đã gửi liên kết này cho bạn."
     },
-    "remove": "Bỏ {{name}}",
     "fields": {
       "name": "Tên của bạn",
       "email": "E-mail của bạn",

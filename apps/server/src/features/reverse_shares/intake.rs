@@ -7,6 +7,7 @@ use time::Duration;
 use crate::domain::bytes::ByteSize;
 use crate::domain::clock::Clock;
 use crate::domain::mime::ResolvedMime;
+use crate::domain::relative_path::DirectoryPath;
 use crate::domain::time::Timestamp;
 use crate::features::files::naming_insert::{Attempt, NameAttempts, NameNamespace};
 use crate::features::users::model::UserId;
@@ -89,6 +90,9 @@ pub struct ReceivedInsert<'a> {
     pub upload_session: UploadSessionId,
     pub object: StorageObjectId,
     pub requested_name: &'a str,
+    /// The folder the file was in below the uploader's upload root; empty
+    /// for a file sent on its own.
+    pub directory: &'a DirectoryPath,
     pub size: ByteSize,
     pub mime: &'a ResolvedMime,
     pub uploader_name: Option<&'a str>,
@@ -99,7 +103,17 @@ pub struct ReceivedInsert<'a> {
     pub now: Timestamp,
 }
 
-/// Stores the received-file row under a name unique within the link, checks
+/// The directory in the form names are compared in, `/`-separated.
+pub fn normalized_directory(directory: &DirectoryPath) -> String {
+    directory
+        .segments()
+        .iter()
+        .map(crate::domain::naming::NameCandidate::normalized)
+        .collect::<Vec<_>>()
+        .join("/")
+}
+
+/// Stores the received-file row under a name unique within its directory of the link, checks
 /// the extension of the name actually stored, and moves the link and
 /// upload-session counters. The caller's transaction holds the object row.
 pub async fn insert_received(
@@ -124,10 +138,13 @@ pub async fn insert_received(
         "INSERT INTO received_files (id, owner_id, reverse_share_id, upload_session_id,
             storage_object_id, name, name_normalized, extension, description, size_bytes,
             mime_type, mime_source, uploader_name, uploader_email, uploader_ip, received_at,
-            updated_at, expires_at)
-         VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14, ?15, ?16, ?16, ?17) {}",
+            updated_at, expires_at, directory, directory_normalized)
+         VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14, ?15, ?16, ?16, ?17,
+            ?18, ?19) {}",
         NameNamespace::ReceivedFiles.conflict_clause()
     );
+    let directory = row.directory.joined();
+    let directory_normalized = normalized_directory(row.directory);
     let allowed = row.record.allowed_extensions.as_deref();
     loop {
         let candidate = names
@@ -154,6 +171,8 @@ pub async fn insert_received(
             .bind(row.uploader_ip)
             .bind(row.now.to_string())
             .bind(expires_at.as_deref())
+            .bind(&directory)
+            .bind(&directory_normalized)
             .execute(tx.executor())
             .await?;
         if let Attempt::Stored(()) = Attempt::from_insert(&result) {

@@ -791,5 +791,54 @@
       "disabled": "Password sign-in is off.",
       "enabled": "Password sign-in is on."
     }
+  },
+  "backup": {
+    "title": "Backup",
+    "description": "Back up the database and the instance key, by hand or on a schedule",
+    "schedule": {
+      "title": "Automatic backups",
+      "description": "Palmyra takes a backup on its own and keeps the newest ones.",
+      "frequency": "Frequency",
+      "keepCount": "Backups to keep",
+      "hint": "Only automatic backups are counted and deleted (1–{{max}}). Backups taken by hand stay until you delete them.",
+      "save": "Save",
+      "saved": "Saved"
+    },
+    "frequency": {
+      "off": "Off",
+      "daily": "Every day",
+      "weekly": "Every week",
+      "monthly": "Every month"
+    },
+    "list": {
+      "title": "Backups",
+      "description": "Each backup is one ZIP with the database (palmyra.db) and the instance key (instance.key).",
+      "create": "Back up now",
+      "empty": "No backups yet",
+      "automatic": "Automatic",
+      "manual": "Manual",
+      "download": "Download",
+      "downloadNamed": "Download {{name}}",
+      "delete": "Delete",
+      "deleteNamed": "Delete {{name}}",
+      "location": "Stored on the server in:",
+      "columns": {
+        "name": "Backup",
+        "createdAt": "Taken",
+        "size": "Size",
+        "actions": "Actions"
+      }
+    },
+    "restore": {
+      "title": "Keep backups safe, and how to restore",
+      "contents": "A backup holds the instance key, which unlocks the secrets in the database (two-factor, SMTP and sign-in provider secrets). Store it like a password.",
+      "steps": "To restore: stop Palmyra, put palmyra.db and instance.key from the ZIP into the data directory, delete any palmyra.db-wal and palmyra.db-shm files there, then start Palmyra.",
+      "storage": "Uploaded files are not in the backup: back up the storage folder (or the S3 bucket) separately."
+    },
+    "delete": {
+      "title": "Delete backup",
+      "description": "{{name}} will be deleted from the server. This cannot be undone.",
+      "confirm": "Delete"
+    }
   }
 }

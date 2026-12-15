@@ -71,10 +71,6 @@ fn lower_hex(bytes: &[u8]) -> String {
     hex
 }
 
-pub fn verify_sha256(raw: &[u8], stored: &TokenDigest) -> bool {
-    sha256_hex(raw).verify(stored)
-}
-
 impl KeyRing {
     pub fn mac(&self, purpose: MacPurpose, message: &[u8]) -> [u8; MAC_LEN] {
         let mut mac = self.hmac(purpose);
@@ -109,9 +105,7 @@ impl KeyRing {
 mod tests {
     use rstest::rstest;
 
-    use super::{
-        sha256_hex, verify_sha256, TokenDigest, DIGEST_HEX_LEN, MAC_LEN, MIN_TRUNCATED_MAC_LEN,
-    };
+    use super::{sha256_hex, TokenDigest, DIGEST_HEX_LEN, MAC_LEN, MIN_TRUNCATED_MAC_LEN};
     use crate::infra::crypto::hkdf::{KeyRing, MacPurpose};
     use crate::infra::crypto::instance_key::INSTANCE_KEY_LEN;
     use crate::infra::crypto::token::Token;
@@ -121,12 +115,6 @@ mod tests {
 
     fn hex(bytes: &[u8]) -> String {
         bytes.iter().map(|byte| format!("{byte:02x}")).collect()
-    }
-
-    fn flip_hex(digest: &str, index: usize) -> String {
-        let mut bytes = digest.as_bytes().to_vec();
-        bytes[index] = if bytes[index] == b'0' { b'1' } else { b'0' };
-        String::from_utf8(bytes).unwrap()
     }
 
     #[test]
@@ -149,29 +137,6 @@ mod tests {
                 TokenDigest::parse(digest.as_str()).unwrap().as_str(),
                 digest.as_str()
             );
-        }
-    }
-
-    #[test]
-    fn unit_hash_constant_time_verify() {
-        let token = Token::mint().unwrap();
-        let stored = TokenDigest::parse(token.digest().as_str()).unwrap();
-
-        assert!(token.digest().verify(&stored));
-        assert!(verify_sha256(token.expose_secret(), &stored));
-
-        let other = Token::mint().unwrap();
-        assert!(!other.digest().verify(&stored));
-        assert!(!verify_sha256(other.expose_secret(), &stored));
-        assert!(!verify_sha256(
-            token.encode().expose_secret().as_bytes(),
-            &stored
-        ));
-
-        for index in [0, DIGEST_HEX_LEN / 2, DIGEST_HEX_LEN - 1] {
-            let near = TokenDigest::parse(&flip_hex(stored.as_str(), index)).unwrap();
-            assert!(!token.digest().verify(&near), "differs at {index}");
-            assert!(!near.verify(&stored));
         }
     }
 

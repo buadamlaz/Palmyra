@@ -94,7 +94,6 @@
   "upload": {
     "title": "Carica file",
     "target": "Destinazione: {{path}}",
-    "drop": "Aggiungi file o trascinali qui",
     "dropPage": "Rilascia i file qui per caricarli",
     "limit": "Fino a {{size}} per file",
     "resumable": "I file grandi vengono caricati a parti e riprendono dopo un’interruzione di connessione",

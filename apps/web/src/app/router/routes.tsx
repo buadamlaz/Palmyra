@@ -66,5 +66,3 @@ export function createAppRouter(queryClient: QueryClient, basename: string = res
     getContext: routerContextFor(queryClient),
   });
 }
-
-export type AppRouter = ReturnType<typeof createAppRouter>;

@@ -71,7 +71,7 @@
     "alias": "Tautan",
     "aliasHelp": "Opsional: 3–64 huruf, angka, _ atau -. Jika dikosongkan, tautan acak dibuat.",
     "aliasHelpEdit": "Mengubahnya membuat tautan lama tidak berfungsi.",
-    "aliasInvalid": "Gunakan 3–64 huruf, angka, _ atau -.",
+    "aliasInvalid": "Gunakan 3–64 huruf, angka, _ atau -, diawali dan diakhiri dengan huruf atau angka.",
     "description": "Deskripsi",
     "showOwner": "Tampilkan nama saya di halaman tautan berbagi",
     "cancel": "Batal",

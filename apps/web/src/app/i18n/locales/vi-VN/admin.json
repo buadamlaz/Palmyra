@@ -789,5 +789,54 @@
       "disabled": "Đăng nhập bằng mật khẩu đang tắt.",
       "enabled": "Đăng nhập bằng mật khẩu đang bật."
     }
+  },
+  "backup": {
+    "title": "Sao lưu",
+    "description": "Sao lưu cơ sở dữ liệu và khóa phiên bản, thủ công hoặc theo lịch",
+    "schedule": {
+      "title": "Sao lưu tự động",
+      "description": "Palmyra tự sao lưu và giữ các bản mới nhất.",
+      "frequency": "Tần suất",
+      "keepCount": "Số bản sao lưu giữ lại",
+      "hint": "Chỉ bản sao lưu tự động được đếm và xóa (1–{{max}}). Bản sao lưu thủ công được giữ đến khi bạn xóa.",
+      "save": "Lưu",
+      "saved": "Đã lưu"
+    },
+    "frequency": {
+      "off": "Tắt",
+      "daily": "Hằng ngày",
+      "weekly": "Hằng tuần",
+      "monthly": "Hằng tháng"
+    },
+    "list": {
+      "title": "Bản sao lưu",
+      "description": "Mỗi bản sao lưu là một tệp ZIP gồm cơ sở dữ liệu (palmyra.db) và khóa phiên bản (instance.key).",
+      "create": "Sao lưu ngay",
+      "empty": "Chưa có bản sao lưu",
+      "automatic": "Tự động",
+      "manual": "Thủ công",
+      "download": "Tải xuống",
+      "downloadNamed": "Tải xuống {{name}}",
+      "delete": "Xóa",
+      "deleteNamed": "Xóa {{name}}",
+      "location": "Lưu trên máy chủ tại:",
+      "columns": {
+        "name": "Bản sao lưu",
+        "createdAt": "Thời điểm tạo",
+        "size": "Kích thước",
+        "actions": "Thao tác"
+      }
+    },
+    "restore": {
+      "title": "Giữ an toàn bản sao lưu và cách khôi phục",
+      "contents": "Bản sao lưu chứa khóa phiên bản, dùng để mở các bí mật trong cơ sở dữ liệu (xác thực hai bước, SMTP và nhà cung cấp đăng nhập). Hãy cất giữ như mật khẩu.",
+      "steps": "Để khôi phục: dừng Palmyra, đặt palmyra.db và instance.key từ ZIP vào thư mục dữ liệu, xóa palmyra.db-wal và palmyra.db-shm ở đó nếu có, rồi khởi động Palmyra.",
+      "storage": "Tệp đã tải lên không có trong bản sao lưu: hãy sao lưu riêng thư mục lưu trữ (hoặc bucket S3)."
+    },
+    "delete": {
+      "title": "Xóa bản sao lưu",
+      "description": "{{name}} sẽ bị xóa khỏi máy chủ. Không thể hoàn tác.",
+      "confirm": "Xóa"
+    }
   }
 }

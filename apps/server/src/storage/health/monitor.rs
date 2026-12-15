@@ -242,6 +242,7 @@ impl StorageMonitor {
         self.publish(&state);
     }
 
+    #[cfg(test)]
     pub async fn verify(&self) -> Arc<SelfTestReport> {
         let mut state = self.state.lock().await;
         state.checked_origin = self.provider.browser_origin();

@@ -92,7 +92,6 @@
   "upload": {
     "title": "Dateien hochladen",
     "target": "Ziel: {{path}}",
-    "drop": "Dateien hinzufügen oder hierher ziehen",
     "dropPage": "Dateien hier ablegen, um sie hochzuladen",
     "limit": "Bis zu {{size}} pro Datei",
     "resumable": "Große Dateien werden in Teilen hochgeladen und nach einem Verbindungsabbruch fortgesetzt",

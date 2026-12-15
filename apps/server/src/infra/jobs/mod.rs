@@ -149,6 +149,7 @@ impl NewJob {
         }
     }
 
+    #[cfg(test)]
     #[must_use]
     pub const fn priority(mut self, priority: Priority) -> Self {
         self.priority = priority;
@@ -200,6 +201,7 @@ impl ClaimedJob {
         self.max_attempts
     }
 
+    #[cfg(test)]
     pub const fn claimant(&self) -> &Claimant {
         &self.claimant
     }

@@ -74,7 +74,7 @@
     "alias": "Link",
     "aliasHelp": "Opcjonalnie: 3–64 liter, cyfr, _ lub -. Puste pole oznacza losowy link.",
     "aliasHelpEdit": "Zmiana sprawi, że stary link przestanie działać.",
-    "aliasInvalid": "Użyj 3–64 liter, cyfr, _ lub -.",
+    "aliasInvalid": "Użyj 3–64 liter, cyfr, _ lub -; na początku i na końcu musi być litera lub cyfra.",
     "description": "Opis",
     "showOwner": "Pokaż moją nazwę na stronie udostępnienia",
     "cancel": "Anuluj",

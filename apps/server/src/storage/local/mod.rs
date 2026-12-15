@@ -23,8 +23,9 @@ use rustix::fs::{AtFlags, FileType, Mode, OFlags, RawMode};
 use rustix::io::Errno;
 use time::OffsetDateTime;
 
-pub use self::capacity::is_low_space;
-pub use self::finalize::{FinalizeRoute, Finalized};
+pub use self::finalize::FinalizeRoute;
+#[cfg(test)]
+pub use self::finalize::Finalized;
 pub use self::paths::UploadId;
 use self::paths::{open_dir, open_leaf_dir, ObjectLocation, Root};
 pub use self::write::StagingWriter;

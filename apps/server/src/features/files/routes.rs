@@ -340,7 +340,7 @@ async fn batch_move_files(
     tag = "files",
     params(("id" = String, Path, description = "File UUIDv7")),
     responses(
-        (status = 200, description = "What deleting the file would remove: `files` is 1, `folders` is 0 and `totalBytes` is its stored size. `affectedShares` lists, without duplicates, the caller's Shares that reference the file directly or through a live folder root that contains it, each with `remainingItems`, the number of that Share's root items still present after the deletion; `affectedShareCount` is the total when the list is capped at 100. `affectedEmbeds` counts the active, unexpired embed grants of the file. Read-only and advisory: the state is validated again when the file is deleted.", body = DeletionImpact),
+        (status = 200, description = "What deleting the file would remove: `files` is 1, `folders` is 0 and `totalBytes` is its stored size. `affectedShares` lists, without duplicates, the caller's Shares that reference the file directly or through a live folder root that contains it, each with `remainingItems`, the number of that Share's root items still present after the deletion; `affectedShareCount` is the total when the list is capped at 100. Read-only and advisory: the state is validated again when the file is deleted.", body = DeletionImpact),
         (status = 401, description = "Authentication required.", body = ApiErrorBody),
         (status = 403, description = "The session is restricted.", body = ApiErrorBody),
         (status = 404, description = "`FILE_NOT_FOUND`, including another user's file and a file that is being deleted.", body = ApiErrorBody),

@@ -46,6 +46,7 @@ use crate::features::auth::password_reset::PasswordResetService;
 use crate::features::auth::sessions::SessionService;
 use crate::features::auth::totp::TotpService;
 use crate::features::auth::AuthService;
+use crate::features::backups::{job as backups_job, BackupService};
 use crate::features::branding::{BrandingAdminService, BrandingService};
 use crate::features::downloads::DownloadService;
 use crate::features::email::{self, EmailService, SmtpTransport};
@@ -1034,7 +1035,6 @@ async fn initialize(
         settings: settings.clone(),
         audit: audit_service.clone(),
         downloads: downloads.clone(),
-        storage: Arc::clone(&provider),
         zip_max_entries: config.zip_max_entries,
         email: outbox.clone(),
     });
@@ -1058,7 +1058,19 @@ async fn initialize(
             );
         }
     };
+    let backups = BackupService::new(
+        database.pools().clone(),
+        Arc::clone(&clock),
+        audit_service.clone(),
+        data_dir.root().to_path_buf(),
+        config.db_synchronous,
+    );
+    // The receive-page photo is fetched once at start, then refreshed on demand.
+    let backdrop = crate::features::backdrop::BackdropService::bing(Arc::clone(&clock));
+    backdrop.refresh_if_due();
     let services = RequestServices {
+        backdrop,
+        backups: backups.clone(),
         auth,
         profile,
         admin_users,
@@ -1124,6 +1136,7 @@ async fn initialize(
         (provider, transfer_storage, proxy_uploads),
         uploads_stop.clone(),
         (audit_service, audit_drain),
+        backups,
     );
     let router = match StaticAssets::built(&config.base_url)
         .map_err(StartupError::from)
@@ -1252,6 +1265,7 @@ fn start_jobs(
     ),
     uploads_stop: CancellationToken,
     (audit_service, audit_drain): (AuditService, AuditDrain),
+    backups: BackupService,
 ) -> JobRuntime {
     let timing = RuntimeTiming::DEFAULT;
     let pools = database.pools().clone();
@@ -1317,6 +1331,7 @@ fn start_jobs(
         registry,
         DeleteTreeContext::new(pools.clone(), Arc::clone(clock), audit_service.clone()),
     );
+    let registry = backups_job::register_jobs(registry, backups);
     let dispatcher = Dispatcher::new(
         pools,
         Arc::clone(clock),
@@ -1432,6 +1447,8 @@ pub(crate) fn setup_locale(config: &OperatorConfig) -> Option<LocaleCode> {
 }
 
 struct RequestServices {
+    backdrop: crate::features::backdrop::BackdropService,
+    backups: BackupService,
     auth: AuthService,
     profile: ProfileService,
     admin_users: AdminUserService,
@@ -1510,7 +1527,9 @@ fn composed_router(
             .layer(axum::Extension(services.setup))
             .layer(axum::Extension(services.sessions))
             .layer(axum::Extension(services.branding))
-            .layer(axum::Extension(services.effective_settings)),
+            .layer(axum::Extension(services.effective_settings))
+            .layer(axum::Extension(services.backups))
+            .layer(axum::Extension(services.backdrop)),
         None => routes,
     };
     Ok(edge_router(routes, config, clock, address))

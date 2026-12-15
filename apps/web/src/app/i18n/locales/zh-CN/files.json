@@ -90,7 +90,6 @@
   "upload": {
     "title": "上传文件",
     "target": "目标位置：{{path}}",
-    "drop": "添加文件或拖到此处",
     "dropPage": "将文件拖放到此处上传",
     "limit": "每个文件最大 {{size}}",
     "resumable": "大文件会分块上传，连接中断后可继续",

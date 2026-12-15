@@ -72,5 +72,23 @@
   "publicHeader": {
     "signIn": "Войти",
     "dashboard": "Перейти в панель"
+  },
+  "picker": {
+    "drop": "Перетащите сюда файлы или папки",
+    "addFiles": "Добавить файлы",
+    "addFolder": "Добавить папку",
+    "dropHere": "Отпустите, чтобы добавить",
+    "title": "Файлы",
+    "clear": "Убрать все",
+    "remove": "Убрать {{name}}",
+    "removeFolder": "Убрать папку {{name}}",
+    "summary_one": "{{n}} файл · {{size}}",
+    "summary_few": "{{n}} файла · {{size}}",
+    "summary_many": "{{n}} файлов · {{size}}",
+    "summary_other": "{{n}} файла · {{size}}",
+    "problems_one": "{{n}} файл нельзя отправить",
+    "problems_few": "{{n}} файла нельзя отправить",
+    "problems_many": "{{n}} файлов нельзя отправить",
+    "problems_other": "{{n}} файла нельзя отправить"
   }
 }

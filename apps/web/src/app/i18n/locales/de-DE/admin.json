@@ -791,5 +791,54 @@
       "disabled": "Die Passwortanmeldung ist deaktiviert.",
       "enabled": "Die Passwortanmeldung ist aktiviert."
     }
+  },
+  "backup": {
+    "title": "Sicherung",
+    "description": "Datenbank und Instanzschlüssel von Hand oder nach Zeitplan sichern",
+    "schedule": {
+      "title": "Automatische Sicherungen",
+      "description": "Palmyra erstellt Sicherungen selbst und behält die neuesten.",
+      "frequency": "Häufigkeit",
+      "keepCount": "Aufzubewahrende Sicherungen",
+      "hint": "Nur automatische Sicherungen werden gezählt und gelöscht (1–{{max}}). Von Hand erstellte Sicherungen bleiben, bis Sie sie löschen.",
+      "save": "Speichern",
+      "saved": "Gespeichert"
+    },
+    "frequency": {
+      "off": "Aus",
+      "daily": "Täglich",
+      "weekly": "Wöchentlich",
+      "monthly": "Monatlich"
+    },
+    "list": {
+      "title": "Sicherungen",
+      "description": "Jede Sicherung ist ein ZIP mit der Datenbank (palmyra.db) und dem Instanzschlüssel (instance.key).",
+      "create": "Jetzt sichern",
+      "empty": "Noch keine Sicherungen",
+      "automatic": "Automatisch",
+      "manual": "Manuell",
+      "download": "Herunterladen",
+      "downloadNamed": "{{name}} herunterladen",
+      "delete": "Löschen",
+      "deleteNamed": "{{name}} löschen",
+      "location": "Auf dem Server gespeichert in:",
+      "columns": {
+        "name": "Sicherung",
+        "createdAt": "Erstellt",
+        "size": "Größe",
+        "actions": "Aktionen"
+      }
+    },
+    "restore": {
+      "title": "Sicherungen schützen und wiederherstellen",
+      "contents": "Eine Sicherung enthält den Instanzschlüssel, der die Geheimnisse in der Datenbank entsperrt (Zwei-Faktor, SMTP und Anmeldeanbieter). Bewahren Sie sie wie ein Passwort auf.",
+      "steps": "Zum Wiederherstellen: Palmyra stoppen, palmyra.db und instance.key aus dem ZIP in das Datenverzeichnis legen, dort vorhandene palmyra.db-wal und palmyra.db-shm löschen, dann Palmyra starten.",
+      "storage": "Hochgeladene Dateien sind nicht Teil der Sicherung: Sichern Sie den Speicherordner (oder den S3-Bucket) separat."
+    },
+    "delete": {
+      "title": "Sicherung löschen",
+      "description": "{{name}} wird vom Server gelöscht. Dies kann nicht rückgängig gemacht werden.",
+      "confirm": "Löschen"
+    }
   }
 }

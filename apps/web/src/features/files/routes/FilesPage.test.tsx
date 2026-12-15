@@ -293,7 +293,6 @@ describe("component_files_browser", () => {
           files: 2,
           folders: 1,
           totalBytes: 3072,
-          affectedEmbeds: 0,
           affectedShareCount: 1,
           affectedShares: [{ id: "s1", alias: "abc", name: "Client share", remainingItems: 0 }],
         }),

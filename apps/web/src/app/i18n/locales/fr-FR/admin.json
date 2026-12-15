@@ -793,5 +793,54 @@
       "disabled": "La connexion par mot de passe est désactivée.",
       "enabled": "La connexion par mot de passe est activée."
     }
+  },
+  "backup": {
+    "title": "Sauvegarde",
+    "description": "Sauvegardez la base de données et la clé d'instance, à la main ou selon un calendrier",
+    "schedule": {
+      "title": "Sauvegardes automatiques",
+      "description": "Palmyra fait les sauvegardes seul et garde les plus récentes.",
+      "frequency": "Fréquence",
+      "keepCount": "Sauvegardes à conserver",
+      "hint": "Seules les sauvegardes automatiques sont comptées et supprimées (1–{{max}}). Les sauvegardes manuelles restent jusqu'à ce que vous les supprimiez.",
+      "save": "Enregistrer",
+      "saved": "Enregistré"
+    },
+    "frequency": {
+      "off": "Désactivé",
+      "daily": "Chaque jour",
+      "weekly": "Chaque semaine",
+      "monthly": "Chaque mois"
+    },
+    "list": {
+      "title": "Sauvegardes",
+      "description": "Chaque sauvegarde est un ZIP contenant la base de données (palmyra.db) et la clé d'instance (instance.key).",
+      "create": "Sauvegarder maintenant",
+      "empty": "Aucune sauvegarde pour l'instant",
+      "automatic": "Automatique",
+      "manual": "Manuelle",
+      "download": "Télécharger",
+      "downloadNamed": "Télécharger {{name}}",
+      "delete": "Supprimer",
+      "deleteNamed": "Supprimer {{name}}",
+      "location": "Stockées sur le serveur dans :",
+      "columns": {
+        "name": "Sauvegarde",
+        "createdAt": "Créée",
+        "size": "Taille",
+        "actions": "Actions"
+      }
+    },
+    "restore": {
+      "title": "Protéger les sauvegardes et restaurer",
+      "contents": "Une sauvegarde contient la clé d'instance, qui déverrouille les secrets de la base de données (double authentification, SMTP et fournisseurs de connexion). Conservez-la comme un mot de passe.",
+      "steps": "Pour restaurer : arrêtez Palmyra, placez palmyra.db et instance.key du ZIP dans le répertoire de données, supprimez-y palmyra.db-wal et palmyra.db-shm s'ils existent, puis démarrez Palmyra.",
+      "storage": "Les fichiers envoyés ne sont pas dans la sauvegarde : sauvegardez le dossier de stockage (ou le bucket S3) à part."
+    },
+    "delete": {
+      "title": "Supprimer la sauvegarde",
+      "description": "{{name}} sera supprimée du serveur. Cette action est irréversible.",
+      "confirm": "Supprimer"
+    }
   }
 }

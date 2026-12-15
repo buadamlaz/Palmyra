@@ -90,7 +90,6 @@
   "upload": {
     "title": "Tải tệp lên",
     "target": "Đích đến: {{path}}",
-    "drop": "Thêm tệp hoặc kéo vào đây",
     "dropPage": "Thả tệp vào đây để tải lên",
     "limit": "Tối đa {{size}} mỗi tệp",
     "resumable": "Tệp lớn được tải lên theo từng phần và tiếp tục sau khi mất kết nối",

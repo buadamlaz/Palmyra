@@ -213,16 +213,20 @@ impl TransferService {
             &request.files,
             self.storage.effective_max_file_size(policy_max),
         )?;
-        materialize(
-            tx,
-            self.clock.as_ref(),
-            owner.user(),
-            request.target,
-            base_depth,
-            &TreePlan::of(&request.files),
-            now,
-        )
-        .await?;
+        // A receive link keeps the uploader's folder tree on its received
+        // files; only an upload into My Files creates folders there.
+        if !owner.is_reverse_share() {
+            materialize(
+                tx,
+                self.clock.as_ref(),
+                owner.user(),
+                request.target,
+                base_depth,
+                &TreePlan::of(&request.files),
+                now,
+            )
+            .await?;
+        }
         self.quota.admit(tx, owner.user(), reserved.total).await?;
 
         let file_count = u32::try_from(request.files.len())

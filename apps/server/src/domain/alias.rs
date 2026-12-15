@@ -92,7 +92,18 @@ impl Alias {
         }
     }
 
+    /// A random alias that starts and ends with a letter or digit, like
+    /// every alias a user may choose (see `has_plain_edges`).
     pub fn generate() -> Result<Self, getrandom::Error> {
+        loop {
+            let alias = Self::draw()?;
+            if alias.has_plain_edges() {
+                return Ok(alias);
+            }
+        }
+    }
+
+    fn draw() -> Result<Self, getrandom::Error> {
         let mut alias = String::with_capacity(Self::GENERATED_LEN);
         let mut entropy = [0_u8; 16];
         while alias.len() < Self::GENERATED_LEN {
@@ -105,6 +116,15 @@ impl Alias {
             );
         }
         Ok(Self(alias))
+    }
+
+    /// Whether the alias starts and ends with a letter or digit. New links
+    /// must; a link made before this rule keeps its alias and keeps working,
+    /// so `parse` itself still accepts `_` and `-` anywhere.
+    pub fn has_plain_edges(&self) -> bool {
+        let bytes = self.0.as_bytes();
+        bytes.first().is_some_and(u8::is_ascii_alphanumeric)
+            && bytes.last().is_some_and(u8::is_ascii_alphanumeric)
     }
 
     pub fn as_str(&self) -> &str {
@@ -217,6 +237,17 @@ mod tests {
     }
 
     #[test]
+    fn unit_alias_edges_must_be_a_letter_or_digit() {
+        for plain in ["abc", "a_b", "a-b-c", "x1_2y", "007"] {
+            assert!(Alias::parse(plain).unwrap().has_plain_edges(), "{plain}");
+        }
+        for edged in ["_77bnunxzc", "-abc", "abc_", "abc-", "--abc", "___"] {
+            let alias = Alias::parse(edged).unwrap();
+            assert!(!alias.has_plain_edges(), "{edged}");
+        }
+    }
+
+    #[test]
     fn unit_alias_pattern_matches_the_parse_rule() {
         assert_eq!(
             Alias::PATTERN,
@@ -238,6 +269,10 @@ mod tests {
             assert!(seen.insert(text.to_owned()), "{text:?}");
         }
         assert_eq!(symbols, ALPHABET.iter().copied().collect());
+        assert!(seen.iter().all(|text| {
+            let edges = [text.as_bytes()[0], text.as_bytes()[text.len() - 1]];
+            edges.iter().all(u8::is_ascii_alphanumeric)
+        }));
 
         let mut counts = BTreeMap::new();
         for byte in 0..=u8::MAX {

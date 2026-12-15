@@ -11,6 +11,8 @@ pub mod audit;
     )
 )]
 pub mod auth;
+pub mod backdrop;
+pub mod backups;
 pub mod branding;
 pub mod downloads;
 #[allow(

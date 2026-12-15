@@ -2,9 +2,7 @@ use proptest::prelude::*;
 
 use super::plan::{
     ceil_div, next_pow2_mib, plan_parts, plan_parts_with_limits, proxy_admit, proxy_ceiling_bytes,
-    unknown_cumulative_bytes, unknown_exceeds_max_object, unknown_part_size,
-    unknown_parts_exhausted, unknown_parts_to_reach_max_object, FileTooLargeReason, PartPlan,
-    PartPlanError, MIN_PART_SIZE, PROXY_PART_SIZE,
+    FileTooLargeReason, PartPlan, PartPlanError, MIN_PART_SIZE, PROXY_PART_SIZE,
 };
 use super::profile::{ProfileLimits, ProviderProfile, GIB, MIB, TIB};
 
@@ -52,7 +50,6 @@ fn regression_R001_multipart_part_count_ceiling() {
     let usable = u64::from(limits.usable_parts());
 
     let zero = plan_parts(0, &profile).unwrap();
-    assert!(zero.is_zero_byte());
     assert_eq!(zero.part_count(), 0);
     assert_eq!(zero.part_size(), None);
     assert_eq!(zero, PartPlan::ZeroByte);
@@ -189,54 +186,6 @@ proptest! {
             prop_assert!(left.covered_bytes() <= right.covered_bytes());
         }
     }
-}
-
-#[test]
-fn unit_unknown_length_escalation_reaches_max_object() {
-    let limits = ProviderProfile::Generic.limits();
-    let usable = u64::from(limits.usable_parts());
-
-    for (part_number, expected) in [
-        (1u64, 8 * MIB),
-        (1_000, 8 * MIB),
-        (1_001, 64 * MIB),
-        (2_000, 64 * MIB),
-        (2_001, 256 * MIB),
-        (3_000, 256 * MIB),
-        (3_001, GIB),
-        (4_000, GIB),
-        (4_001, 4 * GIB),
-        (usable, 4 * GIB),
-    ] {
-        assert_eq!(
-            unknown_part_size(part_number, &limits).unwrap(),
-            expected,
-            "part {part_number}"
-        );
-    }
-
-    let needed = unknown_parts_to_reach_max_object(&limits).unwrap().unwrap();
-    assert!(needed > 4_000);
-    assert!(needed < usable);
-    assert!(unknown_cumulative_bytes(needed, &limits).unwrap() >= limits.max_object);
-    assert!(unknown_cumulative_bytes(needed - 1, &limits).unwrap() < limits.max_object);
-    assert!(unknown_exceeds_max_object(needed, &limits).unwrap());
-    assert!(!unknown_parts_exhausted(needed, &limits).unwrap());
-    assert!(unknown_parts_exhausted(usable, &limits).unwrap());
-
-    let clamped = ProfileLimits {
-        max_part: 2 * GIB,
-        ..ProviderProfile::Generic.limits()
-    };
-    assert_eq!(unknown_part_size(1, &clamped).unwrap(), 8 * MIB);
-    assert_eq!(unknown_part_size(3_001, &clamped).unwrap(), GIB);
-    assert_eq!(unknown_part_size(4_001, &clamped).unwrap(), 2 * GIB);
-    assert_eq!(unknown_part_size(usable, &clamped).unwrap(), 2 * GIB);
-
-    assert_eq!(
-        unknown_part_size(0, &limits),
-        Err(PartPlanError::InvalidPartNumber)
-    );
 }
 
 #[test]

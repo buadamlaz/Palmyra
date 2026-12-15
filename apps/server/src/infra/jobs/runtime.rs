@@ -144,6 +144,7 @@ pub enum JobAuditEvent {
 }
 
 impl JobAuditEvent {
+    #[cfg(test)]
     pub const fn action(&self) -> &'static str {
         match self {
             Self::DeadLettered { .. } => "JOB_DEAD_LETTERED",
@@ -161,6 +162,7 @@ pub trait JobAuditSink: Send + Sync + 'static {
 pub struct JobAudit(Option<Arc<dyn JobAuditSink>>);
 
 impl JobAudit {
+    #[cfg(test)]
     pub const fn detached() -> Self {
         Self(None)
     }
@@ -454,6 +456,7 @@ pub struct JobRuntime {
 }
 
 impl JobRuntime {
+    #[cfg(test)]
     pub fn start(
         dispatcher: &Dispatcher,
         instance: InstanceId,

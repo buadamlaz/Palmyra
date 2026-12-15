@@ -9,14 +9,17 @@ mod tx;
 
 pub use error::{DbError, DbErrorKind};
 pub use instance_lock::{InstanceId, InstanceLock, InstanceLockError, LockOrigin};
+pub use migrate::{MigrationError, MigrationStatus, MIGRATOR};
+#[cfg(test)]
 pub use migrate::{
-    MigrationError, MigrationStatus, DB_SCHEMA_AHEAD_OF_BINARY, MIGRATOR,
-    STARTUP_MIGRATION_CHECKSUM_MISMATCH, STARTUP_MIGRATION_FAILED,
+    DB_SCHEMA_AHEAD_OF_BINARY, STARTUP_MIGRATION_CHECKSUM_MISMATCH, STARTUP_MIGRATION_FAILED,
 };
 pub use pool::{DbOpenError, DbPools, DbShutdown, WriterCheck, DATABASE_FILE};
 pub use snapshot::SnapshotReader;
 pub use sql::composed_sql;
-pub use tx::{ReadPool, WriteTx, SLOW_WRITE_TX_THRESHOLD};
+#[cfg(test)]
+pub use tx::SLOW_WRITE_TX_THRESHOLD;
+pub use tx::{ReadPool, WriteTx};
 
 #[cfg(test)]
 mod error_tests;

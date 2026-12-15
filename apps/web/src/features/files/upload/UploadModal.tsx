@@ -6,8 +6,7 @@ import {
   IconRefresh,
   IconX,
 } from "@tabler/icons-react";
-import { Button, Flex, Modal, theme, Typography, Upload } from "antd";
-import { useState } from "react";
+import { Button, Flex, Modal, theme, Typography } from "antd";
 import { useTranslation } from "react-i18next";
 import { useErrorMessage } from "../../../shared/errors";
 import { formatBytes } from "../../../shared/format/bytes";
@@ -17,6 +16,7 @@ import { type UploadEntry, uploads } from "./manager";
 import { formatDuration, totalsOf, useUploads } from "./useUploads";
 import { UserText } from "../../../shared/ui/UserText";
 import { DialogTitle } from "../../../shared/ui/DialogTitle";
+import { UploadPicker } from "../../../shared/upload/UploadPicker";
 
 const ICON = { "aria-hidden": true, focusable: "false", width: 16, height: 16 } as const;
 
@@ -167,7 +167,7 @@ function Row({ entry }: { entry: UploadEntry }) {
       <Flex vertical gap={6} style={{ flex: 1, minWidth: 0 }}>
         <Flex justify="space-between" gap={token.marginSM}>
           <Typography.Text strong ellipsis style={{ minWidth: 0 }}>
-            <UserText>{entry.name}</UserText>
+            <UserText>{entry.relativePath === "" ? entry.name : entry.relativePath}</UserText>
           </Typography.Text>
           <Typography.Text type="secondary" style={{ flex: "none", fontSize: token.fontSizeSM }}>
             {size(entry.size)}
@@ -223,8 +223,6 @@ export function UploadModal() {
     ["uploading", "queued", "retrying"].includes(entry.state),
   );
   const paused = entries.some((entry) => entry.state === "paused");
-  // The same cue as dropping onto the My Files page: a green tint and a hint.
-  const [dragging, setDragging] = useState(false);
 
   return (
     <Modal
@@ -288,84 +286,17 @@ export function UploadModal() {
       }
     >
       <Flex vertical gap={token.margin}>
-        <div
-          data-testid="upload-dropzone"
-          data-dragging={dragging}
-          style={{ position: "relative", borderRadius: token.borderRadiusLG }}
-          onDragOver={(event) => {
-            if (event.dataTransfer.types.includes("Files")) {
-              setDragging(true);
-            }
+        <UploadPicker
+          testId="upload-dropzone"
+          hint={
+            maxFileBytes === null
+              ? t("upload.resumable")
+              : `${t("upload.limit", { size: formatBytes(maxFileBytes, i18n.language) })} · ${t("upload.resumable")}`
+          }
+          onPick={(picked) => {
+            void uploads.add(picked, target);
           }}
-          onDragLeave={(event) => {
-            if (!event.currentTarget.contains(event.relatedTarget as Node | null)) {
-              setDragging(false);
-            }
-          }}
-          onDropCapture={() => {
-            setDragging(false);
-          }}
-        >
-          <Upload.Dragger
-            multiple
-            showUploadList={false}
-            beforeUpload={(file, batch) => {
-              if (file === batch[0]) {
-                void uploads.add(batch, target);
-              }
-              return Upload.LIST_IGNORE;
-            }}
-          >
-            <Flex vertical align="center" gap={token.marginXS} style={{ padding: token.paddingSM }}>
-              <span
-                style={{
-                  display: "inline-grid",
-                  placeItems: "center",
-                  width: 48,
-                  height: 48,
-                  borderRadius: "50%",
-                  background: token.colorPrimaryBg,
-                  color: token.colorPrimary,
-                }}
-              >
-                <IconCloudUpload aria-hidden="true" focusable="false" width={26} height={26} />
-              </span>
-              <Typography.Text strong>{t("upload.drop")}</Typography.Text>
-              <Typography.Text type="secondary" style={{ fontSize: token.fontSizeSM }}>
-                {maxFileBytes === null
-                  ? t("upload.resumable")
-                  : `${t("upload.limit", { size: formatBytes(maxFileBytes, i18n.language) })} · ${t("upload.resumable")}`}
-              </Typography.Text>
-            </Flex>
-          </Upload.Dragger>
-          {dragging ? (
-            <Flex
-              align="center"
-              justify="center"
-              style={{
-                position: "absolute",
-                inset: 0,
-                borderRadius: token.borderRadiusLG,
-                border: `2px dashed ${token.colorPrimary}`,
-                background: token.colorPrimaryBg,
-                pointerEvents: "none",
-              }}
-            >
-              <Flex vertical align="center" gap={token.marginXS}>
-                <IconCloudUpload
-                  aria-hidden="true"
-                  focusable="false"
-                  width={32}
-                  height={32}
-                  color={token.colorPrimary}
-                />
-                <Typography.Text strong style={{ color: token.colorPrimaryText }}>
-                  {t("upload.dropPage")}
-                </Typography.Text>
-              </Flex>
-            </Flex>
-          ) : null}
-        </div>
+        />
         {entries.length > 0 ? (
           <div
             data-testid="upload-list"

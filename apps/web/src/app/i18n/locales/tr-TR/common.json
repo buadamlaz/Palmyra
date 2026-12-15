@@ -68,5 +68,19 @@
   "publicHeader": {
     "signIn": "Giriş yap",
     "dashboard": "Panele git"
+  },
+  "picker": {
+    "drop": "Dosyaları veya klasörleri buraya sürükleyin",
+    "addFiles": "Dosya ekle",
+    "addFolder": "Klasör ekle",
+    "dropHere": "Eklemek için bırakın",
+    "title": "Dosyalar",
+    "clear": "Tümünü kaldır",
+    "remove": "{{name}} öğesini kaldır",
+    "removeFolder": "{{name}} klasörünü kaldır",
+    "summary_one": "{{n}} dosya · {{size}}",
+    "summary_other": "{{n}} dosya · {{size}}",
+    "problems_one": "{{n}} dosya gönderilemez",
+    "problems_other": "{{n}} dosya gönderilemez"
   }
 }

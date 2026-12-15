@@ -41,10 +41,12 @@ impl Throttled {
         Self { scope, retry_after }
     }
 
+    #[cfg(test)]
     pub const fn scope(&self) -> RateLimitClass {
         self.scope
     }
 
+    #[cfg(test)]
     pub const fn retry_after(&self) -> RetryAfter {
         self.retry_after
     }

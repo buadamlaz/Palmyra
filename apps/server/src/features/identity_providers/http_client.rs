@@ -74,6 +74,7 @@ type OpenClient = Client<HttpsConnector<HttpConnector>, Full<Bytes>>;
 type GuardedClient = Client<HttpsConnector<HttpConnector<PublicOnlyResolver>>, Full<Bytes>>;
 
 struct Inner {
+    limit: usize,
     open: OpenClient,
     guarded: GuardedClient,
     tls: Arc<rustls::ClientConfig>,
@@ -100,6 +101,15 @@ impl ProviderHttpClient {
         Self {
             timeout,
             ..Self::new()
+        }
+    }
+
+    /// A larger response cap than the identity-provider default, for a caller
+    /// that fetches more than a JSON document (the receive-page photo).
+    pub fn with_response_limit(limit: usize) -> Self {
+        Self {
+            inner: build_inner().map(|inner| Arc::new(Inner { limit, ..inner })),
+            timeout: REQUEST_TIMEOUT,
         }
     }
 
@@ -206,6 +216,7 @@ fn build_inner() -> Option<Inner> {
             .wrap_connector(guarded_http),
     );
     Some(Inner {
+        limit: RESPONSE_LIMIT_BYTES,
         open,
         guarded,
         tls,
@@ -240,7 +251,7 @@ impl Inner {
             if !status.is_success() {
                 return Err(FetchFailure::Status(status.as_u16()));
             }
-            let body = capped_body(response).await?;
+            let body = capped_body(response, self.limit).await?;
             return Ok(Document { status, body });
         }
         Err(FetchFailure::TooManyRedirects)
@@ -271,7 +282,7 @@ impl Inner {
             if !status.is_success() {
                 return Err(FetchFailure::Status(status.as_u16()));
             }
-            let body = capped_body(response).await?;
+            let body = capped_body(response, self.limit).await?;
             return Ok(Document { status, body });
         }
         Err(FetchFailure::TooManyRedirects)
@@ -318,7 +329,7 @@ impl Inner {
         if !status.is_success() {
             return Err(FetchFailure::Status(status.as_u16()));
         }
-        let body = capped_body(response).await?;
+        let body = capped_body(response, self.limit).await?;
         Ok(Document { status, body })
     }
 
@@ -375,16 +386,17 @@ impl Inner {
 
 async fn capped_body(
     response: http::Response<hyper::body::Incoming>,
+    limit: usize,
 ) -> Result<Bytes, FetchFailure> {
     let declared = response
         .headers()
         .get(CONTENT_LENGTH)
         .and_then(|value| value.to_str().ok())
         .and_then(|value| value.parse::<usize>().ok());
-    if declared.is_some_and(|length| length > RESPONSE_LIMIT_BYTES) {
+    if declared.is_some_and(|length| length > limit) {
         return Err(FetchFailure::TooLarge);
     }
-    Limited::new(response.into_body(), RESPONSE_LIMIT_BYTES)
+    Limited::new(response.into_body(), limit)
         .collect()
         .await
         .map_err(|error| {

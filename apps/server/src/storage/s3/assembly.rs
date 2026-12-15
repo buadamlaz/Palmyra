@@ -71,7 +71,7 @@ pub fn plan_rejected(operation: Operation, error: PartPlanError) -> StorageError
         PartPlanError::FileTooLarge { .. } => {
             invalid(operation, "the object exceeds the provider size limits")
         }
-        PartPlanError::InvalidProfile | PartPlanError::InvalidPartNumber => {
+        PartPlanError::InvalidProfile => {
             invalid(operation, "the provider profile cannot plan this object")
         }
     }

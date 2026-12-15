@@ -67,31 +67,24 @@ pub enum DeletionReason {
     ReceivedDeleted,
     ReverseShareDeleted,
     ReceivedRetentionExpired,
-    UserDeleted,
     UploadAbandoned,
     UploadRejected,
     QuotaRejected,
     BrandingReplaced,
-    AvatarReplaced,
-    CopyFailed,
-    OrphanSweep,
 }
 
 impl DeletionReason {
-    pub const ALL: [Self; 13] = [
+    #[cfg(test)]
+    pub const ALL: [Self; 9] = [
         Self::FileDeleted,
         Self::FolderDeleted,
         Self::ReceivedDeleted,
         Self::ReverseShareDeleted,
         Self::ReceivedRetentionExpired,
-        Self::UserDeleted,
         Self::UploadAbandoned,
         Self::UploadRejected,
         Self::QuotaRejected,
         Self::BrandingReplaced,
-        Self::AvatarReplaced,
-        Self::CopyFailed,
-        Self::OrphanSweep,
     ];
 
     pub const fn as_str(self) -> &'static str {
@@ -101,14 +94,10 @@ impl DeletionReason {
             Self::ReceivedDeleted => "received_deleted",
             Self::ReverseShareDeleted => "reverse_share_deleted",
             Self::ReceivedRetentionExpired => "received_retention_expired",
-            Self::UserDeleted => "user_deleted",
             Self::UploadAbandoned => "upload_abandoned",
             Self::UploadRejected => "upload_rejected",
             Self::QuotaRejected => "quota_rejected",
             Self::BrandingReplaced => "branding_replaced",
-            Self::AvatarReplaced => "avatar_replaced",
-            Self::CopyFailed => "copy_failed",
-            Self::OrphanSweep => "orphan_sweep",
         }
     }
 

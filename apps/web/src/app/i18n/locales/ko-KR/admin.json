@@ -789,5 +789,54 @@
       "disabled": "비밀번호 로그인이 꺼져 있습니다.",
       "enabled": "비밀번호 로그인이 켜져 있습니다."
     }
+  },
+  "backup": {
+    "title": "백업",
+    "description": "데이터베이스와 인스턴스 키를 직접 또는 일정에 따라 백업",
+    "schedule": {
+      "title": "자동 백업",
+      "description": "Palmyra가 직접 백업하고 최신 백업을 보관합니다.",
+      "frequency": "빈도",
+      "keepCount": "보관할 백업 수",
+      "hint": "자동 백업만 세고 삭제합니다(1–{{max}}). 직접 만든 백업은 삭제할 때까지 남습니다.",
+      "save": "저장",
+      "saved": "저장됨"
+    },
+    "frequency": {
+      "off": "끔",
+      "daily": "매일",
+      "weekly": "매주",
+      "monthly": "매월"
+    },
+    "list": {
+      "title": "백업",
+      "description": "각 백업은 데이터베이스(palmyra.db)와 인스턴스 키(instance.key)가 담긴 ZIP 하나입니다.",
+      "create": "지금 백업",
+      "empty": "아직 백업이 없습니다",
+      "automatic": "자동",
+      "manual": "수동",
+      "download": "다운로드",
+      "downloadNamed": "{{name}} 다운로드",
+      "delete": "삭제",
+      "deleteNamed": "{{name}} 삭제",
+      "location": "서버의 저장 위치:",
+      "columns": {
+        "name": "백업",
+        "createdAt": "생성 시각",
+        "size": "크기",
+        "actions": "작업"
+      }
+    },
+    "restore": {
+      "title": "백업 보관과 복원 방법",
+      "contents": "백업에는 데이터베이스의 비밀(2단계 인증, SMTP, 로그인 공급자)을 여는 인스턴스 키가 들어 있습니다. 비밀번호처럼 보관하세요.",
+      "steps": "복원하려면: Palmyra를 중지하고 ZIP의 palmyra.db와 instance.key를 데이터 디렉터리에 넣은 뒤, 그곳의 palmyra.db-wal과 palmyra.db-shm을 삭제하고 Palmyra를 시작하세요.",
+      "storage": "업로드된 파일은 백업에 없습니다. 저장소 폴더(또는 S3 버킷)를 따로 백업하세요."
+    },
+    "delete": {
+      "title": "백업 삭제",
+      "description": "{{name}}이(가) 서버에서 삭제됩니다. 되돌릴 수 없습니다.",
+      "confirm": "삭제"
+    }
   }
 }

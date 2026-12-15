@@ -115,7 +115,7 @@ impl From<PartPlanError> for Rejection {
                 },
                 capacity: provider_max_bytes,
             },
-            PartPlanError::InvalidProfile | PartPlanError::InvalidPartNumber => Self {
+            PartPlanError::InvalidProfile => Self {
                 reason: RejectionReason::Profile,
                 capacity: 0,
             },

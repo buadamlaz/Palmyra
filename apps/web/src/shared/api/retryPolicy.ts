@@ -249,5 +249,3 @@ export function retryOptions(
     retryDelay: (failureCount, error) => retryDelay(failureCount, error, random),
   };
 }
-
-export const idempotentMutationRetry: RetryOptions = retryOptions("idempotentMutation");

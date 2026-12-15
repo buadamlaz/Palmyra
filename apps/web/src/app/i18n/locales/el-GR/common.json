@@ -68,5 +68,19 @@
   "publicHeader": {
     "signIn": "Σύνδεση",
     "dashboard": "Μετάβαση στον πίνακα"
+  },
+  "picker": {
+    "drop": "Σύρετε αρχεία ή φακέλους εδώ",
+    "addFiles": "Προσθήκη αρχείων",
+    "addFolder": "Προσθήκη φακέλου",
+    "dropHere": "Αφήστε τα για προσθήκη",
+    "title": "Αρχεία",
+    "clear": "Αφαίρεση όλων",
+    "remove": "Αφαίρεση {{name}}",
+    "removeFolder": "Αφαίρεση φακέλου {{name}}",
+    "summary_one": "{{n}} αρχείο · {{size}}",
+    "summary_other": "{{n}} αρχεία · {{size}}",
+    "problems_one": "{{n}} αρχείο δεν μπορεί να σταλεί",
+    "problems_other": "{{n}} αρχεία δεν μπορούν να σταλούν"
   }
 }

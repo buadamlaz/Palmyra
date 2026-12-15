@@ -41,6 +41,7 @@ impl Token {
         sha256_hex(&self.0)
     }
 
+    #[cfg(test)]
     pub const fn expose_secret(&self) -> &[u8; TOKEN_LEN] {
         &self.0
     }

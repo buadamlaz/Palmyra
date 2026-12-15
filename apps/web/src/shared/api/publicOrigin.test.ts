@@ -1,6 +1,5 @@
 import { afterEach, describe, expect, test } from "vitest";
 import {
-  configuredPublicUrl,
   isPublicOriginInput,
   normalizeOriginInput,
   localAppUrl,
@@ -50,10 +49,9 @@ describe("publicAppUrl", () => {
   test("the address recorded from the bootstrap is the default", () => {
     expect(publicAppUrl("/s/a")).toBe(`${window.location.origin}/s/a`);
     setPublicUrl("https://files.example.com/");
-    expect(configuredPublicUrl()).toBe("https://files.example.com");
     expect(publicAppUrl("/s/a")).toBe("https://files.example.com/s/a");
     setPublicUrl("  ");
-    expect(configuredPublicUrl()).toBeNull();
+    expect(publicAppUrl("/s/a")).toBe(`${window.location.origin}/s/a`);
     setPublicUrl("https://files.example.com");
     setPublicUrl(null);
     expect(publicAppUrl("/s/a")).toBe(`${window.location.origin}/s/a`);

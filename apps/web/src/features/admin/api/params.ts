@@ -123,10 +123,6 @@ export function invitesRequestQuery(params: InvitesListParams) {
   };
 }
 
-export interface CursorTrail {
-  trail: readonly (string | null)[];
-}
-
 export function trailOf(state: unknown): readonly (string | null)[] {
   if (typeof state !== "object" || state === null || !("trail" in state)) {
     return [];

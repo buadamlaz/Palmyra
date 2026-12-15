@@ -66,5 +66,17 @@
   "publicHeader": {
     "signIn": "로그인",
     "dashboard": "대시보드로 이동"
+  },
+  "picker": {
+    "drop": "파일이나 폴더를 여기로 끌어 놓으세요",
+    "addFiles": "파일 추가",
+    "addFolder": "폴더 추가",
+    "dropHere": "놓아서 추가",
+    "title": "파일",
+    "clear": "모두 제거",
+    "remove": "{{name}} 제거",
+    "removeFolder": "{{name}} 폴더 제거",
+    "summary_other": "파일 {{n}}개 · {{size}}",
+    "problems_other": "파일 {{n}}개를 보낼 수 없습니다"
   }
 }

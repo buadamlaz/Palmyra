@@ -29,6 +29,7 @@ impl ByteRange {
         self.start
     }
 
+    #[cfg(test)]
     pub const fn end_inclusive(self) -> u64 {
         self.end_inclusive
     }
@@ -56,6 +57,7 @@ impl UnsatisfiedRange {
         self.size
     }
 
+    #[cfg(test)]
     pub fn content_range(self) -> String {
         format!("bytes */{}", self.size)
     }

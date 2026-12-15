@@ -61,10 +61,8 @@
       "expires": "Open tot {{date}}"
     },
     "drop": {
-      "title": "Sleep bestanden hierheen of klik om te kiezen",
       "text": "Je bestanden gaan rechtstreeks naar de persoon die je deze link stuurde."
     },
-    "remove": "{{name}} verwijderen",
     "fields": {
       "name": "Je naam",
       "email": "Je e-mail",

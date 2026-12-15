@@ -202,7 +202,7 @@ impl Stack {
         (account, totp, codes, links)
     }
 
-    async fn strings(&self, sql: &str) -> Vec<String> {
+    pub(super) async fn strings(&self, sql: &str) -> Vec<String> {
         sqlx::query_scalar(sqlx::AssertSqlSafe(sql))
             .fetch_all(self.pools.reader().executor())
             .await

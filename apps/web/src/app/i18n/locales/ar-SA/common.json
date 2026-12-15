@@ -76,5 +76,27 @@
   "publicHeader": {
     "signIn": "تسجيل الدخول",
     "dashboard": "الانتقال إلى لوحة التحكم"
+  },
+  "picker": {
+    "drop": "اسحب الملفات أو المجلدات إلى هنا",
+    "addFiles": "إضافة ملفات",
+    "addFolder": "إضافة مجلد",
+    "dropHere": "أفلتها لإضافتها",
+    "title": "الملفات",
+    "clear": "إزالة الكل",
+    "remove": "إزالة {{name}}",
+    "removeFolder": "إزالة المجلد {{name}}",
+    "summary_zero": "لا ملفات · {{size}}",
+    "summary_one": "ملف واحد · {{size}}",
+    "summary_two": "ملفان · {{size}}",
+    "summary_few": "{{n}} ملفات · {{size}}",
+    "summary_many": "{{n}} ملفًا · {{size}}",
+    "summary_other": "{{n}} ملف · {{size}}",
+    "problems_zero": "لا توجد ملفات يتعذر إرسالها",
+    "problems_one": "يتعذر إرسال ملف واحد",
+    "problems_two": "يتعذر إرسال ملفين",
+    "problems_few": "يتعذر إرسال {{n}} ملفات",
+    "problems_many": "يتعذر إرسال {{n}} ملفًا",
+    "problems_other": "يتعذر إرسال {{n}} ملف"
   }
 }

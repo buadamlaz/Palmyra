@@ -29,7 +29,7 @@ use crate::app::state::AppState;
 use crate::config::{EnvironmentSource, LogFormat, OperatorConfig, TrustProxy};
 use crate::domain::clock::TestClock;
 use crate::infra::http::csrf::CsrfGuard;
-use crate::infra::http::headers::{SecurityHeaders, SecurityPolicy};
+use crate::infra::http::headers::SecurityHeaders;
 use crate::infra::http::proxy::TrustedProxies;
 use crate::infra::http::trace::RequestLog;
 use crate::infra::telemetry::build_dispatch;
@@ -635,7 +635,6 @@ fn unit_health_routes_are_public_unlimited_polled_control_plane() {
         assert_eq!(policy.auth(), AuthClass::Public, "{path}");
         assert_eq!(policy.rate_limit(), RateLimitClass::None, "{path}");
         assert_eq!(policy.transport(), Transport::ControlPlane, "{path}");
-        assert_eq!(policy.security(), SecurityPolicy::Default, "{path}");
         assert_eq!(policy.request_log(), RequestLog::Polled, "{path}");
         assert!(entry.layers().deadline().is_some(), "{path}");
         assert!(entry.layers().body_limit().is_some(), "{path}");

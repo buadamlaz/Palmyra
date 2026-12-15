@@ -105,7 +105,6 @@ pub enum TargetType {
     ShareItem,
     ReverseShare,
     ReceivedFile,
-    EmbedGrant,
     Setting,
     Provider,
     IdentityLink,
@@ -130,7 +129,6 @@ impl TargetType {
             Self::ShareItem => "share_item",
             Self::ReverseShare => "reverse_share",
             Self::ReceivedFile => "received_file",
-            Self::EmbedGrant => "embed_grant",
             Self::Setting => "setting",
             Self::Provider => "provider",
             Self::IdentityLink => "identity_link",
@@ -330,10 +328,14 @@ pub enum AuditAction {
     ReverseShareInvitesChanged,
     ReceivedFileUploaded,
     ReceivedFileDeleted,
-    ReceivedFileCopied,
+    ReceivedFileMoved,
     BrandingLogoChanged,
     BrandingLogoReset,
     PublicUrlChanged,
+    BackupScheduleChanged,
+    BackupCreated,
+    BackupDownloaded,
+    BackupDeleted,
 }
 
 impl AuditAction {
@@ -399,10 +401,14 @@ impl AuditAction {
         Self::ReverseShareInvitesChanged,
         Self::ReceivedFileUploaded,
         Self::ReceivedFileDeleted,
-        Self::ReceivedFileCopied,
+        Self::ReceivedFileMoved,
         Self::BrandingLogoChanged,
         Self::BrandingLogoReset,
         Self::PublicUrlChanged,
+        Self::BackupScheduleChanged,
+        Self::BackupCreated,
+        Self::BackupDownloaded,
+        Self::BackupDeleted,
     ];
 
     pub const fn as_str(self) -> &'static str {
@@ -468,10 +474,14 @@ impl AuditAction {
             Self::ReverseShareInvitesChanged => "REVERSE_SHARE_INVITES_CHANGED",
             Self::ReceivedFileUploaded => "RECEIVED_FILE_UPLOADED",
             Self::ReceivedFileDeleted => "RECEIVED_FILE_DELETED",
-            Self::ReceivedFileCopied => "RECEIVED_FILE_COPIED",
+            Self::ReceivedFileMoved => "RECEIVED_FILE_MOVED",
             Self::BrandingLogoChanged => "BRANDING_LOGO_CHANGED",
             Self::BrandingLogoReset => "BRANDING_LOGO_RESET",
             Self::PublicUrlChanged => "PUBLIC_URL_CHANGED",
+            Self::BackupScheduleChanged => "BACKUP_SCHEDULE_CHANGED",
+            Self::BackupCreated => "BACKUP_CREATED",
+            Self::BackupDownloaded => "BACKUP_DOWNLOADED",
+            Self::BackupDeleted => "BACKUP_DELETED",
         }
     }
 
@@ -484,7 +494,10 @@ impl AuditAction {
             | Self::LoginFailed
             | Self::LoginLockedOut
             | Self::Logout
-            | Self::TransferExpired => WritePath::Enqueued,
+            | Self::TransferExpired
+            | Self::BackupCreated
+            | Self::BackupDownloaded
+            | Self::BackupDeleted => WritePath::Enqueued,
             Self::SettingChanged
             | Self::SmtpSettingsChanged
             | Self::SecurityPolicyChanged
@@ -538,10 +551,11 @@ impl AuditAction {
             | Self::ReverseShareInvitesChanged
             | Self::ReceivedFileUploaded
             | Self::ReceivedFileDeleted
-            | Self::ReceivedFileCopied
+            | Self::ReceivedFileMoved
             | Self::BrandingLogoChanged
             | Self::BrandingLogoReset
-            | Self::PublicUrlChanged => WritePath::InTransaction,
+            | Self::PublicUrlChanged
+            | Self::BackupScheduleChanged => WritePath::InTransaction,
         }
     }
 }

@@ -31,7 +31,9 @@ impl NameNamespace {
             Self::FoldersAtRoot => {
                 "ON CONFLICT (owner_id, name_normalized) WHERE parent_id IS NULL DO NOTHING"
             }
-            Self::ReceivedFiles => "ON CONFLICT (reverse_share_id, name_normalized) DO NOTHING",
+            Self::ReceivedFiles => {
+                "ON CONFLICT (reverse_share_id, directory_normalized, name_normalized) DO NOTHING"
+            }
         }
     }
 }

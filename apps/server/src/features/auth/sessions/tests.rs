@@ -48,8 +48,8 @@ use crate::infra::crypto::token::Token;
 use crate::infra::db::{DbPools, MIGRATOR};
 use crate::infra::http::csrf::{CsrfGuard, RequestContent, CSRF_HEADER};
 use crate::infra::http::extractors::{
-    enforce_restriction, restriction_allows, Admin, AdminRecentAuth, Authenticated,
-    AuthenticatedRecentAuth, PasswordChangeCaller, TotpEnrollmentCaller,
+    enforce_restriction, restriction_allows, Admin, Authenticated, AuthenticatedRecentAuth,
+    PasswordChangeCaller, TotpEnrollmentCaller,
 };
 use crate::infra::http::headers::SecurityHeaders;
 use crate::infra::http::proxy::TrustedProxies;
@@ -532,7 +532,7 @@ async fn admin(Admin(principal): Admin) -> StatusCode {
 }
 
 #[utoipa::path(get, path = "/test/admin-recent", responses((status = 204)))]
-async fn admin_recent(AdminRecentAuth(principal): AdminRecentAuth) -> StatusCode {
+async fn admin_recent(Admin(principal): Admin) -> StatusCode {
     assert!(principal.recent_auth);
     StatusCode::NO_CONTENT
 }
@@ -750,7 +750,7 @@ async fn future_admin(Admin(_): Admin) -> StatusCode {
 }
 
 #[utoipa::path(put, path = "/api/v1/future/admin-recent", responses((status = 204)))]
-async fn future_admin_recent(AdminRecentAuth(_): AdminRecentAuth) -> StatusCode {
+async fn future_admin_recent(Admin(_): Admin) -> StatusCode {
     FUTURE_ROUTE_HITS.fetch_add(1, Ordering::SeqCst);
     StatusCode::NO_CONTENT
 }

@@ -5,8 +5,12 @@ pub mod layer;
 pub mod limiter;
 
 pub use class::RateLimitClass;
-pub use error::{RetryAfter, Throttled};
-pub use key::{MfaPendingToken, NormalizedAccount, PublicScope, RateLimitPrincipal};
+pub use error::RetryAfter;
+#[cfg(test)]
+pub use error::Throttled;
+#[cfg(test)]
+pub use key::PublicScope;
+pub use key::{MfaPendingToken, NormalizedAccount, RateLimitPrincipal};
 pub use layer::{PrincipalAdmission, RateLimitGate};
 pub use limiter::RateLimiter;
 

@@ -237,9 +237,6 @@ pub struct TotpEnrollmentCaller(pub AuthenticatedPrincipal);
 #[derive(Debug, Clone)]
 pub struct Admin(pub AuthenticatedPrincipal);
 
-#[derive(Debug, Clone)]
-pub struct AdminRecentAuth(pub AuthenticatedPrincipal);
-
 macro_rules! extractor {
     ($name:ident, $accept:expr, $fallback:expr) => {
         impl<S> FromRequestParts<S> for $name
@@ -362,24 +359,6 @@ pub fn recent_auth_required(principal: &AuthenticatedPrincipal) -> Option<ApiErr
         .api_error()
     })
 }
-
-extractor!(
-    AdminRecentAuth,
-    |principal: &AuthenticatedPrincipal, class: Option<AuthorizedClass>| {
-        principal.role == crate::domain::role::Role::Admin
-            && principal.recent_auth
-            && matches!(class, Some(AuthorizedClass(AuthClass::AdminRecentAuth)))
-    },
-    |principal: &AuthenticatedPrincipal| {
-        if principal.role != crate::domain::role::Role::Admin {
-            SessionError::Forbidden
-        } else {
-            SessionError::RecentAuthRequired {
-                method: principal.auth_method.recent_auth_hint(),
-            }
-        }
-    }
-);
 
 fn tagged_api(error: SessionError, parts: &Parts) -> ApiError {
     tag_error(error.api_error(), parts.extensions.get::<RequestId>())

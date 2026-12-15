@@ -745,7 +745,7 @@ pub struct ExceedsWireRange;
 
 impl WireBytes {
     pub const MAX: Self = Self(MAX_WIRE_BYTES);
-
+    #[cfg(test)]
     pub const fn get(self) -> i64 {
         self.0
     }
@@ -763,6 +763,7 @@ impl WireBytes {
         }
     }
 
+    #[cfg(test)]
     pub fn limit(limit: Option<ByteSize>) -> Result<Option<Self>, ExceedsWireRange> {
         limit.map(Self::try_from).transpose()
     }

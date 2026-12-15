@@ -72,7 +72,7 @@
     "alias": "Link",
     "aliasHelp": "Optional: 3–64 Buchstaben, Ziffern, _ oder -. Bleibt das Feld leer, wird ein zufälliger Link erzeugt.",
     "aliasHelpEdit": "Wenn Sie ihn ändern, funktioniert der alte Link nicht mehr.",
-    "aliasInvalid": "Verwenden Sie 3–64 Buchstaben, Ziffern, _ oder -.",
+    "aliasInvalid": "Verwenden Sie 3–64 Buchstaben, Ziffern, _ oder -; Anfang und Ende müssen ein Buchstabe oder eine Ziffer sein.",
     "description": "Beschreibung",
     "showOwner": "Meinen Namen auf der Freigabeseite anzeigen",
     "cancel": "Abbrechen",

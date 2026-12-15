@@ -70,5 +70,21 @@
   "publicHeader": {
     "signIn": "Se connecter",
     "dashboard": "Aller au tableau de bord"
+  },
+  "picker": {
+    "drop": "Glissez des fichiers ou des dossiers ici",
+    "addFiles": "Ajouter des fichiers",
+    "addFolder": "Ajouter un dossier",
+    "dropHere": "Déposez pour les ajouter",
+    "title": "Fichiers",
+    "clear": "Tout retirer",
+    "remove": "Retirer {{name}}",
+    "removeFolder": "Retirer le dossier {{name}}",
+    "summary_one": "{{n}} fichier · {{size}}",
+    "summary_many": "{{n}} fichiers · {{size}}",
+    "summary_other": "{{n}} fichiers · {{size}}",
+    "problems_one": "{{n}} fichier ne peut pas être envoyé",
+    "problems_many": "{{n}} fichiers ne peuvent pas être envoyés",
+    "problems_other": "{{n}} fichiers ne peuvent pas être envoyés"
   }
 }
