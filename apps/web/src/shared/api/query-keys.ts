@@ -31,6 +31,7 @@ export const qk = {
     userSessions: (id: string) => ["admin", "user", id, "sessions"] as const,
     invitesAll: () => ["admin", "invites"] as const,
     invites: (params: ListParams) => ["admin", "invites", params] as const,
+    audit: (params: ListParams) => ["admin", "audit", params] as const,
     settings: (group: AdminSettingsGroup) => ["admin", "settings", group] as const,
     branding: () => ["admin", "branding"] as const,
     providers: () => ["admin", "providers"] as const,

@@ -41,6 +41,7 @@ use crate::domain::clock::{Clock, SystemClock};
 use crate::domain::locale::LocaleCode;
 use crate::features::audit;
 use crate::features::audit::service::{AuditDrain, AuditService};
+use crate::features::audit::AuditLogService;
 use crate::features::auth::invites::service::InviteServiceParts;
 use crate::features::auth::invites::InviteService;
 use crate::features::auth::password_reset::PasswordResetService;
@@ -1116,6 +1117,7 @@ async fn initialize(
         auth,
         profile,
         admin_users,
+        audit_log: AuditLogService::new(database.pools().clone(), Arc::clone(&email_keys)),
         folders,
         shares,
         files,
@@ -1511,6 +1513,7 @@ struct RequestServices {
     auth: AuthService,
     profile: ProfileService,
     admin_users: AdminUserService,
+    audit_log: AuditLogService,
     folders: FolderService,
     shares: ShareService,
     files: FileService,
@@ -1564,6 +1567,7 @@ fn composed_router(
             .layer(axum::Extension(services.profile))
             .layer(axum::Extension(services.avatars))
             .layer(axum::Extension(services.admin_users))
+            .layer(axum::Extension(services.audit_log))
             .layer(axum::Extension(services.folders))
             .layer(axum::Extension(services.shares))
             .layer(axum::Extension(services.files))

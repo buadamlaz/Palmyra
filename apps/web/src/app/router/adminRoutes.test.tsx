@@ -41,6 +41,7 @@ const ADMIN_PATHS = [
   "/admin",
   "/admin/users",
   `/admin/users/${GRACE_ID}`,
+  "/admin/audit",
   "/admin/security",
   "/admin/smtp",
   "/admin/providers",
@@ -177,7 +178,7 @@ describe("AdminLayout", () => {
     expect(users.closest("li")?.className).toContain("ant-menu-item-selected");
   });
 
-  test.each(["/admin/storage", "/admin/branding", "/admin/audit", "/admin/invites"])(
+  test.each(["/admin/storage", "/admin/branding", "/admin/invites"])(
     "%s is not registered yet",
     async (path) => {
       renderAdmin(path);

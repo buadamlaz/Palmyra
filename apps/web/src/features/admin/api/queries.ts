@@ -10,6 +10,8 @@ import type {
   SmtpSettings,
 } from "../types";
 import {
+  type AuditListParams,
+  auditRequestQuery,
   type InvitesListParams,
   invitesRequestQuery,
   type UsersListParams,
@@ -29,6 +31,18 @@ export function usersQueryOptions(params: UsersListParams) {
 
 export function useUsers(params: UsersListParams) {
   return useQuery({ ...usersQueryOptions(params), placeholderData: keepPreviousData });
+}
+
+export function auditQueryOptions(params: AuditListParams) {
+  return queryOptions({
+    queryKey: qk.admin.audit({ ...params }),
+    queryFn: ({ signal }) =>
+      apiFetch("get", "/admin/audit", { query: auditRequestQuery(params), signal }),
+  });
+}
+
+export function useAuditEvents(params: AuditListParams) {
+  return useQuery({ ...auditQueryOptions(params), placeholderData: keepPreviousData });
 }
 
 export function userQueryOptions(userId: string) {
