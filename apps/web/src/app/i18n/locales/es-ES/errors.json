@@ -35,6 +35,7 @@
     "batchTooLarge": "Se seleccionaron demasiados elementos a la vez. Selecciona menos e inténtalo de nuevo.",
     "emailUnavailable": "El correo electrónico no está configurado en esta instancia, así que esta acción no está disponible. Contacta con tu administrador.",
     "setupCompleted": "Esta instancia de Palmyra ya está configurada.",
+    "setupCodeInvalid": "El código de configuración no es correcto. Búscalo en el registro del servidor, por ejemplo con docker logs palmyra.",
     "sessionEnded": "Tu sesión ha finalizado. Inicia sesión de nuevo para continuar.",
     "invalidCredentials": "Datos de acceso incorrectos. Revísalos e inténtalo de nuevo.",
     "accountLocked": "El inicio de sesión está bloqueado temporalmente tras demasiados intentos fallidos. Inténtalo más tarde.",

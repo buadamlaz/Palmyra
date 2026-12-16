@@ -252,7 +252,7 @@ async fn it_reaper_prune_respects_foreign_keys_and_never_touches_completed_files
     assert_eq!(
         remaining("SELECT COUNT(*) FROM transfer_sessions WHERE id = 'abandoned-s3'").await,
         1,
-        "an abandoned multipart row keeps its session until M14-T09 cleans it"
+        "an abandoned multipart row keeps its session until its cleanup runs"
     );
     assert_eq!(
         remaining("SELECT COUNT(*) FROM transfer_sessions WHERE id = 'held'").await,

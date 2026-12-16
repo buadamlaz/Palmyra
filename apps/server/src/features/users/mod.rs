@@ -3,6 +3,7 @@ pub mod admin_model;
 pub mod admin_repo;
 pub mod admin_routes;
 pub mod admin_service;
+pub mod avatar;
 pub mod email_change;
 pub(crate) mod email_change_repo;
 pub mod email_change_routes;

@@ -406,12 +406,12 @@
       "title": "Địa chỉ công khai",
       "description": "Địa chỉ dùng để tạo liên kết và quyền truy cập từ mạng cục bộ của bạn.",
       "publicUrl": "URL công khai",
-      "publicUrlHint": "Liên kết chia sẻ, e-mail và SSO được tạo bằng địa chỉ này. Truy cập từ mạng cục bộ vẫn hoạt động.",
+      "publicUrlHint": "Liên kết chia sẻ, e-mail và SSO được tạo bằng địa chỉ này.",
       "lockedHint": "Được đặt bởi PALMYRA_BASE_URL trong môi trường máy chủ.",
       "proxyHint": "Khi đứng sau Cloudflare Tunnel hoặc reverse proxy, hãy giữ nguyên header Host gốc và đặt PALMYRA_TRUST_PROXY thành địa chỉ của proxy.",
-      "lanAccess": "Truy cập mạng cục bộ",
-      "lanAccessHint": "Địa chỉ IP riêng được chấp nhận tự động. Kết nối cục bộ có thể dùng http không mã hóa.",
-      "lanLockedHint": "Được đặt bởi PALMYRA_LAN_ACCESS trong môi trường máy chủ.",
+      "allowedIps": "Địa chỉ IP được phép",
+      "allowedIpsHint": "Các địa chỉ IP và mạng có thể mở Palmyra, ví dụ 192.168.1.0/24 hoặc một mạng Tailscale. Để trống sẽ cho phép mọi địa chỉ. Kết nối nội bộ có thể dùng http không mã hóa.",
+      "allowedIpsLocked": "Được đặt bằng PALMYRA_ALLOWED_IPS trong môi trường máy chủ.",
       "lanHostnames": "Tên cục bộ bổ sung",
       "lanHostnamesHint": "Các tên như palmyra.lan trỏ đến máy chủ này trong mạng của bạn. Tối đa 10.",
       "lanHostnamesForeign": "Không phải tên cục bộ thông thường: {{names}}. Chỉ thêm những tên mà bạn hoặc mạng của bạn kiểm soát DNS; với mọi tên khác, cơ chế bảo vệ chống DNS rebinding không áp dụng.",
@@ -420,8 +420,8 @@
       "confirm": {
         "title": "Địa chỉ này sẽ ngừng hoạt động",
         "publicBody": "Bạn đang kết nối qua {{origin}}. Sau khi lưu, địa chỉ này sẽ không mở được. Các liên kết đã chia sẻ bằng địa chỉ này sẽ không hoạt động, các lượt tải lên đang chạy và đăng nhập SSO chưa hoàn tất sẽ bị ngắt.",
-        "localBody": "Bạn đang kết nối qua {{origin}}. Sau khi lưu, địa chỉ này sẽ không mở được. Bạn có thể vào Palmyra qua địa chỉ công khai ({{publicUrl}}). Nếu bị khóa ngoài, hãy đặt PALMYRA_LAN_ACCESS=on trong môi trường máy chủ rồi khởi động lại (xem hướng dẫn khôi phục).",
-        "localBodyNoPublic": "Bạn đang kết nối qua {{origin}}. Sau khi lưu, địa chỉ này sẽ không mở được. Nếu bị khóa ngoài, hãy đặt PALMYRA_LAN_ACCESS=on trong môi trường máy chủ rồi khởi động lại (xem hướng dẫn khôi phục).",
+        "localBody": "Bạn đang kết nối qua {{origin}}. Sau khi lưu, địa chỉ này sẽ không mở được. Bạn có thể vào Palmyra qua địa chỉ công khai ({{publicUrl}}). Nếu bị khóa ngoài, hãy đặt PALMYRA_ALLOWED_IPS=0.0.0.0/0 trong môi trường máy chủ rồi khởi động lại (xem hướng dẫn khôi phục).",
+        "localBodyNoPublic": "Bạn đang kết nối qua {{origin}}. Sau khi lưu, địa chỉ này sẽ không mở được. Nếu bị khóa ngoài, hãy đặt PALMYRA_ALLOWED_IPS=0.0.0.0/0 trong môi trường máy chủ rồi khởi động lại (xem hướng dẫn khôi phục).",
         "ok": "Vẫn lưu"
       }
     },
@@ -832,7 +832,7 @@
       "title": "Giữ an toàn bản sao lưu và cách khôi phục",
       "contents": "Bản sao lưu chứa khóa phiên bản, dùng để mở các bí mật trong cơ sở dữ liệu (xác thực hai bước, SMTP và nhà cung cấp đăng nhập). Hãy cất giữ như mật khẩu.",
       "steps": "Để khôi phục: dừng Palmyra, đặt palmyra.db và instance.key từ ZIP vào thư mục dữ liệu, xóa palmyra.db-wal và palmyra.db-shm ở đó nếu có, rồi khởi động Palmyra.",
-      "storage": "Tệp đã tải lên không có trong bản sao lưu: hãy sao lưu riêng thư mục lưu trữ (hoặc bucket S3)."
+      "storage": "Tệp đã tải lên không có trong bản sao lưu: hãy sao lưu riêng thư mục tệp (/files) (hoặc bucket S3)."
     },
     "delete": {
       "title": "Xóa bản sao lưu",

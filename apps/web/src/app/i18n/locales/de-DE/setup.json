@@ -3,6 +3,8 @@
   "description": "Geben Sie dieser Instanz einen Namen und erstellen Sie das erste Administratorkonto.",
   "instanceSection": "Instanz",
   "accountSection": "Administratorkonto",
+  "setupCode": "Einrichtungscode",
+  "setupCodeHint": "Steht im Serverprotokoll.",
   "appName": "Instanzname",
   "locale": "Sprache",
   "localeHelp": "Wird zur Standardsprache dieser Instanz und Ihres Kontos. Beides können Sie später getrennt ändern.",

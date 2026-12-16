@@ -1,13 +1,39 @@
-//! The rules for the administrator-chosen public address and the extra local
-//! host names. Both are validated here once, so the settings patch, first-run
-//! setup and the startup decoder accept exactly the same values.
+//! The rules for the administrator-chosen public address, the extra local
+//! host names and the allowed IP addresses. Each is validated here once, so
+//! the settings patch, first-run setup, the environment and the startup
+//! decoder accept exactly the same values.
 
 use std::net::IpAddr;
 
+use ipnet::IpNet;
 use url::{Host, Url};
 
 /// The most extra local host names an administrator can list.
 pub const MAX_LAN_HOSTNAMES: usize = 10;
+
+/// The most networks `allowed_ips` and `PALMYRA_ALLOWED_IPS` can list.
+pub const MAX_ALLOWED_IPS: usize = 32;
+
+/// Normalises one allowed network: an IP address or a CIDR range, with the
+/// host bits cleared (`192.168.1.1/24` is `192.168.1.0/24`, `100.100.53.10`
+/// is `100.100.53.10/32`).
+pub fn normalize_allowed_network(text: &str) -> Option<IpNet> {
+    let text = text.trim();
+    let network = text
+        .parse::<IpNet>()
+        .ok()
+        .or_else(|| text.parse::<IpAddr>().ok().map(IpNet::from))?;
+    Some(match network {
+        IpNet::V4(v4) => IpNet::V4(v4.trunc()),
+        IpNet::V6(v6) => IpNet::V6(v6.trunc()),
+    })
+}
+
+/// The instance may be opened at `address`: an empty list allows every address.
+pub fn allows_ip(networks: &[IpNet], address: IpAddr) -> bool {
+    let address = address.to_canonical();
+    networks.is_empty() || networks.iter().any(|network| network.contains(&address))
+}
 
 const MAX_PUBLIC_URL_CHARS: usize = 2048;
 const MAX_HOSTNAME_CHARS: usize = 253;

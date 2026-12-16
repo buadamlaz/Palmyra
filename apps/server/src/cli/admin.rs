@@ -12,7 +12,7 @@ use crate::domain::secret::Secret;
 use crate::domain::time::{InvalidTimestamp, Timestamp};
 use crate::features::audit;
 use crate::features::audit::actions::{
-    self, ActionSpec, AdminRecoverFacts, PasswordResetFacts, Presence, SettingKey, SettingValue,
+    self, ActionSpec, AdminRecoverFacts, PasswordResetFacts, Presence, SettingKey,
 };
 use crate::features::audit::error::AuditError;
 use crate::features::audit::model::{Actor, AuditEvent, Outcome, Target, TargetType};
@@ -24,7 +24,7 @@ use crate::features::auth::{lockout, trusted_devices};
 use crate::features::identity_providers::password_login;
 use crate::features::settings::address::display;
 use crate::features::settings::groups::network::{
-    LAN_ACCESS_ENABLED_KEY, LAN_HOSTNAMES_KEY, PUBLIC_URL_KEY,
+    ALLOWED_IPS_KEY, LAN_HOSTNAMES_KEY, PUBLIC_URL_KEY,
 };
 use crate::features::settings::{repo as settings_repo, SettingsService};
 use crate::features::users::error::UserError;
@@ -162,22 +162,22 @@ pub async fn user_reset_password(
 pub struct NetworkReset {
     /// The stored public URL before the reset; `None` when none was set.
     pub previous_public_url: Option<String>,
-    /// Local network access was stored as off and is back on.
-    pub lan_access_restored: bool,
+    /// The allowed IP addresses that were removed (every address works again).
+    pub allowed_ips_cleared: Vec<String>,
     /// The extra local names that were removed.
     pub lan_hostnames_cleared: Vec<String>,
     /// The base URL links use once the server starts.
     pub effective: String,
     /// `PALMYRA_BASE_URL` decides the public address regardless of the setting.
     pub locked: bool,
-    /// `PALMYRA_LAN_ACCESS` decides local network access regardless of the setting.
-    pub lan_access_override: Option<bool>,
+    /// `PALMYRA_ALLOWED_IPS` decides the allowed addresses regardless of the setting.
+    pub allowed_ips_override: Option<Vec<String>>,
 }
 
 impl NetworkReset {
     pub fn changed(&self) -> bool {
         self.previous_public_url.is_some()
-            || self.lan_access_restored
+            || !self.allowed_ips_cleared.is_empty()
             || !self.lan_hostnames_cleared.is_empty()
     }
 }
@@ -221,18 +221,21 @@ async fn clear_network(
     let stored = outcome.map_err(|source| CliError::RecoveryFailed { source })?;
     Ok(NetworkReset {
         previous_public_url: stored.public_url,
-        lan_access_restored: stored.lan_access_off,
+        allowed_ips_cleared: stored.allowed_ips,
         lan_hostnames_cleared: stored.lan_hostnames,
         effective: display(config.base_url.url()),
         locked: config.base_url.source() == PublicBaseUrlSource::Configured,
-        lan_access_override: config.lan_access,
+        allowed_ips_override: config
+            .allowed_ips
+            .as_ref()
+            .map(|networks| networks.iter().map(ToString::to_string).collect()),
     })
 }
 
 /// The stored `network` values that differ from the defaults.
 struct StoredNetwork {
     public_url: Option<String>,
-    lan_access_off: bool,
+    allowed_ips: Vec<String>,
     lan_hostnames: Vec<String>,
 }
 
@@ -253,16 +256,16 @@ async fn commit_network_reset(
         public_url: stored_json(tx, PUBLIC_URL_KEY)
             .await?
             .and_then(|json| serde_json::from_str::<Option<String>>(&json).ok().flatten()),
-        lan_access_off: stored_json(tx, LAN_ACCESS_ENABLED_KEY)
+        allowed_ips: stored_json(tx, ALLOWED_IPS_KEY)
             .await?
-            .and_then(|json| serde_json::from_str::<bool>(&json).ok())
-            == Some(false),
+            .and_then(|json| serde_json::from_str::<Vec<String>>(&json).ok())
+            .unwrap_or_default(),
         lan_hostnames: stored_json(tx, LAN_HOSTNAMES_KEY)
             .await?
             .and_then(|json| serde_json::from_str::<Vec<String>>(&json).ok())
             .unwrap_or_default(),
     };
-    for key in [PUBLIC_URL_KEY, LAN_ACCESS_ENABLED_KEY, LAN_HOSTNAMES_KEY] {
+    for key in [PUBLIC_URL_KEY, ALLOWED_IPS_KEY, LAN_HOSTNAMES_KEY] {
         settings_repo::delete(tx, key).await?;
     }
     if let Some(previous) = stored.public_url.as_deref() {
@@ -270,15 +273,11 @@ async fn commit_network_reset(
             .with_target(setting_target(PUBLIC_URL_KEY, "publicUrl"));
         audit_repo::insert(tx, clock, &event).await?;
     }
-    if stored.lan_access_off {
-        if let Some(key) = SettingKey::new(LAN_ACCESS_ENABLED_KEY) {
-            let spec = actions::setting_value_changed(
-                &key,
-                &SettingValue::Bool(false),
-                &SettingValue::Bool(true),
-            );
+    if !stored.allowed_ips.is_empty() {
+        if let Some(key) = SettingKey::new(ALLOWED_IPS_KEY) {
+            let spec = actions::setting_changed(&key, Presence::Set, Presence::Unset);
             let event = network_event(clock, spec)?
-                .with_target(setting_target(LAN_ACCESS_ENABLED_KEY, "lanAccessEnabled"));
+                .with_target(setting_target(ALLOWED_IPS_KEY, "allowedIps"));
             audit_repo::insert(tx, clock, &event).await?;
         }
     }
@@ -316,8 +315,11 @@ impl fmt::Display for NetworkSummary<'_> {
             if let Some(previous) = &reset.previous_public_url {
                 parts.push(format!("public URL cleared (was {previous})"));
             }
-            if reset.lan_access_restored {
-                parts.push("local network access turned back on".to_owned());
+            if !reset.allowed_ips_cleared.is_empty() {
+                parts.push(format!(
+                    "allowed IP addresses cleared, every address works again ({})",
+                    reset.allowed_ips_cleared.join(", ")
+                ));
             }
             if !reset.lan_hostnames_cleared.is_empty() {
                 parts.push(format!(
@@ -342,12 +344,12 @@ impl fmt::Display for NetworkSummary<'_> {
                 reset.effective
             )?;
         }
-        match reset.lan_access_override {
-            Some(false) => f.write_str(
-                " PALMYRA_LAN_ACCESS=off is set and still turns local network access off: remove it or set it to on.",
-            )?,
-            Some(true) => f.write_str(" PALMYRA_LAN_ACCESS=on keeps local network access on.")?,
-            None => {}
+        if let Some(networks) = &reset.allowed_ips_override {
+            write!(
+                f,
+                " PALMYRA_ALLOWED_IPS is set and still limits the addresses to {}: change or remove it if it locks you out.",
+                networks.join(", ")
+            )?;
         }
         if reset.changed() {
             f.write_str(

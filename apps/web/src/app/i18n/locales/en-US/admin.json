@@ -407,12 +407,12 @@
       "title": "Public address",
       "description": "The address links are built with, and access from your local network.",
       "publicUrl": "Public URL",
-      "publicUrlHint": "Share, email and SSO links are built with this address. Local network access keeps working.",
+      "publicUrlHint": "Share, email and SSO links are built with this address.",
       "lockedHint": "Set by PALMYRA_BASE_URL in the server environment.",
       "proxyHint": "Behind Cloudflare Tunnel or a reverse proxy, keep the original Host header and set PALMYRA_TRUST_PROXY to the proxy's address.",
-      "lanAccess": "Local network access",
-      "lanAccessHint": "Private IP addresses are accepted automatically. Local connections may use plain http.",
-      "lanLockedHint": "Set by PALMYRA_LAN_ACCESS in the server environment.",
+      "allowedIps": "Allowed IP addresses",
+      "allowedIpsHint": "IP addresses and networks Palmyra can be opened at, such as 192.168.1.0/24 or a Tailscale network. Empty allows every address. Local connections may use plain http.",
+      "allowedIpsLocked": "Set by PALMYRA_ALLOWED_IPS in the server environment.",
       "lanHostnames": "Extra local names",
       "lanHostnamesHint": "Names such as palmyra.lan that reach this server on your network. Up to 10.",
       "lanHostnamesForeign": "Not a typical local name: {{names}}. Add only names whose DNS you or your network control; for any other name, the protection against DNS rebinding does not apply.",
@@ -421,8 +421,8 @@
       "confirm": {
         "title": "This address will stop working",
         "publicBody": "You're connected through {{origin}}. After saving, this address won't open. Links shared with it stop working, and uploads in progress and unfinished SSO sign-ins are cut off.",
-        "localBody": "You're connected through {{origin}}. After saving, this address won't open. You can reach Palmyra through the public address ({{publicUrl}}). If you lock yourself out, set PALMYRA_LAN_ACCESS=on in the server environment and restart (see the recovery guide).",
-        "localBodyNoPublic": "You're connected through {{origin}}. After saving, this address won't open. If you lock yourself out, set PALMYRA_LAN_ACCESS=on in the server environment and restart (see the recovery guide).",
+        "localBody": "You're connected through {{origin}}. After saving, this address won't open. You can reach Palmyra through the public address ({{publicUrl}}). If you lock yourself out, set PALMYRA_ALLOWED_IPS=0.0.0.0/0 in the server environment and restart (see the recovery guide).",
+        "localBodyNoPublic": "You're connected through {{origin}}. After saving, this address won't open. If you lock yourself out, set PALMYRA_ALLOWED_IPS=0.0.0.0/0 in the server environment and restart (see the recovery guide).",
         "ok": "Save anyway"
       }
     },
@@ -834,7 +834,7 @@
       "title": "Keep backups safe, and how to restore",
       "contents": "A backup holds the instance key, which unlocks the secrets in the database (two-factor, SMTP and sign-in provider secrets). Store it like a password.",
       "steps": "To restore: stop Palmyra, put palmyra.db and instance.key from the ZIP into the data directory, delete any palmyra.db-wal and palmyra.db-shm files there, then start Palmyra.",
-      "storage": "Uploaded files are not in the backup: back up the storage folder (or the S3 bucket) separately."
+      "storage": "Uploaded files are not in the backup: back up the files folder (/files) (or the S3 bucket) separately."
     },
     "delete": {
       "title": "Delete backup",

@@ -2,10 +2,12 @@ pub mod support;
 
 use std::time::Duration;
 
-use palmyra_server::identity_providers::http_client::{FetchFailure, ProviderHttpClient};
+use palmyra_server::identity_providers::http_client::{
+    FetchFailure, ProviderHttpClient, RESPONSE_LIMIT_BYTES,
+};
 use palmyra_server::identity_providers::model::ClaimMapping;
 use palmyra_server::identity_providers::oauth2::{
-    fetch_userinfo, profile_from_claims, UserinfoError, USERINFO_SIZE_CAP_BYTES,
+    fetch_userinfo, profile_from_claims, UserinfoError,
 };
 use palmyra_server::ErrorCode;
 use serde_json::json;
@@ -41,14 +43,14 @@ async fn it_userinfo_size_capped() {
         .await
         .is_ok());
 
-    idp.set_userinfo_raw(200, padded_json(USERINFO_SIZE_CAP_BYTES));
+    idp.set_userinfo_raw(200, padded_json(RESPONSE_LIMIT_BYTES));
     let at_cap = fetch_userinfo(&client, &endpoint, "access-token")
         .await
         .unwrap();
     assert_eq!(at_cap["sub"], json!("s"));
 
     // One byte over the cap is rejected.
-    idp.set_userinfo_raw(200, padded_json(USERINFO_SIZE_CAP_BYTES + 1));
+    idp.set_userinfo_raw(200, padded_json(RESPONSE_LIMIT_BYTES + 1));
     assert_eq!(
         fetch_userinfo(&client, &endpoint, "access-token")
             .await

@@ -3,6 +3,8 @@
   "description": "Ponle nombre a esta instancia y crea la primera cuenta de administrador.",
   "instanceSection": "Instancia",
   "accountSection": "Cuenta de administrador",
+  "setupCode": "Código de configuración",
+  "setupCodeHint": "Aparece en el registro del servidor.",
   "appName": "Nombre de la instancia",
   "locale": "Idioma",
   "localeHelp": "Será el idioma predeterminado de esta instancia y de tu cuenta. Puedes cambiar cada uno más adelante.",

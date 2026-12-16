@@ -1,10 +1,14 @@
 // @vitest-environment-options {"url": "http://192.168.1.50:5487/"}
-// This page is open on a private IP address: turning local network access
-// off would cut it off, so the form asks first.
+// This page is open on a private IP address: allowing only other addresses
+// would cut it off, so the form asks first.
 import { screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { defaultSettings } from "../../../test/adminServer";
-import { isLocalStyleHostname } from "../components/NetworkSettingsForm";
+import {
+  allowsHost,
+  isAllowedNetwork,
+  isLocalStyleHostname,
+} from "../components/NetworkSettingsForm";
 import { expectNoDialog, findDialog, renderAdmin } from "../../../test/renderAdmin";
 import { resetSessionHarness, stubMatchMedia } from "../../../test/renderSession";
 
@@ -21,7 +25,7 @@ const LAN_ORIGIN = "http://192.168.1.50:5487";
 const TITLE = "This address will stop working";
 
 const network = () => screen.getByTestId("settings-network");
-const lanSwitch = () => within(network()).getByRole("switch", { name: "Local network access" });
+const ipsField = () => within(network()).getByRole("combobox", { name: "Allowed IP addresses" });
 const saveButton = () => within(network()).getByRole("button", { name: "Save changes" });
 
 async function openNetwork(options: Parameters<typeof renderAdmin>[1] = {}) {
@@ -36,31 +40,31 @@ function withNetwork(overrides: Partial<ReturnType<typeof defaultSettings>["netw
   return settings;
 }
 
-describe("local access off from a local address", () => {
+describe("fewer allowed addresses from a local address", () => {
   test("the page really is on the private address", () => {
     expect(window.location.origin).toBe(LAN_ORIGIN);
   });
 
-  test("asks first; cancel sends nothing and local access stays on", async () => {
+  test("asks first; cancel sends nothing and every address stays allowed", async () => {
     const { state, user } = await openNetwork();
 
-    await user.click(lanSwitch());
+    await user.type(ipsField(), "100.100.53.0/24,");
     await user.click(saveButton());
 
     const dialog = await findDialog(TITLE);
     expect(within(dialog).getByText(new RegExp(`connected through ${LAN_ORIGIN}`))).toBeDefined();
-    expect(within(dialog).getByText(/PALMYRA_LAN_ACCESS=on/)).toBeDefined();
+    expect(within(dialog).getByText(/PALMYRA_ALLOWED_IPS=0\.0\.0\.0\/0/)).toBeDefined();
     await user.click(within(dialog).getByRole("button", { name: "Cancel" }));
     await expectNoDialog();
     expect(state.settingsPatches.network).toBeUndefined();
-    expect(state.settings.network.lanAccessEnabled).toBe(true);
+    expect(state.settings.network.allowedIps).toEqual([]);
 
     await user.click(saveButton());
     const again = await findDialog(TITLE);
     await user.click(within(again).getByRole("button", { name: "Save anyway" }));
 
     await waitFor(() => {
-      expect(state.settingsPatches.network).toEqual([{ lanAccessEnabled: false }]);
+      expect(state.settingsPatches.network).toEqual([{ allowedIps: ["100.100.53.0/24"] }]);
     });
     expect(await within(network()).findByText("Settings saved.")).toBeDefined();
   });
@@ -73,7 +77,7 @@ describe("local access off from a local address", () => {
       }),
     });
 
-    await user.click(lanSwitch());
+    await user.type(ipsField(), "100.100.53.0/24,");
     await user.click(saveButton());
 
     const dialog = await findDialog(TITLE);
@@ -85,7 +89,18 @@ describe("local access off from a local address", () => {
     expect(state.settingsPatches.network).toBeUndefined();
   });
 
-  test("an unrelated change while local access stays on saves without asking", async () => {
+  test("allowing the network this page is on saves without asking", async () => {
+    const { state, user } = await openNetwork();
+
+    await user.type(ipsField(), "192.168.1.0/24,");
+    await user.click(saveButton());
+
+    expect(await within(network()).findByText("Settings saved.")).toBeDefined();
+    expect(state.settingsPatches.network).toEqual([{ allowedIps: ["192.168.1.0/24"] }]);
+    await expectNoDialog();
+  });
+
+  test("an unrelated change while the address stays allowed saves without asking", async () => {
     const { state, user } = await openNetwork();
 
     await user.type(
@@ -144,5 +159,42 @@ describe("isLocalStyleHostname", () => {
     ["notexample.com", "files.example.com", false],
   ])("%s with public host %s -> %s", (name, host, expected) => {
     expect(isLocalStyleHostname(name, host)).toBe(expected);
+  });
+});
+
+describe("isAllowedNetwork", () => {
+  test.each([
+    ["192.168.1.0/24", true],
+    ["100.100.53.10", true],
+    ["0.0.0.0/0", true],
+    ["fd00::/8", true],
+    ["::/0", true],
+    ["2001:db8::1", true],
+    ["192.168.1.0/33", false],
+    ["256.1.1.1", false],
+    ["192.168.1", false],
+    ["fd00::/129", false],
+    ["nas.lan", false],
+    ["10.0.0.0/8/8", false],
+    ["", false],
+  ])("%s -> %s", (value, expected) => {
+    expect(isAllowedNetwork(value)).toBe(expected);
+  });
+});
+
+describe("allowsHost", () => {
+  test.each([
+    [[], "203.0.113.9", true],
+    [["192.168.1.0/24"], "192.168.1.50", true],
+    [["192.168.1.1/24"], "192.168.1.200", true],
+    [["192.168.1.0/24"], "192.168.2.1", false],
+    [["100.100.53.0/24", "192.168.1.0/24"], "100.100.53.10", true],
+    [["100.100.53.10"], "100.100.53.10", true],
+    [["100.100.53.10"], "100.100.53.11", false],
+    [["0.0.0.0/0"], "8.8.8.8", true],
+    [["192.168.1.0/24"], "[fd00::1]", false],
+    [["::/0"], "[fd00::1]", true],
+  ])("%j allows %s -> %s", (networks, host, expected) => {
+    expect(allowsHost(networks, host)).toBe(expected);
   });
 });

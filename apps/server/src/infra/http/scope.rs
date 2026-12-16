@@ -3,16 +3,18 @@
 //! The client address cannot tell the public address from the household
 //! network: a tunnel connector sits on that network, so every tunnelled
 //! request arrives from a private peer. The authority the browser asked for
-//! can: it is the configured public host, a local name or private IP literal,
-//! or something else. Anything else is refused with 421 before routing, which
-//! also stops DNS rebinding (an attacker's name resolving to a LAN address).
+//! can: it is the configured public host, a local name, an IP literal inside
+//! the allowed addresses (every address unless `allowed_ips` lists some), or
+//! something else. Anything else is refused with 421 before routing. Names
+//! are never accepted by default, which stops DNS rebinding (an attacker's
+//! name resolving to a LAN address); an IP literal cannot be rebound.
 //!
 //! The scope then decides the accepted CSRF origin, the `Secure` cookie flag
 //! and HSTS for that one response. It never decides a link: links are always
 //! built from the configured public address.
 
 use std::net::{IpAddr, Ipv4Addr, Ipv6Addr};
-use std::sync::atomic::{AtomicU64, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::sync::Arc;
 use std::sync::OnceLock;
 use std::time::Instant;
@@ -34,7 +36,7 @@ use super::proxy::{
 use super::request_id::{tag_error, RequestId};
 use crate::domain::error_code::ErrorCode;
 use crate::features::settings::address::{display, AddressSnapshot, PublicAddress};
-use crate::features::settings::network::is_private_ip;
+use crate::features::settings::network::{allows_ip, is_private_ip};
 
 const X_FORWARDED_HOST: HeaderName = HeaderName::from_static("x-forwarded-host");
 const X_FORWARDED_PROTO: HeaderName = HeaderName::from_static("x-forwarded-proto");
@@ -45,6 +47,8 @@ static LAST_UNKNOWN_HOST_WARNING: AtomicU64 = AtomicU64::new(0);
 /// Monotonic origin for the warning throttle (rate limiting a log line needs no wall clock).
 static WARNING_EPOCH: OnceLock<Instant> = OnceLock::new();
 const UNKNOWN_HOST_WARNING_INTERVAL_SECS: u64 = 60;
+/// A plain-http request to a public IP literal has been reported (once per process).
+static PLAIN_HTTP_PUBLIC_IP_WARNED: AtomicBool = AtomicBool::new(false);
 
 /// Reachable with any `Host`: container and load-balancer probes.
 const HEALTH_PATHS: [&str; 3] = ["/health", "/health/live", "/health/ready"];
@@ -53,7 +57,7 @@ const HEALTH_PATHS: [&str; 3] = ["/health", "/health/live", "/health/ready"];
 pub enum AccessScope {
     /// The configured public host (or, with none configured, the default base URL host).
     Public,
-    /// `localhost`, a private IP literal or an extra local name.
+    /// `localhost`, an allowed IP literal or an extra local name.
     Local,
     /// Any other host; only a health probe gets this far.
     Unknown,
@@ -260,6 +264,9 @@ pub async fn scope_request(
         response.extensions_mut().insert(scope);
         return response;
     }
+    if scope.access == AccessScope::Local && !scope.secure {
+        warn_plain_http_public_ip(&request);
+    }
     if let Some(client) = policy.forwarded_client(&scope, &request) {
         tracing::Span::current().record("client_ip", tracing::field::display(client.ip()));
         request.extensions_mut().insert(client);
@@ -296,7 +303,29 @@ fn warn_unknown_host(request: &Request) {
         host = %host,
         "request refused with 421: the Host is neither the public address nor a local one; \
          behind a reverse proxy pass the original Host on (nginx: proxy_set_header Host $host), \
-         see docs/operator/reverse-proxy.md"
+         see docs/GUIDE.md#reverse-proxies-and-tunnels"
+    );
+}
+
+/// Tells the operator once that a browser reached the instance over plain
+/// http at an IP address outside the private ranges: passwords and session
+/// cookies cross that network unencrypted. Over a VPN such as Tailscale the
+/// tunnel encrypts them; on the internet `allowed_ips` should leave it out.
+fn warn_plain_http_public_ip(request: &Request) {
+    let Some(authority) = request_authority(request.uri(), request.headers()) else {
+        return;
+    };
+    let AuthorityHost::Ip(ip) = authority.host else {
+        return;
+    };
+    if is_private_ip(ip) || PLAIN_HTTP_PUBLIC_IP_WARNED.swap(true, Ordering::Relaxed) {
+        return;
+    }
+    tracing::warn!(
+        host = %authority.text,
+        "the instance was opened over plain http at an IP address outside the private ranges; \
+         passwords and cookies cross that network unencrypted unless a VPN carries it. \
+         Limit PALMYRA_ALLOWED_IPS to your own networks or use https"
     );
 }
 
@@ -471,10 +500,8 @@ fn is_local_host(authority: &Authority, address: &AddressSnapshot) -> bool {
     match &authority.host {
         AuthorityHost::Name(name) if name == "localhost" => true,
         AuthorityHost::Ip(ip) if ip.is_loopback() => true,
-        AuthorityHost::Ip(ip) => address.lan_access_enabled && is_private_ip(*ip),
-        AuthorityHost::Name(name) => {
-            address.lan_access_enabled && address.lan_hostnames.iter().any(|extra| extra == name)
-        }
+        AuthorityHost::Ip(ip) => allows_ip(&address.allowed_ips, *ip),
+        AuthorityHost::Name(name) => address.lan_hostnames.iter().any(|extra| extra == name),
     }
 }
 

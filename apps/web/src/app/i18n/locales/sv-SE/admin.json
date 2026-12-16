@@ -407,12 +407,12 @@
       "title": "Offentlig adress",
       "description": "Adressen som länkar skapas med, och åtkomst från ditt lokala nätverk.",
       "publicUrl": "Offentlig URL",
-      "publicUrlHint": "Delnings-, e-post- och SSO-länkar skapas med den här adressen. Åtkomst via det lokala nätverket fortsätter att fungera.",
+      "publicUrlHint": "Delnings-, e-post- och SSO-länkar skapas med den här adressen.",
       "lockedHint": "Anges av PALMYRA_BASE_URL i servermiljön.",
       "proxyHint": "Bakom Cloudflare Tunnel eller en omvänd proxy: behåll den ursprungliga Host-headern och sätt PALMYRA_TRUST_PROXY till proxyns adress.",
-      "lanAccess": "Åtkomst via lokalt nätverk",
-      "lanAccessHint": "Privata IP-adresser godkänns automatiskt. Lokala anslutningar kan använda okrypterad http.",
-      "lanLockedHint": "Styrs av PALMYRA_LAN_ACCESS i servermiljön.",
+      "allowedIps": "Tillåtna IP-adresser",
+      "allowedIpsHint": "IP-adresser och nätverk som Palmyra kan öppnas på, till exempel 192.168.1.0/24 eller ett Tailscale-nätverk. Tomt tillåter alla adresser. Lokala anslutningar får använda okrypterad http.",
+      "allowedIpsLocked": "Anges av PALMYRA_ALLOWED_IPS i servermiljön.",
       "lanHostnames": "Extra lokala namn",
       "lanHostnamesHint": "Namn som palmyra.lan som leder till den här servern i ditt nätverk. Högst 10.",
       "lanHostnamesForeign": "Inte ett typiskt lokalt namn: {{names}}. Lägg bara till namn vars DNS du eller ditt nätverk kontrollerar; för andra namn gäller inte skyddet mot DNS-rebinding.",
@@ -421,8 +421,8 @@
       "confirm": {
         "title": "Den här adressen slutar fungera",
         "publicBody": "Du är ansluten via {{origin}}. Efter att du sparat öppnas inte den här adressen. Länkar som delats med den slutar fungera, och pågående uppladdningar och ofullständiga SSO-inloggningar avbryts.",
-        "localBody": "Du är ansluten via {{origin}}. Efter att du sparat öppnas inte den här adressen. Du når Palmyra via den publika adressen ({{publicUrl}}). Om du låser ute dig själv, sätt PALMYRA_LAN_ACCESS=on i servermiljön och starta om (se återställningsguiden).",
-        "localBodyNoPublic": "Du är ansluten via {{origin}}. Efter att du sparat öppnas inte den här adressen. Om du låser ute dig själv, sätt PALMYRA_LAN_ACCESS=on i servermiljön och starta om (se återställningsguiden).",
+        "localBody": "Du är ansluten via {{origin}}. Efter att du sparat öppnas inte den här adressen. Du når Palmyra via den publika adressen ({{publicUrl}}). Om du låser ute dig själv, sätt PALMYRA_ALLOWED_IPS=0.0.0.0/0 i servermiljön och starta om (se återställningsguiden).",
+        "localBodyNoPublic": "Du är ansluten via {{origin}}. Efter att du sparat öppnas inte den här adressen. Om du låser ute dig själv, sätt PALMYRA_ALLOWED_IPS=0.0.0.0/0 i servermiljön och starta om (se återställningsguiden).",
         "ok": "Spara ändå"
       }
     },
@@ -834,7 +834,7 @@
       "title": "Skydda säkerhetskopior och återställning",
       "contents": "En säkerhetskopia innehåller instansnyckeln som låser upp hemligheterna i databasen (tvåfaktor, SMTP och inloggningsleverantörer). Förvara den som ett lösenord.",
       "steps": "Återställ: stoppa Palmyra, lägg palmyra.db och instance.key från ZIP-filen i datakatalogen, ta bort palmyra.db-wal och palmyra.db-shm där om de finns och starta Palmyra.",
-      "storage": "Uppladdade filer ingår inte: säkerhetskopiera lagringsmappen (eller S3-bucketen) separat."
+      "storage": "Uppladdade filer ingår inte: säkerhetskopiera filmappen (/files) (eller S3-bucketen) separat."
     },
     "delete": {
       "title": "Ta bort säkerhetskopia",

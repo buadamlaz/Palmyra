@@ -35,6 +35,7 @@
     "batchTooLarge": "Er zijn te veel items tegelijk geselecteerd. Selecteer er minder en probeer het opnieuw.",
     "emailUnavailable": "E-mail is niet ingesteld op deze instantie, dus deze actie is niet beschikbaar. Neem contact op met je beheerder.",
     "setupCompleted": "Deze Palmyra-instantie is al ingericht.",
+    "setupCodeInvalid": "De installatiecode is onjuist. Je vindt hem in het serverlogboek, bijvoorbeeld met docker logs palmyra.",
     "sessionEnded": "Je sessie is beëindigd. Meld je opnieuw aan om verder te gaan.",
     "invalidCredentials": "Onjuiste aanmeldgegevens. Controleer ze en probeer het opnieuw.",
     "accountLocked": "Aanmelden is tijdelijk geblokkeerd na te veel mislukte pogingen. Probeer het later opnieuw.",

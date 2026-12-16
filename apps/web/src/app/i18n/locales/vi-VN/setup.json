@@ -3,6 +3,8 @@
   "description": "Đặt tên cho phiên bản này và tạo tài khoản quản trị viên đầu tiên.",
   "instanceSection": "Phiên bản",
   "accountSection": "Tài khoản quản trị viên",
+  "setupCode": "Mã thiết lập",
+  "setupCodeHint": "Được ghi trong nhật ký máy chủ.",
   "appName": "Tên phiên bản",
   "locale": "Ngôn ngữ",
   "localeHelp": "Sẽ trở thành ngôn ngữ mặc định của phiên bản này và của tài khoản bạn. Bạn có thể đổi từng mục sau.",

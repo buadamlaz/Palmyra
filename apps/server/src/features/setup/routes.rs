@@ -120,11 +120,10 @@ async fn bootstrap(State(state): State<AppState>, request: Request) -> Response 
     )
 )]
 async fn setup_status(State(state): State<AppState>, request: Request) -> Response {
-    let locked = request
-        .extensions()
-        .get::<SetupService>()
-        .and_then(SetupService::locked_public_url);
-    let status = SetupStatus::from_settings(&state.settings().load(), locked);
+    let service = request.extensions().get::<SetupService>();
+    let locked = service.and_then(SetupService::locked_public_url);
+    let code_required = service.is_some_and(SetupService::setup_code_required);
+    let status = SetupStatus::from_settings(&state.settings().load(), locked, code_required);
     json(StatusCode::OK, &status, &request)
 }
 
@@ -140,6 +139,7 @@ async fn setup_status(State(state): State<AppState>, request: Request) -> Respon
             body = SetupResponse
         ),
         (status = 400, description = "The body is not parseable JSON.", body = ApiErrorBody),
+        (status = 403, description = "`SETUP_CODE_INVALID`: `setupCode` is missing or wrong.", body = ApiErrorBody),
         (status = 409, description = "Setup is already complete, or the identity is taken.", body = ApiErrorBody),
         (status = 415, description = "The request is not JSON.", body = ApiErrorBody),
         (status = 422, description = "The request failed validation or the password policy.", body = ApiErrorBody),

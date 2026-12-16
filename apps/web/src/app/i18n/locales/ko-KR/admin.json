@@ -406,12 +406,12 @@
       "title": "공개 주소",
       "description": "링크를 만들 때 사용하는 주소와 로컬 네트워크에서의 접근.",
       "publicUrl": "공개 URL",
-      "publicUrlHint": "공유, 이메일, SSO 링크는 이 주소로 만들어집니다. 로컬 네트워크 접근은 계속 작동합니다.",
+      "publicUrlHint": "공유, 이메일, SSO 링크는 이 주소로 만들어집니다.",
       "lockedHint": "서버 환경의 PALMYRA_BASE_URL로 설정되었습니다.",
       "proxyHint": "Cloudflare Tunnel이나 리버스 프록시 뒤에서는 원래 Host 헤더를 유지하고 PALMYRA_TRUST_PROXY를 프록시 주소로 설정하세요.",
-      "lanAccess": "로컬 네트워크 접근",
-      "lanAccessHint": "사설 IP 주소는 자동으로 허용됩니다. 로컬 연결은 암호화되지 않은 http를 사용할 수 있습니다.",
-      "lanLockedHint": "서버 환경의 PALMYRA_LAN_ACCESS로 설정됩니다.",
+      "allowedIps": "허용할 IP 주소",
+      "allowedIpsHint": "Palmyra를 열 수 있는 IP 주소와 네트워크입니다(예: 192.168.1.0/24 또는 Tailscale 네트워크). 비워 두면 모든 주소를 허용합니다. 로컬 연결은 암호화되지 않은 http를 사용할 수 있습니다.",
+      "allowedIpsLocked": "서버 환경의 PALMYRA_ALLOWED_IPS로 설정됩니다.",
       "lanHostnames": "추가 로컬 이름",
       "lanHostnamesHint": "네트워크에서 이 서버로 연결되는 palmyra.lan 같은 이름. 최대 10개.",
       "lanHostnamesForeign": "일반적인 로컬 이름이 아닙니다: {{names}}. 본인이나 네트워크가 DNS를 관리하는 이름만 추가하세요. 그 밖의 이름에는 DNS 리바인딩 보호가 적용되지 않습니다.",
@@ -420,8 +420,8 @@
       "confirm": {
         "title": "이 주소는 더 이상 작동하지 않습니다",
         "publicBody": "현재 {{origin}}(으)로 연결되어 있습니다. 저장하면 이 주소는 열리지 않습니다. 이 주소로 공유한 링크는 작동하지 않으며, 진행 중인 업로드와 완료되지 않은 SSO 로그인은 중단됩니다.",
-        "localBody": "현재 {{origin}}(으)로 연결되어 있습니다. 저장하면 이 주소는 열리지 않습니다. 공개 주소({{publicUrl}})에서 Palmyra에 접속할 수 있습니다. 접속할 수 없게 되면 서버 환경에 PALMYRA_LAN_ACCESS=on을 설정하고 다시 시작하세요(복구 가이드 참고).",
-        "localBodyNoPublic": "현재 {{origin}}(으)로 연결되어 있습니다. 저장하면 이 주소는 열리지 않습니다. 접속할 수 없게 되면 서버 환경에 PALMYRA_LAN_ACCESS=on을 설정하고 다시 시작하세요(복구 가이드 참고).",
+        "localBody": "현재 {{origin}}(으)로 연결되어 있습니다. 저장하면 이 주소는 열리지 않습니다. 공개 주소({{publicUrl}})에서 Palmyra에 접속할 수 있습니다. 접속할 수 없게 되면 서버 환경에 PALMYRA_ALLOWED_IPS=0.0.0.0/0을 설정하고 다시 시작하세요(복구 가이드 참고).",
+        "localBodyNoPublic": "현재 {{origin}}(으)로 연결되어 있습니다. 저장하면 이 주소는 열리지 않습니다. 접속할 수 없게 되면 서버 환경에 PALMYRA_ALLOWED_IPS=0.0.0.0/0을 설정하고 다시 시작하세요(복구 가이드 참고).",
         "ok": "그래도 저장"
       }
     },
@@ -832,7 +832,7 @@
       "title": "백업 보관과 복원 방법",
       "contents": "백업에는 데이터베이스의 비밀(2단계 인증, SMTP, 로그인 공급자)을 여는 인스턴스 키가 들어 있습니다. 비밀번호처럼 보관하세요.",
       "steps": "복원하려면: Palmyra를 중지하고 ZIP의 palmyra.db와 instance.key를 데이터 디렉터리에 넣은 뒤, 그곳의 palmyra.db-wal과 palmyra.db-shm을 삭제하고 Palmyra를 시작하세요.",
-      "storage": "업로드된 파일은 백업에 없습니다. 저장소 폴더(또는 S3 버킷)를 따로 백업하세요."
+      "storage": "업로드된 파일은 백업에 없습니다. 파일 폴더(/files)(또는 S3 버킷)를 따로 백업하세요."
     },
     "delete": {
       "title": "백업 삭제",

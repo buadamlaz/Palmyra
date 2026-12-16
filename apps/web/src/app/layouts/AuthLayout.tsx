@@ -1,12 +1,8 @@
 import { Layout, theme } from "antd";
 import type { CSSProperties } from "react";
 import { Outlet, useMatches } from "react-router";
-import { resolveApiUrl } from "../../shared/api/basePath";
 import { useBootState } from "../bootstrap/bootState";
 import { AppBrand } from "./AppBrand";
-
-export const AUTH_BACKGROUND_SIZE = "cover";
-export const AUTH_BACKGROUND_POSITION = "center center";
 
 export interface AuthLayoutHandle {
   authLayoutWidth?: "default" | "wide";
@@ -47,18 +43,6 @@ function isDarkSurface(color: string): boolean {
 
 const GLOW_SIZE = { width: "140%", height: "140%" } as const;
 
-export function authBackgroundStyle(url: string | null | undefined): CSSProperties {
-  if (!url) {
-    return {};
-  }
-  return {
-    backgroundImage: `url(${JSON.stringify(resolveApiUrl(url))})`,
-    backgroundSize: AUTH_BACKGROUND_SIZE,
-    backgroundPosition: AUTH_BACKGROUND_POSITION,
-    backgroundRepeat: "no-repeat",
-  };
-}
-
 function px(value: number): string {
   return `${String(value)}px`;
 }
@@ -72,11 +56,7 @@ function useCardWidth(): number {
   return CARD_WIDTH[width ?? "default"];
 }
 
-interface AuthLayoutProps {
-  backgroundUrl?: string | null;
-}
-
-export function AuthLayout({ backgroundUrl = null }: AuthLayoutProps) {
+export function AuthLayout() {
   const { bootstrap } = useBootState();
   const { token } = theme.useToken();
   const width = useCardWidth();
@@ -91,13 +71,12 @@ export function AuthLayout({ backgroundUrl = null }: AuthLayoutProps) {
   };
   return (
     <Layout
-      data-auth-background={backgroundUrl ? "image" : "none"}
+      data-auth-layout
       style={{
         position: "relative",
         overflow: "hidden",
         minHeight: "100dvh",
         background: token.colorBgLayout,
-        ...authBackgroundStyle(backgroundUrl),
       }}
     >
       <div aria-hidden data-auth-glow="start" style={{ ...glow, top: "-20%", left: "-20%" }} />

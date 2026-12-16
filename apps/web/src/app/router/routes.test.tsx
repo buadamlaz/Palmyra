@@ -70,11 +70,10 @@ describe("production route table", () => {
     ]);
   });
 
-  test("never declares /e, registration, or unbuilt product routes", () => {
+  test("never declares registration or unbuilt product routes", () => {
     const paths = collectPaths(appRoutes).filter((path) => path !== undefined);
     expect(paths).not.toContain("trusted-devices");
     for (const forbidden of [
-      "/e",
       "/register",
       "/signup",
       "/admin/storage",
@@ -193,12 +192,6 @@ describe("component_unknown_route_renders_404", () => {
     expect(router.state.location.search).toBe("?x=1");
     expect(router.state.historyAction).toBe("POP");
     expect(fetchSpy).not.toHaveBeenCalled();
-  });
-
-  test("/e/:token is not an SPA route: it falls through to the 404 panel", async () => {
-    await renderRouter(appRoutes, { state: AUTHENTICATED, initialEntries: ["/e/abc123"] });
-
-    expect(await screen.findByRole("heading", { name: "Page not found" })).toBeDefined();
   });
 
   test("the 404 action navigates to / only when the user asks", async () => {

@@ -11,8 +11,10 @@ impl Priority {
     pub const HIGH: Self = Self(50);
     pub const NORMAL: Self = Self(100);
     pub const LOW: Self = Self(200);
+    #[cfg(test)]
     const MAX: u16 = 1_000;
 
+    #[cfg(test)]
     pub const fn new(value: u16) -> Option<Self> {
         if value <= Self::MAX {
             Some(Self(value))
@@ -57,12 +59,11 @@ pub enum JobKind {
     QuotaReconcile,
     AvatarFetchExternal,
     FoldersDeleteTree,
-    ReverseShareDeleteCascade,
     BackupsRun,
 }
 
 impl JobKind {
-    pub const ALL: [Self; 14] = [
+    pub const ALL: [Self; 13] = [
         Self::EmailSend,
         Self::TusExpireStale,
         Self::S3AbortAbandonedMultipart,
@@ -75,7 +76,6 @@ impl JobKind {
         Self::QuotaReconcile,
         Self::AvatarFetchExternal,
         Self::FoldersDeleteTree,
-        Self::ReverseShareDeleteCascade,
         Self::BackupsRun,
     ];
 
@@ -93,7 +93,6 @@ impl JobKind {
             Self::QuotaReconcile => "quota.reconcile",
             Self::AvatarFetchExternal => "avatar.fetch_external",
             Self::FoldersDeleteTree => "folders.delete_tree",
-            Self::ReverseShareDeleteCascade => "reverse_share.delete_cascade",
             Self::BackupsRun => "backups.run",
         }
     }
@@ -105,7 +104,7 @@ impl JobKind {
             Self::S3AbortAbandonedMultipart | Self::S3ReconcileMultipart => {
                 KindPolicy::new(Priority::NORMAL, 8)
             }
-            Self::StorageDeleteBlob | Self::FoldersDeleteTree | Self::ReverseShareDeleteCascade => {
+            Self::StorageDeleteBlob | Self::FoldersDeleteTree => {
                 KindPolicy::new(Priority::NORMAL, 12)
             }
             Self::StorageOrphanSweep
@@ -130,7 +129,7 @@ pub struct UnknownJobKind;
 
 impl fmt::Display for UnknownJobKind {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        f.write_str("job kind is not one of the v4.0 job kinds")
+        f.write_str("job kind is not a known job kind")
     }
 }
 
@@ -171,11 +170,10 @@ mod tests {
                 "quota.reconcile",
                 "avatar.fetch_external",
                 "folders.delete_tree",
-                "reverse_share.delete_cascade",
                 "backups.run",
             ]
         );
-        assert_eq!(names.iter().collect::<BTreeSet<_>>().len(), 14);
+        assert_eq!(names.iter().collect::<BTreeSet<_>>().len(), 13);
 
         for kind in JobKind::ALL {
             let name = kind.as_str();

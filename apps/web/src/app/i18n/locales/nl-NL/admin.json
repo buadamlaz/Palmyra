@@ -407,12 +407,12 @@
       "title": "Openbaar adres",
       "description": "Het adres waarmee links worden gemaakt, en toegang vanaf je lokale netwerk.",
       "publicUrl": "Openbare URL",
-      "publicUrlHint": "Deel-, e-mail- en SSO-links worden met dit adres gemaakt. Toegang via het lokale netwerk blijft werken.",
+      "publicUrlHint": "Deel-, e-mail- en SSO-links worden met dit adres gemaakt.",
       "lockedHint": "Ingesteld door PALMYRA_BASE_URL in de serveromgeving.",
       "proxyHint": "Achter Cloudflare Tunnel of een reverse proxy: behoud de oorspronkelijke Host-header en stel PALMYRA_TRUST_PROXY in op het adres van de proxy.",
-      "lanAccess": "Toegang via lokaal netwerk",
-      "lanAccessHint": "Privé-IP-adressen worden automatisch geaccepteerd. Lokale verbindingen kunnen onversleuteld http gebruiken.",
-      "lanLockedHint": "Ingesteld door PALMYRA_LAN_ACCESS in de serveromgeving.",
+      "allowedIps": "Toegestane IP-adressen",
+      "allowedIpsHint": "IP-adressen en netwerken waarop Palmyra geopend kan worden, zoals 192.168.1.0/24 of een Tailscale-netwerk. Leeg staat elk adres toe. Lokale verbindingen mogen onversleuteld http gebruiken.",
+      "allowedIpsLocked": "Ingesteld door PALMYRA_ALLOWED_IPS in de serveromgeving.",
       "lanHostnames": "Extra lokale namen",
       "lanHostnamesHint": "Namen zoals palmyra.lan die op je netwerk naar deze server leiden. Maximaal 10.",
       "lanHostnamesForeign": "Geen gebruikelijke lokale naam: {{names}}. Voeg alleen namen toe waarvan jij of je netwerk de DNS beheert; voor andere namen geldt de bescherming tegen DNS-rebinding niet.",
@@ -421,8 +421,8 @@
       "confirm": {
         "title": "Dit adres werkt dan niet meer",
         "publicBody": "Je bent verbonden via {{origin}}. Na het opslaan opent dit adres niet meer. Links die ermee gedeeld zijn werken niet meer, en lopende uploads en onvoltooide SSO-aanmeldingen worden afgebroken.",
-        "localBody": "Je bent verbonden via {{origin}}. Na het opslaan opent dit adres niet meer. Je bereikt Palmyra via het openbare adres ({{publicUrl}}). Sluit je jezelf buiten, zet dan PALMYRA_LAN_ACCESS=on in de serveromgeving en herstart (zie de herstelgids).",
-        "localBodyNoPublic": "Je bent verbonden via {{origin}}. Na het opslaan opent dit adres niet meer. Sluit je jezelf buiten, zet dan PALMYRA_LAN_ACCESS=on in de serveromgeving en herstart (zie de herstelgids).",
+        "localBody": "Je bent verbonden via {{origin}}. Na het opslaan opent dit adres niet meer. Je bereikt Palmyra via het openbare adres ({{publicUrl}}). Sluit je jezelf buiten, zet dan PALMYRA_ALLOWED_IPS=0.0.0.0/0 in de serveromgeving en herstart (zie de herstelgids).",
+        "localBodyNoPublic": "Je bent verbonden via {{origin}}. Na het opslaan opent dit adres niet meer. Sluit je jezelf buiten, zet dan PALMYRA_ALLOWED_IPS=0.0.0.0/0 in de serveromgeving en herstart (zie de herstelgids).",
         "ok": "Toch opslaan"
       }
     },
@@ -834,7 +834,7 @@
       "title": "Back-ups veilig bewaren en terugzetten",
       "contents": "Een back-up bevat de instantiesleutel, die de geheimen in de database ontgrendelt (tweestapsverificatie, SMTP en aanmeldproviders). Bewaar hem als een wachtwoord.",
       "steps": "Terugzetten: stop Palmyra, zet palmyra.db en instance.key uit de ZIP in de datamap, verwijder daar palmyra.db-wal en palmyra.db-shm als ze bestaan en start Palmyra.",
-      "storage": "Geüploade bestanden zitten niet in de back-up: maak apart een back-up van de opslagmap (of de S3-bucket)."
+      "storage": "Geüploade bestanden zitten niet in de back-up: maak apart een back-up van de bestandenmap (/files) (of de S3-bucket)."
     },
     "delete": {
       "title": "Back-up verwijderen",

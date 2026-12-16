@@ -15,7 +15,6 @@ pub enum RateLimitClass {
     AuthToken,
     PublicRead,
     PublicPassword,
-    PublicSession,
     TransferControl,
     TransferData,
     EmailTest,
@@ -26,7 +25,6 @@ pub enum RateLimitClass {
 pub enum Dimension {
     ResolvedIp,
     SessionOrIp,
-    SessionOrGrantOrIp,
     IpAndPublicScope,
     MfaPendingOrSessionOrIp,
     NormalizedAccount,
@@ -43,7 +41,7 @@ pub enum Stage {
 impl Dimension {
     pub const fn stage(self) -> Stage {
         match self {
-            Self::SessionOrIp | Self::SessionOrGrantOrIp => Stage::Session,
+            Self::SessionOrIp => Stage::Session,
             Self::MfaPendingOrSessionOrIp | Self::NormalizedAccount => Stage::Deferred,
             Self::ResolvedIp | Self::IpAndPublicScope | Self::InstanceWide => Stage::Edge,
         }
@@ -110,14 +108,12 @@ const PUBLIC_PASSWORD: [BucketSpec; 2] = [
     BucketSpec::per_minute(Dimension::IpAndPublicScope, 10),
     BucketSpec::per_minute(Dimension::ResolvedIp, 30),
 ];
-const PUBLIC_SESSION: [BucketSpec; 1] = [BucketSpec::per_hour(Dimension::ResolvedIp, 20)];
-const TRANSFER_CONTROL: [BucketSpec; 1] =
-    [BucketSpec::per_minute(Dimension::SessionOrGrantOrIp, 600)];
+const TRANSFER_CONTROL: [BucketSpec; 1] = [BucketSpec::per_minute(Dimension::SessionOrIp, 600)];
 const EMAIL_TEST: [BucketSpec; 1] = [BucketSpec::per_hour(Dimension::InstanceWide, 5)];
 const PROVIDER_TEST: [BucketSpec; 1] = [BucketSpec::per_hour(Dimension::InstanceWide, 30)];
 
 impl RateLimitClass {
-    pub const ALL: [Self; 15] = [
+    pub const ALL: [Self; 14] = [
         Self::None,
         Self::Read,
         Self::Write,
@@ -128,7 +124,6 @@ impl RateLimitClass {
         Self::AuthToken,
         Self::PublicRead,
         Self::PublicPassword,
-        Self::PublicSession,
         Self::TransferControl,
         Self::TransferData,
         Self::EmailTest,
@@ -147,7 +142,6 @@ impl RateLimitClass {
             Self::AuthToken => "rl.auth.token",
             Self::PublicRead => "rl.public.read",
             Self::PublicPassword => "rl.public.password",
-            Self::PublicSession => "rl.public.session",
             Self::TransferControl => "rl.transfer.control",
             Self::TransferData => "rl.transfer.data",
             Self::EmailTest => "rl.email.test",
@@ -167,7 +161,6 @@ impl RateLimitClass {
             Self::AuthToken => &AUTH_TOKEN,
             Self::PublicRead => &PUBLIC_READ,
             Self::PublicPassword => &PUBLIC_PASSWORD,
-            Self::PublicSession => &PUBLIC_SESSION,
             Self::TransferControl => &TRANSFER_CONTROL,
             Self::EmailTest => &EMAIL_TEST,
             Self::ProviderTest => &PROVIDER_TEST,
@@ -237,8 +230,7 @@ mod tests {
             (Dimension::ResolvedIp, Quota::per_minute(burst(30))),
         ]
     )]
-    #[case::public_session(RateLimitClass::PublicSession, &[(Dimension::ResolvedIp, Quota::per_hour(burst(20)))])]
-    #[case::transfer_control(RateLimitClass::TransferControl, &[(Dimension::SessionOrGrantOrIp, Quota::per_minute(burst(600)))])]
+    #[case::transfer_control(RateLimitClass::TransferControl, &[(Dimension::SessionOrIp, Quota::per_minute(burst(600)))])]
     #[case::email_test(RateLimitClass::EmailTest, &[(Dimension::InstanceWide, Quota::per_hour(burst(5)))])]
     #[case::provider_test(RateLimitClass::ProviderTest, &[(Dimension::InstanceWide, Quota::per_hour(burst(30)))])]
     #[case::none(RateLimitClass::None, &[])]
@@ -286,7 +278,6 @@ mod tests {
                 RateLimitClass::AuthToken,
                 RateLimitClass::PublicRead,
                 RateLimitClass::PublicPassword,
-                RateLimitClass::PublicSession,
                 RateLimitClass::EmailTest,
                 RateLimitClass::ProviderTest,
             ]
@@ -305,7 +296,6 @@ mod tests {
             [RateLimitClass::AuthTotp, RateLimitClass::AuthReset]
         );
         assert_eq!(Dimension::SessionOrIp.stage(), Stage::Session);
-        assert_eq!(Dimension::SessionOrGrantOrIp.stage(), Stage::Session);
         assert_eq!(Dimension::MfaPendingOrSessionOrIp.stage(), Stage::Deferred);
         assert_eq!(Dimension::NormalizedAccount.stage(), Stage::Deferred);
         assert_eq!(Dimension::ResolvedIp.stage(), Stage::Edge);

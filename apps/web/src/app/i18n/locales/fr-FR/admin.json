@@ -408,12 +408,12 @@
       "title": "Adresse publique",
       "description": "L’adresse utilisée pour créer les liens, et l’accès depuis votre réseau local.",
       "publicUrl": "URL publique",
-      "publicUrlHint": "Les liens de partage, d’e-mail et SSO sont créés avec cette adresse. L’accès depuis le réseau local continue de fonctionner.",
+      "publicUrlHint": "Les liens de partage, d’e-mail et SSO sont créés avec cette adresse.",
       "lockedHint": "Définie par PALMYRA_BASE_URL dans l’environnement du serveur.",
       "proxyHint": "Derrière Cloudflare Tunnel ou un proxy inverse, conservez l’en-tête Host d’origine et définissez PALMYRA_TRUST_PROXY sur l’adresse du proxy.",
-      "lanAccess": "Accès depuis le réseau local",
-      "lanAccessHint": "Les adresses IP privées sont acceptées automatiquement. Les connexions locales peuvent utiliser http non chiffré.",
-      "lanLockedHint": "Défini par PALMYRA_LAN_ACCESS dans l’environnement du serveur.",
+      "allowedIps": "Adresses IP autorisées",
+      "allowedIpsHint": "Adresses IP et réseaux par lesquels Palmyra peut être ouvert, par exemple 192.168.1.0/24 ou un réseau Tailscale. Vide, toute adresse est autorisée. Les connexions locales peuvent utiliser http non chiffré.",
+      "allowedIpsLocked": "Défini par PALMYRA_ALLOWED_IPS dans l’environnement du serveur.",
       "lanHostnames": "Noms locaux supplémentaires",
       "lanHostnamesHint": "Des noms comme palmyra.lan qui mènent à ce serveur sur votre réseau. 10 au maximum.",
       "lanHostnamesForeign": "Pas un nom local habituel : {{names}}. N'ajoutez que des noms dont vous ou votre réseau contrôlez le DNS ; pour tout autre nom, la protection contre le DNS rebinding ne s'applique pas.",
@@ -422,8 +422,8 @@
       "confirm": {
         "title": "Cette adresse ne fonctionnera plus",
         "publicBody": "Vous êtes connecté via {{origin}}. Après l’enregistrement, cette adresse ne s’ouvrira plus. Les liens partagés avec elle ne fonctionneront plus, et les envois en cours ainsi que les connexions SSO inachevées seront interrompus.",
-        "localBody": "Vous êtes connecté via {{origin}}. Après l’enregistrement, cette adresse ne s’ouvrira plus. Vous pouvez accéder à Palmyra par l’adresse publique ({{publicUrl}}). Si vous perdez l’accès, définissez PALMYRA_LAN_ACCESS=on dans l’environnement du serveur et redémarrez (voir le guide de récupération).",
-        "localBodyNoPublic": "Vous êtes connecté via {{origin}}. Après l’enregistrement, cette adresse ne s’ouvrira plus. Si vous perdez l’accès, définissez PALMYRA_LAN_ACCESS=on dans l’environnement du serveur et redémarrez (voir le guide de récupération).",
+        "localBody": "Vous êtes connecté via {{origin}}. Après l’enregistrement, cette adresse ne s’ouvrira plus. Vous pouvez accéder à Palmyra par l’adresse publique ({{publicUrl}}). Si vous perdez l’accès, définissez PALMYRA_ALLOWED_IPS=0.0.0.0/0 dans l’environnement du serveur et redémarrez (voir le guide de récupération).",
+        "localBodyNoPublic": "Vous êtes connecté via {{origin}}. Après l’enregistrement, cette adresse ne s’ouvrira plus. Si vous perdez l’accès, définissez PALMYRA_ALLOWED_IPS=0.0.0.0/0 dans l’environnement du serveur et redémarrez (voir le guide de récupération).",
         "ok": "Enregistrer quand même"
       }
     },
@@ -836,7 +836,7 @@
       "title": "Protéger les sauvegardes et restaurer",
       "contents": "Une sauvegarde contient la clé d'instance, qui déverrouille les secrets de la base de données (double authentification, SMTP et fournisseurs de connexion). Conservez-la comme un mot de passe.",
       "steps": "Pour restaurer : arrêtez Palmyra, placez palmyra.db et instance.key du ZIP dans le répertoire de données, supprimez-y palmyra.db-wal et palmyra.db-shm s'ils existent, puis démarrez Palmyra.",
-      "storage": "Les fichiers envoyés ne sont pas dans la sauvegarde : sauvegardez le dossier de stockage (ou le bucket S3) à part."
+      "storage": "Les fichiers envoyés ne sont pas dans la sauvegarde : sauvegardez le dossier des fichiers (/files) (ou le bucket S3) à part."
     },
     "delete": {
       "title": "Supprimer la sauvegarde",

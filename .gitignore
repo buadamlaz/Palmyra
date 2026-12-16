@@ -22,3 +22,5 @@ instance.key
 *.log
 coverage/
 *-tmp.mjs
+
+.DS_Store

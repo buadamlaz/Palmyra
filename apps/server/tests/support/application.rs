@@ -6,15 +6,12 @@ use std::time::Duration;
 use anyhow::{Context, Result};
 use palmyra_server::lifecycle::{Application, Drain};
 use palmyra_server::{Clock, EnvironmentSource, OperatorConfig, TestClock};
-use reqwest::cookie::{CookieStore, Jar};
-use reqwest::{Client, RequestBuilder};
+use reqwest::cookie::Jar;
+use reqwest::Client;
 use tempfile::{Builder, TempDir};
 use time::macros::datetime;
 use tokio::net::TcpListener;
 use url::Url;
-
-const CSRF_COOKIE: &str = "palmyra_csrf";
-const CSRF_HEADER: &str = "X-Palmyra-CSRF";
 
 pub struct TestApplication {
     application: Application,
@@ -22,7 +19,6 @@ pub struct TestApplication {
     clock: TestClock,
     base_url: Url,
     client: Client,
-    cookies: Arc<Jar>,
 }
 
 impl TestApplication {
@@ -33,9 +29,8 @@ impl TestApplication {
             .context("create isolated data directory")?;
         let clock = TestClock::new(datetime!(2026-01-01 00:00 UTC));
         let (application, base_url) = launch(data_dir.path(), &clock, test_name).await?;
-        let cookies = Arc::new(Jar::default());
         let client = Client::builder()
-            .cookie_provider(Arc::clone(&cookies))
+            .cookie_provider(Arc::new(Jar::default()))
             .build()
             .context("build test HTTP client")?;
         Ok(Self {
@@ -44,7 +39,6 @@ impl TestApplication {
             clock,
             base_url,
             client,
-            cookies,
         })
     }
 
@@ -55,7 +49,6 @@ impl TestApplication {
             clock,
             base_url: _,
             client,
-            cookies,
         } = self;
         let drain = application.shutdown(grace).await;
         let (application, base_url) = launch(data_dir.path(), &clock, "restart").await?;
@@ -67,7 +60,6 @@ impl TestApplication {
                 clock,
                 base_url,
                 client,
-                cookies,
             },
         ))
     }
@@ -98,25 +90,6 @@ impl TestApplication {
         self.base_url.join(path.trim_start_matches('/'))
     }
 
-    pub fn csrf_token(&self) -> Option<String> {
-        self.cookies
-            .cookies(&self.base_url)
-            .and_then(|cookies| cookies.to_str().ok().map(str::to_owned))
-            .and_then(|cookies| {
-                cookies.split(';').find_map(|cookie| {
-                    let (name, value) = cookie.trim().split_once('=')?;
-                    (name == CSRF_COOKIE).then(|| value.to_owned())
-                })
-            })
-    }
-
-    pub fn with_csrf(&self, request: RequestBuilder) -> RequestBuilder {
-        match self.csrf_token() {
-            Some(token) => request.header(CSRF_HEADER, token),
-            None => request,
-        }
-    }
-
     pub async fn shutdown(self) -> Drain {
         let Self {
             application,
@@ -124,7 +97,6 @@ impl TestApplication {
             clock: _,
             base_url: _,
             client: _,
-            cookies: _,
         } = self;
         let drain = application.shutdown(Duration::from_secs(5)).await;
         drop(data_dir);
@@ -153,6 +125,10 @@ async fn launch(data_dir: &Path, clock: &TestClock, test_name: &str) -> Result<(
         (
             OsString::from("PALMYRA_DATA_DIR"),
             data_dir.as_os_str().to_owned(),
+        ),
+        (
+            OsString::from("PALMYRA_SETUP_CODE"),
+            OsString::from(super::client::SETUP_CODE),
         ),
     ]);
     let config = OperatorConfig::load(&source)

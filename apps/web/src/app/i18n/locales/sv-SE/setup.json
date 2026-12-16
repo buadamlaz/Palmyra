@@ -3,6 +3,8 @@
   "description": "Namnge den här instansen och skapa det första administratörskontot.",
   "instanceSection": "Instans",
   "accountSection": "Administratörskonto",
+  "setupCode": "Installationskod",
+  "setupCodeHint": "Står i serverloggen.",
   "appName": "Instansens namn",
   "locale": "Språk",
   "localeHelp": "Blir standardspråket för den här instansen och för ditt konto. Du kan ändra dem var för sig senare.",

@@ -1,6 +1,6 @@
 # S3 multipart control plane
 
-Introduced in M14-T07. It implements TRANSFER_ENGINE §4.1 to §4.13, API_DESIGN §2.15.2 and DATABASE_SCHEMA §5.11 for authenticated My Files uploads: Palmyra authorizes, allocates identity, plans parts, signs, reconciles, completes and commits. The upload bytes travel **browser → S3**; Palmyra moves none of them, except in the degraded mode of [Server-proxied parts](#server-proxied-parts-m14-t08) (M14-T08), where the profile requires a checksum a browser cannot compute. The abandoned-upload reapers and the provider orphan sweep (M14-T09, [Reapers](#reapers-and-restart-reconciliation-m14-t09)), directory trees (M14-T10) and the public Reverse Share mount (M20) are not part of it.
+The S3 upload path for authenticated My Files uploads: Palmyra authorizes, allocates identity, plans parts, signs, reconciles, completes and commits. The upload bytes travel **browser → S3**; Palmyra moves none of them, except in the degraded mode of [Server-proxied parts](#server-proxied-parts), where the profile requires a checksum a browser cannot compute. The abandoned-upload reapers and the provider orphan sweep are described in [Reapers](#reapers-and-restart-reconciliation).
 
 | Artefact | Location |
 |---|---|
@@ -28,9 +28,9 @@ Only an admitted S3 session can use these routes. A local item answers `409 TRAN
 4. one write transaction that re-validates, inserts the `s3_multipart_uploads` row, inserts every part row in one recursive-CTE statement, moves the item `pending → uploading` and the session `created → uploading`;
 5. the response: `multipartId`, `partSizeBytes`, `partCount`, `maxPresignBatch = 16`, `presignTtlSeconds = 900`, `checksumHeadersRequired`.
 
-Concurrent creates race on `ux_s3mp_tsf`: the winner commits, every loser aborts its own provider upload and answers `409 MULTIPART_ALREADY_CREATED`. If the provider call succeeds and the database step fails, the upload is aborted immediately (best effort) and the error is returned; no success is claimed. **A crash between the provider call and the insert leaves a provider-side orphan that is never adopted.** Reclaiming it is the `ListMultipartUploads` sweep of M14-T09 (STORAGE_DESIGN: MinIO lists incomplete uploads only for an exact object key, which that task has to account for).
+Concurrent creates race on `ux_s3mp_tsf`: the winner commits, every loser aborts its own provider upload and answers `409 MULTIPART_ALREADY_CREATED`. If the provider call succeeds and the database step fails, the upload is aborted immediately (best effort) and the error is returned; no success is claimed. **A crash between the provider call and the insert leaves a provider-side orphan that is never adopted.** The `ListMultipartUploads` orphan sweep reclaims it (MinIO lists incomplete uploads only for an exact object key; see [Reconciliation](#reconciliation)).
 
-An unknown declared length cannot be planned: create answers `422 MULTIPART_PART_INVALID` with `details.reason = unknown_length_requires_server_mediated_upload`. When the storage profile requires checksum headers (`UploadPlanner::is_proxied`, from the profile or the structured self-test, never from an error string) create succeeds with `checksumHeadersRequired: true` and the pinned 8 MiB plan, presign refuses (below) and parts go through the proxied route of M14-T08. The unknown-length case stays refused: nothing pretends a presigned plan can serve it.
+An unknown declared length cannot be planned: create answers `422 MULTIPART_PART_INVALID` with `details.reason = unknown_length_requires_server_mediated_upload`. When the storage profile requires checksum headers (`UploadPlanner::is_proxied`, from the profile or the structured self-test, never from an error string) create succeeds with `checksumHeadersRequired: true` and the pinned 8 MiB plan, presign refuses (below) and parts go through the proxied route. The unknown-length case stays refused: nothing pretends a presigned plan can serve it.
 
 ## Presign
 
@@ -68,7 +68,7 @@ intent (one tx)           item finalize_stage = placing, multipart completing
 CompleteMultipartUpload   strictly ascending ETags built from ListParts, never from the client
 HeadObject                authoritative size
 ranged GET 0-8191         MIME, one bounded read
-commit (one tx)           shared M14-T05 transaction
+commit (one tx)           shared finalization transaction
 ```
 
 The intent transaction is the durable ownership record: once it commits, a restart can tell "still uploading" (`in_progress`) from "completion intended" (`completing` + `placing`) from "committed" (`completed` + `committed`). No S3 call, and no filesystem call, ever runs inside a transaction; `it_s3mp_*` observe this with a probe that needs the writer from inside every provider call.
@@ -84,17 +84,17 @@ The intent transaction is the durable ownership record: once it commits, a resta
 | `NoSuchUpload` and no object | the item fails with `MULTIPART_NOT_FOUND`, the key is tombstone-inserted, the share released |
 | timeout, 5xx, connection error, an XML error inside `200` | `503 STORAGE_UNAVAILABLE` or `502 STORAGE_UPSTREAM_ERROR`; durable state is kept and a retry resumes |
 
-The SDK-level parse of a `200` response with an `<Error>` body is the M07-T07 behaviour and is classified like any other service error; Palmyra never reads HTTP 200 alone as success.
+A `200` response with an `<Error>` body is classified like any other service error; Palmyra never reads HTTP 200 alone as success.
 
 ### Measured size
 
-The committed size is the `HeadObject` content length of the key recorded on the item. The declared size, the part plan and the client progress are only compared. A mismatch is `422 UPLOAD_LENGTH_MISMATCH`, above the effective maximum `413 FILE_TOO_LARGE`, over quota `507 QUOTA_EXCEEDED`; each takes the DATABASE_SCHEMA §5.12 rejection branch: the placed object is inserted as `tombstoned`, one deletion job is queued, the share is released and no `files` row exists. The `ETag` of the completed object is stored in `final_etag` only for diagnostics and is never treated as a digest; `storage_objects.checksum` stays `NULL`.
+The committed size is the `HeadObject` content length of the key recorded on the item. The declared size, the part plan and the client progress are only compared. A mismatch is `422 UPLOAD_LENGTH_MISMATCH`, above the effective maximum `413 FILE_TOO_LARGE`, over quota `507 QUOTA_EXCEEDED`; each takes the rejection branch: the placed object is inserted as `tombstoned`, one deletion job is queued, the share is released and no `files` row exists. The `ETag` of the completed object is stored in `final_etag` only for diagnostics and is never treated as a digest; `storage_objects.checksum` stays `NULL`.
 
 ### Re-drive
 
-`Finalizer::redrive` (startup step `transfers.finalize_redrive` and the 5-minute sweep) now also pages `s3_multipart` and `s3_single` items in `finalizing`. A re-drive of an item whose multipart is `completing` first asks `HeadObject(final_object_key)`: an existing object is adopted and committed without a second `CompleteMultipartUpload` and without listing parts; a missing object is completed again from `ListParts`. A browser retry is not needed. The recorded `final_object_id` and key are reused; no replacement is ever allocated. Re-driving an item whose parts vanished fails it with `MULTIPART_NOT_FOUND` rather than adopting anything.
+`Finalizer::redrive` (startup step `transfers.finalize_redrive` and the 5-minute sweep) also pages `s3_multipart` and `s3_single` items in `finalizing`. A re-drive of an item whose multipart is `completing` first asks `HeadObject(final_object_key)`: an existing object is adopted and committed without a second `CompleteMultipartUpload` and without listing parts; a missing object is completed again from `ListParts`. A browser retry is not needed. The recorded `final_object_id` and key are reused; no replacement is ever allocated. Re-driving an item whose parts vanished fails it with `MULTIPART_NOT_FOUND` rather than adopting anything.
 
-Startup never aborts a live multipart upload: no abort call exists on any startup path (T09 owns the age-guarded cleanup).
+Startup never aborts a live multipart upload: no abort call exists on any startup path (the reapers own the age-guarded cleanup).
 
 ### Zero-byte items
 
@@ -102,7 +102,7 @@ A zero-byte file is `upload_kind = s3_single` and has no multipart upload. `POST
 
 ## Abort
 
-`POST …/abort` first runs the existing item cancellation transaction (`TransferService::cancel_item`): the item becomes `canceled`, its quota share is released, the multipart row becomes `abandoned` (the durable cleanup obligation) and a `TRANSFER_CANCELED` audit event is written, and a placed-but-uncommitted object is tombstoned. Only then does it call `AbortMultipartUpload`; `NoSuchUpload` counts as success and flips the row to `aborted`. If the provider call fails the row stays `abandoned`, the error is returned (`502`/`503`) and calling again retries; M14-T09's worker is the other consumer of `abandoned` rows. A committed item answers `409 MULTIPART_ALREADY_COMPLETED` and is never touched; aborting twice is `204`.
+`POST …/abort` first runs the existing item cancellation transaction (`TransferService::cancel_item`): the item becomes `canceled`, its quota share is released, the multipart row becomes `abandoned` (the durable cleanup obligation) and a `TRANSFER_CANCELED` audit event is written, and a placed-but-uncommitted object is tombstoned. Only then does it call `AbortMultipartUpload`; `NoSuchUpload` counts as success and flips the row to `aborted`. If the provider call fails the row stays `abandoned`, the error is returned (`502`/`503`) and calling again retries; the abort sweep is the other consumer of `abandoned` rows. A committed item answers `409 MULTIPART_ALREADY_COMPLETED` and is never touched; aborting twice is `204`.
 
 The two linearizations are decided by the guarded transitions of the commit and cancel transactions: abort first leaves no file, no object, no charge and a durable cleanup; completion first keeps the file and refuses the abort (`it_s3mp_abort_during_completion_leaves_no_file`, `it_s3mp_completion_wins_before_abort`).
 
@@ -110,9 +110,9 @@ The two linearizations are decided by the guarded transitions of the commit and 
 
 `TRANSFER_SESSION_NOT_FOUND` (create) and `MULTIPART_NOT_FOUND` (every other route) for unknown, foreign and aborted uploads; `MULTIPART_ALREADY_CREATED`, `MULTIPART_ALREADY_COMPLETED`, `MULTIPART_INCOMPLETE`, `MULTIPART_PART_INVALID`, `PRESIGN_BATCH_TOO_LARGE`, `FILE_TOO_LARGE`, `QUOTA_EXCEEDED`, `STORAGE_UNAVAILABLE`, `STORAGE_UPSTREAM_ERROR`, `UPLOAD_LENGTH_MISMATCH`, `FILE_NAME_CONFLICT` (name exhaustion only), `TRANSFER_SESSION_STATE_INVALID`, `TRANSFER_SESSION_EXPIRED`. A completion that another request is still running answers `503 TRANSFER_BACKPRESSURE`.
 
-## Server-proxied parts (M14-T08)
+## Server-proxied parts
 
-Implemented in `features/transfers/s3/proxied.rs`; design record in TRANSFER_ENGINE §4.7.1.
+Implemented in `features/transfers/s3/proxied.rs`.
 
 ```text
 PUT /api/v1/transfers/sessions/{sid}/files/{itemId}/s3/multipart/parts/{partNumber}
@@ -124,7 +124,7 @@ Content-Type: application/octet-stream      body: exactly the bytes of this part
 |---|---|
 | When | the capability `requires_checksum_headers` resolves to true. Precedence: the operator's `PALMYRA_S3_REQUIRE_PART_CHECKSUMS` (`true`/`false`, unset = no opinion) > the profile default (`r2` = true, others false) > a self-test relaxation, which only applies to a profile-sourced `true`. An explicit value is never overridden by a probe; nothing raises the flag automatically. No hostname, bucket, header or error text is ever consulted |
 | Part size | pinned 8 MiB; every part but the last is exactly that. The **persisted** `part_size_bytes` decides what an upload may do: an upload planned with larger parts (created in direct mode before a profile change) answers `422 part_size_exceeds_proxy_buffer` and has to be aborted |
-| Ceiling | `min(provider max_object, 8 MiB × (max_parts − safety margin), file-size policy)`; **83 047 219 200 bytes** by default (79 200 MiB = 77.34375 GiB). Refused with `FILE_TOO_LARGE`, `reason = proxy_part_count`, at session creation and again at multipart create, before any provider call. The earlier "79.2 GiB" was a unit slip |
+| Ceiling | `min(provider max_object, 8 MiB × (max_parts − safety margin), file-size policy)`; **83 047 219 200 bytes** by default (79 200 MiB = 77.34375 GiB). Refused with `FILE_TOO_LARGE`, `reason = proxy_part_count`, at session creation and again at multipart create, before any provider call |
 | Middleware | authenticated, CSRF + Origin, `rl.transfer.data`, `RequestContent::OctetStream`; opts out of the JSON body cap, the whole-request deadline and compression (a `BytePath(Streamed, Identity, IdleOnly)` policy). only a 60 s idle gap ends the request (`TRANSFER_IDLE_TIMEOUT`); there is no total-duration limit |
 | Concurrency | one `Semaphore(S3_PROXY_CONCURRENCY = 8)` per process, held from before the buffer is allocated until the part is recorded; a ninth request waits 5 s without reading its body, then `503 TRANSFER_BACKPRESSURE` + `Retry-After` |
 | Memory | one `BytesMut::with_capacity(expected)` per admitted request, never grown; a frame that would pass the expected length ends the request before any byte reaches the provider. The buffer is moved into the provider call as an owned `std::io::Cursor`, so the SDK reads it in `PALMYRA_UPLOAD_BUFFER_BYTES` chunks (256 KiB by default) and no second full-size copy exists. 8 buffers = 64 MiB of application-owned part memory (not the process RSS) |
@@ -135,13 +135,13 @@ Content-Type: application/octet-stream      body: exactly the bytes of this part
 
 Races: an abort that wins makes the in-flight part fail with `404` and leaves the row alone (a part the provider accepted after the abort is discarded with the aborted upload); a completion that starts first refuses the part with `409`, and completion only ever uses `ListParts`, so an in-flight part cannot enter the manifest half-written.
 
-Observability: one startup `WARN` (`data_plane=proxied`, `part_size_bytes`, `max_concurrent_parts`, `max_object_bytes`); `/health/ready` adds `dataPlane` and, when proxied, `proxyCeilingBytes`. The Admin storage endpoint and panel are M22-T04 / M22-T07: until they land, `GET /health/ready` and the log are the only places the mode is visible. The storage self-test sends its server-side probe parts with the checksum while the profile still requires it.
+Observability: one startup `WARN` (`data_plane=proxied`, `part_size_bytes`, `max_concurrent_parts`, `max_object_bytes`); `/health/ready` adds `dataPlane` and, when proxied, `proxyCeilingBytes`. `GET /health/ready` and the log are the only places the mode is visible. The storage self-test sends its server-side probe parts with the checksum while the profile still requires it.
 
 Tests: `regression_381_provider_checksum_rejection` (real MinIO behind a layer that rejects a part without `x-amz-checksum-sha256`), `it_s3_proxied_part_memory_bounded`, `it_s3_proxied_ceiling_preflight`, `it_s3_proxied_part_http_semantics`, `it_s3_proxied_part_route_is_authenticated_scoped_and_stateful`, `it_s3_proxied_parts_retry_and_reconcile_with_provider_truth`, `it_s3_proxied_parts_race_abort_and_completion_safely`, `it_s3_proxied_part_plan_is_pinned_for_the_life_of_the_upload`, the real-process `it_s3_proxied_process_uploads_through_a_checksum_demanding_provider`, and the unit tests in `proxied.rs`.
 
-## Reapers and restart reconciliation (M14-T09)
+## Reapers and restart reconciliation
 
-Design record: TRANSFER_ENGINE §4.8.3 to §4.8.5 and STORAGE_DESIGN §4.10. Code: `features/transfers/s3/reapers.rs` and its submodules; the two job kinds `s3.abort_abandoned_multipart` and `s3.reconcile_multipart` (closed registry, handlers registered in `start_jobs` and for `palmyra jobs run-once`). No migration: the `abandoned` state, `expires_at`, `completed_at` and the existing indexes already carry the whole design.
+Code: `features/transfers/s3/reapers.rs` and its submodules; the two job kinds `s3.abort_abandoned_multipart` and `s3.reconcile_multipart` (closed registry, handlers registered in `start_jobs` and for `palmyra jobs run-once`).
 
 ### Who may abort what
 
@@ -153,7 +153,7 @@ Design record: TRANSFER_ENGINE §4.8.3 to §4.8.5 and STORAGE_DESIGN §4.10. Cod
 | provider upload without a row, `Initiated` at least 24 h old | an `orphan` job queued by the reconcile scan | after the scan; the job re-checks everything |
 | startup | nobody | startup only inserts jobs and has no storage handle |
 
-`completing` rows and items in `finalizing` are never touched by a reaper; the T07/T05 finalizer decides. A completed file is never reachable from a reaper: the only provider calls are `AbortMultipartUpload` for a recorded or verified identity and `ListParts`/`HeadObject`/`ListMultipartUploads` reads.
+`completing` rows and items in `finalizing` are never touched by a reaper; the finalizer decides. A completed file is never reachable from a reaper: the only provider calls are `AbortMultipartUpload` for a recorded or verified identity and `ListParts`/`HeadObject`/`ListMultipartUploads` reads.
 
 ### The expiry transaction
 
@@ -163,13 +163,13 @@ Why presigned parts are safe without observing them: a URL lives at most 900 s a
 
 ### Abort
 
-`abort_one` reuses `s3::abort::abort_at_provider` (the T07 function, unchanged): bucket check, key grammar, `AbortMultipartUpload`, then `UPDATE … SET state='aborted', completed_at=now WHERE id=? AND state='abandoned'`. `NoSuchUpload` is success, a repeat on an `aborted` row issues no call, and a failure keeps the row `abandoned`. A payload never carries a bucket, key or upload id for a known row; the job names the multipart id and the identity is read from the row. The sweep aborts four rows at a time and stops after five consecutive provider failures. Errors map to the job runtime: retryable provider and database errors back off canonically (8 attempts), missing storage, invariant violations and non-retryable provider errors are `NonRetryable` and dead-letter, and a dead-lettered targeted job still leaves the row for the next sweep (`it_dead_lettered_targeted_job_does_not_strand_an_abandoned_row`).
+`abort_one` reuses `s3::abort::abort_at_provider`: bucket check, key grammar, `AbortMultipartUpload`, then `UPDATE … SET state='aborted', completed_at=now WHERE id=? AND state='abandoned'`. `NoSuchUpload` is success, a repeat on an `aborted` row issues no call, and a failure keeps the row `abandoned`. A payload never carries a bucket, key or upload id for a known row; the job names the multipart id and the identity is read from the row. The sweep aborts four rows at a time and stops after five consecutive provider failures. Errors map to the job runtime: retryable provider and database errors back off canonically (8 attempts), missing storage, invariant violations and non-retryable provider errors are `NonRetryable` and dead-letter, and a dead-lettered targeted job still leaves the row for the next sweep (`it_dead_lettered_targeted_job_does_not_strand_an_abandoned_row`).
 
 ### Reconciliation
 
-Rows: `ListParts` through the T07 analysis, written back under the `created`/`in_progress` guard. The reaper's variant of the cache write does not extend `expires_at` (a client call does); parts the provider no longer holds are demoted only if their hint is older than the snapshot, which also protects a part that was recorded while `ListParts` ran. `NoSuchUpload` is followed by `HeadObject` of the recorded final key; with no object and an untouched item the row is `aborted` and the item fails with `MULTIPART_NOT_FOUND` (share released, session `failed`, not retryable). Absence from a bucket listing is not evidence and is never used.
+Rows: `ListParts` through the same analysis as `complete`, written back under the `created`/`in_progress` guard. The reaper's variant of the cache write does not extend `expires_at` (a client call does); parts the provider no longer holds are demoted only if their hint is older than the snapshot, which also protects a part that was recorded while `ListParts` ran. `NoSuchUpload` is followed by `HeadObject` of the recorded final key; with no object and an untouched item the row is `aborted` and the item fails with `MULTIPART_NOT_FOUND` (share released, session `failed`, not retryable). Absence from a bucket listing is not evidence and is never used.
 
-Provider scan: see STORAGE_DESIGN §4.10. `Coverage` (`Complete(strategy)`, `ExactKeyOnly`, `Unsupported`, `Incomplete(reason)`) is recorded per scan (`ScanStatus`) and logged; M22 will surface it. Pages are read one at a time (memory is one page), `MAX_SCAN_PAGES = 200`, and a repeated cursor ends the scan as incomplete. The probe key `objects/00/00/0000…` is a valid objects key that sorts first and is created and aborted in every scan; if the process dies in between, the probe is reclaimed as a 24-hour orphan.
+Provider scan: `Coverage` (`Complete(strategy)`, `ExactKeyOnly`, `Unsupported`, `Incomplete(reason)`) is recorded per scan (`ScanStatus`) and logged. Pages are read one at a time (memory is one page), `MAX_SCAN_PAGES = 200`, and a repeated cursor ends the scan as incomplete. The probe key `objects/00/00/0000…` is a valid objects key that sorts first and is created and aborted in every scan; if the process dies in between, the probe is reclaimed as a 24-hour orphan.
 
 ### Schedules and dedup keys
 
@@ -182,7 +182,7 @@ A head job enqueues its successor before it works, so a failing handler cannot b
 
 ### Retention
 
-`aborted` and `completed` multipart rows are deleted 7 days after `completed_at` (100 per transaction; parts cascade). `abandoned` rows, `completing` rows and any row whose provider outcome is unconfirmed are never deleted, and the multipart table is the only thing deleted: items, sessions, files and storage objects are untouched. The delete scans a table that holds open rows plus seven days of terminal ones; no index was added for it.
+`aborted` and `completed` multipart rows are deleted 7 days after `completed_at` (100 per transaction; parts cascade). `abandoned` rows, `completing` rows and any row whose provider outcome is unconfirmed are never deleted, and the multipart table is the only thing deleted: items, sessions, files and storage objects are untouched. The delete scans a table that holds open rows plus seven days of terminal ones; it has no dedicated index.
 
 ### Observability
 
@@ -192,9 +192,8 @@ One `INFO` line per pass: `scanned, matched, expired, abandoned, aborted, provid
 
 `regression_R007_abandoned_multipart_abort`, `it_startup_issues_no_abort_for_live_multipart`, `it_reconcile_sweep_age_guard`, `regression_R083_restart_preserves_multipart_state` (direct and proxied), the orphan, degraded-listing, race, retry, retention, backlog and recurrence tests in `flow_tests/s3_reapers*.rs` (real MinIO, injected clock, `Faulty` provider with listing modes `Native`, `PrefixAware`, `ExactOnly`, `NotImplemented`), the unit tests in `reapers.rs`, and the real-process `it_e2e_fixture_s3_reaper_kill_before_provider_abort_recovers_once` and `regression_R083_restart_preserves_multipart_state_e2e_fixture` (feature `e2e-fixture`, pause hook `PALMYRA_E2E_S3_REAPER_PAUSE_AT=before_provider_abort` plus `PALMYRA_E2E_S3_REAPER_PAUSE_FILE`).
 
-## Deferrals
+## Limits
 
-* Streaming of unknown-length uploads through the proxied path: with Reverse Share (M20).
-* The Admin storage panel that will display the enumeration coverage and the reaper summaries: M22. Until then the log is the only place.
-* The public Reverse Share mount of the same operations and the Received target: M20.
-* The Transfer Center client: M16.
+* Uploads of unknown length are refused (above); the proxied path does not stream them either.
+* The scan coverage and the reaper summaries appear only in the log; no admin screen shows them.
+* Reverse shares upload through TUS only. On S3 storage, starting a reverse-share upload answers `503 STORAGE_UNAVAILABLE`.

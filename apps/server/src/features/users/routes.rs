@@ -1,13 +1,14 @@
 use axum::body::Body;
 use axum::extract::{Extension, Request, State};
 use axum::response::{IntoResponse, Response};
-use http::header::{CACHE_CONTROL, CONTENT_TYPE};
+use http::header::{CACHE_CONTROL, CONTENT_LENGTH, CONTENT_TYPE, ETAG};
 use http::{HeaderValue, StatusCode};
 use utoipa_axum::routes;
 
 use crate::app::auth_class::AuthClass;
 use crate::app::router::{RateLimitClass, RoutePolicy, Routes, Transport};
 use crate::app::state::AppState;
+use crate::domain::error_code::ErrorCode;
 use crate::features::auth::model::MeUser;
 use crate::features::auth::sessions::routes::client_metadata;
 use crate::infra::http::error::{ApiError, ApiErrorBody, JSON_CONTENT_TYPE};
@@ -17,6 +18,7 @@ use crate::infra::http::extractors::{
 use crate::infra::http::json;
 use crate::infra::http::request_id::{tag_error, RequestId};
 
+use super::avatar::{AvatarBody, AvatarImage, AvatarService};
 use super::overview::OverviewResponse;
 use super::preferences::{Preferences, PreferencesRequest};
 use super::profile::{
@@ -50,6 +52,7 @@ pub const PASSWORD_CHANGE_ROUTE: RoutePolicy = RoutePolicy::new(
 .with_forced_password_change_waiver();
 
 const NO_STORE: HeaderValue = HeaderValue::from_static("no-store");
+const PRIVATE_REVALIDATE: HeaderValue = HeaderValue::from_static("private, no-cache");
 
 pub fn routes() -> Routes<AppState> {
     Routes::new()
@@ -61,6 +64,71 @@ pub fn routes() -> Routes<AppState> {
         .route(PASSWORD_CHANGE_ROUTE, routes!(change_password))
         .route(PROFILE_READ_ROUTE, routes!(get_usage))
         .route(PROFILE_READ_ROUTE, routes!(get_overview))
+        .route(PROFILE_READ_ROUTE, routes!(get_avatar))
+}
+
+#[utoipa::path(
+    get,
+    path = "/api/v1/profile/avatar",
+    tag = "profile",
+    responses(
+        (
+            status = 200,
+            description = "The caller's profile picture, imported from an identity provider.",
+            content(
+                (Vec<u8> = "image/png"),
+                (Vec<u8> = "image/jpeg"),
+                (Vec<u8> = "image/webp")
+            )
+        ),
+        (status = 304, description = "The cached picture is still current."),
+        (status = 401, description = "Authentication required.", body = ApiErrorBody),
+        (status = 403, description = "The session is restricted.", body = ApiErrorBody),
+        (status = 404, description = "The caller has no profile picture.", body = ApiErrorBody),
+    )
+)]
+async fn get_avatar(
+    Extension(service): Extension<AvatarService>,
+    Authenticated(principal): Authenticated,
+    request: Request,
+) -> Response {
+    let request_id = RequestId::of(&request);
+    match service
+        .open(&principal.user_id.to_string(), request.headers())
+        .await
+    {
+        Ok(Some(AvatarImage {
+            etag,
+            body: AvatarBody::NotModified,
+            ..
+        })) => (
+            StatusCode::NOT_MODIFIED,
+            [(CACHE_CONTROL, PRIVATE_REVALIDATE), (ETAG, etag)],
+        )
+            .into_response(),
+        Ok(Some(AvatarImage {
+            etag,
+            content_type,
+            body: AvatarBody::Bytes(bytes),
+        })) => (
+            StatusCode::OK,
+            [
+                (CONTENT_TYPE, content_type),
+                (CONTENT_LENGTH, HeaderValue::from(bytes.len())),
+                (CACHE_CONTROL, PRIVATE_REVALIDATE),
+                (ETAG, etag),
+            ],
+            bytes,
+        )
+            .into_response(),
+        Ok(None) => {
+            tag_error(ApiError::new(ErrorCode::NotFound), request_id.as_ref()).into_response()
+        }
+        Err(error) => {
+            tracing::error!(kind = error.kind(), "the profile picture could not be read");
+            tag_error(ApiError::internal(), request_id.as_ref()).into_response()
+        }
+    }
 }
 
 #[utoipa::path(

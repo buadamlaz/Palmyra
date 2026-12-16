@@ -51,12 +51,16 @@ const USERNAME_MAX = 64;
 const EMAIL_MAX = 254;
 const EMAIL_SHAPE = /^[^\s@]+@[^\s@]+$/;
 
-/** The form keeps the optional public address as text; blank means none. */
-type SetupValues = Omit<SetupRequest, "publicUrl"> & { publicUrl: string };
+/** The form keeps the optional public address and the setup code as text; blank means none. */
+type SetupValues = Omit<SetupRequest, "publicUrl" | "setupCode"> & {
+  publicUrl: string;
+  setupCode: string;
+};
 
 type SetupField = FieldPath<SetupValues>;
 
 const SETUP_FIELDS: readonly SetupField[] = [
+  "setupCode",
   "appName",
   "locale",
   "publicUrl",
@@ -73,7 +77,7 @@ const ICON = { "aria-hidden": true, focusable: "false", width: 16, height: 16 } 
 type SetupStep = 0 | 1;
 
 const STEP_FIELDS: Record<SetupStep, readonly SetupField[]> = {
-  0: ["appName", "locale", "publicUrl"],
+  0: ["setupCode", "appName", "locale", "publicUrl"],
   1: ["firstName", "lastName", "username", "email", "password"],
 };
 
@@ -85,13 +89,14 @@ const FIELD_ERRORS: Partial<Record<ErrorCode, SetupField>> = {
   USER_EMAIL_TAKEN: "email",
   USER_USERNAME_TAKEN: "username",
   PASSWORD_POLICY_VIOLATION: "password",
+  SETUP_CODE_INVALID: "setupCode",
 };
 
 function characters(value: string): number {
   return Array.from(value).length;
 }
 
-function setupSchema(t: TFunction<"setup">, passwordMinLength: number) {
+function setupSchema(t: TFunction<"setup">, passwordMinLength: number, codeRequired: boolean) {
   const required = t("validation.required");
   const displayText = z
     .string()
@@ -101,6 +106,9 @@ function setupSchema(t: TFunction<"setup">, passwordMinLength: number) {
       error: t("validation.tooLong", { max: DISPLAY_TEXT_MAX }),
     });
   return z.object({
+    setupCode: z.string().refine((value) => !codeRequired || value.trim() !== "", {
+      error: required,
+    }),
     appName: displayText,
     firstName: displayText,
     lastName: displayText,
@@ -131,10 +139,15 @@ function setupSchema(t: TFunction<"setup">, passwordMinLength: number) {
   });
 }
 
-/** The request as sent: `publicUrl` only when one was typed. */
-function requestOf({ publicUrl, ...values }: SetupValues): SetupRequest {
+/** The request as sent: `publicUrl` and `setupCode` only when typed. */
+function requestOf({ publicUrl, setupCode, ...values }: SetupValues): SetupRequest {
   const typed = normalizeOriginInput(publicUrl);
-  return typed === "" ? values : { ...values, publicUrl: typed };
+  const code = setupCode.trim();
+  return {
+    ...values,
+    ...(typed === "" ? {} : { publicUrl: typed }),
+    ...(code === "" ? {} : { setupCode: code }),
+  };
 }
 
 function isSetupField(value: string): value is SetupField {
@@ -147,6 +160,8 @@ interface SetupFormProps {
   passwordMinLength: number | undefined;
   /** `PALMYRA_BASE_URL`: shown read-only, never sent. */
   lockedPublicUrl: string | undefined;
+  /** Setup asks for the one-time code from the server log. */
+  setupCodeRequired: boolean;
   onSetupFinished: () => Promise<void>;
 }
 
@@ -155,6 +170,7 @@ export function SetupForm({
   supportedLocales,
   passwordMinLength,
   lockedPublicUrl,
+  setupCodeRequired,
   onSetupFinished,
 }: SetupFormProps) {
   const { t } = useTranslation(["setup", "errors"]);
@@ -166,8 +182,8 @@ export function SetupForm({
   const completeSetup = useCompleteSetup();
   const policyReady = passwordMinLength !== undefined;
   const schema = useMemo(
-    () => setupSchema(t as TFunction<"setup">, passwordMinLength ?? 0),
-    [t, passwordMinLength],
+    () => setupSchema(t as TFunction<"setup">, passwordMinLength ?? 0, setupCodeRequired),
+    [t, passwordMinLength, setupCodeRequired],
   );
   const options = useMemo(() => localeOptions(supportedLocales), [supportedLocales]);
   const [step, setStep] = useState<SetupStep>(0);
@@ -192,12 +208,13 @@ export function SetupForm({
       password: "",
       locale: defaultLocale,
       publicUrl: suggestedPublicUrl(),
+      setupCode: "",
     },
   });
 
   useEffect(() => {
-    setFocus("appName");
-  }, [setFocus]);
+    setFocus(setupCodeRequired ? "setupCode" : "appName");
+  }, [setFocus, setupCodeRequired]);
 
   // A step change moves the focus to the new step's heading (or, after a
   // refused field, to that field), so keyboard and screen reader users land
@@ -350,6 +367,33 @@ export function SetupForm({
             <Typography.Title id={`${idPrefix}-instance`} ref={stepHeading} {...stepTitle}>
               {t("instanceSection")}
             </Typography.Title>
+            {setupCodeRequired ? (
+              <FormField
+                id={id("setupCode")}
+                label={t("setupCode")}
+                error={errors.setupCode?.message}
+                extra={t("setupCodeHint")}
+              >
+                {(aria) => (
+                  <Controller
+                    name="setupCode"
+                    control={control}
+                    render={({ field }) => (
+                      <Input
+                        dir="ltr"
+                        {...field}
+                        {...aria}
+                        size="large"
+                        autoComplete="off"
+                        autoCapitalize="characters"
+                        spellCheck={false}
+                        placeholder="ABCD-EFGH-JKLM"
+                      />
+                    )}
+                  />
+                )}
+              </FormField>
+            ) : null}
             <FormField id={id("appName")} label={t("appName")} error={errors.appName?.message}>
               {(aria) => (
                 <Controller

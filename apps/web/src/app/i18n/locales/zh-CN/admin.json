@@ -406,12 +406,12 @@
       "title": "公网地址",
       "description": "用于生成链接的地址，以及来自本地网络的访问。",
       "publicUrl": "公网 URL",
-      "publicUrlHint": "分享、邮件和 SSO 链接都使用此地址生成。本地网络访问仍然可用。",
+      "publicUrlHint": "分享、邮件和 SSO 链接都使用此地址生成。",
       "lockedHint": "由服务器环境中的 PALMYRA_BASE_URL 设置。",
       "proxyHint": "在 Cloudflare Tunnel 或反向代理之后，请保留原始 Host 请求头，并将 PALMYRA_TRUST_PROXY 设为代理的地址。",
-      "lanAccess": "本地网络访问",
-      "lanAccessHint": "私有 IP 地址会被自动接受。本地连接可能使用未加密的 http。",
-      "lanLockedHint": "由服务器环境中的 PALMYRA_LAN_ACCESS 设置。",
+      "allowedIps": "允许的 IP 地址",
+      "allowedIpsHint": "可用来打开 Palmyra 的 IP 地址和网络，例如 192.168.1.0/24 或 Tailscale 网络。留空则允许所有地址。本地连接可以使用未加密的 http。",
+      "allowedIpsLocked": "由服务器环境中的 PALMYRA_ALLOWED_IPS 设置。",
       "lanHostnames": "其他本地名称",
       "lanHostnamesHint": "在你的网络中指向此服务器的名称，例如 palmyra.lan。最多 10 个。",
       "lanHostnamesForeign": "不是常见的本地名称：{{names}}。只添加 DNS 由您或您的网络控制的名称；对其他名称，DNS 重绑定防护不起作用。",
@@ -420,8 +420,8 @@
       "confirm": {
         "title": "此地址将无法使用",
         "publicBody": "你当前通过 {{origin}} 连接。保存后此地址将无法打开。用此地址分享的链接将失效，正在进行的上传和未完成的 SSO 登录也会中断。",
-        "localBody": "你当前通过 {{origin}} 连接。保存后此地址将无法打开。你可以通过公开地址（{{publicUrl}}）访问 Palmyra。如果无法访问，请在服务器环境中设置 PALMYRA_LAN_ACCESS=on 并重启（参见恢复指南）。",
-        "localBodyNoPublic": "你当前通过 {{origin}} 连接。保存后此地址将无法打开。如果无法访问，请在服务器环境中设置 PALMYRA_LAN_ACCESS=on 并重启（参见恢复指南）。",
+        "localBody": "你当前通过 {{origin}} 连接。保存后此地址将无法打开。你可以通过公开地址（{{publicUrl}}）访问 Palmyra。如果无法访问，请在服务器环境中设置 PALMYRA_ALLOWED_IPS=0.0.0.0/0 并重启（参见恢复指南）。",
+        "localBodyNoPublic": "你当前通过 {{origin}} 连接。保存后此地址将无法打开。如果无法访问，请在服务器环境中设置 PALMYRA_ALLOWED_IPS=0.0.0.0/0 并重启（参见恢复指南）。",
         "ok": "仍然保存"
       }
     },
@@ -832,7 +832,7 @@
       "title": "妥善保管备份及恢复方法",
       "contents": "备份包含实例密钥，可解开数据库中的机密（双重验证、SMTP 和登录提供商）。请像密码一样保管。",
       "steps": "恢复方法：停止 Palmyra，把 ZIP 中的 palmyra.db 和 instance.key 放入数据目录，删除该处的 palmyra.db-wal 和 palmyra.db-shm（如有），然后启动 Palmyra。",
-      "storage": "上传的文件不在备份中：请另外备份存储文件夹（或 S3 存储桶）。"
+      "storage": "上传的文件不在备份中：请另外备份文件文件夹（/files）（或 S3 存储桶）。"
     },
     "delete": {
       "title": "删除备份",

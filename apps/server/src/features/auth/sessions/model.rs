@@ -90,11 +90,8 @@ pub enum RevokedReason {
     PasswordReset,
     RoleChanged,
     Deactivated,
-    Deleted,
-    MfaAbandoned,
     Rotated,
     PolicyChanged,
-    TrustedDeviceRevoked,
     IdentityProviderUnlinked,
 }
 
@@ -108,11 +105,8 @@ impl RevokedReason {
             Self::PasswordReset => "password_reset",
             Self::RoleChanged => "role_changed",
             Self::Deactivated => "deactivated",
-            Self::Deleted => "deleted",
-            Self::MfaAbandoned => "mfa_abandoned",
             Self::Rotated => "rotated",
             Self::PolicyChanged => "policy_changed",
-            Self::TrustedDeviceRevoked => "trusted_device_revoked",
             Self::IdentityProviderUnlinked => "identity_provider_unlinked",
         }
     }

@@ -1268,6 +1268,22 @@ export interface paths {
         patch: operations["update_account"];
         trace?: never;
     };
+    "/api/v1/profile/avatar": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["get_avatar"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/profile/overview": {
         parameters: {
             query?: never;
@@ -3067,7 +3083,7 @@ export interface components {
             leafFolderId: string;
         };
         /** @enum {string} */
-        ErrorCode: "VALIDATION_ERROR" | "INVALID_JSON" | "NOT_FOUND" | "METHOD_NOT_ALLOWED" | "FORBIDDEN" | "UNSUPPORTED_MEDIA_TYPE" | "REQUEST_BODY_TOO_LARGE" | "REQUEST_TIMEOUT" | "INTERNAL_ERROR" | "SERVICE_UNAVAILABLE" | "CURSOR_INVALID" | "RATE_LIMITED" | "CSRF_TOKEN_MISSING" | "CSRF_TOKEN_INVALID" | "ORIGIN_NOT_ALLOWED" | "HOST_NOT_ALLOWED" | "IDEMPOTENCY_KEY_CONFLICT" | "IDEMPOTENCY_REQUEST_IN_PROGRESS" | "BATCH_TOO_LARGE" | "BATCH_DELETE_FAILED" | "FEATURE_UNAVAILABLE_SMTP" | "SETUP_ALREADY_COMPLETED" | "AUTH_REQUIRED" | "AUTH_INVALID_CREDENTIALS" | "AUTH_LOCKED" | "AUTH_PASSWORD_LOGIN_DISABLED" | "AUTH_RECENT_AUTH_REQUIRED" | "AUTH_PASSWORD_CHANGE_REQUIRED" | "AUTH_2FA_ENROLLMENT_REQUIRED" | "AUTH_2FA_REQUIRED" | "AUTH_2FA_INVALID" | "AUTH_2FA_CHALLENGE_EXPIRED" | "BACKUP_CODE_INVALID" | "TOTP_CODE_REPLAYED" | "TOTP_ALREADY_ENABLED" | "TOTP_NOT_ENROLLED" | "TOTP_REQUIRED_BY_POLICY" | "TOTP_ENROLLMENT_PENDING_MISSING" | "SESSION_NOT_FOUND" | "TRUSTED_DEVICE_DISABLED" | "TRUSTED_DEVICE_NOT_FOUND" | "PASSWORD_CURRENT_INVALID" | "PASSWORD_POLICY_VIOLATION" | "RESET_TOKEN_INVALID" | "RESET_TOKEN_EXPIRED" | "RESET_TOKEN_USED" | "EMAIL_VERIFICATION_TOKEN_INVALID" | "EMAIL_VERIFICATION_TOKEN_EXPIRED" | "EMAIL_VERIFICATION_NOT_PENDING" | "INVITE_NOT_FOUND" | "INVITE_EXPIRED" | "INVITE_ALREADY_USED" | "INVITE_REVOKED" | "USER_NOT_FOUND" | "USER_EMAIL_TAKEN" | "USER_USERNAME_TAKEN" | "LAST_ADMIN_PROTECTED" | "USER_HAS_NO_LOCAL_AUTH" | "DATABASE_BUSY" | "FILE_NOT_FOUND" | "FILE_NAME_CONFLICT" | "FOLDER_NOT_FOUND" | "FOLDER_DEPTH_EXCEEDED" | "FOLDER_CYCLE" | "FOLDER_DELETING" | "SHARE_NOT_FOUND" | "SHARE_ALIAS_TAKEN" | "SHARE_NOT_AVAILABLE" | "SHARE_GRANT_REQUIRED" | "SHARE_PASSWORD_INVALID" | "REVERSE_SHARE_NOT_FOUND" | "REVERSE_SHARE_INACTIVE" | "REVERSE_SHARE_EXPIRED" | "REVERSE_SHARE_FILE_TYPE_NOT_ALLOWED" | "REVERSE_SHARE_LIMIT_REACHED" | "REVERSE_SHARE_SESSION_REQUIRED" | "LINK_MAIL_DISABLED" | "NAME_INVALID" | "RANGE_NOT_SATISFIABLE" | "ARCHIVE_TOO_LARGE" | "STORAGE_UNAVAILABLE" | "QUOTA_EXCEEDED" | "STORAGE_FULL" | "FILE_TOO_LARGE" | "TRANSFER_SESSION_NOT_FOUND" | "TRANSFER_SESSION_STATE_INVALID" | "TRANSFER_SESSION_EXPIRED" | "TUS_VERSION_UNSUPPORTED" | "TUS_EXTENSION_UNSUPPORTED" | "UPLOAD_METADATA_INVALID" | "UPLOAD_SESSION_EXPIRED" | "UPLOAD_LENGTH_MISMATCH" | "UPLOAD_OFFSET_MISMATCH" | "UPLOAD_LOCKED" | "UPLOAD_CHECKSUM_MISMATCH" | "TRANSFER_BACKPRESSURE" | "MULTIPART_NOT_FOUND" | "MULTIPART_ALREADY_CREATED" | "MULTIPART_ALREADY_COMPLETED" | "MULTIPART_INCOMPLETE" | "MULTIPART_PART_INVALID" | "MULTIPART_PART_REJECTED" | "PRESIGN_BATCH_TOO_LARGE" | "STORAGE_UPSTREAM_ERROR" | "STORAGE_WRITE_FAILED" | "TRANSFER_IDLE_TIMEOUT" | "STORAGE_PROVIDER_MISMATCH" | "STORAGE_PERMISSION_DENIED" | "STORAGE_SIZE_MISMATCH" | "STORAGE_OBJECT_MISSING" | "SETTING_UNKNOWN" | "SETTING_VALUE_INVALID" | "PUBLIC_URL_LOCKED" | "SETTING_BELOW_FLOOR" | "BRANDING_ASSET_UNKNOWN" | "BRANDING_IMAGE_INVALID" | "BRANDING_IMAGE_DIMENSIONS_INVALID" | "BRANDING_IMAGE_TOO_LARGE" | "SMTP_TEST_FAILED" | "PROVIDER_NOT_FOUND" | "PROVIDER_DISABLED" | "PROVIDER_PUBLIC_URL_ONLY" | "PROVIDER_SLUG_TAKEN" | "PROVIDER_DISCOVERY_FAILED" | "PROVIDER_VALIDATION_FAILED" | "PROVIDER_HAS_LINKS" | "PROVIDER_ID_TOKEN_INVALID" | "PROVIDER_USERINFO_FAILED" | "PROVIDER_SUBJECT_MISSING" | "PROVIDER_STATE_INVALID" | "PROVIDER_AUTH_DENIED" | "PROVIDER_CODE_EXCHANGE_FAILED" | "PROVIDER_EMAIL_UNVERIFIED" | "PROVIDER_AUTO_PROVISION_DISABLED" | "PROVIDER_IDENTITY_ALREADY_LINKED" | "PROVIDER_LINK_NOT_FOUND" | "IDENTITY_LINK_LAST_LOGIN_PATH" | "PASSWORD_LOGIN_DISABLE_UNSAFE" | "NO_VALIDATED_PROVIDER" | "AUTH_ACCOUNT_INACTIVE" | "AUTH_EXTERNAL_AMBIGUOUS_IDENTITY" | "AUTH_EXTERNAL_USERNAME_UNAVAILABLE";
+        ErrorCode: "VALIDATION_ERROR" | "INVALID_JSON" | "NOT_FOUND" | "METHOD_NOT_ALLOWED" | "FORBIDDEN" | "UNSUPPORTED_MEDIA_TYPE" | "REQUEST_BODY_TOO_LARGE" | "REQUEST_TIMEOUT" | "INTERNAL_ERROR" | "SERVICE_UNAVAILABLE" | "CURSOR_INVALID" | "RATE_LIMITED" | "CSRF_TOKEN_MISSING" | "CSRF_TOKEN_INVALID" | "ORIGIN_NOT_ALLOWED" | "HOST_NOT_ALLOWED" | "IDEMPOTENCY_KEY_CONFLICT" | "IDEMPOTENCY_REQUEST_IN_PROGRESS" | "BATCH_TOO_LARGE" | "BATCH_DELETE_FAILED" | "FEATURE_UNAVAILABLE_SMTP" | "SETUP_ALREADY_COMPLETED" | "SETUP_CODE_INVALID" | "AUTH_REQUIRED" | "AUTH_INVALID_CREDENTIALS" | "AUTH_LOCKED" | "AUTH_PASSWORD_LOGIN_DISABLED" | "AUTH_RECENT_AUTH_REQUIRED" | "AUTH_PASSWORD_CHANGE_REQUIRED" | "AUTH_2FA_ENROLLMENT_REQUIRED" | "AUTH_2FA_REQUIRED" | "AUTH_2FA_INVALID" | "AUTH_2FA_CHALLENGE_EXPIRED" | "BACKUP_CODE_INVALID" | "TOTP_CODE_REPLAYED" | "TOTP_ALREADY_ENABLED" | "TOTP_NOT_ENROLLED" | "TOTP_REQUIRED_BY_POLICY" | "TOTP_ENROLLMENT_PENDING_MISSING" | "SESSION_NOT_FOUND" | "TRUSTED_DEVICE_DISABLED" | "TRUSTED_DEVICE_NOT_FOUND" | "PASSWORD_CURRENT_INVALID" | "PASSWORD_POLICY_VIOLATION" | "RESET_TOKEN_INVALID" | "RESET_TOKEN_EXPIRED" | "RESET_TOKEN_USED" | "EMAIL_VERIFICATION_TOKEN_INVALID" | "EMAIL_VERIFICATION_TOKEN_EXPIRED" | "EMAIL_VERIFICATION_NOT_PENDING" | "INVITE_NOT_FOUND" | "INVITE_EXPIRED" | "INVITE_ALREADY_USED" | "INVITE_REVOKED" | "USER_NOT_FOUND" | "USER_EMAIL_TAKEN" | "USER_USERNAME_TAKEN" | "LAST_ADMIN_PROTECTED" | "USER_HAS_NO_LOCAL_AUTH" | "DATABASE_BUSY" | "FILE_NOT_FOUND" | "FILE_NAME_CONFLICT" | "FOLDER_NOT_FOUND" | "FOLDER_DEPTH_EXCEEDED" | "FOLDER_CYCLE" | "FOLDER_DELETING" | "SHARE_NOT_FOUND" | "SHARE_ALIAS_TAKEN" | "SHARE_NOT_AVAILABLE" | "SHARE_GRANT_REQUIRED" | "SHARE_PASSWORD_INVALID" | "REVERSE_SHARE_NOT_FOUND" | "REVERSE_SHARE_INACTIVE" | "REVERSE_SHARE_EXPIRED" | "REVERSE_SHARE_FILE_TYPE_NOT_ALLOWED" | "REVERSE_SHARE_LIMIT_REACHED" | "REVERSE_SHARE_SESSION_REQUIRED" | "LINK_MAIL_DISABLED" | "NAME_INVALID" | "RANGE_NOT_SATISFIABLE" | "ARCHIVE_TOO_LARGE" | "STORAGE_UNAVAILABLE" | "QUOTA_EXCEEDED" | "STORAGE_FULL" | "FILE_TOO_LARGE" | "TRANSFER_SESSION_NOT_FOUND" | "TRANSFER_SESSION_STATE_INVALID" | "TRANSFER_SESSION_EXPIRED" | "TUS_VERSION_UNSUPPORTED" | "TUS_EXTENSION_UNSUPPORTED" | "UPLOAD_METADATA_INVALID" | "UPLOAD_SESSION_EXPIRED" | "UPLOAD_LENGTH_MISMATCH" | "UPLOAD_OFFSET_MISMATCH" | "UPLOAD_LOCKED" | "UPLOAD_CHECKSUM_MISMATCH" | "TRANSFER_BACKPRESSURE" | "MULTIPART_NOT_FOUND" | "MULTIPART_ALREADY_CREATED" | "MULTIPART_ALREADY_COMPLETED" | "MULTIPART_INCOMPLETE" | "MULTIPART_PART_INVALID" | "MULTIPART_PART_REJECTED" | "PRESIGN_BATCH_TOO_LARGE" | "STORAGE_UPSTREAM_ERROR" | "STORAGE_WRITE_FAILED" | "TRANSFER_IDLE_TIMEOUT" | "STORAGE_PROVIDER_MISMATCH" | "STORAGE_PERMISSION_DENIED" | "STORAGE_SIZE_MISMATCH" | "STORAGE_OBJECT_MISSING" | "SETTING_UNKNOWN" | "SETTING_VALUE_INVALID" | "PUBLIC_URL_LOCKED" | "SETTING_BELOW_FLOOR" | "BRANDING_ASSET_UNKNOWN" | "BRANDING_IMAGE_INVALID" | "BRANDING_IMAGE_DIMENSIONS_INVALID" | "BRANDING_IMAGE_TOO_LARGE" | "SMTP_TEST_FAILED" | "PROVIDER_NOT_FOUND" | "PROVIDER_DISABLED" | "PROVIDER_PUBLIC_URL_ONLY" | "PROVIDER_SLUG_TAKEN" | "PROVIDER_DISCOVERY_FAILED" | "PROVIDER_VALIDATION_FAILED" | "PROVIDER_HAS_LINKS" | "PROVIDER_ID_TOKEN_INVALID" | "PROVIDER_USERINFO_FAILED" | "PROVIDER_SUBJECT_MISSING" | "PROVIDER_STATE_INVALID" | "PROVIDER_AUTH_DENIED" | "PROVIDER_CODE_EXCHANGE_FAILED" | "PROVIDER_EMAIL_UNVERIFIED" | "PROVIDER_AUTO_PROVISION_DISABLED" | "PROVIDER_IDENTITY_ALREADY_LINKED" | "PROVIDER_LINK_NOT_FOUND" | "IDENTITY_LINK_LAST_LOGIN_PATH" | "PASSWORD_LOGIN_DISABLE_UNSAFE" | "NO_VALIDATED_PROVIDER" | "AUTH_ACCOUNT_INACTIVE" | "AUTH_EXTERNAL_AMBIGUOUS_IDENTITY" | "AUTH_EXTERNAL_USERNAME_UNAVAILABLE";
         ExternalReauthResponse: {
             accepted: boolean;
             /**
@@ -3468,7 +3484,12 @@ export interface components {
             suggestedName: string | null;
         };
         NetworkPatch: {
-            lanAccessEnabled?: boolean;
+            /**
+             * @description At most 32 IP addresses or CIDR ranges, stored as normalised networks
+             *     without duplicates (`192.168.1.1/24` becomes `192.168.1.0/24`). An empty
+             *     list allows every address.
+             */
+            allowedIps?: string[];
             /**
              * @description At most 10 DNS names, not IP literals and not the public host. Stored
              *     lower-case without duplicates.
@@ -3484,10 +3505,27 @@ export interface components {
             publicUrl?: string | null;
         };
         /**
-         * @description How the instance is reached: the public address links are built from and
-         *     which local host names may use it.
+         * @description How the instance is reached: the public address links are built from,
+         *     the IP addresses it may be opened at and the extra local names.
          */
         NetworkSettings: {
+            /**
+             * @description The IP addresses the instance may be opened at, as CIDR ranges such as
+             *     `192.168.1.0/24`; empty allows every address. Names other than the
+             *     public host and `lanHostnames` are refused whatever this says, and
+             *     `localhost` and loopback addresses always work. While
+             *     `allowedIpsLocked` is `true` this reports `PALMYRA_ALLOWED_IPS`.
+             * @example [
+             *       "192.168.1.0/24",
+             *       "100.100.53.0/24"
+             *     ]
+             */
+            allowedIps: string[];
+            /**
+             * @description `PALMYRA_ALLOWED_IPS` is set: it decides the allowed addresses, which
+             *     `allowedIps` then reports, and a stored change has no effect.
+             */
+            allowedIpsLocked: boolean;
             /**
              * @description The base URL every link is built from right now: `PALMYRA_BASE_URL`,
              *     else `publicUrl`, else the local default.
@@ -3495,18 +3533,8 @@ export interface components {
              */
             effectivePublicUrl: string;
             /**
-             * @description Private IP literals (`10/8`, `172.16/12`, `192.168/16`, link-local,
-             *     IPv6 `fc00::/7`) and `lanHostnames` reach the instance. `localhost` and
-             *     loopback addresses always do.
-             */
-            lanAccessEnabled: boolean;
-            /**
-             * @description `PALMYRA_LAN_ACCESS` is set: it decides local network access, which
-             *     `lanAccessEnabled` then reports, and a stored change has no effect.
-             */
-            lanAccessLocked: boolean;
-            /**
-             * @description Extra local host names such as `palmyra.lan`, lower-case, at most 10.
+             * @description Extra local host names such as `palmyra.lan` or a Tailscale name,
+             *     lower-case, at most 10.
              * @example [
              *       "palmyra.lan"
              *     ]
@@ -4501,6 +4529,13 @@ export interface components {
              * @example https://files.example.com
              */
             publicUrl?: string | null;
+            /**
+             * @description The one-time setup code from the server log (or `PALMYRA_SETUP_CODE`),
+             *     required while `setupCodeRequired` is `true`. Case, dashes and spaces
+             *     do not matter.
+             * @example ABCD-EFGH-JKLM
+             */
+            setupCode?: string | null;
             username: string;
         };
         SetupResponse: {
@@ -4516,6 +4551,11 @@ export interface components {
             lockedPublicUrl?: string;
             /** Format: int32 */
             passwordMinLength?: number;
+            /**
+             * @description While setup is open: `setupCode` must be sent. The code is in the
+             *     server log (or `PALMYRA_SETUP_CODE`). Absent once setup is done.
+             */
+            setupCodeRequired?: boolean;
             setupCompleted: boolean;
         };
         SetupUser: {
@@ -6823,7 +6863,7 @@ export interface operations {
             path?: never;
             cookie?: never;
         };
-        /** @description Any subset of `publicUrl`, `lanAccessEnabled` and `lanHostnames`. An absent member is left unchanged; `publicUrl: null` (or `""`) clears the public address. Every member is validated before anything is written; the changed members are then written in one transaction, `publicUrl` audited as `PUBLIC_URL_CHANGED` (old and new origin) and the local-access members as `SECURITY_POLICY_CHANGED`, and take effect on the next request without a restart: links, the accepted `Host` names, the CSRF origin, cookie flags and HSTS all follow. A member equal to its current value is not written and not audited. */
+        /** @description Any subset of `publicUrl`, `allowedIps` and `lanHostnames`. An absent member is left unchanged; `publicUrl: null` (or `""`) clears the public address. Every member is validated before anything is written; the changed members are then written in one transaction, `publicUrl` audited as `PUBLIC_URL_CHANGED` (old and new origin) and the local-access members as `SECURITY_POLICY_CHANGED`, and take effect on the next request without a restart: links, the accepted `Host` names, the CSRF origin, cookie flags and HSTS all follow. A member equal to its current value is not written and not audited. */
         requestBody: {
             content: {
                 "application/json": components["schemas"]["NetworkPatch"];
@@ -12294,6 +12334,62 @@ export interface operations {
             };
         };
     };
+    get_avatar: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The caller's profile picture, imported from an identity provider. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "image/png": number[];
+                    "image/jpeg": number[];
+                    "image/webp": number[];
+                };
+            };
+            /** @description The cached picture is still current. */
+            304: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Authentication required. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description The session is restricted. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description The caller has no profile picture. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+        };
+    };
     get_overview: {
         parameters: {
             query?: never;
@@ -12605,7 +12701,7 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                /** @description logo | favicon | login-background | og-image */
+                /** @description logo | favicon */
                 asset: string;
             };
             cookie?: never;
@@ -15624,6 +15720,15 @@ export interface operations {
             };
             /** @description The body is not parseable JSON. */
             400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description `SETUP_CODE_INVALID`: `setupCode` is missing or wrong. */
+            403: {
                 headers: {
                     [name: string]: unknown;
                 };

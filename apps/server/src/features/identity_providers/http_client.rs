@@ -123,7 +123,18 @@ impl ProviderHttpClient {
 
     pub async fn document(&self, url: &str) -> Result<Document, FetchFailure> {
         let inner = self.inner.as_ref().ok_or(FetchFailure::Tls)?;
-        let exchange = inner.follow(url);
+        let exchange = inner.follow(url, false);
+        tokio::time::timeout(self.timeout, exchange)
+            .await
+            .unwrap_or(Err(FetchFailure::Timeout))
+    }
+
+    /// Fetches an address that came from outside the operator's
+    /// configuration (a profile picture claim). Every hop, the first included,
+    /// must be `https` and resolve only to publicly routable addresses.
+    pub async fn public_document(&self, url: &str) -> Result<Document, FetchFailure> {
+        let inner = self.inner.as_ref().ok_or(FetchFailure::Tls)?;
+        let exchange = inner.follow(url, true);
         tokio::time::timeout(self.timeout, exchange)
             .await
             .unwrap_or(Err(FetchFailure::Timeout))
@@ -225,11 +236,14 @@ fn build_inner() -> Option<Inner> {
 }
 
 impl Inner {
-    async fn follow(&self, url: &str) -> Result<Document, FetchFailure> {
+    async fn follow(&self, url: &str, public_only: bool) -> Result<Document, FetchFailure> {
         let mut current = acceptable_url(url).ok_or(FetchFailure::InvalidUrl)?;
         let origin = current.origin();
         for _ in 0..=MAX_REDIRECTS {
-            let guarded = current.origin() != origin;
+            if public_only && current.scheme() != "https" {
+                return Err(FetchFailure::InvalidUrl);
+            }
+            let guarded = public_only || current.origin() != origin;
             if guarded && !publicly_routable_host(&current) {
                 return Err(FetchFailure::Blocked);
             }

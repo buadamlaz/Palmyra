@@ -3,6 +3,8 @@
   "description": "为此实例命名，并创建第一个管理员账户。",
   "instanceSection": "实例",
   "accountSection": "管理员账户",
+  "setupCode": "设置代码",
+  "setupCodeHint": "显示在服务器日志中。",
   "appName": "实例名称",
   "locale": "语言",
   "localeHelp": "将成为此实例和你账户的默认语言。之后可分别更改。",

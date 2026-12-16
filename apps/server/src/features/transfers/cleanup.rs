@@ -12,6 +12,7 @@ pub(crate) const ABANDONED_MULTIPART_PAGE: &str = "SELECT id, transfer_session_f
      ORDER BY id
      LIMIT ?2";
 
+#[cfg(test)]
 const TERMINATED_TUS_PAGE: &str = "SELECT id, transfer_session_file_id
       FROM tus_uploads
      WHERE state = 'terminated' AND staging_removed_at IS NULL AND id > ?1
@@ -45,13 +46,7 @@ pub async fn abandoned_multipart_page(
     Ok(pending(rows))
 }
 
-#[cfg_attr(
-    not(test),
-    expect(
-        dead_code,
-        reason = "the terminated-only discovery view; the reaper pages every terminal state through tus_staging_page"
-    )
-)]
+#[cfg(test)]
 pub async fn terminated_tus_page(
     connection: &mut SqliteConnection,
     after: Option<&str>,

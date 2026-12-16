@@ -4,10 +4,18 @@ All notable changes to Palmyra are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
-Before 1.0, a minor release (0.x.0) may change the data format: back up your
-`/data` volume before upgrading.
 
 ## [Unreleased]
+
+## [0.5.0] - 2026-12-16
+
+### Added
+
+- Allowed IP addresses (`PALMYRA_ALLOWED_IPS` or Settings → General): the IP addresses and networks Palmyra can be opened at, such as a home network or a Tailscale network. Empty allows every address.
+- The setup wizard asks for a one-time setup code printed in the server log (or set with `PALMYRA_SETUP_CODE`), so nobody else can claim a freshly installed server.
+- The server log starts with the logo on every start; while setup is open, the setup code follows in a box.
+- Profile pictures from sign-in providers (Google, GitHub, Discord and others) are shown in the account menu.
+- One guide for installing, setting up and running Palmyra: `docs/GUIDE.md`.
 
 ## [0.4.0] - 2026-12-16
 
@@ -17,7 +25,7 @@ Before 1.0, a minor release (0.x.0) may change the data format: back up your
 
 ### Changed
 
-- Uploaded files are no longer kept in `/data`. To upgrade an install that already holds files, mount `/files` and move `/data/storage/objects` to `/files/objects` before starting 0.4.0.
+- Uploaded files are no longer kept in `/data`.
 
 ### Fixed
 
@@ -36,7 +44,6 @@ Before 1.0, a minor release (0.x.0) may change the data format: back up your
 ### Changed
 
 - Emails have a new design, with dark mode and phone layouts.
-
 - Design improvements: the receive page header and footer now match the home
   page, and the language and theme menus read correctly over the photo.
 
@@ -136,7 +143,8 @@ The first release of Palmyra, the continuation of
   files or settings.
 - Files are downloaded, never previewed or rendered by the server.
 
-[Unreleased]: https://github.com/buadamlaz/Palmyra/compare/v0.4.0...HEAD
+[Unreleased]: https://github.com/buadamlaz/Palmyra/compare/v0.5.0...HEAD
+[0.5.0]: https://github.com/buadamlaz/Palmyra/compare/v0.4.0...v0.5.0
 [0.4.0]: https://github.com/buadamlaz/Palmyra/compare/v0.3.1...v0.4.0
 [0.3.1]: https://github.com/buadamlaz/Palmyra/compare/v0.3.0...v0.3.1
 [0.3.0]: https://github.com/buadamlaz/Palmyra/compare/v0.2.0...v0.3.0

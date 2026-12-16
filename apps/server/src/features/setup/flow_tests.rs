@@ -15,6 +15,7 @@ use tempfile::TempDir;
 use time::macros::datetime;
 use tower::ServiceExt;
 
+use super::code::SetupCode;
 use super::routes::{SETUP_ROUTE, SETUP_STATUS_ROUTE};
 use super::SetupService;
 use crate::app::auth_class::AuthClass;
@@ -60,15 +61,20 @@ struct BoxedService(tower::util::BoxCloneSyncService<Request, Response, Infallib
 
 impl Stack {
     async fn start(root: &Path, default_language: Option<&str>) -> Self {
-        Self::start_with(root, default_language, false).await
+        Self::start_with(root, default_language, false, None).await
     }
 
     /// Wired like production: `PALMYRA_BASE_URL` locks the public address.
     async fn start_locked(root: &Path) -> Self {
-        Self::start_with(root, None, true).await
+        Self::start_with(root, None, true, None).await
     }
 
-    async fn start_with(root: &Path, default_language: Option<&str>, locked: bool) -> Self {
+    async fn start_with(
+        root: &Path,
+        default_language: Option<&str>,
+        locked: bool,
+        code: Option<&str>,
+    ) -> Self {
         let mut vars = vec![("PALMYRA_BASE_URL", BASE_URL)];
         if let Some(language) = default_language {
             vars.push(("PALMYRA_DEFAULT_LANGUAGE", language));
@@ -106,7 +112,8 @@ impl Stack {
             setup.with_operator_base_url(&config.base_url)
         } else {
             setup
-        };
+        }
+        .with_setup_code(code.map(SetupCode::from_operator));
         let assembled = application_routes().build().unwrap();
         let docs = ApiDocs::new(assembled.openapi, &config.base_url).unwrap();
         let router = assembled
@@ -1175,5 +1182,36 @@ async fn it_setup_locked_public_url_is_shown_and_never_stored() {
         stack.get(STATUS_PATH, None).await.json(),
         json!({ "setupCompleted": true })
     );
+    stack.stop().await;
+}
+
+#[tokio::test]
+async fn it_setup_code_guards_first_run_setup() {
+    let root = TempDir::new().unwrap();
+    let stack = Stack::start_with(root.path(), None, false, Some("home-server-2026")).await;
+    let status = stack.get("/api/v1/setup/status", None).await;
+    assert_eq!(status.json()["setupCodeRequired"], json!(true));
+
+    let mut body = admin("ada", "en-US");
+    for code in [None, Some("home-server-2025"), Some("")] {
+        if let Some(code) = code {
+            body["setupCode"] = json!(code);
+        }
+        let refused = stack.setup(&body).await;
+        assert_eq!(refused.status, StatusCode::FORBIDDEN, "{code:?}");
+        assert_eq!(refused.json()["error"]["code"], json!("SETUP_CODE_INVALID"));
+        assert_eq!(stack.scalar_i64("SELECT COUNT(*) FROM users").await, 0);
+    }
+
+    body["setupCode"] = json!(" HOME-server 2026 ");
+    let created = stack.setup(&body).await;
+    assert_eq!(created.status, StatusCode::CREATED, "{}", created.text());
+    let status = stack.get("/api/v1/setup/status", None).await;
+    assert_eq!(status.json(), json!({ "setupCompleted": true }));
+
+    // Once set up, the code no longer matters: setup is closed for good.
+    body["setupCode"] = json!("wrong");
+    let again = stack.setup(&body).await;
+    assert_eq!(again.status, StatusCode::CONFLICT);
     stack.stop().await;
 }

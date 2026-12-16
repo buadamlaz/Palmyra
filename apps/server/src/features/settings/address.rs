@@ -8,6 +8,7 @@
 use std::sync::Arc;
 
 use arc_swap::ArcSwapOption;
+use ipnet::IpNet;
 use url::Url;
 
 use super::model::AppSettings;
@@ -18,8 +19,8 @@ use crate::config::{PublicBaseUrl, PublicBaseUrlSource};
 pub struct PublicAddress {
     operator: Arc<PublicBaseUrl>,
     settings: SettingsHandle,
-    /// `PALMYRA_LAN_ACCESS`, which wins over the stored setting.
-    lan_access: Option<bool>,
+    /// `PALMYRA_ALLOWED_IPS`, which wins over the stored setting.
+    allowed_ips: Option<Arc<[IpNet]>>,
     /// The last snapshot and the settings it was built from: every request
     /// classifies its host against it, so it is rebuilt only when the
     /// settings change, not copied per request.
@@ -46,7 +47,8 @@ pub struct AddressSnapshot {
     pub configured: Option<Url>,
     /// `configured`, else the defaulted base URL.
     pub effective: Url,
-    pub lan_access_enabled: bool,
+    /// The IP addresses the instance may be opened at; empty allows every one.
+    pub allowed_ips: Vec<IpNet>,
     pub lan_hostnames: Vec<String>,
     /// First-run setup is done. Until then every host is served, so setup can
     /// be reached on whatever address the instance was installed with.
@@ -58,22 +60,22 @@ impl PublicAddress {
         Self {
             operator: Arc::new(operator),
             settings,
-            lan_access: None,
+            allowed_ips: None,
             cache: Arc::new(ArcSwapOption::empty()),
         }
     }
 
-    /// Applies `PALMYRA_LAN_ACCESS`: when set it decides local network access.
+    /// Applies `PALMYRA_ALLOWED_IPS`: when set it decides the allowed addresses.
     #[must_use]
-    pub fn with_lan_access(mut self, lan_access: Option<bool>) -> Self {
-        self.lan_access = lan_access;
+    pub fn with_allowed_ips(mut self, allowed_ips: Option<Vec<IpNet>>) -> Self {
+        self.allowed_ips = allowed_ips.map(Arc::from);
         // A snapshot built without the override must not be reused.
         self.cache = Arc::new(ArcSwapOption::empty());
         self
     }
 
-    pub const fn lan_access_locked(&self) -> bool {
-        self.lan_access.is_some()
+    pub const fn allowed_ips_locked(&self) -> bool {
+        self.allowed_ips.is_some()
     }
 
     /// An address that never changes: the operator base URL over the
@@ -133,9 +135,16 @@ impl PublicAddress {
                 .clone()
                 .unwrap_or_else(|| self.operator.url().clone()),
             configured,
-            lan_access_enabled: self
-                .lan_access
-                .unwrap_or(settings.general.lan_access_enabled),
+            allowed_ips: match &self.allowed_ips {
+                Some(networks) => networks.to_vec(),
+                // The settings decoder accepts normalised networks only.
+                None => settings
+                    .general
+                    .allowed_ips
+                    .iter()
+                    .filter_map(|text| text.parse::<IpNet>().ok())
+                    .collect(),
+            },
             lan_hostnames: settings.general.lan_hostnames.clone(),
             setup_completed: settings.setup_completed(),
         }
@@ -168,6 +177,7 @@ pub fn display(url: &Url) -> String {
 
 #[cfg(test)]
 mod tests {
+    use ipnet::IpNet;
     use url::Url;
 
     use super::{display, PublicAddress};
@@ -224,14 +234,17 @@ mod tests {
         assert_eq!(address.configured(), None);
         let mut next = AppSettings::defaults();
         next.general.public_url = Some(Url::parse("https://files.example.com").unwrap());
-        next.general.lan_access_enabled = false;
+        next.general.allowed_ips = vec!["192.168.1.0/24".to_owned()];
         settings.replace_for_test(next);
         let snapshot = address.snapshot();
         assert_eq!(
             snapshot.configured.as_ref().map(display).as_deref(),
             Some("https://files.example.com")
         );
-        assert!(!snapshot.lan_access_enabled);
+        assert_eq!(
+            snapshot.allowed_ips,
+            ["192.168.1.0/24".parse::<IpNet>().unwrap()]
+        );
     }
 
     #[test]
@@ -251,11 +264,13 @@ mod tests {
     }
 
     #[test]
-    fn lan_access_override_is_not_served_from_an_earlier_snapshot() {
+    fn allowed_ips_override_is_not_served_from_an_earlier_snapshot() {
         let address =
             PublicAddress::new(operator(&[]), SettingsHandle::new(AppSettings::defaults()));
-        let before = address.snapshot().lan_access_enabled;
-        let forced = address.with_lan_access(Some(!before));
-        assert_eq!(forced.snapshot().lan_access_enabled, !before);
+        assert!(address.snapshot().allowed_ips.is_empty());
+        let tailnet: IpNet = "100.100.53.0/24".parse().unwrap();
+        let forced = address.with_allowed_ips(Some(vec![tailnet]));
+        assert!(forced.allowed_ips_locked());
+        assert_eq!(forced.snapshot().allowed_ips, [tailnet]);
     }
 }

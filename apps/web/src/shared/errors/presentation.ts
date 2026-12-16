@@ -70,6 +70,7 @@ export const ERROR_PRESENTATION: Readonly<Record<ErrorCode, ErrorPresentation>> 
   BATCH_DELETE_FAILED: entry("message.batchDeleteFailed", inline("warning")),
   FEATURE_UNAVAILABLE_SMTP: entry("message.emailUnavailable", inline("warning")),
   SETUP_ALREADY_COMPLETED: entry("message.setupCompleted", page("info")),
+  SETUP_CODE_INVALID: entry("message.setupCodeInvalid", inline()),
   AUTH_REQUIRED: entry("message.sessionEnded", page("warning")),
   AUTH_INVALID_CREDENTIALS: entry("message.invalidCredentials", inline()),
   AUTH_LOCKED: entry("message.accountLocked", { ...inline("warning"), retryable: true }),

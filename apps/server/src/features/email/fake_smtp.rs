@@ -24,7 +24,6 @@ pub enum Wire {
 pub enum Auth {
     Unavailable,
     Accepts { username: String, password: String },
-    RejectsEveryone,
 }
 
 #[derive(Debug, Clone)]

@@ -28,6 +28,7 @@ const ADMIN = {
 interface StatusBody {
   setupCompleted: boolean;
   passwordMinLength?: number;
+  setupCodeRequired?: boolean;
 }
 
 function serveStatus(body: StatusBody = { setupCompleted: false, passwordMinLength: 8 }) {
@@ -496,5 +497,60 @@ describe("component_setup_wizard_two_steps", () => {
     expect(back.nextElementSibling).toBe(done);
     expect(back.getAttribute("type")).toBe("button");
     expect(done.getAttribute("type")).toBe("submit");
+  });
+});
+
+describe("component_setup_code", () => {
+  test("without a required code the field is not shown and no code is sent", async () => {
+    serveStatus();
+    const bodies = captureSetup(() => HttpResponse.json({}, { status: 201 }));
+    const { user } = await renderSetup();
+
+    expect(screen.queryByLabelText("Setup code")).toBeNull();
+    await fillAdmin(user);
+    await user.click(await submitButton());
+    await waitFor(() => {
+      expect(bodies).toHaveLength(1);
+    });
+    expect(bodies[0]).not.toHaveProperty("setupCode");
+  });
+
+  test("a required code comes first, is checked on Next and is sent trimmed", async () => {
+    serveStatus({ setupCompleted: false, passwordMinLength: 8, setupCodeRequired: true });
+    const bodies = captureSetup(() => HttpResponse.json({}, { status: 201 }));
+    const { user } = await renderSetup();
+
+    const code = await screen.findByLabelText("Setup code");
+    await waitFor(() => {
+      expect(document.activeElement).toBe(code);
+    });
+    await user.click(screen.getByRole("button", { name: "Next" }));
+    expect(await screen.findByText("This field is required.")).toBeDefined();
+    expect(screen.queryByRole("heading", { level: 2, name: "Administrator account" })).toBeNull();
+
+    await user.type(code, " abcd-efgh-jkmn ");
+    await fillAdmin(user);
+    await user.click(await submitButton());
+    await waitFor(() => {
+      expect(bodies).toHaveLength(1);
+    });
+    expect(bodies[0]).toMatchObject({ setupCode: "abcd-efgh-jkmn" });
+  });
+
+  test("403 SETUP_CODE_INVALID takes the user back to the code field", async () => {
+    serveStatus({ setupCompleted: false, passwordMinLength: 8, setupCodeRequired: true });
+    captureSetup(() => errorEnvelope("SETUP_CODE_INVALID", 403, "req-setup-code"));
+    const { user } = await renderSetup();
+
+    await user.type(await screen.findByLabelText("Setup code"), "WRONG-CODE-0000");
+    await fillAdmin(user);
+    await user.click(await submitButton());
+
+    expect(
+      await screen.findByText(
+        "The setup code is wrong. Find it in the server log, for example with docker logs palmyra.",
+      ),
+    ).toBeDefined();
+    expect(screen.getByRole("heading", { level: 2, name: "Instance" })).toBeDefined();
   });
 });

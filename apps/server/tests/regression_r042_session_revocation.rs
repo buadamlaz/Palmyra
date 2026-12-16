@@ -22,6 +22,7 @@ use sqlx::{Connection, SqliteConnection};
 use url::Url;
 use uuid::Uuid;
 
+use support::client::SETUP_CODE;
 use support::TestApplication;
 
 const PASSWORD: &str = "correct horse battery staple";
@@ -491,6 +492,7 @@ impl World {
                     "email": "ada@example.test",
                     "password": PASSWORD,
                     "locale": "en-US",
+                    "setupCode": SETUP_CODE,
                 })),
             )
             .await?

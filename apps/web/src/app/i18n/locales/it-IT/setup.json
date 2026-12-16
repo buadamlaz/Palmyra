@@ -3,6 +3,8 @@
   "description": "Dai un nome a questa istanza e crea il primo account amministratore.",
   "instanceSection": "Istanza",
   "accountSection": "Account amministratore",
+  "setupCode": "Codice di configurazione",
+  "setupCodeHint": "Si trova nel log del server.",
   "appName": "Nome dell'istanza",
   "locale": "Lingua",
   "localeHelp": "Diventa la lingua predefinita di questa istanza e del tuo account. Potrai modificarle separatamente in seguito.",

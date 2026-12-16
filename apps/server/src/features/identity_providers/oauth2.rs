@@ -5,13 +5,9 @@ use super::http_client::{FetchFailure, ProviderHttpClient};
 use super::model::ClaimMapping;
 use crate::domain::error_code::ErrorCode;
 
-/// The hard cap the identity-provider HTTP client enforces while reading a
-/// userinfo response; it is not trusted from `Content-Length`.
-pub const USERINFO_SIZE_CAP_BYTES: usize = 256 * 1024;
-
 /// The generic, bounded profile produced from a provider's userinfo document
 /// using the provider's configured claim mapping. It never decides account
-/// linking; M12-T04 owns identity resolution.
+/// linking; identity resolution does that.
 #[derive(Debug, Clone, PartialEq, Eq, Default)]
 pub struct ExternalProfile {
     pub subject: Option<String>,

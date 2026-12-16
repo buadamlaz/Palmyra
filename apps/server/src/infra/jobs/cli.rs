@@ -8,7 +8,7 @@ use super::{Claimant, JobsError};
 pub enum JobsCommand {
     /// Claim and run every runnable pending job of one kind, then exit.
     RunOnce {
-        /// Closed v4 job kind to drain.
+        /// The job kind to drain.
         #[arg(long, value_name = "KIND", value_parser = parse_kind)]
         kind: JobKind,
     },

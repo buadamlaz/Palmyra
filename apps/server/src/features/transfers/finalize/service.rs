@@ -229,13 +229,7 @@ impl Finalizer {
         })
     }
 
-    #[cfg_attr(
-        not(test),
-        expect(
-            dead_code,
-            reason = "the S3 and Received finalizers await a result through this entry point"
-        )
-    )]
+    #[cfg(test)]
     pub async fn finalize(
         &self,
         item: SessionItemId,

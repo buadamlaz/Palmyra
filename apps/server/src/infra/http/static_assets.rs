@@ -20,7 +20,7 @@ use crate::domain::error_code::ErrorCode;
 
 const INDEX_HTML: &str = "index.html";
 const HASHED_ASSET_DIR: &str = "assets/";
-const NON_SPA_NAMESPACES: [&str; 5] = ["/api", "/openapi.json", "/docs", "/health", "/e"];
+const NON_SPA_NAMESPACES: [&str; 4] = ["/api", "/openapi.json", "/docs", "/health"];
 
 const IMMUTABLE: HeaderValue = HeaderValue::from_static("public, max-age=31536000, immutable");
 const REVALIDATE: HeaderValue = HeaderValue::from_static("no-cache");

@@ -94,6 +94,7 @@ impl SessionService {
         self.cookies
     }
 
+    #[cfg(test)]
     pub fn new_session(
         &self,
         user_id: UserId,

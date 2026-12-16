@@ -98,6 +98,8 @@ error_catalog! {
         "This action requires e-mail delivery to be configured";
     SetupAlreadyCompleted = "SETUP_ALREADY_COMPLETED", CONFLICT, retryable: false,
         "Setup has already been completed";
+    SetupCodeInvalid = "SETUP_CODE_INVALID", FORBIDDEN, retryable: false,
+        "The setup code is missing or wrong";
     AuthRequired = "AUTH_REQUIRED", UNAUTHORIZED, retryable: false,
         "Authentication is required";
     AuthInvalidCredentials = "AUTH_INVALID_CREDENTIALS", UNAUTHORIZED, retryable: false,

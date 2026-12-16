@@ -3,7 +3,6 @@
 | | |
 |---|---|
 | Module | `apps/server/src/features/transfers/classify.rs` (types and mapper), `error.rs`, `tus/error.rs`, `repo.rs`, `service.rs` |
-| Governing | TRANSFER_ENGINE §9, API_DESIGN §3 (catalogue authority), ADR 0025 |
 | Tests | `unit_transfer_error_classification_table`, `regression_394_upload_error_visibility`, `it_transfer_error_*` |
 
 ## One classifier, typed causes
@@ -28,20 +27,20 @@ Every transfer failure is classified from a **typed cause**, never from a messag
 
 **The persisted code determines the retry class.** Only the code is persisted (`error_code`), and a client reconstructs its policy from it, so `RetryClass::for_code(code)` is the single decoder and `Classification` has no field or constructor that could carry a different class: the class is derived from the code, never chosen per cause. Two causes that need different policies therefore have different public codes. `regression_transfer_error_class_is_a_function_of_the_persisted_code` enumerates every cause the classifier knows (every `StorageError` variant at every `StorageSite`, every provider fault, `WriteFault`, `RejectCause`, every part-invalid reason, every catalogue code as `Recorded`) and fails when one code is produced with two classes, when a live class differs from the decode of its code, or when a backing-off class is not allowed by the catalogue's `retryable` flag. The class itself is internal and is **not** an envelope field: the public envelope stays `{code, message, requestId, details}`.
 
-| Code | Class | What changed in M14-T11 |
+| Code | Class | Notes |
 |---|---|---|
-| `STORAGE_UNAVAILABLE` | retryable | always retryable; local `EACCES`/`EPERM` no longer uses it |
-| `STORAGE_UPSTREAM_ERROR` | retryable, bounded | `5xx`, throttling, timeout, other provider rejection; a provider `403` no longer uses it |
-| `STORAGE_PERMISSION_DENIED` (new, `500`) | fatal | local `EACCES`/`EPERM`, provider `403`/`AccessDenied`; TRANSFER_ENGINE §9.1/§9.2 already named it as a health state, it is now also an HTTP catalogue code |
-| `MULTIPART_PART_REJECTED` (new, `422`) | needs-reconciliation | provider `InvalidPart`/`InvalidPartOrder`: `GET …/parts` (`ListParts`) first, then complete again |
+| `STORAGE_UNAVAILABLE` | retryable | always retryable; never used for local `EACCES`/`EPERM` |
+| `STORAGE_UPSTREAM_ERROR` | retryable, bounded | `5xx`, throttling, timeout, other provider rejection; never used for a provider `403` |
+| `STORAGE_PERMISSION_DENIED` (`500`) | fatal | local `EACCES`/`EPERM`, provider `403`/`AccessDenied`; also reported as a storage health state |
+| `MULTIPART_PART_REJECTED` (`422`) | needs-reconciliation | provider `InvalidPart`/`InvalidPartOrder`: `GET …/parts` (`ListParts`) first, then complete again |
 | `MULTIPART_PART_INVALID` | fatal | `EntityTooSmall` (`details.reason = provider_part_too_small`), part number or size defects |
-| `MULTIPART_ALREADY_CREATED` | needs-reconciliation | was retryable; an unchanged resend repeats the `409`, the client reads the existing plan |
+| `MULTIPART_ALREADY_CREATED` | needs-reconciliation | an unchanged resend repeats the `409`; the client reads the existing plan |
 
 `UPLOAD_OFFSET_MISMATCH`, `UPLOAD_LOCKED` and `TRANSFER_BACKPRESSURE` are negotiation or waiting signals. `Classification::records_item_failure` is `false` for them and `TransferService::fail_item` refuses to persist them (`unit`/flow test in `transfer_reaper_scale`).
 
 ## Classification matrix
 
-Rows are exactly TRANSFER_ENGINE §9.1; the table test builds each cause and asserts code, status, class, details and the absence of any secret. `Class` is the cause-level class.
+The table test builds each cause and asserts code, status, class, details and the absence of any secret. `Class` is the cause-level class.
 
 | Condition (typed cause) | Status | Code | Class |
 |---|---|---|---|
@@ -90,23 +89,21 @@ Rows are exactly TRANSFER_ENGINE §9.1; the table test builds each cause and ass
 
 No classified cause returns `INTERNAL_ERROR`; the last row is the single fallback.
 
-### Differences reconciled
+### Code choices
 
-Resolved through the source order (API_DESIGN §3 is the code and status authority, TRANSFER_ENGINE §9.1 assigns conditions):
-
-| Difference | Resolution |
+| Case | Code |
 |---|---|
-| TRANSFER_ENGINE §9.1 `STORAGE_SIZE_MISMATCH` is `502`; API_DESIGN §3.3.5 is `500`. | The catalogue wins: `500`. A planned size that differs from the measured `HeadObject` size stays `UPLOAD_LENGTH_MISMATCH` (TRANSFER_ENGINE §4.9, STORAGE_DESIGN §4.6, the M14-T07 ruling); `STORAGE_SIZE_MISMATCH` is the provider-level `StorageError::SizeMismatch`. |
-| TRANSFER_ENGINE §9.1 listed `STORAGE_PERMISSION_DENIED` (`500`, fatal) while the catalogue had no such code, and the first M14-T11 pass reused `STORAGE_UNAVAILABLE` / `STORAGE_UPSTREAM_ERROR` with a fatal class for it. | That was a lossy decode: the persisted code reconstructed a retryable class. `STORAGE_PERMISSION_DENIED` is now catalogued (`500`, not retryable); `STORAGE_CORS_MISCONFIGURED` stays a health state, and a test asserts it is not an HTTP code. |
-| §9.1 `InvalidPart`/`InvalidPartOrder` shared `MULTIPART_PART_INVALID` with fatal causes. | Split: `MULTIPART_PART_REJECTED` (reconcile first) and `MULTIPART_PART_INVALID` (fatal). |
-| §3.9.5 lists `ENOSPC` at the final `rename` as `STORAGE_WRITE_FAILED`; §9.1 lists it as `STORAGE_FULL` for the copy. | `place` cannot tell a rename from the cross-device copy and only the copy allocates space, so placement uses `STORAGE_FULL` (the catalogue meaning: the device reported `ENOSPC`/`EDQUOT`). Streaming writes keep `STORAGE_WRITE_FAILED`. Both are `507` and retryable. |
-| §9.1 provider `5xx`/timeout `502 STORAGE_UPSTREAM_ERROR` versus earlier code that answered `503 STORAGE_UNAVAILABLE` for every provider failure. | §9.1 is implemented: `5xx`, throttling and timeouts are `502`; only an unreachable provider is `503`. |
-| §9.1 `REVERSE_SHARE_INACTIVE` is `403`; API_DESIGN §3.3.8 is `410`. | The catalogue wins (`410`). The `REVERSE_SHARE_*` codes are not in the Rust `ErrorCode` catalogue yet (M20). `unit_transfer_error_reverse_share_contract_awaits_its_catalogue_codes` records their status and class and fails when a code is added without a `RetryClass::for_code` binding. |
-| `UPLOAD_CHECKSUM_MISMATCH` is `retryable: yes` in the catalogue and `needs-reconciliation` in §9.1. | Both hold: the catalogue flag says the same request may be resent, the class says the offset is reconciled (`HEAD`) first. |
+| Provider-measured size of a finished write differs from what was streamed | `STORAGE_SIZE_MISMATCH` (`500`), from `StorageError::SizeMismatch`. A planned size that differs from the measured `HeadObject` size is `UPLOAD_LENGTH_MISMATCH`. |
+| Permission refused (local `EACCES`/`EPERM`, provider `403`) | `STORAGE_PERMISSION_DENIED` (`500`, fatal). `STORAGE_CORS_MISCONFIGURED` is a health state only, and a test asserts it is not an HTTP code. |
+| Provider `InvalidPart`/`InvalidPartOrder` | `MULTIPART_PART_REJECTED` (reconcile first); other part defects are `MULTIPART_PART_INVALID` (fatal). |
+| `ENOSPC`/`EDQUOT` while placing the final object | `STORAGE_FULL`: `place` cannot tell a rename from the cross-device copy, and only the copy allocates space. Streaming writes use `STORAGE_WRITE_FAILED`. Both are `507` and retryable. |
+| Provider `5xx`, throttling, timeout | `502 STORAGE_UPSTREAM_ERROR`; only an unreachable provider is `503 STORAGE_UNAVAILABLE`. |
+| Reverse share turned off, expired or gone | `REVERSE_SHARE_INACTIVE` / `REVERSE_SHARE_EXPIRED` (`410`) and `REVERSE_SHARE_NOT_FOUND` (`404`), all `terminal`; `REVERSE_SHARE_FILE_TYPE_NOT_ALLOWED` (`415`) and `REVERSE_SHARE_LIMIT_REACHED` (`409`) are `fatal`. `unit_transfer_error_reverse_share_contract_awaits_its_catalogue_codes` pins these statuses and classes. |
+| `UPLOAD_CHECKSUM_MISMATCH` | `retryable: yes` in the catalogue and `needs-reconciliation` as a class: the same request may be resent after the offset is reconciled (`HEAD`). |
 
 ## Durable errors
 
-`transfer_session_files.error_code` / `error_request_id` and `transfer_sessions.error_code` / `error_request_id` already exist since migration `0001`; no migration is needed. The persisted code is a catalogue wire name, never a message; the public DTO is `error: {code, requestId}` with `requestId` required and nullable.
+Failures are stored in `transfer_session_files.error_code` / `error_request_id` and `transfer_sessions.error_code` / `error_request_id`. The persisted code is a catalogue wire name, never a message; the public DTO is `error: {code, requestId}` with `requestId` required and nullable.
 
 | Event | Item | Session |
 |---|---|---|
@@ -118,21 +115,21 @@ Resolved through the source order (API_DESIGN §3 is the code and status authori
 
 A failure raised after the response (finalization triggered by `PATCH` or `…/complete`) keeps the id of the request that triggered it (`finalize_when_complete(item, request_id)`). A failure observed by a **background job** (the S3 lost-upload reconciler, a re-drive after restart) has **no request**: `error_request_id` is `NULL` and the DTO says `"requestId": null`. The server never invents an id. Persisted ids are validated (`RequestId::is_valid_text`, at most 128 characters of the accepted alphabet); an id that fails is dropped, never stored. The id comes from the request-id middleware, which accepts an inbound `X-Request-Id` only from a trusted proxy.
 
-Recorded on the item and session: `FILE_TOO_LARGE` and `QUOTA_EXCEEDED` observed mid-stream, every finalization rejection (`UPLOAD_LENGTH_MISMATCH`, `QUOTA_EXCEEDED`, `FILE_TOO_LARGE`, `TRANSFER_SESSION_EXPIRED`, `AUTH_ACCOUNT_INACTIVE`, `FOLDER_NOT_FOUND`, `FOLDER_DELETING`, `FILE_NAME_CONFLICT`, `MULTIPART_NOT_FOUND`) and the retryable storage failures at placement. Request-level protocol answers (`409`, `423`, `460`, `408`, `503 TRANSFER_BACKPRESSURE`, `STORAGE_WRITE_FAILED` while streaming) and requests refused before their first byte (a known `Content-Length` above the planned size, a bad header) change no item: there is no accepted work to fail, and TRANSFER_ENGINE §3.4.7 keeps transport trouble and `STORAGE_WRITE_FAILED` out of T9.
+Recorded on the item and session: `FILE_TOO_LARGE` and `QUOTA_EXCEEDED` observed mid-stream, every finalization rejection (`UPLOAD_LENGTH_MISMATCH`, `QUOTA_EXCEEDED`, `FILE_TOO_LARGE`, `TRANSFER_SESSION_EXPIRED`, `AUTH_ACCOUNT_INACTIVE`, `FOLDER_NOT_FOUND`, `FOLDER_DELETING`, `FILE_NAME_CONFLICT`, `MULTIPART_NOT_FOUND`) and the retryable storage failures at placement. Request-level protocol answers (`409`, `423`, `460`, `408`, `503 TRANSFER_BACKPRESSURE`, `STORAGE_WRITE_FAILED` while streaming) and requests refused before their first byte (a known `Content-Length` above the planned size, a bad header) change no item: there is no accepted work to fail, and transport trouble never fails an item.
 
 ## Upstream proxy `413`
 
-A reverse proxy that rejects the body before forwarding it never reaches Palmyra: there is no request, no request id and nothing to persist, and the server must not pretend otherwise. That case is the client's: the SPA synthesises `CLIENT_PROXY_BODY_LIMIT` (API_DESIGN §3.5), which the web retry table already classes `never`. What Palmyra owns is its own refusal (`FILE_TOO_LARGE` on a body that overruns the planned or maximum size), which is correlated and persisted. The client-side synthesis and its persistence in IndexedDB belong to the M16 transfer engine; M14-T11 does not implement or claim them.
+A reverse proxy that rejects the body before forwarding it never reaches Palmyra: there is no request, no request id and nothing to persist, and the server must not pretend otherwise. That case is the client's: the SPA synthesises `CLIENT_PROXY_BODY_LIMIT` (`shared/api/apiFetch.ts`), which the web retry table classes `never`. What Palmyra owns is its own refusal (`FILE_TOO_LARGE` on a body that overruns the planned or maximum size), which is correlated and persisted.
 
-## Retry contract for the client engine (M16)
+## Retry contract for the client
 
-The typed contract is `Classification` / `RetryClass::for_code`; `unit_transfer_error_final_classes_never_enter_the_web_generic_retry_path` reads `apps/web/src/shared/api/retryPolicy.ts` and fails when a `terminal` or `fatal` server class is not `never` in the web table (and a vitest test pins the same set). The Transfer Center engine that consumes the classes is M16: this task adds no UI. The web retry table and the presentation map gained the two new codes (`never`; their toasts reuse existing message keys).
+The typed contract is `Classification` / `RetryClass::for_code`; `unit_transfer_error_final_classes_never_enter_the_web_generic_retry_path` reads `apps/web/src/shared/api/retryPolicy.ts` and fails when a `terminal` or `fatal` server class is not `never` in the web table (and a Vitest test pins the same set). `STORAGE_PERMISSION_DENIED` and `MULTIPART_PART_REJECTED` are `never` in the web retry table; their toasts reuse existing message keys.
 
 ## Evidence for the contract
 
 | Proof | Test |
 |---|---|
-| table of every §9.1 cause: code, status, class, details, no secret; one intended class per code | `unit_transfer_error_classification_table` |
+| table of every typed cause: code, status, class, details, no secret; one intended class per code | `unit_transfer_error_classification_table` |
 | class is a function of the persisted code, over every cause | `regression_transfer_error_class_is_a_function_of_the_persisted_code` |
 | seven causes (provider `5xx`/timeout, `403`, `EIO`/unreachable, `EACCES`, `InvalidPart`, `EntityTooSmall`, bad part number) persisted through `fail_item`, read through `GET` (session and item), a real stack restart, decoded to the intended class, request ids intact, quota and files unchanged | `it_transfer_error_class_survives_persistence_reload_and_restart` |
 | the same refusals against real MinIO (fault-injected completion), each recoverable | `it_s3mp_each_provider_refusal_has_one_code_with_one_retry_policy` |

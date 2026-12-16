@@ -246,6 +246,7 @@ impl SortAllowlist {
         self
     }
 
+    #[cfg(test)]
     pub const fn default_spec(&self) -> SortSpec {
         self.default
     }

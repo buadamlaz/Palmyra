@@ -482,7 +482,7 @@ async fn get_network(
     request_body(
         content = NetworkPatch,
         content_type = "application/json",
-        description = "Any subset of `publicUrl`, `lanAccessEnabled` and `lanHostnames`. An absent member is left unchanged; `publicUrl: null` (or `\"\"`) clears the public address. Every member is validated before anything is written; the changed members are then written in one transaction, `publicUrl` audited as `PUBLIC_URL_CHANGED` (old and new origin) and the local-access members as `SECURITY_POLICY_CHANGED`, and take effect on the next request without a restart: links, the accepted `Host` names, the CSRF origin, cookie flags and HSTS all follow. A member equal to its current value is not written and not audited."
+        description = "Any subset of `publicUrl`, `allowedIps` and `lanHostnames`. An absent member is left unchanged; `publicUrl: null` (or `\"\"`) clears the public address. Every member is validated before anything is written; the changed members are then written in one transaction, `publicUrl` audited as `PUBLIC_URL_CHANGED` (old and new origin) and the local-access members as `SECURITY_POLICY_CHANGED`, and take effect on the next request without a restart: links, the accepted `Host` names, the CSRF origin, cookie flags and HSTS all follow. A member equal to its current value is not written and not audited."
     ),
     responses(
         (status = 200, description = "The group after the change.", body = NetworkSettings),

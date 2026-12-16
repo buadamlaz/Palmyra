@@ -1,7 +1,6 @@
 use std::collections::BTreeMap;
 use std::convert::Infallible;
 use std::fmt;
-use std::num::NonZeroU64;
 use std::sync::Arc;
 use std::time::Duration;
 
@@ -60,7 +59,6 @@ const MAX_ROUTE_TEMPLATE_LEN: usize = 256;
 pub enum RequestBody {
     GlobalLimit,
     Streamed,
-    Capped { max_bytes: NonZeroU64 },
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -135,6 +133,7 @@ impl Transport {
         }
     }
 
+    #[cfg(test)]
     pub const fn is_byte_path(&self) -> bool {
         matches!(self, Self::BytePath(_))
     }
@@ -171,10 +170,12 @@ impl TransportLayers {
         self.body_limit
     }
 
+    #[cfg(test)]
     pub const fn compresses_response(&self) -> bool {
         self.compress_response
     }
 
+    #[cfg(test)]
     pub const fn decompresses_request(&self) -> bool {
         self.decompress_request
     }
@@ -828,7 +829,6 @@ fn method_rank(method: &Method) -> u8 {
 mod tests {
     use std::collections::BTreeSet;
     use std::net::SocketAddr;
-    use std::num::NonZeroU64;
     use std::sync::Arc;
     use std::time::Duration;
 
@@ -1300,26 +1300,6 @@ mod tests {
             &application_routes().build().unwrap().inventory,
         );
         assert_every_byte_route_declares_its_opt_outs(&sample_inventory());
-        assert_every_byte_route_declares_its_opt_outs(
-            &Routes::<()>::new()
-                .route(
-                    RoutePolicy::new(
-                        AuthClass::Admin,
-                        RateLimitClass::AdminWrite,
-                        Transport::BytePath(BytePath::new(
-                            RequestBody::Capped {
-                                max_bytes: NonZeroU64::new(5 * 1024 * 1024).unwrap(),
-                            },
-                            ResponseEncoding::Compressible,
-                            Deadline::ControlPlane,
-                        )),
-                    ),
-                    routes!(create_item),
-                )
-                .build()
-                .unwrap()
-                .inventory,
-        );
     }
 
     #[rstest]
@@ -1343,16 +1323,6 @@ mod tests {
         false,
         false,
         false
-    )]
-    #[case::capped_upload(
-        Transport::BytePath(BytePath::new(
-            RequestBody::Capped { max_bytes: NonZeroU64::new(5 * 1024 * 1024).unwrap() },
-            ResponseEncoding::Compressible,
-            Deadline::ControlPlane,
-        )),
-        true,
-        false,
-        true
     )]
     fn unit_transport_layers_follow_policy(
         #[case] transport: Transport,
@@ -1508,7 +1478,6 @@ mod tests {
                 "rl.auth.token",
                 "rl.public.read",
                 "rl.public.password",
-                "rl.public.session",
                 "rl.transfer.control",
                 "rl.transfer.data",
                 "rl.email.test",
@@ -1545,14 +1514,12 @@ mod tests {
 
     #[test]
     fn unit_byte_path_opt_outs_are_explicit() {
-        let capped = BytePath::new(
-            RequestBody::Capped {
-                max_bytes: NonZeroU64::new(5 * 1024 * 1024).unwrap(),
-            },
+        assert!(BytePath::new(
+            RequestBody::Streamed,
             ResponseEncoding::Compressible,
-            Deadline::ControlPlane,
-        );
-        assert!(capped.declares_opt_out());
+            Deadline::ControlPlane
+        )
+        .declares_opt_out());
         assert!(BytePath::new(
             RequestBody::GlobalLimit,
             ResponseEncoding::Identity,

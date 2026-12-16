@@ -8,9 +8,7 @@ use crate::domain::email::{Email, InvalidEmail};
 use crate::domain::id::Id;
 use crate::domain::locale::LocaleCode;
 use crate::domain::secret::Secret;
-use crate::domain::time::Timestamp;
 use crate::infra::crypto::aead::SealedSecret;
-use crate::infra::jobs::DedupKey;
 
 pub const MAX_DISPLAY_CHARS: usize = 200;
 pub const MAX_RECIPIENT_NAME_CHARS: usize = 100;
@@ -529,9 +527,7 @@ pub struct NewMail {
     pub locale_preference: LocalePreference,
     pub params: MailParams,
     pub token: Option<Secret<String>>,
-    pub dedup_key: Option<DedupKey>,
     pub batch_key: Option<String>,
-    pub scheduled_at: Option<Timestamp>,
 }
 
 impl NewMail {
@@ -547,9 +543,7 @@ impl NewMail {
             locale_preference,
             params,
             token: None,
-            dedup_key: None,
             batch_key: None,
-            scheduled_at: None,
         }
     }
 
@@ -560,20 +554,8 @@ impl NewMail {
     }
 
     #[must_use]
-    pub fn with_dedup_key(mut self, dedup_key: DedupKey) -> Self {
-        self.dedup_key = Some(dedup_key);
-        self
-    }
-
-    #[must_use]
     pub fn with_batch_key(mut self, batch_key: impl Into<String>) -> Self {
         self.batch_key = Some(batch_key.into());
-        self
-    }
-
-    #[must_use]
-    pub const fn with_scheduled_at(mut self, scheduled_at: Timestamp) -> Self {
-        self.scheduled_at = Some(scheduled_at);
         self
     }
 }

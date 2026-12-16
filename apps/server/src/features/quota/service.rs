@@ -13,9 +13,11 @@ use crate::infra::db::WriteTx;
 
 use super::arith::{add, evaluate, exceeds_reservation, sub};
 use super::error::{Exceeded, QuotaError};
+#[cfg(test)]
+use super::model::Adjustment;
 use super::model::{
-    Adjustment, Admission, Hold, HoldRequest, ItemSettlement, ReleaseReason, ReservationRow,
-    ReservationState, SettledItem, Settlement, SizeCoverage, TransferSessionId, Usage,
+    Admission, Hold, HoldRequest, ItemSettlement, ReleaseReason, ReservationRow, ReservationState,
+    SettledItem, Settlement, SizeCoverage, TransferSessionId, Usage,
 };
 use super::repo;
 
@@ -148,6 +150,7 @@ impl QuotaService {
         Ok(Hold::Created(row))
     }
 
+    #[cfg(test)]
     pub async fn adjust(
         &self,
         tx: &mut WriteTx<'_>,

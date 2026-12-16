@@ -147,6 +147,7 @@ impl NameAttempts {
     }
 }
 
+#[cfg(test)]
 pub async fn insert_with_unique_name<T, E>(
     requested: &str,
     mut attempt: impl AsyncFnMut(NameCandidate) -> Result<Attempt<T>, E>,

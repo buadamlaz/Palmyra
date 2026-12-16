@@ -1,4 +1,4 @@
-//! A deterministic, reusable mock identity provider for M12 integration tests.
+//! A deterministic, reusable mock identity provider for integration tests.
 //!
 //! It is built on `wiremock` and never contacts a real provider. It serves the
 //! OIDC discovery document, a JWKS, a token endpoint and a userinfo endpoint,
@@ -6,7 +6,7 @@
 //! every hostile variant a test needs straightforward to produce.
 #![allow(
     dead_code,
-    reason = "the mock IdP is a reusable M12 test harness; not every helper is used by every test binary"
+    reason = "the mock IdP is a reusable test harness; not every helper is used by every test binary"
 )]
 #![allow(
     clippy::unwrap_used,
@@ -291,15 +291,6 @@ impl MockIdp {
         let mut stub = lock(&self.jwks);
         stub.status = 200;
         stub.body = body.into();
-    }
-
-    pub fn set_jwks_status(&self, status: u16) {
-        lock(&self.jwks).status = status;
-    }
-
-    /// Serves the default key set again (primary RSA key and P-256 key).
-    pub fn use_default_jwks(&self) {
-        self.set_jwks(default_jwks());
     }
 
     /// Serves only the rotated RSA key (and the P-256 key): the previous `kid`

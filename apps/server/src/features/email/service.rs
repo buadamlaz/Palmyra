@@ -122,8 +122,6 @@ impl EmailService {
                 locale,
                 params_json: &params_json,
                 batch_key: mail.batch_key.as_deref(),
-                dedup_key: mail.dedup_key.as_ref().map(DedupKey::as_str),
-                scheduled_at: mail.scheduled_at.unwrap_or(now),
                 created_at: now,
                 sealed_token: sealed_token.as_ref(),
             },

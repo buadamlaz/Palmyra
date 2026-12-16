@@ -15,7 +15,7 @@ use crate::domain::clock::Clock;
 use crate::domain::time::Timestamp;
 use crate::features::settings::SettingsHandle;
 use crate::infra::db::{DbPools, WriteTx};
-use crate::infra::jobs::claim::MAX_ROWS_PER_TX;
+use crate::infra::jobs::claim::{Enqueued, MAX_ROWS_PER_TX};
 use crate::infra::jobs::recurring::Recurring;
 use crate::infra::jobs::{
     BackgroundDrain, ClaimedJob, Idempotency, JobAuditEvent, JobAuditSink, JobKind, JobPayload,
@@ -276,10 +276,11 @@ async fn retention_sweep(_job: ClaimedJob, context: RetentionContext) -> anyhow:
     Ok(())
 }
 
+/// Starts the retention chain at boot; every run schedules the next.
 pub async fn ensure_retention_scheduled(
     pools: &DbPools,
     clock: &dyn Clock,
-) -> Result<(), AuditError> {
+) -> Result<Enqueued, AuditError> {
     let recurring = Recurring::new(JobKind::AuditRetentionSweep, AUDIT_RETENTION_PERIOD)
         .map_err(|_| AuditError::InvalidSchedule)?;
     let payload = JobPayload::empty();
@@ -288,8 +289,7 @@ pub async fn ensure_retention_scheduled(
             recurring.schedule(tx, clock, &payload).await
         })
         .await
-        .map(drop)?;
-    Ok(())
+        .map_err(AuditError::from)
 }
 
 #[cfg(test)]
@@ -629,7 +629,7 @@ mod tests {
         let long_key = SettingKey::new("k".repeat(64)).unwrap();
         let widest_setting = actions::setting_changed(&long_key, Presence::Unset, Presence::Set);
         let widest_job = actions::job_dead_lettered(
-            JobKind::ReverseShareDeleteCascade,
+            JobKind::S3AbortAbandonedMultipart,
             u32::MAX,
             u32::MAX,
             FailureClass::NoHandler,

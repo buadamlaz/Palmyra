@@ -149,6 +149,7 @@ impl AuthService {
         &self.sessions
     }
 
+    #[cfg(test)]
     pub fn verifications_performed(&self) -> u64 {
         self.verifier.performed()
     }

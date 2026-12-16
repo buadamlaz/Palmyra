@@ -535,12 +535,14 @@ fn build_client(config: &SmtpConfig) -> Result<AsyncSmtpTransport<Tokio1Executor
     Ok(builder.build())
 }
 
+#[cfg(test)]
 #[derive(Debug, Clone)]
 pub struct CapturedMessage {
     pub config: SmtpConfig,
     pub message: OutboundMessage,
 }
 
+#[cfg(test)]
 #[derive(Debug, Default, Clone, Copy, PartialEq, Eq)]
 pub enum ProbeScript {
     #[default]
@@ -549,12 +551,14 @@ pub enum ProbeScript {
     Hang,
 }
 
+#[cfg(test)]
 #[derive(Debug, Default)]
 pub struct CapturingTransport {
     sent: Mutex<Vec<CapturedMessage>>,
     script: Mutex<ProbeScript>,
 }
 
+#[cfg(test)]
 impl CapturingTransport {
     pub fn new() -> Self {
         Self::default()
@@ -591,6 +595,7 @@ impl CapturingTransport {
     }
 }
 
+#[cfg(test)]
 impl EmailTransport for CapturingTransport {
     fn send<'a>(
         &'a self,

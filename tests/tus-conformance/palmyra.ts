@@ -7,6 +7,7 @@ import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 
 const PASSWORD = "correct horse battery staple";
+const SETUP_CODE = "palmyra-test-setup";
 
 export interface RawResponse {
   status: number;
@@ -76,6 +77,7 @@ export class Palmyra {
         PALMYRA_PORT: String(port),
         PALMYRA_BASE_URL: baseUrl,
         PALMYRA_LOG_LEVEL: "warn",
+        PALMYRA_SETUP_CODE: SETUP_CODE,
       },
       stdio: ["ignore", "pipe", "pipe"],
     });
@@ -221,6 +223,7 @@ export class Palmyra {
       email: "admin@example.test",
       password: PASSWORD,
       locale: "en-US",
+      setupCode: SETUP_CODE,
     });
     if (created.status !== 201) {
       throw new Error(

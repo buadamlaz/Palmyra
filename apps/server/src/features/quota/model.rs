@@ -164,6 +164,7 @@ impl Settlement {
     }
 }
 
+#[cfg(test)]
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Adjustment {
     pub previous: ByteSize,

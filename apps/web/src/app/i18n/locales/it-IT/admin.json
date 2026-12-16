@@ -408,12 +408,12 @@
       "title": "Indirizzo pubblico",
       "description": "L'indirizzo con cui vengono creati i link e l'accesso dalla tua rete locale.",
       "publicUrl": "URL pubblico",
-      "publicUrlHint": "I link di condivisione, e-mail e SSO vengono creati con questo indirizzo. L'accesso dalla rete locale continua a funzionare.",
+      "publicUrlHint": "I link di condivisione, e-mail e SSO vengono creati con questo indirizzo.",
       "lockedHint": "Impostato da PALMYRA_BASE_URL nell'ambiente del server.",
       "proxyHint": "Dietro Cloudflare Tunnel o un reverse proxy, mantieni l'intestazione Host originale e imposta PALMYRA_TRUST_PROXY sull'indirizzo del proxy.",
-      "lanAccess": "Accesso dalla rete locale",
-      "lanAccessHint": "Gli indirizzi IP privati sono accettati automaticamente. Le connessioni locali possono usare http non cifrato.",
-      "lanLockedHint": "Impostato da PALMYRA_LAN_ACCESS nell’ambiente del server.",
+      "allowedIps": "Indirizzi IP consentiti",
+      "allowedIpsHint": "Indirizzi IP e reti da cui si può aprire Palmyra, ad esempio 192.168.1.0/24 o una rete Tailscale. Vuoto consente qualsiasi indirizzo. Le connessioni locali possono usare http non cifrato.",
+      "allowedIpsLocked": "Impostato da PALMYRA_ALLOWED_IPS nell’ambiente del server.",
       "lanHostnames": "Nomi locali aggiuntivi",
       "lanHostnamesHint": "Nomi come palmyra.lan che portano a questo server nella tua rete. Fino a 10.",
       "lanHostnamesForeign": "Non è un tipico nome locale: {{names}}. Aggiungi solo nomi il cui DNS è controllato da te o dalla tua rete; per qualsiasi altro nome la protezione dal DNS rebinding non si applica.",
@@ -422,8 +422,8 @@
       "confirm": {
         "title": "Questo indirizzo smetterà di funzionare",
         "publicBody": "Sei connesso tramite {{origin}}. Dopo il salvataggio questo indirizzo non si aprirà più. I link condivisi con esso non funzioneranno e i caricamenti in corso e gli accessi SSO non completati verranno interrotti.",
-        "localBody": "Sei connesso tramite {{origin}}. Dopo il salvataggio questo indirizzo non si aprirà più. Puoi raggiungere Palmyra tramite l’indirizzo pubblico ({{publicUrl}}). Se perdi l’accesso, imposta PALMYRA_LAN_ACCESS=on nell’ambiente del server e riavvialo (vedi la guida al ripristino).",
-        "localBodyNoPublic": "Sei connesso tramite {{origin}}. Dopo il salvataggio questo indirizzo non si aprirà più. Se perdi l’accesso, imposta PALMYRA_LAN_ACCESS=on nell’ambiente del server e riavvialo (vedi la guida al ripristino).",
+        "localBody": "Sei connesso tramite {{origin}}. Dopo il salvataggio questo indirizzo non si aprirà più. Puoi raggiungere Palmyra tramite l’indirizzo pubblico ({{publicUrl}}). Se perdi l’accesso, imposta PALMYRA_ALLOWED_IPS=0.0.0.0/0 nell’ambiente del server e riavvialo (vedi la guida al ripristino).",
+        "localBodyNoPublic": "Sei connesso tramite {{origin}}. Dopo il salvataggio questo indirizzo non si aprirà più. Se perdi l’accesso, imposta PALMYRA_ALLOWED_IPS=0.0.0.0/0 nell’ambiente del server e riavvialo (vedi la guida al ripristino).",
         "ok": "Salva comunque"
       }
     },
@@ -836,7 +836,7 @@
       "title": "Proteggi i backup e ripristino",
       "contents": "Un backup contiene la chiave dell'istanza, che sblocca i segreti nel database (due fattori, SMTP e provider di accesso). Conservalo come una password.",
       "steps": "Per ripristinare: arresta Palmyra, metti palmyra.db e instance.key dello ZIP nella cartella dati, elimina lì palmyra.db-wal e palmyra.db-shm se presenti, poi avvia Palmyra.",
-      "storage": "I file caricati non sono nel backup: esegui a parte il backup della cartella di archiviazione (o del bucket S3)."
+      "storage": "I file caricati non sono nel backup: esegui a parte il backup della cartella dei file (/files) (o del bucket S3)."
     },
     "delete": {
       "title": "Elimina backup",

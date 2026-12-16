@@ -3,6 +3,8 @@
   "description": "Bu sunucuya bir ad verin ve ilk yönetici hesabını oluşturun.",
   "instanceSection": "Sunucu",
   "accountSection": "Yönetici hesabı",
+  "setupCode": "Kurulum kodu",
+  "setupCodeHint": "Sunucu günlüğüne yazılır.",
   "appName": "Sunucu adı",
   "locale": "Dil",
   "localeHelp": "Bu sunucunun ve hesabınızın varsayılan dili olur. Her birini daha sonra ayrı ayrı değiştirebilirsiniz.",

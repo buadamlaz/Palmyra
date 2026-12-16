@@ -111,6 +111,7 @@ struct Stack {
     email: EmailService,
     drain: AuditDrain,
     audit: audit::service::AuditService,
+    avatars: crate::features::users::avatar::AvatarService,
     limiter: Arc<RateLimiter>,
     service: BoxedService,
     address: PublicAddress,
@@ -464,6 +465,11 @@ impl Stack {
             pools.reader().clone(),
             Arc::clone(&local_provider),
         );
+        let avatars = crate::features::users::avatar::AvatarService::new(
+            pools.clone(),
+            Arc::new(clock.clone()),
+            Arc::clone(&local_provider),
+        );
         let admin_branding = crate::features::branding::BrandingAdminService::new(
             pools.clone(),
             Arc::new(clock.clone()),
@@ -534,6 +540,7 @@ impl Stack {
             ))
             .layer(Extension(auth.clone()))
             .layer(Extension(profile.clone()))
+            .layer(Extension(avatars.clone()))
             .layer(Extension(totp.clone()))
             .layer(Extension(resets.clone()))
             .layer(Extension(invites.clone()))
@@ -605,6 +612,7 @@ impl Stack {
             s3_handle,
             data_dir: root.to_path_buf(),
             storage_down,
+            avatars,
             providers,
             password_login,
             email_changes,

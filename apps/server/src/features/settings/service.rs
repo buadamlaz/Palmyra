@@ -307,8 +307,6 @@ mod tests {
         assert_eq!(settings.branding.primary_color, "#22812a");
         assert_eq!(settings.branding.logo_mode, AssetMode::Default);
         assert_eq!(settings.branding.favicon_mode, AssetMode::Default);
-        assert_eq!(settings.branding.login_background_mode, AssetMode::Default);
-        assert_eq!(settings.branding.og_image_mode, AssetMode::Default);
         assert!(settings.general.email_logo_enabled);
 
         assert_eq!(settings.security.password_min_length, 8);
@@ -335,7 +333,6 @@ mod tests {
         let documented = settings.documented;
         assert_eq!(documented.reverse_share_max_file_size_bytes, None);
         assert_eq!(documented.reverse_share_max_file_count, None);
-        assert_eq!(documented.share_expiration_days, None);
         assert_eq!(documented.reverse_share_expiration_days, None);
         assert_eq!(
             documented.reverse_share_name_field,
@@ -350,7 +347,6 @@ mod tests {
             SenderFieldPolicy::Optional
         );
         assert!(documented.reverse_share_owner_notification);
-        assert!(!documented.provider_auto_provision);
 
         assert_eq!(settings.smtp.port, 587);
         assert_eq!(settings.smtp.security, SmtpSecurity::Starttls);

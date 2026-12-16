@@ -13,7 +13,11 @@ use crate::infra::http::error::ApiError;
 #[derive(Debug)]
 pub enum SetupError {
     AlreadyCompleted,
-    Invalid { fields: Vec<&'static str> },
+    /// The setup code was missing or did not match.
+    CodeInvalid,
+    Invalid {
+        fields: Vec<&'static str>,
+    },
     User(UserError),
     Session(SessionError),
     Settings(SettingsError),
@@ -29,6 +33,7 @@ impl SetupError {
     pub const fn kind(&self) -> &'static str {
         match self {
             Self::AlreadyCompleted => "setup_already_completed",
+            Self::CodeInvalid => "setup_code_invalid",
             Self::Invalid { .. } => "setup_invalid",
             Self::User(error) => error.kind(),
             Self::Session(error) => error.kind(),
@@ -45,6 +50,7 @@ impl SetupError {
     pub fn api_error(&self) -> ApiError {
         match self {
             Self::AlreadyCompleted => ApiError::new(ErrorCode::SetupAlreadyCompleted),
+            Self::CodeInvalid => ApiError::new(ErrorCode::SetupCodeInvalid),
             Self::Invalid { fields } => ApiError::validation(fields.iter().copied()),
             Self::User(UserError::EmailTaken) => ApiError::new(ErrorCode::UserEmailTaken),
             Self::User(UserError::UsernameTaken) => ApiError::new(ErrorCode::UserUsernameTaken),
@@ -73,6 +79,7 @@ impl fmt::Display for SetupError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
             Self::AlreadyCompleted => f.write_str("setup has already been completed"),
+            Self::CodeInvalid => f.write_str("the setup code is missing or wrong"),
             Self::Invalid { fields } => {
                 write!(f, "the setup fields {} are invalid", fields.join(", "))
             }

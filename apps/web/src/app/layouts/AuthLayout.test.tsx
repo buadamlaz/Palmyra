@@ -2,14 +2,7 @@ import { screen } from "@testing-library/react";
 import { afterEach, expect, test } from "vitest";
 import { bootstrapFixture } from "../../test/bootFixtures";
 import { renderRouter } from "../../test/renderRouter";
-import {
-  AUTH_BACKGROUND_POSITION,
-  AUTH_BACKGROUND_SIZE,
-  AUTH_GLOW_FALLBACK,
-  AUTH_GLOW_OPACITY,
-  AuthLayout,
-  withAlpha,
-} from "./AuthLayout";
+import { AUTH_GLOW_FALLBACK, AUTH_GLOW_OPACITY, AuthLayout, withAlpha } from "./AuthLayout";
 
 const PAGE_TITLE = "Sign in";
 
@@ -19,11 +12,11 @@ afterEach(() => {
   });
 });
 
-async function renderLayout(bootstrap = bootstrapFixture(), backgroundUrl: string | null = null) {
+async function renderLayout(bootstrap = bootstrapFixture()) {
   await renderRouter(
     [
       {
-        element: <AuthLayout backgroundUrl={backgroundUrl} />,
+        element: <AuthLayout />,
         children: [{ path: "/login", element: <h1>{PAGE_TITLE}</h1> }],
       },
     ],
@@ -56,25 +49,6 @@ test("a disabled logo renders the name only", async () => {
   expect(screen.getByTestId("auth-brand").querySelector("img")).toBeNull();
 });
 
-test("without a configured background the slot stays empty", async () => {
-  await renderLayout(bootstrapFixture(), null);
-  const plain = document.querySelector<HTMLElement>("[data-auth-background]");
-  expect(plain?.dataset.authBackground).toBe("none");
-  expect(plain?.style.backgroundImage ?? "").not.toContain("url(");
-});
-
-test("component_auth_layout_background_slot_uses_cover_center_center", async () => {
-  await renderLayout(bootstrapFixture(), "/api/v1/public/branding/login-background");
-  const layout = document.querySelector<HTMLElement>("[data-auth-background]");
-
-  expect(AUTH_BACKGROUND_SIZE).toBe("cover");
-  expect(AUTH_BACKGROUND_POSITION).toBe("center center");
-  expect(layout?.dataset.authBackground).toBe("image");
-  expect(layout?.style.backgroundImage).toContain("/api/v1/public/branding/login-background");
-  expect(layout?.style.backgroundSize).toBe("cover");
-  expect(layout?.style.backgroundPosition).toBe("center center");
-});
-
 test("the backdrop draws two decorative glows behind a frosted card", async () => {
   await renderLayout();
 
@@ -92,7 +66,7 @@ test("the backdrop draws two decorative glows behind a frosted card", async () =
   expect(glows[0]?.style.left).toBe("-20%");
   expect(glows[1]?.style.bottom).toBe("-20%");
   expect(glows[1]?.style.right).toBe("-20%");
-  const layout = document.querySelector<HTMLElement>("[data-auth-background]");
+  const layout = document.querySelector<HTMLElement>("[data-auth-layout]");
   expect(layout?.style.overflow).toBe("hidden");
 });
 

@@ -35,6 +35,7 @@
     "batchTooLarge": "Trop d’éléments ont été sélectionnés à la fois. Sélectionnez-en moins et réessayez.",
     "emailUnavailable": "L’e-mail n’est pas configuré sur cette instance, cette action n’est donc pas disponible. Contactez votre administrateur.",
     "setupCompleted": "Cette instance de Palmyra a déjà été configurée.",
+    "setupCodeInvalid": "Le code de configuration est incorrect. Retrouvez-le dans le journal du serveur, par exemple avec docker logs palmyra.",
     "sessionEnded": "Votre session a pris fin. Reconnectez-vous pour continuer.",
     "invalidCredentials": "Identifiants incorrects. Vérifiez-les et réessayez.",
     "accountLocked": "La connexion est temporairement bloquée après trop d’échecs. Réessayez plus tard.",

@@ -1,17 +1,17 @@
 # Upload finalization (local and S3)
 
-Introduced in M14-T05 for local TUS uploads and extended by M14-T07 for S3 multipart (see [s3-multipart.md](./s3-multipart.md)). It turns a completed upload into a durable, user-visible file and defines the one metadata transaction that every finalizer shares (the Received finalizer of M20-T06 reuses it too). It implements TRANSFER_ENGINE §3.9 to §3.10, DATABASE_SCHEMA §5.10 and §5.12, and STORAGE_DESIGN's local placement.
+Finalization turns a completed upload (local TUS or S3 multipart, see [s3-multipart.md](./s3-multipart.md)) into a durable, user-visible file. It defines the one metadata transaction that every finalizer shares; files received through reverse shares use it too.
 
 | Artefact | Location |
 |---|---|
 | Module | `apps/server/src/features/transfers/finalize/{service,local,s3,commit,repo,hooks}.rs` (`local.rs` the TUS half, `s3.rs` the S3 half) |
 | Storage primitives | `StagingStorage::{measure, inspect, staged_matches, place}` (`apps/server/src/storage/staging.rs`, `storage/local/{inspect,finalize,staging}.rs`) |
 | Audit action | `FILE_UPLOADED` (`features/audit`), recorded inside the commit transaction |
-| Startup step | `transfers.finalize_redrive`, registered last in `ReconcileRegistry::production()` |
+| Startup step | `transfers.finalize_redrive` in `ReconcileRegistry::production()` (`apps/server/src/app/reconcile.rs`), after the job, quota and TUS-lease steps |
 | Flow tests | `apps/server/src/features/auth/flow_tests/finalize*.rs` |
 | Process tests | `apps/server/tests/it_finalize.rs`, `it_finalize_process.rs` (feature `e2e-fixture`) |
 
-No job kind and no migration was added. There is no public finalize endpoint: local finalization starts from the TUS request, S3 finalization from `POST …/s3/multipart/complete`, and both are recovered by the same re-drive.
+Finalization has no job kind of its own and no public endpoint: local finalization starts from the TUS request, S3 finalization from `POST …/s3/multipart/complete`, and both are recovered by the same re-drive.
 
 ## What starts a finalization
 
@@ -72,7 +72,7 @@ The destination is `transfer_session_files.final_object_key`, allocated at admis
 
 ## Durable stages
 
-The schema has `finalize_stage ∈ {none, placing, committed}`; the finer crash boundaries are recovered from the filesystem, as TRANSFER_ENGINE §3.9.10 describes.
+The schema has `finalize_stage ∈ {none, placing, committed}`; the finer crash boundaries are recovered from the filesystem.
 
 | Crash point | Durable state | Recovery |
 |---|---|---|
@@ -100,7 +100,7 @@ The committed size is the `fstat` of the staged (or placed) file. `Upload-Length
 7. complete the item and its TUS row, advance the session counters and close the session (and commit its reservation) when no item is live and none failed;
 8. record `FILE_UPLOADED`.
 
-A check that fails rolls everything back and a second transaction takes the rejection branch of DATABASE_SCHEMA §5.12: terminal causes tombstone-insert the placed object (when `finalize_stage = placing`), queue one `file_deletion_queue` row and one deduplicated `storage.delete_blob` job, terminate the TUS row, release and zero the item's share and fail the item; retryable causes (storage I/O) keep the staged bytes, the share and the TUS row so a retry costs no retransmission.
+A check that fails rolls everything back and a second transaction takes the rejection branch: terminal causes tombstone-insert the placed object (when `finalize_stage = placing`), queue one `file_deletion_queue` row and one deduplicated `storage.delete_blob` job, terminate the TUS row, release and zero the item's share and fail the item; retryable causes (storage I/O) keep the staged bytes, the share and the TUS row so a retry costs no retransmission.
 
 | Cause | Code | Retryable |
 |---|---|---|
@@ -116,19 +116,19 @@ A check that fails rolls everything back and a second transaction takes the reje
 
 ## Cancellation
 
-The cancel transaction and the commit transaction serialize on the write lock, so the commit is the linearization point. Cancel before it: the cancel transaction already tombstone-inserted the key when the stage was `placing`, the finalizer finds the item `canceled` and does nothing; the pre-placement check skips the move altogether. Cancel after it: the file is completed content and is never removed by a cancel. Because the commit re-checks `cancel_requested` under the writer, TRANSFER_ENGINE §3.9.9's post-commit compensation has no state to act on and is not implemented. The EXDEV copy polls the item and its cancellation token every 64 MiB and stops at that boundary, leaving no temp object.
+The cancel transaction and the commit transaction serialize on the write lock, so the commit is the linearization point. Cancel before it: the cancel transaction already tombstone-inserted the key when the stage was `placing`, the finalizer finds the item `canceled` and does nothing; the pre-placement check skips the move altogether. Cancel after it: the file is completed content and is never removed by a cancel. Because the commit re-checks `cancel_requested` under the writer, no post-commit compensation is needed. The EXDEV copy polls the item and its cancellation token every 64 MiB and stops at that boundary, leaving no temp object.
 
 ## Test seams
 
-`FinalizeHooks` is an injectable observer called at ten points (`Point`); the flow tests use it for barrier-controlled races and simulated process death (`Flow::Crash` abandons the task with its durable state untouched). In a build with the `e2e-fixture` feature the application reads `PALMYRA_E2E_FINALIZE_PAUSE_AT` and `PALMYRA_E2E_FINALIZE_PAUSE_FILE` and parks at that point, which lets `it_finalize_process.rs` SIGKILL the real binary at a controlled boundary. Release builds contain neither.
+`FinalizeHooks` is an injectable observer called at eleven points (`Point::ALL` in `finalize/hooks.rs`); the flow tests use it for barrier-controlled races and simulated process death (`Flow::Crash` abandons the task with its durable state untouched). In a build with the `e2e-fixture` feature the application reads `PALMYRA_E2E_FINALIZE_PAUSE_AT` and `PALMYRA_E2E_FINALIZE_PAUSE_FILE` and parks at that point, which lets `it_finalize_process.rs` SIGKILL the real binary at a controlled boundary. Release builds contain neither.
 
-## Known deferrals
+## Known limits
 
 - A crash between the commit and the staging cleanup leaves an empty staging directory; the staging sweep reclaims it.
-- Expiry reapers, the periodic `tus.expire_stale` and the session reaper are implemented in M14-T06 ([transfer-reaper.md](./transfer-reaper.md)); they never expire an item that is `finalizing`, or `uploading` with every byte received, before its session's 7-day bound.
+- The expiry reapers, the periodic `tus.expire_stale` and the session reaper ([transfer-reaper.md](./transfer-reaper.md)) never expire an item that is `finalizing`, or `uploading` with every byte received, before its session's 7-day bound.
 - A permanent database fault during the commit leaves the item `finalizing` until the next sweep, start or retry.
 
-## S3 multipart (M14-T07)
+## S3 multipart
 
 `finalize/s3.rs` implements the provider-specific half and calls the same `Committer` as the local path; only "measure the object", "read the MIME prefix" and "place the object" differ.
 

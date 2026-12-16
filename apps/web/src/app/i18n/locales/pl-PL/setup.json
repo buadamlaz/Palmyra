@@ -3,6 +3,8 @@
   "description": "Nadaj nazwę tej instancji i utwórz pierwsze konto administratora.",
   "instanceSection": "Instancja",
   "accountSection": "Konto administratora",
+  "setupCode": "Kod konfiguracji",
+  "setupCodeHint": "Znajduje się w dzienniku serwera.",
   "appName": "Nazwa instancji",
   "locale": "Język",
   "localeHelp": "Stanie się domyślnym językiem tej instancji i Twojego konta. Każdy z nich możesz później zmienić osobno.",

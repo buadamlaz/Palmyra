@@ -407,12 +407,12 @@
       "title": "Öffentliche Adresse",
       "description": "Die Adresse, mit der Links erstellt werden, und der Zugriff aus Ihrem lokalen Netzwerk.",
       "publicUrl": "Öffentliche URL",
-      "publicUrlHint": "Freigabe-, E-Mail- und SSO-Links werden mit dieser Adresse erstellt. Der Zugriff im lokalen Netzwerk funktioniert weiterhin.",
+      "publicUrlHint": "Freigabe-, E-Mail- und SSO-Links werden mit dieser Adresse erstellt.",
       "lockedHint": "Festgelegt durch PALMYRA_BASE_URL in der Serverumgebung.",
       "proxyHint": "Hinter Cloudflare Tunnel oder einem Reverse Proxy den ursprünglichen Host-Header beibehalten und PALMYRA_TRUST_PROXY auf die Adresse des Proxys setzen.",
-      "lanAccess": "Zugriff im lokalen Netzwerk",
-      "lanAccessHint": "Private IP-Adressen werden automatisch akzeptiert. Lokale Verbindungen können unverschlüsseltes http verwenden.",
-      "lanLockedHint": "Festgelegt durch PALMYRA_LAN_ACCESS in der Serverumgebung.",
+      "allowedIps": "Erlaubte IP-Adressen",
+      "allowedIpsHint": "IP-Adressen und Netze, unter denen Palmyra geöffnet werden kann, etwa 192.168.1.0/24 oder ein Tailscale-Netz. Leer erlaubt jede Adresse. Lokale Verbindungen dürfen unverschlüsseltes http nutzen.",
+      "allowedIpsLocked": "Durch PALMYRA_ALLOWED_IPS in der Serverumgebung festgelegt.",
       "lanHostnames": "Weitere lokale Namen",
       "lanHostnamesHint": "Namen wie palmyra.lan, unter denen dieser Server in Ihrem Netzwerk erreichbar ist. Höchstens 10.",
       "lanHostnamesForeign": "Kein typischer lokaler Name: {{names}}. Fügen Sie nur Namen hinzu, deren DNS Sie oder Ihr Netzwerk kontrollieren; für andere Namen greift der Schutz vor DNS-Rebinding nicht.",
@@ -421,8 +421,8 @@
       "confirm": {
         "title": "Diese Adresse funktioniert dann nicht mehr",
         "publicBody": "Sie sind über {{origin}} verbunden. Nach dem Speichern öffnet sich diese Adresse nicht mehr. Damit geteilte Links funktionieren nicht mehr, laufende Uploads und begonnene SSO-Anmeldungen werden abgebrochen.",
-        "localBody": "Sie sind über {{origin}} verbunden. Nach dem Speichern öffnet sich diese Adresse nicht mehr. Sie erreichen Palmyra über die öffentliche Adresse ({{publicUrl}}). Wenn Sie sich aussperren, setzen Sie PALMYRA_LAN_ACCESS=on in der Serverumgebung und starten Sie neu (siehe Wiederherstellungsanleitung).",
-        "localBodyNoPublic": "Sie sind über {{origin}} verbunden. Nach dem Speichern öffnet sich diese Adresse nicht mehr. Wenn Sie sich aussperren, setzen Sie PALMYRA_LAN_ACCESS=on in der Serverumgebung und starten Sie neu (siehe Wiederherstellungsanleitung).",
+        "localBody": "Sie sind über {{origin}} verbunden. Nach dem Speichern öffnet sich diese Adresse nicht mehr. Sie erreichen Palmyra über die öffentliche Adresse ({{publicUrl}}). Wenn Sie sich aussperren, setzen Sie PALMYRA_ALLOWED_IPS=0.0.0.0/0 in der Serverumgebung und starten Sie neu (siehe Wiederherstellungsanleitung).",
+        "localBodyNoPublic": "Sie sind über {{origin}} verbunden. Nach dem Speichern öffnet sich diese Adresse nicht mehr. Wenn Sie sich aussperren, setzen Sie PALMYRA_ALLOWED_IPS=0.0.0.0/0 in der Serverumgebung und starten Sie neu (siehe Wiederherstellungsanleitung).",
         "ok": "Trotzdem speichern"
       }
     },
@@ -834,7 +834,7 @@
       "title": "Sicherungen schützen und wiederherstellen",
       "contents": "Eine Sicherung enthält den Instanzschlüssel, der die Geheimnisse in der Datenbank entsperrt (Zwei-Faktor, SMTP und Anmeldeanbieter). Bewahren Sie sie wie ein Passwort auf.",
       "steps": "Zum Wiederherstellen: Palmyra stoppen, palmyra.db und instance.key aus dem ZIP in das Datenverzeichnis legen, dort vorhandene palmyra.db-wal und palmyra.db-shm löschen, dann Palmyra starten.",
-      "storage": "Hochgeladene Dateien sind nicht Teil der Sicherung: Sichern Sie den Speicherordner (oder den S3-Bucket) separat."
+      "storage": "Hochgeladene Dateien sind nicht Teil der Sicherung: Sichern Sie den Dateiordner (/files) (oder den S3-Bucket) separat."
     },
     "delete": {
       "title": "Sicherung löschen",

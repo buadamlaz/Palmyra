@@ -130,8 +130,8 @@ async fn public_authorize(Extension(verifier): Extension<Verifier>) -> StatusCod
     StatusCode::OK
 }
 
-#[utoipa::path(get, path = "/test/rl/embed/{token}", params(("token" = String, Path)), responses((status = 200)))]
-async fn embed_read() -> StatusCode {
+#[utoipa::path(get, path = "/test/rl/capability/{token}", params(("token" = String, Path)), responses((status = 200)))]
+async fn capability_read() -> StatusCode {
     StatusCode::OK
 }
 
@@ -187,7 +187,7 @@ fn test_routes() -> Routes<()> {
         )
         .route(
             policy(AuthClass::PublicGrant, RateLimitClass::PublicRead),
-            routes!(embed_read),
+            routes!(capability_read),
         )
         .route(
             policy(AuthClass::Public, RateLimitClass::None),
@@ -903,10 +903,10 @@ async fn svc_rate_limit_rejection_leaks_no_key_material() {
     tracing::callsite::rebuild_interest_cache();
     let app = harness();
 
-    let embed = format!("/test/rl/embed/{CAPABILITY}");
-    exhaust(&app, 120, || get(&embed, CLIENT_A)).await;
+    let capability = format!("/test/rl/capability/{CAPABILITY}");
+    exhaust(&app, 120, || get(&capability, CLIENT_A)).await;
     let mut bodies = Vec::new();
-    let response = app.send(get(&embed, CLIENT_A)).await;
+    let response = app.send(get(&capability, CLIENT_A)).await;
     assert_eq!(response.status(), StatusCode::TOO_MANY_REQUESTS);
     bodies.push(body_json(response).await.to_string());
 

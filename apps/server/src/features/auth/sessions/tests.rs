@@ -1639,11 +1639,8 @@ fn unit_revocation_reason_vocabulary_matches_schema() {
         RevokedReason::PasswordReset,
         RevokedReason::RoleChanged,
         RevokedReason::Deactivated,
-        RevokedReason::Deleted,
-        RevokedReason::MfaAbandoned,
         RevokedReason::Rotated,
         RevokedReason::PolicyChanged,
-        RevokedReason::TrustedDeviceRevoked,
     ];
     assert_eq!(
         reasons.map(RevokedReason::as_str),
@@ -1655,11 +1652,8 @@ fn unit_revocation_reason_vocabulary_matches_schema() {
             "password_reset",
             "role_changed",
             "deactivated",
-            "deleted",
-            "mfa_abandoned",
             "rotated",
             "policy_changed",
-            "trusted_device_revoked",
         ]
     );
 }
@@ -1951,13 +1945,13 @@ async fn it_revocation_clears_pending_mfa_rows() {
             assert!(
                 harness
                     .service
-                    .revoke_one_in_tx(tx, user, one, RevokedReason::MfaAbandoned)
+                    .revoke_one_in_tx(tx, user, one, RevokedReason::UserRequest)
                     .await?
             );
             assert!(
                 harness
                     .service
-                    .revoke_presented_in_tx(tx, &token.digest(), RevokedReason::MfaAbandoned)
+                    .revoke_presented_in_tx(tx, &token.digest(), RevokedReason::UserRequest)
                     .await?
             );
             assert_eq!(

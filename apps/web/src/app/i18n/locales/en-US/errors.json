@@ -35,6 +35,7 @@
     "batchTooLarge": "Too many items were selected at once. Select fewer items and try again.",
     "emailUnavailable": "Email isn't configured on this instance, so this action isn't available. Contact your administrator.",
     "setupCompleted": "This Palmyra instance has already been set up.",
+    "setupCodeInvalid": "The setup code is wrong. Find it in the server log, for example with docker logs palmyra.",
     "sessionEnded": "Your session has ended. Sign in again to continue.",
     "invalidCredentials": "Incorrect sign-in details. Check them and try again.",
     "accountLocked": "Sign-in is temporarily locked after too many failed attempts. Try again later.",

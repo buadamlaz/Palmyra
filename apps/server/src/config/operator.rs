@@ -25,7 +25,8 @@ pub enum Variable {
     DataDir,
     FilesDir,
     TrustProxy,
-    LanAccess,
+    AllowedIps,
+    SetupCode,
     LogLevel,
     LogFormat,
     StorageProvider,
@@ -53,14 +54,15 @@ pub enum Variable {
 }
 
 impl Variable {
-    pub const ALL: [Self; 31] = [
+    pub const ALL: [Self; 32] = [
         Self::Host,
         Self::Port,
         Self::BaseUrl,
         Self::DataDir,
         Self::FilesDir,
         Self::TrustProxy,
-        Self::LanAccess,
+        Self::AllowedIps,
+        Self::SetupCode,
         Self::LogLevel,
         Self::LogFormat,
         Self::StorageProvider,
@@ -95,7 +97,8 @@ impl Variable {
             Self::DataDir => "PALMYRA_DATA_DIR",
             Self::FilesDir => "PALMYRA_FILES_DIR",
             Self::TrustProxy => "PALMYRA_TRUST_PROXY",
-            Self::LanAccess => "PALMYRA_LAN_ACCESS",
+            Self::AllowedIps => "PALMYRA_ALLOWED_IPS",
+            Self::SetupCode => "PALMYRA_SETUP_CODE",
             Self::LogLevel => "PALMYRA_LOG_LEVEL",
             Self::LogFormat => "PALMYRA_LOG_FORMAT",
             Self::StorageProvider => "PALMYRA_STORAGE_PROVIDER",
@@ -167,9 +170,12 @@ pub struct OperatorConfig {
     pub data_dir: PathBuf,
     pub files_dir: FilesDir,
     pub trust_proxy: TrustProxy,
-    /// `PALMYRA_LAN_ACCESS`: when set, decides local network access over the
-    /// stored setting, the way out after turning it off by mistake.
-    pub lan_access: Option<bool>,
+    /// `PALMYRA_ALLOWED_IPS`: the IP addresses the instance may be opened at.
+    /// When set it wins over the stored setting; `None` leaves it to the setting.
+    pub allowed_ips: Option<Vec<IpNet>>,
+    /// `PALMYRA_SETUP_CODE`: the code first-run setup asks for, instead of
+    /// one generated at start and printed in the log.
+    pub setup_code: Option<Secret<String>>,
     pub log_level: String,
     pub log_format: LogFormat,
     pub storage: StorageConfig,
@@ -863,7 +869,8 @@ pub(super) mod tests {
                 "PALMYRA_DATA_DIR",
                 "PALMYRA_FILES_DIR",
                 "PALMYRA_TRUST_PROXY",
-                "PALMYRA_LAN_ACCESS",
+                "PALMYRA_ALLOWED_IPS",
+                "PALMYRA_SETUP_CODE",
                 "PALMYRA_LOG_LEVEL",
                 "PALMYRA_LOG_FORMAT",
                 "PALMYRA_STORAGE_PROVIDER",

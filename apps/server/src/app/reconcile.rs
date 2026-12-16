@@ -5,6 +5,8 @@ use std::sync::Arc;
 
 use crate::domain::clock::Clock;
 use crate::domain::time::Timestamp;
+use crate::features::audit::service as audit_service;
+use crate::features::auth::sessions;
 use crate::features::backups::job as backups_job;
 use crate::features::quota::reconcile as quota_reconcile;
 use crate::features::transfers::finalize;
@@ -21,6 +23,8 @@ pub const QUOTA_SCHEDULE_STEP: &str = "quota.schedule_reconcile";
 pub const BACKUPS_SCHEDULE_STEP: &str = "backups.schedule_run";
 pub const TOKENS_PRUNE_STEP: &str = "tokens.schedule_prune";
 pub const ORPHAN_SWEEP_STEP: &str = "storage.schedule_orphan_sweep";
+pub const SESSIONS_PRUNE_STEP: &str = "sessions.schedule_prune";
+pub const AUDIT_RETENTION_STEP: &str = "audit.schedule_retention";
 pub const TUS_LEASES_STEP: &str = "tus.release_orphan_leases";
 pub const FINALIZE_REDRIVE_STEP: &str = "transfers.finalize_redrive";
 pub const TUS_EXPIRE_STEP: &str = "tus.schedule_expire_stale";
@@ -133,6 +137,8 @@ impl ReconcileRegistry {
             .register(BACKUPS_SCHEDULE_STEP, backups_schedule_step)
             .register(TOKENS_PRUNE_STEP, tokens_prune_step)
             .register(ORPHAN_SWEEP_STEP, orphan_sweep_step)
+            .register(SESSIONS_PRUNE_STEP, sessions_prune_step)
+            .register(AUDIT_RETENTION_STEP, audit_retention_step)
     }
 
     #[must_use]
@@ -235,6 +241,24 @@ fn tokens_prune_step(context: ReconcileContext) -> StepFuture {
 fn orphan_sweep_step(context: ReconcileContext) -> StepFuture {
     Box::pin(async move {
         scheduled(orphan_sweep::ensure_scheduled(&context.pools, context.clock.as_ref()).await)
+    })
+}
+
+fn sessions_prune_step(context: ReconcileContext) -> StepFuture {
+    Box::pin(async move {
+        scheduled(sessions::ensure_prune_scheduled(&context.pools, context.clock.as_ref()).await)
+    })
+}
+
+fn audit_retention_step(context: ReconcileContext) -> StepFuture {
+    Box::pin(async move {
+        match audit_service::ensure_retention_scheduled(&context.pools, context.clock.as_ref())
+            .await
+        {
+            Ok(Enqueued::Inserted(_)) => Ok(1),
+            Ok(Enqueued::Deduplicated) => Ok(0),
+            Err(error) => Err(ReconcileError::new(error.kind(), error.to_string())),
+        }
     })
 }
 

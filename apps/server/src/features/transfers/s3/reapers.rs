@@ -687,7 +687,7 @@ mod tests {
         assert_eq!(
             production(ABORT).matches("abort_at_provider(").count(),
             1,
-            "known rows reuse the M14-T07 abort"
+            "known rows reuse the provider abort"
         );
     }
 
