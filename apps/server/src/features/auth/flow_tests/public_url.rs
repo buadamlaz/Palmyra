@@ -596,7 +596,7 @@ async fn it_cli_reset_network_clears_the_public_url_and_is_audited() {
     stack.stop().await;
 
     // Refused while a server holds the data directory.
-    let data_dir = DataDir::prepare(root.path()).unwrap();
+    let data_dir = DataDir::prepare(root.path(), None).unwrap();
     let (server, _) = InstanceLock::acquire(data_dir.root(), &clock).unwrap();
     let mut out = Vec::new();
     let busy = reset_network(&config, Arc::new(clock.clone()), &mut out).await;

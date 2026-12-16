@@ -143,7 +143,13 @@ async function storedBlob(url: string | null): Promise<Buffer> {
 
 function stagedLength(url: string | null): number {
   return statSync(
-    join(palmyra.dataDir, "uploads", uploadId(url).replaceAll("-", ""), "blob"),
+    join(
+      palmyra.dataDir,
+      "files",
+      "uploads",
+      uploadId(url).replaceAll("-", ""),
+      "blob",
+    ),
   ).size;
 }
 

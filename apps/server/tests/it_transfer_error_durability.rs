@@ -316,7 +316,7 @@ async fn it_transfer_error_sibling_failures_aggregate_survive_restart_and_retry(
 #[tokio::test(flavor = "multi_thread", worker_threads = 4)]
 async fn it_transfer_error_local_permission_failure_is_durable_and_retry_recovers() -> Result<()> {
     let world = World::start("it_transfer_error_permission").await?;
-    let objects = world.data_dir.join("storage").join("objects");
+    let objects = world.data_dir.join("files").join("objects");
     std::fs::create_dir_all(&objects)?;
     std::fs::set_permissions(&objects, std::fs::Permissions::from_mode(0o555))?;
     ensure!(
@@ -364,7 +364,7 @@ async fn it_transfer_error_local_permission_failure_is_durable_and_retry_recover
         std::fs::metadata(
             world
                 .data_dir
-                .join("uploads")
+                .join("files/uploads")
                 .join(upload.id.replace('-', ""))
                 .join("blob")
         )?

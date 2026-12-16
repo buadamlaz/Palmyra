@@ -30,10 +30,14 @@ FROM gcr.io/distroless/cc-debian13:nonroot@sha256:147226966a55b5d45e282d5c504872
 
 COPY --from=rust-builder /workspace/target/dist/palmyra /usr/local/bin/palmyra
 COPY --from=rust-builder --chown=10001:10001 /data-root /data
+COPY --from=rust-builder --chown=10001:10001 /data-root /files
 
+# The database stays in /data; uploaded files go to /files, which can be
+# mounted from another disk.
+ENV PALMYRA_FILES_DIR=/files
 USER 10001:10001
 EXPOSE 5487
-VOLUME ["/data"]
+VOLUME ["/data", "/files"]
 # The binary probes its own /health/live: the image has no shell or curl.
 HEALTHCHECK --interval=30s --timeout=5s --start-period=30s --retries=3 \
   CMD ["/usr/local/bin/palmyra", "healthcheck"]

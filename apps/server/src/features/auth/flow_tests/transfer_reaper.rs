@@ -44,8 +44,10 @@ pub(super) struct Jobs {
 impl Jobs {
     pub(super) fn new(rig: &Rig) -> Self {
         let clock: Arc<dyn Clock> = Arc::new(rig.stack.clock.clone());
-        let provider: Arc<dyn StorageProvider> =
-            Arc::new(crate::storage::local::LocalProvider::open(&rig.root, 262_144).unwrap());
+        let provider: Arc<dyn StorageProvider> = Arc::new(
+            crate::storage::local::LocalProvider::open(&rig.root, &rig.root.join("files"), 262_144)
+                .unwrap(),
+        );
         let registry = storage_lifecycle::register_jobs(
             reaper::register_jobs(Registry::production(), context(rig)),
             storage_lifecycle::LifecycleContext::new(

@@ -9,6 +9,7 @@ services:
       - "127.0.0.1:9100:9100"
     volumes:
       - palmyra-data:/data
+      - palmyra-files:/files
 
   mock-idp:
     image: ${PALMYRA_E2E_IDP_IMAGE:-node:24-bookworm-slim}
@@ -35,3 +36,4 @@ services:
 
 volumes:
   palmyra-data:
+  palmyra-files:

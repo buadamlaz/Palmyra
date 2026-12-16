@@ -23,7 +23,7 @@ fn root(provider: &LocalProvider) -> PathBuf {
 }
 
 fn probe_dir(root: &Path) -> PathBuf {
-    root.join("storage").join("_palmyra").join("probe")
+    root.join("files").join("_palmyra").join("probe")
 }
 
 fn entries(dir: &Path) -> Vec<String> {
@@ -93,9 +93,9 @@ async fn it_local_full_self_test_passes() {
     );
     assert!(report.facts.is_empty());
     assert!(entries(&probe_dir(&root)).is_empty());
-    assert!(tree(&root.join("storage").join("objects")).is_empty());
-    assert!(tree(&root.join("uploads")).is_empty());
-    assert!(entries(&root.join("uploads")).is_empty());
+    assert!(tree(&root.join("files").join("objects")).is_empty());
+    assert!(tree(&root.join("files/uploads")).is_empty());
+    assert!(entries(&root.join("files/uploads")).is_empty());
     let mode = fs::metadata(probe_dir(&root)).unwrap().permissions().mode() & 0o777;
     assert_eq!(mode, 0o750);
 }
@@ -132,7 +132,7 @@ async fn it_local_stale_probe_cleanup_touches_only_probe_namespace() {
     }
     fs::create_dir(probes.join("0192f3c8d7e97a1b8f0c2d5e6a7b8c9b")).unwrap();
     let user = ObjectKey::allocate(KeyNamespace::Objects);
-    let user_path = root.join("storage").join(user.as_str());
+    let user_path = root.join("files").join(user.as_str());
     fs::create_dir_all(user_path.parent().unwrap()).unwrap();
     File::create(&user_path)
         .unwrap()
@@ -159,7 +159,7 @@ async fn it_local_unwritable_storage_is_a_non_transient_failure() {
     }
     let provider = LocalProvider::temporary();
     let root = root(&provider);
-    let uploads = root.join("uploads");
+    let uploads = root.join("files/uploads");
     fs::set_permissions(&uploads, fs::Permissions::from_mode(0o550)).unwrap();
 
     let report = provider.self_test(ProbeDepth::Light).await;
@@ -262,7 +262,7 @@ async fn it_local_put_stream_leaves_no_staging() {
         .put_stream(&key, body(b"logo"), PutHint::default())
         .await
         .unwrap();
-    assert!(entries(&root.join("uploads")).is_empty());
+    assert!(entries(&root.join("files/uploads")).is_empty());
     assert!(root
         .join("branding")
         .join(key.as_str().trim_start_matches("branding/"))

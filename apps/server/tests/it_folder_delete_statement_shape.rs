@@ -114,7 +114,7 @@ fn blob_path(world: &World, n: u32) -> std::path::PathBuf {
     world
         .app
         .data_dir()
-        .join("storage/objects/00/00")
+        .join("files/objects/00/00")
         .join(format!("{:032x}", 9_000_000 + n))
 }
 
@@ -123,7 +123,7 @@ async fn it_folder_delete_statement_shape() -> Result<()> {
     let world = World::start().await?;
     let owner = &world.owner;
 
-    std::fs::create_dir_all(world.app.data_dir().join("storage/objects/00/00"))?;
+    std::fs::create_dir_all(world.app.data_dir().join("files/objects/00/00"))?;
     for n in 1..=REAL_BLOBS {
         std::fs::write(blob_path(&world, n), format!("blob-{n}"))?;
     }

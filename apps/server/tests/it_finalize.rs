@@ -83,14 +83,14 @@ async fn it_finalize_generated_multi_checkpoint_upload_becomes_a_real_file() -> 
         "the staging blob moved to its final key"
     );
     let key = world.final_path(&upload).await?;
-    assert!(key.starts_with(world.data_dir.join("storage/objects")));
+    assert!(key.starts_with(world.data_dir.join("files/objects")));
     assert_eq!(
         world
             .db
             .scalar_i64(&format!(
                 "SELECT f.size_bytes FROM files f JOIN storage_objects o ON o.id = f.storage_object_id
                   WHERE o.object_key = 'objects/{}'",
-                key.strip_prefix(world.data_dir.join("storage/objects"))?.display()
+                key.strip_prefix(world.data_dir.join("files/objects"))?.display()
             ))
             .await?,
         i64::try_from(size)?

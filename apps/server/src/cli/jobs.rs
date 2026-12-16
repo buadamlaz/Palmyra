@@ -4,6 +4,7 @@ use tokio_util::sync::CancellationToken;
 
 use super::error::CliError;
 use super::ownership::{Access, DataAccess};
+use crate::app::lifecycle::files_volume::{self, FilesMark};
 use crate::app::lifecycle::StartupError;
 use crate::config::OperatorConfig;
 use crate::domain::clock::Clock;
@@ -61,6 +62,11 @@ async fn execute(
     );
     let (instance_key, _) =
         InstanceKey::load_or_create(access.root()).map_err(StartupError::from)?;
+    if let Some(files) = config.local_files_dir() {
+        files_volume::verify(&files.path, &FilesMark::derive(&instance_key), &pools)
+            .await
+            .map_err(StartupError::from)?;
+    }
     let settings = SettingsService::load(&pools, Arc::clone(&clock), &instance_key)
         .await
         .map_err(StartupError::from)?;

@@ -111,7 +111,7 @@ impl Stack {
         n: u32,
     ) -> String {
         let id = self.seed_owned_file(owner, folder, name, n).await;
-        let dir = self.data_dir.join("storage/objects/00/00");
+        let dir = self.data_dir.join("files/objects/00/00");
         std::fs::create_dir_all(&dir).unwrap();
         std::fs::write(dir.join(format!("{n:032x}")), BYTES).unwrap();
         id

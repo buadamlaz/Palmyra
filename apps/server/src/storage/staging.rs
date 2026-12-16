@@ -63,11 +63,12 @@ pub trait StagingAppend: Send {
 
 #[cfg(test)]
 pub(crate) fn temporary_local(root: &std::path::Path) -> Arc<dyn StagingStorage> {
-    for dir in ["storage/objects", "uploads", "branding"] {
+    for dir in ["files/objects", "files/uploads", "branding"] {
         std::fs::create_dir_all(root.join(dir)).unwrap_or_else(|error| panic!("{error}"));
     }
     Arc::new(
-        super::local::LocalProvider::open(root, 262_144).unwrap_or_else(|error| panic!("{error}")),
+        super::local::LocalProvider::open(root, &root.join("files"), 262_144)
+            .unwrap_or_else(|error| panic!("{error}")),
     )
 }
 

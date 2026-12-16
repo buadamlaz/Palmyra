@@ -9,6 +9,20 @@ Before 1.0, a minor release (0.x.0) may change the data format: back up your
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-16
+
+### Added
+
+- Uploaded files have their own volume, `/files` (`PALMYRA_FILES_DIR`), so they can live on another disk than the database. Palmyra does not start if this volume is missing or belongs to another installation.
+
+### Changed
+
+- Uploaded files are no longer kept in `/data`. To upgrade an install that already holds files, mount `/files` and move `/data/storage/objects` to `/files/objects` before starting 0.4.0.
+
+### Fixed
+
+- The upload list on a receive link no longer shows a scrollbar when there is nothing to scroll.
+
 ## [0.3.1] - 2026-12-15
 
 ### Added
@@ -122,7 +136,8 @@ The first release of Palmyra, the continuation of
   files or settings.
 - Files are downloaded, never previewed or rendered by the server.
 
-[Unreleased]: https://github.com/buadamlaz/Palmyra/compare/v0.3.1...HEAD
+[Unreleased]: https://github.com/buadamlaz/Palmyra/compare/v0.4.0...HEAD
+[0.4.0]: https://github.com/buadamlaz/Palmyra/compare/v0.3.1...v0.4.0
 [0.3.1]: https://github.com/buadamlaz/Palmyra/compare/v0.3.0...v0.3.1
 [0.3.0]: https://github.com/buadamlaz/Palmyra/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/buadamlaz/Palmyra/compare/v0.1.0...v0.2.0

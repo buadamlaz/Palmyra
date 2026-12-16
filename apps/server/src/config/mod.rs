@@ -2,7 +2,7 @@ mod operator;
 mod validate;
 
 pub use operator::{
-    ConfigWarning, EnvironmentSource, LoadedConfig, OperatorConfig, PublicBaseUrl,
+    ConfigWarning, EnvironmentSource, FilesDir, LoadedConfig, OperatorConfig, PublicBaseUrl,
     PublicBaseUrlSource, S3Config, S3Profile, S3TlsVerification, SqliteSynchronous, StorageConfig,
     TrustProxy, STARTUP_BASE_URL_DEFAULTED,
 };

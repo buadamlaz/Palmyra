@@ -83,9 +83,13 @@ pub fn build_provider_for(
 ) -> Result<Arc<dyn StorageProvider>, ProviderBuildError> {
     match &config.storage {
         StorageConfig::Local => {
-            let local = LocalProvider::open(&config.data_dir, config.upload_buffer_bytes)
-                .map_err(ProviderBuildError::LocalRoot)?
-                .with_clock(clock);
+            let local = LocalProvider::open(
+                &config.data_dir,
+                &config.files_dir.path,
+                config.upload_buffer_bytes,
+            )
+            .map_err(ProviderBuildError::LocalRoot)?
+            .with_clock(clock);
             Ok(Arc::new(local))
         }
         StorageConfig::S3(_) => {

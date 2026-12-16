@@ -290,7 +290,7 @@ pub fn failure(reply: &Reply) -> Result<Failure> {
 pub fn blob_of(world: &World, upload: &Upload) -> std::path::PathBuf {
     world
         .data_dir
-        .join("uploads")
+        .join("files/uploads")
         .join(upload.id.replace('-', ""))
         .join("blob")
 }

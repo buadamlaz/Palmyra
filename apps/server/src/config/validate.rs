@@ -9,9 +9,9 @@ use ipnet::IpNet;
 use url::Url;
 
 use super::operator::{
-    ConfigWarning, LoadedConfig, LogFormat, OperatorConfig, PublicBaseUrl, PublicBaseUrlSource,
-    RawEnvironment, RawValue, S3Config, S3Profile, S3TlsVerification, SqliteSynchronous,
-    StorageConfig, TrustProxy, Variable,
+    ConfigWarning, FilesDir, LoadedConfig, LogFormat, OperatorConfig, PublicBaseUrl,
+    PublicBaseUrlSource, RawEnvironment, RawValue, S3Config, S3Profile, S3TlsVerification,
+    SqliteSynchronous, StorageConfig, TrustProxy, Variable,
 };
 use crate::domain::secret::Secret;
 
@@ -206,6 +206,7 @@ pub(super) fn validate(
     let port = port.unwrap_or(DEFAULT_PORT);
     let configured_base_url = v.optional(Variable::BaseUrl, public_base_url);
     let data_dir = v.optional(Variable::DataDir, path);
+    let files_dir = v.optional(Variable::FilesDir, path);
     let trust_proxy = v.optional(Variable::TrustProxy, trust_proxy);
     let lan_access = v.optional(Variable::LanAccess, switch);
     let log_level = v.optional(Variable::LogLevel, |text| Ok(text.to_owned()));
@@ -287,11 +288,14 @@ pub(super) fn validate(
             .map(|name| ConfigWarning::UnknownVariable { name: name.clone() }),
     );
 
+    let data_dir = data_dir.unwrap_or_else(|| PathBuf::from(DEFAULT_DATA_DIR));
+    let files_dir = FilesDir::resolve(files_dir, &data_dir);
     let config = OperatorConfig {
         host: host.unwrap_or(DEFAULT_HOST),
         port,
         base_url,
-        data_dir: data_dir.unwrap_or_else(|| PathBuf::from(DEFAULT_DATA_DIR)),
+        data_dir,
+        files_dir,
         trust_proxy: trust_proxy.unwrap_or(TrustProxy::Auto),
         lan_access,
         log_level: log_level.unwrap_or_else(|| DEFAULT_LOG_LEVEL.to_owned()),

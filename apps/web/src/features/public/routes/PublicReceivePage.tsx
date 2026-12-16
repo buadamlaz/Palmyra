@@ -18,6 +18,7 @@ import { ApiError, ErrorAlert } from "../../../shared/errors";
 import { formatBytes } from "../../../shared/format/bytes";
 import { formatDateTime } from "../../../shared/format/dateTime";
 import { FileTypeIcon } from "../../../shared/ui/FileTypeIcon";
+import { FOCUS_RING_WIDTH, scrollingBox } from "../../../shared/ui/modalBody";
 import { isActive, UploadManager } from "../../../shared/upload/engine";
 import type { PickedFile } from "../../../shared/upload/pick";
 import { PickedList } from "../../../shared/upload/PickedList";
@@ -445,7 +446,10 @@ export function PublicReceivePage({ alias, onHome }: PublicReceivePageProps) {
                 vertical
                 gap={token.marginSM}
                 data-testid="receive-progress-list"
-                style={{ maxHeight: 320, overflowY: "auto", paddingInlineEnd: token.paddingXXS }}
+                style={{
+                  ...scrollingBox(320),
+                  paddingInlineEnd: FOCUS_RING_WIDTH + token.paddingXXS,
+                }}
               >
                 {entries.map((entry) => (
                   <Flex key={entry.key} align="center" gap={token.marginSM}>

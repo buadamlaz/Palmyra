@@ -11,13 +11,13 @@
 <div align="center">
 
 [![License: AGPL-3.0-only](https://img.shields.io/badge/license-AGPL--3.0--only-2b9727)](LICENSE)
-[![Version](https://img.shields.io/badge/version-0.3.1-2b9727)](https://github.com/buadamlaz/Palmyra/releases)
+[![Version](https://img.shields.io/badge/version-0.4.0-2b9727)](https://github.com/buadamlaz/Palmyra/releases)
 [![Built with Rust](https://img.shields.io/badge/server-Rust-2b9727)](apps/server)
 [![React](https://img.shields.io/badge/web-React%2019-2b9727)](apps/web)
 
 </div>
 
-> **Status: 0.3.1, pre-1.0.** Every feature below works and is covered by tests, but the data format may still change before 1.0. Back up your data directory before upgrading.
+> **Status: 0.4.0, pre-1.0.** Every feature below works and is covered by tests, but the data format may still change before 1.0. Back up your data directory before upgrading.
 
 🔗 **For detailed documentation visit:** [docs/operator](docs/operator) (configuration, reverse proxy, backups, recovery)
 
@@ -28,10 +28,10 @@
 - **No artificial limits** – Share files of any size without hidden restrictions or fees. Set quotas only if you want them.
 - **Folder organization** – Create folders, move files, rename and describe them in place.
 - **Share and receive** – Send expiring, password-protected links, or let anyone upload to you through a receive link.
-- **Simple deployment** – One binary, one port, one data directory. SQLite and local disk work with zero configuration.
+- **Simple deployment** – One binary, one port, a data volume and a files volume. SQLite and local disk work with zero configuration.
 - **Scalable storage** – Optional S3-compatible object storage (AWS, Cloudflare R2, MinIO, Backblaze B2, Wasabi, Garage and more).
 - **Light and dark themes** – Every screen follows your system theme, or the one you pick, in 23 languages.
-- **Secure by default** – Memory-safe server, two-factor authentication, single sign-on, CSRF protection, rate limiting and an audit log.
+- **Secure by default** – Memory-safe server, two-factor authentication, single sign-on, CSRF protection, rate limiting, an audit log and security notices by email.
 
 ## ✨ What's New Compared to Palmr v3
 
@@ -86,6 +86,7 @@ docker run -d \
   --restart unless-stopped \
   -p 5487:5487 \
   -v palmyra-data:/data \
+  -v palmyra-files:/files \
   -e PALMYRA_BASE_URL=http://localhost:5487 \
   ghcr.io/buadamlaz/palmyra:latest
 ```
@@ -97,8 +98,8 @@ Images are published to GitHub Container Registry for **amd64 and arm64** (serve
 | Tag | Follows |
 |---|---|
 | `latest` | The newest stable release |
-| `0.3` | The newest 0.3.x release (bug fixes only) |
-| `0.3.1` | Exactly this release |
+| `0.4` | The newest 0.4.x release (bug fixes only) |
+| `0.4.0` | Exactly this release |
 
 ### Docker Compose
 
@@ -116,24 +117,29 @@ services:
       # Optional: language suggested by the setup wizard.
       PALMYRA_DEFAULT_LANGUAGE: en-US
     volumes:
+      # Database, settings and the instance key. Best on a fast disk.
       - palmyra-data:/data
+      # Uploaded files. Can be a folder on another, larger disk,
+      # for example /mnt/disk2/palmyra:/files
+      - palmyra-files:/files
 
 volumes:
   palmyra-data:
+  palmyra-files:
 ```
 
 ```bash
 docker compose up -d
 ```
 
-The image is **distroless and runs as a non-root user** (UID 10001) with no shell. It has a **built-in health check**, so `docker ps` shows `healthy` once Palmyra is ready. Everything Palmyra keeps (database, files, instance key) is in the `/data` volume: back up that volume and you have backed up Palmyra.
+The image is **distroless and runs as a non-root user** (UID 10001) with no shell. It has a **built-in health check**, so `docker ps` shows `healthy` once Palmyra is ready. Palmyra keeps two volumes: `/data` holds the database, settings and instance key, and `/files` holds the uploaded files, so the files can live on another disk. Back up both volumes together. A host folder mounted at `/files` must be writable by UID 10001 (`chown -R 10001:10001 /mnt/disk2/palmyra`). If `/files` is not mounted, or belongs to another installation, Palmyra refuses to start instead of running without your files.
 
 ### Verify the image
 
 Release images from 0.2.0 on are **signed with [cosign](https://docs.sigstore.dev/)** (keyless, by this repository's GitHub Actions workflow) and carry build provenance and an SBOM. The Palmyra binary also embeds its dependency list, so scanners such as Trivy or Grype can check the Rust crates inside the distroless image.
 
 ```bash
-cosign verify ghcr.io/buadamlaz/palmyra:0.3.1 \
+cosign verify ghcr.io/buadamlaz/palmyra:0.4.0 \
   --certificate-identity-regexp '^https://github\.com/buadamlaz/Palmyra/\.github/workflows/publish-image\.yml@refs/' \
   --certificate-oidc-issuer https://token.actions.githubusercontent.com
 ```
@@ -144,7 +150,7 @@ cosign verify ghcr.io/buadamlaz/palmyra:0.3.1 \
 git clone https://github.com/buadamlaz/Palmyra.git
 cd Palmyra
 docker build -t palmyra .
-docker run -d --name palmyra -p 5487:5487 -v palmyra-data:/data palmyra
+docker run -d --name palmyra -p 5487:5487 -v palmyra-data:/data -v palmyra-files:/files palmyra
 ```
 
 ### Common settings

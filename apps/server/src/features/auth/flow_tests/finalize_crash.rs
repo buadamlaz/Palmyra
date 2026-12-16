@@ -796,7 +796,7 @@ async fn it_finalize_terminal_rejection_releases_only_its_own_share() {
     gate.wait_until_entered().await;
     std::fs::remove_dir_all(
         rig.root
-            .join("uploads")
+            .join("files/uploads")
             .join(pushed.upload.replace('-', "")),
     )
     .unwrap();

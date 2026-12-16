@@ -302,9 +302,13 @@ impl Fixture {
 
     fn open(dirs: Vec<TempDir>, data: PathBuf, buffer: u32) -> Self {
         let recorder = Arc::new(Recorder::default());
-        let provider =
-            LocalProvider::with_ops(&data, buffer, Box::new(Recording(Arc::clone(&recorder))))
-                .unwrap();
+        let provider = LocalProvider::with_ops(
+            &data,
+            &data.join("files"),
+            buffer,
+            Box::new(Recording(Arc::clone(&recorder))),
+        )
+        .unwrap();
         Self {
             _dirs: dirs,
             data,
@@ -315,13 +319,13 @@ impl Fixture {
 
     fn final_path(&self, key: &ObjectKey) -> PathBuf {
         match key.namespace() {
-            KeyNamespace::Objects => self.data.join("storage").join(key.as_str()),
+            KeyNamespace::Objects => self.data.join("files").join(key.as_str()),
             KeyNamespace::Branding(_) => self.data.join(key.as_str()),
         }
     }
 
     fn staging_dir(&self, id: &UploadId) -> PathBuf {
-        self.data.join("uploads").join(id.as_str())
+        self.data.join("files/uploads").join(id.as_str())
     }
 
     fn staging_blob(&self, id: &UploadId) -> PathBuf {
@@ -351,12 +355,12 @@ impl Fixture {
 }
 
 fn make_layout(data: &Path, uploads_target: Option<&Path>) {
-    for relative in ["", "storage", "storage/objects", "branding"] {
+    for relative in ["", "files", "files/objects", "branding"] {
         fs::create_dir_all(data.join(relative)).unwrap();
     }
     match uploads_target {
-        Some(target) => symlink(target, data.join("uploads")).unwrap(),
-        None => fs::create_dir(data.join("uploads")).unwrap(),
+        Some(target) => symlink(target, data.join("files/uploads")).unwrap(),
+        None => fs::create_dir(data.join("files/uploads")).unwrap(),
     }
 }
 
@@ -493,10 +497,12 @@ fn cross_device_fixture(buffer: u32) -> Fixture {
     let data = data_dir.path().join("data");
     make_layout(&data, Some(uploads_dir.path()));
     let fixture = Fixture::open(vec![data_dir, uploads_dir], data, buffer);
-    let objects_dev = fs::metadata(fixture.data.join("storage/objects"))
+    let objects_dev = fs::metadata(fixture.data.join("files/objects"))
         .unwrap()
         .dev();
-    let uploads_dev = fs::metadata(fixture.data.join("uploads")).unwrap().dev();
+    let uploads_dev = fs::metadata(fixture.data.join("files/uploads"))
+        .unwrap()
+        .dev();
     assert_ne!(objects_dev, uploads_dev);
     fixture
 }
@@ -550,7 +556,7 @@ fn regression_272_exdev_finalization() {
     assert!(writes.iter().all(|written| written.len <= buffer));
     assert_eq!(writes.len(), bytes.len().div_ceil(buffer));
     let final_metadata = fs::metadata(&final_path).unwrap();
-    let objects_dev = fs::metadata(fixture.data.join("storage/objects"))
+    let objects_dev = fs::metadata(fixture.data.join("files/objects"))
         .unwrap()
         .dev();
     assert!(writes
@@ -913,12 +919,12 @@ fn check_display_name(name: &str) {
     let oid = key.as_str().rsplit('/').next().unwrap();
     let expected: Vec<String> = [
         "branding".to_owned(),
-        "storage".to_owned(),
-        "storage/objects".to_owned(),
-        format!("storage/objects/{}", &oid[..2]),
-        format!("storage/objects/{}/{}", &oid[..2], &oid[2..4]),
-        format!("storage/objects/{}/{}/{oid}", &oid[..2], &oid[2..4]),
-        "uploads".to_owned(),
+        "files".to_owned(),
+        "files/objects".to_owned(),
+        format!("files/objects/{}", &oid[..2]),
+        format!("files/objects/{}/{}", &oid[..2], &oid[2..4]),
+        format!("files/objects/{}/{}/{oid}", &oid[..2], &oid[2..4]),
+        "files/uploads".to_owned(),
     ]
     .into_iter()
     .collect::<std::collections::BTreeSet<_>>()
@@ -1129,7 +1135,7 @@ fn unit_staging_append_is_bounded_and_appends() {
         Err(StorageError::NotFound)
     ));
     assert!(matches!(
-        LocalProvider::open(&fixture.data, 0),
+        LocalProvider::open(&fixture.data, &fixture.data.join("files"), 0),
         Err(StorageError::Config(_))
     ));
 }
@@ -1168,7 +1174,7 @@ fn unit_local_primitives_stay_in_scope() {
     }
     let root = include_str!("mod.rs");
     assert_eq!(root.matches("canonicalize").count(), 1);
-    assert_eq!(root.matches("data_dir.join(name)").count(), 1);
+    assert_eq!(root.matches("parent.join(name)").count(), 1);
     assert_eq!(root.matches(".join(").count(), 1);
 }
 
@@ -1436,7 +1442,7 @@ fn unit_local_list_skips_malformed_entries() {
     fs::create_dir(leaf.join(format!("{shard}{}", "e".repeat(28)))).unwrap();
     let symlinked = format!("{shard}{}", "b".repeat(28));
     symlink(final_path.file_name().unwrap(), leaf.join(&symlinked)).unwrap();
-    fs::write(fixture.data.join("storage/objects/stray"), b"x").unwrap();
+    fs::write(fixture.data.join("files/objects/stray"), b"x").unwrap();
 
     let page = fixture
         .provider
@@ -1862,7 +1868,7 @@ fn regression_65_disk_space_detection() {
     assert!(capacity.total_bytes > 0);
     assert!(capacity.available_bytes <= capacity.total_bytes);
 
-    let objects_ino = fs::metadata(fixture.data.join("storage/objects"))
+    let objects_ino = fs::metadata(fixture.data.join("files/objects"))
         .unwrap()
         .ino();
     let data_ino = fs::metadata(&fixture.data).unwrap().ino();

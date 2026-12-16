@@ -38,7 +38,8 @@ impl DataAccess {
             });
         }
 
-        let data_dir = DataDir::prepare(&config.data_dir).map_err(StartupError::from)?;
+        let data_dir = DataDir::prepare(&config.data_dir, config.local_files_dir())
+            .map_err(StartupError::from)?;
         match InstanceLock::acquire(data_dir.root(), clock) {
             Ok((lock, _)) => Ok(Self {
                 root: data_dir.root().to_path_buf(),

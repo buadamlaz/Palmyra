@@ -6,11 +6,11 @@ Back up all three together. None of them is useful alone.
 
 1. **The database backup** written by `palmyra db backup`.
 2. **`instance.key`** from the data directory (`/data/instance.key`). It seals every recoverable secret stored in the database: TOTP secrets, the SMTP password and identity-provider client secrets. Keep it with every database backup. A database restored without its `instance.key` keeps all users and files, but SMTP and external login stop working until their secrets are re-entered, and every user must re-enroll TOTP.
-3. **The file storage**: the storage root (`/data/storage/`) for local storage, or the S3 bucket for S3 storage. The database describes files; it does not contain their bytes.
+3. **The files**: the files directory (`PALMYRA_FILES_DIR`; `/files` in the Docker image, `files/` inside the data directory when unset) for local storage, or the S3 bucket for S3 storage. The database describes files; it does not contain their bytes. Back up the directory whole, including the `.palmyra-files` marker at its root.
 
 The database backup alone is **not** a complete backup.
 
-`/data/uploads/` holds unfinished uploads and is not part of a backup.
+`uploads/` in the files directory holds unfinished uploads and does not need to be backed up.
 
 ## Backups from the Settings page
 
@@ -21,7 +21,7 @@ Administrators can take backups in the web app under **Settings → Backup**, wi
 - Backups are written to `backups/` in the data directory (`/data/backups/`), owner-only, as `palmyra-backup-<UTC time>-auto.zip` or `-manual.zip`. A backup appears under its final name only when it is complete.
 - Downloading or deleting a backup needs a recent sign-in. Creating, downloading and deleting backups and changing the schedule are audited (`BACKUP_CREATED`, `BACKUP_DOWNLOADED`, `BACKUP_DELETED`, `BACKUP_SCHEDULE_CHANGED`).
 
-These backups do **not** include the file storage, and they live on the same disk as the data they protect. Copy them elsewhere, together with a backup of the storage root or the S3 bucket. A backup holds `instance.key`, so keep it as safe as a password.
+These backups do **not** include the file storage, and they live on the same disk as the data they protect. Copy them elsewhere, together with a backup of the files directory or the S3 bucket. A backup holds `instance.key`, so keep it as safe as a password.
 
 To restore one, unzip it and follow [Restore](#restore): `palmyra.db` is the database backup file and `instance.key` goes next to it.
 
@@ -57,7 +57,7 @@ In a container, run the command inside the running container so it uses the same
 docker exec palmyra palmyra db backup --out /data/backup --allow-concurrent
 ```
 
-Then copy the backup file, `instance.key` and the storage root (or take an S3 bucket snapshot) to your backup destination.
+Then copy the backup file, `instance.key` and the files directory (or take an S3 bucket snapshot) to your backup destination.
 
 ### Never copy a live `palmyra.db`
 
@@ -86,12 +86,12 @@ Applies the database migrations built into this Palmyra binary and exits. Runnin
 Restore in this order:
 
 1. Stop Palmyra.
-2. Restore the storage root (or the S3 bucket).
+2. Restore the files directory (or the S3 bucket).
 3. Restore `instance.key` to the data directory with mode `0600`, owned by the user Palmyra runs as.
 4. Restore the database: copy the backup file to `palmyra.db` in the data directory and delete any `palmyra.db-wal` and `palmyra.db-shm` files left there.
 5. Start Palmyra.
 
-Restore the three artifacts from the same backup. A database newer than the storage has rows pointing at missing files; storage newer than the database has files that no row refers to.
+Restore the three artifacts from the same backup. A database newer than the files has rows pointing at missing files; files newer than the database have no row that refers to them. A database that lists files does not start next to a files directory without its marker (`STARTUP_FILES_VOLUME_MISMATCH`); see [Files directory](configuration.md#files-directory).
 
 Before starting Palmyra, you can verify the restored database with `palmyra db check`.
 

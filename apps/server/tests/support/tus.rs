@@ -205,7 +205,7 @@ impl TusWorld {
 
     pub fn blob(&self, upload: &Upload) -> PathBuf {
         self.data_dir
-            .join("uploads")
+            .join("files/uploads")
             .join(upload.id.replace('-', ""))
             .join("blob")
     }
@@ -248,7 +248,7 @@ impl TusWorld {
                 upload.id
             ))
             .await?;
-        Ok(self.data_dir.join("storage").join(key))
+        Ok(self.data_dir.join("files").join(key))
     }
 
     pub async fn item_state(&self, upload: &Upload) -> Result<String> {

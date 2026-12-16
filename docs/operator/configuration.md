@@ -12,6 +12,7 @@ Palmyra boots with no environment variables at all. An empty value (`PALMYRA_BAS
 | `PALMYRA_PORT` | `5487` | `1`–`65535` |
 | `PALMYRA_BASE_URL` | `http://localhost:<PALMYRA_PORT>` | absolute `http`/`https` URL with a host; a path is allowed; no query, fragment or credentials |
 | `PALMYRA_DATA_DIR` | `/data` | a directory path |
+| `PALMYRA_FILES_DIR` | `files` inside `PALMYRA_DATA_DIR` (`/files` in the Docker image) | a directory path; when set it must already exist. See [Files directory](#files-directory) |
 | `PALMYRA_TRUST_PROXY` | `auto` | `auto`, `off`, or a comma-separated list of IP addresses/CIDR ranges |
 | `PALMYRA_LAN_ACCESS` | unset (the setting decides) | `on` or `off` (also `true`/`false`). When set it decides local network access over the setting in Settings > General; see [Recovery](recovery.md#network-settings-lock-you-out) |
 | `PALMYRA_LOG_LEVEL` | `info` | a log filter directive |
@@ -26,6 +27,14 @@ Palmyra boots with no environment variables at all. An empty value (`PALMYRA_BAS
 | `PALMYRA_UPLOAD_BUFFER_BYTES` | `262144` | `4096`–`16777216` |
 | `PALMYRA_MAX_CONCURRENT_TRANSFERS` | `3` | `1`–`64`; advisory, surfaced to the web app |
 | `PALMYRA_DEFAULT_LANGUAGE` | — | suggested locale for first setup only; never overrides a saved instance default |
+
+### Files directory
+
+With local storage, uploaded files live in the files directory: finished files in `objects/` and uploads still arriving in `uploads/`. The database, settings, instance key and backups stay in the data directory. Set `PALMYRA_FILES_DIR` to keep the files on another disk, for example a large disk while the database stays on an SSD. Keep the whole files directory on one volume: a finished upload then moves into place by rename instead of being copied.
+
+Palmyra writes a marker, `.palmyra-files`, at the root of the files directory and checks it at every start. The marker is derived from `instance.key`, so it names the installation that owns the files. Startup stops with `STARTUP_FILES_VOLUME_MISMATCH` when the marker belongs to another installation, or when it is missing while the database lists stored files (usually a volume that is not mounted). An empty files directory is marked only while the database lists no files.
+
+With `PALMYRA_STORAGE_PROVIDER=s3` the files live in the bucket and no files directory is used.
 
 ### S3 storage (`PALMYRA_STORAGE_PROVIDER=s3`)
 
@@ -65,6 +74,7 @@ These conditions start normally but are reported as warnings:
 | `PALMYRA_BASE_URL` unset | `STARTUP_BASE_URL_DEFAULTED`: generated links, e-mail links and OAuth callbacks point at `http://localhost:<PALMYRA_PORT>`, and browsers reaching Palmyra through any other origin have state-changing requests refused. Set `PALMYRA_BASE_URL` for every reverse-proxy, LAN or public deployment. |
 | `PALMYRA_S3_REJECT_UNAUTHORIZED=false` | TLS verification is disabled for the S3 client only. Prefer `PALMYRA_S3_CA_FILE`. |
 | `PALMYRA_S3_*` set while the provider is `local` | the S3 variables are ignored |
+| `uploads/` and `objects/` in the files directory are on different filesystems | `STARTUP_UPLOADS_STORAGE_CROSS_DEVICE`: each finished upload is copied instead of renamed, so it is written twice. Mount one volume at `PALMYRA_FILES_DIR`. |
 | an unrecognized `PALMYRA_*` variable | the variable is ignored; check it for typos |
 
 ### Visitor addresses behind a proxy

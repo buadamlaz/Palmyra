@@ -49,9 +49,11 @@ new_volume() {
 }
 
 start_container() {
-  local volume=$1
+  local volume=$1 files
   shift
-  STARTED_CONTAINER=$(docker run --detach --publish 127.0.0.1::5487 --mount "type=volume,src=$volume,dst=/data" "$@" "$IMAGE")
+  new_volume
+  files=$NEW_VOLUME
+  STARTED_CONTAINER=$(docker run --detach --publish 127.0.0.1::5487 --mount "type=volume,src=$volume,dst=/data" --mount "type=volume,src=$files,dst=/files" "$@" "$IMAGE")
   containers+=("$STARTED_CONTAINER")
 }
 

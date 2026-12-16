@@ -1,11 +1,11 @@
 pub(crate) mod data_dir;
 mod database;
+pub(crate) mod files_volume;
 
 use std::fmt;
 use std::future::IntoFuture;
 use std::io::{self, Write};
 use std::net::SocketAddr;
-use std::path::Path;
 use std::process::ExitCode;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::Arc;
@@ -23,6 +23,7 @@ use self::data_dir::{
     apply_process_umask, CrossDevice, DataDir, DataDirError, STARTUP_UPLOADS_STORAGE_CROSS_DEVICE,
 };
 use self::database::{log_database_closed, Database};
+use self::files_volume::{FilesMark, FilesVolumeError, MarkOrigin};
 use super::health::{Health, StorageState};
 use super::openapi::{ApiDocs, ApiDocsError};
 use super::reconcile::{
@@ -123,6 +124,7 @@ pub enum StartupError {
     Config(ConfigError),
     Tracing(TelemetryInitError),
     DataDir(DataDirError),
+    FilesVolume(FilesVolumeError),
     InstanceKey(InstanceKeyError),
     Database(DbOpenError),
     InstanceLock(InstanceLockError),
@@ -142,6 +144,7 @@ impl StartupError {
             Self::Config(error) => Some(error.code()),
             Self::Tracing(error) => Some(error.code()),
             Self::DataDir(error) => Some(error.code()),
+            Self::FilesVolume(error) => Some(error.code()),
             Self::InstanceKey(error) => Some(error.code()),
             Self::Database(error) => Some(error.code()),
             Self::InstanceLock(error) => Some(error.code()),
@@ -156,6 +159,7 @@ impl StartupError {
     pub const fn exit_code(&self) -> u8 {
         match self {
             Self::DataDir(_)
+            | Self::FilesVolume(_)
             | Self::InstanceKey(_)
             | Self::Database(_)
             | Self::InstanceLock(_)
@@ -223,6 +227,7 @@ impl StartupError {
             ),
             Self::Config(_)
             | Self::Tracing(_)
+            | Self::FilesVolume(_)
             | Self::Router(_)
             | Self::Shell(_)
             | Self::ApiDocs(_)
@@ -239,6 +244,7 @@ impl fmt::Display for StartupError {
             Self::Config(error) => error.fmt(f),
             Self::Tracing(error) => error.fmt(f),
             Self::DataDir(error) => error.fmt(f),
+            Self::FilesVolume(error) => error.fmt(f),
             Self::InstanceKey(error) => error.fmt(f),
             Self::Database(error) => error.fmt(f),
             Self::InstanceLock(error) => error.fmt(f),
@@ -276,6 +282,12 @@ impl From<TelemetryInitError> for StartupError {
 impl From<DataDirError> for StartupError {
     fn from(error: DataDirError) -> Self {
         Self::DataDir(error)
+    }
+}
+
+impl From<FilesVolumeError> for StartupError {
+    fn from(error: FilesVolumeError) -> Self {
+        Self::FilesVolume(error)
     }
 }
 
@@ -747,14 +759,14 @@ pub async fn run(source: &EnvironmentSource, mut signals: ShutdownSignals) -> Ex
     ExitCode::SUCCESS
 }
 
-fn prepare_data(root: &Path) -> Result<(DataDir, InstanceKey), StartupError> {
+fn prepare_data(config: &OperatorConfig) -> Result<(DataDir, InstanceKey), StartupError> {
     let inherited = apply_process_umask();
     tracing::debug!(
         inherited_umask = format!("{inherited:04o}"),
         "process umask set"
     );
 
-    let data_dir = DataDir::prepare(root)?;
+    let data_dir = DataDir::prepare(&config.data_dir, config.local_files_dir())?;
     if let Some(cross) = data_dir.cross_device() {
         warn_cross_device(cross);
     }
@@ -773,7 +785,7 @@ async fn initialize(
     migrator: &Migrator,
     schedule: Schedule,
 ) -> Result<InitializedApplication, StartupError> {
-    let (data_dir, instance_key) = tokio::task::block_in_place(|| prepare_data(&config.data_dir))?;
+    let (data_dir, instance_key) = tokio::task::block_in_place(|| prepare_data(config))?;
     let readiness = Readiness::new();
     let health = Health::new(readiness.clone());
     let database = Database::open(config, data_dir.root(), &health).await?;
@@ -791,6 +803,14 @@ async fn initialize(
     };
     if let Err(error) = database.migrate(migrator, &health).await {
         return Err(abandon_startup(database, instance, error.into()).await);
+    }
+    if let Some(files) = data_dir.files() {
+        let mark = FilesMark::derive(&instance_key);
+        match files_volume::verify(files, &mark, database.pools()).await {
+            Ok(MarkOrigin::Written) => tracing::info!("files volume marked for this installation"),
+            Ok(MarkOrigin::Found) => tracing::debug!("files volume marker verified"),
+            Err(error) => return Err(abandon_startup(database, instance, error.into()).await),
+        }
     }
     let settings = match SettingsService::load_with_setup_locale(
         database.pools(),
@@ -1591,7 +1611,7 @@ fn warn_cross_device(cross: CrossDevice) {
         startup_warning = STARTUP_UPLOADS_STORAGE_CROSS_DEVICE,
         uploads_device = format!("{:#06x}", cross.uploads_device),
         objects_device = format!("{:#06x}", cross.objects_device),
-        "upload staging (uploads/) and object storage (storage/objects/) are on different filesystems; finalization will copy each completed upload through a bounded buffer instead of an atomic rename, writing its bytes twice and taking roughly twice as long. Mount a single volume at PALMYRA_DATA_DIR to restore the fast path"
+        "upload staging (uploads/) and stored files (objects/) in the files directory are on different filesystems; finalization will copy each completed upload through a bounded buffer instead of an atomic rename, writing its bytes twice and taking roughly twice as long. Mount one volume at PALMYRA_FILES_DIR to restore the fast path"
     );
 }
 
