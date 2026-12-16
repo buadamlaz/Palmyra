@@ -513,6 +513,11 @@ source: apps/server/src/domain/error_code.rs
     "retryable": false
   },
   {
+    "code": "SETUP_CODE_INVALID",
+    "status": 403,
+    "retryable": false
+  },
+  {
     "code": "SHARE_ALIAS_TAKEN",
     "status": 409,
     "retryable": false

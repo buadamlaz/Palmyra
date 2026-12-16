@@ -3,6 +3,8 @@
   "description": "このインスタンスに名前を付け、最初の管理者アカウントを作成します。",
   "instanceSection": "インスタンス",
   "accountSection": "管理者アカウント",
+  "setupCode": "セットアップコード",
+  "setupCodeHint": "サーバーログに出力されます。",
   "appName": "インスタンス名",
   "locale": "言語",
   "localeHelp": "このインスタンスとあなたのアカウントの既定の言語になります。どちらも後から個別に変更できます。",

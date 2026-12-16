@@ -78,6 +78,7 @@ impl KeyRing {
         mac.finalize().into_bytes().into()
     }
 
+    #[cfg(test)]
     pub fn verify_mac(&self, purpose: MacPurpose, message: &[u8], tag: &[u8]) -> bool {
         let mut mac = self.hmac(purpose);
         mac.update(message);

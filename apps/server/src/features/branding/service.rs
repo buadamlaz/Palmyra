@@ -47,12 +47,6 @@ pub const fn resolve(branding: &BrandingSettings, asset: BrandingAsset) -> Asset
     match asset {
         BrandingAsset::Logo => main(branding.logo_mode, asset, BundledAsset::Logo),
         BrandingAsset::Favicon => main(branding.favicon_mode, asset, BundledAsset::Favicon),
-        BrandingAsset::LoginBackground => main(
-            branding.login_background_mode,
-            asset,
-            BundledAsset::LoginBackground,
-        ),
-        BrandingAsset::OgImage => main(branding.og_image_mode, asset, BundledAsset::OgImage),
     }
 }
 
@@ -99,8 +93,6 @@ impl BundledAsset {
         match self {
             Self::Logo => "logo.png",
             Self::Favicon => "favicon.png",
-            Self::LoginBackground => "login-background.png",
-            Self::OgImage => "og-image.png",
         }
     }
 

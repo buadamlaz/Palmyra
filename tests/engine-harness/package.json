@@ -8,7 +8,6 @@
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "test:g7": "vitest run test/node_chacha8_stream_matches_manifest.test.ts",
     "gen:verify": "node verify-manifest.ts"
   },
   "devDependencies": {

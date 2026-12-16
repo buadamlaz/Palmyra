@@ -35,6 +35,7 @@
     "batchTooLarge": "Zaznaczono zbyt wiele elementów naraz. Zaznacz mniej i spróbuj ponownie.",
     "emailUnavailable": "Poczta e-mail nie jest skonfigurowana w tej instancji, więc ta czynność jest niedostępna. Skontaktuj się z administratorem.",
     "setupCompleted": "Ta instancja Palmyra została już skonfigurowana.",
+    "setupCodeInvalid": "Kod konfiguracji jest nieprawidłowy. Znajdziesz go w dzienniku serwera, np. poleceniem docker logs palmyra.",
     "sessionEnded": "Twoja sesja wygasła. Zaloguj się ponownie, aby kontynuować.",
     "invalidCredentials": "Nieprawidłowe dane logowania. Sprawdź je i spróbuj ponownie.",
     "accountLocked": "Logowanie zostało tymczasowo zablokowane po zbyt wielu nieudanych próbach. Spróbuj ponownie później.",

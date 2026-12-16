@@ -32,15 +32,22 @@ use crate::infra::http::headers::SecurityHeaders;
 use crate::infra::http::proxy::TrustedProxies;
 
 const PUBLIC: &str = "https://files.example.com";
+/// No allowed addresses listed: every IP literal may open the instance.
+const ANY: &[&str] = &[];
+/// Only a Tailscale network is listed.
+const TAILNET: &[&str] = &["100.100.53.0/24"];
 
-fn snapshot(public: Option<&str>, lan: bool, names: &[&str]) -> AddressSnapshot {
+fn snapshot(public: Option<&str>, allowed: &[&str], names: &[&str]) -> AddressSnapshot {
     let configured = public.map(|text| Url::parse(text).unwrap());
     AddressSnapshot {
         effective: configured
             .clone()
             .unwrap_or_else(|| Url::parse("http://localhost:5487").unwrap()),
         configured,
-        lan_access_enabled: lan,
+        allowed_ips: allowed
+            .iter()
+            .map(|network| network.parse().unwrap())
+            .collect(),
         lan_hostnames: names.iter().map(|name| (*name).to_owned()).collect(),
         setup_completed: true,
     }
@@ -72,9 +79,10 @@ fn scope_of(host: &str, address: &AddressSnapshot) -> AccessScope {
 #[case::localhost_upper("LOCALHOST", AccessScope::Local)]
 #[case::extra_name("palmyra.lan:5487", AccessScope::Local)]
 #[case::extra_name_dot("Palmyra.LAN.:5487", AccessScope::Local)]
-#[case::public_ip("203.0.113.9:5487", AccessScope::Unknown)]
-#[case::global_v6("[2001:db8::1]:5487", AccessScope::Unknown)]
-#[case::unspecified("0.0.0.0:5487", AccessScope::Unknown)]
+#[case::public_ip("203.0.113.9:5487", AccessScope::Local)]
+#[case::tailscale("100.100.53.10:3400", AccessScope::Local)]
+#[case::global_v6("[2001:db8::1]:5487", AccessScope::Local)]
+#[case::unspecified("0.0.0.0:5487", AccessScope::Local)]
 #[case::other_name("nas.lan:5487", AccessScope::Unknown)]
 #[case::rebinding("attacker.example", AccessScope::Unknown)]
 #[case::rebinding_port("attacker.example:5487", AccessScope::Unknown)]
@@ -84,7 +92,7 @@ fn scope_of(host: &str, address: &AddressSnapshot) -> AccessScope {
 #[case::decimal_ip("3232235826", AccessScope::Unknown)]
 #[case::hex_ip("0xc0a80132", AccessScope::Unknown)]
 fn unit_host_decides_the_scope(#[case] host: &str, #[case] expected: AccessScope) {
-    let address = snapshot(Some(PUBLIC), true, &["palmyra.lan"]);
+    let address = snapshot(Some(PUBLIC), ANY, &["palmyra.lan"]);
     assert_eq!(scope_of(host, &address), expected, "{host}");
 }
 
@@ -105,7 +113,7 @@ fn unit_host_decides_the_scope(#[case] host: &str, #[case] expected: AccessScope
 #[case::percent("files%2eexample.com")]
 fn unit_malformed_authority_is_unknown(#[case] host: &str) {
     assert_eq!(parse_authority(host), None, "{host:?}");
-    let address = snapshot(Some(PUBLIC), true, &[]);
+    let address = snapshot(Some(PUBLIC), ANY, &[]);
     assert_eq!(
         classify(parse_authority(host).as_ref(), &address, false).access(),
         AccessScope::Unknown
@@ -113,12 +121,25 @@ fn unit_malformed_authority_is_unknown(#[case] host: &str) {
 }
 
 #[test]
-fn unit_lan_access_off_leaves_only_loopback_local() {
-    let address = snapshot(Some(PUBLIC), false, &["palmyra.lan"]);
-    for host in ["localhost:5487", "127.0.0.1:5487", "[::1]:5487"] {
+fn unit_allowed_ips_limit_ip_literals_but_not_names() {
+    let address = snapshot(Some(PUBLIC), TAILNET, &["palmyra.lan"]);
+    for host in [
+        "localhost:5487",
+        "127.0.0.1:5487",
+        "[::1]:5487",
+        "100.100.53.10:3400",
+        "[::ffff:100.100.53.10]:3400",
+        "palmyra.lan:5487",
+    ] {
         assert_eq!(scope_of(host, &address), AccessScope::Local, "{host}");
     }
-    for host in ["192.168.1.50:5487", "[fd00::1]:5487", "palmyra.lan:5487"] {
+    for host in [
+        "192.168.1.50:5487",
+        "[fd00::1]:5487",
+        "100.100.54.1:3400",
+        "203.0.113.9:5487",
+        "nas.lan:5487",
+    ] {
         assert_eq!(scope_of(host, &address), AccessScope::Unknown, "{host}");
     }
     assert_eq!(scope_of("files.example.com", &address), AccessScope::Public);
@@ -126,7 +147,7 @@ fn unit_lan_access_off_leaves_only_loopback_local() {
 
 #[test]
 fn unit_without_a_public_url_the_default_host_is_public() {
-    let address = snapshot(None, true, &[]);
+    let address = snapshot(None, ANY, &[]);
     let scope = classify(parse_authority("localhost:5487").as_ref(), &address, false);
     assert_eq!(scope.access(), AccessScope::Public);
     assert_eq!(scope.public_url(), None);
@@ -148,13 +169,14 @@ fn unit_without_a_public_url_the_default_host_is_public() {
 
 #[test]
 fn unit_public_ip_and_port_origin_match_exactly() {
-    let address = snapshot(Some("https://[2001:db8::1]:8443"), true, &[]);
+    // Only listed addresses: the public IP on another port is not local either.
+    let address = snapshot(Some("https://[2001:db8::1]:8443"), TAILNET, &[]);
     assert_eq!(
         scope_of("[2001:db8::1]:8443", &address),
         AccessScope::Public
     );
     assert_eq!(scope_of("[2001:db8::1]", &address), AccessScope::Unknown);
-    let address = snapshot(Some("http://localhost:5487"), true, &[]);
+    let address = snapshot(Some("http://localhost:5487"), ANY, &[]);
     assert_eq!(scope_of("localhost:5487", &address), AccessScope::Public);
     assert_eq!(scope_of("localhost:8080", &address), AccessScope::Local);
 }
@@ -171,7 +193,7 @@ fn unit_secure_cookies_and_hsts_follow_the_scope(
     #[case] secure: bool,
     #[case] hsts: bool,
 ) {
-    let address = snapshot(Some(PUBLIC), true, &[]);
+    let address = snapshot(Some(PUBLIC), ANY, &[]);
     let scope = classify(parse_authority(host).as_ref(), &address, forwarded_https);
     assert_eq!(scope.secure(), secure, "{host}");
     assert_eq!(scope.hsts(), hsts, "{host}");
@@ -179,7 +201,7 @@ fn unit_secure_cookies_and_hsts_follow_the_scope(
 
 #[test]
 fn unit_http_public_address_is_never_secure_unless_forwarded() {
-    let address = snapshot(Some("http://localhost:5487"), true, &[]);
+    let address = snapshot(Some("http://localhost:5487"), ANY, &[]);
     let plain = classify(parse_authority("localhost:5487").as_ref(), &address, false);
     assert!(!plain.secure());
     assert!(!plain.hsts());
@@ -190,7 +212,7 @@ fn unit_http_public_address_is_never_secure_unless_forwarded() {
 
 #[test]
 fn unit_single_sign_on_runs_only_on_the_public_address() {
-    let address = snapshot(Some(PUBLIC), true, &["palmyra.lan"]);
+    let address = snapshot(Some(PUBLIC), ANY, &["palmyra.lan"]);
     let public = classify(
         parse_authority("files.example.com").as_ref(),
         &address,
@@ -355,11 +377,7 @@ fn set_cookies(response: &Response) -> Vec<String> {
 #[tokio::test]
 async fn it_unknown_host_is_refused_with_421_before_routing() {
     let app = edge(&[], Some(PUBLIC));
-    for host in [
-        "attacker.example",
-        "attacker.example:5487",
-        "203.0.113.9:5487",
-    ] {
+    for host in ["attacker.example", "attacker.example:5487", "nas.lan:5487"] {
         let response = send(
             &app.service,
             Method::GET,
@@ -702,7 +720,7 @@ async fn it_public_url_change_takes_effect_without_restart() {
     assert!(response.headers().contains_key(STRICT_TRANSPORT_SECURITY));
 
     let mut off = completed();
-    off.general.lan_access_enabled = false;
+    off.general.allowed_ips = vec!["100.100.53.0/24".to_owned()];
     app.settings.replace_for_test(off);
     assert_eq!(
         send(
@@ -760,7 +778,7 @@ async fn it_operator_base_url_wins_over_the_setting() {
 
 #[test]
 fn unit_request_scope_is_exposed_to_handlers() {
-    let address = snapshot(Some(PUBLIC), true, &[]);
+    let address = snapshot(Some(PUBLIC), ANY, &[]);
     let scope = classify(
         parse_authority("files.example.com").as_ref(),
         &address,

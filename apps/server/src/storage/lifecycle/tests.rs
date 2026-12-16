@@ -1268,7 +1268,7 @@ async fn it_tombstone_is_idempotent_and_bounded() {
         harness.tombstone(&[id], reason).await;
         assert_eq!(harness.queue(id).await.unwrap().reason, reason.as_str());
     }
-    assert_eq!(reasons.len(), 9);
+    assert_eq!(reasons.len(), 10);
 }
 
 #[tokio::test]

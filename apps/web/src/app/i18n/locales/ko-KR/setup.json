@@ -3,6 +3,8 @@
   "description": "이 인스턴스의 이름을 정하고 첫 번째 관리자 계정을 만드세요.",
   "instanceSection": "인스턴스",
   "accountSection": "관리자 계정",
+  "setupCode": "설정 코드",
+  "setupCodeHint": "서버 로그에 표시됩니다.",
   "appName": "인스턴스 이름",
   "locale": "언어",
   "localeHelp": "이 인스턴스와 내 계정의 기본 언어가 됩니다. 나중에 각각 변경할 수 있습니다.",

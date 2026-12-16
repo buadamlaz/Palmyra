@@ -31,6 +31,7 @@ use crate::infra::http::headers::CspNonce;
 use crate::infra::http::request_id::{tag_error, RequestId};
 
 pub const OPENAPI_PATH: &str = "/openapi.json";
+#[cfg(test)]
 pub const DOCS_PATH: &str = "/docs";
 pub const SCALAR_RUNTIME_PATH: &str = "/docs/scalar.js";
 
@@ -191,6 +192,7 @@ fn session_requirement(auth: AuthClass, method: &Method) -> Option<SecurityRequi
 
 const NO_SCOPES: [&str; 0] = [];
 
+#[cfg(test)]
 pub fn operations(item: &PathItem) -> impl Iterator<Item = (Method, &Operation)> {
     [
         (Method::GET, &item.get),

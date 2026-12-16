@@ -1,8 +1,8 @@
 # Rust quality gates
 
-The Rust quality baseline introduced in M01-T02. It implements the Rust half of TEST_STRATEGY §9.1 G1 (lint), seeds the clippy half of G2 (forbidden constructions, ADR 0008 §7) and enforces the dependency decisions of ARCHITECTURE §3.1–§3.3 and ADR 0020.
+The Rust quality baseline: formatting, lints (gate G1), the clippy half of the forbidden-construction gate G2 (see [forbidden-constructions.md](./forbidden-constructions.md)) and the dependency policy.
 
-Run from `v4/`:
+Run from the repository root:
 
 ```sh
 cargo fmt --check
@@ -17,18 +17,18 @@ cargo deny check
 |---|---|
 | `rustfmt.toml` | Formatting (edition 2021, Unix newlines). |
 | `Cargo.toml` `[workspace.lints]` | `unsafe_code = "forbid"`; `clippy::all` deny; `dbg_macro` deny; `unwrap_used` / `expect_used` warn. Each crate inherits them with `[lints] workspace = true`. |
-| `clippy.toml` | `unwrap`/`expect` allowed in tests; `disallowed-methods`: `std::time::SystemTime::now`, `axum::body::to_bytes`, `tokio::fs::read`, `std::fs::read`. |
+| `clippy.toml` | `unwrap`/`expect` allowed in tests; `disallowed-methods`: `std::time::SystemTime::now`, `time::OffsetDateTime::now_utc`, `time::UtcDateTime::now`, `axum::body::to_bytes`, `tokio::fs::read`, `std::fs::read`. |
 | `deny.toml` | Advisories (including yanked crates), AGPL-3.0-only-compatible license allow-list, crate bans, crates.io as the only source. |
 
 `unwrap_used` and `expect_used` are warnings so that tests may use them. Clippy runs with `-D warnings`, so an occurrence outside test code still fails the gate.
 
-`disallowed_methods` belongs to `clippy::all` and is therefore denied. Exceptions are allowed only in `SystemClock` (M02-T03) and in test code. Each one is a narrowly scoped `#[allow(clippy::disallowed_methods)]` with a reason. Nothing else may be exempted.
+`disallowed_methods` belongs to `clippy::all` and is therefore denied. Exceptions are allowed only in `SystemClock` (`apps/server/src/domain/clock/system.rs`) and in test code. Each one is a narrowly scoped `#[allow(clippy::disallowed_methods)]` with a reason. Nothing else may be exempted.
 
 ## Crate bans
 
 **Graph-wide:** `openssl`, `openssl-sys`, `bcrypt`, `diesel`, `sea-orm`, `rusqlite`, `actix-web`, `rocket`, `rust-s3`, `redis`. These may not appear anywhere in the dependency graph, including transitively. No exception exists for them.
 
-**Direct-only:** `chrono`, `eyre`, `axum-login`, `aide`. ARCHITECTURE §3.3 rejects these as direct choices. They are declared with cargo-deny `wrappers`: a banned crate is accepted only when every crate that depends on it directly is listed in its `wrappers`. The lists start empty.
+**Direct-only:** `chrono` (use `time`), `eyre` (use `anyhow`), `axum-login` (Palmyra owns its session model), `aide` (use `utoipa`). They are declared with cargo-deny `wrappers`: a banned crate is accepted only when every crate that depends on it directly is listed in its `wrappers`. The lists start empty.
 
 - A workspace crate must never be added to `wrappers`, so a direct dependency always fails.
 - If a permitted library brings one of these crates in transitively, review it and then add that library by name to the crate's `wrappers`.
@@ -58,4 +58,4 @@ fn f() {
 }
 ```
 
-Last run with cargo-deny 0.20.2 and Rust 1.97.1: every step produced the expected result.
+Every step should produce the expected result with the pinned toolchain (`rust-toolchain.toml`).

@@ -134,8 +134,8 @@ async fn it_network_settings_view_lock_and_validation() {
         view,
         json!({
             "publicUrl": null,
-            "lanAccessEnabled": true,
-            "lanAccessLocked": false,
+            "allowedIps": [],
+            "allowedIpsLocked": false,
             "lanHostnames": [],
             "publicUrlLocked": true,
             "effectivePublicUrl": "https://files.example.test",
@@ -180,7 +180,8 @@ async fn it_network_settings_view_lock_and_validation() {
         json!({ "lanHostnames": [""] }),
         json!({ "lanHostnames": "nas.lan" }),
         json!({ "lanHostnames": too_many }),
-        json!({ "lanAccessEnabled": "yes" }),
+        json!({ "allowedIps": "192.168.1.0/24" }),
+        json!({ "allowedIps": ["192.168.1.0/33"] }),
         json!({ "trustProxyConfigured": true }),
         json!({ "effectivePublicUrl": "https://evil.example" }),
     ] {
@@ -198,10 +199,14 @@ async fn it_network_settings_view_lock_and_validation() {
     // Every network change needs recent authentication.
     clock.advance(Duration::from_secs(6 * 60));
     let stale = stack
-        .patch_settings("network", &admin, &json!({ "lanAccessEnabled": false }))
+        .patch_settings(
+            "network",
+            &admin,
+            &json!({ "allowedIps": ["192.168.1.0/24"] }),
+        )
         .await;
     assert_code(&stale, StatusCode::FORBIDDEN, "AUTH_RECENT_AUTH_REQUIRED");
-    assert!(stack.settings.current().general.lan_access_enabled);
+    assert!(stack.settings.current().general.allowed_ips.is_empty());
     stack.stop().await;
 }
 
@@ -340,10 +345,14 @@ async fn it_public_url_change_is_validated_audited_and_live() {
         .await;
     assert_code(&gone, StatusCode::MISDIRECTED_REQUEST, "HOST_NOT_ALLOWED");
 
-    // Turning LAN access off from the LAN locks the LAN out; loopback stays.
+    // Allowing only another network from the LAN locks the LAN out; loopback stays.
     let off = stack
         .at(
-            network_patch(&admin, &json!({ "lanAccessEnabled": false }), LAN_ORIGIN),
+            network_patch(
+                &admin,
+                &json!({ "allowedIps": ["100.100.53.1/24"] }),
+                LAN_ORIGIN,
+            ),
             LAN_HOST,
         )
         .await;
@@ -489,7 +498,7 @@ async fn it_lan_invite_links_and_mail_use_the_public_url() {
     let stack = Stack::start_unlocked(root.path(), &TestClock::new(START)).await;
     stack.enable_smtp().await;
     let (admin, _) = stack.settings_admin().await;
-    assert!(stack.settings.current().general.lan_access_enabled);
+    assert!(stack.settings.current().general.allowed_ips.is_empty());
 
     let body = json!({ "email": "guest@example.test", "role": "user", "sendEmail": true });
     let created = stack

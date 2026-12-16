@@ -6,12 +6,12 @@ use crate::features::settings::address::display;
 use crate::features::settings::model::AppSettings;
 
 pub const PUBLIC_URL_KEY: &str = "public_url";
-pub const LAN_ACCESS_ENABLED_KEY: &str = "lan_access_enabled";
+pub const ALLOWED_IPS_KEY: &str = "allowed_ips";
 pub const LAN_HOSTNAMES_KEY: &str = "lan_hostnames";
 
 pub const FIELDS: &[Field] = &[
     Field::new("publicUrl", PUBLIC_URL_KEY, Kind::PublicUrl),
-    Field::new("lanAccessEnabled", LAN_ACCESS_ENABLED_KEY, Kind::Flag),
+    Field::new("allowedIps", ALLOWED_IPS_KEY, Kind::Networks),
     Field::new("lanHostnames", LAN_HOSTNAMES_KEY, Kind::Hostnames),
 ];
 
@@ -20,7 +20,7 @@ pub const FIELDS: &[Field] = &[
 #[serde(rename_all = "camelCase")]
 pub struct NetworkValues {
     pub public_url: Option<String>,
-    pub lan_access_enabled: bool,
+    pub allowed_ips: Vec<String>,
     pub lan_hostnames: Vec<String>,
 }
 
@@ -29,14 +29,14 @@ impl From<&AppSettings> for NetworkValues {
         let general = &settings.general;
         Self {
             public_url: general.public_url.as_ref().map(display),
-            lan_access_enabled: general.lan_access_enabled,
+            allowed_ips: general.allowed_ips.clone(),
             lan_hostnames: general.lan_hostnames.clone(),
         }
     }
 }
 
-/// How the instance is reached: the public address links are built from and
-/// which local host names may use it.
+/// How the instance is reached: the public address links are built from,
+/// the IP addresses it may be opened at and the extra local names.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
 pub struct NetworkSettings {
@@ -44,19 +44,23 @@ pub struct NetworkSettings {
     /// `null` when unset. Ignored while `publicUrlLocked` is `true`.
     #[schema(required = true, example = "https://files.example.com")]
     pub public_url: Option<String>,
-    /// Private IP literals (`10/8`, `172.16/12`, `192.168/16`, link-local,
-    /// IPv6 `fc00::/7`) and `lanHostnames` reach the instance. `localhost` and
-    /// loopback addresses always do.
-    pub lan_access_enabled: bool,
-    /// Extra local host names such as `palmyra.lan`, lower-case, at most 10.
+    /// The IP addresses the instance may be opened at, as CIDR ranges such as
+    /// `192.168.1.0/24`; empty allows every address. Names other than the
+    /// public host and `lanHostnames` are refused whatever this says, and
+    /// `localhost` and loopback addresses always work. While
+    /// `allowedIpsLocked` is `true` this reports `PALMYRA_ALLOWED_IPS`.
+    #[schema(max_items = 32, example = json!(["192.168.1.0/24", "100.100.53.0/24"]))]
+    pub allowed_ips: Vec<String>,
+    /// Extra local host names such as `palmyra.lan` or a Tailscale name,
+    /// lower-case, at most 10.
     #[schema(max_items = 10, example = json!(["palmyra.lan"]))]
     pub lan_hostnames: Vec<String>,
     /// `PALMYRA_BASE_URL` is set: it decides the public address and
     /// `publicUrl` cannot be changed here.
     pub public_url_locked: bool,
-    /// `PALMYRA_LAN_ACCESS` is set: it decides local network access, which
-    /// `lanAccessEnabled` then reports, and a stored change has no effect.
-    pub lan_access_locked: bool,
+    /// `PALMYRA_ALLOWED_IPS` is set: it decides the allowed addresses, which
+    /// `allowedIps` then reports, and a stored change has no effect.
+    pub allowed_ips_locked: bool,
     /// The base URL every link is built from right now: `PALMYRA_BASE_URL`,
     /// else `publicUrl`, else the local default.
     #[schema(example = "https://files.example.com")]
@@ -75,8 +79,11 @@ pub struct NetworkPatch {
     /// clears it. Refused with `PUBLIC_URL_LOCKED` while `PALMYRA_BASE_URL` is set.
     #[schema(example = "https://files.example.com")]
     pub public_url: Option<String>,
-    #[schema(nullable = false)]
-    pub lan_access_enabled: Option<bool>,
+    /// At most 32 IP addresses or CIDR ranges, stored as normalised networks
+    /// without duplicates (`192.168.1.1/24` becomes `192.168.1.0/24`). An empty
+    /// list allows every address.
+    #[schema(nullable = false, max_items = 32)]
+    pub allowed_ips: Option<Vec<String>>,
     /// At most 10 DNS names, not IP literals and not the public host. Stored
     /// lower-case without duplicates.
     #[schema(nullable = false, max_items = 10)]

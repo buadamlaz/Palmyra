@@ -3,6 +3,8 @@
   "description": "Beri nama instans ini dan buat akun administrator pertama.",
   "instanceSection": "Instans",
   "accountSection": "Akun administrator",
+  "setupCode": "Kode penyiapan",
+  "setupCodeHint": "Tertulis di log server.",
   "appName": "Nama instans",
   "locale": "Bahasa",
   "localeHelp": "Menjadi bahasa default untuk instans ini dan akun Anda. Masing-masing dapat diubah nanti.",

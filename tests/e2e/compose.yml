@@ -4,6 +4,7 @@ services:
     pull_policy: never
     environment:
       PALMYRA_BASE_URL: ${PALMYRA_E2E_BASE_URL:-http://127.0.0.1:5487}
+      PALMYRA_SETUP_CODE: e2e-setup-code
     ports:
       - "127.0.0.1:${PALMYRA_E2E_PORT:-5487}:5487"
       - "127.0.0.1:9100:9100"

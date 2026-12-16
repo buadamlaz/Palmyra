@@ -16,33 +16,17 @@ pub enum KeyNamespace {
 pub enum BrandingKind {
     Logo,
     Favicon,
-    LoginBackground,
-    EmailLogo,
-    OgDefaultImage,
     Avatar,
-    Hero,
 }
 
 impl BrandingKind {
-    pub const ALL: [Self; 7] = [
-        Self::Logo,
-        Self::Favicon,
-        Self::LoginBackground,
-        Self::EmailLogo,
-        Self::OgDefaultImage,
-        Self::Avatar,
-        Self::Hero,
-    ];
+    pub const ALL: [Self; 3] = [Self::Logo, Self::Favicon, Self::Avatar];
 
     pub const fn as_str(self) -> &'static str {
         match self {
             Self::Logo => "logo",
             Self::Favicon => "favicon",
-            Self::LoginBackground => "login_background",
-            Self::EmailLogo => "email_logo",
-            Self::OgDefaultImage => "og_default_image",
             Self::Avatar => "avatar",
-            Self::Hero => "hero",
         }
     }
 
@@ -177,7 +161,7 @@ mod tests {
         #[test]
         fn prop_object_key_grammar(
             batch in 1_usize..64,
-            kind_index in 0_usize..7,
+            kind_index in 0_usize..3,
             arbitrary in "\\PC{0,80}",
         ) {
             let clock = TestClock::new(datetime!(2026-01-01 00:00 UTC));
@@ -276,18 +260,7 @@ mod tests {
         }
 
         let accepted: Vec<&str> = BrandingKind::ALL.iter().map(|k| k.as_str()).collect();
-        assert_eq!(
-            accepted,
-            [
-                "logo",
-                "favicon",
-                "login_background",
-                "email_logo",
-                "og_default_image",
-                "avatar",
-                "hero",
-            ]
-        );
+        assert_eq!(accepted, ["logo", "favicon", "avatar"]);
         for kind in BrandingKind::ALL {
             let key = ObjectKey::parse(&format!("branding/{}/{OID}", kind.as_str())).unwrap();
             assert_eq!(key.namespace(), KeyNamespace::Branding(kind));
@@ -299,7 +272,8 @@ mod tests {
             "",
             "LOGO",
             "logo ",
-            "hero2",
+            "hero",
+            "login_background",
         ] {
             assert_rejected(&format!("branding/{unknown}/{OID}"));
         }

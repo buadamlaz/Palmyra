@@ -1,6 +1,6 @@
 # Expiry, cancellation and reaping (local uploads)
 
-M14-T06. TRANSFER_ENGINE §3.11 and §3.11.1 are the design; this page is the map for people changing the code.
+This page is the map for people changing the transfer reaper code.
 
 ## Where things live
 
@@ -9,10 +9,12 @@ M14-T06. TRANSFER_ENGINE §3.11 and §3.11.1 are the design; this page is the ma
 | `features/transfers/cancel.rs` | `Ending` (`Canceled` / `Expired`), `end_items`, `tombstone_placed`, `settle_session`, `settle_if_held`: the one wind-down used by user cancel and by the reaper |
 | `features/transfers/reaper.rs` | `ReaperContext`, `run_pass`, `ReapReport`, the windows and limits |
 | `features/transfers/reaper/schedule.rs` | the `tus.expire_stale` handler, the startup `ensure_scheduled`, continuation jobs |
-| `features/transfers/reaper/sessions.rs` | session expiry (T12) |
+| `features/transfers/reaper/sessions.rs` | session expiry |
 | `features/transfers/reaper/uploads.rs` | upload expiry (guards, item and quota settlement) |
 | `features/transfers/reaper/staging.rs` | physical staging removal and the `staging_removed_at` marker |
 | `features/transfers/reaper/retention.rs` | 7-day and 30-day row retention |
+| `features/transfers/reaper/idle.rs` | anonymous (reverse-share) uploads that go silent: files with no byte after `UNSTARTED_ITEM_TIMEOUT` (5 min) give their room back; direct-to-S3 files with parts are given up after `IDLE_ITEM_TIMEOUT` (30 min); a TUS file with bytes is never ended here |
+| `features/reverse_shares/reaper.rs` | receive-link upkeep run at the end of each pass: expired upload sessions, received files past retention, deleted links, old ended sessions |
 | `features/transfers/cleanup.rs` | keyset discovery pages |
 
 ## Windows
@@ -29,7 +31,7 @@ Expiry is `now >= expires_at` on the injected `Clock`.
 
 ## A pass
 
-`sessions → uploads → staging → retention`. Each phase reads keyset pages of 200 and stops at 1 000 candidates (`PASS_LIMIT`); a capped pass enqueues a continuation job (`<kind>:<bucket>:more:<n>`, at most `MAX_CONTINUATIONS` per bucket). One failing candidate is counted in `ReapReport::errors` and does not stop the pass; the handler returns an error afterwards so the job runtime retries it. The successor job is enqueued before the pass starts, so a failing run cannot end the chain.
+`sessions → uploads → staging → retention → idle`, then the reverse-share reaper (`reverse_shares::reaper::run_pass`, skipped while the process is stopping; a failure there is logged and retried next pass). Each phase reads keyset pages of 200 and stops at 1 000 candidates (`PASS_LIMIT`); a capped pass enqueues a continuation job (`<kind>:<bucket>:more:<n>`, at most `MAX_CONTINUATIONS` per bucket). One failing candidate is counted in `ReapReport::errors` and does not stop the pass; the handler returns an error afterwards so the job runtime retries it. The successor job is enqueued before the pass starts, so a failing run cannot end the chain.
 
 ## Guards (why a live upload is never destroyed)
 
@@ -47,7 +49,7 @@ Removal runs outside every transaction and only through `UploadId::parse(<tus_up
 
 ## S3
 
-Session expiry marks live multipart rows `abandoned` and leaves `bucket`, `object_key` and `s3_upload_id` untouched. The session reaper enqueues no abort job: the hourly abort sweep of M14-T09 (`s3.abort_abandoned_multipart`, [s3-multipart.md](./s3-multipart.md#reapers-and-restart-reconciliation-m14-t09)) finds every `abandoned` row through `ix_s3mp_abandoned` and aborts it by its recorded identity. Retention keeps a session that still has a multipart row; that row is deleted 7 days after its confirmed abort.
+Session expiry marks live multipart rows `abandoned` and leaves `bucket`, `object_key` and `s3_upload_id` untouched. The session reaper enqueues no abort job: the hourly abort sweep (`s3.abort_abandoned_multipart`, [s3-multipart.md](./s3-multipart.md#reapers-and-restart-reconciliation)) finds every `abandoned` row through `ix_s3mp_abandoned` and aborts it by its recorded identity. Retention keeps a session that still has a multipart row; that row is deleted 7 days after its confirmed abort.
 
 ## Audit
 

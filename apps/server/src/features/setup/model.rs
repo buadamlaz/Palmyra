@@ -115,15 +115,24 @@ pub struct SetupStatus {
     #[serde(skip_serializing_if = "Option::is_none")]
     #[schema(nullable = false, example = "https://files.example.com")]
     pub locked_public_url: Option<String>,
+    /// While setup is open: `setupCode` must be sent. The code is in the
+    /// server log (or `PALMYRA_SETUP_CODE`). Absent once setup is done.
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub setup_code_required: bool,
 }
 
 impl SetupStatus {
-    pub fn from_settings(settings: &AppSettings, locked_public_url: Option<&str>) -> Self {
+    pub fn from_settings(
+        settings: &AppSettings,
+        locked_public_url: Option<&str>,
+        setup_code_required: bool,
+    ) -> Self {
         if settings.setup_completed() {
             Self {
                 setup_completed: true,
                 password_min_length: None,
                 locked_public_url: None,
+                setup_code_required: false,
             }
         } else {
             Self {
@@ -132,6 +141,7 @@ impl SetupStatus {
                     AccountPasswordPolicy::from_settings(settings).min_length(),
                 ),
                 locked_public_url: locked_public_url.map(str::to_owned),
+                setup_code_required,
             }
         }
     }
@@ -156,6 +166,12 @@ pub struct SetupRequest {
     #[serde(default)]
     #[schema(example = "https://files.example.com")]
     pub public_url: Option<String>,
+    /// The one-time setup code from the server log (or `PALMYRA_SETUP_CODE`),
+    /// required while `setupCodeRequired` is `true`. Case, dashes and spaces
+    /// do not matter.
+    #[serde(default)]
+    #[schema(example = "ABCD-EFGH-JKLM")]
+    pub setup_code: Option<String>,
 }
 
 pub struct SetupInput {
@@ -168,6 +184,7 @@ pub struct SetupInput {
     pub locale: LocaleCode,
     /// Normalised to its origin.
     pub public_url: Option<String>,
+    pub setup_code: Option<Secret<String>>,
 }
 
 impl JsonRequest for SetupRequest {
@@ -180,6 +197,7 @@ impl JsonRequest for SetupRequest {
         JsonField::required("password", JsonKind::String),
         JsonField::required("locale", JsonKind::String),
         JsonField::optional("publicUrl", JsonKind::String),
+        JsonField::optional("setupCode", JsonKind::String),
     ];
 }
 
@@ -194,8 +212,10 @@ impl SetupInput {
             password,
             locale,
             public_url,
+            setup_code,
         } = request;
         let password = Secret::new(password);
+        let setup_code = setup_code.map(Secret::new);
         let mut invalid = Vec::new();
         let app_name = display_text(&app_name, "appName", &mut invalid);
         let first_name = display_text(&first_name, "firstName", &mut invalid);
@@ -227,6 +247,7 @@ impl SetupInput {
                 password,
                 locale,
                 public_url,
+                setup_code,
             }),
             _ => Err(SetupError::Invalid { fields: invalid }),
         }

@@ -17,8 +17,6 @@ pub struct NewOutboxRow<'a> {
     pub locale: LocaleCode,
     pub params_json: &'a str,
     pub batch_key: Option<&'a str>,
-    pub dedup_key: Option<&'a str>,
-    pub scheduled_at: Timestamp,
     pub created_at: Timestamp,
     pub sealed_token: Option<&'a SealedSecret>,
 }
@@ -27,8 +25,8 @@ const INSERT: &str = "INSERT INTO email_outbox
     (id, kind, to_email, to_name, locale, params_json, state, batch_key, dedup_key, attempts,
      max_attempts, last_error, scheduled_at, created_at, updated_at, sent_at,
      token_ciphertext, token_nonce, key_version)
-    VALUES (?1, ?2, ?3, ?4, ?5, ?6, 'pending', ?7, ?8, 0, ?9, NULL, ?10, ?11, ?11, NULL,
-            ?12, ?13, ?14)";
+    VALUES (?1, ?2, ?3, ?4, ?5, ?6, 'pending', ?7, NULL, 0, ?8, NULL, ?9, ?9, ?9, NULL,
+            ?10, ?11, ?12)";
 
 const LOAD: &str = "SELECT id, kind, to_email, to_name, locale, params_json, state, attempts,
                            max_attempts, last_error, token_ciphertext, token_nonce, key_version
@@ -81,9 +79,7 @@ pub async fn insert(tx: &mut WriteTx<'_>, row: &NewOutboxRow<'_>) -> Result<(), 
         .bind(row.locale.as_str())
         .bind(row.params_json)
         .bind(row.batch_key)
-        .bind(row.dedup_key)
         .bind(i64::from(MAX_DELIVERY_ATTEMPTS))
-        .bind(row.scheduled_at.to_string())
         .bind(row.created_at.to_string())
         .bind(ciphertext)
         .bind(nonce)

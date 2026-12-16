@@ -22,6 +22,7 @@ use crate::features::users::service::AccountPasswordPolicy;
 use crate::infra::crypto::password::hash_password;
 use crate::infra::db::{DbPools, WriteTx};
 
+use super::code::SetupCode;
 use super::error::SetupError;
 use super::model::{SetupInput, DEFAULT_APP_DESCRIPTION};
 use super::repo;
@@ -37,6 +38,8 @@ pub struct SetupService {
     /// `PALMYRA_BASE_URL`, when set: it fixes the public address, so setup
     /// neither asks for nor stores one.
     locked_public_url: Option<String>,
+    /// The code setup asks for while it is open; `None` asks for none.
+    setup_code: Option<SetupCode>,
 }
 
 pub struct CompletedSetup {
@@ -64,6 +67,7 @@ impl SetupService {
             settings,
             sessions,
             locked_public_url: None,
+            setup_code: None,
         }
     }
 
@@ -73,6 +77,17 @@ impl SetupService {
         self.locked_public_url =
             (base_url.source() == PublicBaseUrlSource::Configured).then(|| display(base_url.url()));
         self
+    }
+
+    /// Makes setup ask for `code`.
+    #[must_use]
+    pub fn with_setup_code(mut self, code: Option<SetupCode>) -> Self {
+        self.setup_code = code;
+        self
+    }
+
+    pub const fn setup_code_required(&self) -> bool {
+        self.setup_code.is_some()
     }
 
     pub fn locked_public_url(&self) -> Option<&str> {
@@ -92,6 +107,15 @@ impl SetupService {
         let current = self.settings.current();
         if current.setup_completed() {
             return Err(SetupError::AlreadyCompleted);
+        }
+        if let Some(code) = &self.setup_code {
+            let typed = input.setup_code.as_ref().map(Secret::expose_secret);
+            if !typed.is_some_and(|typed| code.matches(typed)) {
+                tracing::warn!(
+                    "first-run setup refused: the setup code is missing or wrong (it is in the server log)"
+                );
+                return Err(SetupError::CodeInvalid);
+            }
         }
         AccountPasswordPolicy::from_settings(&current).check(input.password.expose_secret())?;
         drop(current);

@@ -1,6 +1,6 @@
 # TUS protocol surface (local uploads)
 
-Introduced in M14-T03 and completed by M14-T04; M14-T05 connects it to finalization (`finalization.md`). It implements TRANSFER_ENGINE §3.1 to §3.9 and API_DESIGN §2.15.1: capability discovery, resource creation with `creation-with-upload`, offset discovery, the streaming `PATCH`, termination, the two-layer lease and offset reconciliation for the `local` provider. Reapers (M14-T06), S3 multipart and the anonymous Reverse Share mount (M20) are not part of it.
+The TUS adapter for the `local` provider: capability discovery, resource creation with `creation-with-upload`, offset discovery, the streaming `PATCH`, termination, the two-layer lease and offset reconciliation. A completed upload goes to [finalization](./finalization.md); expiry is the [transfer reaper](./transfer-reaper.md). The same adapter also serves anonymous reverse-share uploads at `/api/v1/public/reverse-shares/{alias}/uploads/tus`.
 
 | Artefact | Location |
 |---|---|
@@ -34,7 +34,7 @@ When the body fills `Upload-Length` the row is `in_progress` with `upload_offset
 
 The request runs in this order inside one spawned task (so a client that disconnects still persists its offset and releases its lease):
 
-1. a `TUS_PATCH_CONCURRENCY = 64` permit, waited for at most `PERMIT_WAIT` (5 s), otherwise `503 TRANSFER_BACKPRESSURE` with `Retry-After`;
+1. a `TusLimits::PATCH_CONCURRENCY = 64` permit (`tus/append.rs`), waited for at most `PERMIT_WAIT` (5 s), otherwise `503 TRANSFER_BACKPRESSURE` with `Retry-After`;
 2. the in-process per-upload lock (`lease.rs`), taken with `try_lock`: a second writer in this process is `423 UPLOAD_LOCKED` at no database cost; entries are removed when the last reference drops;
 3. the database lease: one `BEGIN IMMEDIATE` conditional `UPDATE` that proves the owner, a live `created`/`in_progress` upload, a `uploading` item, a live session and a free or expired lease (`locked_by IS NULL OR lock_expires_at <= now`), sets `locked_by`/`lock_expires_at` (60 s) and extends `expires_at`. A request never takes over a holder that has not expired, whatever its instance id. After a crash the lease is released by the startup reconciliation instead (see *Startup recovery* below), so the first `PATCH` does not wait for the 60 s lease;
 4. reconciliation (`reconcile.rs`): `authoritative = min(recorded, fstat(blob))` and an unconditional `ftruncate` to it, then a downward correction of a phantom offset in a short transaction, before any byte is accepted. `HEAD` computes the same minimum and never writes;

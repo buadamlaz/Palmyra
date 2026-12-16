@@ -13,7 +13,7 @@ pub use model::{
     PreparedMfaChallenge, PreparedSessionCredentials, RevokedReason, SessionClient, SessionItem,
     SessionRestriction, SessionSummary,
 };
-pub use prune::register_jobs;
+pub use prune::{ensure_scheduled as ensure_prune_scheduled, register_jobs};
 #[cfg(test)]
 pub use prune::{prune_step, PruneStep};
 pub use service::SessionService;

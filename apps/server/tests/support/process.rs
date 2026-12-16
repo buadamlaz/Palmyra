@@ -147,7 +147,8 @@ pub fn palmyra_command(data_dir: &Path, port: u16) -> Command {
         .env("PALMYRA_HOST", "127.0.0.1")
         .env("PALMYRA_PORT", port.to_string())
         .env("PALMYRA_BASE_URL", format!("http://127.0.0.1:{port}/"))
-        .env("PALMYRA_LOG_FORMAT", "json");
+        .env("PALMYRA_LOG_FORMAT", "json")
+        .env("PALMYRA_SETUP_CODE", super::client::SETUP_CODE);
     command
 }
 

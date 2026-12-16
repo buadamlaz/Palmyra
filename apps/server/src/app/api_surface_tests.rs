@@ -1367,9 +1367,9 @@ fn it_openapi_admin_settings_routes_declare_typed_contracts() {
     assert_eq!(
         network_view,
         [
+            "allowedIps",
+            "allowedIpsLocked",
             "effectivePublicUrl",
-            "lanAccessEnabled",
-            "lanAccessLocked",
             "lanHostnames",
             "publicUrl",
             "publicUrlLocked",

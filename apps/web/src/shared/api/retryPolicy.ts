@@ -80,6 +80,7 @@ export const RETRY_CLASS: Readonly<Record<ErrorCode, RetryClass>> = {
   BATCH_DELETE_FAILED: "never",
   FEATURE_UNAVAILABLE_SMTP: "never",
   SETUP_ALREADY_COMPLETED: "never",
+  SETUP_CODE_INVALID: "never",
   USER_EMAIL_TAKEN: "never",
   USER_USERNAME_TAKEN: "never",
   USER_NOT_FOUND: "never",

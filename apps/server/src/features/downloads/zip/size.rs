@@ -102,6 +102,7 @@ impl ArchiveSizer {
     }
 }
 
+#[cfg(test)]
 pub fn archive_size(
     shapes: impl IntoIterator<Item = EntryShape>,
 ) -> Result<ArchiveSummary, SizeError> {

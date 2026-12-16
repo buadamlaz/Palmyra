@@ -407,12 +407,12 @@
       "title": "Dış adres",
       "description": "Linklerin oluşturulduğu adres ve yerel ağdan erişim.",
       "publicUrl": "Dış adres",
-      "publicUrlHint": "Paylaşım, e-posta ve SSO linkleri bu adresle oluşturulur. Yerel ağdan erişim çalışmaya devam eder.",
+      "publicUrlHint": "Paylaşım, e-posta ve SSO linkleri bu adresle oluşturulur.",
       "lockedHint": "Sunucu ortamındaki PALMYRA_BASE_URL ile belirlenir.",
       "proxyHint": "Cloudflare Tunnel veya ters proxy arkasında özgün Host başlığını koruyun ve PALMYRA_TRUST_PROXY değerini proxy'nin adresine ayarlayın.",
-      "lanAccess": "Yerel ağ erişimi",
-      "lanAccessHint": "Özel IP adresleri otomatik olarak kabul edilir. Yerel bağlantılar şifrelenmemiş http kullanabilir.",
-      "lanLockedHint": "Sunucu ortamındaki PALMYRA_LAN_ACCESS ile belirlenir.",
+      "allowedIps": "İzin verilen IP adresleri",
+      "allowedIpsHint": "Palmyra'nın açılabileceği IP adresleri ve ağlar, örneğin 192.168.1.0/24 ya da bir Tailscale ağı. Boş bırakılırsa her adrese izin verilir. Yerel bağlantılar şifrelenmemiş http kullanabilir.",
+      "allowedIpsLocked": "Sunucu ortamındaki PALMYRA_ALLOWED_IPS ile belirlenir.",
       "lanHostnames": "Ek yerel adlar",
       "lanHostnamesHint": "Ağınızda bu sunucuya ulaşan palmyra.lan gibi adlar. En fazla 10.",
       "lanHostnamesForeign": "Tipik bir yerel ad değil: {{names}}. Yalnızca DNS'ini sizin ya da ağınızın kontrol ettiği adları ekleyin; diğer adlarda DNS rebinding koruması devre dışı kalır.",
@@ -421,8 +421,8 @@
       "confirm": {
         "title": "Bu adres çalışmayacak",
         "publicBody": "Şu an {{origin}} adresinden bağlısınız. Kaydettikten sonra bu adres açılmaz. Bu adresle paylaşılmış linkler çalışmaz; devam eden yüklemeler ve yarım kalan SSO girişleri kesilir.",
-        "localBody": "Şu an {{origin}} adresinden bağlısınız. Kaydettikten sonra bu adres açılmaz. Palmyra'ya dış adresten ({{publicUrl}}) ulaşabilirsiniz. Erişiminiz kesilirse sunucu ortamına PALMYRA_LAN_ACCESS=on ekleyip yeniden başlatın (kurtarma rehberine bakın).",
-        "localBodyNoPublic": "Şu an {{origin}} adresinden bağlısınız. Kaydettikten sonra bu adres açılmaz. Erişiminiz kesilirse sunucu ortamına PALMYRA_LAN_ACCESS=on ekleyip yeniden başlatın (kurtarma rehberine bakın).",
+        "localBody": "Şu an {{origin}} adresinden bağlısınız. Kaydettikten sonra bu adres açılmaz. Palmyra'ya dış adresten ({{publicUrl}}) ulaşabilirsiniz. Erişiminiz kesilirse sunucu ortamına PALMYRA_ALLOWED_IPS=0.0.0.0/0 ekleyip yeniden başlatın (kurtarma rehberine bakın).",
+        "localBodyNoPublic": "Şu an {{origin}} adresinden bağlısınız. Kaydettikten sonra bu adres açılmaz. Erişiminiz kesilirse sunucu ortamına PALMYRA_ALLOWED_IPS=0.0.0.0/0 ekleyip yeniden başlatın (kurtarma rehberine bakın).",
         "ok": "Yine de kaydet"
       }
     },
@@ -834,7 +834,7 @@
       "title": "Yedekleri güvende tutun ve geri yükleme",
       "contents": "Yedek, veritabanındaki gizli bilgileri (iki adımlı doğrulama, SMTP ve giriş sağlayıcı sırları) açan sunucu anahtarını içerir. Bir parola gibi saklayın.",
       "steps": "Geri yüklemek için: Palmyra'yı durdurun, ZIP'teki palmyra.db ve instance.key dosyalarını veri klasörüne koyun, oradaki palmyra.db-wal ve palmyra.db-shm dosyalarını silin, sonra Palmyra'yı başlatın.",
-      "storage": "Yüklenen dosyalar yedeğe dahil değildir: depolama klasörünü (veya S3 bucket'ını) ayrıca yedekleyin."
+      "storage": "Yüklenen dosyalar yedeğe dahil değildir: dosya klasörünü (/files) (veya S3 bucket'ını) ayrıca yedekleyin."
     },
     "delete": {
       "title": "Yedeği sil",

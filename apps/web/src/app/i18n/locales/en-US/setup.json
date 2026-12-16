@@ -3,6 +3,8 @@
   "description": "Name this instance and create the first administrator account.",
   "instanceSection": "Instance",
   "accountSection": "Administrator account",
+  "setupCode": "Setup code",
+  "setupCodeHint": "Shown in the server log.",
   "appName": "Instance name",
   "locale": "Language",
   "localeHelp": "Becomes the default language for this instance and for your account. You can change each one later.",

@@ -1,6 +1,6 @@
 # Transfer sessions (control plane)
 
-Introduced in M14-T02. It implements the authenticated My Files control plane of TRANSFER_ENGINE §2, §6 and §7 and API_DESIGN §2.15: sessions, admission, the durable state machine, cancel, close and retry. It moves no bytes. TUS (see `tus.md` for the protocol surface), the local finalization engine (M14-T05, see `finalization.md`) and S3 multipart (M14-T07, see `s3-multipart.md`) attach to it.
+The authenticated My Files control plane: sessions, admission, the durable state machine, cancel, close and retry. It moves no bytes. TUS ([tus.md](./tus.md)), finalization ([finalization.md](./finalization.md)) and S3 multipart ([s3-multipart.md](./s3-multipart.md)) attach to it.
 
 | Artefact | Location |
 |---|---|
@@ -23,7 +23,7 @@ The statement count does not grow with the file count: items are inserted 200 pe
 
 ## State machine
 
-`state.rs` is the single authority. `session_transition` and `item_transition` encode T1 to T13 of TRANSFER_ENGINE §2.4, including which repeats are idempotent (`Unchanged`) and which transitions are refused. A refusal is `TRANSFER_SESSION_STATE_INVALID` (409). `TRANSFER_SESSION_EXPIRED` (410) is returned only for a session still in a live state whose `expires_at` has passed; a session the reaper already expired is terminal. Reading never changes a session.
+`state.rs` is the single authority. `session_transition` and `item_transition` encode every session and item transition, including which repeats are idempotent (`Unchanged`) and which transitions are refused. A refusal is `TRANSFER_SESSION_STATE_INVALID` (409). `TRANSFER_SESSION_EXPIRED` (410) is returned only for a session still in a live state whose `expires_at` has passed; a session the reaper already expired is terminal. Reading never changes a session.
 
 An item's durable `pending` is spelled `created` on the wire. Client-only states (`queued`, `preparing`, `paused`, `resumable`) are rejected as filters.
 
@@ -33,7 +33,7 @@ Each item receives `final_object_id` and `final_object_key` at admission. No `st
 
 ## Session TTL
 
-A session lives `created_at + 7 days` (TRANSFER_ENGINE §3.11) and its hold carries the same expiry. The 24 h TUS upload TTL is a different clock owned by the TUS adapter. The control plane never extends a session; activity refresh belongs to the adapters and may not pass the 7-day bound.
+A session lives `created_at + 7 days` and its hold carries the same expiry. The 24 h TUS upload TTL is a different clock owned by the TUS adapter. The control plane never extends a session; activity refresh belongs to the adapters and may not pass the 7-day bound.
 
 ## Reservation shares
 
@@ -41,7 +41,7 @@ A session lives `created_at + 7 days` (TRANSFER_ENGINE §3.11) and its hold carr
 |---|---|
 | Known size | the size |
 | Unknown size, finite maximum | `min(admin maximum, provider maximum)` |
-| Unknown size, Unlimited maximum | `0` (the running check of TRANSFER_ENGINE §7.4 guards it) |
+| Unknown size, Unlimited maximum | `0` (the running size check during upload guards it) |
 
 The session hold equals the sum of the shares of items that are `pending`, `uploading`, `finalizing` or `failed`. Totals are checked 64-bit sums limited to `9007199254740991`.
 
@@ -52,8 +52,8 @@ Cancel marks unfinished items `canceled`, marks any live `tus_uploads` row `term
 ### Cleanup contract for the adapters
 
 - A placed object goes through the existing deletion lifecycle: `storage_objects` (tombstoned) plus `file_deletion_queue` plus a `storage.delete_blob` job, which a registered handler runs after the one-hour grace. A resource that never reached `placing` gets no object row.
-- Session cancel and expiry enqueue no `s3.abort_abandoned_multipart` job; the M14-T09 abort sweep discovers the rows. The durable contract is the row: the provider identity is untouched, the state stays `abandoned` (multipart) or `terminated` (TUS) until cleanup succeeds, and the foreign keys from `transfer_session_files` are `RESTRICT`, so retention cannot drop a session that still awaits cleanup.
-- `features/transfers/cleanup.rs` is the discovery contract: `abandoned_multipart_page` and `terminated_tus_page` page by `id` (at most 1 000 rows), served by the partial indexes of migration `0008`. The M14-T09 abort sweep aborts what the first returns. The reaper of M14-T06 removes staging for every terminal TUS row (`completed`, `terminated`, `expired`) through `tus_staging_page`, served by `ix_tus_uploads_cleanup` of migration `0009`; a row leaves that list only when `staging_removed_at` is set after a successful removal. See [transfer-reaper.md](./transfer-reaper.md).
+- Session cancel and expiry enqueue no `s3.abort_abandoned_multipart` job; the S3 abort sweep discovers the rows. The durable contract is the row: the provider identity is untouched, the state stays `abandoned` (multipart) or `terminated` (TUS) until cleanup succeeds, and the foreign keys from `transfer_session_files` are `RESTRICT`, so retention cannot drop a session that still awaits cleanup.
+- `features/transfers/cleanup.rs` is the discovery contract: `abandoned_multipart_page` and `terminated_tus_page` page by `id` (at most 1 000 rows), served by the partial indexes of migration `0008`. The S3 abort sweep aborts what the first returns. The transfer reaper removes staging for every terminal TUS row (`completed`, `terminated`, `expired`) through `tus_staging_page`, served by `ix_tus_uploads_cleanup` of migration `0009`; a row leaves that list only when `staging_removed_at` is set after a successful removal. See [transfer-reaper.md](./transfer-reaper.md).
 - Repeating a cancel changes zero rows. The rows, their identity and the tombstone survive a restart (`it_transfer_cancel_keeps_every_protocol_row_discoverable_for_cleanup`).
 
 ## Replay envelope
@@ -73,7 +73,7 @@ The first response and every replay are rendered by the same `ReplayEnvelope`, s
 
 ## Advisory metadata and audit
 
-`declaredContentType` is validated for shape and not stored. The TUS adapter receives the same hint as `Upload-Metadata` `filetype`. Neither is used: the stored type comes from the file name's extension alone and the bytes are never read for it, so durable persistence is not needed. Transfer lifecycle audit: `FILE_UPLOADED` (M14-T05), `TRANSFER_CANCELED` (in the owner's cancel transaction) and `TRANSFER_EXPIRED` (system actor, enqueued after the reaper's transaction); see [transfer-reaper.md](./transfer-reaper.md#audit).
+`declaredContentType` is validated for shape and not stored. The TUS adapter receives the same hint as `Upload-Metadata` `filetype`. Neither is used: the stored type comes from the file name's extension alone and the bytes are never read for it, so durable persistence is not needed. Transfer lifecycle audit: `FILE_UPLOADED` (at finalization), `TRANSFER_CANCELED` (in the owner's cancel transaction) and `TRANSFER_EXPIRED` (system actor, enqueued after the reaper's transaction); see [transfer-reaper.md](./transfer-reaper.md#audit).
 
 ## Client keys
 
@@ -89,10 +89,10 @@ The target folder is fixed at admission. Finalization resolves `target_folder_id
 
 `client_file_key` is the wire `clientId`, stored verbatim and unique within the session. The whole set is admitted against quota once (`it_directory_tree_quota_whole_batch`).
 
-A failed item no longer strands the rest of the tree. The item keeps its own `failed` state and error; the session becomes `failed` only once nothing is `pending`, `uploading` or `finalizing` (`repo::failure_move`, shared by the finalizer, `fail_item` and the S3 lost-multipart reaper), so pending siblings still start and open ones keep sending in the same session. When the last live item completes while a failed one remains, the finalizer moves the session to `failed` as the aggregate and the reservation stays `held` for retryable shares; the owner then retries, closes (`POST …/complete`) or cancels. Completed files, quota charges and `FILE_UPLOADED` events are never repeated (`it_directory_tree_failed_item_does_not_strand_a_pending_sibling`, `it_directory_tree_failed_item_does_not_stop_an_uploading_sibling`, and the MinIO variant `it_e2e_fixture_directory_tree_s3_failed_item_does_not_strand_siblings`).
+A failed item does not strand the rest of the tree. The item keeps its own `failed` state and error; the session becomes `failed` only once nothing is `pending`, `uploading` or `finalizing` (`repo::failure_move`, shared by the finalizer, `fail_item` and the S3 lost-multipart reaper), so pending siblings still start and open ones keep sending in the same session. When the last live item completes while a failed one remains, the finalizer moves the session to `failed` as the aggregate and the reservation stays `held` for retryable shares; the owner then retries, closes (`POST …/complete`) or cancels. Completed files, quota charges and `FILE_UPLOADED` events are never repeated (`it_directory_tree_failed_item_does_not_strand_a_pending_sibling`, `it_directory_tree_failed_item_does_not_stop_an_uploading_sibling`, and the MinIO variant `it_e2e_fixture_directory_tree_s3_failed_item_does_not_strand_siblings`).
 
 `transfer_session_files.relative_path` is checked for a `..` segment (exactly `..`), not a `..` substring, since migration `0010`: `versions..old/file.txt` and `project...backup/readme.md` are valid, `../x`, `a/../b` and `a/..` are refused at the schema as well as by the parser (`it_directory_tree_double_dot_components_are_valid_and_persisted`, `it_migrate_relative_path_exact_dot_segments_rebuilds_transfer_tables_without_loss`).
 
 Failure classification, the durable `error` of items and sessions, the request-id rules and the retry classes live in [transfer-errors.md](transfer-errors.md).
 
-The folder picker, directory drag-and-drop and Transfer Center UI are frontend milestones.
+In the web app, `apps/web/src/shared/upload/UploadPicker.tsx` offers a file picker and a folder picker (`webkitdirectory`), and `pick.ts` also reads dropped directories; both send the folder structure as `relativePath`.

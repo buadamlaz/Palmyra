@@ -16,7 +16,7 @@ afterEach(() => {
 
 const network = () => screen.getByTestId("settings-network");
 const urlField = () => within(network()).getByLabelText<HTMLInputElement>("Public URL");
-const lanSwitch = () => within(network()).getByRole("switch", { name: "Local network access" });
+const ipsField = () => within(network()).getByRole("combobox", { name: "Allowed IP addresses" });
 const saveButton = () => within(network()).getByRole("button", { name: "Save changes" });
 
 async function openNetwork(options: Parameters<typeof renderAdmin>[1] = {}) {
@@ -41,11 +41,9 @@ describe("public address settings", () => {
     expect(urlField().value).toBe("");
     expect(urlField().disabled).toBe(false);
     expect(
-      within(network()).getByText(
-        "Share, email and SSO links are built with this address. Local network access keeps working.",
-      ),
+      within(network()).getByText("Share, email and SSO links are built with this address."),
     ).toBeDefined();
-    expect(lanSwitch()).toHaveProperty("ariaChecked", "true");
+    expect(ipsField()).toHaveProperty("disabled", false);
     expect(within(network()).getByRole("combobox", { name: "Extra local names" })).toBeDefined();
     expect(within(network()).queryByTestId("network-proxy-hint")).toBeNull();
     expect(saveButton()).toHaveProperty("disabled", true);
@@ -67,11 +65,11 @@ describe("public address settings", () => {
     ).toBeDefined();
     expect(within(network()).getByTestId("network-proxy-hint")).toBeDefined();
 
-    await user.click(lanSwitch());
+    await user.type(ipsField(), "100.100.53.0/24,");
     await user.click(saveButton());
 
     expect(await within(network()).findByText("Settings saved.")).toBeDefined();
-    expect(state.settingsPatches.network).toEqual([{ lanAccessEnabled: false }]);
+    expect(state.settingsPatches.network).toEqual([{ allowedIps: ["100.100.53.0/24"] }]);
   });
 
   test("saving the address goes through recent authentication and replays once", async () => {
@@ -181,36 +179,40 @@ describe("public address settings", () => {
     expect(await within(network()).findByText("Must be at most 10.")).toBeDefined();
   });
 
-  test("turning local access off hides the extra names and sends only the switch", async () => {
+  test("limiting the IP addresses keeps the extra names and sends only the list", async () => {
     const { state, user } = await openNetwork({
       settings: withNetwork({ lanHostnames: ["palmyra.lan"] }),
     });
 
     expect(within(network()).getByText("palmyra.lan")).toBeDefined();
-    await user.click(lanSwitch());
-    expect(within(network()).queryByRole("combobox", { name: "Extra local names" })).toBeNull();
+    await user.type(ipsField(), "100.100.53.0/24,");
+    expect(within(network()).getByRole("combobox", { name: "Extra local names" })).toBeDefined();
     await user.click(saveButton());
 
     expect(await within(network()).findByText("Settings saved.")).toBeDefined();
-    expect(state.settingsPatches.network).toEqual([{ lanAccessEnabled: false }]);
+    expect(state.settingsPatches.network).toEqual([{ allowedIps: ["100.100.53.0/24"] }]);
   });
 
-  test("local access set by the environment is read-only with its own hint", async () => {
+  test("allowed addresses set by the environment are read-only with their own hint", async () => {
     await openNetwork({
-      settings: withNetwork({ lanAccessLocked: true, lanAccessEnabled: true }),
+      settings: withNetwork({ allowedIpsLocked: true, allowedIps: ["192.168.1.0/24"] }),
     });
 
-    expect(lanSwitch()).toHaveProperty("disabled", true);
-    expect(lanSwitch()).toHaveProperty("ariaChecked", "true");
+    expect(ipsField()).toHaveProperty("disabled", true);
+    expect(within(network()).getByText("192.168.1.0/24")).toBeDefined();
     expect(
-      within(network()).getByText("Set by PALMYRA_LAN_ACCESS in the server environment."),
+      within(network()).getByText("Set by PALMYRA_ALLOWED_IPS in the server environment."),
     ).toBeDefined();
-    expect(
-      within(network()).queryByText(
-        "Private IP addresses are accepted automatically. Local connections may use plain http.",
-      ),
-    ).toBeNull();
     expect(saveButton()).toHaveProperty("disabled", true);
+  });
+
+  test("a malformed network is refused before saving", async () => {
+    const { state, user } = await openNetwork();
+
+    await user.type(ipsField(), "192.168.1.0/33,");
+    await user.click(saveButton());
+    expect(await within(network()).findByText("This value isn't valid.")).toBeDefined();
+    expect(state.settingsPatches.network).toBeUndefined();
   });
 
   test("an IP literal is refused as an extra local name", async () => {

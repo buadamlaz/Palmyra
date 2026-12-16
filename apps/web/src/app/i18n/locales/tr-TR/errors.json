@@ -35,6 +35,7 @@
     "batchTooLarge": "Aynı anda çok fazla öğe seçildi. Daha az öğe seçip tekrar deneyin.",
     "emailUnavailable": "Bu sunucuda e-posta yapılandırılmadığından bu işlem kullanılamıyor. Yöneticinize başvurun.",
     "setupCompleted": "Bu Palmyra sunucusu zaten kurulmuş.",
+    "setupCodeInvalid": "Kurulum kodu yanlış. Kodu sunucu günlüğünde bulabilirsiniz, örneğin docker logs palmyra ile.",
     "sessionEnded": "Oturumunuz sona erdi. Devam etmek için tekrar oturum açın.",
     "invalidCredentials": "Oturum açma bilgileri hatalı. Kontrol edip tekrar deneyin.",
     "accountLocked": "Çok fazla başarısız denemeden sonra oturum açma geçici olarak kilitlendi. Daha sonra tekrar deneyin.",

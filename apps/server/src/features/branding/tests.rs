@@ -627,9 +627,6 @@ fn unit_manifest_content_type_is_the_web_app_manifest_type() {
 
 const LOGO_PNG: &[u8] = include_bytes!("../../../../web/public/branding/logo.png");
 const FAVICON_PNG: &[u8] = include_bytes!("../../../../web/public/branding/favicon.png");
-const LOGIN_BACKGROUND_PNG: &[u8] =
-    include_bytes!("../../../../web/public/branding/login-background.png");
-const OG_IMAGE_PNG: &[u8] = include_bytes!("../../../../web/public/branding/og-image.png");
 const PNG_SIGNATURE: &[u8] = b"\x89PNG\r\n\x1a\n";
 const SHARED_CACHE: &str = "public, max-age=300";
 
@@ -659,8 +656,6 @@ fn all_disabled() -> AppSettings {
     let mut settings = AppSettings::defaults();
     settings.branding.logo_mode = AssetMode::Disabled;
     settings.branding.favicon_mode = AssetMode::Disabled;
-    settings.branding.login_background_mode = AssetMode::Disabled;
-    settings.branding.og_image_mode = AssetMode::Disabled;
     settings
 }
 
@@ -676,21 +671,11 @@ fn unit_branding_fresh_install_resolution() {
         resolve(branding, BrandingAsset::Favicon),
         AssetResolution::Bundled(BundledAsset::Favicon)
     );
-    assert_eq!(
-        resolve(branding, BrandingAsset::LoginBackground),
-        AssetResolution::Bundled(BundledAsset::LoginBackground)
-    );
-    assert_eq!(
-        resolve(branding, BrandingAsset::OgImage),
-        AssetResolution::Bundled(BundledAsset::OgImage)
-    );
 }
 
 #[rstest]
 #[case::logo(BrandingAsset::Logo)]
 #[case::favicon(BrandingAsset::Favicon)]
-#[case::login_background(BrandingAsset::LoginBackground)]
-#[case::og_image(BrandingAsset::OgImage)]
 fn unit_branding_main_asset_mode_resolution(#[case] asset: BrandingAsset) {
     for (mode, expected) in [
         (AssetMode::Custom, AssetResolution::Custom(asset)),
@@ -701,8 +686,6 @@ fn unit_branding_main_asset_mode_resolution(#[case] asset: BrandingAsset) {
         match asset {
             BrandingAsset::Logo => branding.logo_mode = mode,
             BrandingAsset::Favicon => branding.favicon_mode = mode,
-            BrandingAsset::LoginBackground => branding.login_background_mode = mode,
-            BrandingAsset::OgImage => branding.og_image_mode = mode,
         }
         assert_eq!(resolve(&settings.branding, asset), expected, "{mode:?}");
         assert_eq!(
@@ -715,10 +698,7 @@ fn unit_branding_main_asset_mode_resolution(#[case] asset: BrandingAsset) {
 #[test]
 fn unit_branding_asset_segments_are_the_public_contract() {
     let segments: Vec<&str> = BrandingAsset::ALL.iter().map(|a| a.segment()).collect();
-    assert_eq!(
-        segments,
-        ["logo", "favicon", "login-background", "og-image",]
-    );
+    assert_eq!(segments, ["logo", "favicon"]);
     for asset in BrandingAsset::ALL {
         assert_eq!(BrandingAsset::from_segment(asset.segment()), Some(asset));
         assert_eq!(
@@ -732,7 +712,9 @@ fn unit_branding_asset_segments_are_the_public_contract() {
         "Logo",
         "logo.png",
         "og_image",
+        "og-image",
         "login_background",
+        "login-background",
         "email_logo",
         "avatar",
         "hero",
@@ -742,10 +724,7 @@ fn unit_branding_asset_segments_are_the_public_contract() {
         assert_eq!(BrandingAsset::from_segment(rejected), None, "{rejected:?}");
     }
     let kinds: Vec<&str> = BrandingAsset::ALL.iter().map(|a| a.kind()).collect();
-    assert_eq!(
-        kinds,
-        ["logo", "favicon", "login_background", "og_default_image",]
-    );
+    assert_eq!(kinds, ["logo", "favicon"]);
 }
 
 #[test]
@@ -753,13 +732,6 @@ fn unit_bundled_defaults_are_local_rasters_within_contract_geometry() {
     for (asset, file, max_edge, exact) in [
         (BundledAsset::Logo, LOGO_PNG, 512, None),
         (BundledAsset::Favicon, FAVICON_PNG, 512, Some((512, 512))),
-        (
-            BundledAsset::LoginBackground,
-            LOGIN_BACKGROUND_PNG,
-            2560,
-            None,
-        ),
-        (BundledAsset::OgImage, OG_IMAGE_PNG, 1200, Some((1200, 630))),
     ] {
         let loaded = asset.load().unwrap();
         assert_eq!(loaded.bytes.as_ref(), file, "{asset:?}");
@@ -784,12 +756,7 @@ fn unit_bundled_defaults_are_local_rasters_within_contract_geometry() {
 #[tokio::test]
 async fn it_public_branding_defaults_served() {
     let dist = built_dist();
-    for (segment, file) in [
-        ("logo", LOGO_PNG),
-        ("favicon", FAVICON_PNG),
-        ("login-background", LOGIN_BACKGROUND_PNG),
-        ("og-image", OG_IMAGE_PNG),
-    ] {
+    for (segment, file) in [("logo", LOGO_PNG), ("favicon", FAVICON_PNG)] {
         let path = format!("/api/v1/public/branding/{segment}");
         let fetched = send(app(&dist, &[]), branding_get(&path, &[])).await;
         assert_eq!(fetched.status, StatusCode::OK, "{segment}");
@@ -871,7 +838,7 @@ async fn it_public_branding_is_identical_for_every_visitor() {
 #[tokio::test]
 async fn it_public_branding_disabled_404() {
     let dist = built_dist();
-    for segment in ["logo", "favicon", "login-background", "og-image"] {
+    for segment in ["logo", "favicon"] {
         let path = format!("/api/v1/public/branding/{segment}");
         let fetched = send(
             app_with_settings(&dist, &[], all_disabled(), None),
@@ -900,6 +867,8 @@ async fn it_public_branding_unknown_asset_404() {
         "LOGO",
         "logo.png",
         "og_image",
+        "og-image",
+        "login-background",
         "avatar",
         "hero",
         "branding%2Flogo%2F0192",

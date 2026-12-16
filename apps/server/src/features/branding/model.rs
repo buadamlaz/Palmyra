@@ -9,17 +9,10 @@ pub const FRESH_INSTALL_PRIMARY_COLOR: &str = "#22812a";
 pub enum BrandingAsset {
     Logo,
     Favicon,
-    LoginBackground,
-    OgImage,
 }
 
 impl BrandingAsset {
-    pub const ALL: [Self; 4] = [
-        Self::Logo,
-        Self::Favicon,
-        Self::LoginBackground,
-        Self::OgImage,
-    ];
+    pub const ALL: [Self; 2] = [Self::Logo, Self::Favicon];
 
     pub fn from_segment(segment: &str) -> Option<Self> {
         Self::ALL
@@ -31,8 +24,6 @@ impl BrandingAsset {
         match self {
             Self::Logo => "logo",
             Self::Favicon => "favicon",
-            Self::LoginBackground => "login-background",
-            Self::OgImage => "og-image",
         }
     }
 
@@ -40,8 +31,6 @@ impl BrandingAsset {
         match self {
             Self::Logo => "logo",
             Self::Favicon => "favicon",
-            Self::LoginBackground => "login_background",
-            Self::OgImage => "og_default_image",
         }
     }
 
@@ -49,8 +38,6 @@ impl BrandingAsset {
         match self {
             Self::Logo => "/api/v1/public/branding/logo",
             Self::Favicon => "/api/v1/public/branding/favicon",
-            Self::LoginBackground => "/api/v1/public/branding/login-background",
-            Self::OgImage => "/api/v1/public/branding/og-image",
         }
     }
 }
@@ -59,8 +46,6 @@ impl BrandingAsset {
 pub enum BundledAsset {
     Logo,
     Favicon,
-    LoginBackground,
-    OgImage,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

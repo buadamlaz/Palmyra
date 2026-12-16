@@ -1,12 +1,13 @@
 # Authenticated single-file download
 
-Introduced in M15-T01. It implements API_DESIGN §2.16 (`GET /api/v1/files/{id}/content`), STORAGE_DESIGN §3.6 and §4.5, ADR 0004 §7, ADR 0007 and ADR 0008 for My Files. It is the streaming foundation that the archive stream (M15-T04) reuses.
+`GET /api/v1/files/{id}/content` streams one of the caller's files (My Files). The ZIP archives reuse the same streaming code.
 
 | Artefact | Location |
 |---|---|
 | Module | `apps/server/src/features/downloads/{routes,service,model,error,stream}.rs` |
-| Range and validator logic | `apps/server/src/domain/http_range.rs` (M07-T12, unchanged except `format_http_date`) |
-| Header builder | `apps/server/src/domain/content_disposition.rs` (M07-T12, reused) |
+| Archives | `features/downloads/{archive,owner_archive,walk}.rs` and the ZIP writer in `features/downloads/zip/` |
+| Range and validator logic | `apps/server/src/domain/http_range.rs` |
+| Header builder | `apps/server/src/domain/content_disposition.rs` |
 | Sealed grant | `GrantContext::after_authorization()` in `apps/server/src/storage/provider/grant.rs` |
 | Unit tests | `features/downloads/tests.rs`, `domain/http_range.rs` |
 | Process tests (real `palmyra`, TCP) | `tests/it_download_local_process.rs`; `tests/it_download_s3_process.rs` (real MinIO); `tests/it_download_s3_proxy_process.rs` (feature `e2e-fixture`, real MinIO) |
@@ -14,7 +15,7 @@ Introduced in M15-T01. It implements API_DESIGN §2.16 (`GET /api/v1/files/{id}/
 ## Order of operations
 
 1. Authenticate (`authenticated`, `rl.transfer.data`).
-2. Parse the id. A malformed id is `404 FILE_NOT_FOUND`. The route reads no query parameter: query members, including a `disposition` left over from older clients, are ignored and never reach storage.
+2. Parse the id. A malformed id is `404 FILE_NOT_FOUND`. The route reads no query parameter: any query is ignored and never reaches storage.
 3. Resolve the file through one owner-scoped read: `files` joined to `storage_objects` where `owner_id` is the caller, the folder is not hidden by a deleting ancestor and `storage_objects.state = 'active'`. No row is `404 FILE_NOT_FOUND`, identical for unknown, foreign, deleted and mid-deletion files.
 4. Check that `storage_objects.provider` equals the configured provider (`500 STORAGE_PROVIDER_MISMATCH`) and parse the stored key through `ObjectKey::parse`. The browser never supplies a key.
 5. Only now touch storage.
@@ -35,7 +36,7 @@ No profile forbids presigned `GET` today. The proxy path is therefore exercised 
 * `Content-Length` is the size the provider measures (`stat` and the opened handle), never a client-declared size. A disagreement between the recorded size, the measured size and the size reported by the opened handle is `500 STORAGE_SIZE_MISMATCH` and no file byte is written.
 * `ETag` is strong. It is `"<sha256>"` when the finalizer recorded and verified a checksum, otherwise `"<size hex>-<mtime micros hex>"`. It never derives from the file name and never repeats the provider's own ETag.
 * `Last-Modified` is the provider-reported modification time of the immutable object.
-* `If-None-Match` is evaluated by weak comparison, after authorization and before `Range`; a match is `304` with `ETag`, `Last-Modified` and `Cache-Control`, no body, no object read. API_DESIGN §1.14 lists `304` for immutable assets; §1.16 names authenticated file content explicitly. §1.16 is the more specific statement and §1.14 is amended to match.
+* `If-None-Match` is evaluated by weak comparison, after authorization and before `Range`; a match is `304` with `ETag`, `Last-Modified` and `Cache-Control`, no body, no object read.
 * `If-Range` follows RFC 9110 §13.1.5: strong ETag equality, or an exact `Last-Modified` date; a weak, stale, malformed or empty validator restarts the download with `200`. Several `Range` headers, or an unusable one, are ignored (`200`).
 * Cache policy is always `private, no-cache`. No `public`, no shared-cache eligibility, no `Content-Encoding`, no compression layer.
 
@@ -44,19 +45,19 @@ No profile forbids presigned `GET` today. The proxy path is therefore exercised 
 One parser serves local and proxied S3 responses (`domain::http_range`):
 
 * `bytes=a-b`, `a-`, `-n`, `0-`, `0-0`, with checked arithmetic. An end past EOF is clamped; a suffix larger than the object is the whole object; an overflowing number makes the header unusable (`200`); a start at or past EOF, a zero suffix, or any range of an empty object is `416` with `Content-Range: bytes */<size>`.
-* **Multiple ranges.** The documents agree once read in full: API_DESIGN §2.16, STORAGE_DESIGN §3.6, plan M07-T12 and TEST_STRATEGY §2.1 all say the first byte-range-spec is authoritative, later ones are ignored, never coalesced, and `multipart/byteranges` is never emitted. No correction was needed; the task text that described a coalescing rule did not match the documents. The tests that pin it are `unit_range_header_decision_table` (`multi_*` cases) and `it_download_local_range_exact`.
+* **Multiple ranges.** The first byte-range-spec is authoritative; later ones are ignored, never coalesced, and `multipart/byteranges` is never emitted. The tests that pin it are `unit_range_header_decision_table` (`multi_*` cases) and `it_download_local_range_exact`.
 * The `206` carries `Content-Range: bytes first-last/size`, `Content-Length: last-first+1` and `Accept-Ranges: bytes`. The `416` is the canonical envelope (`RANGE_NOT_SATISFIABLE`, `requestId` equal to `X-Request-Id`) plus `Content-Range: bytes */<size>`; no object byte is read.
 
 ## Content type and disposition
 
 * `Content-Type` is the stored type, which comes from the file name's extension alone: the finalizer sets it and a rename or a move that changes the name recomputes it. The bytes are never read to decide it (`domain::mime`). A value that is not a parseable media type is served as `application/octet-stream`. `X-Content-Type-Options: nosniff` is always present.
 * `Content-Disposition` comes only from `domain::content_disposition` (RFC 6266 with an ASCII `filename` fallback and an RFC 5987 `filename*`). The fallback is `[A-Za-z0-9._ -]` with everything else `_`, so `Relatório Anual (2026).pdf` becomes `Relatorio Anual _2026_.pdf`.
-* Every file is served as `attachment`, whatever its type and whatever the request asks for (R-025): Palmyra never renders a file on the application origin. Every response that carries a file is also sandboxed by its content-security policy, PDFs included.
+* Every file is served as `attachment`, whatever its type and whatever the request asks for Palmyra never renders a file on the application origin. Every response that carries a file is also sandboxed by its content-security policy, PDFs included.
 
 ## Concurrency, cancellation and timeouts
 
 * `DOWNLOAD_CONCURRENCY = 128`. The permit is taken after the `304`/`416`/redirect decisions and before storage is opened, waits at most 5 s, then answers `503 TRANSFER_BACKPRESSURE` with `Retry-After: 5`. It lives inside the response body (`ContentStream`), so it is returned when the body completes, fails, or is dropped by a client disconnect. A zero-length body holds no permit.
-* `DOWNLOAD_IDLE_TIMEOUT = 60 s` (TRANSFER_ENGINE §1.7): a per-stream watchdog measures the time since a chunk was handed to the connection. When the client has not consumed for 60 s the watchdog drops the provider reader and the permit, so the slot is free at once, and the connection is aborted with `TimedOut` the next time it is polled. A stream that is waiting for the provider, or that keeps consuming, is never timed out; there is no total deadline and no size-dependent deadline. Covered by the paused-clock unit tests `unit_download_idle_client_is_released_after_the_idle_timeout`, `unit_download_progress_resets_the_idle_clock` and `unit_download_slow_provider_is_not_an_idle_client`.
+* `DOWNLOAD_IDLE_TIMEOUT = 60 s`: a per-stream watchdog measures the time since a chunk was handed to the connection. When the client has not consumed for 60 s the watchdog drops the provider reader and the permit, so the slot is free at once, and the connection is aborted with `TimedOut` the next time it is polled. A stream that is waiting for the provider, or that keeps consuming, is never timed out; there is no total deadline and no size-dependent deadline. Covered by the paused-clock unit tests `unit_download_idle_client_is_released_after_the_idle_timeout`, `unit_download_progress_resets_the_idle_clock` and `unit_download_slow_provider_is_not_an_idle_client`.
 * `ContentStream` wraps the provider reader in a `ReaderStream` with 256 KiB chunks, truncates at the declared length, turns a short source into `UnexpectedEof` (the connection is aborted, never silently shortened) and logs `download_stream_failed` with the request id and byte counts. The URL, key and file name are never logged. A client disconnect logs `download_stream_abandoned` at debug.
 * The route is `Transport::BytePath` with identity response encoding and an idle-only deadline: no response compression, no 30-second control-plane deadline, no body collection.
 * No SQLite transaction is held across the stream. The object key is immutable and never reused, so a rename, move or concurrent delete cannot make the stream serve a different file. If storage reports the object missing, the file is looked up again: gone means `404 FILE_NOT_FOUND` (a delete won the race), still present means `502 STORAGE_OBJECT_MISSING`.
@@ -67,7 +68,6 @@ One parser serves local and proxied S3 responses (`domain::http_range`):
 |---|---|---|
 | unknown, foreign, deleted, malformed id | `FILE_NOT_FOUND` | 404 |
 | unsatisfiable range | `RANGE_NOT_SATISFIABLE` (+ `Content-Range`) | 416 |
-| bad `disposition` | `VALIDATION_ERROR` | 422 |
 | object absent in storage | `STORAGE_OBJECT_MISSING` | 502 |
 | provider 5xx, timeout | `STORAGE_UPSTREAM_ERROR` | 502 |
 | provider unreachable, local I/O | `STORAGE_UNAVAILABLE` | 503 |
@@ -76,11 +76,11 @@ One parser serves local and proxied S3 responses (`domain::http_range`):
 | provider differs | `STORAGE_PROVIDER_MISMATCH` | 500 |
 | size disagreement | `STORAGE_SIZE_MISMATCH` | 500 |
 
-`STORAGE_OBJECT_MISSING` (502, retryable) existed in API_DESIGN §3 and is now in the Rust catalogue, the error snapshot and the web retry and presentation tables. Mapping reuses `transfers::classify::classify_storage`; no provider string reaches a client.
+`STORAGE_OBJECT_MISSING` (502) is retryable in the web retry table. Mapping reuses `transfers::classify::classify_storage`; no provider string reaches a client.
 
 ## S3 delivery decision and conditional requests
 
-The first M15-T01 implementation returned `302` as soon as ownership was proven, so `Range`, `If-Range` and `If-None-Match` were never evaluated by Palmyra and went to the provider. Measured against the pinned MinIO, the provider ignores `If-Range` entirely (a stale validator still gets `206`) and its `ETag` is a different string from Palmyra's strong ETag. That broke the accepted contract (a stale or weak `If-Range` must restart with `200`) and was corrected:
+S3 providers do not honour the contract on their own: MinIO ignores `If-Range` (a stale validator still gets `206`) and its `ETag` differs from Palmyra's strong ETag. So Palmyra redirects only when it has nothing to decide:
 
 | Request | Result on S3 (presign available) |
 |---|---|
@@ -96,20 +96,19 @@ Redirected `Range` requests are not rewritten: a client that follows the redirec
 
 ### Missing object behind a redirect
 
-API_DESIGN lists `STORAGE_OBJECT_MISSING` (502) for this route but does not require a preflight. Palmyra produces it wherever Palmyra itself reads the object: local files, the proxy relay, and every conditional S3 request (the `HeadObject` fails). For a plain or ranged redirect Palmyra has issued `302` before anything touches the provider, so the failure is the provider's own `404 NoSuchKey` XML at the target, not a Palmyra envelope and not a `FILE_NOT_FOUND`. A `HeadObject` on every download would add a provider round trip to the O(0) path and would still leave a check-to-use window, so it is not added. Characterized by `it_download_s3_missing_object_redirect_boundary`.
+Palmyra answers `STORAGE_OBJECT_MISSING` (502) wherever Palmyra itself reads the object: local files, the proxy relay, and every conditional S3 request (the `HeadObject` fails). For a plain or ranged redirect Palmyra has issued `302` before anything touches the provider, so the failure is the provider's own `404 NoSuchKey` XML at the target, not a Palmyra envelope and not a `FILE_NOT_FOUND`. A `HeadObject` on every download would add a provider round trip to the O(0) path and would still leave a check-to-use window, so it is not added. Characterized by `it_download_s3_missing_object_redirect_boundary`.
 
 ## Known limits
 
-* The 5 GiB Firefox run, the multi-proxy browser matrix and the RSS size sweep belong to M24 and M15-T05. The integration tests here use 2 to 24 MiB of generated data and never claim those.
+* The integration tests use 2 to 24 MiB of generated data; very large files and browser matrices are not covered here.
 * The plain redirect path does not verify that the object exists (see above).
 * A `Range` + `If-Range` request on S3 moves its bytes through Palmyra (bounded relay, 128-permit limit); that is the price of exact conditional semantics.
 
-# Downloads only, no file preview
+## Downloads only, no file preview
 
-Palmyra never renders a user's file. A file leaves the server in one of two ways: as a single file through `/content` (My Files, received files and public share links) or as a ZIP archive. There is no preview route, no media viewer and no thumbnail cache. The former `GET /api/v1/files/{id}/preview`, `GET /api/v1/public/shares/{alias}/files/{fileId}/preview` and `GET /api/v1/received-files/{id}/preview` routes, the `PREVIEW_UNSUPPORTED` and `PREVIEW_TOO_LARGE` error codes, the `thumbnails/` data directory, the `thumbnailSourceLimit` setting (its stored row is deleted by migration 0017) and the `disposition=inline` query parameter were removed.
+Palmyra never renders a user's file. A file leaves the server in one of two ways: as a single file through `/content` (My Files, received files and public share links) or as a ZIP archive. There is no preview route, no media viewer and no thumbnail cache.
 
-* Share statistics: `share_access_events` rows written by the old public preview route keep `kind = 'preview'` and `counted_as = 'download'`. The schema still accepts them (no migration), they keep counting as the download of that file under their grant, and no new row of that kind is written.
-* Content-security policy (ARCHITECTURE §11.4): nothing in the SPA frames or plays a user's file, so `frame-src` and `media-src` are `'none'`. `img-src` is `'self' data: blob:` (branding images are served by Palmyra itself). The S3 public origin appears only in `connect-src`, for direct uploads.
+* Content-security policy (`infra/http/headers.rs`): nothing in the SPA frames or plays a user's file, so `frame-src` and `media-src` are `'none'`. `img-src` is `'self' data: blob:` (branding images are served by Palmyra itself). The S3 public origin appears only in `connect-src`, for direct uploads.
 
 ## My Files as one ZIP
 

@@ -42,8 +42,3 @@ export async function messagesTo(address: string): Promise<SinkMessage[]> {
     ),
   );
 }
-
-export async function sinkMessageCount(): Promise<number> {
-  const all = await sink<{ messages_count: number }>("/api/v1/messages");
-  return all.messages_count;
-}

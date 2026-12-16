@@ -230,8 +230,8 @@ async fn it_settings_admin_get_and_patch_round_trip() {
             },
             "network": {
                 "publicUrl": null,
-                "lanAccessEnabled": true,
-                "lanAccessLocked": false,
+                "allowedIps": [],
+                "allowedIpsLocked": false,
                 "lanHostnames": [],
                 "publicUrlLocked": true,
                 "effectivePublicUrl": "https://files.example.test",
@@ -1302,12 +1302,12 @@ async fn it_settings_operator_values_are_not_expressible() {
     // Read-only facts about the operator configuration, never writable: the
     // network group states whether `PALMYRA_BASE_URL` and a trusted proxy are
     // set so the console can explain them; likewise whether
-    // `PALMYRA_LAN_ACCESS` decides local network access.
+    // `PALMYRA_ALLOWED_IPS` decides the allowed addresses.
     for fact in [
         "publicUrlLocked",
         "effectivePublicUrl",
         "trustProxyConfigured",
-        "lanAccessLocked",
+        "allowedIpsLocked",
     ] {
         assert!(all["network"]
             .as_object_mut()

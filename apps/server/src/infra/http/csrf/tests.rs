@@ -64,17 +64,6 @@ const TUS_PATCH: RoutePolicy = RoutePolicy::new(
 )
 .with_request_content(RequestContent::OffsetOctetStream);
 
-const TUS_CREATE: RoutePolicy = RoutePolicy::new(
-    AuthClass::PublicGrant,
-    RateLimitClass::None,
-    Transport::BytePath(BytePath::new(
-        RequestBody::Streamed,
-        ResponseEncoding::Identity,
-        Deadline::IdleOnly,
-    )),
-)
-.with_request_content(RequestContent::JsonOrOffsetOctetStream);
-
 const MULTIPART_WRITE: RoutePolicy = PUBLIC_WRITE.with_request_content(RequestContent::Multipart);
 
 #[derive(Clone, Default)]
@@ -131,11 +120,6 @@ async fn tus_patch(extension: Extension<Reached>) -> StatusCode {
     reached(extension)
 }
 
-#[utoipa::path(post, path = "/test/csrf/tus", responses((status = 204)))]
-async fn tus_create(extension: Extension<Reached>) -> StatusCode {
-    reached(extension)
-}
-
 #[utoipa::path(post, path = "/test/csrf/multipart", responses((status = 204)))]
 async fn multipart_write(extension: Extension<Reached>) -> StatusCode {
     reached(extension)
@@ -176,7 +160,6 @@ fn test_routes() -> Routes<()> {
         .route(GRANT_WRITE, routes!(grant_delete))
         .route(GRANT_WRITE, routes!(grant_patch))
         .route(TUS_PATCH, routes!(tus_patch))
-        .route(TUS_CREATE, routes!(tus_create))
         .route(MULTIPART_WRITE, routes!(multipart_write))
         .route(PUBLIC_WRITE.with_anonymous_csrf(), routes!(bootstrap))
         .route(PUBLIC_WRITE, routes!(plain))
@@ -322,7 +305,6 @@ fn unit_csrf_authority_follows_auth_class() {
         CsrfAuthority::Cookie
     );
     assert_eq!(TUS_PATCH.request_gate().authority(), CsrfAuthority::Cookie);
-    assert_eq!(TUS_CREATE.request_gate().authority(), CsrfAuthority::Cookie);
 }
 
 #[rstest]
@@ -359,9 +341,6 @@ fn unit_csrf_authority_follows_auth_class() {
     "application/octet-stream",
     false
 )]
-#[case::tus_create_json(RequestContent::JsonOrOffsetOctetStream, "application/json", true)]
-#[case::tus_create_octets(RequestContent::JsonOrOffsetOctetStream, OFFSET_OCTET_STREAM, true)]
-#[case::tus_create_form(RequestContent::JsonOrOffsetOctetStream, FORM, false)]
 #[case::form_with_charset(
     RequestContent::Json,
     "application/x-www-form-urlencoded; charset=utf-8",
@@ -483,7 +462,7 @@ fn scope_for(base_url: &str, host: &str) -> RequestScope {
     let snapshot = AddressSnapshot {
         configured: Some(base.clone()),
         effective: base,
-        lan_access_enabled: true,
+        allowed_ips: Vec::new(),
         lan_hostnames: vec!["palmyra.lan".to_owned()],
         setup_completed: true,
     };
@@ -642,11 +621,6 @@ async fn svc_tus_and_streaming_writes_are_not_exempt() {
         .send_body(pair(&token, &token)(patch()), Body::from("abcd"))
         .await;
     assert_eq!(accepted.status(), StatusCode::NO_CONTENT);
-
-    let create = app
-        .send(request(Method::POST, "/test/csrf/tus").header(CONTENT_TYPE, OFFSET_OCTET_STREAM))
-        .await;
-    assert_rejected(create, StatusCode::FORBIDDEN, "CSRF_TOKEN_MISSING").await;
     assert_eq!(app.reached.count(), 1);
 }
 
@@ -670,18 +644,6 @@ async fn svc_streaming_routes_are_not_forced_to_json() {
     )
     .await;
 
-    for content_type in ["application/json", OFFSET_OCTET_STREAM] {
-        let create = app
-            .send_body(
-                pair(&token, &token)(request(Method::POST, "/test/csrf/tus"))
-                    .header(CONTENT_TYPE, content_type)
-                    .header(CONTENT_LENGTH, "2"),
-                Body::from("{}"),
-            )
-            .await;
-        assert_eq!(create.status(), StatusCode::NO_CONTENT, "{content_type}");
-    }
-
     let multipart = app
         .send_body(
             request(Method::POST, "/test/csrf/multipart")
@@ -691,7 +653,7 @@ async fn svc_streaming_routes_are_not_forced_to_json() {
         )
         .await;
     assert_eq!(multipart.status(), StatusCode::NO_CONTENT);
-    assert_eq!(app.reached.count(), 3);
+    assert_eq!(app.reached.count(), 1);
 }
 
 #[tokio::test]
@@ -756,10 +718,6 @@ async fn it_form_urlencoded_rejected_415() {
         form(pair(&token, &token)(request(
             Method::DELETE,
             "/test/csrf/grant",
-        ))),
-        form(pair(&token, &token)(request(
-            Method::POST,
-            "/test/csrf/tus",
         ))),
         form(pair(&token, &token)(request(
             Method::PATCH,

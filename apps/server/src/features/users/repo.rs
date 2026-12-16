@@ -138,6 +138,7 @@ pub async fn find_by_id(reader: &ReadPool, id: UserId) -> Result<Option<User>, U
     row.map(|row| user_from(&row)).transpose()
 }
 
+#[cfg(test)]
 pub async fn find_by_email_normalized(
     reader: &ReadPool,
     email: &NormalizedIdentifier,
@@ -149,6 +150,7 @@ pub async fn find_by_email_normalized(
     row.map(|row| user_from(&row)).transpose()
 }
 
+#[cfg(test)]
 pub async fn find_by_username_normalized(
     reader: &ReadPool,
     username: &NormalizedIdentifier,

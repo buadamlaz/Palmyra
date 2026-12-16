@@ -94,10 +94,11 @@ pub enum AdminCommand {
         user: String,
     },
     /// Put the network settings back to their defaults: clear the public URL,
-    /// turn local network access back on and clear the extra local names.
+    /// the allowed IP addresses (every address works again) and the extra
+    /// local names.
     ///
     /// Use it when a network setting locks you out. `PALMYRA_BASE_URL` and
-    /// `PALMYRA_LAN_ACCESS`, when set, still win. Refuses to run while a
+    /// `PALMYRA_ALLOWED_IPS`, when set, still win. Refuses to run while a
     /// Palmyra server is using the data directory: stop it first. The former
     /// name `reset-public-url` still works.
     #[command(alias = "reset-public-url")]

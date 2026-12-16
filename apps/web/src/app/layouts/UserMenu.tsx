@@ -7,6 +7,7 @@ import { resolveApiUrl } from "../../shared/api/basePath";
 import type { Me } from "../bootstrap/queries";
 import { PATHS } from "../router/paths";
 import { UserText } from "../../shared/ui/UserText";
+import { initials } from "../../shared/format/initials";
 
 const SIGN_OUT = "sign-out";
 
@@ -16,13 +17,6 @@ export function userDisplayName(user: Me["user"]): string {
     .filter((part) => part.length > 0)
     .join(" ");
   return name.length > 0 ? name : user.username;
-}
-
-export function userInitials(user: Me["user"]): string {
-  const initials = `${user.firstName.trim().slice(0, 1)}${user.lastName.trim().slice(0, 1)}`
-    .trim()
-    .toUpperCase();
-  return initials.length > 0 ? initials : userDisplayName(user).slice(0, 1).toUpperCase();
 }
 
 export interface UserMenuProps {
@@ -49,7 +43,7 @@ function UserAvatar({ user, size }: { user: Me["user"]; size: number }) {
       }}
       {...(user.avatarUrl === null ? {} : { src: resolveApiUrl(user.avatarUrl) })}
     >
-      {userInitials(user)}
+      {initials(user)}
     </Avatar>
   );
 }

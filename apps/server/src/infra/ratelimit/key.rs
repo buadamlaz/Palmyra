@@ -174,10 +174,6 @@ impl Subject {
                 Some(RateLimitPrincipal::Session(session)) => RateLimitKey::SessionId(session),
                 None => ip,
             }),
-            Dimension::SessionOrGrantOrIp => Some(match self.principal {
-                Some(RateLimitPrincipal::Session(session)) => RateLimitKey::SessionId(session),
-                None => ip,
-            }),
             Dimension::IpAndPublicScope => Some(match self.scope {
                 Some(scope) => RateLimitKey::IpAndPublicScope { ip: self.ip, scope },
                 None => ip,

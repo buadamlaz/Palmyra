@@ -228,14 +228,19 @@ impl AdminSettingsService {
         let values = NetworkValues::from(settings);
         NetworkSettings {
             public_url: values.public_url,
-            lan_access_enabled: if self.address.lan_access_locked() {
-                self.address.snapshot().lan_access_enabled
+            allowed_ips: if self.address.allowed_ips_locked() {
+                self.address
+                    .snapshot()
+                    .allowed_ips
+                    .iter()
+                    .map(ToString::to_string)
+                    .collect()
             } else {
-                values.lan_access_enabled
+                values.allowed_ips
             },
             lan_hostnames: values.lan_hostnames,
             public_url_locked: self.address.locked(),
-            lan_access_locked: self.address.lan_access_locked(),
+            allowed_ips_locked: self.address.allowed_ips_locked(),
             effective_public_url: display(&self.address.effective()),
             trust_proxy_configured: self.trust_proxy_configured,
         }

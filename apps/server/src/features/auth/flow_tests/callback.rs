@@ -2210,6 +2210,95 @@ async fn it_callback_enqueues_a_durable_avatar_job_without_fetching_inline() {
     f.stack.stop().await;
 }
 
+// A 16 x 16 PNG header: the importer reads the canvas size, never the pixels.
+fn tiny_png(shade: u8) -> Bytes {
+    let mut png = b"\x89PNG\r\n\x1a\n\x00\x00\x00\x0dIHDR\x00\x00\x00\x10\x00\x00\x00\x10\x08\x02\x00\x00\x00".to_vec();
+    png.push(shade);
+    Bytes::from(png)
+}
+
+#[tokio::test]
+async fn it_avatar_import_stores_the_picture_and_serves_it_to_its_owner() {
+    use crate::features::users::avatar::Stored;
+
+    let f = Federation::start().await;
+    f.oidc("corp", json!({ "autoProvision": true })).await;
+    let fetched = f
+        .login_oidc(
+            "corp",
+            json!({ "sub": "pic-1", "email": "pic@example.test", "email_verified": true,
+                    "picture": "https://cdn.example/pic.png" }),
+            &[],
+        )
+        .await;
+    let owner = assert_signed_in(&fetched, "/overview");
+    let payload: String =
+        sqlx::query_scalar("SELECT payload_json FROM jobs WHERE kind = 'avatar.fetch_external'")
+            .fetch_one(f.stack.pools.reader().executor())
+            .await
+            .unwrap();
+    let payload: Value = serde_json::from_str(&payload).unwrap();
+    let user = payload["userId"].as_str().unwrap();
+    let link = payload["identityLinkId"].as_str().unwrap();
+
+    let missing = f
+        .stack
+        .get("/api/v1/profile/avatar", Some(&owner.session), 9)
+        .await;
+    assert_eq!(missing.status, StatusCode::NOT_FOUND);
+
+    let first = tiny_png(1);
+    assert_eq!(
+        f.stack.avatars.store(user, link, &first).await.unwrap(),
+        Stored::Replaced
+    );
+    assert_eq!(
+        f.stack.avatars.store(user, link, &first).await.unwrap(),
+        Stored::Unchanged
+    );
+    let served = f
+        .stack
+        .get("/api/v1/profile/avatar", Some(&owner.session), 9)
+        .await;
+    assert_eq!(served.status, StatusCode::OK);
+    assert_eq!(served.headers[CONTENT_TYPE], "image/png");
+    assert_eq!(served.body, first);
+    let me = f
+        .stack
+        .get("/api/v1/auth/me", Some(&owner.session), 9)
+        .await;
+    let me: Value = serde_json::from_slice(&me.body).unwrap();
+    assert_eq!(me["user"]["avatarUrl"], "/api/v1/profile/avatar");
+
+    let second = tiny_png(2);
+    assert_eq!(
+        f.stack.avatars.store(user, link, &second).await.unwrap(),
+        Stored::Replaced
+    );
+    let served = f
+        .stack
+        .get("/api/v1/profile/avatar", Some(&owner.session), 9)
+        .await;
+    assert_eq!(served.body, second);
+    assert_eq!(
+        f.count("SELECT COUNT(*) FROM file_deletion_queue WHERE reason = 'avatar_replaced'")
+            .await,
+        1
+    );
+
+    assert_eq!(
+        f.stack
+            .avatars
+            .store(user, "not-a-link", &first)
+            .await
+            .unwrap(),
+        Stored::Skipped
+    );
+    let anonymous = f.stack.get("/api/v1/profile/avatar", None, 9).await;
+    assert_eq!(anonymous.status, StatusCode::UNAUTHORIZED);
+    f.stack.stop().await;
+}
+
 #[tokio::test]
 async fn it_callback_frontegg_avatar_claim_is_mapped_and_optional() {
     let f = Federation::start().await;

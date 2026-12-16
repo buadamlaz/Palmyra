@@ -181,17 +181,15 @@ export function defaultSettings() {
   };
   const network: Network = {
     publicUrl: null,
-    lanAccessEnabled: true,
+    allowedIps: [],
     lanHostnames: [],
     publicUrlLocked: false,
-    lanAccessLocked: false,
+    allowedIpsLocked: false,
     effectivePublicUrl: "http://localhost:5487",
     trustProxyConfigured: false,
   };
   return { general, security, quotas, "public-links": publicLinks, smtp, network };
 }
-
-export type SettingsGroupName = keyof ReturnType<typeof defaultSettings>;
 
 export function defaultUserSessions(): Session[] {
   return [

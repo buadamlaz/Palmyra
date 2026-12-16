@@ -1,6 +1,6 @@
 # ZIP64 STORE writer (pure)
 
-Introduced in M15-T03. It implements ADR 0028, API_DESIGN §2.16 (entry naming rules), SECURITY_MODEL §9.7 and R-023. It is the pure foundation of the archive stream (M15-T04): no HTTP, no database, no storage, no tickets, no persistent state.
+The ZIP64 STORE writer and entry-name rules behind the ZIP downloads (see [downloads.md](./downloads.md)). It is pure: no HTTP, no database, no storage, no tickets, no persistent state.
 
 | Artefact | Location |
 |---|---|
@@ -9,7 +9,7 @@ Introduced in M15-T03. It implements ADR 0028, API_DESIGN §2.16 (entry naming r
 | Exact length computation | `apps/server/src/features/downloads/zip/size.rs` |
 | Tests, including the independent ZIP oracle | `apps/server/src/features/downloads/zip/tests/` |
 | Name snapshot (G9) | `apps/server/tests/snapshots/zip_entry_name_corpus.snap` |
-| Dependency | `crc32fast` (CRC-32 only; it was already in the lock file) |
+| Dependency | `crc32fast` (CRC-32 only) |
 
 ## Input model
 
@@ -74,7 +74,7 @@ archive     total   = Σ(local + body) + Σ central + 98        (56 + 20 + 22)
 
 The central size depends on each entry's offset, so the sizer accumulates offsets exactly as the encoder does. Both call the same `local_header_len`, `data_descriptor_len` and `central_record_len` functions defined next to the record writers, and a test asserts each length function equals the bytes its writer emits. Errors: `Overflow`, `NameTooLong` (does not fit 16 bits), `DirectoryHasPayload`. There is no saturation and no wraparound; a failed `push` leaves the sizer unchanged.
 
-## API for the archive stream (M15-T04)
+## API for the archive stream
 
 `ZipEncoder` is sans-IO and appends to a caller-owned `Vec<u8>`:
 
@@ -83,11 +83,11 @@ The central size depends on each entry's offset, so the sizer accumulates offset
 3. `end_entry(&mut out)` checks the declared size, appends the data descriptor and remembers the entry for the central directory.
 4. `emit_trailer(&mut out, budget)` is called until it returns `Complete(summary)`; each call appends roughly `budget` bytes of central directory records, and the final call appends the three end records.
 
-Calls out of order, a payload longer or shorter than declared, and offset overflow are `FormatError`s. The encoder keeps one record (name, size, CRC, offset) per entry, which is the "bounded by entry count" metadata of ADR 0028. A caller that spills the plan to disk can skip the encoder and use the public record functions (`write_local_header`, `write_data_descriptor`, `write_central_header`, `write_end_records`) with the same length helpers.
+Calls out of order, a payload longer or shorter than declared, and offset overflow are `FormatError`s. The encoder keeps one record (name, size, CRC, offset) per entry, so its memory is bounded by the entry count, never by the payload. A caller that spills the plan to disk can skip the encoder and use the public record functions (`write_local_header`, `write_data_descriptor`, `write_central_header`, `write_end_records`) with the same length helpers.
 
 ## Verification
 
-Run from `v4/`: `cargo test -p palmyra-server --lib zip::`.
+Run from the repository root: `cargo test -p palmyra-server --lib zip::`.
 
 | Test | Proves |
 |---|---|

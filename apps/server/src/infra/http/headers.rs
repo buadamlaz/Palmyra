@@ -573,7 +573,7 @@ mod tests {
         let snapshot = |public: &str| AddressSnapshot {
             configured: Some(Url::parse(public).unwrap()),
             effective: Url::parse(public).unwrap(),
-            lan_access_enabled: true,
+            allowed_ips: Vec::new(),
             lan_hostnames: Vec::new(),
             setup_completed: true,
         };

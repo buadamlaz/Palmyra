@@ -12,7 +12,8 @@ use crate::domain::locale::LocaleCode;
 use crate::domain::secret::Secret;
 use crate::features::audit::actions::SettingValue;
 use crate::features::settings::network::{
-    normalize_lan_hostname, normalize_public_url, MAX_LAN_HOSTNAMES,
+    normalize_allowed_network, normalize_lan_hostname, normalize_public_url, MAX_ALLOWED_IPS,
+    MAX_LAN_HOSTNAMES,
 };
 use crate::features::users::model::display_text;
 
@@ -109,6 +110,7 @@ pub enum Kind {
     Secret(&'static str),
     PublicUrl,
     Hostnames,
+    Networks,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -301,7 +303,31 @@ fn validate(field: &'static Field, value: &Value) -> Result<Stored, PatchError> 
             _ => Err(invalid),
         },
         Kind::Hostnames => hostnames(field, value),
+        Kind::Networks => networks(field, value),
     }
+}
+
+fn networks(field: &'static Field, value: &Value) -> Result<Stored, PatchError> {
+    let invalid = PatchError::Invalid { field: field.api };
+    let entries = value.as_array().ok_or(invalid)?;
+    let mut networks: Vec<String> = Vec::with_capacity(entries.len());
+    for entry in entries {
+        let network = entry
+            .as_str()
+            .and_then(normalize_allowed_network)
+            .ok_or(invalid)?
+            .to_string();
+        if !networks.contains(&network) {
+            networks.push(network);
+        }
+    }
+    if networks.len() > MAX_ALLOWED_IPS {
+        return Err(PatchError::AboveCeiling {
+            field: field.api,
+            ceiling: MAX_ALLOWED_IPS as i64,
+        });
+    }
+    Ok(Stored::List(networks))
 }
 
 fn hostnames(field: &'static Field, value: &Value) -> Result<Stored, PatchError> {
@@ -388,7 +414,7 @@ mod tests {
             | Kind::SmtpFromName
             | Kind::SmtpFromEmail
             | Kind::PublicUrl => ValueType::String,
-            Kind::Hostnames => ValueType::Json,
+            Kind::Hostnames | Kind::Networks => ValueType::Json,
             Kind::Flag | Kind::InvertedFlag => ValueType::Boolean,
             Kind::Integer(_) | Kind::OptionalInteger(_) | Kind::SmtpPort => ValueType::Integer,
             Kind::Secret(_) => ValueType::Secret,
@@ -561,6 +587,11 @@ mod tests {
                                 .collect::<Vec<_>>(),
                         ),
                     ]),
+                    Kind::Networks => candidates.extend([
+                        Value::from(Vec::<String>::new()),
+                        Value::from(vec!["192.168.1.0/24", "100.100.53.0/24", "fd00::/8"]),
+                        Value::from(vec!["0.0.0.0/0", "::/0"]),
+                    ]),
                     Kind::Secret(_) => {}
                 }
                 for candidate in candidates {
@@ -662,7 +693,9 @@ mod tests {
             json!({ "lanHostnames": ["192.168.1.50"] }),
             json!({ "lanHostnames": "palmyra.lan" }),
             json!({ "lanHostnames": [null] }),
-            json!({ "lanAccessEnabled": null }),
+            json!({ "allowedIps": null }),
+            json!({ "allowedIps": ["192.168.1.0/33"] }),
+            json!({ "allowedIps": ["nas.lan"] }),
         ] {
             assert!(
                 matches!(

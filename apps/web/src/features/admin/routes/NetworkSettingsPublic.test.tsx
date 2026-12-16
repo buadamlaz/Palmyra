@@ -21,7 +21,7 @@ const TITLE = "This address will stop working";
 
 const network = () => screen.getByTestId("settings-network");
 const urlField = () => within(network()).getByLabelText<HTMLInputElement>("Public URL");
-const lanSwitch = () => within(network()).getByRole("switch", { name: "Local network access" });
+const ipsField = () => within(network()).getByRole("combobox", { name: "Allowed IP addresses" });
 const saveButton = () => within(network()).getByRole("button", { name: "Save changes" });
 
 async function openOnPublic() {
@@ -67,14 +67,14 @@ describe("changing the public address while browsing on it", () => {
     expect(await within(network()).findByText("Settings saved.")).toBeDefined();
   });
 
-  test("turning local access off keeps the public address, so it saves without asking", async () => {
+  test("limiting the IP addresses keeps the public address, so it saves without asking", async () => {
     const { state, user } = await openOnPublic();
 
-    await user.click(lanSwitch());
+    await user.type(ipsField(), "100.100.53.0/24,");
     await user.click(saveButton());
 
     expect(await within(network()).findByText("Settings saved.")).toBeDefined();
-    expect(state.settingsPatches.network).toEqual([{ lanAccessEnabled: false }]);
+    expect(state.settingsPatches.network).toEqual([{ allowedIps: ["100.100.53.0/24"] }]);
     await expectNoDialog();
   });
 });

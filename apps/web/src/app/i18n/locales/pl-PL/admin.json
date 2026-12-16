@@ -409,12 +409,12 @@
       "title": "Adres publiczny",
       "description": "Adres, z którym tworzone są linki, oraz dostęp z sieci lokalnej.",
       "publicUrl": "Publiczny URL",
-      "publicUrlHint": "Linki udostępniania, e-mail i SSO są tworzone z tym adresem. Dostęp z sieci lokalnej nadal działa.",
+      "publicUrlHint": "Linki udostępniania, e-mail i SSO są tworzone z tym adresem.",
       "lockedHint": "Ustawiony przez PALMYRA_BASE_URL w środowisku serwera.",
       "proxyHint": "Za Cloudflare Tunnel lub odwrotnym proxy zachowaj oryginalny nagłówek Host i ustaw PALMYRA_TRUST_PROXY na adres proxy.",
-      "lanAccess": "Dostęp z sieci lokalnej",
-      "lanAccessHint": "Prywatne adresy IP są akceptowane automatycznie. Połączenia lokalne mogą używać nieszyfrowanego http.",
-      "lanLockedHint": "Ustawione przez PALMYRA_LAN_ACCESS w środowisku serwera.",
+      "allowedIps": "Dozwolone adresy IP",
+      "allowedIpsHint": "Adresy IP i sieci, pod którymi można otworzyć Palmyrę, np. 192.168.1.0/24 lub sieć Tailscale. Puste pole zezwala na każdy adres. Połączenia lokalne mogą używać nieszyfrowanego http.",
+      "allowedIpsLocked": "Ustawione przez PALMYRA_ALLOWED_IPS w środowisku serwera.",
       "lanHostnames": "Dodatkowe nazwy lokalne",
       "lanHostnamesHint": "Nazwy takie jak palmyra.lan, które prowadzą do tego serwera w Twojej sieci. Maksymalnie 10.",
       "lanHostnamesForeign": "To nie jest typowa nazwa lokalna: {{names}}. Dodawaj tylko nazwy, których DNS kontrolujesz ty lub twoja sieć; dla innych nazw ochrona przed DNS rebinding nie działa.",
@@ -423,8 +423,8 @@
       "confirm": {
         "title": "Ten adres przestanie działać",
         "publicBody": "Połączono przez {{origin}}. Po zapisaniu ten adres nie będzie się otwierał. Linki udostępnione z tym adresem przestaną działać, a trwające przesyłanie i niedokończone logowania SSO zostaną przerwane.",
-        "localBody": "Połączono przez {{origin}}. Po zapisaniu ten adres nie będzie się otwierał. Palmyra będzie dostępna pod adresem publicznym ({{publicUrl}}). Jeśli stracisz dostęp, ustaw PALMYRA_LAN_ACCESS=on w środowisku serwera i uruchom go ponownie (zobacz przewodnik odzyskiwania).",
-        "localBodyNoPublic": "Połączono przez {{origin}}. Po zapisaniu ten adres nie będzie się otwierał. Jeśli stracisz dostęp, ustaw PALMYRA_LAN_ACCESS=on w środowisku serwera i uruchom go ponownie (zobacz przewodnik odzyskiwania).",
+        "localBody": "Połączono przez {{origin}}. Po zapisaniu ten adres nie będzie się otwierał. Palmyra będzie dostępna pod adresem publicznym ({{publicUrl}}). Jeśli stracisz dostęp, ustaw PALMYRA_ALLOWED_IPS=0.0.0.0/0 w środowisku serwera i uruchom go ponownie (zobacz przewodnik odzyskiwania).",
+        "localBodyNoPublic": "Połączono przez {{origin}}. Po zapisaniu ten adres nie będzie się otwierał. Jeśli stracisz dostęp, ustaw PALMYRA_ALLOWED_IPS=0.0.0.0/0 w środowisku serwera i uruchom go ponownie (zobacz przewodnik odzyskiwania).",
         "ok": "Zapisz mimo to"
       }
     },
@@ -838,7 +838,7 @@
       "title": "Chroń kopie i przywracanie",
       "contents": "Kopia zawiera klucz instancji, który odblokowuje sekrety w bazie danych (dwuskładnikowe, SMTP i dostawcy logowania). Przechowuj ją jak hasło.",
       "steps": "Aby przywrócić: zatrzymaj Palmyrę, umieść palmyra.db i instance.key z pliku ZIP w katalogu danych, usuń tam palmyra.db-wal i palmyra.db-shm, jeśli istnieją, i uruchom Palmyrę.",
-      "storage": "Przesłane pliki nie są w kopii: wykonaj osobno kopię folderu magazynu (lub zasobnika S3)."
+      "storage": "Przesłane pliki nie są w kopii: wykonaj osobno kopię folderu plików (/files) (lub zasobnika S3)."
     },
     "delete": {
       "title": "Usuń kopię",

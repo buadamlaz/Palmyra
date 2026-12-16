@@ -3,6 +3,8 @@
   "description": "Dê um nome a esta instância e crie a primeira conta de administrador.",
   "instanceSection": "Instância",
   "accountSection": "Conta de administrador",
+  "setupCode": "Código de configuração",
+  "setupCodeHint": "Aparece no log do servidor.",
   "appName": "Nome da instância",
   "locale": "Idioma",
   "localeHelp": "Torna-se o idioma padrão desta instância e da sua conta. Você pode alterar cada um depois.",

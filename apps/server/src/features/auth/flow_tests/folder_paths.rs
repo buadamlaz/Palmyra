@@ -696,6 +696,6 @@ fn unit_folder_move_and_ensure_path_routes_are_declared() {
             "POST /api/v1/folders/ensure-path",
             "POST /api/v1/folders/{id}/move",
         ],
-        "the folder surface is exactly T02, T03 and T07"
+        "the folder surface is exactly the expected routes"
     );
 }

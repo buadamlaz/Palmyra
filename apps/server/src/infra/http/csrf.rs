@@ -38,7 +38,6 @@ pub enum RequestContent {
     Multipart,
     OffsetOctetStream,
     OctetStream,
-    JsonOrOffsetOctetStream,
     Image,
 }
 
@@ -49,7 +48,6 @@ impl RequestContent {
             Self::Multipart => media.essence_is(MULTIPART),
             Self::OffsetOctetStream => media.is_bare(OFFSET_OCTET_STREAM),
             Self::OctetStream => media.is_bare(OCTET_STREAM),
-            Self::JsonOrOffsetOctetStream => media.is_json() || media.is_bare(OFFSET_OCTET_STREAM),
             Self::Image => IMAGES.iter().any(|image| media.is_bare(image)),
         }
     }

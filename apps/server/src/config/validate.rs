@@ -14,6 +14,8 @@ use super::operator::{
     SqliteSynchronous, StorageConfig, TrustProxy, Variable,
 };
 use crate::domain::secret::Secret;
+use crate::features::settings::network::{normalize_allowed_network, MAX_ALLOWED_IPS};
+use crate::features::setup::code::is_operator_code;
 
 pub const STARTUP_CONFIG_INVALID: &str = "STARTUP_CONFIG_INVALID";
 
@@ -122,6 +124,8 @@ pub enum Constraint {
     UrlWithoutPath,
     TrustProxyEntry,
     TrustProxyAllMode,
+    AllowedIpsEntry,
+    SetupCode,
     RequiredForS3,
 }
 
@@ -145,6 +149,13 @@ impl fmt::Display for Constraint {
             ),
             Self::TrustProxyAllMode => f.write_str(
                 "trusting every proxy is not supported; list the trusted proxy IP addresses or CIDR ranges explicitly",
+            ),
+            Self::AllowedIpsEntry => write!(
+                f,
+                "must be a comma-separated list of at most {MAX_ALLOWED_IPS} IP addresses or CIDR ranges, such as 192.168.1.0/24,100.100.53.0/24"
+            ),
+            Self::SetupCode => f.write_str(
+                "must be 8 to 64 letters and digits (dashes and spaces are ignored)",
             ),
             Self::RequiredForS3 => f.write_str("required when PALMYRA_STORAGE_PROVIDER=s3"),
         }
@@ -208,7 +219,11 @@ pub(super) fn validate(
     let data_dir = v.optional(Variable::DataDir, path);
     let files_dir = v.optional(Variable::FilesDir, path);
     let trust_proxy = v.optional(Variable::TrustProxy, trust_proxy);
-    let lan_access = v.optional(Variable::LanAccess, switch);
+    // An empty value is the same as an unset one: the setting decides.
+    let allowed_ips = v
+        .optional(Variable::AllowedIps, allowed_ips)
+        .filter(|networks| !networks.is_empty());
+    let setup_code = v.optional(Variable::SetupCode, setup_code);
     let log_level = v.optional(Variable::LogLevel, |text| Ok(text.to_owned()));
     let log_format = v.optional(Variable::LogFormat, choice);
     let provider = v.optional(Variable::StorageProvider, choice);
@@ -297,7 +312,8 @@ pub(super) fn validate(
         data_dir,
         files_dir,
         trust_proxy: trust_proxy.unwrap_or(TrustProxy::Auto),
-        lan_access,
+        allowed_ips,
+        setup_code,
         log_level: log_level.unwrap_or_else(|| DEFAULT_LOG_LEVEL.to_owned()),
         log_format: log_format.unwrap_or(LogFormat::Json),
         storage,
@@ -432,18 +448,6 @@ fn boolean(text: &str) -> Result<bool, Constraint> {
     }
 }
 
-/// `on`/`off`, also `true`/`false`: panels such as CasaOS show the variable
-/// as a plain text field.
-fn switch(text: &str) -> Result<bool, Constraint> {
-    if text.eq_ignore_ascii_case("on") {
-        Ok(true)
-    } else if text.eq_ignore_ascii_case("off") {
-        Ok(false)
-    } else {
-        boolean(text)
-    }
-}
-
 fn choice<T: Choice>(text: &str) -> Result<T, Constraint> {
     T::CHOICES
         .iter()
@@ -488,6 +492,34 @@ fn trust_proxy(text: &str) -> Result<TrustProxy, Constraint> {
         networks.push(network);
     }
     Ok(TrustProxy::AllowList(networks))
+}
+
+/// `PALMYRA_ALLOWED_IPS`: comma-separated networks, each normalised to its
+/// network address (`192.168.1.1/24` is `192.168.1.0/24`). `/0` is allowed:
+/// opening the instance at any IP address is the default anyway.
+fn allowed_ips(text: &str) -> Result<Vec<IpNet>, Constraint> {
+    if text.trim().is_empty() {
+        return Ok(Vec::new());
+    }
+    let mut networks: Vec<IpNet> = Vec::new();
+    for entry in text.split(',') {
+        let network = normalize_allowed_network(entry).ok_or(Constraint::AllowedIpsEntry)?;
+        if !networks.contains(&network) {
+            networks.push(network);
+        }
+    }
+    if networks.len() > MAX_ALLOWED_IPS {
+        return Err(Constraint::AllowedIpsEntry);
+    }
+    Ok(networks)
+}
+
+fn setup_code(text: &str) -> Result<Secret<String>, Constraint> {
+    if is_operator_code(text) {
+        Ok(Secret::new(text.to_owned()))
+    } else {
+        Err(Constraint::SetupCode)
+    }
 }
 
 fn http_url(text: &str) -> Result<Url, Constraint> {

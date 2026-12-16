@@ -122,18 +122,10 @@ impl ItemState {
     }
 }
 
-#[cfg_attr(
-    not(test),
-    expect(
-        dead_code,
-        reason = "the upload adapters and the reaper raise the remaining triggers as TUS, S3 and finalization are wired"
-    )
-)]
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum Trigger {
     ProtocolStarted,
     FinalizeIntent,
-    Committed,
     Failed,
     Retry,
     Cancel,
@@ -163,12 +155,8 @@ pub const fn session_transition(
     use TransferSessionState::{
         Canceled, Completed, Created, Expired, Failed, Finalizing, Uploading,
     };
-    use Trigger::{Cancel, Close, Committed, Expire, FinalizeIntent, Retry};
+    use Trigger::{Cancel, Close, Expire, FinalizeIntent, Retry};
 
-    let trigger = match trigger {
-        Committed => Close,
-        other => other,
-    };
     match (from, trigger) {
         (Created, Trigger::ProtocolStarted) => Ok(Outcome::Moved(Uploading)),
         (Uploading, Trigger::ProtocolStarted)
@@ -195,19 +183,17 @@ pub const fn item_transition(
     use ItemState::{
         Canceled, Completed, Expired, Failed, Finalizing, Pending, Skipped, Uploading,
     };
-    use Trigger::{Cancel, Committed, Expire, FinalizeIntent, ProtocolStarted, Retry};
+    use Trigger::{Cancel, Expire, FinalizeIntent, ProtocolStarted, Retry};
 
     match (from, trigger) {
         (Uploading, ProtocolStarted)
         | (Finalizing | Completed, FinalizeIntent)
-        | (Completed, Committed)
         | (Failed, Trigger::Failed)
         | (Uploading, Retry)
         | (Canceled | Skipped, Cancel)
         | (Expired, Expire) => Ok(Outcome::Unchanged(from)),
         (Pending, ProtocolStarted) => Ok(Outcome::Moved(Uploading)),
         (Uploading, FinalizeIntent) => Ok(Outcome::Moved(Finalizing)),
-        (Finalizing, Committed) => Ok(Outcome::Moved(Completed)),
         (Uploading | Finalizing, Trigger::Failed) => Ok(Outcome::Moved(Failed)),
         (Failed, Retry) => Ok(Outcome::Moved(Uploading)),
         (Pending | Uploading | Finalizing | Failed, Cancel) => Ok(Outcome::Moved(Canceled)),
@@ -228,10 +214,9 @@ mod tests {
     };
     use crate::domain::time::Timestamp;
 
-    const TRIGGERS: [Trigger; 8] = [
+    const TRIGGERS: [Trigger; 7] = [
         Trigger::ProtocolStarted,
         Trigger::FinalizeIntent,
-        Trigger::Committed,
         Trigger::Failed,
         Trigger::Retry,
         Trigger::Cancel,
@@ -310,7 +295,7 @@ mod tests {
             TransferSessionState,
             Trigger,
             Result<Outcome<TransferSessionState>, InvalidTransition>,
-        ); 39] = [
+        ); 37] = [
             (Created, Trigger::ProtocolStarted, moved(Uploading)),
             (Uploading, Trigger::ProtocolStarted, same(Uploading)),
             (Uploading, Trigger::FinalizeIntent, moved(Finalizing)),
@@ -335,9 +320,7 @@ mod tests {
             (Uploading, Trigger::Close, moved(Completed)),
             (Finalizing, Trigger::Close, moved(Completed)),
             (Failed, Trigger::Close, moved(Completed)),
-            (Finalizing, Trigger::Committed, moved(Completed)),
             (Completed, Trigger::Close, same(Completed)),
-            (Completed, Trigger::Committed, same(Completed)),
             (Completed, Trigger::Cancel, Err(InvalidTransition)),
             (Completed, Trigger::Expire, Err(InvalidTransition)),
             (Completed, Trigger::Retry, Err(InvalidTransition)),
@@ -390,14 +373,12 @@ mod tests {
             ItemState,
             Trigger,
             Result<Outcome<ItemState>, InvalidTransition>,
-        ); 30] = [
+        ); 27] = [
             (Pending, Trigger::ProtocolStarted, moved(Uploading)),
             (Uploading, Trigger::ProtocolStarted, same(Uploading)),
             (Uploading, Trigger::FinalizeIntent, moved(Finalizing)),
             (Finalizing, Trigger::FinalizeIntent, same(Finalizing)),
             (Completed, Trigger::FinalizeIntent, same(Completed)),
-            (Finalizing, Trigger::Committed, moved(Completed)),
-            (Completed, Trigger::Committed, same(Completed)),
             (Uploading, Trigger::Failed, moved(Failed)),
             (Finalizing, Trigger::Failed, moved(Failed)),
             (Failed, Trigger::Failed, same(Failed)),
@@ -417,7 +398,6 @@ mod tests {
             (Expired, Trigger::Cancel, Err(InvalidTransition)),
             (Pending, Trigger::Retry, Err(InvalidTransition)),
             (Pending, Trigger::Failed, Err(InvalidTransition)),
-            (Pending, Trigger::Committed, Err(InvalidTransition)),
             (Canceled, Trigger::Retry, Err(InvalidTransition)),
             (Skipped, Trigger::Retry, Err(InvalidTransition)),
             (Pending, Trigger::Close, Err(InvalidTransition)),

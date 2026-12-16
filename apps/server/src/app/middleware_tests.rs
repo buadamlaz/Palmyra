@@ -909,12 +909,7 @@ async fn it_s3_public_origin_in_data_plane_directives() {
 
 #[tokio::test]
 async fn it_no_route_relaxes_frame_ancestors() {
-    for uri in [
-        "/api/v1/public/shares/abc",
-        "/test/echo",
-        "/e/AbC",
-        "/api/v1/public/embeds/AbC",
-    ] {
+    for uri in ["/api/v1/public/shares/abc", "/test/echo"] {
         let response = send(get(uri)).await;
         assert_strict_security_headers(&response);
         assert_eq!(

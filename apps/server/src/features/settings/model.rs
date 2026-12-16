@@ -81,13 +81,11 @@ pub enum Slot {
     EmailLogoEnabled,
     HomePageEnabled,
     PublicUrl,
-    LanAccessEnabled,
+    AllowedIps,
     LanHostnames,
     PrimaryColor,
     LogoMode,
     FaviconMode,
-    LoginBackgroundMode,
-    OgImageMode,
     LogoVersion,
     SmtpEnabled,
     SmtpHost,
@@ -171,18 +169,11 @@ pub const SETTINGS_REGISTRY: &[SettingSpec] = &[
     spec!("email_logo_enabled", General, Boolean, EmailLogoEnabled),
     spec!("home_page_enabled", General, Boolean, HomePageEnabled),
     spec!("public_url", General, String, PublicUrl),
-    spec!("lan_access_enabled", General, Boolean, LanAccessEnabled),
+    spec!("allowed_ips", General, Json, AllowedIps),
     spec!("lan_hostnames", General, Json, LanHostnames),
     spec!("primary_color", Branding, String, PrimaryColor),
     spec!("logo_mode", Branding, String, LogoMode),
     spec!("favicon_mode", Branding, String, FaviconMode),
-    spec!(
-        "login_background_mode",
-        Branding,
-        String,
-        LoginBackgroundMode
-    ),
-    spec!("og_image_mode", Branding, String, OgImageMode),
     spec!("logo_version", Branding, String, LogoVersion),
     spec!("smtp_enabled", Smtp, Boolean, SmtpEnabled),
     spec!("smtp_host", Smtp, String, SmtpHost),
@@ -382,8 +373,9 @@ pub struct GeneralSettings {
     /// The administrator-chosen public origin; `None` when unset. The
     /// operator's `PALMYRA_BASE_URL` wins over it.
     pub public_url: Option<Url>,
-    /// Private IP literals and the extra names below reach the instance.
-    pub lan_access_enabled: bool,
+    /// The IP addresses the instance may be opened at, as normalised CIDR
+    /// ranges; empty allows every address. `PALMYRA_ALLOWED_IPS` wins over it.
+    pub allowed_ips: Vec<String>,
     /// Extra local host names, normalised and unique.
     pub lan_hostnames: Vec<String>,
 }
@@ -393,8 +385,6 @@ pub struct BrandingSettings {
     pub primary_color: String,
     pub logo_mode: AssetMode,
     pub favicon_mode: AssetMode,
-    pub login_background_mode: AssetMode,
-    pub og_image_mode: AssetMode,
     /// Digest prefix of the uploaded logo; `None` while no upload is active.
     pub logo_version: Option<String>,
 }
@@ -474,26 +464,22 @@ pub struct AuditSettings {
 pub struct DocumentedDefaults {
     pub reverse_share_max_file_size_bytes: Option<ByteSize>,
     pub reverse_share_max_file_count: Option<u32>,
-    pub share_expiration_days: Option<u32>,
     pub reverse_share_expiration_days: Option<u32>,
     pub reverse_share_name_field: SenderFieldPolicy,
     pub reverse_share_email_field: SenderFieldPolicy,
     pub reverse_share_description_field: SenderFieldPolicy,
     pub reverse_share_owner_notification: bool,
-    pub provider_auto_provision: bool,
 }
 
 impl DocumentedDefaults {
     pub const FRESH_INSTALL: Self = Self {
         reverse_share_max_file_size_bytes: None,
         reverse_share_max_file_count: None,
-        share_expiration_days: None,
         reverse_share_expiration_days: None,
         reverse_share_name_field: SenderFieldPolicy::Optional,
         reverse_share_email_field: SenderFieldPolicy::Optional,
         reverse_share_description_field: SenderFieldPolicy::Optional,
         reverse_share_owner_notification: true,
-        provider_auto_provision: false,
     };
 }
 
@@ -523,15 +509,13 @@ impl AppSettings {
                 email_logo_enabled: true,
                 home_page_enabled: true,
                 public_url: None,
-                lan_access_enabled: true,
+                allowed_ips: Vec::new(),
                 lan_hostnames: Vec::new(),
             },
             branding: BrandingSettings {
                 primary_color: "#22812a".to_owned(),
                 logo_mode: AssetMode::Default,
                 favicon_mode: AssetMode::Default,
-                login_background_mode: AssetMode::Default,
-                og_image_mode: AssetMode::Default,
                 logo_version: None,
             },
             smtp: SmtpSettings {
@@ -646,8 +630,8 @@ pub fn apply_value(
                 })
                 .ok_or_else(malformed)?;
         }
-        Slot::LanAccessEnabled => {
-            settings.general.lan_access_enabled = value.as_bool().ok_or_else(malformed)?;
+        Slot::AllowedIps => {
+            settings.general.allowed_ips = allowed_ips(value).ok_or_else(malformed)?;
         }
         Slot::LanHostnames => {
             settings.general.lan_hostnames = lan_hostnames(value).ok_or_else(malformed)?;
@@ -662,16 +646,6 @@ pub fn apply_value(
         }
         Slot::FaviconMode => {
             settings.branding.favicon_mode = string(value)
-                .and_then(AssetMode::parse)
-                .ok_or_else(malformed)?;
-        }
-        Slot::LoginBackgroundMode => {
-            settings.branding.login_background_mode = string(value)
-                .and_then(AssetMode::parse)
-                .ok_or_else(malformed)?;
-        }
-        Slot::OgImageMode => {
-            settings.branding.og_image_mode = string(value)
                 .and_then(AssetMode::parse)
                 .ok_or_else(malformed)?;
         }
@@ -824,6 +798,25 @@ fn public_url(text: &str) -> Option<Url> {
     (network::normalize_public_url(text).as_deref() == Some(text))
         .then(|| Url::parse(text).ok())
         .flatten()
+}
+
+fn allowed_ips(value: &Value) -> Option<Vec<String>> {
+    let entries = value.as_array()?;
+    if entries.len() > network::MAX_ALLOWED_IPS {
+        return None;
+    }
+    let mut networks: Vec<String> = Vec::with_capacity(entries.len());
+    for entry in entries {
+        let text = entry.as_str()?;
+        if network::normalize_allowed_network(text).map(|network| network.to_string())
+            != Some(text.to_owned())
+            || networks.iter().any(|known| known == text)
+        {
+            return None;
+        }
+        networks.push(text.to_owned());
+    }
+    Some(networks)
 }
 
 fn lan_hostnames(value: &Value) -> Option<Vec<String>> {

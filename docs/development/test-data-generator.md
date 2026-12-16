@@ -1,6 +1,6 @@
 # Deterministic test-data generator
 
-Introduced in M14-T01. It implements TEST_STRATEGY §5 (P4: no committed giant fixtures) and the G7 gate of §9.1. Large transfers are tested at real sizes with bytes that are produced on demand from a seeded keystream, never stored in git and never held in memory.
+No giant fixtures are committed, and the G7 gate checks the generator. Large transfers are tested at real sizes with bytes that are produced on demand from a seeded keystream, never stored in git and never held in memory.
 
 | Artefact | Location |
 |---|---|
@@ -60,7 +60,7 @@ Both loaders reject the manifest as a whole, with a typed error, when any rule f
 - the same `(seed, size)` appears twice;
 - entries are not in ascending `(seed, size)` order.
 
-An entry exists only for a size and seed that a named test uses. The 64 MiB, 1 GiB and 16 GiB entries are the sizes of TEST_STRATEGY §5.2. `seed 2 / 1 MiB` keeps a second key in the PR-tier gate.
+An entry exists only for a size and seed that a named test uses. The 64 MiB, 1 GiB and 16 GiB entries are the large-transfer test sizes. `seed 2 / 1 MiB` keeps a second key in the PR-tier gate.
 
 Tests read the manifest and compare. They never write it, and there is no mode that updates a digest.
 
@@ -110,7 +110,7 @@ const stream = part.stream();
 
 ## Commands
 
-All commands run from `v4/` with Node.js 24.
+All commands run from the repository root with Node.js 24.
 
 | Purpose | Command |
 |---|---|
@@ -130,9 +130,9 @@ The full-manifest commands hash every entry completely and print `seed`, `size`,
 CI wiring:
 
 - `.github/workflows/pr.yml`, job `G7 / generator manifest`, blocking, runs the script. The `Web` job also runs format, lint, typecheck and the full Vitest suite of `@palmyra/engine-harness`, and the `Rust test` job runs the `palmyra-stress` tests as part of the workspace.
-- `.github/workflows/nightly.yml`, job `Generator full manifest`, runs both full-manifest commands. This is the full 16 GiB verification required by TEST_STRATEGY §5.7. The `Stress` placeholder job is untouched and still disabled.
+- `.github/workflows/nightly.yml`, job `Generator full manifest`, runs both full-manifest commands, including the full 16 GiB verification.
 
-The stress tier (`cargo nextest --profile stress`) is for later M14/M15 suites. Nothing in this task runs in that tier, and no 1 GiB or 16 GiB hashing runs in the ordinary nextest suite or on a PR.
+No 1 GiB or 16 GiB hashing runs in the ordinary nextest suite or on a PR.
 
 ## Adding a manifest entry
 

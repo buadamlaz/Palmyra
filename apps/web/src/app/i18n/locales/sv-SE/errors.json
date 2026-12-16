@@ -35,6 +35,7 @@
     "batchTooLarge": "För många objekt valdes samtidigt. Välj färre och försök igen.",
     "emailUnavailable": "E-post är inte konfigurerad på den här instansen, så åtgärden är inte tillgänglig. Kontakta administratören.",
     "setupCompleted": "Den här Palmyra-instansen är redan konfigurerad.",
+    "setupCodeInvalid": "Installationskoden är fel. Du hittar den i serverloggen, till exempel med docker logs palmyra.",
     "sessionEnded": "Din session har avslutats. Logga in igen för att fortsätta.",
     "invalidCredentials": "Felaktiga inloggningsuppgifter. Kontrollera dem och försök igen.",
     "accountLocked": "Inloggningen är tillfälligt spärrad efter för många misslyckade försök. Försök igen senare.",

@@ -69,6 +69,7 @@ use crate::features::settings::{
     AdminSettingsService, EffectiveSettingsService, OperatorPolicy, PublicAddress, SettingsError,
     SettingsHandle, SettingsService, SmtpTestService,
 };
+use crate::features::setup::code::{SetupCode, SetupCodeOrigin};
 use crate::features::setup::SetupService;
 use crate::features::shares::ShareService;
 #[cfg(feature = "e2e-fixture")]
@@ -87,6 +88,7 @@ use crate::features::transfers::{
     ProxyLimits, S3Service, S3ServiceParts, TransferService, TransferStorage, TusLimits,
     TusService, TusServiceParts, S3_PROXY_CONCURRENCY,
 };
+use crate::features::users::avatar::{self, AvatarService};
 use crate::features::users::{AdminUserService, EmailChangeService, ProfileService};
 use crate::infra::crypto::hkdf::KeyRing;
 use crate::infra::crypto::instance_key::{InstanceKey, InstanceKeyError, KeyOrigin};
@@ -828,7 +830,7 @@ async fn initialize(
     tracing::debug!("settings snapshot loaded");
     let email_keys = settings.keys();
     let address = PublicAddress::new(config.base_url.clone(), settings.handle())
-        .with_lan_access(config.lan_access);
+        .with_allowed_ips(config.allowed_ips.clone());
     let storage = match storage::build_provider_for(config, Arc::clone(&clock), {
         let live = address.clone();
         Arc::new(move || live.effective())
@@ -887,6 +889,11 @@ async fn initialize(
             );
         }
     };
+    let avatars = AvatarService::new(
+        database.pools().clone(),
+        Arc::clone(&clock),
+        Arc::clone(&provider),
+    );
     let profile = ProfileService::new(
         database.pools().clone(),
         Arc::clone(&clock),
@@ -1082,6 +1089,16 @@ async fn initialize(
             );
         }
     };
+    let setup_code = match first_run_setup_code(config, &settings_service) {
+        Ok(code) => code,
+        Err(error) => {
+            storage_health.stop().await;
+            return Err(
+                abandon_startup(database, instance, StartupError::Credentials(error)).await,
+            );
+        }
+    };
+    crate::app::banner::print(setup_code.as_ref());
     let backups = BackupService::new(
         database.pools().clone(),
         Arc::clone(&clock),
@@ -1093,6 +1110,7 @@ async fn initialize(
     let backdrop = crate::features::backdrop::BackdropService::bing(Arc::clone(&clock));
     backdrop.refresh_if_due();
     let services = RequestServices {
+        avatars,
         backdrop,
         backups: backups.clone(),
         auth,
@@ -1138,7 +1156,8 @@ async fn initialize(
             settings_service,
             sessions.clone(),
         )
-        .with_operator_base_url(&config.base_url),
+        .with_operator_base_url(&config.base_url)
+        .with_setup_code(setup_code),
         sessions,
         branding,
         effective_settings: EffectiveSettingsService::new(
@@ -1305,7 +1324,7 @@ fn start_jobs(
         Arc::clone(keys),
         settings.clone(),
         PublicAddress::new(config.base_url.clone(), settings.clone())
-            .with_lan_access(config.lan_access),
+            .with_allowed_ips(config.allowed_ips.clone()),
         Arc::new(SmtpTransport),
     )
     .with_branding(BrandingService::new(
@@ -1340,6 +1359,10 @@ fn start_jobs(
             stop: uploads_stop,
             hooks: s3_reaper_hooks(),
         }),
+    );
+    let registry = avatar::register_jobs(
+        registry,
+        AvatarService::new(pools.clone(), Arc::clone(clock), Arc::clone(&provider)),
     );
     let registry = storage_lifecycle::register_jobs(
         registry,
@@ -1440,26 +1463,6 @@ fn release_instance_lock(instance: InstanceLock) {
     }
 }
 
-pub fn application_router(
-    config: &OperatorConfig,
-    readiness: &Readiness,
-    clock: Arc<dyn Clock>,
-) -> Result<axum::Router, StartupError> {
-    let assets = StaticAssets::built(&config.base_url)?;
-    let health = Health::new(readiness.clone());
-    let storage = storage::build_provider(config, Arc::clone(&clock))?;
-    let status = storage_monitor(&storage, &clock, &health, &config.storage).status();
-    composed_router(
-        config,
-        health,
-        assets,
-        clock,
-        SettingsHandle::documented_defaults(),
-        StorageRuntime::new(storage, status),
-        None,
-    )
-}
-
 pub(crate) fn setup_locale(config: &OperatorConfig) -> Option<LocaleCode> {
     let requested = config.setup_default_language.as_deref()?;
     match requested.parse() {
@@ -1474,7 +1477,35 @@ pub(crate) fn setup_locale(config: &OperatorConfig) -> Option<LocaleCode> {
     }
 }
 
+/// The code first-run setup asks for, while it is still open: the operator's
+/// `PALMYRA_SETUP_CODE`, else a new one printed in the log (one per start).
+fn first_run_setup_code(
+    config: &OperatorConfig,
+    settings: &SettingsService,
+) -> Result<Option<SetupCode>, CryptoError> {
+    if settings.current().setup_completed() {
+        return Ok(None);
+    }
+    let code = match &config.setup_code {
+        Some(text) => SetupCode::from_operator(text.expose_secret()),
+        None => SetupCode::generate()?,
+    };
+    match code.origin() {
+        SetupCodeOrigin::Generated => tracing::warn!(
+            setup_code = %code.display(),
+            "first-run setup is open: enter setup code {} in the setup wizard. \
+             It changes on every restart until setup is done",
+            code.display()
+        ),
+        SetupCodeOrigin::Operator => tracing::warn!(
+            "first-run setup is open: enter the code set in PALMYRA_SETUP_CODE in the setup wizard"
+        ),
+    }
+    Ok(Some(code))
+}
+
 struct RequestServices {
+    avatars: AvatarService,
     backdrop: crate::features::backdrop::BackdropService,
     backups: BackupService,
     auth: AuthService,
@@ -1519,7 +1550,7 @@ fn composed_router(
     let api_docs =
         ApiDocs::new(assembled.openapi, &config.base_url).map_err(StartupError::ApiDocs)?;
     let address = PublicAddress::new(config.base_url.clone(), settings.clone())
-        .with_lan_access(config.lan_access);
+        .with_allowed_ips(config.allowed_ips.clone());
     let routes = serve_unmatched(assembled.router, assets).with_state(AppState::new(
         Arc::clone(&clock),
         health,
@@ -1531,6 +1562,7 @@ fn composed_router(
         Some(services) => routes
             .layer(axum::Extension(services.auth))
             .layer(axum::Extension(services.profile))
+            .layer(axum::Extension(services.avatars))
             .layer(axum::Extension(services.admin_users))
             .layer(axum::Extension(services.folders))
             .layer(axum::Extension(services.shares))

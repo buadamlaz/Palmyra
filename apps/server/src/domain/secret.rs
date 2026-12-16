@@ -4,7 +4,7 @@ pub const REDACTED: &str = "<redacted>";
 
 // Plaintext leaves only through `expose_secret`: no `Deref`, `From`/`Into`,
 // `AsRef` or `Serialize` impl exists, so formatting, logging and serializing
-// a `Secret` can never emit the inner value (SECURITY_MODEL §6.4).
+// a `Secret` can never emit the inner value.
 #[derive(Clone, PartialEq, Eq)]
 pub struct Secret<T>(T);
 

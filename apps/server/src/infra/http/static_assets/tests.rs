@@ -421,9 +421,6 @@ async fn it_reserved_namespaces_never_fall_back() {
         "/docs/scalar.js/extra",
         "/health/unknown",
         "/health/live/extra",
-        "/e",
-        "/e/not-real",
-        "/E/not-real",
     ] {
         let fetched = navigate(&dist, Method::GET, path).await;
         assert_json_error(&fetched, StatusCode::NOT_FOUND, "NOT_FOUND", path);
@@ -902,8 +899,6 @@ fn unit_accepts_html_across_repeated_headers() {
 #[case("/docs/index.html", true)]
 #[case("/health", true)]
 #[case("/health/ready", true)]
-#[case("/e", true)]
-#[case("/e/token", true)]
 #[case("/apis", false)]
 #[case("/openapi.jsonx", false)]
 #[case("/docsearch", false)]

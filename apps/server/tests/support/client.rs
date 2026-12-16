@@ -13,6 +13,8 @@ use url::Url;
 use uuid::Uuid;
 
 pub const PASSWORD: &str = "correct horse battery staple";
+/// `PALMYRA_SETUP_CODE` of every test instance, so setup can be completed.
+pub const SETUP_CODE: &str = "palmyra-test-setup";
 const SESSION_COOKIE: &str = "palmyra_session";
 const CSRF_COOKIE: &str = "palmyra_csrf";
 const CSRF_HEADER: &str = "X-Palmyra-CSRF";
@@ -230,6 +232,7 @@ impl Http {
                 "email": "ada@example.test",
                 "password": PASSWORD,
                 "locale": "en-US",
+                "setupCode": SETUP_CODE,
             })),
         )
         .await?

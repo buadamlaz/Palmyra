@@ -36,7 +36,7 @@ pools
     .await
 ```
 
-`write_tx` waits in the write pool's FIFO queue, issues `BEGIN IMMEDIATE`, runs the closure, then commits on `Ok` or rolls back on `Err`. If the future is dropped or panics before the transaction finished, the write connection is discarded instead of being returned to the pool, and the pool opens a fresh one: sqlx 0.8 alone does not roll back a custom `BEGIN IMMEDIATE` whose caller is cancelled between the statement and the creation of the `Transaction`, which left the single writer inside an open transaction so that every later `write_tx` failed with `InvalidSavePointStatement` (found by `it_s3_proxied_part_memory_bounded` under CPU contention, pinned by `it_cancelled_write_tx_never_poisons_the_writer`). The closure's error type must implement `From<DbError>`.
+`write_tx` waits in the write pool's FIFO queue, issues `BEGIN IMMEDIATE`, runs the closure, then commits on `Ok` or rolls back on `Err`. If the future is dropped or panics before the transaction finished, the write connection is discarded instead of being returned to the pool, and the pool opens a fresh one. sqlx does not roll back a custom `BEGIN IMMEDIATE` whose caller is cancelled at the wrong moment, so a reused connection could stay inside an open transaction and break every later `write_tx` (pinned by `it_cancelled_write_tx_never_poisons_the_writer`). The closure's error type must implement `From<DbError>`.
 
 - The name is a `&'static str` in the form `feature.action`. It appears in logs, so it must never contain runtime data.
 - `BEGIN IMMEDIATE` takes the write lock up front, so every read inside the closure runs under that lock.
@@ -95,5 +95,5 @@ The "Retried by a job" column is separate from the `retryable` flag on the error
 
 ## Shared e-mail translations
 
-The `emails` namespace is shared between the SPA and the transactional e-mail subsystem (FRONTEND_ARCHITECTURE §12.8). Its canonical source is `apps/web/src/app/i18n/locales/<locale>/emails.json`; there is no second copy. The Rust e-mail renderer embeds the 23 files at build time with `include_str!` from `apps/server/src/features/email/render.rs`, which is why the container's Rust build stage copies `apps/web/src/app/i18n`. Every locale file must carry the same key set as `en-US`, asserted by `unit_email_locale_key_parity`.
+The `emails` namespace is shared between the SPA and the transactional e-mail subsystem. Its canonical source is `apps/web/src/app/i18n/locales/<locale>/emails.json`; there is no second copy. The Rust e-mail renderer embeds the 23 files at build time with `include_str!` from `apps/server/src/features/email/render.rs`, which is why the container's Rust build stage copies `apps/web/src/app/i18n`. Every locale file must carry the same key set as `en-US`, asserted by `unit_email_locale_key_parity`.
 

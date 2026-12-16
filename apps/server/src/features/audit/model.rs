@@ -102,7 +102,6 @@ pub enum TargetType {
     File,
     Folder,
     Share,
-    ShareItem,
     ReverseShare,
     ReceivedFile,
     Setting,
@@ -113,7 +112,6 @@ pub enum TargetType {
     Invite,
     Job,
     BrandingAsset,
-    StorageObject,
     TusUpload,
     S3MultipartUpload,
     System,
@@ -126,7 +124,6 @@ impl TargetType {
             Self::File => "file",
             Self::Folder => "folder",
             Self::Share => "share",
-            Self::ShareItem => "share_item",
             Self::ReverseShare => "reverse_share",
             Self::ReceivedFile => "received_file",
             Self::Setting => "setting",
@@ -137,7 +134,6 @@ impl TargetType {
             Self::Invite => "invite",
             Self::Job => "job",
             Self::BrandingAsset => "branding_asset",
-            Self::StorageObject => "storage_object",
             Self::TusUpload => "tus_upload",
             Self::S3MultipartUpload => "s3_multipart_upload",
             Self::System => "system",
@@ -195,7 +191,6 @@ pub enum AuditCode {
     AuthInvalidCredentials,
     AuthLocked,
     AuthAccountInactive,
-    AuthPasswordLoginDisabled,
     Auth2faInvalid,
 }
 
@@ -209,7 +204,6 @@ impl AuditCode {
             Self::AuthInvalidCredentials => "AUTH_INVALID_CREDENTIALS",
             Self::AuthLocked => "AUTH_LOCKED",
             Self::AuthAccountInactive => "AUTH_ACCOUNT_INACTIVE",
-            Self::AuthPasswordLoginDisabled => "AUTH_PASSWORD_LOGIN_DISABLED",
             Self::Auth2faInvalid => "AUTH_2FA_INVALID",
         }
     }

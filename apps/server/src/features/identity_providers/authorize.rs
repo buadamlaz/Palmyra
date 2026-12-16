@@ -4,7 +4,7 @@
 //! public enabled-provider list, the shared authorization-request service, the
 //! cryptographic request values, the exact redirect URI and the validated
 //! post-authentication path. It never exchanges a code, consumes state, resolves
-//! an account or issues a session; the callback (M12-T04) owns all of that.
+//! an account or issues a session; the callback owns all of that.
 
 use serde::{Deserialize, Serialize};
 use url::Url;
@@ -33,7 +33,7 @@ pub const MAX_RETURN_TO_LEN: usize = 512;
 pub const DEFAULT_RETURN_TO: &str = "/overview";
 
 /// SPA route prefixes accepted for a post-authentication relative path.
-const SPA_PREFIXES: [&str; 10] = [
+const SPA_PREFIXES: [&str; 9] = [
     "/overview",
     "/files",
     "/shared",
@@ -43,7 +43,6 @@ const SPA_PREFIXES: [&str; 10] = [
     "/admin",
     "/s/",
     "/r/",
-    "/e/",
 ];
 
 /// Authorization parameters Palmyra generates. Any configured duplicate in the
@@ -400,7 +399,6 @@ mod tests {
             "/transfers",
             "/s/abc",
             "/r/abc",
-            "/e/abc",
         ] {
             assert_eq!(validate_return_to(Some(accepted)), accepted, "{accepted}");
         }

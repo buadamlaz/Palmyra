@@ -40,6 +40,7 @@ import { OneTimeSecretModal } from "./OneTimeSecretModal";
 import { isOverQuota, StorageUsage } from "./StorageUsage";
 import { ActiveTag, RoleTag, SecurityTags } from "./UserTags";
 import { UserText } from "../../../shared/ui/UserText";
+import { initials } from "../../../shared/format/initials";
 import { ActionsHeader } from "../../../shared/ui/ActionsHeader";
 import { DateTimeText } from "../../../shared/ui/DateTimeText";
 
@@ -49,11 +50,6 @@ export type UserNotice = "activated" | "deactivated" | "unlocked" | "roleChanged
 
 export function fullName(user: Pick<UserRow, "firstName" | "lastName">): string {
   return `${user.firstName} ${user.lastName}`.trim();
-}
-
-function initials(user: Pick<UserRow, "firstName" | "lastName" | "username">): string {
-  const letters = `${user.firstName.trim().slice(0, 1)}${user.lastName.trim().slice(0, 1)}`;
-  return (letters === "" ? user.username.slice(0, 1) : letters).toUpperCase();
 }
 
 export function userPath(userId: string): string {

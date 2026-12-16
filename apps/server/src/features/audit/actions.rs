@@ -63,6 +63,7 @@ impl ActionSpec {
 pub struct SettingKey(String);
 
 impl SettingKey {
+    #[cfg(test)]
     pub const SMTP_PASSWORD: &'static str = "smtp_password";
 
     pub fn new(key: impl Into<String>) -> Option<Self> {

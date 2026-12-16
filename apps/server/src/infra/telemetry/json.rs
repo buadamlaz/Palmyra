@@ -16,9 +16,8 @@ const TARGET: &str = "target";
 const RESERVED: [&str; 3] = [TIMESTAMP, LEVEL, TARGET];
 
 // tracing-subscriber's built-in JSON formatter nests span fields under
-// `span`/`spans`; ARCHITECTURE §14.2 requires `request_id` and the other
-// canonical fields at the top level of every line, so span fields are
-// flattened here instead.
+// `span`/`spans`; `request_id` and the other canonical fields belong at
+// the top level of every line, so span fields are flattened here instead.
 pub struct JsonLayer<W, T> {
     make_writer: W,
     timer: T,

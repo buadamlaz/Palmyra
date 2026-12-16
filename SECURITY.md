@@ -5,11 +5,11 @@ seriously and handled before any other work.
 
 ## Supported versions
 
-Palmyra is pre-1.0. Only the latest minor release receives security fixes.
+Only the latest release receives security fixes.
 
 | Version | Supported |
 |---|---|
-| 0.1.x | ✅ |
+| 0.5.x | ✅ |
 | Palmr v3 and earlier (kyantech/Palmr) | ❌ archived upstream, not maintained here |
 
 Fixes ship as a new patch release and a new image on
@@ -57,7 +57,7 @@ Out of scope:
 - problems that need an already compromised host, container or administrator
   account;
 - an instance exposed without TLS or with a misconfigured reverse proxy,
-  where the documentation says otherwise (see `docs/operator`);
+  where the documentation says otherwise (see `docs/GUIDE.md`);
 - missing hardening headers or rate limits without a demonstrated impact;
 - denial of service through sheer traffic volume.
 

@@ -35,6 +35,7 @@
     "batchTooLarge": "Zu viele Elemente auf einmal ausgewählt. Wählen Sie weniger aus und versuchen Sie es erneut.",
     "emailUnavailable": "E-Mail ist auf dieser Instanz nicht eingerichtet, daher ist diese Aktion nicht verfügbar. Wenden Sie sich an Ihren Administrator.",
     "setupCompleted": "Diese Palmyra-Instanz wurde bereits eingerichtet.",
+    "setupCodeInvalid": "Der Einrichtungscode ist falsch. Sie finden ihn im Serverprotokoll, zum Beispiel mit docker logs palmyra.",
     "sessionEnded": "Ihre Sitzung ist beendet. Melden Sie sich erneut an, um fortzufahren.",
     "invalidCredentials": "Falsche Anmeldedaten. Überprüfen Sie sie und versuchen Sie es erneut.",
     "accountLocked": "Die Anmeldung ist nach zu vielen Fehlversuchen vorübergehend gesperrt. Versuchen Sie es später erneut.",

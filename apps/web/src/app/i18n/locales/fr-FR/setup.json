@@ -3,6 +3,8 @@
   "description": "Nommez cette instance et créez le premier compte administrateur.",
   "instanceSection": "Instance",
   "accountSection": "Compte administrateur",
+  "setupCode": "Code de configuration",
+  "setupCodeHint": "Affiché dans le journal du serveur.",
   "appName": "Nom de l’instance",
   "locale": "Langue",
   "localeHelp": "Devient la langue par défaut de cette instance et de votre compte. Vous pourrez modifier chacune plus tard.",

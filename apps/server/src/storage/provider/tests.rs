@@ -19,9 +19,7 @@ use super::{
     StorageProvider, UploadedPart, MAX_LIST_PAGE_SIZE,
 };
 use crate::config::{EnvironmentSource, OperatorConfig, StorageConfig};
-use crate::storage::caps::{
-    CopyStrategy, DownloadDataPlane, PartUpload, StorageCapabilities, UploadDataPlane,
-};
+use crate::storage::caps::{PartUpload, StorageCapabilities};
 use crate::storage::error::StorageError;
 use crate::storage::health::{ProbeDepth, SelfTestReport, SelfTestResult};
 use crate::storage::key::{KeyNamespace, ObjectKey};
@@ -408,28 +406,10 @@ fn s3_shaped(caps: StorageCapabilities) -> Arc<dyn StorageProvider> {
     Arc::new(S3Shaped { caps })
 }
 
-type BranchRow = (UploadDataPlane, PartUpload, DownloadDataPlane, CopyStrategy);
-
-fn branches(provider: &dyn StorageProvider) -> BranchRow {
-    let caps = provider.caps();
-    (
-        caps.upload_data_plane(),
-        caps.part_upload(),
-        caps.download_data_plane(),
-        caps.copy_strategy(),
-    )
-}
-
 fn assert_capability_paths_match_caps(provider: &dyn StorageProvider) {
     let caps = provider.caps();
-    assert_eq!(
-        provider.as_multipart().is_some(),
-        caps.upload_data_plane() == UploadDataPlane::Multipart
-    );
-    assert_eq!(
-        provider.as_presign().is_some(),
-        caps.download_data_plane() == DownloadDataPlane::PresignedRedirect
-    );
+    assert_eq!(provider.as_multipart().is_some(), caps.supports_multipart);
+    assert_eq!(provider.as_presign().is_some(), caps.supports_presigned_get);
 }
 
 fn production_part(source: &str) -> &str {
@@ -507,10 +487,6 @@ async fn unit_caps_branch_points() {
         requires_checksum_headers: true,
         ..StorageCapabilities::S3_DEFAULT
     });
-    let no_server_copy = StorageCapabilities {
-        supports_server_side_copy: false,
-        ..StorageCapabilities::LOCAL
-    };
 
     assert!(local.as_multipart().is_none());
     assert!(local.as_presign().is_none());
@@ -520,34 +496,9 @@ async fn unit_caps_branch_points() {
         assert_capability_paths_match_caps(provider.as_ref());
     }
 
-    assert_eq!(
-        branches(local.as_ref()),
-        (
-            UploadDataPlane::Tus,
-            PartUpload::BrowserDirect,
-            DownloadDataPlane::Streamed,
-            CopyStrategy::ServerSide
-        )
-    );
-    assert_eq!(
-        branches(s3.as_ref()),
-        (
-            UploadDataPlane::Multipart,
-            PartUpload::BrowserDirect,
-            DownloadDataPlane::PresignedRedirect,
-            CopyStrategy::ServerSide
-        )
-    );
-    assert_eq!(
-        branches(degraded.as_ref()),
-        (
-            UploadDataPlane::Multipart,
-            PartUpload::ServerProxied,
-            DownloadDataPlane::PresignedRedirect,
-            CopyStrategy::ServerSide
-        )
-    );
-    assert_eq!(no_server_copy.copy_strategy(), CopyStrategy::Unsupported);
+    assert_eq!(local.caps().part_upload(), PartUpload::BrowserDirect);
+    assert_eq!(s3.caps().part_upload(), PartUpload::BrowserDirect);
+    assert_eq!(degraded.caps().part_upload(), PartUpload::ServerProxied);
 
     let presign_put_only = StorageCapabilities {
         supports_presigned_put: false,
@@ -557,15 +508,7 @@ async fn unit_caps_branch_points() {
         max_parts: 1,
         ..StorageCapabilities::S3_DEFAULT
     };
-    assert_eq!(
-        (
-            presign_put_only.upload_data_plane(),
-            presign_put_only.part_upload(),
-            presign_put_only.download_data_plane(),
-            presign_put_only.copy_strategy()
-        ),
-        branches(s3.as_ref())
-    );
+    assert_eq!(presign_put_only.part_upload(), PartUpload::BrowserDirect);
 
     let caps_source = production_part(include_str!("../caps.rs"));
     let branch_fns: Vec<&str> = caps_source
@@ -573,36 +516,19 @@ async fn unit_caps_branch_points() {
         .filter_map(|line| line.trim().strip_prefix("pub const fn "))
         .map(|rest| rest.split('(').next().unwrap_or_default())
         .collect();
-    assert_eq!(
-        branch_fns,
-        [
-            "upload_data_plane",
-            "part_upload",
-            "download_data_plane",
-            "copy_strategy"
-        ]
-    );
+    assert_eq!(branch_fns, ["part_upload"]);
     let branch_enums: Vec<&str> = caps_source
         .lines()
         .filter_map(|line| line.trim().strip_prefix("pub enum "))
         .map(|rest| rest.trim_end_matches(" {"))
         .collect();
+    assert_eq!(branch_enums, ["PartUpload"]);
     assert_eq!(
-        branch_enums,
-        [
-            "UploadDataPlane",
-            "PartUpload",
-            "DownloadDataPlane",
-            "CopyStrategy"
-        ]
+        caps_source
+            .matches("if self.requires_checksum_headers {")
+            .count(),
+        1
     );
-    for field in BRANCH_FIELDS {
-        assert_eq!(
-            caps_source.matches(&format!("if self.{field} {{")).count(),
-            1,
-            "{field}"
-        );
-    }
     assert!(!caps_source.contains("if self.supports_presigned_put"));
 
     let mut sources = Vec::new();

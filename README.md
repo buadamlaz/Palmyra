@@ -11,15 +11,13 @@
 <div align="center">
 
 [![License: AGPL-3.0-only](https://img.shields.io/badge/license-AGPL--3.0--only-2b9727)](LICENSE)
-[![Version](https://img.shields.io/badge/version-0.4.0-2b9727)](https://github.com/buadamlaz/Palmyra/releases)
+[![Version](https://img.shields.io/badge/version-0.5.0-2b9727)](https://github.com/buadamlaz/Palmyra/releases)
 [![Built with Rust](https://img.shields.io/badge/server-Rust-2b9727)](apps/server)
 [![React](https://img.shields.io/badge/web-React%2019-2b9727)](apps/web)
 
 </div>
 
-> **Status: 0.4.0, pre-1.0.** Every feature below works and is covered by tests, but the data format may still change before 1.0. Back up your data directory before upgrading.
-
-🔗 **For detailed documentation visit:** [docs/operator](docs/operator) (configuration, reverse proxy, backups, recovery)
+🔗 **Documentation:** [docs/GUIDE.md](docs/GUIDE.md): install, setup, network access, settings, backups, recovery and FAQ
 
 ## 📌 Why Choose Palmyra?
 
@@ -87,19 +85,18 @@ docker run -d \
   -p 5487:5487 \
   -v palmyra-data:/data \
   -v palmyra-files:/files \
-  -e PALMYRA_BASE_URL=http://localhost:5487 \
   ghcr.io/buadamlaz/palmyra:latest
 ```
 
-Open **http://localhost:5487** and the setup wizard creates the first administrator account.
+Open **http://localhost:5487** and the setup wizard creates the first administrator account. It asks for the **setup code** printed in the server log (`docker logs palmyra`), so nobody else can claim a server that is already reachable.
 
 Images are published to GitHub Container Registry for **amd64 and arm64** (servers, NAS boxes, Raspberry Pi 4/5 and Apple Silicon). Pick a tag:
 
 | Tag | Follows |
 |---|---|
 | `latest` | The newest stable release |
-| `0.4` | The newest 0.4.x release (bug fixes only) |
-| `0.4.0` | Exactly this release |
+| `0.5` | The newest 0.5.x release (bug fixes only) |
+| `0.5.0` | Exactly this release |
 
 ### Docker Compose
 
@@ -136,10 +133,10 @@ The image is **distroless and runs as a non-root user** (UID 10001) with no shel
 
 ### Verify the image
 
-Release images from 0.2.0 on are **signed with [cosign](https://docs.sigstore.dev/)** (keyless, by this repository's GitHub Actions workflow) and carry build provenance and an SBOM. The Palmyra binary also embeds its dependency list, so scanners such as Trivy or Grype can check the Rust crates inside the distroless image.
+Release images are **signed with [cosign](https://docs.sigstore.dev/)** (keyless, by this repository's GitHub Actions workflow) and carry build provenance and an SBOM. The Palmyra binary also embeds its dependency list, so scanners such as Trivy or Grype can check the Rust crates inside the distroless image.
 
 ```bash
-cosign verify ghcr.io/buadamlaz/palmyra:0.4.0 \
+cosign verify ghcr.io/buadamlaz/palmyra:0.5.0 \
   --certificate-identity-regexp '^https://github\.com/buadamlaz/Palmyra/\.github/workflows/publish-image\.yml@refs/' \
   --certificate-oidc-issuer https://token.actions.githubusercontent.com
 ```
@@ -160,19 +157,20 @@ docker run -d --name palmyra -p 5487:5487 -v palmyra-data:/data -v palmyra-files
 | `PALMYRA_BASE_URL` | `http://localhost:5487` | The public address. Links in shares, emails and SSO use it. Can also be set in **Settings → General → Public address** |
 | `PALMYRA_PORT` | `5487` | Port inside the container |
 | `PALMYRA_TRUST_PROXY` | `auto` | Which proxies may report the visitor's address: `auto`, `off`, or a list of IPs/CIDRs |
-| `PALMYRA_LAN_ACCESS` | from settings | Force local network access `on` or `off` |
-| `PALMYRA_STORAGE_PROVIDER` | `local` | `local` or `s3` (see `PALMYRA_S3_*` in the configuration guide) |
+| `PALMYRA_ALLOWED_IPS` | — | IP addresses and CIDR ranges Palmyra may be opened at, such as `192.168.1.0/24,100.100.53.0/24`. Can also be set in **Settings → General**; empty allows every address |
+| `PALMYRA_SETUP_CODE` | generated | Your own setup code, instead of the one printed in the log |
+| `PALMYRA_STORAGE_PROVIDER` | `local` | `local` or `s3` (see [S3 storage](docs/GUIDE.md#s3-storage)) |
 | `PALMYRA_DEFAULT_LANGUAGE` | — | Language suggested by the setup wizard |
 | `PALMYRA_LOG_LEVEL` | `info` | Log detail |
 
-Every option is listed in [docs/operator/configuration.md](docs/operator/configuration.md).
+Every option is listed in the [guide](docs/GUIDE.md#environment-variables).
 
 ## 🌐 Public Address, Proxies and Local Access
 
 Palmyra knows two kinds of address and treats them differently:
 
 - **The public address** (for example `https://files.example.com`). Every link Palmyra builds, in shares, receive links, emails, invites, password resets and SSO redirects, points here.
-- **Local addresses**: `localhost`, private IPs such as `http://192.168.1.50:5487`, and extra local names you add. With **Local network access** on, you can work on your LAN at full speed while the people you share with download from the public address.
+- **Local addresses**: `localhost`, IP addresses such as `http://192.168.1.50:5487` or a Tailscale address, and extra local names you add. You can work on your LAN or tailnet at full speed while the people you share with download from the public address. **Allowed IP addresses** (`PALMYRA_ALLOWED_IPS`) limits which IP addresses work; empty allows every address ([examples](docs/GUIDE.md#allowed-ip-addresses)).
 
 Requests for any other host are refused (`421 Misdirected Request`), which blocks DNS-rebinding attacks.
 
@@ -206,7 +204,7 @@ location / {
 }
 ```
 
-Details, visitor addresses and a lock-out recovery guide: [docs/operator/reverse-proxy.md](docs/operator/reverse-proxy.md) · [docs/operator/recovery.md](docs/operator/recovery.md).
+Details, visitor addresses and a lock-out recovery guide: [docs/GUIDE.md](docs/GUIDE.md#addresses-and-network-access).
 
 ## 📦 Resumable, Chunked Uploads
 
@@ -317,8 +315,8 @@ Every screen, including the public share and receive pages, comes in a light and
       <br /><strong>Settings Panel</strong>
     </td>
     <td align="center">
-      <img src="docs/assets/readme/network.png" alt="Public Address and Local Access" style="width: 100%; border-radius: 8px;" />
-      <br /><strong>Public Address and Local Access</strong>
+      <img src="docs/assets/readme/network.png" alt="Public address and allowed IP addresses" style="width: 100%; border-radius: 8px;" />
+      <br /><strong>Public Address and Allowed IP Addresses</strong>
     </td>
   </tr>
   <tr>
@@ -341,7 +339,7 @@ Every screen, including the public share and receive pages, comes in a light and
 
 ## 🔄 Coming from Palmr v3
 
-Palmyra is a clean install. It does not read Palmr v3 databases, users, files, shares or settings yet; a migration tool may come before 1.0. You can run both side by side while you move.
+Palmyra is a separate, clean install. It does not read Palmr v3 databases, users, files, shares or settings. You can run both side by side.
 
 ## 🛠️ Build from Source
 

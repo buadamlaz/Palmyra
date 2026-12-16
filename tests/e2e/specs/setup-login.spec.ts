@@ -68,6 +68,8 @@ test("e2e_setup_login_overview_smoke", async ({ page, browser }) => {
   await expect(appName).toHaveValue("Palmyra");
 
   await appName.fill(APP_NAME);
+  // tests/e2e/compose.yml sets PALMYRA_SETUP_CODE.
+  await page.getByLabel("Setup code").fill("e2e-setup-code");
   const language = page.getByLabel("Language");
   await language.click();
   await language.fill("Deutsch");

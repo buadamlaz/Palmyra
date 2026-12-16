@@ -142,7 +142,7 @@ impl std::fmt::Display for IdTokenError {
 impl std::error::Error for IdTokenError {}
 
 /// The signed claims Palmyra preserves for the callback layer. Account
-/// resolution, linking and role assignment are owned by M12-T04.
+/// resolution, linking and role assignment belong to the callback.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct ValidatedIdToken {
     pub subject: String,

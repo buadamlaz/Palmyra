@@ -4,7 +4,7 @@ use std::time::Duration;
 use crate::domain::clock::Clock;
 use crate::domain::time::Timestamp;
 use crate::infra::db::DbPools;
-use crate::infra::jobs::claim::MAX_ROWS_PER_TX;
+use crate::infra::jobs::claim::{Enqueued, MAX_ROWS_PER_TX};
 use crate::infra::jobs::recurring::Recurring;
 use crate::infra::jobs::{ClaimedJob, Idempotency, JobKind, JobPayload, JobsError, Registry};
 
@@ -145,13 +145,14 @@ async fn prune(_job: ClaimedJob, context: PruneContext) -> anyhow::Result<()> {
     Ok(())
 }
 
-pub async fn ensure_scheduled(pools: &DbPools, clock: &dyn Clock) -> Result<(), JobsError> {
+/// Starts the prune chain at boot; every run schedules the next.
+pub async fn ensure_scheduled(pools: &DbPools, clock: &dyn Clock) -> Result<Enqueued, JobsError> {
     let recurring = Recurring::new(JobKind::SessionsPrune, SESSIONS_PRUNE_PERIOD)
         .map_err(|_| JobsError::CorruptRow("sessions_prune_period"))?;
     let payload = JobPayload::empty();
     pools
         .write_tx(clock, "sessions.schedule_prune", async |tx| {
-            recurring.schedule(tx, clock, &payload).await.map(drop)
+            recurring.schedule(tx, clock, &payload).await
         })
         .await
 }

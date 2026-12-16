@@ -35,6 +35,7 @@
     "batchTooLarge": "Terlalu banyak item dipilih sekaligus. Pilih lebih sedikit lalu coba lagi.",
     "emailUnavailable": "Email belum dikonfigurasi di instans ini, sehingga tindakan ini tidak tersedia. Hubungi administrator.",
     "setupCompleted": "Instans Palmyra ini sudah disiapkan.",
+    "setupCodeInvalid": "Kode penyiapan salah. Temukan di log server, misalnya dengan docker logs palmyra.",
     "sessionEnded": "Sesi Anda telah berakhir. Masuk lagi untuk melanjutkan.",
     "invalidCredentials": "Detail masuk salah. Periksa lalu coba lagi.",
     "accountLocked": "Proses masuk dikunci sementara setelah terlalu banyak percobaan gagal. Coba lagi nanti.",

@@ -35,6 +35,7 @@
     "batchTooLarge": "一次选择的项目过多。请减少所选项目后重试。",
     "emailUnavailable": "此实例未配置电子邮件，因此无法执行此操作。请联系管理员。",
     "setupCompleted": "此 Palmyra 实例已完成设置。",
+    "setupCodeInvalid": "设置代码不正确。请在服务器日志中查找，例如使用 docker logs palmyra。",
     "sessionEnded": "你的会话已结束。请重新登录以继续。",
     "invalidCredentials": "登录信息不正确。请检查后重试。",
     "accountLocked": "失败次数过多，登录已暂时锁定。请稍后重试。",

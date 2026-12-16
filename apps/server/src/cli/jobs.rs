@@ -19,6 +19,7 @@ use crate::features::settings::{PublicAddress, SettingsService};
 use crate::features::transfers::reaper::{self as transfer_reaper, ReaperContext};
 use crate::features::transfers::s3::reapers::{self as s3_reapers, S3ReaperContext, S3ReaperParts};
 use crate::features::transfers::TransferStorage;
+use crate::features::users::avatar::{self, AvatarService};
 use crate::infra::crypto::instance_key::InstanceKey;
 use crate::infra::db::DbPools;
 use crate::infra::jobs::cli::{run_once, RunOnceReport};
@@ -82,7 +83,7 @@ async fn execute(
         settings.keys(),
         settings.handle(),
         PublicAddress::new(config.base_url.clone(), settings.handle())
-            .with_lan_access(config.lan_access),
+            .with_allowed_ips(config.allowed_ips.clone()),
         Arc::new(SmtpTransport),
     );
     let email = if kind == JobKind::EmailSend {
@@ -118,6 +119,16 @@ async fn execute(
             config.db_synchronous,
         ),
     );
+    let registry = if kind == JobKind::AvatarFetchExternal {
+        let provider =
+            storage::build_provider(config, Arc::clone(&clock)).map_err(StartupError::from)?;
+        avatar::register_jobs(
+            registry,
+            AvatarService::new(pools.clone(), Arc::clone(&clock), provider),
+        )
+    } else {
+        registry
+    };
     let registry = if matches!(
         kind,
         JobKind::StorageDeleteBlob

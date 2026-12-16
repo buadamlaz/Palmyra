@@ -406,12 +406,12 @@
       "title": "Alamat publik",
       "description": "Alamat yang digunakan untuk membuat tautan, serta akses dari jaringan lokal Anda.",
       "publicUrl": "URL publik",
-      "publicUrlHint": "Tautan berbagi, email, dan SSO dibuat dengan alamat ini. Akses dari jaringan lokal tetap berfungsi.",
+      "publicUrlHint": "Tautan berbagi, email, dan SSO dibuat dengan alamat ini.",
       "lockedHint": "Ditetapkan oleh PALMYRA_BASE_URL di lingkungan server.",
       "proxyHint": "Di balik Cloudflare Tunnel atau reverse proxy, pertahankan header Host asli dan atur PALMYRA_TRUST_PROXY ke alamat proxy.",
-      "lanAccess": "Akses jaringan lokal",
-      "lanAccessHint": "Alamat IP privat diterima secara otomatis. Koneksi lokal dapat menggunakan http tanpa enkripsi.",
-      "lanLockedHint": "Ditentukan oleh PALMYRA_LAN_ACCESS di lingkungan server.",
+      "allowedIps": "Alamat IP yang diizinkan",
+      "allowedIpsHint": "Alamat IP dan jaringan tempat Palmyra dapat dibuka, misalnya 192.168.1.0/24 atau jaringan Tailscale. Kosong mengizinkan semua alamat. Koneksi lokal boleh memakai http tanpa enkripsi.",
+      "allowedIpsLocked": "Ditetapkan oleh PALMYRA_ALLOWED_IPS di lingkungan server.",
       "lanHostnames": "Nama lokal tambahan",
       "lanHostnamesHint": "Nama seperti palmyra.lan yang mengarah ke server ini di jaringan Anda. Maksimal 10.",
       "lanHostnamesForeign": "Bukan nama lokal yang umum: {{names}}. Tambahkan hanya nama yang DNS-nya Anda atau jaringan Anda kendalikan; untuk nama lain, perlindungan terhadap DNS rebinding tidak berlaku.",
@@ -420,8 +420,8 @@
       "confirm": {
         "title": "Alamat ini akan berhenti berfungsi",
         "publicBody": "Anda terhubung melalui {{origin}}. Setelah disimpan, alamat ini tidak akan terbuka. Tautan yang dibagikan dengan alamat ini tidak berfungsi lagi, dan unggahan yang berjalan serta proses masuk SSO yang belum selesai akan terputus.",
-        "localBody": "Anda terhubung melalui {{origin}}. Setelah disimpan, alamat ini tidak akan terbuka. Anda dapat membuka Palmyra lewat alamat publik ({{publicUrl}}). Jika akses Anda terkunci, atur PALMYRA_LAN_ACCESS=on di lingkungan server lalu mulai ulang (lihat panduan pemulihan).",
-        "localBodyNoPublic": "Anda terhubung melalui {{origin}}. Setelah disimpan, alamat ini tidak akan terbuka. Jika akses Anda terkunci, atur PALMYRA_LAN_ACCESS=on di lingkungan server lalu mulai ulang (lihat panduan pemulihan).",
+        "localBody": "Anda terhubung melalui {{origin}}. Setelah disimpan, alamat ini tidak akan terbuka. Anda dapat membuka Palmyra lewat alamat publik ({{publicUrl}}). Jika akses Anda terkunci, atur PALMYRA_ALLOWED_IPS=0.0.0.0/0 di lingkungan server lalu mulai ulang (lihat panduan pemulihan).",
+        "localBodyNoPublic": "Anda terhubung melalui {{origin}}. Setelah disimpan, alamat ini tidak akan terbuka. Jika akses Anda terkunci, atur PALMYRA_ALLOWED_IPS=0.0.0.0/0 di lingkungan server lalu mulai ulang (lihat panduan pemulihan).",
         "ok": "Tetap simpan"
       }
     },
@@ -832,7 +832,7 @@
       "title": "Jaga keamanan cadangan dan cara memulihkan",
       "contents": "Cadangan berisi kunci instans yang membuka rahasia di basis data (dua faktor, SMTP, dan penyedia masuk). Simpan seperti kata sandi.",
       "steps": "Untuk memulihkan: hentikan Palmyra, taruh palmyra.db dan instance.key dari ZIP ke direktori data, hapus palmyra.db-wal dan palmyra.db-shm di sana jika ada, lalu jalankan Palmyra.",
-      "storage": "File yang diunggah tidak termasuk: cadangkan folder penyimpanan (atau bucket S3) secara terpisah."
+      "storage": "File yang diunggah tidak termasuk: cadangkan folder berkas (/files) (atau bucket S3) secara terpisah."
     },
     "delete": {
       "title": "Hapus cadangan",
