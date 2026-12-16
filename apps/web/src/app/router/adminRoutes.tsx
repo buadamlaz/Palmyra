@@ -1,12 +1,14 @@
 import type { QueryClient } from "@tanstack/react-query";
 import { useMemo } from "react";
 import { type LoaderFunction, Navigate, type Params, type RouteObject } from "react-router";
-import { IconSettings, IconUser, IconUsers } from "@tabler/icons-react";
+import { IconHistory, IconSettings, IconUser, IconUsers } from "@tabler/icons-react";
 import { Flex, theme } from "antd";
 import { useTranslation } from "react-i18next";
 import {
   AdminLayout,
   AdminSettingsPage,
+  AuditPage,
+  primeAudit,
   primeUser,
   primeUsers,
   UserDetailPage,
@@ -95,6 +97,15 @@ function UserDetailRoute() {
   );
 }
 
+function AuditRoute() {
+  const { t } = useTranslation("admin");
+  return (
+    <AuditPage
+      header={<AppPageHeader icon={<IconHistory {...ICON} />} title={t("sections.audit")} />}
+    />
+  );
+}
+
 function SettingsRoute() {
   const { t } = useTranslation("common");
   const { token } = theme.useToken();
@@ -124,6 +135,11 @@ const adminChildren: RouteObject[] = [
     loader: primeAdminQueries((client, { params }) =>
       params.userId === undefined ? Promise.resolve() : primeUser(client, params.userId),
     ),
+  },
+  {
+    path: "audit",
+    element: <AuditRoute />,
+    loader: primeAdminQueries((client, { url }) => primeAudit(client, url.searchParams)),
   },
   { path: "settings", element: <SettingsRoute /> },
   { path: "security", element: toSettings("general,security,storage") },

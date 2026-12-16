@@ -1,5 +1,6 @@
 import {
   IconFolder,
+  IconHistory,
   IconInbox,
   IconLayoutDashboard,
   IconSettings,
@@ -27,8 +28,7 @@ export interface NavigationEntry {
 const ICON = { "aria-hidden": true, focusable: "false", width: "1em", height: "1em" } as const;
 
 // A concept is listed here only once its feature and route exist, so the menu
-// never links to a destination the product cannot serve. Shares, receive links
-// and the audit log join with their own order once they are built.
+// never links to a destination the product cannot serve.
 export const NAV_ENTRIES: readonly NavigationEntry[] = [
   {
     key: "overview",
@@ -80,6 +80,15 @@ export const NAV_ENTRIES: readonly NavigationEntry[] = [
     labelKey: "admin:sections.users",
     icon: <IconUsers {...ICON} />,
     order: 70,
+    section: "admin",
+    requiredRole: "admin",
+  },
+  {
+    key: "admin-audit",
+    path: PATHS.adminAudit,
+    labelKey: "admin:sections.audit",
+    icon: <IconHistory {...ICON} />,
+    order: 80,
     section: "admin",
     requiredRole: "admin",
   },

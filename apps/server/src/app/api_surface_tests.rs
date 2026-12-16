@@ -856,6 +856,95 @@ fn unit_admin_user_read_routes_are_declared_admin_and_read_limited() {
 }
 
 #[test]
+fn unit_admin_audit_route_is_declared_admin_and_read_limited() {
+    let inventory = application_inventory();
+    let matching: Vec<_> = inventory
+        .entries()
+        .iter()
+        .filter(|entry| entry.path() == "/api/v1/admin/audit")
+        .collect();
+    assert_eq!(matching.len(), 1);
+    let entry = matching[0];
+    assert_eq!(*entry.method(), Method::GET);
+    assert_eq!(entry.policy().auth(), AuthClass::Admin);
+    assert_eq!(entry.policy().rate_limit(), RateLimitClass::Read);
+    assert_eq!(entry.policy().transport(), Transport::ControlPlane);
+    assert_eq!(entry.policy().idempotency(), IdempotencyMode::None);
+}
+
+#[test]
+fn it_openapi_admin_audit_route_declares_a_closed_typed_contract() {
+    let document = application_document();
+    let list = &document["paths"]["/api/v1/admin/audit"]["get"];
+    assert!(list["tags"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .any(|tag| tag == "admin"));
+    assert_eq!(list["security"], json!([{ "palmyraSession": [] }]));
+    for status in ["400", "401", "403", "422", "429"] {
+        assert!(list["responses"][status].is_object(), "{status}");
+    }
+    assert_eq!(
+        parameter(list, "group")["schema"]["enum"],
+        json!([
+            "security",
+            "users",
+            "files",
+            "shares",
+            "receiveLinks",
+            "system"
+        ])
+    );
+    assert_eq!(
+        parameter(list, "result")["schema"]["enum"],
+        json!(["success", "failure", "denied"])
+    );
+    assert_eq!(parameter(list, "from")["schema"]["type"], "string");
+    assert_eq!(parameter(list, "to")["schema"]["type"], "string");
+    assert_eq!(parameter(list, "q")["schema"]["minLength"], 2);
+    assert_eq!(parameter(list, "limit")["schema"]["maximum"], 200);
+    assert_eq!(parameter(list, "cursor")["schema"]["type"], "string");
+
+    let schemas = &document["components"]["schemas"];
+    let item = &schemas["AuditEventItem"];
+    let required: Vec<&str> = item["required"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .filter_map(Value::as_str)
+        .collect();
+    for field in [
+        "actorUsername",
+        "actorLabel",
+        "targetLabel",
+        "clientIp",
+        "metadata",
+    ] {
+        assert!(required.contains(&field), "{field}");
+    }
+    assert_eq!(
+        schemas["AuditGroup"]["enum"],
+        json!([
+            "security",
+            "users",
+            "files",
+            "shares",
+            "receiveLinks",
+            "system"
+        ])
+    );
+    assert_eq!(
+        schemas["AuditResult"]["enum"],
+        json!(["success", "failure", "denied"])
+    );
+    assert_eq!(
+        schemas["AuditActorType"]["enum"],
+        json!(["user", "anonymous", "system", "operator_cli"])
+    );
+}
+
+#[test]
 fn unit_admin_user_write_routes_are_declared_admin_write_limited() {
     let inventory = application_inventory();
     for (method, path, auth, idempotency) in [

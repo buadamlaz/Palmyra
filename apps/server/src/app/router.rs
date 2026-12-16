@@ -20,6 +20,7 @@ use super::openapi::{self, declare_route_policy, operations_mut};
 use super::state::AppState;
 use crate::domain::clock::Clock;
 use crate::domain::error_code::ErrorCode;
+use crate::features::audit;
 use crate::features::auth;
 use crate::features::backdrop;
 use crate::features::backups;
@@ -647,6 +648,7 @@ where
 pub fn application_routes() -> Routes<AppState> {
     Routes::new()
         .merge(health::routes())
+        .merge(audit::listing_routes::routes())
         .merge(auth::routes::routes())
         .merge(auth::email_verify::routes())
         .merge(auth::invites::routes::routes())

@@ -35,6 +35,10 @@ export type SmtpTestResult = Schemas["SmtpTestResult"];
 export type SmtpTestStage = Schemas["SmtpTestStage"];
 export type SmtpUnsavedSettings = Schemas["SmtpUnsavedSettings"];
 
+export type AuditEvent = Schemas["AuditEventItem"];
+export type AuditGroup = Schemas["AuditGroup"];
+export type AuditResult = Schemas["AuditResult"];
+
 export type Provider = Schemas["ProviderItem"];
 export type ProviderPage = Schemas["Page_ProviderItem"];
 export type ProviderPreset = Schemas["PresetItem"];
@@ -78,6 +82,125 @@ export const INVITE_STATUSES = [
   "revoked",
   "expired",
 ] as const satisfies readonly InviteStatus[];
+
+export const AUDIT_GROUPS = [
+  "security",
+  "users",
+  "files",
+  "shares",
+  "receiveLinks",
+  "system",
+] as const satisfies readonly AuditGroup[];
+
+export const AUDIT_RESULTS = [
+  "success",
+  "failure",
+  "denied",
+] as const satisfies readonly AuditResult[];
+
+/** Every action code the server records; each has a label under `audit.actions`. */
+export const AUDIT_ACTIONS = [
+  "JOB_DEAD_LETTERED",
+  "SETTING_CHANGED",
+  "SMTP_SETTINGS_CHANGED",
+  "SECURITY_POLICY_CHANGED",
+  "MANDATORY_2FA_POLICY_CHANGED",
+  "STORAGE_ORPHAN_DETECTED",
+  "QUOTA_DRIFT_DETECTED",
+  "SESSION_REVOKED",
+  "ALL_SESSIONS_REVOKED",
+  "TRUSTED_DEVICE_REVOKED",
+  "SETUP_COMPLETED",
+  "USER_CREATED",
+  "USER_ROLE_CHANGED",
+  "USER_ACTIVATED",
+  "USER_DEACTIVATED",
+  "USER_EMAIL_CHANGE_REQUESTED",
+  "USER_EMAIL_CHANGE_CONFIRMED",
+  "USER_PASSWORD_RESET_BY_ADMIN",
+  "QUOTA_OVERRIDE_CHANGED",
+  "INVITE_CREATED",
+  "INVITE_REVOKED",
+  "INVITE_CONSUMED",
+  "LOGIN_SUCCEEDED",
+  "LOGIN_FAILED",
+  "LOGIN_LOCKED_OUT",
+  "LOGOUT",
+  "PASSWORD_CHANGED",
+  "PASSWORD_RESET_COMPLETED",
+  "TWO_FACTOR_ENABLED",
+  "TWO_FACTOR_DISABLED",
+  "TWO_FACTOR_BACKUP_CODES_REGENERATED",
+  "OPERATOR_CLI_ADMIN_RECOVER",
+  "OPERATOR_CLI_PASSWORD_RESET",
+  "IDENTITY_PROVIDER_CREATED",
+  "IDENTITY_PROVIDER_UPDATED",
+  "IDENTITY_PROVIDER_DELETED",
+  "IDENTITY_PROVIDER_ENABLED",
+  "IDENTITY_PROVIDER_DISABLED",
+  "IDENTITY_LINK_CREATED",
+  "IDENTITY_LINK_REMOVED",
+  "PASSWORD_LOGIN_DISABLED",
+  "PASSWORD_LOGIN_ENABLED",
+  "FILE_UPLOADED",
+  "FILE_DELETED",
+  "FOLDER_DELETED",
+  "TRANSFER_CANCELED",
+  "TRANSFER_EXPIRED",
+  "SHARE_CREATED",
+  "SHARE_UPDATED",
+  "SHARE_PASSWORD_CHANGED",
+  "SHARE_ITEMS_CHANGED",
+  "SHARE_RECIPIENTS_CHANGED",
+  "SHARE_DELETED",
+  "REVERSE_SHARE_CREATED",
+  "REVERSE_SHARE_UPDATED",
+  "REVERSE_SHARE_PASSWORD_CHANGED",
+  "REVERSE_SHARE_DELETED",
+  "REVERSE_SHARE_UPLOAD_COMPLETED",
+  "REVERSE_SHARE_INVITES_CHANGED",
+  "RECEIVED_FILE_UPLOADED",
+  "RECEIVED_FILE_DELETED",
+  "RECEIVED_FILE_MOVED",
+  "BRANDING_LOGO_CHANGED",
+  "BRANDING_LOGO_RESET",
+  "PUBLIC_URL_CHANGED",
+  "BACKUP_SCHEDULE_CHANGED",
+  "BACKUP_CREATED",
+  "BACKUP_DOWNLOADED",
+  "BACKUP_DELETED",
+] as const;
+export type AuditAction = (typeof AUDIT_ACTIONS)[number];
+
+export function isAuditAction(value: string): value is AuditAction {
+  return (AUDIT_ACTIONS as readonly string[]).includes(value);
+}
+
+/** The kinds of record an event can act on; each has a label under `audit.targets`. */
+export const AUDIT_TARGETS = [
+  "user",
+  "file",
+  "folder",
+  "share",
+  "reverse_share",
+  "received_file",
+  "setting",
+  "provider",
+  "identity_link",
+  "session",
+  "trusted_device",
+  "invite",
+  "job",
+  "branding_asset",
+  "tus_upload",
+  "s3_multipart_upload",
+  "system",
+] as const;
+export type AuditTarget = (typeof AUDIT_TARGETS)[number];
+
+export function isAuditTarget(value: string): value is AuditTarget {
+  return (AUDIT_TARGETS as readonly string[]).includes(value);
+}
 
 export const SMTP_SECURITY_MODES = [
   "starttls",

@@ -16,15 +16,16 @@ questions with links into the sections.
    - [Visitor addresses](#visitor-addresses)
    - [When you see 421](#when-you-see-421)
 4. [Settings](#settings)
-5. [Environment variables](#environment-variables)
-6. [Storage](#storage)
+5. [Audit log](#audit-log)
+6. [Environment variables](#environment-variables)
+7. [Storage](#storage)
    - [Files directory](#files-directory)
    - [S3 storage](#s3-storage)
-7. [Backup and restore](#backup-and-restore)
-8. [Recovery](#recovery)
-9. [Background jobs](#background-jobs)
-10. [Startup failures and warnings](#startup-failures-and-warnings)
-11. [FAQ](#faq)
+8. [Backup and restore](#backup-and-restore)
+9. [Recovery](#recovery)
+10. [Background jobs](#background-jobs)
+11. [Startup failures and warnings](#startup-failures-and-warnings)
+12. [FAQ](#faq)
 
 ## Install
 
@@ -92,7 +93,7 @@ Create a container from `ghcr.io/buadamlaz/palmyra:latest` and set:
   installation, instead of running without your files. See
   [Files directory](#files-directory).
 - Images are published for `amd64` and `arm64`. Tags: `latest` (newest
-  release), `0.5` (newest 0.5.x), `0.5.0` (exactly that release).
+  release), `0.6` (newest 0.6.x), `0.6.0` (exactly that release).
 
 ## First-run setup
 
@@ -494,6 +495,32 @@ passed.
 ### Backup
 
 Backups by hand or on a schedule. See [Backups from Settings](#backups-from-settings).
+
+## Audit log
+
+Administrators find it under **Audit log** in the admin menu. It lists who did
+what, when and from where, newest first: sign-ins and failed sign-ins, account
+and role changes, settings changes, uploads and deletions, shares, receive
+links, backups and the [recovery commands](#recovery).
+
+Each row shows the time, the event, the username, what it acted on, the result
+(success, failed or denied) and the IP address. Select a row for the details:
+the exact time, the user's role, the browser, the request ID, the error code of
+a failed event and any extra facts recorded with it.
+
+Filter the list by:
+
+- **Search:** part of a username, an IP address or the name of what was acted on.
+- **Event type:** security, users, files, shares, receive links or system.
+- **Result:** success, failed or denied.
+- **Date range:** whole days, in your browser's time zone.
+
+The filters are part of the page address, so a filtered view can be bookmarked
+or shared with another administrator.
+
+Events are kept for the audit retention period (90 days by default) and then
+removed by a background job. Passwords, codes, keys and other secrets are never
+recorded, so they never appear here.
 
 ## Environment variables
 

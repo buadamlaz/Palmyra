@@ -1,7 +1,8 @@
 import type { QueryClient } from "@tanstack/react-query";
 import type { AdminSettingsGroup } from "../../../shared/api/query-keys";
-import { parseInvitesParams, parseUsersParams, parseView } from "./params";
+import { parseAuditParams, parseInvitesParams, parseUsersParams, parseView } from "./params";
 import {
+  auditQueryOptions,
   invitesQueryOptions,
   passwordLoginQueryOptions,
   providersQueryOptions,
@@ -24,6 +25,10 @@ export function primeUsers(client: QueryClient, search: URLSearchParams): Promis
       ? client.query(invitesQueryOptions(parseInvitesParams(search)))
       : client.query(usersQueryOptions(parseUsersParams(search))),
   );
+}
+
+export function primeAudit(client: QueryClient, search: URLSearchParams): Promise<void> {
+  return settle(client.query(auditQueryOptions(parseAuditParams(search))));
 }
 
 export async function primeUser(client: QueryClient, userId: string): Promise<void> {

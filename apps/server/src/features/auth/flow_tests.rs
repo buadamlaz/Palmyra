@@ -545,6 +545,10 @@ impl Stack {
             .layer(Extension(resets.clone()))
             .layer(Extension(invites.clone()))
             .layer(Extension(admin_users.clone()))
+            .layer(Extension(audit::AuditLogService::new(
+                pools.clone(),
+                settings.keys(),
+            )))
             .layer(Extension(folders.clone()))
             .layer(Extension(shares.clone()))
             .layer(Extension(downloads))

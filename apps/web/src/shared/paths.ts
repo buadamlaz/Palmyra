@@ -19,6 +19,7 @@ export const PATHS = {
   publicReceive: "/r/:alias",
   admin: "/admin",
   adminUsers: "/admin/users",
+  adminAudit: "/admin/audit",
   adminUser: "/admin/users/:userId",
   adminSettings: "/admin/settings",
   adminSecurity: "/admin/security",

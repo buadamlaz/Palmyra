@@ -170,6 +170,7 @@ fn it_r031_route_registry_enumerates_every_admin_route() -> Result<()> {
     let routes = admin_routes()?;
     let labels: BTreeSet<String> = routes.iter().map(AdminRoute::label).collect();
     for expected in [
+        "GET /api/v1/admin/audit (admin)",
         "GET /api/v1/admin/users (admin)",
         "GET /api/v1/admin/users/{id} (admin)",
         "GET /api/v1/admin/users/{userId}/sessions (admin)",

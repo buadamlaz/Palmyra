@@ -3,8 +3,13 @@ import { randomKey as newKey } from "../random";
 import type { PickedFile } from "./pick";
 import { ChunkError, createUpload, readOffset, sendChunk, terminate } from "./tus";
 
-/** Bytes per PATCH: small enough to resume cheaply, large enough to stay fast. */
-export const CHUNK_BYTES = 32 * 1024 * 1024;
+/**
+ * Bytes per PATCH. Large, so the pause between two requests is rare on a fast
+ * line, and below the 100 MB request limit of proxies such as Cloudflare. A
+ * dropped request still resumes cheaply: the server keeps its offset every few
+ * MiB.
+ */
+export const CHUNK_BYTES = 90 * 1024 * 1024;
 /** Files sent at the same time. */
 const PARALLEL = 3;
 /** Attempts after a dropped connection or a busy server, per chunk. */

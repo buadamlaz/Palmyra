@@ -8,7 +8,7 @@ import { useRevokeOtherSessions, useRevokeSession } from "../api/mutations";
 import { useSessions } from "../api/queries";
 import type { SessionItem } from "../types";
 import { SettingsSection } from "../../../shared/ui/SettingsSection";
-import { summarizeUserAgent } from "./userAgent";
+import { summarizeUserAgent } from "../../../shared/format/userAgent";
 import { FormActions } from "../../../shared/ui/FormActions";
 
 const ICON = { "aria-hidden": true, focusable: "false", width: 16, height: 16 } as const;

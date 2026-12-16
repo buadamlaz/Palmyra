@@ -1,5 +1,6 @@
-export { primeProviders, primeSettings, primeUser, primeUsers } from "./api/prime";
+export { primeAudit, primeProviders, primeSettings, primeUser, primeUsers } from "./api/prime";
 export { AdminLayout } from "./components/AdminLayout";
+export { AuditPage } from "./routes/AuditPage";
 export {
   AdminSettingsPage,
   type AdminSettingsPageProps,

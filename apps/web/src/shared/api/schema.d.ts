@@ -4,6 +4,22 @@
  */
 
 export interface paths {
+    "/api/v1/admin/audit": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["list_audit_events"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/auth/password-login": {
         parameters: {
             query?: never;
@@ -2520,6 +2536,56 @@ export interface components {
             /** @description Equals the `X-Request-Id` response header. */
             requestId: string;
         };
+        /** @enum {string} */
+        AuditActorType: "user" | "anonymous" | "system" | "operator_cli";
+        /**
+         * @description One audit event as the admin audit log shows it. Secrets are never part
+         *     of an event: the recorders store codes, ids and labels only.
+         */
+        AuditEventItem: {
+            /**
+             * @description The action code, such as `LOGIN_SUCCEEDED`.
+             * @example LOGIN_SUCCEEDED
+             */
+            action: string;
+            /** @description The label recorded with the event, such as the name a failed sign-in used. */
+            actorLabel: string | null;
+            /**
+             * @description The acting user's current role; `null` for other actors or a deleted account.
+             * @example admin
+             */
+            actorRole: string | null;
+            actorType: components["schemas"]["AuditActorType"];
+            /** @description The acting user's current username; `null` for other actors or a deleted account. */
+            actorUsername: string | null;
+            clientIp: string | null;
+            /** @example AUTH_INVALID_CREDENTIALS */
+            errorCode: string | null;
+            group: components["schemas"]["AuditGroup"];
+            id: string;
+            /**
+             * @description The facts recorded with the event, each as display text (numbers and
+             *     flags as their JSON text); `null` when there are none.
+             */
+            metadata: {
+                [key: string]: string;
+            } | null;
+            occurredAt: string;
+            requestId: string | null;
+            result: components["schemas"]["AuditResult"];
+            targetId: string | null;
+            targetLabel: string | null;
+            /** @example user */
+            targetType: string | null;
+            userAgent: string | null;
+        };
+        /**
+         * @description The audit log filter an event belongs to.
+         * @enum {string}
+         */
+        AuditGroup: "security" | "users" | "files" | "shares" | "receiveLinks" | "system";
+        /** @enum {string} */
+        AuditResult: "success" | "failure" | "denied";
         /**
          * @description The strict public request body. `purpose` may only be `login`; `link` and
          *     `reauth` are routed through authenticated endpoints, never here.
@@ -3647,6 +3713,52 @@ export interface components {
                 twoFactorEnabled: boolean;
                 usedBytes: components["schemas"]["ByteCount"];
                 username: string;
+            }[];
+            /** @description Opaque cursor for the next page; `null` on the last page. */
+            nextCursor: string | null;
+            /**
+             * Format: int64
+             * @description Matching items overall; `null` where counting would require a scan.
+             */
+            totalCount: number | null;
+        };
+        Page_AuditEventItem: {
+            items: {
+                /**
+                 * @description The action code, such as `LOGIN_SUCCEEDED`.
+                 * @example LOGIN_SUCCEEDED
+                 */
+                action: string;
+                /** @description The label recorded with the event, such as the name a failed sign-in used. */
+                actorLabel: string | null;
+                /**
+                 * @description The acting user's current role; `null` for other actors or a deleted account.
+                 * @example admin
+                 */
+                actorRole: string | null;
+                actorType: components["schemas"]["AuditActorType"];
+                /** @description The acting user's current username; `null` for other actors or a deleted account. */
+                actorUsername: string | null;
+                clientIp: string | null;
+                /** @example AUTH_INVALID_CREDENTIALS */
+                errorCode: string | null;
+                group: components["schemas"]["AuditGroup"];
+                id: string;
+                /**
+                 * @description The facts recorded with the event, each as display text (numbers and
+                 *     flags as their JSON text); `null` when there are none.
+                 */
+                metadata: {
+                    [key: string]: string;
+                } | null;
+                occurredAt: string;
+                requestId: string | null;
+                result: components["schemas"]["AuditResult"];
+                targetId: string | null;
+                targetLabel: string | null;
+                /** @example user */
+                targetType: string | null;
+                userAgent: string | null;
             }[];
             /** @description Opaque cursor for the next page; `null` on the last page. */
             nextCursor: string | null;
@@ -5109,6 +5221,79 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    list_audit_events: {
+        parameters: {
+            query?: {
+                q?: string;
+                group?: "security" | "users" | "files" | "shares" | "receiveLinks" | "system";
+                result?: "success" | "failure" | "denied";
+                from?: string;
+                to?: string;
+                cursor?: string;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Audit events, newest first, with a stable id tie-break. `q` matches the actor's username or label, the target label or the client IP anywhere in the text; `group` and `result` narrow the events; `from` and `to` are inclusive RFC 3339 instants. `actorUsername` is the acting account's current username. `totalCount` is always `null`. Secrets are never recorded, so none can appear here. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Page_AuditEventItem"];
+                };
+            };
+            /** @description `CURSOR_INVALID`. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description Authentication required. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description Administrator role required. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description Invalid query. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description Rate limited. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+        };
+    };
     get_password_login: {
         parameters: {
             query?: never;
