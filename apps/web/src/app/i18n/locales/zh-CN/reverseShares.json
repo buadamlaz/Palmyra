@@ -7,8 +7,8 @@
     "open": "详情",
     "openPage": "打开上传页面",
     "edit": "编辑",
-    "disable": "停用",
-    "enable": "启用",
+    "disable": "暂停",
+    "enable": "恢复",
     "delete": "删除",
     "more": "{{name}} 的操作",
     "retry": "重试",
@@ -34,7 +34,7 @@
   },
   "state": {
     "active": "有效",
-    "inactive": "已停用",
+    "inactive": "已暂停",
     "expired": "已过期",
     "suspended": "已暂停"
   },
@@ -161,7 +161,11 @@
     "deleteFile": "删除",
     "deleteNamed": "删除 {{name}}",
     "deleteFileTitle": "删除此文件？",
-    "deleteFileText": "{{name}} 将被永久删除，并不再占用你的存储空间。"
+    "deleteFileText": "{{name}} 将被永久删除，并不再占用你的存储空间。",
+    "totalSize": "总大小",
+    "uploaders": "发送者",
+    "lastUpload": "最近上传",
+    "never": "暂无"
   },
   "delete": {
     "title": "删除此接收链接？",

@@ -61,7 +61,11 @@
       "sent": "נשלח",
       "failed": "נכשל",
       "skipped_no_smtp": "לא נשלח (אין SMTP)"
-    }
+    },
+    "none": "עדיין לא נשלח",
+    "count_one": "כתובת אחת",
+    "count_two": "שתי כתובות",
+    "count_other": "{{count}} כתובות"
   },
   "search": {
     "submit": "חיפוש"
@@ -86,5 +90,25 @@
     "problems_one": "לא ניתן לשלוח קובץ אחד",
     "problems_two": "לא ניתן לשלוח שני קבצים",
     "problems_other": "לא ניתן לשלוח {{n}} קבצים"
+  },
+  "upload": {
+    "summary": "{{done}} / {{total}} הושלמו",
+    "speed": "{{size}}/ש׳",
+    "eta": "~נותרו {{time}}",
+    "unsupported": "האחסון הזה עדיין לא מקבל העלאות מהדפדפן",
+    "pause": "השהיית {{name}}",
+    "resume": "המשך {{name}}",
+    "retry": "ניסיון חוזר: {{name}}",
+    "cancel": "ביטול {{name}}",
+    "state": {
+      "preparing": "מתכונן",
+      "queued": "בתור",
+      "retrying": "החיבור אבד. מנסה שוב.",
+      "paused": "מושהה",
+      "done": "הושלם",
+      "canceled": "בוטל"
+    },
+    "uploading": "מעלה…",
+    "total": "{{size}} סה״כ"
   }
 }

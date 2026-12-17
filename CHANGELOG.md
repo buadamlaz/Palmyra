@@ -7,6 +7,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.6.1] - 2026-12-17
+
+### Changed
+
+- Receive links show upload progress like the files dialog: each file with its status and percentage, and a footer with the amount sent, the speed and the time left. Uploaders can cancel a file.
+- The SMTP test email uses the same design as the other emails and lists the settings it was sent with. The password is never included.
+- Share and receive link details share one layout: figures in a row of cards, dates on one line, the files in a table and the email list folded away. Shares show their file count and total size, folders their size and file count, and shared items can be downloaded.
+- Links are paused and resumed instead of disabled and enabled.
+- The share dialog folds its options into sections, like the receive link dialog.
+
+### Fixed
+
+- The README, security policy and guide name the current release again.
+
 ## [0.6.0] - 2026-12-16
 
 ### Added
@@ -154,7 +168,8 @@ The first release of Palmyra, the continuation of
   files or settings.
 - Files are downloaded, never previewed or rendered by the server.
 
-[Unreleased]: https://github.com/buadamlaz/Palmyra/compare/v0.6.0...HEAD
+[Unreleased]: https://github.com/buadamlaz/Palmyra/compare/v0.6.1...HEAD
+[0.6.1]: https://github.com/buadamlaz/Palmyra/compare/v0.6.0...v0.6.1
 [0.6.0]: https://github.com/buadamlaz/Palmyra/compare/v0.5.0...v0.6.0
 [0.5.0]: https://github.com/buadamlaz/Palmyra/compare/v0.4.0...v0.5.0
 [0.4.0]: https://github.com/buadamlaz/Palmyra/compare/v0.3.1...v0.4.0

@@ -78,9 +78,6 @@
     },
     "send": "Kirim",
     "sendCount_other": "Kirim {{n}} file",
-    "progress": {
-      "title": "Mengunggah: {{sent}} dari {{total}}"
-    },
     "done": {
       "title": "File terkirim",
       "partial": "Beberapa file tidak dapat dikirim",

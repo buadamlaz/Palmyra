@@ -78,9 +78,6 @@
     },
     "send": "ส่ง",
     "sendCount_other": "ส่ง {{n}} ไฟล์",
-    "progress": {
-      "title": "กำลังอัปโหลด: {{sent}} จาก {{total}}"
-    },
     "done": {
       "title": "ส่งไฟล์แล้ว",
       "partial": "ส่งบางไฟล์ไม่สำเร็จ",

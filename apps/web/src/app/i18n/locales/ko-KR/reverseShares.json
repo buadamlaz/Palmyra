@@ -7,8 +7,8 @@
     "open": "상세 정보",
     "openPage": "업로드 페이지 열기",
     "edit": "편집",
-    "disable": "사용 중지",
-    "enable": "사용",
+    "disable": "일시 중지",
+    "enable": "재개",
     "delete": "삭제",
     "more": "{{name}} 작업",
     "retry": "다시 시도",
@@ -34,7 +34,7 @@
   },
   "state": {
     "active": "활성",
-    "inactive": "사용 중지됨",
+    "inactive": "일시 중지됨",
     "expired": "만료됨",
     "suspended": "정지됨"
   },
@@ -161,7 +161,11 @@
     "deleteFile": "삭제",
     "deleteNamed": "{{name}} 삭제",
     "deleteFileTitle": "이 파일을 삭제할까요?",
-    "deleteFileText": "{{name}}이(가) 영구 삭제되며 저장 공간에서도 제외됩니다."
+    "deleteFileText": "{{name}}이(가) 영구 삭제되며 저장 공간에서도 제외됩니다.",
+    "totalSize": "전체 크기",
+    "uploaders": "보낸 사람",
+    "lastUpload": "마지막 업로드",
+    "never": "아직 없음"
   },
   "delete": {
     "title": "이 받기 링크를 삭제할까요?",

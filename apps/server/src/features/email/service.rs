@@ -216,31 +216,7 @@ impl EmailService {
         &self,
         settings: &crate::features::settings::model::AppSettings,
     ) -> Option<InlineImage> {
-        if !settings.general.email_logo_enabled {
-            return None;
-        }
-        match resolve_asset(&settings.branding, BrandingAsset::Logo) {
-            AssetResolution::Disabled => None,
-            AssetResolution::Bundled(asset) => asset.load().map(|logo| InlineImage {
-                content_type: logo.content_type.to_str().unwrap_or("image/png").to_owned(),
-                bytes: logo.bytes.to_vec(),
-            }),
-            AssetResolution::Custom(asset) => {
-                match self.branding.as_ref()?.read_custom(asset).await {
-                    Ok(image) => image.map(|(content_type, bytes)| InlineImage {
-                        content_type,
-                        bytes,
-                    }),
-                    Err(error) => {
-                        tracing::warn!(
-                            ?error,
-                            "the site logo could not be read; the mail goes without it"
-                        );
-                        None
-                    }
-                }
-            }
-        }
+        site_logo(settings, self.branding.as_ref()).await
     }
 
     fn open_token(&self, row: &OutboxRow) -> Result<Option<String>, ()> {
@@ -359,6 +335,38 @@ pub fn outbox_id(payload: &Value) -> Option<OutboxId> {
 
 fn now(clock: &dyn Clock) -> Result<Timestamp, JobsError> {
     Ok(Timestamp::try_from(clock.now())?)
+}
+
+/// The site logo, carried inside a mail so it shows without the client
+/// fetching anything. `None` while the setting is off, the logo is disabled,
+/// or an uploaded logo cannot be read.
+pub(crate) async fn site_logo(
+    settings: &crate::features::settings::model::AppSettings,
+    branding: Option<&BrandingService>,
+) -> Option<InlineImage> {
+    if !settings.general.email_logo_enabled {
+        return None;
+    }
+    match resolve_asset(&settings.branding, BrandingAsset::Logo) {
+        AssetResolution::Disabled => None,
+        AssetResolution::Bundled(asset) => asset.load().map(|logo| InlineImage {
+            content_type: logo.content_type.to_str().unwrap_or("image/png").to_owned(),
+            bytes: logo.bytes.to_vec(),
+        }),
+        AssetResolution::Custom(asset) => match branding?.read_custom(asset).await {
+            Ok(image) => image.map(|(content_type, bytes)| InlineImage {
+                content_type,
+                bytes,
+            }),
+            Err(error) => {
+                tracing::warn!(
+                    ?error,
+                    "the site logo could not be read; the mail goes without it"
+                );
+                None
+            }
+        },
+    }
 }
 
 #[cfg(test)]

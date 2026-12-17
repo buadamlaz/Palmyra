@@ -7,8 +7,8 @@
     "open": "Szczegóły",
     "openPage": "Otwórz stronę przesyłania",
     "edit": "Edytuj",
-    "disable": "Wyłącz",
-    "enable": "Włącz",
+    "disable": "Wstrzymaj",
+    "enable": "Wznów",
     "delete": "Usuń",
     "more": "Akcje dla: {{name}}",
     "retry": "Spróbuj ponownie",
@@ -34,7 +34,7 @@
   },
   "state": {
     "active": "Aktywny",
-    "inactive": "Wyłączony",
+    "inactive": "Wstrzymany",
     "expired": "Wygasły",
     "suspended": "Zawieszony"
   },
@@ -167,7 +167,11 @@
     "deleteFile": "Usuń",
     "deleteNamed": "Usuń {{name}}",
     "deleteFileTitle": "Usunąć ten plik?",
-    "deleteFileText": "{{name}} zostanie trwale usunięty i przestanie liczyć się do Twojego miejsca."
+    "deleteFileText": "{{name}} zostanie trwale usunięty i przestanie liczyć się do Twojego miejsca.",
+    "totalSize": "Łączny rozmiar",
+    "uploaders": "Nadawcy",
+    "lastUpload": "Ostatnie przesłanie",
+    "never": "Jeszcze nie"
   },
   "delete": {
     "title": "Usunąć ten link do odbioru?",

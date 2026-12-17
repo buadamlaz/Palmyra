@@ -7,8 +7,8 @@
     "open": "Details",
     "openPage": "Upload-Seite öffnen",
     "edit": "Bearbeiten",
-    "disable": "Deaktivieren",
-    "enable": "Aktivieren",
+    "disable": "Pausieren",
+    "enable": "Fortsetzen",
     "delete": "Löschen",
     "more": "Aktionen für {{name}}",
     "retry": "Erneut versuchen",
@@ -34,7 +34,7 @@
   },
   "state": {
     "active": "Aktiv",
-    "inactive": "Deaktiviert",
+    "inactive": "Pausiert",
     "expired": "Abgelaufen",
     "suspended": "Gesperrt"
   },
@@ -163,7 +163,11 @@
     "deleteFile": "Löschen",
     "deleteNamed": "{{name}} löschen",
     "deleteFileTitle": "Diese Datei löschen?",
-    "deleteFileText": "{{name}} wird endgültig gelöscht und zählt nicht mehr auf Ihren Speicherplatz."
+    "deleteFileText": "{{name}} wird endgültig gelöscht und zählt nicht mehr auf Ihren Speicherplatz.",
+    "totalSize": "Gesamtgröße",
+    "uploaders": "Absender",
+    "lastUpload": "Letzter Upload",
+    "never": "Noch nicht"
   },
   "delete": {
     "title": "Diesen Upload-Link löschen?",

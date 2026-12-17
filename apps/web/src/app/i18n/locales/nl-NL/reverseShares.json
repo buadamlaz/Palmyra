@@ -7,8 +7,8 @@
     "open": "Details",
     "openPage": "Uploadpagina openen",
     "edit": "Bewerken",
-    "disable": "Uitschakelen",
-    "enable": "Inschakelen",
+    "disable": "Pauzeren",
+    "enable": "Hervatten",
     "delete": "Verwijderen",
     "more": "Acties voor {{name}}",
     "retry": "Opnieuw proberen",
@@ -34,7 +34,7 @@
   },
   "state": {
     "active": "Actief",
-    "inactive": "Uitgeschakeld",
+    "inactive": "Gepauzeerd",
     "expired": "Verlopen",
     "suspended": "Opgeschort"
   },
@@ -163,7 +163,11 @@
     "deleteFile": "Verwijderen",
     "deleteNamed": "{{name}} verwijderen",
     "deleteFileTitle": "Dit bestand verwijderen?",
-    "deleteFileText": "{{name}} wordt definitief verwijderd en telt niet meer mee voor je opslag."
+    "deleteFileText": "{{name}} wordt definitief verwijderd en telt niet meer mee voor je opslag.",
+    "totalSize": "Totale grootte",
+    "uploaders": "Afzenders",
+    "lastUpload": "Laatste upload",
+    "never": "Nog niet"
   },
   "delete": {
     "title": "Deze ontvanglink verwijderen?",

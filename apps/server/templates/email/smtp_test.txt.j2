@@ -1,0 +1,10 @@
+{% include "frag." ~ locale ~ ".smtp_test.body" %}
+
+{% include "frag." ~ locale ~ ".smtp_test.details" %}
+{% for row in details %}  {% include "frag." ~ locale ~ ".smtp_test." ~ row.label %}: {% if row.key %}{% include "frag." ~ locale ~ ".smtp_test." ~ row.key %}{% else %}{{ row.value }}{% endif %}
+{% endfor %}
+{% include "frag." ~ locale ~ ".smtp_test.action" %}: {{ action_url }}
+
+{% include "frag." ~ locale ~ ".smtp_test.note" %}
+
+{% include "frag." ~ locale ~ ".common.footer" %}

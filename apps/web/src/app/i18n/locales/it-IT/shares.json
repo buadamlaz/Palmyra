@@ -7,8 +7,8 @@
     "copied": "Link copiato",
     "open": "Dettagli",
     "edit": "Modifica",
-    "disable": "Disattiva",
-    "enable": "Attiva",
+    "disable": "Metti in pausa",
+    "enable": "Riprendi",
     "delete": "Elimina",
     "more": "Azioni per {{name}}",
     "retry": "Riprova",
@@ -21,7 +21,8 @@
     "files": "File",
     "views": "Visualizzazioni",
     "downloads": "Download",
-    "actions": "Azioni"
+    "actions": "Azioni",
+    "size": "Dimensione"
   },
   "search": {
     "label": "Cerca condivisioni",
@@ -35,7 +36,7 @@
   },
   "state": {
     "active": "Attiva",
-    "inactive": "Disattivata",
+    "inactive": "In pausa",
     "expired": "Scaduta",
     "exhausted": "Limite raggiunto",
     "suspended": "Sospesa"
@@ -90,7 +91,8 @@
     "advanced": "Opzioni avanzate",
     "recipients": "Invia via e-mail",
     "recipientsHelp": "Ogni indirizzo riceve il link non appena la condivisione viene creata. La password non è mai inclusa.",
-    "recipientsNoSmtp": "L'e-mail non è configurata su questo server."
+    "recipientsNoSmtp": "L'e-mail non è configurata su questo server.",
+    "limits": "Limiti"
   },
   "created": {
     "title": "Link di condivisione",
@@ -110,7 +112,16 @@
     "lastAccess": "Ultima apertura",
     "never": "Mai",
     "items": "File",
-    "remove": "Rimuovi {{name}} dalla condivisione"
+    "remove": "Rimuovi {{name}} dalla condivisione",
+    "totalSize": "Dimensione totale",
+    "download": "Scarica",
+    "downloadNamed": "Scarica {{name}}",
+    "downloadAll": "Scarica tutto (ZIP)",
+    "addedAt": "Aggiunto",
+    "removeShort": "Rimuovi dalla condivisione",
+    "folderFiles_one": "{{count}} file",
+    "folderFiles_many": "{{count}} file",
+    "folderFiles_other": "{{count}} file"
   },
   "delete": {
     "title": "Eliminare questa condivisione?",
@@ -124,5 +135,11 @@
     "toFiles": "Vai a I miei file",
     "emptyTitle": "Ancora nessuna condivisione",
     "emptyText": "Seleziona i file in I miei file e condividili con un link."
+  },
+  "summary": {
+    "never": "Nessuna scadenza",
+    "on": "Sì",
+    "off": "No",
+    "unlimited": "Illimitato"
   }
 }

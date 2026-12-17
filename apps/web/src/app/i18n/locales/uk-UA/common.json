@@ -63,7 +63,12 @@
       "sent": "Надіслано",
       "failed": "Помилка",
       "skipped_no_smtp": "Не надіслано (немає SMTP)"
-    }
+    },
+    "none": "Ще нікому",
+    "count_one": "{{count}} адреса",
+    "count_few": "{{count}} адреси",
+    "count_many": "{{count}} адрес",
+    "count_other": "{{count}} адреси"
   },
   "search": {
     "submit": "Шукати"
@@ -90,5 +95,25 @@
     "problems_few": "{{n}} файли не можна надіслати",
     "problems_many": "{{n}} файлів не можна надіслати",
     "problems_other": "{{n}} файлу не можна надіслати"
+  },
+  "upload": {
+    "summary": "Готово: {{done}} з {{total}}",
+    "speed": "{{size}}/с",
+    "eta": "~Залишилося {{time}}",
+    "unsupported": "Це сховище поки не приймає завантаження з браузера",
+    "pause": "Призупинити: {{name}}",
+    "resume": "Відновити: {{name}}",
+    "retry": "Повторити: {{name}}",
+    "cancel": "Скасувати: {{name}}",
+    "state": {
+      "preparing": "Підготовка",
+      "queued": "У черзі",
+      "retrying": "З’єднання втрачено. Повторна спроба.",
+      "paused": "Призупинено",
+      "done": "Завершено",
+      "canceled": "Скасовано"
+    },
+    "uploading": "Завантаження…",
+    "total": "Усього {{size}}"
   }
 }

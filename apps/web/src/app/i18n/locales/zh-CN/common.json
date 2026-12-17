@@ -57,7 +57,9 @@
       "sent": "已发送",
       "failed": "失败",
       "skipped_no_smtp": "未发送(无 SMTP)"
-    }
+    },
+    "none": "尚未发送",
+    "count_other": "{{count}} 个地址"
   },
   "search": {
     "submit": "搜索"
@@ -78,5 +80,25 @@
     "removeFolder": "移除文件夹 {{name}}",
     "summary_other": "{{n}} 个文件 · {{size}}",
     "problems_other": "{{n}} 个文件无法发送"
+  },
+  "upload": {
+    "summary": "已完成 {{done}} / {{total}}",
+    "speed": "{{size}}/秒",
+    "eta": "~剩余 {{time}}",
+    "unsupported": "此存储暂不支持从浏览器上传",
+    "pause": "暂停 {{name}}",
+    "resume": "继续 {{name}}",
+    "retry": "重试 {{name}}",
+    "cancel": "取消 {{name}}",
+    "state": {
+      "preparing": "准备中",
+      "queued": "排队中",
+      "retrying": "连接已断开，正在重试。",
+      "paused": "已暂停",
+      "done": "已完成",
+      "canceled": "已取消"
+    },
+    "uploading": "正在上传…",
+    "total": "共 {{size}}"
   }
 }

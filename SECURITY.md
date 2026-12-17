@@ -9,7 +9,7 @@ Only the latest release receives security fixes.
 
 | Version | Supported |
 |---|---|
-| 0.5.x | ✅ |
+| 0.6.x | ✅ |
 | Palmr v3 and earlier (kyantech/Palmr) | ❌ archived upstream, not maintained here |
 
 Fixes ship as a new patch release and a new image on

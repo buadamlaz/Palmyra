@@ -131,7 +131,7 @@ describe("SharesPage", () => {
     const writes = sharesServer();
     await renderPage();
     await userEvent.click(screen.getByRole("button", { name: "Actions for Project files" }));
-    await userEvent.click(await screen.findByRole("menuitem", { name: /Disable/ }));
+    await userEvent.click(await screen.findByRole("menuitem", { name: /Pause/ }));
     await waitFor(() => {
       expect(writes).toContain('patch s1 {"isActive":false}');
     });
@@ -238,6 +238,7 @@ describe("SharesPage", () => {
     );
 
     const panel = await screen.findByTestId("link-mail");
+    await userEvent.click(within(panel).getByText("Sent by email"));
     expect(
       await within(panel).findByText(
         "Sending links by email is turned off on this server. Share the link another way.",

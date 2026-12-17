@@ -82,9 +82,6 @@
     "send": "Versturen",
     "sendCount_one": "{{n}} bestand versturen",
     "sendCount_other": "{{n}} bestanden versturen",
-    "progress": {
-      "title": "Uploaden: {{sent}} van {{total}}"
-    },
     "done": {
       "title": "Bestanden verstuurd",
       "partial": "Sommige bestanden konden niet worden verstuurd",

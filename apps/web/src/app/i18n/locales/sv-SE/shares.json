@@ -7,8 +7,8 @@
     "copied": "Länk kopierad",
     "open": "Detaljer",
     "edit": "Redigera",
-    "disable": "Inaktivera",
-    "enable": "Aktivera",
+    "disable": "Pausa",
+    "enable": "Återuppta",
     "delete": "Ta bort",
     "more": "Åtgärder för {{name}}",
     "retry": "Försök igen",
@@ -21,7 +21,8 @@
     "files": "Filer",
     "views": "Visningar",
     "downloads": "Nedladdningar",
-    "actions": "Åtgärder"
+    "actions": "Åtgärder",
+    "size": "Storlek"
   },
   "search": {
     "label": "Sök delningar",
@@ -35,7 +36,7 @@
   },
   "state": {
     "active": "Aktiv",
-    "inactive": "Inaktiverad",
+    "inactive": "Pausad",
     "expired": "Utgången",
     "exhausted": "Gräns nådd",
     "suspended": "Pausad"
@@ -89,7 +90,8 @@
     "advanced": "Avancerade alternativ",
     "recipients": "Skicka via e-post",
     "recipientsHelp": "Varje adress får länken så fort delningen skapas. Lösenordet skickas aldrig med.",
-    "recipientsNoSmtp": "E-post är inte konfigurerad på den här servern."
+    "recipientsNoSmtp": "E-post är inte konfigurerad på den här servern.",
+    "limits": "Begränsningar"
   },
   "created": {
     "title": "Delningslänk",
@@ -108,7 +110,15 @@
     "lastAccess": "Senast öppnad",
     "never": "Aldrig",
     "items": "Filer",
-    "remove": "Ta bort {{name}} från delningen"
+    "remove": "Ta bort {{name}} från delningen",
+    "totalSize": "Total storlek",
+    "download": "Ladda ned",
+    "downloadNamed": "Ladda ned {{name}}",
+    "downloadAll": "Ladda ned alla (ZIP)",
+    "addedAt": "Tillagd",
+    "removeShort": "Ta bort från delningen",
+    "folderFiles_one": "{{count}} fil",
+    "folderFiles_other": "{{count}} filer"
   },
   "delete": {
     "title": "Ta bort den här delningen?",
@@ -122,5 +132,11 @@
     "toFiles": "Gå till Mina filer",
     "emptyTitle": "Inga delningar ännu",
     "emptyText": "Välj filer i Mina filer och dela dem med en länk."
+  },
+  "summary": {
+    "never": "Ingen utgång",
+    "on": "På",
+    "off": "Av",
+    "unlimited": "Obegränsat"
   }
 }

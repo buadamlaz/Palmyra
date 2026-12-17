@@ -11,17 +11,16 @@ import {
   IconRefresh,
   IconRuler,
 } from "@tabler/icons-react";
-import { Alert, Button, Flex, Form, Input, Progress, Skeleton, theme, Typography } from "antd";
+import { Alert, Button, Flex, Form, Input, Skeleton, theme, Typography } from "antd";
 import { type ReactNode, useEffect, useState, useSyncExternalStore } from "react";
 import { useTranslation } from "react-i18next";
 import { ApiError, ErrorAlert } from "../../../shared/errors";
 import { formatBytes } from "../../../shared/format/bytes";
 import { formatDateTime } from "../../../shared/format/dateTime";
-import { FileTypeIcon } from "../../../shared/ui/FileTypeIcon";
-import { FOCUS_RING_WIDTH, scrollingBox } from "../../../shared/ui/modalBody";
 import { isActive, UploadManager } from "../../../shared/upload/engine";
 import type { PickedFile } from "../../../shared/upload/pick";
 import { PickedList } from "../../../shared/upload/PickedList";
+import { UploadList } from "../../../shared/upload/UploadList";
 import { UploadPicker } from "../../../shared/upload/UploadPicker";
 import {
   extensionOf,
@@ -207,8 +206,27 @@ export function PublicReceivePage({ alias, onHome }: PublicReceivePageProps) {
   const uploading = entries.length > 0 && !stuck;
   // One planning failure is the error of every row: show each error once.
   const problems = [...new Set(failed.map((entry) => entry.error))];
-  const sentBytes = entries.reduce((sum, entry) => sum + entry.sent, 0);
-  const totalBytes = entries.reduce((sum, entry) => sum + entry.size, 0);
+
+  // After a cancel nothing may be left running: close the session when some
+  // files landed, or give the files back when none did.
+  const settle = () => {
+    const after = manager.getSnapshot().entries;
+    if (after.some(isActive)) {
+      return;
+    }
+    if (after.some((entry) => entry.state === "done")) {
+      finishMutate(undefined, {
+        onSettled: () => {
+          setDone(true);
+        },
+      });
+    } else if (!after.some((entry) => entry.state === "error")) {
+      manager.clearFinished();
+      setPicked(sentPicks);
+      setSentPicks([]);
+      start.reset();
+    }
+  };
   const ready = picked.filter((pick) => pick.problem === null);
   const title = link.name ?? t("receive.untitled");
 
@@ -435,59 +453,18 @@ export function PublicReceivePage({ alias, onHome }: PublicReceivePageProps) {
           </Flex>
 
           {uploading ? (
-            <Flex vertical gap={token.marginSM} data-testid="receive-progress">
-              <Typography.Text strong>
-                {t("receive.progress.title", {
-                  sent: formatBytes(sentBytes, i18n.language),
-                  total: formatBytes(totalBytes, i18n.language),
-                })}
-              </Typography.Text>
-              <Flex
-                vertical
-                gap={token.marginSM}
-                data-testid="receive-progress-list"
-                style={{
-                  ...scrollingBox(320),
-                  paddingInlineEnd: FOCUS_RING_WIDTH + token.paddingXXS,
-                }}
-              >
-                {entries.map((entry) => (
-                  <Flex key={entry.key} align="center" gap={token.marginSM}>
-                    <FileTypeIcon
-                      contentType={
-                        entry.contentType === "" ? "application/octet-stream" : entry.contentType
-                      }
-                      size={28}
-                    />
-                    <Flex vertical style={{ flex: 1, minWidth: 0 }}>
-                      <Typography.Text ellipsis>
-                        <UserText>
-                          {entry.relativePath === "" ? entry.name : entry.relativePath}
-                        </UserText>
-                      </Typography.Text>
-                      <Progress
-                        size="small"
-                        percent={
-                          entry.size === 0 ? 100 : Math.floor((entry.sent / entry.size) * 100)
-                        }
-                        status={
-                          entry.state === "error"
-                            ? "exception"
-                            : entry.state === "done"
-                              ? "success"
-                              : "active"
-                        }
-                        aria-label={entry.name}
-                      />
-                      {entry.state === "error" && problems.length > 1 ? (
-                        <ErrorAlert error={entry.error} />
-                      ) : null}
-                    </Flex>
-                  </Flex>
-                ))}
-              </Flex>
-              {problems.length === 1 ? <ErrorAlert error={problems[0]} /> : null}
-            </Flex>
+            <UploadList
+              testId="receive-progress"
+              entries={entries}
+              maxHeight={320}
+              onRetry={(key) => {
+                manager.resume(key);
+              }}
+              onCancel={(key) => {
+                manager.cancel(key);
+                settle();
+              }}
+            />
           ) : (
             <Form<Details>
               form={form}

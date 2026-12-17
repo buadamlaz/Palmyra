@@ -6,6 +6,7 @@ import {
   useQueryClient,
 } from "@tanstack/react-query";
 import { apiFetch } from "../../../shared/api/apiFetch";
+import { resolveApiUrl } from "../../../shared/api/basePath";
 import { publicAppUrl } from "../../../shared/api/publicOrigin";
 import { qk } from "../../../shared/api/query-keys";
 import type { components } from "../../../shared/api/schema";
@@ -15,6 +16,29 @@ export type ShareDetail = components["schemas"]["ShareDetail"];
 export type ShareState = components["schemas"]["ShareState"];
 export type CreateShareRequest = components["schemas"]["CreateShareRequest"];
 export type UpdateShareRequest = components["schemas"]["UpdateShareRequest"];
+export type ShareItem = components["schemas"]["ShareItem"];
+
+/**
+ * Where the owner downloads shared items from their own files: one file as
+ * itself, a folder or several items as one ZIP. Owner downloads never count
+ * against the share's download limit.
+ */
+export function shareItemsDownloadUrl(items: readonly ShareItem[]): string {
+  const [only] = items;
+  if (items.length === 1 && only?.kind === "file") {
+    return resolveApiUrl(`/api/v1/files/${encodeURIComponent(only.targetId)}/content`);
+  }
+  const query = new URLSearchParams();
+  const files = items.filter((item) => item.kind === "file").map((item) => item.targetId);
+  const folders = items.filter((item) => item.kind === "folder").map((item) => item.targetId);
+  if (files.length > 0) {
+    query.set("files", files.join(","));
+  }
+  if (folders.length > 0) {
+    query.set("folders", folders.join(","));
+  }
+  return resolveApiUrl(`/api/v1/files/archive?${query.toString()}`);
+}
 
 const PAGE_SIZE = 200;
 

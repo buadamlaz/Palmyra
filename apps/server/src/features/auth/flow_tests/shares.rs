@@ -86,7 +86,14 @@ async fn it_share_create_detail_list_roundtrip() {
     let mut stack = Stack::start(root.path(), &TestClock::new(START)).await;
     let alice = stack.member("alice", HOST_A).await;
     let folder = id_of(&stack.make(&alice, "Reports", None).await);
+    let inner = id_of(&stack.make(&alice, "2026", Some(&folder)).await);
     let file = stack.seed_owned_file(alice.id, None, "plan.pdf", 1).await;
+    stack
+        .seed_owned_file(alice.id, Some(&folder), "q3.pdf", 2)
+        .await;
+    stack
+        .seed_owned_file(alice.id, Some(&inner), "q4.pdf", 3)
+        .await;
 
     let created = stack
         .make_share(
@@ -127,6 +134,13 @@ async fn it_share_create_detail_list_roundtrip() {
     assert_eq!(file_item["targetId"], file.as_str());
     assert_eq!(file_item["name"], "plan.pdf");
     assert_eq!(file_item["sizeBytes"], 42);
+    assert_eq!(file_item["fileCount"], Value::Null);
+    let folder_item = items.iter().find(|item| item["kind"] == "folder").unwrap();
+    assert_eq!(
+        (&folder_item["sizeBytes"], &folder_item["fileCount"]),
+        (&json!(84), &json!(2)),
+        "a folder counts the files of its subfolders too"
+    );
 
     let hash = stack.share_column(&id, "password_hash").await.unwrap();
     assert!(hash.starts_with("$argon2id$"), "{hash}");

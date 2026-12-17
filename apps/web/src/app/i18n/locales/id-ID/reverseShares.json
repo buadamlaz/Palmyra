@@ -7,8 +7,8 @@
     "open": "Detail",
     "openPage": "Buka halaman unggah",
     "edit": "Ubah",
-    "disable": "Nonaktifkan",
-    "enable": "Aktifkan",
+    "disable": "Jeda",
+    "enable": "Lanjutkan",
     "delete": "Hapus",
     "more": "Tindakan untuk {{name}}",
     "retry": "Coba lagi",
@@ -34,7 +34,7 @@
   },
   "state": {
     "active": "Aktif",
-    "inactive": "Nonaktif",
+    "inactive": "Dijeda",
     "expired": "Kedaluwarsa",
     "suspended": "Ditangguhkan"
   },
@@ -161,7 +161,11 @@
     "deleteFile": "Hapus",
     "deleteNamed": "Hapus {{name}}",
     "deleteFileTitle": "Hapus file ini?",
-    "deleteFileText": "{{name}} dihapus permanen dan tidak lagi dihitung ke penyimpanan Anda."
+    "deleteFileText": "{{name}} dihapus permanen dan tidak lagi dihitung ke penyimpanan Anda.",
+    "totalSize": "Ukuran total",
+    "uploaders": "Pengirim",
+    "lastUpload": "Unggahan terakhir",
+    "never": "Belum"
   },
   "delete": {
     "title": "Hapus tautan penerimaan ini?",

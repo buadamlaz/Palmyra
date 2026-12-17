@@ -7,8 +7,8 @@
     "open": "التفاصيل",
     "openPage": "فتح صفحة الرفع",
     "edit": "تعديل",
-    "disable": "تعطيل",
-    "enable": "تفعيل",
+    "disable": "إيقاف مؤقت",
+    "enable": "استئناف",
     "delete": "حذف",
     "more": "إجراءات {{name}}",
     "retry": "إعادة المحاولة",
@@ -34,7 +34,7 @@
   },
   "state": {
     "active": "نشط",
-    "inactive": "معطّل",
+    "inactive": "متوقف مؤقتًا",
     "expired": "منتهي الصلاحية",
     "suspended": "موقوف"
   },
@@ -171,7 +171,11 @@
     "deleteFile": "حذف",
     "deleteNamed": "حذف {{name}}",
     "deleteFileTitle": "حذف هذا الملف؟",
-    "deleteFileText": "سيُحذف {{name}} نهائيًا ولن يُحتسب ضمن مساحة التخزين لديك."
+    "deleteFileText": "سيُحذف {{name}} نهائيًا ولن يُحتسب ضمن مساحة التخزين لديك.",
+    "totalSize": "الحجم الإجمالي",
+    "uploaders": "المرسلون",
+    "lastUpload": "آخر رفع",
+    "never": "ليس بعد"
   },
   "delete": {
     "title": "حذف رابط الاستلام هذا؟",

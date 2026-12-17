@@ -7,8 +7,8 @@
     "copied": "Link kopiert",
     "open": "Details",
     "edit": "Bearbeiten",
-    "disable": "Deaktivieren",
-    "enable": "Aktivieren",
+    "disable": "Pausieren",
+    "enable": "Fortsetzen",
     "delete": "Löschen",
     "more": "Aktionen für {{name}}",
     "retry": "Erneut versuchen",
@@ -21,7 +21,8 @@
     "files": "Dateien",
     "views": "Aufrufe",
     "downloads": "Downloads",
-    "actions": "Aktionen"
+    "actions": "Aktionen",
+    "size": "Größe"
   },
   "search": {
     "label": "Freigaben durchsuchen",
@@ -35,7 +36,7 @@
   },
   "state": {
     "active": "Aktiv",
-    "inactive": "Deaktiviert",
+    "inactive": "Pausiert",
     "expired": "Abgelaufen",
     "exhausted": "Limit erreicht",
     "suspended": "Gesperrt"
@@ -89,7 +90,8 @@
     "advanced": "Erweiterte Optionen",
     "recipients": "Per E-Mail senden",
     "recipientsHelp": "Jede Adresse erhält den Link, sobald die Freigabe erstellt wird. Das Passwort wird nie mitgesendet.",
-    "recipientsNoSmtp": "Auf diesem Server ist keine E-Mail eingerichtet."
+    "recipientsNoSmtp": "Auf diesem Server ist keine E-Mail eingerichtet.",
+    "limits": "Limits"
   },
   "created": {
     "title": "Freigabelink",
@@ -108,7 +110,15 @@
     "lastAccess": "Zuletzt geöffnet",
     "never": "Nie",
     "items": "Dateien",
-    "remove": "{{name}} aus der Freigabe entfernen"
+    "remove": "{{name}} aus der Freigabe entfernen",
+    "totalSize": "Gesamtgröße",
+    "download": "Herunterladen",
+    "downloadNamed": "{{name}} herunterladen",
+    "downloadAll": "Alle herunterladen (ZIP)",
+    "addedAt": "Hinzugefügt",
+    "removeShort": "Aus der Freigabe entfernen",
+    "folderFiles_one": "{{count}} Datei",
+    "folderFiles_other": "{{count}} Dateien"
   },
   "delete": {
     "title": "Diese Freigabe löschen?",
@@ -122,5 +132,11 @@
     "toFiles": "Zu „Meine Dateien“",
     "emptyTitle": "Noch keine Freigaben",
     "emptyText": "Wählen Sie in „Meine Dateien“ Dateien aus und teilen Sie sie per Link."
+  },
+  "summary": {
+    "never": "Kein Ablauf",
+    "on": "An",
+    "off": "Aus",
+    "unlimited": "Unbegrenzt"
   }
 }

@@ -1,4 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { startDownload } from "../../../shared/api/download";
 import { apiFetch } from "../../../shared/api/apiFetch";
 import { API_PREFIX, resolveApiUrl } from "../../../shared/api/basePath";
 import { qk } from "../../../shared/api/query-keys";
@@ -55,16 +56,6 @@ export function useDownloadBackup() {
       startDownload(backupDownloadUrl(name));
     },
   });
-}
-
-/** A temporary anchor, so the browser streams the archive to disk. */
-function startDownload(url: string) {
-  const link = document.createElement("a");
-  link.href = url;
-  link.rel = "noopener";
-  document.body.append(link);
-  link.click();
-  link.remove();
 }
 
 export function useDeleteBackup() {

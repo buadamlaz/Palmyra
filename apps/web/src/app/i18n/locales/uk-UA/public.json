@@ -90,9 +90,6 @@
     "sendCount_few": "Надіслати {{n}} файли",
     "sendCount_many": "Надіслати {{n}} файлів",
     "sendCount_other": "Надіслати {{n}} файлу",
-    "progress": {
-      "title": "Завантаження: {{sent}} із {{total}}"
-    },
     "done": {
       "title": "Файли надіслано",
       "partial": "Деякі файли не вдалося надіслати",

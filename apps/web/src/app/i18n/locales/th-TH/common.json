@@ -57,7 +57,9 @@
       "sent": "ส่งแล้ว",
       "failed": "ล้มเหลว",
       "skipped_no_smtp": "ยังไม่ได้ส่ง (ไม่มี SMTP)"
-    }
+    },
+    "none": "ยังไม่ได้ส่ง",
+    "count_other": "{{count}} ที่อยู่"
   },
   "search": {
     "submit": "ค้นหา"
@@ -78,5 +80,25 @@
     "removeFolder": "นำโฟลเดอร์ {{name}} ออก",
     "summary_other": "{{n}} ไฟล์ · {{size}}",
     "problems_other": "ส่งไม่ได้ {{n}} ไฟล์"
+  },
+  "upload": {
+    "summary": "เสร็จแล้ว {{done}} / {{total}}",
+    "speed": "{{size}}/วินาที",
+    "eta": "~เหลืออีก {{time}}",
+    "unsupported": "ที่เก็บข้อมูลนี้ยังไม่รองรับการอัปโหลดจากเบราว์เซอร์",
+    "pause": "หยุด {{name}} ชั่วคราว",
+    "resume": "ทำ {{name}} ต่อ",
+    "retry": "ลอง {{name}} อีกครั้ง",
+    "cancel": "ยกเลิก {{name}}",
+    "state": {
+      "preparing": "กำลังเตรียม",
+      "queued": "อยู่ในคิว",
+      "retrying": "การเชื่อมต่อหลุด กำลังลองใหม่",
+      "paused": "หยุดชั่วคราว",
+      "done": "เสร็จสมบูรณ์",
+      "canceled": "ยกเลิกแล้ว"
+    },
+    "uploading": "กำลังอัปโหลด…",
+    "total": "รวม {{size}}"
   }
 }

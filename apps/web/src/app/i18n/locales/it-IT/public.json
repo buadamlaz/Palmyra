@@ -86,9 +86,6 @@
     "sendCount_one": "Invia {{n}} file",
     "sendCount_many": "Invia {{n}} file",
     "sendCount_other": "Invia {{n}} file",
-    "progress": {
-      "title": "Caricamento: {{sent}} di {{total}}"
-    },
     "done": {
       "title": "File inviati",
       "partial": "Alcuni file non sono stati inviati",

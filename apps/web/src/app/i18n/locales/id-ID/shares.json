@@ -7,8 +7,8 @@
     "copied": "Tautan disalin",
     "open": "Detail",
     "edit": "Ubah",
-    "disable": "Nonaktifkan",
-    "enable": "Aktifkan",
+    "disable": "Jeda",
+    "enable": "Lanjutkan",
     "delete": "Hapus",
     "more": "Tindakan untuk {{name}}",
     "retry": "Coba lagi",
@@ -21,7 +21,8 @@
     "files": "File",
     "views": "Dilihat",
     "downloads": "Unduhan",
-    "actions": "Tindakan"
+    "actions": "Tindakan",
+    "size": "Ukuran"
   },
   "search": {
     "label": "Cari tautan berbagi",
@@ -35,7 +36,7 @@
   },
   "state": {
     "active": "Aktif",
-    "inactive": "Nonaktif",
+    "inactive": "Dijeda",
     "expired": "Kedaluwarsa",
     "exhausted": "Batas tercapai",
     "suspended": "Ditangguhkan"
@@ -88,7 +89,8 @@
     "advanced": "Opsi lanjutan",
     "recipients": "Kirim lewat email",
     "recipientsHelp": "Setiap alamat menerima tautan segera setelah tautan berbagi dibuat. Kata sandi tidak pernah disertakan.",
-    "recipientsNoSmtp": "Email belum diatur di server ini."
+    "recipientsNoSmtp": "Email belum diatur di server ini.",
+    "limits": "Batasan"
   },
   "created": {
     "title": "Tautan berbagi",
@@ -106,7 +108,14 @@
     "lastAccess": "Terakhir dibuka",
     "never": "Belum pernah",
     "items": "File",
-    "remove": "Hapus {{name}} dari tautan berbagi"
+    "remove": "Hapus {{name}} dari tautan berbagi",
+    "totalSize": "Ukuran total",
+    "download": "Unduh",
+    "downloadNamed": "Unduh {{name}}",
+    "downloadAll": "Unduh semua (ZIP)",
+    "addedAt": "Ditambahkan",
+    "removeShort": "Hapus dari bagikan",
+    "folderFiles_other": "{{count}} file"
   },
   "delete": {
     "title": "Hapus tautan berbagi ini?",
@@ -120,5 +129,11 @@
     "toFiles": "Buka File Saya",
     "emptyTitle": "Belum ada tautan berbagi",
     "emptyText": "Pilih file di File Saya lalu bagikan dengan tautan."
+  },
+  "summary": {
+    "never": "Tanpa kedaluwarsa",
+    "on": "Aktif",
+    "off": "Nonaktif",
+    "unlimited": "Tanpa batas"
   }
 }

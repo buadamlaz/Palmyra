@@ -3,7 +3,8 @@ import { Button, Flex, Grid, message, theme, Typography } from "antd";
 import { useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import { uploads } from "./manager";
-import { formatDuration, totalsOf, useUploadLifecycle, useUploads } from "./useUploads";
+import { useUploadLifecycle, useUploads } from "./useUploads";
+import { formatDuration, totalsOf } from "../../../shared/upload/totals";
 
 const ICON = { "aria-hidden": true, focusable: "false", width: 18, height: 18 } as const;
 
@@ -89,9 +90,9 @@ export function UploadDock() {
               {finished
                 ? totals.failed > 0
                   ? t("upload.dock.failed", { n: totals.failed, count: totals.failed })
-                  : t("upload.state.done")
+                  : t("upload.state.done", { ns: "common" })
                 : totals.eta === null
-                  ? t("upload.state.queued")
+                  ? t("upload.state.queued", { ns: "common" })
                   : t("upload.dock.eta", { time: formatDuration(totals.eta, i18n.language) })}
             </Typography.Text>
           </Flex>

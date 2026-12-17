@@ -90,9 +90,6 @@
     "sendCount_few": "Wyślij {{n}} pliki",
     "sendCount_many": "Wyślij {{n}} plików",
     "sendCount_other": "Wyślij {{n}} pliku",
-    "progress": {
-      "title": "Przesyłanie: {{sent}} z {{total}}"
-    },
     "done": {
       "title": "Pliki wysłane",
       "partial": "Nie udało się wysłać niektórych plików",

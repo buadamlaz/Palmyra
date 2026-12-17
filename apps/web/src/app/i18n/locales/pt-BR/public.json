@@ -86,9 +86,6 @@
     "sendCount_one": "Enviar {{n}} arquivo",
     "sendCount_many": "Enviar {{n}} arquivos",
     "sendCount_other": "Enviar {{n}} arquivos",
-    "progress": {
-      "title": "Enviando: {{sent}} de {{total}}"
-    },
     "done": {
       "title": "Arquivos enviados",
       "partial": "Alguns arquivos não puderam ser enviados",

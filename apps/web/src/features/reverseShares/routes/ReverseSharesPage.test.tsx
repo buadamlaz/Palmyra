@@ -302,6 +302,7 @@ describe("ReverseSharesPage", () => {
     const table = await screen.findByTestId("receive-table");
     await userEvent.click(within(table).getByText("Wedding photos"));
     const panel = await screen.findByTestId("link-mail");
+    await userEvent.click(within(panel).getByText("Invited by email"));
     expect(within(panel).getByText("Not sent to anyone yet.")).toBeDefined();
     await userEvent.type(
       within(panel).getByRole("combobox", { name: "Email addresses" }),
@@ -325,6 +326,7 @@ describe("ReverseSharesPage", () => {
     const table = await screen.findByTestId("receive-table");
     await userEvent.click(within(table).getByText("Wedding photos"));
     const panel = await screen.findByTestId("link-mail");
+    await userEvent.click(within(panel).getByText("Invited by email"));
     expect(within(panel).getByText(/Email is not set up on this server/)).toBeDefined();
     expect(within(panel).queryByRole("button", { name: /^Send$/ })).toBeNull();
   });

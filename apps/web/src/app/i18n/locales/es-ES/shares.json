@@ -7,8 +7,8 @@
     "copied": "Enlace copiado",
     "open": "Detalles",
     "edit": "Editar",
-    "disable": "Desactivar",
-    "enable": "Activar",
+    "disable": "Pausar",
+    "enable": "Reanudar",
     "delete": "Eliminar",
     "more": "Acciones para {{name}}",
     "retry": "Reintentar",
@@ -21,7 +21,8 @@
     "files": "Archivos",
     "views": "Vistas",
     "downloads": "Descargas",
-    "actions": "Acciones"
+    "actions": "Acciones",
+    "size": "Tamaño"
   },
   "search": {
     "label": "Buscar enlaces compartidos",
@@ -35,7 +36,7 @@
   },
   "state": {
     "active": "Activo",
-    "inactive": "Desactivado",
+    "inactive": "En pausa",
     "expired": "Caducado",
     "exhausted": "Límite alcanzado",
     "suspended": "Suspendido"
@@ -90,7 +91,8 @@
     "advanced": "Opciones avanzadas",
     "recipients": "Enviar por correo",
     "recipientsHelp": "Cada dirección recibe el enlace en cuanto se crea el enlace compartido. La contraseña nunca se incluye.",
-    "recipientsNoSmtp": "El correo no está configurado en este servidor."
+    "recipientsNoSmtp": "El correo no está configurado en este servidor.",
+    "limits": "Límites"
   },
   "created": {
     "title": "Enlace compartido",
@@ -110,7 +112,16 @@
     "lastAccess": "Última apertura",
     "never": "Nunca",
     "items": "Archivos",
-    "remove": "Quitar {{name}} del enlace compartido"
+    "remove": "Quitar {{name}} del enlace compartido",
+    "totalSize": "Tamaño total",
+    "download": "Descargar",
+    "downloadNamed": "Descargar {{name}}",
+    "downloadAll": "Descargar todo (ZIP)",
+    "addedAt": "Añadido",
+    "removeShort": "Quitar del enlace",
+    "folderFiles_one": "{{count}} archivo",
+    "folderFiles_many": "{{count}} archivos",
+    "folderFiles_other": "{{count}} archivos"
   },
   "delete": {
     "title": "¿Eliminar este enlace compartido?",
@@ -124,5 +135,11 @@
     "toFiles": "Ir a Mis archivos",
     "emptyTitle": "Aún no hay enlaces compartidos",
     "emptyText": "Elige archivos en Mis archivos y compártelos con un enlace."
+  },
+  "summary": {
+    "never": "Sin caducidad",
+    "on": "Sí",
+    "off": "No",
+    "unlimited": "Ilimitado"
   }
 }

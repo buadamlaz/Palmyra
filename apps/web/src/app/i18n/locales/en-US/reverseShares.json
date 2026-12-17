@@ -7,8 +7,8 @@
     "open": "Details",
     "openPage": "Open upload page",
     "edit": "Edit",
-    "disable": "Disable",
-    "enable": "Enable",
+    "disable": "Pause",
+    "enable": "Resume",
     "delete": "Delete",
     "more": "Actions for {{name}}",
     "retry": "Try again",
@@ -34,7 +34,7 @@
   },
   "state": {
     "active": "Active",
-    "inactive": "Disabled",
+    "inactive": "Paused",
     "expired": "Expired",
     "suspended": "Suspended"
   },
@@ -163,7 +163,11 @@
     "deleteFile": "Delete",
     "deleteNamed": "Delete {{name}}",
     "deleteFileTitle": "Delete this file?",
-    "deleteFileText": "{{name}} is deleted for good and stops counting against your storage."
+    "deleteFileText": "{{name}} is deleted for good and stops counting against your storage.",
+    "totalSize": "Total size",
+    "uploaders": "Senders",
+    "lastUpload": "Last upload",
+    "never": "Not yet"
   },
   "delete": {
     "title": "Delete this receive link?",

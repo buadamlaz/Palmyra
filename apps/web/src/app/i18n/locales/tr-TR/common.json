@@ -59,7 +59,10 @@
       "sent": "Gönderildi",
       "failed": "Gönderilemedi",
       "skipped_no_smtp": "Gönderilmedi (SMTP yok)"
-    }
+    },
+    "none": "Henüz gönderilmedi",
+    "count_one": "{{count}} kişi",
+    "count_other": "{{count}} kişi"
   },
   "search": {
     "submit": "Ara"
@@ -82,5 +85,25 @@
     "summary_other": "{{n}} dosya · {{size}}",
     "problems_one": "{{n}} dosya gönderilemez",
     "problems_other": "{{n}} dosya gönderilemez"
+  },
+  "upload": {
+    "summary": "{{done}} / {{total}} tamamlandı",
+    "speed": "{{size}}/sn",
+    "eta": "~{{time}} kaldı",
+    "unsupported": "Bu depolama henüz tarayıcıdan yüklemeyi desteklemiyor",
+    "pause": "{{name}} yüklemesini duraklat",
+    "resume": "{{name}} yüklemesini sürdür",
+    "retry": "{{name}} yüklemesini yeniden dene",
+    "cancel": "{{name}} yüklemesini iptal et",
+    "state": {
+      "preparing": "Hazırlanıyor",
+      "queued": "Sırada",
+      "retrying": "Bağlantı kesildi. Tekrar deneniyor.",
+      "paused": "Duraklatıldı",
+      "done": "Tamamlandı",
+      "canceled": "İptal edildi"
+    },
+    "uploading": "Yükleniyor…",
+    "total": "{{size}} toplam"
   }
 }

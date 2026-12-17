@@ -49,7 +49,7 @@ import {
 import { DescriptionCell } from "../components/DescriptionCell";
 import { InlineEdit } from "../components/InlineEdit";
 import { DeleteModal } from "../components/DeleteModal";
-import { downloadSelection, ItemIcon, startDownload } from "../components/fileKinds";
+import { downloadFile, downloadSelection, ItemIcon } from "../components/fileKinds";
 import { MoveModal } from "../components/MoveModal";
 import { NameModal } from "../components/NameModal";
 import { SelectionBar } from "../components/SelectionBar";
@@ -184,7 +184,7 @@ export function FilesPage({ header, onShare }: FilesPageProps) {
     if (item.kind === "folder") {
       navigate({ folder: item.id, q: null });
     } else {
-      startDownload(item.id);
+      downloadFile(item.id);
     }
   };
 

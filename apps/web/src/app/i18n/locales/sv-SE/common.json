@@ -59,7 +59,10 @@
       "sent": "Skickat",
       "failed": "Misslyckades",
       "skipped_no_smtp": "Inte skickat (ingen SMTP)"
-    }
+    },
+    "none": "Inga än",
+    "count_one": "{{count}} adress",
+    "count_other": "{{count}} adresser"
   },
   "search": {
     "submit": "Sök"
@@ -82,5 +85,25 @@
     "summary_other": "{{n}} filer · {{size}}",
     "problems_one": "{{n}} fil kan inte skickas",
     "problems_other": "{{n}} filer kan inte skickas"
+  },
+  "upload": {
+    "summary": "{{done}} / {{total}} klara",
+    "speed": "{{size}}/s",
+    "eta": "~{{time}} kvar",
+    "unsupported": "Den här lagringen tar inte emot uppladdningar från webbläsaren ännu",
+    "pause": "Pausa {{name}}",
+    "resume": "Återuppta {{name}}",
+    "retry": "Försök igen med {{name}}",
+    "cancel": "Avbryt {{name}}",
+    "state": {
+      "preparing": "Förbereder",
+      "queued": "I kö",
+      "retrying": "Anslutningen bröts. Försöker igen.",
+      "paused": "Pausad",
+      "done": "Slutförd",
+      "canceled": "Avbruten"
+    },
+    "uploading": "Laddar upp…",
+    "total": "{{size}} totalt"
   }
 }

@@ -82,9 +82,6 @@
     "send": "Skicka",
     "sendCount_one": "Skicka {{n}} fil",
     "sendCount_other": "Skicka {{n}} filer",
-    "progress": {
-      "title": "Laddar upp: {{sent}} av {{total}}"
-    },
     "done": {
       "title": "Filer skickade",
       "partial": "Vissa filer kunde inte skickas",

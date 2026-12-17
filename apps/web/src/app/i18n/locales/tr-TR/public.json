@@ -82,9 +82,6 @@
     "send": "Gönder",
     "sendCount_one": "{{n}} dosyayı gönder",
     "sendCount_other": "{{n}} dosyayı gönder",
-    "progress": {
-      "title": "Yükleniyor: {{sent}} / {{total}}"
-    },
     "done": {
       "title": "Dosyalar gönderildi",
       "partial": "Bazı dosyalar gönderilemedi",

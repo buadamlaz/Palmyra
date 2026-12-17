@@ -82,9 +82,6 @@
     "send": "Send",
     "sendCount_one": "Send {{n}} file",
     "sendCount_other": "Send {{n}} files",
-    "progress": {
-      "title": "Uploading: {{sent}} of {{total}}"
-    },
     "done": {
       "title": "Files sent",
       "partial": "Some files could not be sent",

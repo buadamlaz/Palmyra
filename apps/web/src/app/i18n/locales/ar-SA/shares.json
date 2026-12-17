@@ -7,8 +7,8 @@
     "copied": "تم نسخ الرابط",
     "open": "التفاصيل",
     "edit": "تعديل",
-    "disable": "تعطيل",
-    "enable": "تفعيل",
+    "disable": "إيقاف مؤقت",
+    "enable": "استئناف",
     "delete": "حذف",
     "more": "إجراءات {{name}}",
     "retry": "إعادة المحاولة",
@@ -21,7 +21,8 @@
     "files": "الملفات",
     "views": "المشاهدات",
     "downloads": "التنزيلات",
-    "actions": "الإجراءات"
+    "actions": "الإجراءات",
+    "size": "الحجم"
   },
   "search": {
     "label": "البحث في المشاركات",
@@ -35,7 +36,7 @@
   },
   "state": {
     "active": "نشطة",
-    "inactive": "معطّلة",
+    "inactive": "متوقف مؤقتًا",
     "expired": "منتهية الصلاحية",
     "exhausted": "بلغت الحد",
     "suspended": "معلّقة"
@@ -93,7 +94,8 @@
     "advanced": "خيارات متقدمة",
     "recipients": "إرسال بالبريد الإلكتروني",
     "recipientsHelp": "يصل الرابط إلى كل عنوان فور إنشاء المشاركة. لا تُرسل كلمة المرور أبدًا.",
-    "recipientsNoSmtp": "البريد الإلكتروني غير مُعدّ على هذا الخادم."
+    "recipientsNoSmtp": "البريد الإلكتروني غير مُعدّ على هذا الخادم.",
+    "limits": "الحدود"
   },
   "created": {
     "title": "رابط المشاركة",
@@ -116,7 +118,19 @@
     "lastAccess": "آخر فتح",
     "never": "أبدًا",
     "items": "الملفات",
-    "remove": "إزالة {{name}} من المشاركة"
+    "remove": "إزالة {{name}} من المشاركة",
+    "totalSize": "الحجم الإجمالي",
+    "download": "تنزيل",
+    "downloadNamed": "تنزيل {{name}}",
+    "downloadAll": "تنزيل الكل (ZIP)",
+    "addedAt": "أُضيف",
+    "removeShort": "إزالة من المشاركة",
+    "folderFiles_zero": "{{count}} ملف",
+    "folderFiles_one": "ملف واحد",
+    "folderFiles_two": "ملفان",
+    "folderFiles_few": "{{count}} ملفات",
+    "folderFiles_many": "{{count}} ملفًا",
+    "folderFiles_other": "{{count}} ملف"
   },
   "delete": {
     "title": "حذف هذه المشاركة؟",
@@ -130,5 +144,11 @@
     "toFiles": "الانتقال إلى ملفاتي",
     "emptyTitle": "لا توجد مشاركات بعد",
     "emptyText": "اختر ملفات في ملفاتي وشاركها برابط."
+  },
+  "summary": {
+    "never": "بلا انتهاء",
+    "on": "مفعّل",
+    "off": "معطّل",
+    "unlimited": "غير محدود"
   }
 }

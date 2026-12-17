@@ -57,7 +57,9 @@
       "sent": "Terkirim",
       "failed": "Gagal",
       "skipped_no_smtp": "Tidak terkirim (tanpa SMTP)"
-    }
+    },
+    "none": "Belum dikirim",
+    "count_other": "{{count}} alamat"
   },
   "search": {
     "submit": "Cari"
@@ -78,5 +80,25 @@
     "removeFolder": "Hapus folder {{name}}",
     "summary_other": "{{n}} file · {{size}}",
     "problems_other": "{{n}} file tidak dapat dikirim"
+  },
+  "upload": {
+    "summary": "{{done}} / {{total}} selesai",
+    "speed": "{{size}}/d",
+    "eta": "~Sisa {{time}}",
+    "unsupported": "Penyimpanan ini belum menerima unggahan dari browser",
+    "pause": "Jeda {{name}}",
+    "resume": "Lanjutkan {{name}}",
+    "retry": "Coba lagi {{name}}",
+    "cancel": "Batalkan {{name}}",
+    "state": {
+      "preparing": "Menyiapkan",
+      "queued": "Antre",
+      "retrying": "Koneksi terputus. Mencoba lagi.",
+      "paused": "Dijeda",
+      "done": "Tuntas",
+      "canceled": "Dibatalkan"
+    },
+    "uploading": "Mengunggah…",
+    "total": "Total {{size}}"
   }
 }

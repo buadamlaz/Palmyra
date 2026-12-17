@@ -57,7 +57,9 @@
       "sent": "Đã gửi",
       "failed": "Thất bại",
       "skipped_no_smtp": "Chưa gửi (không có SMTP)"
-    }
+    },
+    "none": "Chưa gửi",
+    "count_other": "{{count}} địa chỉ"
   },
   "search": {
     "submit": "Tìm kiếm"
@@ -78,5 +80,25 @@
     "removeFolder": "Xóa thư mục {{name}}",
     "summary_other": "{{n}} tệp · {{size}}",
     "problems_other": "Không thể gửi {{n}} tệp"
+  },
+  "upload": {
+    "summary": "Đã xong {{done}} / {{total}}",
+    "speed": "{{size}}/giây",
+    "eta": "~Còn {{time}}",
+    "unsupported": "Bộ nhớ này chưa hỗ trợ tải lên từ trình duyệt",
+    "pause": "Tạm dừng {{name}}",
+    "resume": "Tiếp tục {{name}}",
+    "retry": "Thử lại {{name}}",
+    "cancel": "Hủy {{name}}",
+    "state": {
+      "preparing": "Đang chuẩn bị",
+      "queued": "Đang chờ",
+      "retrying": "Mất kết nối. Đang thử lại.",
+      "paused": "Đã tạm dừng",
+      "done": "Hoàn tất",
+      "canceled": "Đã hủy"
+    },
+    "uploading": "Đang tải lên…",
+    "total": "Tổng {{size}}"
   }
 }
