@@ -874,7 +874,9 @@ CREATE TABLE shares (
     show_owner       INTEGER NOT NULL DEFAULT 0 CHECK (show_owner IN (0,1)),
     created_at       TEXT    NOT NULL,
     updated_at       TEXT    NOT NULL,
-    last_accessed_at TEXT    NULL,
+    last_accessed_at TEXT    NULL, notify_downloads INTEGER NOT NULL DEFAULT 0
+    CHECK (notify_downloads IN (0,1)), owner_notified_at TEXT NULL, delete_on_expiry INTEGER NOT NULL DEFAULT 0
+    CHECK (delete_on_expiry IN (0,1)), expiry_cleaned_at TEXT NULL,
 
     CHECK ( (suspended_at IS NULL AND suspended_reason IS NULL)
          OR (suspended_at IS NOT NULL AND suspended_reason IS NOT NULL) ),
@@ -1383,6 +1385,10 @@ CREATE INDEX ix_share_items_share  ON share_items(share_id);
 
 -- index ix_share_recipients_share
 CREATE INDEX ix_share_recipients_share ON share_recipients(share_id, added_at);
+
+-- index ix_shares_delete_on_expiry
+CREATE INDEX ix_shares_delete_on_expiry ON shares(expires_at)
+    WHERE delete_on_expiry = 1 AND expiry_cleaned_at IS NULL;
 
 -- index ix_shares_expiry
 CREATE INDEX ix_shares_expiry    ON shares(expires_at) WHERE expires_at IS NOT NULL;

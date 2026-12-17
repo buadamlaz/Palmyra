@@ -14,7 +14,7 @@ const RESTRICT: &str = "RESTRICT";
 const CASCADE: &str = "CASCADE";
 const EXPLICIT_DELETE_ACTIONS: [&str; 3] = [RESTRICT, CASCADE, "SET NULL"];
 
-pub const BOOLEAN_COLUMNS: [(&str, &str); 19] = [
+pub const BOOLEAN_COLUMNS: [(&str, &str); 21] = [
     ("users", "must_change_password"),
     ("users", "is_active"),
     ("users", "totp_enabled"),
@@ -26,6 +26,8 @@ pub const BOOLEAN_COLUMNS: [(&str, &str); 19] = [
     ("shares", "is_active"),
     ("shares", "notify_recipients"),
     ("shares", "show_owner"),
+    ("shares", "notify_downloads"),
+    ("shares", "delete_on_expiry"),
     ("reverse_shares", "is_active"),
     ("reverse_shares", "notify_owner"),
     ("reverse_share_upload_sessions", "send_confirmation"),

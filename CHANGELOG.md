@@ -7,6 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.6.2] - 2026-12-17
+
+### Added
+
+- Shares can email their owner when files are downloaded. Downloads close together arrive in one email.
+- Shares can delete their files when they expire. Files that another unexpired share also offers are kept.
+- Share links show a card with the share's name, file count, size and expiry when pasted into chat and social apps. Password-protected shares show only that they need a password.
+
+### Fixed
+
+- The file tables in share and receive link details have the same frame as the other tables.
+
 ## [0.6.1] - 2026-12-17
 
 ### Changed
@@ -168,7 +180,8 @@ The first release of Palmyra, the continuation of
   files or settings.
 - Files are downloaded, never previewed or rendered by the server.
 
-[Unreleased]: https://github.com/buadamlaz/Palmyra/compare/v0.6.1...HEAD
+[Unreleased]: https://github.com/buadamlaz/Palmyra/compare/v0.6.2...HEAD
+[0.6.2]: https://github.com/buadamlaz/Palmyra/compare/v0.6.1...v0.6.2
 [0.6.1]: https://github.com/buadamlaz/Palmyra/compare/v0.6.0...v0.6.1
 [0.6.0]: https://github.com/buadamlaz/Palmyra/compare/v0.5.0...v0.6.0
 [0.5.0]: https://github.com/buadamlaz/Palmyra/compare/v0.4.0...v0.5.0

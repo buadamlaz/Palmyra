@@ -90,7 +90,14 @@
     "recipients": "Gửi qua e-mail",
     "recipientsHelp": "Mỗi địa chỉ nhận được liên kết ngay khi chia sẻ được tạo. Mật khẩu không bao giờ được đính kèm.",
     "recipientsNoSmtp": "Máy chủ này chưa thiết lập e-mail.",
-    "limits": "Giới hạn"
+    "limits": "Giới hạn",
+    "deleteOnExpiry": "Xóa cả tệp khi hết hạn",
+    "deleteOnExpiryHelp": "Khi chia sẻ hết hạn, các tệp và thư mục của nó sẽ bị xóa vĩnh viễn khỏi Tệp của tôi. Các mục mà một chia sẻ khác chưa hết hạn cũng có sẽ được giữ lại.",
+    "deleteOnExpiryNeedsDate": "Hãy chọn ngày hết hạn trước.",
+    "notifySection": "Thông báo qua e-mail",
+    "notify": "Gửi email cho tôi khi tệp được tải xuống",
+    "notifyHelp": "Bạn nhận email khi có người tải tệp từ chia sẻ này. Các lượt tải gần nhau được gộp vào một email.",
+    "notifyNoSmtp": "Máy chủ này chưa thiết lập e-mail nên thông báo đang tắt."
   },
   "created": {
     "title": "Liên kết chia sẻ",
@@ -115,7 +122,9 @@
     "downloadAll": "Tải xuống tất cả (ZIP)",
     "addedAt": "Đã thêm",
     "removeShort": "Gỡ khỏi chia sẻ",
-    "folderFiles_other": "{{count}} tệp"
+    "folderFiles_other": "{{count}} tệp",
+    "deletesFiles": "Tệp bị xóa vào {{date}}",
+    "notifyOn": "Đang bật thông báo tải xuống"
   },
   "delete": {
     "title": "Xóa chia sẻ này?",
@@ -134,6 +143,7 @@
     "never": "Không hết hạn",
     "on": "Bật",
     "off": "Tắt",
-    "unlimited": "Không giới hạn"
+    "unlimited": "Không giới hạn",
+    "thenDeleted": "rồi bị xóa"
   }
 }

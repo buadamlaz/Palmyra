@@ -347,6 +347,7 @@
       "SHARE_ITEMS_CHANGED": "Đã thay đổi nội dung chia sẻ",
       "SHARE_RECIPIENTS_CHANGED": "Đã thay đổi người nhận chia sẻ",
       "SHARE_DELETED": "Đã xóa chia sẻ",
+      "SHARE_EXPIRED_FILES_DELETED": "Đã xóa tệp của chia sẻ hết hạn",
       "REVERSE_SHARE_CREATED": "Đã tạo liên kết nhận tệp",
       "REVERSE_SHARE_UPDATED": "Đã cập nhật liên kết nhận tệp",
       "REVERSE_SHARE_PASSWORD_CHANGED": "Đã đổi mật khẩu liên kết nhận tệp",

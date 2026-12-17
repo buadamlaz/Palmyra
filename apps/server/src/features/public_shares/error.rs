@@ -2,6 +2,7 @@ use std::fmt;
 
 use crate::domain::error_code::ErrorCode;
 use crate::domain::time::InvalidTimestamp;
+use crate::features::email::error::EmailError;
 use crate::features::folders::FolderError;
 use crate::infra::db::DbError;
 use crate::infra::http::error::ApiError;
@@ -28,6 +29,7 @@ pub enum PublicShareError {
     Crypto,
     Time(InvalidTimestamp),
     Db(DbError),
+    Email(EmailError),
 }
 
 impl PublicShareError {
@@ -44,6 +46,7 @@ impl PublicShareError {
             Self::Crypto => "public_share_crypto_failed",
             Self::Time(_) => "public_share_time_out_of_range",
             Self::Db(error) => error.kind().as_str(),
+            Self::Email(_) => "public_share_email_failed",
         }
     }
 
@@ -59,7 +62,9 @@ impl PublicShareError {
             Self::FailureBudget { .. } => ApiError::new(ErrorCode::RateLimited)
                 .with_detail("scope", "share.password.failures"),
             Self::Db(error) => ApiError::new(error.api_code()),
-            Self::RepositoryInvariant { .. } | Self::Crypto | Self::Time(_) => ApiError::internal(),
+            Self::RepositoryInvariant { .. } | Self::Crypto | Self::Time(_) | Self::Email(_) => {
+                ApiError::internal()
+            }
         }
     }
 }
@@ -84,6 +89,7 @@ impl fmt::Display for PublicShareError {
             Self::Crypto => f.write_str("share grant cryptography failed"),
             Self::Time(error) => write!(f, "share timestamp is out of range: {error}"),
             Self::Db(error) => write!(f, "public share database operation failed: {error}"),
+            Self::Email(error) => write!(f, "download notification could not be queued: {error}"),
         }
     }
 }
@@ -93,6 +99,15 @@ impl std::error::Error for PublicShareError {}
 impl From<DbError> for PublicShareError {
     fn from(error: DbError) -> Self {
         Self::Db(error)
+    }
+}
+
+impl From<EmailError> for PublicShareError {
+    fn from(error: EmailError) -> Self {
+        match error {
+            EmailError::Database(error) => Self::Db(error),
+            other => Self::Email(other),
+        }
     }
 }
 

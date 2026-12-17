@@ -347,6 +347,7 @@
       "SHARE_ITEMS_CHANGED": "分享内容已更改",
       "SHARE_RECIPIENTS_CHANGED": "分享收件人已更改",
       "SHARE_DELETED": "分享已删除",
+      "SHARE_EXPIRED_FILES_DELETED": "已删除过期分享的文件",
       "REVERSE_SHARE_CREATED": "接收链接已创建",
       "REVERSE_SHARE_UPDATED": "接收链接已更新",
       "REVERSE_SHARE_PASSWORD_CHANGED": "接收链接密码已更改",

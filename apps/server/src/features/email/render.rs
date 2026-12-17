@@ -66,6 +66,10 @@ const HTML_TEMPLATES: &[(&str, &str)] = &[
         include_str!("../../../templates/email/reverse_share_invite.html.j2"),
     ),
     (
+        "share_owner_download_notify.html.j2",
+        include_str!("../../../templates/email/share_owner_download_notify.html.j2"),
+    ),
+    (
         "smtp_test.html.j2",
         include_str!("../../../templates/email/smtp_test.html.j2"),
     ),
@@ -99,6 +103,10 @@ const TEXT_TEMPLATES: &[(&str, &str)] = &[
     (
         "reverse_share_invite.txt.j2",
         include_str!("../../../templates/email/reverse_share_invite.txt.j2"),
+    ),
+    (
+        "share_owner_download_notify.txt.j2",
+        include_str!("../../../templates/email/share_owner_download_notify.txt.j2"),
     ),
     (
         "smtp_test.txt.j2",
@@ -210,6 +218,92 @@ impl MailRenderer {
             text,
         })
     }
+}
+
+impl MailRenderer {
+    /// The title and description of a public share's link card, from the
+    /// `link_card.*` fragments of `locale`.
+    pub fn render_link_card(
+        &self,
+        locale: LocaleCode,
+        card: &LinkCardText<'_>,
+    ) -> Result<LinkCardLines, RenderError> {
+        let inner = self.inner()?;
+        let line = |key: &str, context: &LinkCardContext| -> Result<String, RenderError> {
+            Ok(inner
+                .text
+                .get_template(&fragment_name(locale.as_str(), &format!("link_card.{key}")))?
+                .render(Serde(context))?)
+        };
+        match card {
+            LinkCardText::Protected => {
+                let context = LinkCardContext::default();
+                Ok(LinkCardLines {
+                    title: line("protected_title", &context)?,
+                    description: line("protected_body", &context)?,
+                })
+            }
+            LinkCardText::Open {
+                name,
+                file_count,
+                size,
+                expires_at,
+                owner_name,
+            } => {
+                let context = LinkCardContext {
+                    file_count: *file_count,
+                    size: (*size).to_owned(),
+                    expires_at: expires_at.map(expiry_text).unwrap_or_default(),
+                    owner_name: owner_name
+                        .map(|name| DisplayText::new(name).as_str().to_owned())
+                        .unwrap_or_default(),
+                };
+                let title = match name {
+                    Some(name) => DisplayText::new(name).as_str().to_owned(),
+                    None => line("title", &context)?,
+                };
+                let mut parts = vec![line("files", &context)?, line("size", &context)?];
+                if expires_at.is_some() {
+                    parts.push(line("expires", &context)?);
+                }
+                if owner_name.is_some() {
+                    parts.push(line("shared_by", &context)?);
+                }
+                Ok(LinkCardLines {
+                    title,
+                    description: parts.join(" \u{b7} "),
+                })
+            }
+        }
+    }
+}
+
+/// What a link card may say about a share. A password-protected share
+/// says nothing about its files.
+pub enum LinkCardText<'a> {
+    Protected,
+    Open {
+        name: Option<&'a str>,
+        file_count: u64,
+        size: &'a str,
+        /// Canonical UTC timestamp.
+        expires_at: Option<&'a str>,
+        owner_name: Option<&'a str>,
+    },
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct LinkCardLines {
+    pub title: String,
+    pub description: String,
+}
+
+#[derive(Default, Serialize)]
+struct LinkCardContext {
+    file_count: u64,
+    size: String,
+    expires_at: String,
+    owner_name: String,
 }
 
 /// What the SMTP test message reports. Never a password.
@@ -357,6 +451,7 @@ struct Context {
     event: String,
     password_protected: bool,
     expires_at: String,
+    downloads: String,
 }
 
 impl Context {
@@ -383,6 +478,7 @@ impl Context {
             event: String::new(),
             password_protected: false,
             expires_at: String::new(),
+            downloads: String::new(),
         };
         match request.params {
             MailParams::PasswordReset { expiry_minutes }
@@ -433,6 +529,16 @@ impl Context {
                 context.link_name = defang(link_name.as_str());
                 context.file_names = quoted_names(file_names);
                 context.file_count = file_names.len();
+            }
+            MailParams::ShareOwnerDownloadNotify {
+                link_name,
+                file_names,
+                downloads,
+            } => {
+                context.link_name = defang(link_name.as_str());
+                context.file_names = quoted_names(file_names);
+                context.file_count = file_names.len();
+                context.downloads = downloads.as_str().to_owned();
             }
             MailParams::SecurityNotification { event } => {
                 context.event = event.as_str().to_owned();
@@ -676,6 +782,11 @@ mod tests {
                 link_alias: DisplayText::new("abc123"),
                 password_protected: true,
                 expires_at: Some(DisplayText::new("2026-12-31T12:00:00.000Z")),
+            },
+            MailKind::ShareOwnerDownloadNotify => MailParams::ShareOwnerDownloadNotify {
+                link_name: DisplayText::new(amp),
+                file_names: names,
+                downloads: DisplayText::new("2 / 10"),
             },
         }
     }

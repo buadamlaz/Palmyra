@@ -92,7 +92,14 @@
     "recipients": "Enviar por e-mail",
     "recipientsHelp": "Cada endereço recebe o link assim que o compartilhamento é criado. A senha nunca é incluída.",
     "recipientsNoSmtp": "O e-mail não está configurado neste servidor.",
-    "limits": "Limites"
+    "limits": "Limites",
+    "deleteOnExpiry": "Excluir também os arquivos ao expirar",
+    "deleteOnExpiryHelp": "Quando o compartilhamento expirar, seus arquivos e pastas serão excluídos permanentemente de Meus arquivos. Itens que outro compartilhamento não expirado também oferece são mantidos.",
+    "deleteOnExpiryNeedsDate": "Escolha primeiro uma data de expiração.",
+    "notifySection": "Notificação por e-mail",
+    "notify": "Enviar um e-mail quando arquivos forem baixados",
+    "notifyHelp": "Você recebe um e-mail quando alguém baixa arquivos deste compartilhamento. Downloads próximos chegam em um só e-mail.",
+    "notifyNoSmtp": "O e-mail não está configurado neste servidor, então as notificações estão desativadas."
   },
   "created": {
     "title": "Link de compartilhamento",
@@ -121,7 +128,9 @@
     "removeShort": "Remover do compartilhamento",
     "folderFiles_one": "{{count}} arquivo",
     "folderFiles_many": "{{count}} arquivos",
-    "folderFiles_other": "{{count}} arquivos"
+    "folderFiles_other": "{{count}} arquivos",
+    "deletesFiles": "Os arquivos serão excluídos em {{date}}",
+    "notifyOn": "Aviso de download ativado"
   },
   "delete": {
     "title": "Excluir este compartilhamento?",
@@ -140,6 +149,7 @@
     "never": "Sem expiração",
     "on": "Ativado",
     "off": "Desativado",
-    "unlimited": "Ilimitado"
+    "unlimited": "Ilimitado",
+    "thenDeleted": "depois excluídos"
   }
 }

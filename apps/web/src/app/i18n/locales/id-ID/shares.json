@@ -90,7 +90,14 @@
     "recipients": "Kirim lewat email",
     "recipientsHelp": "Setiap alamat menerima tautan segera setelah tautan berbagi dibuat. Kata sandi tidak pernah disertakan.",
     "recipientsNoSmtp": "Email belum diatur di server ini.",
-    "limits": "Batasan"
+    "limits": "Batasan",
+    "deleteOnExpiry": "Hapus juga file saat kedaluwarsa",
+    "deleteOnExpiryHelp": "Saat bagikan kedaluwarsa, file dan foldernya dihapus permanen dari File Saya. Item yang juga ditawarkan bagikan lain yang belum kedaluwarsa tetap disimpan.",
+    "deleteOnExpiryNeedsDate": "Pilih tanggal kedaluwarsa dulu.",
+    "notifySection": "Notifikasi email",
+    "notify": "Kirimi saya email saat file diunduh",
+    "notifyHelp": "Anda menerima email saat seseorang mengunduh file dari bagikan ini. Unduhan yang berdekatan dikirim dalam satu email.",
+    "notifyNoSmtp": "Email belum diatur di server ini, jadi notifikasi nonaktif."
   },
   "created": {
     "title": "Tautan berbagi",
@@ -115,7 +122,9 @@
     "downloadAll": "Unduh semua (ZIP)",
     "addedAt": "Ditambahkan",
     "removeShort": "Hapus dari bagikan",
-    "folderFiles_other": "{{count}} file"
+    "folderFiles_other": "{{count}} file",
+    "deletesFiles": "File dihapus pada {{date}}",
+    "notifyOn": "Notifikasi unduhan aktif"
   },
   "delete": {
     "title": "Hapus tautan berbagi ini?",
@@ -134,6 +143,7 @@
     "never": "Tanpa kedaluwarsa",
     "on": "Aktif",
     "off": "Nonaktif",
-    "unlimited": "Tanpa batas"
+    "unlimited": "Tanpa batas",
+    "thenDeleted": "lalu dihapus"
   }
 }

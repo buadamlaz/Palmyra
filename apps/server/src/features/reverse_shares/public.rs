@@ -15,9 +15,8 @@ use crate::features::audit::model::{
     Actor, AuditEvent, ClientMetadata, Outcome, Target, TargetType,
 };
 use crate::features::audit::service::AuditService;
-use crate::features::email::model::{
-    DisplayText, FileNames, LocalePreference, MailKind, MailParams, NewMail, Recipient,
-};
+use crate::features::email::model::{DisplayText, FileNames, MailKind, MailParams, NewMail};
+use crate::features::email::owner::{owner_contact, NOTIFY_FILE_NAMES, NOTIFY_INTERVAL};
 use crate::features::email::EmailService;
 use crate::features::quota::service::QuotaService;
 use crate::features::settings::SettingsHandle;
@@ -27,7 +26,6 @@ use crate::features::transfers::model::{
     TransferTarget, TransferTargetKind, ValidatedSession, SESSION_TTL,
 };
 use crate::features::transfers::TransferService;
-use crate::features::users::model::UserId;
 use crate::infra::crypto::password::{verify_password, DummyPasswordHash, PasswordVerification};
 use crate::infra::crypto::token::Token;
 use crate::infra::crypto::CryptoError;
@@ -46,12 +44,6 @@ use super::model::{
 };
 use super::repo::{self, NewUploadSession, UploadSessionRecord};
 
-/// File names listed in the owner notification.
-const NOTIFY_FILE_NAMES: i64 = 50;
-/// At most one "files arrived" mail per link in this interval. A finished
-/// upload inside it sends nothing; the next mail lists every file received
-/// since the last one.
-pub const NOTIFY_INTERVAL: time::Duration = time::Duration::minutes(10);
 /// Once a link has had [`PASSWORD_FAILURE_BUDGET`] wrong passwords in the
 /// window, it takes at most one password attempt in this interval, from any
 /// client. Each client address stays bound by its own hard budget.
@@ -668,7 +660,7 @@ impl PublicReverseShareService {
             // Throttled: the next mail lists these files too.
             return Ok(false);
         }
-        let Some(owner) = owner_contact(tx, record.owner).await? else {
+        let Some(owner) = owner_contact(tx.executor(), record.owner).await? else {
             return Ok(false);
         };
         let names = match last {
@@ -686,7 +678,7 @@ impl PublicReverseShareService {
         let link = record.name.as_deref().unwrap_or(&record.alias);
         let mail = NewMail::new(
             MailKind::ReverseShareOwnerNotify,
-            Recipient::new(owner.email, owner.name.as_deref()),
+            owner.recipient(),
             owner.locale,
             MailParams::ReverseShareOwnerNotify {
                 uploader_name: DisplayText::new(uploader),
@@ -698,41 +690,6 @@ impl PublicReverseShareService {
         repo::set_owner_notified(tx.executor(), record.id, now).await?;
         Ok(true)
     }
-}
-
-struct OwnerContact {
-    email: Email,
-    name: Option<String>,
-    locale: LocalePreference,
-}
-
-async fn owner_contact(
-    tx: &mut WriteTx<'_>,
-    owner: UserId,
-) -> Result<Option<OwnerContact>, ReverseShareError> {
-    let row: Option<(String, String, String, Option<String>)> = sqlx::query_as(
-        "SELECT u.email, u.first_name, u.last_name, p.locale
-           FROM users u LEFT JOIN user_preferences p ON p.user_id = u.id
-          WHERE u.id = ?1 AND u.is_active = 1",
-    )
-    .bind(owner.to_string())
-    .fetch_optional(tx.executor())
-    .await?;
-    let Some((email, first, last, locale)) = row else {
-        return Ok(None);
-    };
-    let Ok(email) = Email::parse(&email) else {
-        return Ok(None);
-    };
-    let name = format!("{first} {last}").trim().to_owned();
-    let locale = locale
-        .and_then(|locale| locale.parse::<LocaleCode>().ok())
-        .map_or(LocalePreference::InstanceDefault, LocalePreference::Account);
-    Ok(Some(OwnerContact {
-        email,
-        name: (!name.is_empty()).then_some(name),
-        locale,
-    }))
 }
 
 /// The uploader's details, checked against the link's field rules.

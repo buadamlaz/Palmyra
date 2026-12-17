@@ -93,7 +93,14 @@
     "recipients": "Wyślij e-mailem",
     "recipientsHelp": "Każdy adres dostaje link zaraz po utworzeniu udostępnienia. Hasło nigdy nie jest dołączane.",
     "recipientsNoSmtp": "Na tym serwerze nie skonfigurowano poczty e-mail.",
-    "limits": "Limity"
+    "limits": "Limity",
+    "deleteOnExpiry": "Usuń też pliki po wygaśnięciu",
+    "deleteOnExpiryHelp": "Po wygaśnięciu udostępnienia jego pliki i foldery zostaną trwale usunięte z Moich plików. Elementy, które oferuje też inne niewygasłe udostępnienie, zostają.",
+    "deleteOnExpiryNeedsDate": "Najpierw wybierz datę wygaśnięcia.",
+    "notifySection": "Powiadomienie e-mail",
+    "notify": "Wyślij mi e-mail, gdy pliki zostaną pobrane",
+    "notifyHelp": "Dostaniesz e-mail, gdy ktoś pobierze pliki z tego udostępnienia. Pobrania w krótkim czasie trafiają do jednej wiadomości.",
+    "notifyNoSmtp": "Poczta nie jest skonfigurowana na tym serwerze, więc powiadomienia są wyłączone."
   },
   "created": {
     "title": "Link udostępniania",
@@ -124,7 +131,9 @@
     "folderFiles_one": "{{count}} plik",
     "folderFiles_few": "{{count}} pliki",
     "folderFiles_many": "{{count}} plików",
-    "folderFiles_other": "{{count}} pliku"
+    "folderFiles_other": "{{count}} pliku",
+    "deletesFiles": "Pliki zostaną usunięte {{date}}",
+    "notifyOn": "Powiadomienie o pobraniu włączone"
   },
   "delete": {
     "title": "Usunąć to udostępnienie?",
@@ -143,6 +152,7 @@
     "never": "Bez wygaśnięcia",
     "on": "Wł.",
     "off": "Wył.",
-    "unlimited": "Bez limitu"
+    "unlimited": "Bez limitu",
+    "thenDeleted": "potem usuwane"
   }
 }

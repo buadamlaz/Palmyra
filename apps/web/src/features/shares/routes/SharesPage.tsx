@@ -52,7 +52,13 @@ import {
   useShares,
   useUpdateShare,
 } from "../api/api";
-import { CopyLinkButton, SecurityTag, StateTag } from "../components/parts";
+import {
+  CopyLinkButton,
+  ExpiryDeleteTag,
+  NotifyTag,
+  SecurityTag,
+  StateTag,
+} from "../components/parts";
 import { ShareFormModal } from "../components/ShareFormModal";
 import { LinkMailPanel } from "../../../shared/ui/LinkMailPanel";
 import { UserText } from "../../../shared/ui/UserText";
@@ -472,6 +478,7 @@ function ShareDetailsModal({
       key: "size",
       title: t("columns.size"),
       width: 100,
+      align: "end",
       responsive: ["sm"],
       render: (_, item) => formatBytes(item.sizeBytes, i18n.language),
     },
@@ -555,6 +562,10 @@ function ShareDetailsModal({
             <Flex gap={token.marginXS} wrap>
               <StateTag state={data.state} expiresAt={data.expiresAt} layout="inline" />
               <SecurityTag password={data.passwordProtected} />
+              {data.deleteFilesOnExpiry && data.expiresAt !== null && data.state !== "expired" ? (
+                <ExpiryDeleteTag expiresAt={data.expiresAt} />
+              ) : null}
+              {data.notifyOnDownload ? <NotifyTag /> : null}
             </Flex>
           </Flex>
           <FormActions>
@@ -631,14 +642,17 @@ function ShareDetailsModal({
               </Button>
             </Flex>
             {removeItem.isError ? <ErrorAlert error={removeItem.error} /> : null}
-            <Table<ShareItem>
-              data-testid="share-items"
-              rowKey="id"
-              size="small"
-              columns={itemColumns}
-              dataSource={items}
-              pagination={items.length > 20 ? { pageSize: 20, size: "small" } : false}
-            />
+            <TableFrame>
+              <Table<ShareItem>
+                data-testid="share-items"
+                rowKey="id"
+                size="small"
+                columns={itemColumns}
+                components={{ header: { cell: TableHeaderCell } }}
+                dataSource={items}
+                pagination={items.length > 20 ? { pageSize: 20, size: "small" } : false}
+              />
+            </TableFrame>
           </Flex>
           <LinkMailPanel
             title={t("common:linkMail.titleShare")}

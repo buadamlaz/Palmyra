@@ -14,7 +14,7 @@ use super::error::ApiError;
 use super::etag::{matches_validator, weak_etag_from_sha256};
 use super::headers::CspNonce;
 use super::request_id::{tag_error, RequestId};
-use super::shell::{ShellInitError, ShellMetadata, ShellRenderer};
+use super::shell::{LinkCardSource, ShellCard, ShellInitError, ShellMetadata, ShellRenderer};
 use crate::config::PublicBaseUrl;
 use crate::domain::error_code::ErrorCode;
 
@@ -274,18 +274,28 @@ impl StaticAssets {
     pub fn fallback(self) -> MethodRouter {
         any(move |request: Request| {
             let assets = self.clone();
-            async move { assets.serve(&request) }
+            async move { assets.serve(request).await }
         })
         .layer(response_compression())
     }
 
-    fn serve(&self, request: &Request) -> Response {
+    async fn serve(&self, request: Request) -> Response {
+        let resolution = self.resolve(&request);
+        // Only the lookup is awaited: no borrow of the request lives across it.
+        let card = match &resolution {
+            Ok(Resolution::Shell) => match self.card_lookup(&request) {
+                Some((source, alias)) => source.0.share_card(&alias).await,
+                None => None,
+            },
+            _ => None,
+        };
+        let request = &request;
         let request_id = RequestId::of(request);
-        match self.resolve(request) {
+        match resolution {
             Ok(Resolution::Asset { key, asset }) => {
                 respond_with_asset(request.method(), request.headers(), &key, asset)
             }
-            Ok(Resolution::Shell) => self.respond_with_shell(request),
+            Ok(Resolution::Shell) => self.respond_with_shell(request, card.as_ref()),
             Ok(Resolution::NotFound) => {
                 tag_error(ApiError::new(ErrorCode::NotFound), request_id.as_ref()).into_response()
             }
@@ -337,13 +347,13 @@ impl StaticAssets {
     // The body embeds this response's CSP nonce, so If-None-Match is ignored:
     // a 304 would revive a cached shell whose nonce no longer matches the
     // policy header sent with it.
-    fn respond_with_shell(&self, request: &Request) -> Response {
+    fn respond_with_shell(&self, request: &Request, card: Option<&ShellCard>) -> Response {
         let request_id = RequestId::of(request);
         let Some(nonce) = request.extensions().get::<CspNonce>() else {
             tracing::error!("the SPA shell was requested without a CSP nonce");
             return tag_error(ApiError::internal(), request_id.as_ref()).into_response();
         };
-        let html = match self.shell.render_default(&self.metadata, nonce) {
+        let html = match self.shell.render(&self.metadata, card, nonce) {
             Ok(html) => Bytes::from(html),
             Err(error) => {
                 tracing::error!(error = %error, "the SPA shell could not be rendered");
@@ -369,6 +379,22 @@ impl StaticAssets {
             body,
         )
             .into_response()
+    }
+}
+
+impl StaticAssets {
+    /// The card source and alias when the request is for a public share page.
+    fn card_lookup(&self, request: &Request) -> Option<(LinkCardSource, String)> {
+        let source = request.extensions().get::<LinkCardSource>()?.clone();
+        let alias = self.share_alias(request.uri().path())?.to_owned();
+        Some((source, alias))
+    }
+
+    /// The alias of a public share page, `/s/{alias}` and anything below it.
+    fn share_alias<'a>(&self, path: &'a str) -> Option<&'a str> {
+        let rest = self.shell.relative_path(path)?.strip_prefix("/s/")?;
+        let alias = rest.split('/').next()?;
+        (!alias.is_empty()).then_some(alias)
     }
 }
 

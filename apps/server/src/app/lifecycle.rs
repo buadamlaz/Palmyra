@@ -59,7 +59,7 @@ use crate::features::identity_providers::callback::ExternalLoginService;
 use crate::features::identity_providers::{
     IdentityProviderService, PasswordLoginService, ProviderHttpClient,
 };
-use crate::features::public_shares::PublicShareService;
+use crate::features::public_shares::{LinkCards, PublicShareService};
 use crate::features::quota::reconcile::{self as quota_reconcile, QuotaReconcileContext};
 use crate::features::reverse_shares::{
     PublicReverseShareParts, PublicReverseShareService, ReverseShareService,
@@ -943,6 +943,7 @@ async fn initialize(
             downloads.clone(),
             CookiePolicy::new(),
             config.zip_max_entries,
+            outbox.clone(),
         )
     }) {
         Ok(public_shares) => public_shares,
@@ -1112,6 +1113,12 @@ async fn initialize(
     let backdrop = crate::features::backdrop::BackdropService::bing(Arc::clone(&clock));
     backdrop.refresh_if_due();
     let services = RequestServices {
+        link_cards: crate::infra::http::shell::LinkCardSource(Arc::new(LinkCards::new(
+            database.pools().clone(),
+            Arc::clone(&clock),
+            settings.clone(),
+            address.clone(),
+        ))),
         avatars,
         backdrop,
         backups: backups.clone(),
@@ -1508,6 +1515,7 @@ fn first_run_setup_code(
 }
 
 struct RequestServices {
+    link_cards: crate::infra::http::shell::LinkCardSource,
     avatars: AvatarService,
     backdrop: crate::features::backdrop::BackdropService,
     backups: BackupService,
@@ -1594,7 +1602,8 @@ fn composed_router(
             .layer(axum::Extension(services.branding))
             .layer(axum::Extension(services.effective_settings))
             .layer(axum::Extension(services.backups))
-            .layer(axum::Extension(services.backdrop)),
+            .layer(axum::Extension(services.backdrop))
+            .layer(axum::Extension(services.link_cards)),
         None => routes,
     };
     Ok(edge_router(routes, config, clock, address))

@@ -347,6 +347,7 @@
       "SHARE_ITEMS_CHANGED": "शेयर की सामग्री बदली गई",
       "SHARE_RECIPIENTS_CHANGED": "शेयर के प्राप्तकर्ता बदले गए",
       "SHARE_DELETED": "शेयर हटाया गया",
+      "SHARE_EXPIRED_FILES_DELETED": "समाप्त साझा लिंक की फ़ाइलें हटाई गईं",
       "REVERSE_SHARE_CREATED": "प्राप्ति लिंक बनाया गया",
       "REVERSE_SHARE_UPDATED": "प्राप्ति लिंक अपडेट किया गया",
       "REVERSE_SHARE_PASSWORD_CHANGED": "प्राप्ति लिंक का पासवर्ड बदला गया",

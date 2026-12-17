@@ -16,16 +16,17 @@ questions with links into the sections.
    - [Visitor addresses](#visitor-addresses)
    - [When you see 421](#when-you-see-421)
 4. [Settings](#settings)
-5. [Audit log](#audit-log)
-6. [Environment variables](#environment-variables)
-7. [Storage](#storage)
+5. [Shares](#shares)
+6. [Audit log](#audit-log)
+7. [Environment variables](#environment-variables)
+8. [Storage](#storage)
    - [Files directory](#files-directory)
    - [S3 storage](#s3-storage)
-8. [Backup and restore](#backup-and-restore)
-9. [Recovery](#recovery)
-10. [Background jobs](#background-jobs)
-11. [Startup failures and warnings](#startup-failures-and-warnings)
-12. [FAQ](#faq)
+9. [Backup and restore](#backup-and-restore)
+10. [Recovery](#recovery)
+11. [Background jobs](#background-jobs)
+12. [Startup failures and warnings](#startup-failures-and-warnings)
+13. [FAQ](#faq)
 
 ## Install
 
@@ -93,7 +94,7 @@ Create a container from `ghcr.io/buadamlaz/palmyra:latest` and set:
   installation, instead of running without your files. See
   [Files directory](#files-directory).
 - Images are published for `amd64` and `arm64`. Tags: `latest` (newest
-  release), `0.6` (newest 0.6.x), `0.6.1` (exactly that release).
+  release), `0.6` (newest 0.6.x), `0.6.2` (exactly that release).
 
 ## First-run setup
 
@@ -412,7 +413,7 @@ Three cards: **General**, **Logo** and **Public address**.
 | Setting | Default | What it does |
 |---|---|---|
 | Instance name | `Palmyra` | Shown in the browser tab, emails and public pages. |
-| Description | `Self-hosted file transfer` | The page description that search engines and link previews show. |
+| Description | `Self-hosted file transfer` | The page description that search engines and link previews show. Share links show their own [link card](#link-card). |
 | Default language | from setup | Language for visitors and new users. |
 | Show the Palmyra version number | on | Shows the version in the footer. |
 | Show "Powered by Palmyra" | on | Footer credit on public pages. |
@@ -497,6 +498,35 @@ passed.
 ### Backup
 
 Backups by hand or on a schedule. See [Backups from Settings](#backups-from-settings).
+
+## Shares
+
+Besides its expiry, limits, password and recipients, a share has two options
+of its owner's. Both are off on a new share and can be changed later.
+
+- **Email notification:** "Email me when files are downloaded" mails the owner
+  when visitors download files from the share: which files and how many
+  downloads so far. Downloads within 10 minutes of a mail arrive together in
+  the next one. The mail never includes the visitor's IP address, and the
+  owner's own downloads from My Files do not count. Needs
+  [Email / SMTP](#email--smtp).
+- **Delete the files too when it expires:** needs an expiry date. Once the
+  share expires, its files and folders are deleted permanently from the
+  owner's My Files, within 15 minutes. A file or folder that another share
+  still offers (one that has not expired) is kept. The share itself stays in
+  the list as expired, with its counts, and the deletion is recorded in the
+  [audit log](#audit-log). The download limit never deletes anything.
+
+### Link card
+
+When a share link is pasted into a chat or social app, the app shows a card
+for it: the share's name (or the file's name, if it is one file), the number
+of files, their size, the expiry date and, when the share shows its owner,
+the owner's name, with the instance logo. The card is in the instance's
+default language. A password-protected share shows only that it needs a
+password; a paused, expired, used-up or unknown link shows the instance's
+usual card, so the card never tells whether a link exists. Showing the card
+does not count as a view.
 
 ## Audit log
 
@@ -796,6 +826,8 @@ stored in the database, so queued work survives restarts and backups.
 - Abandoned uploads clean themselves up: an upload with no data for 24 hours
   expires, and its reserved quota and staging files are released. Completed
   files are never touched.
+- Every 15 minutes, expired shares set to delete their files on expiry have
+  their files deleted (see [Shares](#shares)).
 
 ## Startup failures and warnings
 

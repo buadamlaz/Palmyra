@@ -89,6 +89,8 @@ pub struct ShareRecord {
     pub is_active: bool,
     pub suspended: bool,
     pub show_owner: bool,
+    pub notify_downloads: bool,
+    pub delete_on_expiry: bool,
     pub item_count: i64,
     pub created_at: Timestamp,
     pub updated_at: Timestamp,
@@ -186,6 +188,11 @@ pub struct ShareSummary {
     pub download_count: i64,
     pub is_active: bool,
     pub show_owner: bool,
+    /// Mail the owner when files are downloaded through the link.
+    pub notify_on_download: bool,
+    /// Delete the shared files and folders from My Files once the share
+    /// expires. Only set together with an expiry.
+    pub delete_files_on_expiry: bool,
     /// Root items still referenced by the share.
     #[schema(minimum = 0)]
     pub item_count: i64,
@@ -212,6 +219,8 @@ impl ShareSummary {
             download_count: record.download_count,
             is_active: record.is_active,
             show_owner: record.show_owner,
+            notify_on_download: record.notify_downloads,
+            delete_files_on_expiry: record.delete_on_expiry,
             item_count: record.item_count,
             created_at: record.created_at.to_string(),
             updated_at: record.updated_at.to_string(),
@@ -320,6 +329,15 @@ pub struct CreateShareRequest {
     /// Show the owner's display name on the public page. Default `false`.
     #[schema(nullable = true)]
     pub show_owner: Option<bool>,
+    /// Mail the owner when files are downloaded through the link. Default
+    /// `false`.
+    #[schema(nullable = true)]
+    pub notify_on_download: Option<bool>,
+    /// Delete the shared files and folders from My Files once the share
+    /// expires; items also in another share that has not expired are kept.
+    /// Needs `expiresAt`. Default `false`.
+    #[schema(nullable = true)]
+    pub delete_files_on_expiry: Option<bool>,
     /// Custom link segment, 3 to 64 of `A-Z a-z 0-9 _ -`, stored lowercase.
     /// Absent generates a random alias.
     #[schema(nullable = true, pattern = "^[A-Za-z0-9_-]{3,64}$")]
@@ -344,6 +362,8 @@ impl JsonRequest for CreateShareRequest {
         JsonField::optional("maxViews", JsonKind::Integer),
         JsonField::optional("maxDownloads", JsonKind::Integer),
         JsonField::optional("showOwner", JsonKind::Boolean),
+        JsonField::optional("notifyOnDownload", JsonKind::Boolean),
+        JsonField::optional("deleteFilesOnExpiry", JsonKind::Boolean),
         JsonField::optional("alias", JsonKind::String),
         JsonField::optional("fileIds", JsonKind::Array),
         JsonField::optional("folderIds", JsonKind::Array),
@@ -382,6 +402,14 @@ pub struct UpdateShareRequest {
     #[serde(default, deserialize_with = "present")]
     #[schema(value_type = Option<bool>, nullable = false)]
     pub show_owner: Option<Option<bool>>,
+    #[serde(default, deserialize_with = "present")]
+    #[schema(value_type = Option<bool>, nullable = false)]
+    pub notify_on_download: Option<Option<bool>>,
+    /// `true` needs an expiry, set here or already on the share. Removing the
+    /// expiry turns this off.
+    #[serde(default, deserialize_with = "present")]
+    #[schema(value_type = Option<bool>, nullable = false)]
+    pub delete_files_on_expiry: Option<Option<bool>>,
     /// A new link segment; the old link stops working and every visitor
     /// grant is revoked. `null` is not valid.
     #[serde(default, deserialize_with = "present")]
@@ -398,6 +426,8 @@ impl JsonRequest for UpdateShareRequest {
         JsonField::optional("maxDownloads", JsonKind::Integer),
         JsonField::optional("isActive", JsonKind::Boolean),
         JsonField::optional("showOwner", JsonKind::Boolean),
+        JsonField::optional("notifyOnDownload", JsonKind::Boolean),
+        JsonField::optional("deleteFilesOnExpiry", JsonKind::Boolean),
         JsonField::optional("alias", JsonKind::String),
     ];
 }
@@ -601,6 +631,8 @@ pub struct NewShare {
     pub max_views: Option<i64>,
     pub max_downloads: Option<i64>,
     pub show_owner: bool,
+    pub notify_downloads: bool,
+    pub delete_on_expiry: bool,
     pub alias: Option<Alias>,
     pub items: ItemSelection,
     pub recipients: Vec<Email>,
@@ -610,6 +642,10 @@ impl NewShare {
     pub fn parse(request: CreateShareRequest) -> Result<Self, ShareError> {
         if let Some(password) = &request.password {
             check_password(password, MIN_PASSWORD_CHARS)?;
+        }
+        let delete_on_expiry = request.delete_files_on_expiry.unwrap_or(false);
+        if delete_on_expiry && request.expires_at.is_none() {
+            return Err(ShareError::invalid(&["deleteFilesOnExpiry"]));
         }
         Ok(Self {
             name: parse_name(request.name)?,
@@ -623,6 +659,8 @@ impl NewShare {
             max_views: parse_limit(request.max_views, "maxViews")?,
             max_downloads: parse_limit(request.max_downloads, "maxDownloads")?,
             show_owner: request.show_owner.unwrap_or(false),
+            notify_downloads: request.notify_on_download.unwrap_or(false),
+            delete_on_expiry,
             alias: request.alias.as_deref().map(parse_alias).transpose()?,
             items: ItemSelection::parse(request.file_ids, request.folder_ids)?,
             recipients: parse_recipients(
@@ -643,6 +681,8 @@ pub struct ShareChange {
     pub max_downloads: Option<Option<i64>>,
     pub is_active: Option<bool>,
     pub show_owner: Option<bool>,
+    pub notify_downloads: Option<bool>,
+    pub delete_on_expiry: Option<bool>,
     pub alias: Option<Alias>,
 }
 
@@ -674,6 +714,8 @@ impl ShareChange {
                 .transpose()?,
             is_active: required(request.is_active, "isActive")?,
             show_owner: required(request.show_owner, "showOwner")?,
+            notify_downloads: required(request.notify_on_download, "notifyOnDownload")?,
+            delete_on_expiry: required(request.delete_files_on_expiry, "deleteFilesOnExpiry")?,
             alias,
         };
         if change == Self::default() {
@@ -685,6 +727,8 @@ impl ShareChange {
                 "maxDownloads",
                 "isActive",
                 "showOwner",
+                "notifyOnDownload",
+                "deleteFilesOnExpiry",
                 "alias",
             ]));
         }
@@ -706,6 +750,8 @@ impl ShareChange {
         mark(self.max_downloads.is_some(), "maxDownloads");
         mark(self.is_active.is_some(), "isActive");
         mark(self.show_owner.is_some(), "showOwner");
+        mark(self.notify_downloads.is_some(), "notifyOnDownload");
+        mark(self.delete_on_expiry.is_some(), "deleteFilesOnExpiry");
         mark(self.alias.is_some(), "alias");
         fields
     }
@@ -818,6 +864,8 @@ mod tests {
             is_active: true,
             suspended: false,
             show_owner: false,
+            notify_downloads: false,
+            delete_on_expiry: false,
             item_count: 1,
             created_at: earlier,
             updated_at: earlier,

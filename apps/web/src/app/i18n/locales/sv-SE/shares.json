@@ -91,7 +91,14 @@
     "recipients": "Skicka via e-post",
     "recipientsHelp": "Varje adress får länken så fort delningen skapas. Lösenordet skickas aldrig med.",
     "recipientsNoSmtp": "E-post är inte konfigurerad på den här servern.",
-    "limits": "Begränsningar"
+    "limits": "Begränsningar",
+    "deleteOnExpiry": "Radera även filerna när den går ut",
+    "deleteOnExpiryHelp": "När delningen går ut raderas dess filer och mappar permanent från Mina filer. Objekt som även finns i en annan delning som inte har gått ut behålls.",
+    "deleteOnExpiryNeedsDate": "Välj ett utgångsdatum först.",
+    "notifySection": "E-postavisering",
+    "notify": "Mejla mig när filer laddas ned",
+    "notifyHelp": "Du får ett mejl när någon laddar ned filer från den här delningen. Nedladdningar nära varandra samlas i ett mejl.",
+    "notifyNoSmtp": "E-post är inte konfigurerat på den här servern, så aviseringar är av."
   },
   "created": {
     "title": "Delningslänk",
@@ -118,7 +125,9 @@
     "addedAt": "Tillagd",
     "removeShort": "Ta bort från delningen",
     "folderFiles_one": "{{count}} fil",
-    "folderFiles_other": "{{count}} filer"
+    "folderFiles_other": "{{count}} filer",
+    "deletesFiles": "Filerna raderas {{date}}",
+    "notifyOn": "Nedladdningsavisering på"
   },
   "delete": {
     "title": "Ta bort den här delningen?",
@@ -137,6 +146,7 @@
     "never": "Ingen utgång",
     "on": "På",
     "off": "Av",
-    "unlimited": "Obegränsat"
+    "unlimited": "Obegränsat",
+    "thenDeleted": "raderas sedan"
   }
 }

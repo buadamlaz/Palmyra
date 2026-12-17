@@ -91,7 +91,14 @@
     "recipients": "Send by email",
     "recipientsHelp": "Each address gets the link as soon as the share is created. The password is never included.",
     "recipientsNoSmtp": "Email is not set up on this server.",
-    "limits": "Limits"
+    "limits": "Limits",
+    "deleteOnExpiry": "Delete the files too when it expires",
+    "deleteOnExpiryHelp": "When the share expires, its files and folders are permanently deleted from My Files. Items that another unexpired share also offers are kept.",
+    "deleteOnExpiryNeedsDate": "Pick an expiry date first.",
+    "notifySection": "Email notification",
+    "notify": "Email me when files are downloaded",
+    "notifyHelp": "You get an email when someone downloads files from this share. Downloads close together arrive in one email.",
+    "notifyNoSmtp": "Email is not set up on this server, so notifications are off."
   },
   "created": {
     "title": "Share link",
@@ -118,7 +125,9 @@
     "addedAt": "Added",
     "removeShort": "Remove from share",
     "folderFiles_one": "{{count}} file",
-    "folderFiles_other": "{{count}} files"
+    "folderFiles_other": "{{count}} files",
+    "deletesFiles": "Files are deleted on {{date}}",
+    "notifyOn": "Download notification on"
   },
   "delete": {
     "title": "Delete this share?",
@@ -137,6 +146,7 @@
     "never": "No expiry",
     "on": "On",
     "off": "Off",
-    "unlimited": "Unlimited"
+    "unlimited": "Unlimited",
+    "thenDeleted": "then deleted"
   }
 }

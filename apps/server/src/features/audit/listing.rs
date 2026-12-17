@@ -134,7 +134,8 @@ pub const fn group_of(action: AuditAction) -> AuditGroup {
         | AuditAction::SharePasswordChanged
         | AuditAction::ShareItemsChanged
         | AuditAction::ShareRecipientsChanged
-        | AuditAction::ShareDeleted => AuditGroup::Shares,
+        | AuditAction::ShareDeleted
+        | AuditAction::ShareExpiredFilesDeleted => AuditGroup::Shares,
         AuditAction::ReverseShareCreated
         | AuditAction::ReverseShareUpdated
         | AuditAction::ReverseSharePasswordChanged

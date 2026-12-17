@@ -73,6 +73,8 @@ interface Values {
   alias: string;
   showOwner: boolean;
   recipients: string[];
+  notifyOnDownload: boolean;
+  deleteOnExpiry: boolean;
 }
 
 type Props =
@@ -133,6 +135,8 @@ export function ShareFormModal(props: Props) {
         alias: props.share.alias,
         showOwner: props.share.showOwner,
         recipients: [],
+        notifyOnDownload: props.share.notifyOnDownload,
+        deleteOnExpiry: props.share.deleteFilesOnExpiry,
       }
     : {
         name: props.items.length === 1 ? (props.items[0]?.name ?? "") : "",
@@ -145,6 +149,8 @@ export function ShareFormModal(props: Props) {
         alias: "",
         showOwner: false,
         recipients: [],
+        notifyOnDownload: false,
+        deleteOnExpiry: false,
       };
 
   const submit = async (values: Values) => {
@@ -152,6 +158,9 @@ export function ShareFormModal(props: Props) {
     const description = values.description.trim();
     const expiresAt = values.expiresAt === null ? null : values.expiresAt.toISOString();
     const alias = values.alias.trim();
+    const notifyOnDownload = smtp && values.notifyOnDownload;
+    // Deleting on expiry needs an expiry.
+    const deleteFilesOnExpiry = expiresAt !== null && values.deleteOnExpiry;
     if (props.mode === "create") {
       const share = await create.mutateAsync({
         name,
@@ -161,6 +170,8 @@ export function ShareFormModal(props: Props) {
         maxViews: values.maxViews,
         maxDownloads: values.maxDownloads,
         showOwner: values.showOwner,
+        notifyOnDownload,
+        deleteFilesOnExpiry,
         ...(description === "" ? {} : { description }),
         ...(values.protect ? { password: values.password } : {}),
         ...(alias === "" ? {} : { alias }),
@@ -180,6 +191,8 @@ export function ShareFormModal(props: Props) {
         maxViews: values.maxViews,
         maxDownloads: values.maxDownloads,
         showOwner: values.showOwner,
+        notifyOnDownload,
+        deleteFilesOnExpiry,
         ...(alias !== "" && alias.toLowerCase() !== share.alias ? { alias } : {}),
       },
     });
@@ -273,11 +286,18 @@ export function ShareFormModal(props: Props) {
   const recipientCount = watch?.recipients?.length ?? 0;
   const views = watch?.maxViews ?? null;
   const downloads = watch?.maxDownloads ?? null;
+  const expiry = watch === undefined ? initial.expiresAt : (watch.expiresAt ?? null);
+  const deleteOnExpiry = (watch?.deleteOnExpiry ?? initial.deleteOnExpiry) && expiry !== null;
   const summary = {
     expiry:
-      watch?.expiresAt === null || watch?.expiresAt === undefined
+      expiry === null
         ? t("summary.never")
-        : formatDateTime(watch.expiresAt.toISOString(), i18n.language),
+        : [
+            formatDateTime(expiry.toISOString(), i18n.language),
+            deleteOnExpiry ? t("summary.thenDeleted") : null,
+          ]
+            .filter((part) => part !== null)
+            .join(" · "),
     password: protect ? t("summary.on") : t("summary.off"),
     limits:
       views === null && downloads === null
@@ -292,6 +312,7 @@ export function ShareFormModal(props: Props) {
       recipientCount === 0
         ? t("summary.off")
         : t("common:linkMail.count", { count: recipientCount }),
+    notify: smtp && watch?.notifyOnDownload === true ? t("summary.on") : t("summary.off"),
   };
 
   return (
@@ -367,34 +388,54 @@ export function ShareFormModal(props: Props) {
               ),
               extra: <SectionSummary>{summary.expiry}</SectionSummary>,
               children: (
-                <Form.Item
-                  name="expiresAt"
-                  style={{ marginBottom: 0 }}
-                  extra={limited ? t("form.maxLifetime", { days: maxDays }) : undefined}
-                  rules={[
-                    ...(limited ? [{ required: true, message: t("form.expiryRequired") }] : []),
-                    {
-                      validator: async (_, value: Dayjs | null | undefined) => {
-                        await Promise.resolve();
-                        if (value?.isBefore(dayjs()) === true) {
-                          throw new Error(t("form.expiryPast"));
-                        }
+                <Flex vertical gap={token.marginSM}>
+                  <Form.Item
+                    name="expiresAt"
+                    style={{ marginBottom: 0 }}
+                    extra={limited ? t("form.maxLifetime", { days: maxDays }) : undefined}
+                    rules={[
+                      ...(limited ? [{ required: true, message: t("form.expiryRequired") }] : []),
+                      {
+                        validator: async (_, value: Dayjs | null | undefined) => {
+                          await Promise.resolve();
+                          if (value?.isBefore(dayjs()) === true) {
+                            throw new Error(t("form.expiryPast"));
+                          }
+                        },
                       },
-                    },
-                  ]}
-                >
-                  <DatePicker
-                    showTime={{ format: "HH:mm" }}
-                    format="L HH:mm"
-                    style={{ width: "100%" }}
-                    aria-label={t("form.expiry")}
-                    placeholder={t("form.expiryPlaceholder")}
-                    disabledDate={(day) =>
-                      day.isBefore(dayjs(), "day") ||
-                      (limited && day.isAfter(dayjs().add(maxDays, "day"), "day"))
-                    }
-                  />
-                </Form.Item>
+                    ]}
+                  >
+                    <DatePicker
+                      showTime={{ format: "HH:mm" }}
+                      format="L HH:mm"
+                      style={{ width: "100%" }}
+                      aria-label={t("form.expiry")}
+                      placeholder={t("form.expiryPlaceholder")}
+                      disabledDate={(day) =>
+                        day.isBefore(dayjs(), "day") ||
+                        (limited && day.isAfter(dayjs().add(maxDays, "day"), "day"))
+                      }
+                      onChange={(value: Dayjs | null) => {
+                        if (value === null) {
+                          form.setFieldValue("deleteOnExpiry", false);
+                        }
+                      }}
+                    />
+                  </Form.Item>
+                  <Flex vertical gap={token.marginXS}>
+                    <Flex align="center" gap={token.marginXS}>
+                      <Form.Item name="deleteOnExpiry" valuePropName="checked" noStyle>
+                        <Switch disabled={expiry === null} aria-label={t("form.deleteOnExpiry")} />
+                      </Form.Item>
+                      <Typography.Text>{t("form.deleteOnExpiry")}</Typography.Text>
+                    </Flex>
+                    <Typography.Text type="secondary" style={{ fontSize: token.fontSizeSM }}>
+                      {expiry === null
+                        ? t("form.deleteOnExpiryNeedsDate")
+                        : t("form.deleteOnExpiryHelp")}
+                    </Typography.Text>
+                  </Flex>
+                </Flex>
               ),
             },
             {
@@ -552,6 +593,27 @@ export function ShareFormModal(props: Props) {
                     ),
                   },
                 ]),
+            {
+              key: "notify",
+              forceRender: true,
+              label: (
+                <SectionLabel icon={<IconMail {...ICON} />}>{t("form.notifySection")}</SectionLabel>
+              ),
+              extra: <SectionSummary>{summary.notify}</SectionSummary>,
+              children: (
+                <Flex vertical gap={token.marginXS}>
+                  <Flex align="center" gap={token.marginXS}>
+                    <Form.Item name="notifyOnDownload" valuePropName="checked" noStyle>
+                      <Switch disabled={!smtp} aria-label={t("form.notify")} />
+                    </Form.Item>
+                    <Typography.Text>{t("form.notify")}</Typography.Text>
+                  </Flex>
+                  <Typography.Text type="secondary" style={{ fontSize: token.fontSizeSM }}>
+                    {smtp ? t("form.notifyHelp") : t("form.notifyNoSmtp")}
+                  </Typography.Text>
+                </Flex>
+              ),
+            },
             {
               key: "advanced",
               forceRender: true,

@@ -92,7 +92,14 @@
     "recipients": "Envoyer par e-mail",
     "recipientsHelp": "Chaque adresse reçoit le lien dès que le partage est créé. Le mot de passe n’est jamais inclus.",
     "recipientsNoSmtp": "L’e-mail n’est pas configuré sur ce serveur.",
-    "limits": "Limites"
+    "limits": "Limites",
+    "deleteOnExpiry": "Supprimer aussi les fichiers à l’expiration",
+    "deleteOnExpiryHelp": "À l’expiration du partage, ses fichiers et dossiers sont définitivement supprimés de Mes fichiers. Les éléments qu’un autre partage non expiré propose aussi sont conservés.",
+    "deleteOnExpiryNeedsDate": "Choisissez d’abord une date d’expiration.",
+    "notifySection": "Notification par e-mail",
+    "notify": "M’envoyer un e-mail quand des fichiers sont téléchargés",
+    "notifyHelp": "Vous recevez un e-mail quand quelqu’un télécharge des fichiers de ce partage. Les téléchargements rapprochés arrivent dans un seul e-mail.",
+    "notifyNoSmtp": "L’e-mail n’est pas configuré sur ce serveur, les notifications sont donc désactivées."
   },
   "created": {
     "title": "Lien de partage",
@@ -121,7 +128,9 @@
     "removeShort": "Retirer du partage",
     "folderFiles_one": "{{count}} fichier",
     "folderFiles_many": "{{count}} fichiers",
-    "folderFiles_other": "{{count}} fichiers"
+    "folderFiles_other": "{{count}} fichiers",
+    "deletesFiles": "Fichiers supprimés le {{date}}",
+    "notifyOn": "Notification de téléchargement activée"
   },
   "delete": {
     "title": "Supprimer ce partage ?",
@@ -140,6 +149,7 @@
     "never": "Sans expiration",
     "on": "Activé",
     "off": "Désactivé",
-    "unlimited": "Illimité"
+    "unlimited": "Illimité",
+    "thenDeleted": "puis supprimés"
   }
 }

@@ -13,7 +13,8 @@ use super::model::{ChainLink, PublicShareEntry, PublicShareEntryKind, ShareRow};
 const FIND_BY_ALIAS: &str = concat!(
     "SELECT s.id, s.owner_id, s.public_id, s.alias, s.name, s.description, s.password_hash, \
      s.created_at, s.expires_at, s.max_views, s.max_downloads, s.view_count, s.download_count, s.is_active, \
-     s.suspended_at IS NOT NULL AS suspended, s.show_owner, u.is_active AS owner_active, \
+     s.suspended_at IS NOT NULL AS suspended, s.show_owner, s.notify_downloads, \
+     u.is_active AS owner_active, \
      CASE WHEN trim(u.first_name || ' ' || u.last_name) = '' THEN u.username \
           ELSE trim(u.first_name || ' ' || u.last_name) END AS owner_name, \
      (SELECT COUNT(*) FROM share_items i JOIN files f ON f.id = i.file_id \
@@ -426,6 +427,129 @@ where
     Ok(counted != 0)
 }
 
+// Every live file the share offers: its own files and everything below its
+// folders. `?1` share, `?2` owner.
+const CARD_TOTALS: &str = concat!(
+    "WITH RECURSIVE tree(id, level) AS ( \
+       SELECT d.id, 0 FROM share_items i JOIN folders d ON d.id = i.folder_id \
+        WHERE i.share_id = ?1 AND d.owner_id = ?2 AND NOT ",
+    folder_hidden_sql!("d.id", "d.owner_id"),
+    " UNION ALL \
+       SELECT c.id, tree.level + 1 FROM folders c JOIN tree ON c.parent_id = tree.id \
+        WHERE c.owner_id = ?2 AND c.deleting = 0 AND tree.level < 64) \
+     SELECT COUNT(*) AS files, COALESCE(SUM(f.size_bytes), 0) AS bytes, \
+            CASE WHEN COUNT(*) = 1 AND NOT EXISTS (SELECT 1 FROM tree) THEN MAX(f.name) END AS single \
+       FROM files f \
+      WHERE f.owner_id = ?2 AND (f.folder_id IN (SELECT id FROM tree) \
+            OR (f.id IN (SELECT file_id FROM share_items WHERE share_id = ?1 AND file_id IS NOT NULL) \
+                AND NOT ",
+    folder_hidden_sql!("f.folder_id", "f.owner_id"),
+    "))"
+);
+
+pub struct CardTotals {
+    pub files: u64,
+    pub bytes: u64,
+    /// The file's name when the share is that one file.
+    pub single_file_name: Option<String>,
+}
+
+pub async fn card_totals<'e, E>(
+    executor: E,
+    share: &ShareRow,
+) -> Result<CardTotals, PublicShareError>
+where
+    E: sqlx::Executor<'e, Database = Sqlite>,
+{
+    let (files, bytes, single): (i64, i64, Option<String>) = sqlx::query_as(CARD_TOTALS)
+        .bind(&share.id)
+        .bind(share.owner.to_string())
+        .fetch_one(executor)
+        .await?;
+    Ok(CardTotals {
+        files: u64::try_from(files).map_err(|_| invariant("files"))?,
+        bytes: u64::try_from(bytes).map_err(|_| invariant("size_bytes"))?,
+        single_file_name: single,
+    })
+}
+
+const OWNER_NOTIFIED_AT: &str = "SELECT owner_notified_at FROM shares WHERE id = ?1";
+
+const SET_OWNER_NOTIFIED: &str = "UPDATE shares SET owner_notified_at = ?2 WHERE id = ?1";
+
+const DOWNLOADED_NAMES_SINCE: &str = "SELECT f.name FROM files f WHERE f.id IN ( \
+    SELECT e.file_id FROM share_access_events e \
+     WHERE e.share_id = ?1 AND e.counted_as = 'download' AND e.file_id IS NOT NULL \
+       AND (?2 IS NULL OR e.at > ?2)) \
+    ORDER BY f.name, f.id LIMIT ?3";
+
+const DOWNLOAD_STATE: &str = "SELECT download_count, max_downloads FROM shares WHERE id = ?1";
+
+/// When the owner was last mailed about downloads through the link.
+pub async fn owner_notified_at<'e, E>(
+    executor: E,
+    share: &str,
+) -> Result<Option<Timestamp>, PublicShareError>
+where
+    E: sqlx::Executor<'e, Database = Sqlite>,
+{
+    let at: Option<Option<String>> = sqlx::query_scalar(OWNER_NOTIFIED_AT)
+        .bind(share)
+        .fetch_optional(executor)
+        .await?;
+    at.flatten()
+        .map(|text| text.parse().map_err(|_| invariant("owner_notified_at")))
+        .transpose()
+}
+
+pub async fn set_owner_notified<'e, E>(
+    executor: E,
+    share: &str,
+    at: Timestamp,
+) -> Result<(), PublicShareError>
+where
+    E: sqlx::Executor<'e, Database = Sqlite>,
+{
+    sqlx::query(SET_OWNER_NOTIFIED)
+        .bind(share)
+        .bind(at.to_string())
+        .execute(executor)
+        .await?;
+    Ok(())
+}
+
+/// Names of the files downloaded through the link after `since`, or ever.
+pub async fn downloaded_names_since<'e, E>(
+    executor: E,
+    share: &str,
+    since: Option<Timestamp>,
+    limit: i64,
+) -> Result<Vec<String>, PublicShareError>
+where
+    E: sqlx::Executor<'e, Database = Sqlite>,
+{
+    Ok(sqlx::query_scalar(DOWNLOADED_NAMES_SINCE)
+        .bind(share)
+        .bind(since.map(|at| at.to_string()))
+        .bind(limit)
+        .fetch_all(executor)
+        .await?)
+}
+
+/// The download count and limit as stored now.
+pub async fn download_state<'e, E>(
+    executor: E,
+    share: &str,
+) -> Result<(i64, Option<i64>), PublicShareError>
+where
+    E: sqlx::Executor<'e, Database = Sqlite>,
+{
+    Ok(sqlx::query_as(DOWNLOAD_STATE)
+        .bind(share)
+        .fetch_one(executor)
+        .await?)
+}
+
 /// `false` when the download limit is already reached.
 pub async fn count_download<'e, E>(
     executor: E,
@@ -668,6 +792,7 @@ fn share_from(row: &SqliteRow) -> Result<ShareRow, PublicShareError> {
         is_active: flag(row, "is_active")?,
         suspended: flag(row, "suspended")?,
         show_owner: flag(row, "show_owner")?,
+        notify_downloads: flag(row, "notify_downloads")?,
         owner_active: flag(row, "owner_active")?,
         owner_name: column(row, "owner_name")?,
         item_count: column(row, "item_count")?,

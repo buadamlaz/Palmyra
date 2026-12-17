@@ -347,6 +347,7 @@
       "SHARE_ITEMS_CHANGED": "Contenido del enlace compartido cambiado",
       "SHARE_RECIPIENTS_CHANGED": "Destinatarios del enlace compartido cambiados",
       "SHARE_DELETED": "Enlace compartido eliminado",
+      "SHARE_EXPIRED_FILES_DELETED": "Archivos de un enlace caducado eliminados",
       "REVERSE_SHARE_CREATED": "Enlace de recepción creado",
       "REVERSE_SHARE_UPDATED": "Enlace de recepción actualizado",
       "REVERSE_SHARE_PASSWORD_CHANGED": "Contraseña del enlace de recepción cambiada",

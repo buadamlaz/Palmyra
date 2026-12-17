@@ -347,6 +347,7 @@
       "SHARE_ITEMS_CHANGED": "محتوای اشتراک تغییر کرد",
       "SHARE_RECIPIENTS_CHANGED": "گیرندگان اشتراک تغییر کردند",
       "SHARE_DELETED": "اشتراک حذف شد",
+      "SHARE_EXPIRED_FILES_DELETED": "فایل‌های اشتراک‌گذاری منقضی حذف شد",
       "REVERSE_SHARE_CREATED": "پیوند دریافت ایجاد شد",
       "REVERSE_SHARE_UPDATED": "پیوند دریافت به‌روزرسانی شد",
       "REVERSE_SHARE_PASSWORD_CHANGED": "گذرواژه پیوند دریافت تغییر کرد",

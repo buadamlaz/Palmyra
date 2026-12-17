@@ -347,6 +347,7 @@
       "SHARE_ITEMS_CHANGED": "תוכן השיתוף שונה",
       "SHARE_RECIPIENTS_CHANGED": "נמעני השיתוף שונו",
       "SHARE_DELETED": "שיתוף נמחק",
+      "SHARE_EXPIRED_FILES_DELETED": "נמחקו קבצים של שיתוף שפג",
       "REVERSE_SHARE_CREATED": "קישור קבלה נוצר",
       "REVERSE_SHARE_UPDATED": "קישור קבלה עודכן",
       "REVERSE_SHARE_PASSWORD_CHANGED": "סיסמת קישור הקבלה שונתה",

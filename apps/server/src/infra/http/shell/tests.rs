@@ -3,8 +3,8 @@ use proptest::test_runner::{Config, TestRunner};
 use rstest::rstest;
 
 use super::{
-    head_environment, ShellContext, ShellInitError, ShellLayoutDefect, ShellMetadata, ShellPart,
-    ShellRenderer, HEAD_MARKER, HEAD_TEMPLATE_NAME, HEAD_TEMPLATE_SOURCE,
+    head_environment, ShellCard, ShellContext, ShellInitError, ShellLayoutDefect, ShellMetadata,
+    ShellPart, ShellRenderer, HEAD_MARKER, HEAD_TEMPLATE_NAME, HEAD_TEMPLATE_SOURCE,
 };
 use crate::config::{EnvironmentSource, OperatorConfig, PublicBaseUrl};
 
@@ -286,6 +286,7 @@ fn render(renderer: &ShellRenderer, values: &Hostile<'_>) -> String {
             app_description: values.app_description,
             base_href: values.base_href,
             csp_nonce: values.csp_nonce,
+            card: None,
         })
         .unwrap()
 }
@@ -616,4 +617,61 @@ fn unit_fresh_install_metadata_defaults() {
         ShellMetadata::fresh_install(),
         ShellMetadata::new("Palmyra", "Self-hosted file transfer")
     );
+}
+
+#[test]
+fn unit_link_card_replaces_the_default_tags_and_is_escaped() {
+    let renderer = renderer();
+    let metadata = ShellMetadata::fresh_install();
+    let card = ShellCard {
+        site_name: "Palmyra".to_owned(),
+        title: "\"><script>alert(1)</script>".to_owned(),
+        description: "Files: 2 · Size: 84 B".to_owned(),
+        url: "https://files.example.test/s/holiday".to_owned(),
+        image: Some("https://files.example.test/api/v1/public/branding/logo".to_owned()),
+    };
+    let mut context = renderer.context(&metadata, "nonce");
+    context.card = Some(&card);
+    let head = renderer.render_head(&context).unwrap();
+    let nodes = scan(&head);
+    assert_eq!(
+        meta(&nodes, "property", "og:title"),
+        std::slice::from_ref(&card.title)
+    );
+    assert_eq!(
+        meta(&nodes, "property", "og:description"),
+        std::slice::from_ref(&card.description)
+    );
+    assert_eq!(
+        meta(&nodes, "property", "og:url"),
+        std::slice::from_ref(&card.url)
+    );
+    assert_eq!(
+        meta(&nodes, "property", "og:image"),
+        [card.image.clone().unwrap()]
+    );
+    assert_eq!(meta(&nodes, "name", "twitter:card"), ["summary"]);
+    assert!(!head.contains("<script>alert"), "{head}");
+
+    // Without a card the page keeps the default tags and no image.
+    let head = renderer
+        .render_head(&renderer.context(&ShellMetadata::fresh_install(), "nonce"))
+        .unwrap();
+    let nodes = scan(&head);
+    assert_eq!(meta(&nodes, "property", "og:title"), ["Palmyra"]);
+    assert!(meta(&nodes, "property", "og:image").is_empty());
+    assert!(meta(&nodes, "property", "og:url").is_empty());
+}
+
+#[test]
+fn unit_relative_path_strips_the_base_path() {
+    let below = ShellRenderer::new(
+        VITE_INDEX.as_bytes(),
+        &base_url("https://files.example.test/drive/"),
+    )
+    .unwrap();
+    assert_eq!(below.relative_path("/drive/s/abc"), Some("/s/abc"));
+    assert_eq!(below.relative_path("/s/abc"), None);
+    assert_eq!(below.relative_path("/drivex/s/abc"), None);
+    assert_eq!(renderer().relative_path("/s/abc"), Some("/s/abc"));
 }

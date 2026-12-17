@@ -91,7 +91,14 @@
     "recipients": "E-postayla gönder",
     "recipientsHelp": "Paylaşım oluşturulur oluşturulmaz her adrese link gider. Şifre e-postaya yazılmaz.",
     "recipientsNoSmtp": "Bu sunucuda e-posta yapılandırılmamış.",
-    "limits": "Sınırlar"
+    "limits": "Sınırlar",
+    "deleteOnExpiry": "Süre dolunca dosyaları da sil",
+    "deleteOnExpiryHelp": "Süre dolduğunda bu paylaşımdaki dosya ve klasörler Dosyalarım'dan kalıcı olarak silinir. Süresi dolmamış başka bir paylaşımda da bulunan öğeler silinmez.",
+    "deleteOnExpiryNeedsDate": "Önce bir son kullanma tarihi seçin.",
+    "notifySection": "E-posta bildirimi",
+    "notify": "İndirilince bana e-posta gönder",
+    "notifyHelp": "Biri bu paylaşımdan dosya indirdiğinde size bir e-posta gelir. Peş peşe indirmeler tek e-postada toplanır.",
+    "notifyNoSmtp": "Bu sunucuda e-posta yapılandırılmamış, bu yüzden bildirimler kapalı."
   },
   "created": {
     "title": "Paylaşım linki oluşturuldu",
@@ -118,7 +125,9 @@
     "addedAt": "Eklenme",
     "removeShort": "Paylaşımdan çıkar",
     "folderFiles_one": "{{count}} dosya",
-    "folderFiles_other": "{{count}} dosya"
+    "folderFiles_other": "{{count}} dosya",
+    "deletesFiles": "Dosyalar {{date}} tarihinde silinecek",
+    "notifyOn": "İndirme bildirimi açık"
   },
   "delete": {
     "title": "Bu paylaşım silinsin mi?",
@@ -137,6 +146,7 @@
     "never": "Süresiz",
     "on": "Açık",
     "off": "Kapalı",
-    "unlimited": "Sınırsız"
+    "unlimited": "Sınırsız",
+    "thenDeleted": "sonra silinir"
   }
 }

@@ -347,6 +347,7 @@
       "SHARE_ITEMS_CHANGED": "공유 내용 변경됨",
       "SHARE_RECIPIENTS_CHANGED": "공유 받는 사람 변경됨",
       "SHARE_DELETED": "공유 삭제됨",
+      "SHARE_EXPIRED_FILES_DELETED": "만료된 공유의 파일 삭제됨",
       "REVERSE_SHARE_CREATED": "받기 링크 생성됨",
       "REVERSE_SHARE_UPDATED": "받기 링크 업데이트됨",
       "REVERSE_SHARE_PASSWORD_CHANGED": "받기 링크 비밀번호 변경됨",

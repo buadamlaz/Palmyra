@@ -347,6 +347,7 @@
       "SHARE_ITEMS_CHANGED": "Freigabeinhalt geändert",
       "SHARE_RECIPIENTS_CHANGED": "Freigabeempfänger geändert",
       "SHARE_DELETED": "Freigabe gelöscht",
+      "SHARE_EXPIRED_FILES_DELETED": "Dateien einer abgelaufenen Freigabe gelöscht",
       "REVERSE_SHARE_CREATED": "Upload-Link erstellt",
       "REVERSE_SHARE_UPDATED": "Upload-Link aktualisiert",
       "REVERSE_SHARE_PASSWORD_CHANGED": "Passwort des Upload-Links geändert",

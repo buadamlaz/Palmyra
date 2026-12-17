@@ -18,7 +18,8 @@ macro_rules! share_columns {
         "s.id, s.alias, s.name, s.description, \
     s.password_hash IS NOT NULL AS password_protected, s.expires_at, s.max_views, \
     s.max_downloads, s.view_count, s.download_count, s.is_active, \
-    s.suspended_at IS NOT NULL AS suspended, s.show_owner, \
+    s.suspended_at IS NOT NULL AS suspended, s.show_owner, s.notify_downloads, \
+    s.delete_on_expiry, \
     (SELECT COUNT(*) FROM share_items i WHERE i.share_id = s.id) AS item_count, \
     s.created_at, s.updated_at, s.last_accessed_at"
     };
@@ -80,8 +81,9 @@ const ALIAS_TAKEN: &str = "SELECT EXISTS (SELECT 1 FROM shares WHERE alias = ?1)
 
 const INSERT_SHARE: &str = "INSERT INTO shares \
     (id, owner_id, public_id, alias, name, description, password_hash, expires_at, \
-     max_views, max_downloads, show_owner, created_at, updated_at) \
-    VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?12)";
+     max_views, max_downloads, show_owner, notify_downloads, delete_on_expiry, \
+     created_at, updated_at) \
+    VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?13, ?14, ?12, ?12)";
 
 const INSERT_ITEM: &str = "INSERT INTO share_items \
     (id, share_id, item_type, file_id, folder_id, added_at) \
@@ -89,8 +91,11 @@ const INSERT_ITEM: &str = "INSERT INTO share_items \
 
 const COUNT_ITEMS: &str = "SELECT COUNT(*) FROM share_items WHERE share_id = ?1";
 
-const UPDATE_SHARE: &str = "UPDATE shares SET name = ?1, description = ?2, expires_at = ?3, \
-    max_views = ?4, max_downloads = ?5, is_active = ?6, show_owner = ?7, alias = ?8, \
+// A new expiry starts the delete-on-expiry pass over.
+const UPDATE_SHARE: &str = "UPDATE shares SET name = ?1, description = ?2, \
+    expiry_cleaned_at = CASE WHEN expires_at IS ?3 THEN expiry_cleaned_at ELSE NULL END, \
+    expires_at = ?3, max_views = ?4, max_downloads = ?5, is_active = ?6, show_owner = ?7, \
+    alias = ?8, notify_downloads = ?12, delete_on_expiry = ?13, \
     updated_at = ?9 WHERE id = ?10 AND owner_id = ?11";
 
 const SET_PASSWORD: &str = "UPDATE shares SET password_hash = ?1, updated_at = ?2 \
@@ -117,6 +122,8 @@ pub struct InsertShare<'a> {
     pub max_views: Option<i64>,
     pub max_downloads: Option<i64>,
     pub show_owner: bool,
+    pub notify_downloads: bool,
+    pub delete_on_expiry: bool,
     pub at: Timestamp,
 }
 
@@ -128,6 +135,8 @@ pub struct StoredShare<'a> {
     pub max_downloads: Option<i64>,
     pub is_active: bool,
     pub show_owner: bool,
+    pub notify_downloads: bool,
+    pub delete_on_expiry: bool,
     pub alias: &'a str,
 }
 
@@ -233,6 +242,8 @@ pub async fn insert(
         .bind(share.max_downloads)
         .bind(i64::from(share.show_owner))
         .bind(share.at.to_string())
+        .bind(i64::from(share.notify_downloads))
+        .bind(i64::from(share.delete_on_expiry))
         .execute(connection)
         .await?;
     Ok(())
@@ -297,6 +308,8 @@ pub async fn update(
         .bind(at.to_string())
         .bind(id.to_string())
         .bind(owner.to_string())
+        .bind(i64::from(stored.notify_downloads))
+        .bind(i64::from(stored.delete_on_expiry))
         .execute(connection)
         .await?;
     one_row(result.rows_affected())
@@ -396,6 +409,8 @@ fn record_from(row: &SqliteRow) -> Result<ShareRecord, ShareError> {
         is_active: flag(row, "is_active")?,
         suspended: flag(row, "suspended")?,
         show_owner: flag(row, "show_owner")?,
+        notify_downloads: flag(row, "notify_downloads")?,
+        delete_on_expiry: flag(row, "delete_on_expiry")?,
         item_count: column(row, "item_count")?,
         created_at: parsed(row, "created_at")?,
         updated_at: parsed(row, "updated_at")?,

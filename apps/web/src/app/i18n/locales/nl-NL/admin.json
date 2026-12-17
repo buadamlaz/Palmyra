@@ -347,6 +347,7 @@
       "SHARE_ITEMS_CHANGED": "Inhoud van share gewijzigd",
       "SHARE_RECIPIENTS_CHANGED": "Ontvangers van share gewijzigd",
       "SHARE_DELETED": "Share verwijderd",
+      "SHARE_EXPIRED_FILES_DELETED": "Bestanden van verlopen share verwijderd",
       "REVERSE_SHARE_CREATED": "Ontvanglink aangemaakt",
       "REVERSE_SHARE_UPDATED": "Ontvanglink bijgewerkt",
       "REVERSE_SHARE_PASSWORD_CHANGED": "Wachtwoord van ontvanglink gewijzigd",

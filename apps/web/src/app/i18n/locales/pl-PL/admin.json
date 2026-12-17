@@ -347,6 +347,7 @@
       "SHARE_ITEMS_CHANGED": "Zmieniono zawartość udostępnienia",
       "SHARE_RECIPIENTS_CHANGED": "Zmieniono odbiorców udostępnienia",
       "SHARE_DELETED": "Usunięto udostępnienie",
+      "SHARE_EXPIRED_FILES_DELETED": "Usunięto pliki wygasłego udostępnienia",
       "REVERSE_SHARE_CREATED": "Utworzono link do odbioru",
       "REVERSE_SHARE_UPDATED": "Zaktualizowano link do odbioru",
       "REVERSE_SHARE_PASSWORD_CHANGED": "Zmieniono hasło linku do odbioru",

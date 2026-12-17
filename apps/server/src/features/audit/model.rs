@@ -314,6 +314,7 @@ pub enum AuditAction {
     ShareItemsChanged,
     ShareRecipientsChanged,
     ShareDeleted,
+    ShareExpiredFilesDeleted,
     ReverseShareCreated,
     ReverseShareUpdated,
     ReverseSharePasswordChanged,
@@ -387,6 +388,7 @@ impl AuditAction {
         Self::ShareItemsChanged,
         Self::ShareRecipientsChanged,
         Self::ShareDeleted,
+        Self::ShareExpiredFilesDeleted,
         Self::ReverseShareCreated,
         Self::ReverseShareUpdated,
         Self::ReverseSharePasswordChanged,
@@ -460,6 +462,7 @@ impl AuditAction {
             Self::ShareItemsChanged => "SHARE_ITEMS_CHANGED",
             Self::ShareRecipientsChanged => "SHARE_RECIPIENTS_CHANGED",
             Self::ShareDeleted => "SHARE_DELETED",
+            Self::ShareExpiredFilesDeleted => "SHARE_EXPIRED_FILES_DELETED",
             Self::ReverseShareCreated => "REVERSE_SHARE_CREATED",
             Self::ReverseShareUpdated => "REVERSE_SHARE_UPDATED",
             Self::ReverseSharePasswordChanged => "REVERSE_SHARE_PASSWORD_CHANGED",
@@ -537,6 +540,7 @@ impl AuditAction {
             | Self::ShareItemsChanged
             | Self::ShareRecipientsChanged
             | Self::ShareDeleted
+            | Self::ShareExpiredFilesDeleted
             | Self::ReverseShareCreated
             | Self::ReverseShareUpdated
             | Self::ReverseSharePasswordChanged

@@ -347,6 +347,7 @@
       "SHARE_ITEMS_CHANGED": "Contenu du partage modifié",
       "SHARE_RECIPIENTS_CHANGED": "Destinataires du partage modifiés",
       "SHARE_DELETED": "Partage supprimé",
+      "SHARE_EXPIRED_FILES_DELETED": "Fichiers d’un partage expiré supprimés",
       "REVERSE_SHARE_CREATED": "Lien de réception créé",
       "REVERSE_SHARE_UPDATED": "Lien de réception mis à jour",
       "REVERSE_SHARE_PASSWORD_CHANGED": "Mot de passe du lien de réception modifié",

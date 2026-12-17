@@ -16,6 +16,7 @@ use crate::features::audit::service::AuditService;
 use crate::features::quota::service::QuotaService;
 use crate::features::reverse_shares::reaper::{self as reverse_share_reaper, LinkReapReport};
 use crate::features::settings::SettingsHandle;
+use crate::features::shares::expiry::{self as share_expiry, ExpiryReport};
 use crate::infra::db::{DbError, DbPools};
 use crate::storage::staging::StagingStorage;
 
@@ -93,6 +94,7 @@ pub struct ReapReport {
     pub sessions_pruned: u64,
     pub items_idled: u64,
     pub links: LinkReapReport,
+    pub expired_shares: ExpiryReport,
     pub errors: u64,
     pub more: bool,
 }
@@ -121,6 +123,22 @@ pub async fn run_pass(context: &ReaperContext) -> Result<ReapReport, TransferErr
                 tracing::warn!(
                     error_kind = error.kind(),
                     "receive link upkeep failed; the next pass retries it"
+                );
+            }
+        }
+    }
+    if !context.stopping() {
+        match share_expiry::run_pass(&context.pools, context.clock.as_ref(), &context.audit).await {
+            Ok(shares) => {
+                report.more |= shares.more;
+                report.errors += shares.errors;
+                report.expired_shares = shares;
+            }
+            Err(error) => {
+                report.errors += 1;
+                tracing::warn!(
+                    error_kind = error.kind(),
+                    "expired share upkeep failed; the next pass retries it"
                 );
             }
         }

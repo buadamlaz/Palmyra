@@ -347,6 +347,7 @@
       "SHARE_ITEMS_CHANGED": "تم تغيير محتوى المشاركة",
       "SHARE_RECIPIENTS_CHANGED": "تم تغيير مستلمي المشاركة",
       "SHARE_DELETED": "تم حذف مشاركة",
+      "SHARE_EXPIRED_FILES_DELETED": "حُذفت ملفات مشاركة منتهية",
       "REVERSE_SHARE_CREATED": "تم إنشاء رابط استلام",
       "REVERSE_SHARE_UPDATED": "تم تحديث رابط استلام",
       "REVERSE_SHARE_PASSWORD_CHANGED": "تم تغيير كلمة مرور رابط الاستلام",

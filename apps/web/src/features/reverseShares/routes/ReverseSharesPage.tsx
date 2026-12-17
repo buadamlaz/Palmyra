@@ -548,6 +548,7 @@ function DetailsModal({
       key: "size",
       title: t("columns.size"),
       width: 90,
+      align: "end",
       responsive: ["sm"],
       render: (_, file) => formatBytes(file.sizeBytes, i18n.language),
     },
@@ -746,16 +747,19 @@ function DetailsModal({
             {files.isError ? <ErrorAlert error={files.error} /> : null}
             {move.isError ? <ErrorAlert error={move.error} /> : null}
             {moveAll.isError ? <ErrorAlert error={moveAll.error} /> : null}
-            <Table<ReceivedFile>
-              data-testid="received-table"
-              rowKey="id"
-              size="small"
-              columns={fileColumns}
-              dataSource={received}
-              loading={files.isPending}
-              pagination={received.length > 20 ? { pageSize: 20, size: "small" } : false}
-              locale={{ emptyText: t("detail.noFiles") }}
-            />
+            <TableFrame>
+              <Table<ReceivedFile>
+                data-testid="received-table"
+                rowKey="id"
+                size="small"
+                columns={fileColumns}
+                components={{ header: { cell: TableHeaderCell } }}
+                dataSource={received}
+                loading={files.isPending}
+                pagination={received.length > 20 ? { pageSize: 20, size: "small" } : false}
+                locale={{ emptyText: t("detail.noFiles") }}
+              />
+            </TableFrame>
           </Flex>
           <LinkMailPanel
             title={t("common:linkMail.titleInvite")}

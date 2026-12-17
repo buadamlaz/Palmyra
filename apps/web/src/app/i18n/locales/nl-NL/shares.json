@@ -91,7 +91,14 @@
     "recipients": "Per e-mail versturen",
     "recipientsHelp": "Elk adres krijgt de link zodra de share is aangemaakt. Het wachtwoord wordt nooit meegestuurd.",
     "recipientsNoSmtp": "E-mail is niet ingesteld op deze server.",
-    "limits": "Limieten"
+    "limits": "Limieten",
+    "deleteOnExpiry": "Bestanden ook verwijderen bij verlopen",
+    "deleteOnExpiryHelp": "Als de share verloopt, worden de bestanden en mappen definitief verwijderd uit Mijn bestanden. Items die ook in een andere, niet-verlopen share staan, blijven bewaard.",
+    "deleteOnExpiryNeedsDate": "Kies eerst een vervaldatum.",
+    "notifySection": "E-mailmelding",
+    "notify": "Mail me als er bestanden worden gedownload",
+    "notifyHelp": "Je krijgt een e-mail als iemand bestanden uit deze share downloadt. Downloads kort na elkaar komen in één e-mail.",
+    "notifyNoSmtp": "E-mail is op deze server niet ingesteld, dus meldingen staan uit."
   },
   "created": {
     "title": "Sharelink",
@@ -118,7 +125,9 @@
     "addedAt": "Toegevoegd",
     "removeShort": "Uit de share verwijderen",
     "folderFiles_one": "{{count}} bestand",
-    "folderFiles_other": "{{count}} bestanden"
+    "folderFiles_other": "{{count}} bestanden",
+    "deletesFiles": "Bestanden worden verwijderd op {{date}}",
+    "notifyOn": "Downloadmelding aan"
   },
   "delete": {
     "title": "Deze share verwijderen?",
@@ -137,6 +146,7 @@
     "never": "Verloopt nooit",
     "on": "Aan",
     "off": "Uit",
-    "unlimited": "Onbeperkt"
+    "unlimited": "Onbeperkt",
+    "thenDeleted": "daarna verwijderd"
   }
 }
