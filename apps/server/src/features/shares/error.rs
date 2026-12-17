@@ -5,6 +5,8 @@ use crate::domain::time::InvalidTimestamp;
 use crate::features::audit::error::AuditError;
 use crate::features::email::error::EmailError;
 use crate::features::email::link_mail::LinkMailLimit;
+use crate::features::files::delete::DeleteError;
+use crate::features::folders::FolderError;
 use crate::infra::crypto::CryptoError;
 use crate::infra::db::DbError;
 use crate::infra::http::error::ApiError;
@@ -189,6 +191,30 @@ impl From<EmailError> for ShareError {
         match error {
             EmailError::Database(error) => Self::Db(error),
             other => Self::Email(other),
+        }
+    }
+}
+
+impl From<DeleteError> for ShareError {
+    fn from(error: DeleteError) -> Self {
+        match error {
+            DeleteError::Db(error) => Self::Db(error),
+            DeleteError::Time(error) => Self::Time(error),
+            DeleteError::Audit(error) => Self::Audit(error),
+            _ => Self::RepositoryInvariant {
+                column: "expired_files",
+            },
+        }
+    }
+}
+
+impl From<FolderError> for ShareError {
+    fn from(error: FolderError) -> Self {
+        match error {
+            FolderError::Db(error) => Self::Db(error),
+            _ => Self::RepositoryInvariant {
+                column: "expired_folders",
+            },
         }
     }
 }

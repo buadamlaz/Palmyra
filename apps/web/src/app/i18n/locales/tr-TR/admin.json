@@ -347,6 +347,7 @@
       "SHARE_ITEMS_CHANGED": "Paylaşım içeriği değiştirildi",
       "SHARE_RECIPIENTS_CHANGED": "Paylaşım alıcıları değiştirildi",
       "SHARE_DELETED": "Paylaşım silindi",
+      "SHARE_EXPIRED_FILES_DELETED": "Süresi dolan paylaşımın dosyaları silindi",
       "REVERSE_SHARE_CREATED": "Dosya alma linki oluşturuldu",
       "REVERSE_SHARE_UPDATED": "Dosya alma linki güncellendi",
       "REVERSE_SHARE_PASSWORD_CHANGED": "Dosya alma linkinin parolası değiştirildi",

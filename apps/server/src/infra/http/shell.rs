@@ -40,12 +40,37 @@ impl ShellMetadata {
     }
 }
 
+/// What a chat app shows for a link to this page (`og:` tags). Every value
+/// reaches the markup through the HTML auto-escape.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+pub struct ShellCard {
+    pub site_name: String,
+    pub title: String,
+    pub description: String,
+    /// Absolute URL of the page.
+    pub url: String,
+    /// Absolute URL of the image, if any.
+    pub image: Option<String>,
+}
+
+/// Finds the card of a public share link; `None` keeps the default tags.
+#[async_trait::async_trait]
+pub trait CardSource: Send + Sync {
+    async fn share_card(&self, alias: &str) -> Option<ShellCard>;
+}
+
+/// The request extension through which the SPA fallback reaches a
+/// [`CardSource`].
+#[derive(Clone)]
+pub struct LinkCardSource(pub std::sync::Arc<dyn CardSource>);
+
 #[derive(Serialize)]
 struct ShellContext<'a> {
     app_name: &'a str,
     app_description: &'a str,
     base_href: &'a str,
     csp_nonce: &'a str,
+    card: Option<&'a ShellCard>,
 }
 
 pub struct ShellRenderer {
@@ -72,14 +97,16 @@ impl ShellRenderer {
         Ok(renderer)
     }
 
-    pub fn render_default(
+    /// The shell with the given link card in place of the default `og:` tags.
+    pub fn render(
         &self,
         metadata: &ShellMetadata,
+        card: Option<&ShellCard>,
         nonce: &CspNonce,
     ) -> Result<String, ShellRenderError> {
-        let head = self
-            .render_head(&self.context(metadata, nonce.as_str()))
-            .map_err(ShellRenderError)?;
+        let mut context = self.context(metadata, nonce.as_str());
+        context.card = card;
+        let head = self.render_head(&context).map_err(ShellRenderError)?;
         let mut html = String::with_capacity(self.prefix.len() + head.len() + self.suffix.len());
         html.push_str(&self.prefix);
         html.push_str(&head);
@@ -93,7 +120,15 @@ impl ShellRenderer {
             app_description: &metadata.app_description,
             base_href: &self.base_href,
             csp_nonce: nonce,
+            card: None,
         }
+    }
+
+    /// The path below the base path, starting with `/`.
+    pub fn relative_path<'a>(&self, path: &'a str) -> Option<&'a str> {
+        let base = self.base_href.trim_end_matches('/');
+        let rest = path.strip_prefix(base)?;
+        rest.starts_with('/').then_some(rest)
     }
 
     fn render_head(&self, context: &ShellContext<'_>) -> Result<String, minijinja::Error> {

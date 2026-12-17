@@ -351,6 +351,7 @@ impl Stack {
             downloads.clone(),
             crate::infra::http::cookies::CookiePolicy::new(),
             config.zip_max_entries,
+            email.clone(),
         )
         .unwrap();
         let storage_down = Arc::new(std::sync::atomic::AtomicBool::new(false));
@@ -2247,6 +2248,7 @@ mod s3_multipart_faults;
 mod s3_proxied;
 mod s3_reapers;
 mod s3_reapers_orphans;
+mod share_options;
 mod shares;
 mod totp;
 mod transfer_audit;

@@ -494,6 +494,8 @@ async fn it_schema_booleans_canonical() -> anyhow::Result<()> {
         [
             boolean("shares", "is_active"),
             boolean("shares", "notify_recipients"),
+            boolean("shares", "notify_downloads"),
+            boolean("shares", "delete_on_expiry"),
             boolean("shares", "is_pinned"),
             Violation::BooleanUnregistered {
                 table: "shares".to_owned(),

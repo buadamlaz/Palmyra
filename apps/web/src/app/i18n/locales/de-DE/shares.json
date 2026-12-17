@@ -91,7 +91,14 @@
     "recipients": "Per E-Mail senden",
     "recipientsHelp": "Jede Adresse erhält den Link, sobald die Freigabe erstellt wird. Das Passwort wird nie mitgesendet.",
     "recipientsNoSmtp": "Auf diesem Server ist keine E-Mail eingerichtet.",
-    "limits": "Limits"
+    "limits": "Limits",
+    "deleteOnExpiry": "Dateien beim Ablauf ebenfalls löschen",
+    "deleteOnExpiryHelp": "Wenn die Freigabe abläuft, werden ihre Dateien und Ordner endgültig aus „Meine Dateien“ gelöscht. Elemente, die auch eine andere, noch gültige Freigabe enthält, bleiben erhalten.",
+    "deleteOnExpiryNeedsDate": "Wählen Sie zuerst ein Ablaufdatum.",
+    "notifySection": "E-Mail-Benachrichtigung",
+    "notify": "Mir eine E-Mail senden, wenn Dateien heruntergeladen werden",
+    "notifyHelp": "Sie erhalten eine E-Mail, wenn jemand Dateien aus dieser Freigabe herunterlädt. Kurz aufeinanderfolgende Downloads kommen in einer E-Mail.",
+    "notifyNoSmtp": "E-Mail ist auf diesem Server nicht eingerichtet, daher sind Benachrichtigungen aus."
   },
   "created": {
     "title": "Freigabelink",
@@ -118,7 +125,9 @@
     "addedAt": "Hinzugefügt",
     "removeShort": "Aus der Freigabe entfernen",
     "folderFiles_one": "{{count}} Datei",
-    "folderFiles_other": "{{count}} Dateien"
+    "folderFiles_other": "{{count}} Dateien",
+    "deletesFiles": "Dateien werden am {{date}} gelöscht",
+    "notifyOn": "Download-Benachrichtigung an"
   },
   "delete": {
     "title": "Diese Freigabe löschen?",
@@ -137,6 +146,7 @@
     "never": "Kein Ablauf",
     "on": "An",
     "off": "Aus",
-    "unlimited": "Unbegrenzt"
+    "unlimited": "Unbegrenzt",
+    "thenDeleted": "danach gelöscht"
   }
 }

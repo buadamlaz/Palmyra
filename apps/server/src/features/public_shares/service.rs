@@ -12,12 +12,15 @@ use crate::features::audit::model::ClientMetadata;
 use crate::features::downloads::archive::{ArchivePlan, ArchiveSource, PlanError, PreparedArchive};
 use crate::features::downloads::zip::{sanitize_segment, NodeId};
 use crate::features::downloads::{Delivery, DownloadError, DownloadRequest, DownloadService};
+use crate::features::email::model::{DisplayText, FileNames, MailKind, MailParams, NewMail};
+use crate::features::email::owner::{owner_contact, NOTIFY_FILE_NAMES, NOTIFY_INTERVAL};
+use crate::features::email::EmailService;
 use crate::features::files::FileId;
 use crate::features::folders::{folder_byte_totals, FolderId, MAX_FOLDER_DEPTH};
 use crate::infra::crypto::password::{verify_password, DummyPasswordHash, PasswordVerification};
 use crate::infra::crypto::token::Token;
 use crate::infra::crypto::CryptoError;
-use crate::infra::db::DbPools;
+use crate::infra::db::{DbPools, WriteTx};
 use crate::infra::http::cookies::{self, CookiePolicy};
 
 use super::error::PublicShareError;
@@ -76,6 +79,7 @@ pub struct PublicShareService {
     cookies: CookiePolicy,
     dummy: Arc<DummyPasswordHash>,
     zip_max_entries: u32,
+    email: EmailService,
 }
 
 impl PublicShareService {
@@ -85,6 +89,7 @@ impl PublicShareService {
         downloads: DownloadService,
         cookies: CookiePolicy,
         zip_max_entries: u32,
+        email: EmailService,
     ) -> Result<Self, CryptoError> {
         Ok(Self {
             pools,
@@ -93,6 +98,7 @@ impl PublicShareService {
             cookies,
             dummy: Arc::new(DummyPasswordHash::new()?),
             zip_max_entries,
+            email,
         })
     }
 
@@ -776,7 +782,7 @@ impl PublicShareService {
                     new.file = Some(file);
                     repo::insert_event(tx.executor(), &new).await?;
                 }
-                Ok::<_, PublicShareError>(())
+                self.notify_owner(tx, share, now).await
             })
             .await
     }
@@ -804,9 +810,48 @@ impl PublicShareService {
                 }
                 let mut new = event(&event_id, share, kind, now, client).with_grant(grant);
                 new.file = Some(file);
-                repo::insert_event(tx.executor(), &new).await
+                repo::insert_event(tx.executor(), &new).await?;
+                self.notify_owner(tx, share, now).await
             })
             .await
+    }
+
+    /// Mails the owner about downloads through the link when the share asks
+    /// for it, at most once per [`NOTIFY_INTERVAL`]; the next mail lists
+    /// every file downloaded since the last one. Never the visitor's address.
+    async fn notify_owner(
+        &self,
+        tx: &mut WriteTx<'_>,
+        share: &ShareRow,
+        now: Timestamp,
+    ) -> Result<(), PublicShareError> {
+        if !share.notify_downloads {
+            return Ok(());
+        }
+        let last = repo::owner_notified_at(tx.executor(), &share.id).await?;
+        if last.is_some_and(|last| now.get() - last.get() < NOTIFY_INTERVAL) {
+            return Ok(());
+        }
+        let Some(owner) = owner_contact(tx.executor(), share.owner).await? else {
+            return Ok(());
+        };
+        let names =
+            repo::downloaded_names_since(tx.executor(), &share.id, last, NOTIFY_FILE_NAMES).await?;
+        let (count, max) = repo::download_state(tx.executor(), &share.id).await?;
+        let downloads = max.map_or_else(|| count.to_string(), |max| format!("{count} / {max}"));
+        let link = share.name.as_deref().unwrap_or(&share.alias);
+        let mail = NewMail::new(
+            MailKind::ShareOwnerDownloadNotify,
+            owner.recipient(),
+            owner.locale,
+            MailParams::ShareOwnerDownloadNotify {
+                link_name: DisplayText::new(link),
+                file_names: FileNames::new(names),
+                downloads: DisplayText::new(&downloads),
+            },
+        );
+        self.email.enqueue(tx, mail).await?;
+        repo::set_owner_notified(tx.executor(), &share.id, now).await
     }
 }
 

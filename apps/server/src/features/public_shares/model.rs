@@ -32,6 +32,7 @@ pub struct ShareRow {
     pub is_active: bool,
     pub suspended: bool,
     pub show_owner: bool,
+    pub notify_downloads: bool,
     pub owner_active: bool,
     pub owner_name: String,
     pub item_count: i64,

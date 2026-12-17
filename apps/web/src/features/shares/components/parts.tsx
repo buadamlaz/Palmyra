@@ -1,7 +1,8 @@
-import { IconCheck, IconCopy, IconLock, IconWorld } from "@tabler/icons-react";
+import { IconCheck, IconCopy, IconLock, IconMail, IconTrash, IconWorld } from "@tabler/icons-react";
 import { Button, Flex, Tag, theme, Tooltip, Typography } from "antd";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
+import { formatDateTime } from "../../../shared/format/dateTime";
 import { copyText } from "../../../shared/ui/links";
 import { type ShareState, shareUrl } from "../api/api";
 
@@ -94,5 +95,25 @@ export function SecurityTag({ password }: { password: boolean }) {
     </Tag>
   ) : (
     <Tag icon={<IconWorld {...ICON} style={{ marginInlineEnd: 4 }} />}>{t("security.open")}</Tag>
+  );
+}
+
+/** The share deletes its files when it expires. */
+export function ExpiryDeleteTag({ expiresAt }: { expiresAt: string }) {
+  const { t, i18n } = useTranslation("shares");
+  return (
+    <Tag color="warning" icon={<IconTrash {...ICON} style={{ marginInlineEnd: 4 }} />}>
+      {t("detail.deletesFiles", { date: formatDateTime(expiresAt, i18n.language) })}
+    </Tag>
+  );
+}
+
+/** The owner is mailed when files are downloaded. */
+export function NotifyTag() {
+  const { t } = useTranslation("shares");
+  return (
+    <Tag color="success" icon={<IconMail {...ICON} style={{ marginInlineEnd: 4 }} />}>
+      {t("detail.notifyOn")}
+    </Tag>
   );
 }

@@ -30,10 +30,11 @@ pub enum MailKind {
     ReverseShareOwnerNotify,
     SecurityNotification,
     ReverseShareInvite,
+    ShareOwnerDownloadNotify,
 }
 
 impl MailKind {
-    pub const ALL: [Self; 7] = [
+    pub const ALL: [Self; 8] = [
         Self::PasswordReset,
         Self::EmailVerification,
         Self::Invite,
@@ -41,6 +42,7 @@ impl MailKind {
         Self::ReverseShareOwnerNotify,
         Self::SecurityNotification,
         Self::ReverseShareInvite,
+        Self::ShareOwnerDownloadNotify,
     ];
 
     pub const fn as_str(self) -> &'static str {
@@ -52,6 +54,7 @@ impl MailKind {
             Self::ReverseShareOwnerNotify => "reverse_share_owner_notify",
             Self::SecurityNotification => "security_notification",
             Self::ReverseShareInvite => "reverse_share_invite",
+            Self::ShareOwnerDownloadNotify => "share_owner_download_notify",
         }
     }
 
@@ -345,6 +348,12 @@ pub enum MailParams {
         #[serde(default)]
         expires_at: Option<DisplayText>,
     },
+    ShareOwnerDownloadNotify {
+        link_name: DisplayText,
+        file_names: FileNames,
+        /// The share's download count, with its limit: `2` or `2 / 10`.
+        downloads: DisplayText,
+    },
 }
 
 impl MailParams {
@@ -357,6 +366,7 @@ impl MailParams {
             Self::ReverseShareOwnerNotify { .. } => MailKind::ReverseShareOwnerNotify,
             Self::SecurityNotification { .. } => MailKind::SecurityNotification,
             Self::ReverseShareInvite { .. } => MailKind::ReverseShareInvite,
+            Self::ShareOwnerDownloadNotify { .. } => MailKind::ShareOwnerDownloadNotify,
         }
     }
 
@@ -453,6 +463,7 @@ pub enum MailLink {
     Share(Alias),
     ReverseShare(Alias),
     ReverseShares,
+    Shares,
     Security,
 }
 
@@ -472,6 +483,7 @@ impl MailLink {
             Self::Share(alias) => format!("/s/{}", alias.as_str()),
             Self::ReverseShare(alias) => format!("/r/{}", alias.as_str()),
             Self::ReverseShares => "/reverse-shares".to_owned(),
+            Self::Shares => "/shares".to_owned(),
             Self::Security => "/settings/security".to_owned(),
         }
     }
@@ -494,6 +506,9 @@ pub fn link_from(kind: MailKind, params: &MailParams) -> Result<MailLink, LinkEr
         }
         (MailKind::SecurityNotification, MailParams::SecurityNotification { .. }) => {
             Ok(MailLink::Security)
+        }
+        (MailKind::ShareOwnerDownloadNotify, MailParams::ShareOwnerDownloadNotify { .. }) => {
+            Ok(MailLink::Shares)
         }
         (MailKind::ReverseShareInvite, MailParams::ReverseShareInvite { link_alias, .. }) => {
             Alias::parse(link_alias.as_str())
@@ -592,6 +607,7 @@ mod tests {
                 "reverse_share_owner_notify",
                 "security_notification",
                 "reverse_share_invite",
+                "share_owner_download_notify",
             ]
         );
         for kind in MailKind::ALL {

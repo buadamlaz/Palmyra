@@ -347,6 +347,7 @@
       "SHARE_ITEMS_CHANGED": "Isi tautan berbagi diubah",
       "SHARE_RECIPIENTS_CHANGED": "Penerima tautan berbagi diubah",
       "SHARE_DELETED": "Tautan berbagi dihapus",
+      "SHARE_EXPIRED_FILES_DELETED": "File bagikan yang kedaluwarsa dihapus",
       "REVERSE_SHARE_CREATED": "Tautan penerimaan dibuat",
       "REVERSE_SHARE_UPDATED": "Tautan penerimaan diperbarui",
       "REVERSE_SHARE_PASSWORD_CHANGED": "Kata sandi tautan penerimaan diubah",

@@ -92,7 +92,14 @@
     "recipients": "Enviar por correo",
     "recipientsHelp": "Cada dirección recibe el enlace en cuanto se crea el enlace compartido. La contraseña nunca se incluye.",
     "recipientsNoSmtp": "El correo no está configurado en este servidor.",
-    "limits": "Límites"
+    "limits": "Límites",
+    "deleteOnExpiry": "Eliminar también los archivos al caducar",
+    "deleteOnExpiryHelp": "Cuando el enlace caduque, sus archivos y carpetas se eliminarán definitivamente de Mis archivos. Se conservan los elementos que también ofrece otro enlace no caducado.",
+    "deleteOnExpiryNeedsDate": "Elige primero una fecha de caducidad.",
+    "notifySection": "Notificación por correo",
+    "notify": "Enviarme un correo cuando se descarguen archivos",
+    "notifyHelp": "Recibirás un correo cuando alguien descargue archivos de este enlace. Las descargas seguidas llegan en un solo correo.",
+    "notifyNoSmtp": "El correo no está configurado en este servidor, así que las notificaciones están desactivadas."
   },
   "created": {
     "title": "Enlace compartido",
@@ -121,7 +128,9 @@
     "removeShort": "Quitar del enlace",
     "folderFiles_one": "{{count}} archivo",
     "folderFiles_many": "{{count}} archivos",
-    "folderFiles_other": "{{count}} archivos"
+    "folderFiles_other": "{{count}} archivos",
+    "deletesFiles": "Los archivos se eliminan el {{date}}",
+    "notifyOn": "Aviso de descarga activado"
   },
   "delete": {
     "title": "¿Eliminar este enlace compartido?",
@@ -140,6 +149,7 @@
     "never": "Sin caducidad",
     "on": "Sí",
     "off": "No",
-    "unlimited": "Ilimitado"
+    "unlimited": "Ilimitado",
+    "thenDeleted": "después se eliminan"
   }
 }

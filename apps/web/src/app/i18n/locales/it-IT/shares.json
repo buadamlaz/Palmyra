@@ -92,7 +92,14 @@
     "recipients": "Invia via e-mail",
     "recipientsHelp": "Ogni indirizzo riceve il link non appena la condivisione viene creata. La password non è mai inclusa.",
     "recipientsNoSmtp": "L'e-mail non è configurata su questo server.",
-    "limits": "Limiti"
+    "limits": "Limiti",
+    "deleteOnExpiry": "Elimina anche i file alla scadenza",
+    "deleteOnExpiryHelp": "Alla scadenza della condivisione, i suoi file e cartelle vengono eliminati definitivamente da I miei file. Gli elementi offerti anche da un'altra condivisione non scaduta vengono mantenuti.",
+    "deleteOnExpiryNeedsDate": "Scegli prima una data di scadenza.",
+    "notifySection": "Notifica via e-mail",
+    "notify": "Inviami un'email quando vengono scaricati file",
+    "notifyHelp": "Ricevi un'email quando qualcuno scarica file da questa condivisione. I download ravvicinati arrivano in un'unica email.",
+    "notifyNoSmtp": "L'e-mail non è configurata su questo server, quindi le notifiche sono disattivate."
   },
   "created": {
     "title": "Link di condivisione",
@@ -121,7 +128,9 @@
     "removeShort": "Rimuovi dalla condivisione",
     "folderFiles_one": "{{count}} file",
     "folderFiles_many": "{{count}} file",
-    "folderFiles_other": "{{count}} file"
+    "folderFiles_other": "{{count}} file",
+    "deletesFiles": "I file vengono eliminati il {{date}}",
+    "notifyOn": "Notifica di download attiva"
   },
   "delete": {
     "title": "Eliminare questa condivisione?",
@@ -140,6 +149,7 @@
     "never": "Nessuna scadenza",
     "on": "Sì",
     "off": "No",
-    "unlimited": "Illimitato"
+    "unlimited": "Illimitato",
+    "thenDeleted": "poi eliminati"
   }
 }

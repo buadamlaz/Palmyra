@@ -347,6 +347,7 @@
       "SHARE_ITEMS_CHANGED": "Содержимое ссылки изменено",
       "SHARE_RECIPIENTS_CHANGED": "Получатели ссылки изменены",
       "SHARE_DELETED": "Ссылка удалена",
+      "SHARE_EXPIRED_FILES_DELETED": "Удалены файлы истёкшей ссылки",
       "REVERSE_SHARE_CREATED": "Ссылка для получения создана",
       "REVERSE_SHARE_UPDATED": "Ссылка для получения обновлена",
       "REVERSE_SHARE_PASSWORD_CHANGED": "Пароль ссылки для получения изменён",

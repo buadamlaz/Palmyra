@@ -2952,6 +2952,12 @@ export interface components {
              *     Absent generates a random alias.
              */
             alias?: string | null;
+            /**
+             * @description Delete the shared files and folders from My Files once the share
+             *     expires; items also in another share that has not expired are kept.
+             *     Needs `expiresAt`. Default `false`.
+             */
+            deleteFilesOnExpiry?: boolean | null;
             description?: string | null;
             /**
              * @description Absent or `null`: no expiry, unless the administrator set a maximum
@@ -2966,6 +2972,11 @@ export interface components {
             /** Format: int32 */
             maxViews?: number | null;
             name?: string | null;
+            /**
+             * @description Mail the owner when files are downloaded through the link. Default
+             *     `false`.
+             */
+            notifyOnDownload?: boolean | null;
             /** @description 8 to 256 characters. Stored only as an Argon2id hash. */
             password?: string | null;
             /**
@@ -3988,6 +3999,11 @@ export interface components {
                 /** @description The link segment: `/s/{alias}`. */
                 alias: string;
                 createdAt: string;
+                /**
+                 * @description Delete the shared files and folders from My Files once the share
+                 *     expires. Only set together with an expiry.
+                 */
+                deleteFilesOnExpiry: boolean;
                 description: string | null;
                 /** Format: int64 */
                 downloadCount: number;
@@ -4005,6 +4021,8 @@ export interface components {
                 /** Format: int64 */
                 maxViews: number | null;
                 name: string | null;
+                /** @description Mail the owner when files are downloaded through the link. */
+                notifyOnDownload: boolean;
                 passwordProtected: boolean;
                 showOwner: boolean;
                 state: components["schemas"]["ShareState"];
@@ -4732,6 +4750,11 @@ export interface components {
             /** @description The link segment: `/s/{alias}`. */
             alias: string;
             createdAt: string;
+            /**
+             * @description Delete the shared files and folders from My Files once the share
+             *     expires. Only set together with an expiry.
+             */
+            deleteFilesOnExpiry: boolean;
             description: string | null;
             /** Format: int64 */
             downloadCount: number;
@@ -4749,6 +4772,8 @@ export interface components {
             /** Format: int64 */
             maxViews: number | null;
             name: string | null;
+            /** @description Mail the owner when files are downloaded through the link. */
+            notifyOnDownload: boolean;
             passwordProtected: boolean;
             showOwner: boolean;
             state: components["schemas"]["ShareState"];
@@ -5142,6 +5167,11 @@ export interface components {
              *     grant is revoked. `null` is not valid.
              */
             alias?: string;
+            /**
+             * @description `true` needs an expiry, set here or already on the share. Removing the
+             *     expiry turns this off.
+             */
+            deleteFilesOnExpiry?: boolean;
             /** @description Absent leaves it unchanged; `null` clears it. */
             description?: string | null;
             /**
@@ -5163,6 +5193,7 @@ export interface components {
             maxViews?: number | null;
             /** @description Absent leaves it unchanged; `null` clears it. */
             name?: string | null;
+            notifyOnDownload?: boolean;
             showOwner?: boolean;
         };
         UpdateUserRequest: {

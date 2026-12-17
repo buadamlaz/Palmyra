@@ -199,6 +199,8 @@ impl ShareService {
                         max_views: new.max_views,
                         max_downloads: new.max_downloads,
                         show_owner: new.show_owner,
+                        notify_downloads: new.notify_downloads,
+                        delete_on_expiry: new.delete_on_expiry,
                         at: now,
                     },
                 )
@@ -278,6 +280,16 @@ impl ShareService {
                     _ => current.alias.clone(),
                 };
                 let alias_changed = alias != current.alias;
+                let expires_at = change.expires_at.unwrap_or(current.expires_at);
+                // Without an expiry there is nothing to delete on: removing
+                // the expiry turns the option off, asking for it is refused.
+                let delete_on_expiry = match change.delete_on_expiry {
+                    Some(true) if expires_at.is_none() => {
+                        return Err(ShareError::invalid(&["deleteFilesOnExpiry"]));
+                    }
+                    Some(value) => value,
+                    None => current.delete_on_expiry && expires_at.is_some(),
+                };
                 let stored = StoredShare {
                     name: change
                         .name
@@ -287,11 +299,13 @@ impl ShareService {
                         .description
                         .as_ref()
                         .map_or(current.description.as_deref(), Option::as_deref),
-                    expires_at: change.expires_at.unwrap_or(current.expires_at),
+                    expires_at,
                     max_views: change.max_views.unwrap_or(current.max_views),
                     max_downloads: change.max_downloads.unwrap_or(current.max_downloads),
                     is_active: change.is_active.unwrap_or(current.is_active),
                     show_owner: change.show_owner.unwrap_or(current.show_owner),
+                    notify_downloads: change.notify_downloads.unwrap_or(current.notify_downloads),
+                    delete_on_expiry,
                     alias: &alias,
                 };
                 repo::update(tx.executor(), caller.owner, id, &stored, now).await?;

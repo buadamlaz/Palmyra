@@ -90,7 +90,14 @@
     "recipients": "通过邮件发送",
     "recipientsHelp": "创建分享后，每个地址会立即收到链接。密码绝不会包含在内。",
     "recipientsNoSmtp": "此服务器尚未设置邮件。",
-    "limits": "限制"
+    "limits": "限制",
+    "deleteOnExpiry": "过期时同时删除文件",
+    "deleteOnExpiryHelp": "分享过期后，其中的文件和文件夹会从“我的文件”中永久删除。仍被其他未过期分享包含的项目会保留。",
+    "deleteOnExpiryNeedsDate": "请先选择有效期。",
+    "notifySection": "邮件通知",
+    "notify": "文件被下载时给我发邮件",
+    "notifyHelp": "有人从此分享下载文件时，您会收到邮件。短时间内的多次下载会合并为一封邮件。",
+    "notifyNoSmtp": "此服务器未设置邮件，因此通知已关闭。"
   },
   "created": {
     "title": "分享链接",
@@ -115,7 +122,9 @@
     "downloadAll": "全部下载（ZIP）",
     "addedAt": "添加时间",
     "removeShort": "从分享中移除",
-    "folderFiles_other": "{{count}} 个文件"
+    "folderFiles_other": "{{count}} 个文件",
+    "deletesFiles": "文件将于 {{date}} 删除",
+    "notifyOn": "下载通知已开启"
   },
   "delete": {
     "title": "删除此分享？",
@@ -134,6 +143,7 @@
     "never": "永不过期",
     "on": "开",
     "off": "关",
-    "unlimited": "无限制"
+    "unlimited": "无限制",
+    "thenDeleted": "之后删除"
   }
 }

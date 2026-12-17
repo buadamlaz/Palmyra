@@ -1293,6 +1293,17 @@ pub fn share_deleted(views: i64, downloads: i64) -> ActionSpec {
     ActionSpec::new(AuditAction::ShareDeleted, metadata)
 }
 
+/// A share expired with "delete files on expiry" on: what was deleted and
+/// how many items were kept because another share still offers them.
+pub fn share_expired_files_deleted(files: u64, folders: u64, kept: u64) -> ActionSpec {
+    let metadata = Metadata::json(&[
+        ("files", Value::from(files)),
+        ("folders", Value::from(folders)),
+        ("kept", Value::from(kept)),
+    ]);
+    ActionSpec::new(AuditAction::ShareExpiredFilesDeleted, metadata)
+}
+
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct ReverseShareFacts {
     pub password: bool,

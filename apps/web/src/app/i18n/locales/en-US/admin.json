@@ -347,6 +347,7 @@
       "SHARE_ITEMS_CHANGED": "Share contents changed",
       "SHARE_RECIPIENTS_CHANGED": "Share recipients changed",
       "SHARE_DELETED": "Share deleted",
+      "SHARE_EXPIRED_FILES_DELETED": "Expired share's files deleted",
       "REVERSE_SHARE_CREATED": "Receive link created",
       "REVERSE_SHARE_UPDATED": "Receive link updated",
       "REVERSE_SHARE_PASSWORD_CHANGED": "Receive link password changed",
