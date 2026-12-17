@@ -156,7 +156,9 @@ pub struct ShareItemRecord {
     pub kind: ShareItemKind,
     pub target_id: String,
     pub name: String,
-    pub size_bytes: Option<i64>,
+    pub size_bytes: i64,
+    pub file_count: Option<i64>,
+    pub content_type: Option<String>,
     pub added_at: Timestamp,
 }
 
@@ -227,9 +229,16 @@ pub struct ShareItem {
     /// The id of the shared file or folder.
     pub target_id: String,
     pub name: String,
-    /// File size; `null` for a folder.
+    /// The file's size, or for a folder the total size of the files in it
+    /// and in its subfolders.
+    #[schema(minimum = 0)]
+    pub size_bytes: i64,
+    /// For a folder, how many files it and its subfolders hold; `null` for a file.
     #[schema(required = true, minimum = 0)]
-    pub size_bytes: Option<i64>,
+    pub file_count: Option<i64>,
+    /// The file's stored media type, for its icon; `null` for a folder.
+    #[schema(required = true)]
+    pub content_type: Option<String>,
     pub added_at: String,
 }
 
@@ -241,6 +250,8 @@ impl From<ShareItemRecord> for ShareItem {
             target_id: record.target_id,
             name: record.name,
             size_bytes: record.size_bytes,
+            file_count: record.file_count,
+            content_type: record.content_type,
             added_at: record.added_at.to_string(),
         }
     }

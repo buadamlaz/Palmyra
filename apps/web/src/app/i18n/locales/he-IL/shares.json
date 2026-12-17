@@ -7,8 +7,8 @@
     "copied": "הקישור הועתק",
     "open": "פרטים",
     "edit": "עריכה",
-    "disable": "השבתה",
-    "enable": "הפעלה",
+    "disable": "השהיה",
+    "enable": "חידוש",
     "delete": "מחיקה",
     "more": "פעולות עבור {{name}}",
     "retry": "נסו שוב",
@@ -21,7 +21,8 @@
     "files": "קבצים",
     "views": "צפיות",
     "downloads": "הורדות",
-    "actions": "פעולות"
+    "actions": "פעולות",
+    "size": "גודל"
   },
   "search": {
     "label": "חיפוש שיתופים",
@@ -35,7 +36,7 @@
   },
   "state": {
     "active": "פעיל",
-    "inactive": "מושבת",
+    "inactive": "מושהה",
     "expired": "פג תוקף",
     "exhausted": "הגבלה הושגה",
     "suspended": "מושעה"
@@ -90,7 +91,8 @@
     "advanced": "אפשרויות מתקדמות",
     "recipients": "שליחה בדוא״ל",
     "recipientsHelp": "כל כתובת מקבלת את הקישור מיד עם יצירת השיתוף. הסיסמה לעולם לא נכללת.",
-    "recipientsNoSmtp": "הדוא״ל לא מוגדר בשרת הזה."
+    "recipientsNoSmtp": "הדוא״ל לא מוגדר בשרת הזה.",
+    "limits": "הגבלות"
   },
   "created": {
     "title": "קישור שיתוף",
@@ -110,7 +112,16 @@
     "lastAccess": "נפתח לאחרונה",
     "never": "אף פעם",
     "items": "קבצים",
-    "remove": "הסרת {{name}} מהשיתוף"
+    "remove": "הסרת {{name}} מהשיתוף",
+    "totalSize": "גודל כולל",
+    "download": "הורדה",
+    "downloadNamed": "הורדת {{name}}",
+    "downloadAll": "הורדת הכול (ZIP)",
+    "addedAt": "נוסף",
+    "removeShort": "הסרה מהשיתוף",
+    "folderFiles_one": "קובץ אחד",
+    "folderFiles_two": "{{count}} קבצים",
+    "folderFiles_other": "{{count}} קבצים"
   },
   "delete": {
     "title": "למחוק את השיתוף?",
@@ -124,5 +135,11 @@
     "toFiles": "מעבר להקבצים שלי",
     "emptyTitle": "עדיין אין שיתופים",
     "emptyText": "בחרו קבצים ב״הקבצים שלי״ ושתפו אותם בקישור."
+  },
+  "summary": {
+    "never": "ללא תפוגה",
+    "on": "פעיל",
+    "off": "כבוי",
+    "unlimited": "ללא הגבלה"
   }
 }

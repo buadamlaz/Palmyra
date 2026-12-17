@@ -34,7 +34,7 @@ import {
   Typography,
 } from "antd";
 import dayjs, { type Dayjs } from "dayjs";
-import { type ReactNode, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ErrorAlert } from "../../../shared/errors";
 import { useFocusOnOpen } from "../../../shared/ui/dialogFocus";
@@ -65,6 +65,7 @@ import { CopyLinkButton } from "./parts";
 import { PasswordInput } from "../../../shared/ui/PasswordInput";
 import { DialogTitle } from "../../../shared/ui/DialogTitle";
 import { scrollingModalBody } from "../../../shared/ui/modalBody";
+import { SectionLabel, SectionSummary } from "../../../shared/ui/LinkDetails";
 
 const ICON = { "aria-hidden": true, focusable: "false", width: 16, height: 16 } as const;
 const POLICIES: readonly FieldPolicy[] = ["hidden", "optional", "required"];
@@ -92,15 +93,6 @@ interface Values {
 type Props =
   | { mode: "create"; onClose: () => void }
   | { mode: "edit"; link: ReverseShare; onClose: () => void };
-
-function Section({ icon, children }: { icon: ReactNode; children: ReactNode }) {
-  return (
-    <Flex align="center" gap={8}>
-      {icon}
-      <Typography.Text strong>{children}</Typography.Text>
-    </Flex>
-  );
-}
 
 /** The receive-link dialog: name and description up front, every option folded away. */
 export function ReverseShareFormModal(props: Props) {
@@ -344,11 +336,7 @@ export function ReverseShareFormModal(props: Props) {
       groups.length === 0 ? t("summary.allTypes") : groups.map((g) => t(`types.${g}`)).join(", "),
     notify: smtp && watch?.notifyOwner === true ? t("summary.on") : t("summary.off"),
   };
-  const extra = (text: string) => (
-    <Typography.Text type="secondary" style={{ fontSize: token.fontSizeSM }}>
-      {text}
-    </Typography.Text>
-  );
+  const extra = (text: string) => <SectionSummary>{text}</SectionSummary>;
 
   return (
     <Modal
@@ -424,7 +412,9 @@ export function ReverseShareFormModal(props: Props) {
             {
               key: "layout",
               forceRender: true,
-              label: <Section icon={<IconLayout {...ICON} />}>{t("sections.layout")}</Section>,
+              label: (
+                <SectionLabel icon={<IconLayout {...ICON} />}>{t("sections.layout")}</SectionLabel>
+              ),
               extra: extra(summary.layout),
               children: (
                 <Form.Item name="layout" style={{ marginBottom: 0 }}>
@@ -454,7 +444,11 @@ export function ReverseShareFormModal(props: Props) {
             {
               key: "expiry",
               forceRender: true,
-              label: <Section icon={<IconCalendar {...ICON} />}>{t("sections.expiry")}</Section>,
+              label: (
+                <SectionLabel icon={<IconCalendar {...ICON} />}>
+                  {t("sections.expiry")}
+                </SectionLabel>
+              ),
               extra: extra(summary.expiry),
               children: (
                 <Form.Item
@@ -490,7 +484,9 @@ export function ReverseShareFormModal(props: Props) {
             {
               key: "password",
               forceRender: true,
-              label: <Section icon={<IconLock {...ICON} />}>{t("sections.password")}</Section>,
+              label: (
+                <SectionLabel icon={<IconLock {...ICON} />}>{t("sections.password")}</SectionLabel>
+              ),
               extra: extra(summary.password),
               children: (
                 <Flex vertical gap={token.marginSM}>
@@ -567,7 +563,9 @@ export function ReverseShareFormModal(props: Props) {
             {
               key: "limits",
               forceRender: true,
-              label: <Section icon={<IconRuler {...ICON} />}>{t("sections.limits")}</Section>,
+              label: (
+                <SectionLabel icon={<IconRuler {...ICON} />}>{t("sections.limits")}</SectionLabel>
+              ),
               extra: extra(summary.limits),
               children: (
                 <Flex vertical>
@@ -621,7 +619,9 @@ export function ReverseShareFormModal(props: Props) {
               key: "types",
               forceRender: true,
               label: (
-                <Section icon={<IconFileDescription {...ICON} />}>{t("sections.types")}</Section>
+                <SectionLabel icon={<IconFileDescription {...ICON} />}>
+                  {t("sections.types")}
+                </SectionLabel>
               ),
               extra: extra(summary.types),
               children: (
@@ -688,7 +688,11 @@ export function ReverseShareFormModal(props: Props) {
             {
               key: "fields",
               forceRender: true,
-              label: <Section icon={<IconUserCircle {...ICON} />}>{t("sections.fields")}</Section>,
+              label: (
+                <SectionLabel icon={<IconUserCircle {...ICON} />}>
+                  {t("sections.fields")}
+                </SectionLabel>
+              ),
               children: (
                 <Flex vertical gap={token.marginSM}>
                   <Typography.Text type="secondary">{t("fields.help")}</Typography.Text>
@@ -703,7 +707,9 @@ export function ReverseShareFormModal(props: Props) {
             {
               key: "notify",
               forceRender: true,
-              label: <Section icon={<IconMail {...ICON} />}>{t("sections.notify")}</Section>,
+              label: (
+                <SectionLabel icon={<IconMail {...ICON} />}>{t("sections.notify")}</SectionLabel>
+              ),
               extra: extra(summary.notify),
               children: (
                 <Flex vertical gap={token.marginXS}>

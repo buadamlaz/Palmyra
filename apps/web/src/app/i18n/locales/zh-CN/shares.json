@@ -7,8 +7,8 @@
     "copied": "链接已复制",
     "open": "详情",
     "edit": "编辑",
-    "disable": "停用",
-    "enable": "启用",
+    "disable": "暂停",
+    "enable": "恢复",
     "delete": "删除",
     "more": "{{name}} 的操作",
     "retry": "重试",
@@ -21,7 +21,8 @@
     "files": "文件",
     "views": "浏览",
     "downloads": "下载",
-    "actions": "操作"
+    "actions": "操作",
+    "size": "大小"
   },
   "search": {
     "label": "搜索分享",
@@ -35,7 +36,7 @@
   },
   "state": {
     "active": "有效",
-    "inactive": "已停用",
+    "inactive": "已暂停",
     "expired": "已过期",
     "exhausted": "已达上限",
     "suspended": "已暂停"
@@ -88,7 +89,8 @@
     "advanced": "高级选项",
     "recipients": "通过邮件发送",
     "recipientsHelp": "创建分享后，每个地址会立即收到链接。密码绝不会包含在内。",
-    "recipientsNoSmtp": "此服务器尚未设置邮件。"
+    "recipientsNoSmtp": "此服务器尚未设置邮件。",
+    "limits": "限制"
   },
   "created": {
     "title": "分享链接",
@@ -106,7 +108,14 @@
     "lastAccess": "最近打开",
     "never": "从未",
     "items": "文件",
-    "remove": "从分享中移除 {{name}}"
+    "remove": "从分享中移除 {{name}}",
+    "totalSize": "总大小",
+    "download": "下载",
+    "downloadNamed": "下载 {{name}}",
+    "downloadAll": "全部下载（ZIP）",
+    "addedAt": "添加时间",
+    "removeShort": "从分享中移除",
+    "folderFiles_other": "{{count}} 个文件"
   },
   "delete": {
     "title": "删除此分享？",
@@ -120,5 +129,11 @@
     "toFiles": "前往我的文件",
     "emptyTitle": "还没有分享",
     "emptyText": "在“我的文件”中选择文件，用链接分享。"
+  },
+  "summary": {
+    "never": "永不过期",
+    "on": "开",
+    "off": "关",
+    "unlimited": "无限制"
   }
 }

@@ -7,8 +7,8 @@
     "copied": "Skopiowano link",
     "open": "Szczegóły",
     "edit": "Edytuj",
-    "disable": "Wyłącz",
-    "enable": "Włącz",
+    "disable": "Wstrzymaj",
+    "enable": "Wznów",
     "delete": "Usuń",
     "more": "Akcje dla: {{name}}",
     "retry": "Spróbuj ponownie",
@@ -21,7 +21,8 @@
     "files": "Pliki",
     "views": "Wyświetlenia",
     "downloads": "Pobrania",
-    "actions": "Akcje"
+    "actions": "Akcje",
+    "size": "Rozmiar"
   },
   "search": {
     "label": "Szukaj udostępnień",
@@ -35,7 +36,7 @@
   },
   "state": {
     "active": "Aktywne",
-    "inactive": "Wyłączone",
+    "inactive": "Wstrzymany",
     "expired": "Wygasło",
     "exhausted": "Osiągnięto limit",
     "suspended": "Zawieszone"
@@ -91,7 +92,8 @@
     "advanced": "Opcje zaawansowane",
     "recipients": "Wyślij e-mailem",
     "recipientsHelp": "Każdy adres dostaje link zaraz po utworzeniu udostępnienia. Hasło nigdy nie jest dołączane.",
-    "recipientsNoSmtp": "Na tym serwerze nie skonfigurowano poczty e-mail."
+    "recipientsNoSmtp": "Na tym serwerze nie skonfigurowano poczty e-mail.",
+    "limits": "Limity"
   },
   "created": {
     "title": "Link udostępniania",
@@ -112,7 +114,17 @@
     "lastAccess": "Ostatnio otwarto",
     "never": "Nigdy",
     "items": "Pliki",
-    "remove": "Usuń {{name}} z udostępnienia"
+    "remove": "Usuń {{name}} z udostępnienia",
+    "totalSize": "Łączny rozmiar",
+    "download": "Pobierz",
+    "downloadNamed": "Pobierz {{name}}",
+    "downloadAll": "Pobierz wszystko (ZIP)",
+    "addedAt": "Dodano",
+    "removeShort": "Usuń z udostępnienia",
+    "folderFiles_one": "{{count}} plik",
+    "folderFiles_few": "{{count}} pliki",
+    "folderFiles_many": "{{count}} plików",
+    "folderFiles_other": "{{count}} pliku"
   },
   "delete": {
     "title": "Usunąć to udostępnienie?",
@@ -126,5 +138,11 @@
     "toFiles": "Przejdź do Moich plików",
     "emptyTitle": "Brak udostępnień",
     "emptyText": "Wybierz pliki w Moich plikach i udostępnij je linkiem."
+  },
+  "summary": {
+    "never": "Bez wygaśnięcia",
+    "on": "Wł.",
+    "off": "Wył.",
+    "unlimited": "Bez limitu"
   }
 }

@@ -82,9 +82,6 @@
     "send": "ارسال",
     "sendCount_one": "ارسال {{n}} فایل",
     "sendCount_other": "ارسال {{n}} فایل",
-    "progress": {
-      "title": "در حال بارگذاری: {{sent}} از {{total}}"
-    },
     "done": {
       "title": "فایل‌ها ارسال شدند",
       "partial": "ارسال برخی فایل‌ها ممکن نشد",

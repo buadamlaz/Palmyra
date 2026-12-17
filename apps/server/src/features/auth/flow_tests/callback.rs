@@ -862,10 +862,14 @@ async fn it_callback_requires_the_exact_stored_redirect_uri_and_a_sound_verifier
 
     let tampered = f.begin("corp", None).await;
     f.arm_oidc(&tampered, json!({}), &[]);
+    // Always a different first byte: writing a fixed X'00' left the ciphertext
+    // untouched whenever it already started with 0x00 (one run in 256).
     f.stack
         .execute(&format!(
             "UPDATE oauth_auth_requests
-                SET pkce_verifier_ciphertext = X'00' || substr(pkce_verifier_ciphertext, 2)
+                SET pkce_verifier_ciphertext =
+                    CASE WHEN substr(pkce_verifier_ciphertext, 1, 1) = X'00' THEN X'01' ELSE X'00' END
+                    || substr(pkce_verifier_ciphertext, 2)
               WHERE state_hash = '{}'",
             digest(&tampered.state)
         ))

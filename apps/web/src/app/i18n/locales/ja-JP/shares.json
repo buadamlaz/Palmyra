@@ -7,8 +7,8 @@
     "copied": "リンクをコピーしました",
     "open": "詳細",
     "edit": "編集",
-    "disable": "無効にする",
-    "enable": "有効にする",
+    "disable": "一時停止",
+    "enable": "再開",
     "delete": "削除",
     "more": "{{name}} の操作",
     "retry": "再試行",
@@ -21,7 +21,8 @@
     "files": "ファイル",
     "views": "閲覧",
     "downloads": "ダウンロード",
-    "actions": "操作"
+    "actions": "操作",
+    "size": "サイズ"
   },
   "search": {
     "label": "共有リンクを検索",
@@ -35,7 +36,7 @@
   },
   "state": {
     "active": "有効",
-    "inactive": "無効",
+    "inactive": "一時停止中",
     "expired": "期限切れ",
     "exhausted": "上限に到達",
     "suspended": "停止中"
@@ -88,7 +89,8 @@
     "advanced": "詳細オプション",
     "recipients": "メールで送信",
     "recipientsHelp": "共有リンクの作成後すぐに、各アドレスへリンクが送られます。パスワードは含まれません。",
-    "recipientsNoSmtp": "このサーバーではメールが設定されていません。"
+    "recipientsNoSmtp": "このサーバーではメールが設定されていません。",
+    "limits": "制限"
   },
   "created": {
     "title": "共有リンク",
@@ -106,7 +108,14 @@
     "lastAccess": "最終アクセス",
     "never": "なし",
     "items": "ファイル",
-    "remove": "{{name}} を共有リンクから削除"
+    "remove": "{{name}} を共有リンクから削除",
+    "totalSize": "合計サイズ",
+    "download": "ダウンロード",
+    "downloadNamed": "{{name}} をダウンロード",
+    "downloadAll": "すべてダウンロード (ZIP)",
+    "addedAt": "追加日時",
+    "removeShort": "共有から外す",
+    "folderFiles_other": "{{count}} 個のファイル"
   },
   "delete": {
     "title": "この共有リンクを削除しますか？",
@@ -120,5 +129,11 @@
     "toFiles": "マイファイルへ",
     "emptyTitle": "共有リンクはまだありません",
     "emptyText": "マイファイルでファイルを選び、リンクで共有しましょう。"
+  },
+  "summary": {
+    "never": "期限なし",
+    "on": "オン",
+    "off": "オフ",
+    "unlimited": "無制限"
   }
 }

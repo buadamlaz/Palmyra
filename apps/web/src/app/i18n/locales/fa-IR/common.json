@@ -59,7 +59,10 @@
       "sent": "ارسال شد",
       "failed": "ناموفق",
       "skipped_no_smtp": "ارسال نشد (بدون SMTP)"
-    }
+    },
+    "none": "هنوز ارسال نشده",
+    "count_one": "{{count}} نشانی",
+    "count_other": "{{count}} نشانی"
   },
   "search": {
     "submit": "جستجو"
@@ -82,5 +85,25 @@
     "summary_other": "{{n}} فایل · {{size}}",
     "problems_one": "{{n}} فایل قابل ارسال نیست",
     "problems_other": "{{n}} فایل قابل ارسال نیست"
+  },
+  "upload": {
+    "summary": "{{done}} از {{total}} انجام شد",
+    "speed": "{{size}}/ث",
+    "eta": "~{{time}} باقی مانده",
+    "unsupported": "این فضای ذخیره‌سازی هنوز بارگذاری از مرورگر را نمی‌پذیرد",
+    "pause": "توقف {{name}}",
+    "resume": "ادامه {{name}}",
+    "retry": "تلاش دوباره {{name}}",
+    "cancel": "لغو {{name}}",
+    "state": {
+      "preparing": "در حال آماده‌سازی",
+      "queued": "در صف",
+      "retrying": "اتصال قطع شد. تلاش دوباره.",
+      "paused": "متوقف‌شده",
+      "done": "کامل شد",
+      "canceled": "لغو شد"
+    },
+    "uploading": "در حال بارگذاری…",
+    "total": "{{size}} در مجموع"
   }
 }

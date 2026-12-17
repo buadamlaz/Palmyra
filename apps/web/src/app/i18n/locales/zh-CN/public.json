@@ -78,9 +78,6 @@
     },
     "send": "发送",
     "sendCount_other": "发送 {{n}} 个文件",
-    "progress": {
-      "title": "上传中：{{sent}} / {{total}}"
-    },
     "done": {
       "title": "文件已发送",
       "partial": "部分文件无法发送",

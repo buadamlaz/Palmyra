@@ -63,7 +63,12 @@
       "sent": "Отправлено",
       "failed": "Ошибка",
       "skipped_no_smtp": "Не отправлено (нет SMTP)"
-    }
+    },
+    "none": "Пока никому",
+    "count_one": "{{count}} адрес",
+    "count_few": "{{count}} адреса",
+    "count_many": "{{count}} адресов",
+    "count_other": "{{count}} адреса"
   },
   "search": {
     "submit": "Найти"
@@ -90,5 +95,25 @@
     "problems_few": "{{n}} файла нельзя отправить",
     "problems_many": "{{n}} файлов нельзя отправить",
     "problems_other": "{{n}} файла нельзя отправить"
+  },
+  "upload": {
+    "summary": "Готово: {{done}} из {{total}}",
+    "speed": "{{size}}/с",
+    "eta": "~Осталось {{time}}",
+    "unsupported": "Это хранилище пока не принимает загрузки из браузера",
+    "pause": "Приостановить: {{name}}",
+    "resume": "Возобновить: {{name}}",
+    "retry": "Повторить: {{name}}",
+    "cancel": "Отменить: {{name}}",
+    "state": {
+      "preparing": "Подготовка",
+      "queued": "В очереди",
+      "retrying": "Соединение потеряно. Повторная попытка.",
+      "paused": "Приостановлено",
+      "done": "Завершено",
+      "canceled": "Отменено"
+    },
+    "uploading": "Загрузка…",
+    "total": "Всего {{size}}"
   }
 }

@@ -78,9 +78,6 @@
     },
     "send": "Gửi",
     "sendCount_other": "Gửi {{n}} tệp",
-    "progress": {
-      "title": "Đang tải lên: {{sent}} / {{total}}"
-    },
     "done": {
       "title": "Đã gửi tệp",
       "partial": "Một số tệp không gửi được",

@@ -7,8 +7,8 @@
     "copied": "링크를 복사했습니다",
     "open": "상세 정보",
     "edit": "편집",
-    "disable": "비활성화",
-    "enable": "활성화",
+    "disable": "일시 중지",
+    "enable": "재개",
     "delete": "삭제",
     "more": "{{name}} 작업",
     "retry": "다시 시도",
@@ -21,7 +21,8 @@
     "files": "파일",
     "views": "조회",
     "downloads": "다운로드",
-    "actions": "작업"
+    "actions": "작업",
+    "size": "크기"
   },
   "search": {
     "label": "공유 검색",
@@ -35,7 +36,7 @@
   },
   "state": {
     "active": "활성",
-    "inactive": "비활성",
+    "inactive": "일시 중지됨",
     "expired": "만료됨",
     "exhausted": "한도 도달",
     "suspended": "일시 중지됨"
@@ -88,7 +89,8 @@
     "advanced": "고급 옵션",
     "recipients": "이메일로 보내기",
     "recipientsHelp": "공유가 만들어지는 즉시 각 주소로 링크가 전송됩니다. 비밀번호는 포함되지 않습니다.",
-    "recipientsNoSmtp": "이 서버에는 이메일이 설정되어 있지 않습니다."
+    "recipientsNoSmtp": "이 서버에는 이메일이 설정되어 있지 않습니다.",
+    "limits": "제한"
   },
   "created": {
     "title": "공유 링크",
@@ -106,7 +108,14 @@
     "lastAccess": "마지막 열람",
     "never": "없음",
     "items": "파일",
-    "remove": "공유에서 {{name}} 제거"
+    "remove": "공유에서 {{name}} 제거",
+    "totalSize": "전체 크기",
+    "download": "다운로드",
+    "downloadNamed": "{{name}} 다운로드",
+    "downloadAll": "모두 다운로드 (ZIP)",
+    "addedAt": "추가됨",
+    "removeShort": "공유에서 제거",
+    "folderFiles_other": "파일 {{count}}개"
   },
   "delete": {
     "title": "이 공유를 삭제할까요?",
@@ -120,5 +129,11 @@
     "toFiles": "내 파일로 이동",
     "emptyTitle": "아직 공유가 없습니다",
     "emptyText": "내 파일에서 파일을 선택해 링크로 공유하세요."
+  },
+  "summary": {
+    "never": "만료 없음",
+    "on": "켜짐",
+    "off": "꺼짐",
+    "unlimited": "무제한"
   }
 }

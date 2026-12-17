@@ -1,215 +1,16 @@
-import {
-  IconCircleCheckFilled,
-  IconCloudUpload,
-  IconPlayerPause,
-  IconPlayerPlay,
-  IconRefresh,
-  IconX,
-} from "@tabler/icons-react";
-import { Button, Flex, Modal, theme, Typography } from "antd";
+import { IconCloudUpload, IconPlayerPause, IconPlayerPlay } from "@tabler/icons-react";
+import { Button, Flex, Modal, theme } from "antd";
 import { useTranslation } from "react-i18next";
-import { useErrorMessage } from "../../../shared/errors";
 import { formatBytes } from "../../../shared/format/bytes";
 import { useUsageLimits } from "../api/queries";
-import { ItemIcon } from "../components/fileKinds";
-import { type UploadEntry, uploads } from "./manager";
-import { formatDuration, totalsOf, useUploads } from "./useUploads";
-import { UserText } from "../../../shared/ui/UserText";
+import { uploads } from "./manager";
+import { useUploads } from "./useUploads";
+import { totalsOf } from "../../../shared/upload/totals";
 import { DialogTitle } from "../../../shared/ui/DialogTitle";
+import { UploadList } from "../../../shared/upload/UploadList";
 import { UploadPicker } from "../../../shared/upload/UploadPicker";
 
 const ICON = { "aria-hidden": true, focusable: "false", width: 16, height: 16 } as const;
-
-function Bar({ percent, color }: { percent: number; color: string }) {
-  const { token } = theme.useToken();
-  return (
-    <div
-      style={{
-        height: 6,
-        borderRadius: 4,
-        overflow: "hidden",
-        background: token.colorFillSecondary,
-      }}
-    >
-      <i
-        style={{
-          display: "block",
-          height: "100%",
-          width: `${String(percent)}%`,
-          borderRadius: 4,
-          background: color,
-          transition: "width .3s",
-        }}
-      />
-    </div>
-  );
-}
-
-function ErrorText({ error }: { error: unknown }) {
-  const { t } = useTranslation("files");
-  const message = useErrorMessage(error);
-  return <>{error === "unsupported" ? t("upload.unsupported") : message}</>;
-}
-
-function Row({ entry }: { entry: UploadEntry }) {
-  const { t, i18n } = useTranslation("files");
-  const { token } = theme.useToken();
-  const size = (bytes: number) => formatBytes(bytes, i18n.language);
-  const percent =
-    entry.size === 0 ? (entry.state === "done" ? 100 : 0) : (entry.sent / entry.size) * 100;
-  const left = entry.speed > 0 ? (entry.size - entry.sent) / entry.speed : null;
-
-  const status = (() => {
-    switch (entry.state) {
-      case "preparing":
-        return t("upload.state.preparing");
-      case "queued":
-        return t("upload.state.queued");
-      case "uploading":
-        return [
-          `${size(entry.sent)} / ${size(entry.size)}`,
-          ...(entry.speed > 0 ? [t("upload.speed", { size: size(entry.speed) })] : []),
-          ...(left === null
-            ? []
-            : [t("upload.eta", { time: formatDuration(left, i18n.language) })]),
-        ].join(" · ");
-      case "retrying":
-        return t("upload.state.retrying");
-      case "paused":
-        return `${t("upload.state.paused")} · ${size(entry.sent)} / ${size(entry.size)}`;
-      case "done":
-        return t("upload.state.done");
-      case "canceled":
-        return t("upload.state.canceled");
-      case "error":
-        return <ErrorText error={entry.error} />;
-    }
-  })();
-  const tone =
-    entry.state === "error"
-      ? token.colorError
-      : entry.state === "retrying" || entry.state === "paused"
-        ? token.colorWarning
-        : entry.state === "done"
-          ? token.colorSuccess
-          : token.colorPrimary;
-
-  const action = (() => {
-    if (entry.state === "uploading" || entry.state === "queued" || entry.state === "retrying") {
-      return (
-        <Button
-          type="text"
-          size="small"
-          icon={<IconPlayerPause {...ICON} />}
-          aria-label={t("upload.pause", { name: entry.name })}
-          title={t("upload.pause", { name: entry.name })}
-          onClick={() => {
-            uploads.pause(entry.key);
-          }}
-        />
-      );
-    }
-    if (entry.state === "paused") {
-      return (
-        <Button
-          type="text"
-          size="small"
-          icon={<IconPlayerPlay {...ICON} />}
-          aria-label={t("upload.resume", { name: entry.name })}
-          title={t("upload.resume", { name: entry.name })}
-          onClick={() => {
-            uploads.resume(entry.key);
-          }}
-        />
-      );
-    }
-    if (entry.state === "error" && entry.error !== "unsupported") {
-      return (
-        <Button
-          type="text"
-          size="small"
-          icon={<IconRefresh {...ICON} />}
-          aria-label={t("upload.retry", { name: entry.name })}
-          title={t("upload.retry", { name: entry.name })}
-          onClick={() => {
-            uploads.resume(entry.key);
-          }}
-        />
-      );
-    }
-    return null;
-  })();
-
-  return (
-    <Flex
-      gap={token.marginSM}
-      align="center"
-      data-testid="upload-row"
-      data-state={entry.state}
-      style={{
-        padding: `${String(token.paddingSM)}px ${String(token.padding)}px`,
-        borderBottom: `${String(token.lineWidth)}px ${token.lineType} ${token.colorBorderSecondary}`,
-      }}
-    >
-      <ItemIcon
-        item={{
-          kind: "file",
-          id: entry.key,
-          name: entry.name,
-          contentType: entry.contentType,
-          sizeBytes: entry.size,
-          description: null,
-          folderId: null,
-          createdAt: "",
-          updatedAt: "",
-        }}
-      />
-      <Flex vertical gap={6} style={{ flex: 1, minWidth: 0 }}>
-        <Flex justify="space-between" gap={token.marginSM}>
-          <Typography.Text strong ellipsis style={{ minWidth: 0 }}>
-            <UserText>{entry.relativePath === "" ? entry.name : entry.relativePath}</UserText>
-          </Typography.Text>
-          <Typography.Text type="secondary" style={{ flex: "none", fontSize: token.fontSizeSM }}>
-            {size(entry.size)}
-          </Typography.Text>
-        </Flex>
-        {entry.state === "done" || entry.state === "canceled" ? null : (
-          <Bar percent={percent} color={tone} />
-        )}
-        <Typography.Text
-          style={{
-            fontSize: token.fontSizeSM,
-            color:
-              entry.state === "done" || entry.state === "error" ? tone : token.colorTextSecondary,
-            display: "inline-flex",
-            alignItems: "center",
-            gap: 4,
-          }}
-        >
-          {entry.state === "done" ? (
-            <IconCircleCheckFilled {...ICON} width={14} height={14} />
-          ) : null}
-          {status}
-        </Typography.Text>
-      </Flex>
-      <Flex gap={2} style={{ flex: "none" }}>
-        {action}
-        {entry.state === "done" || entry.state === "canceled" ? null : (
-          <Button
-            type="text"
-            size="small"
-            icon={<IconX {...ICON} />}
-            aria-label={t("upload.cancel", { name: entry.name })}
-            title={t("upload.cancel", { name: entry.name })}
-            onClick={() => {
-              uploads.cancel(entry.key);
-            }}
-          />
-        )}
-      </Flex>
-    </Flex>
-  );
-}
 
 /** The upload dialog of the design package: drop zone, then one row per file. */
 export function UploadModal() {
@@ -298,36 +99,22 @@ export function UploadModal() {
           }}
         />
         {entries.length > 0 ? (
-          <div
-            data-testid="upload-list"
-            style={{
-              border: `${String(token.lineWidth)}px ${token.lineType} ${token.colorBorderSecondary}`,
-              borderRadius: token.borderRadiusLG,
-              overflow: "hidden",
+          <UploadList
+            testId="upload-list"
+            entries={entries}
+            onPause={(key) => {
+              uploads.pause(key);
             }}
-          >
-            <Flex
-              justify="space-between"
-              style={{
-                padding: `${String(token.paddingXS)}px ${String(token.padding)}px`,
-                background: token.colorFillQuaternary,
-                borderBottom: `${String(token.lineWidth)}px ${token.lineType} ${token.colorBorderSecondary}`,
-                fontSize: token.fontSizeSM,
-              }}
-            >
-              <Typography.Text strong style={{ fontSize: token.fontSizeSM }}>
-                {t("upload.summary", { done: totals.done, total: totals.files })}
-              </Typography.Text>
-              <Typography.Text type="secondary" style={{ fontSize: token.fontSizeSM }}>
-                {formatBytes(totals.bytes, i18n.language)}
-              </Typography.Text>
-            </Flex>
-            <div style={{ maxHeight: 360, overflowY: "auto", marginBottom: -1 }}>
-              {entries.map((entry) => (
-                <Row key={entry.key} entry={entry} />
-              ))}
-            </div>
-          </div>
+            onResume={(key) => {
+              uploads.resume(key);
+            }}
+            onRetry={(key) => {
+              uploads.resume(key);
+            }}
+            onCancel={(key) => {
+              uploads.cancel(key);
+            }}
+          />
         ) : null}
       </Flex>
     </Modal>

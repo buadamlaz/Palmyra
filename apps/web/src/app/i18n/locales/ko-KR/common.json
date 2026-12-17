@@ -57,7 +57,9 @@
       "sent": "보냄",
       "failed": "실패",
       "skipped_no_smtp": "보내지 않음(SMTP 없음)"
-    }
+    },
+    "none": "아직 보내지 않음",
+    "count_other": "주소 {{count}}개"
   },
   "search": {
     "submit": "검색"
@@ -78,5 +80,25 @@
     "removeFolder": "{{name}} 폴더 제거",
     "summary_other": "파일 {{n}}개 · {{size}}",
     "problems_other": "파일 {{n}}개를 보낼 수 없습니다"
+  },
+  "upload": {
+    "summary": "{{done}} / {{total}} 완료",
+    "speed": "{{size}}/초",
+    "eta": "~{{time}} 남음",
+    "unsupported": "이 저장소는 아직 브라우저 업로드를 지원하지 않습니다",
+    "pause": "{{name}} 일시중지",
+    "resume": "{{name}} 다시 시작",
+    "retry": "{{name}} 다시 시도",
+    "cancel": "{{name}} 취소",
+    "state": {
+      "preparing": "준비 중",
+      "queued": "대기 중",
+      "retrying": "연결이 끊겼습니다. 다시 시도하는 중입니다.",
+      "paused": "일시중지됨",
+      "done": "완료됨",
+      "canceled": "취소됨"
+    },
+    "uploading": "업로드 중…",
+    "total": "총 {{size}}"
   }
 }

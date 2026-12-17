@@ -59,7 +59,10 @@
       "sent": "भेजा गया",
       "failed": "विफल",
       "skipped_no_smtp": "नहीं भेजा गया (SMTP नहीं)"
-    }
+    },
+    "none": "अभी नहीं भेजा गया",
+    "count_one": "{{count}} पता",
+    "count_other": "{{count}} पते"
   },
   "search": {
     "submit": "खोजें"
@@ -82,5 +85,25 @@
     "summary_other": "{{n}} फ़ाइलें · {{size}}",
     "problems_one": "{{n}} फ़ाइल भेजी नहीं जा सकती",
     "problems_other": "{{n}} फ़ाइलें भेजी नहीं जा सकतीं"
+  },
+  "upload": {
+    "summary": "{{done}} / {{total}} पूरे हुए",
+    "speed": "{{size}}/से",
+    "eta": "~{{time}} बाकी",
+    "unsupported": "यह स्टोरेज अभी ब्राउज़र से अपलोड स्वीकार नहीं करता",
+    "pause": "{{name}} रोकें",
+    "resume": "{{name}} फिर शुरू करें",
+    "retry": "{{name}} फिर आज़माएँ",
+    "cancel": "{{name}} रद्द करें",
+    "state": {
+      "preparing": "तैयारी हो रही है",
+      "queued": "कतार में",
+      "retrying": "कनेक्शन टूट गया। फिर कोशिश हो रही है।",
+      "paused": "रुका हुआ",
+      "done": "पूरा हुआ",
+      "canceled": "रद्द किया गया"
+    },
+    "uploading": "अपलोड हो रहा है…",
+    "total": "कुल {{size}}"
   }
 }

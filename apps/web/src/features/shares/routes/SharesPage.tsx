@@ -1,15 +1,14 @@
 import {
   IconDots,
+  IconDownload,
   IconEdit,
   IconEye,
-  IconFile,
-  IconFolderFilled,
   IconMinus,
+  IconPlayerPause,
+  IconPlayerPlay,
   IconPlus,
   IconRefresh,
   IconShare,
-  IconToggleLeft,
-  IconToggleRight,
   IconTrash,
 } from "@tabler/icons-react";
 import {
@@ -22,10 +21,10 @@ import {
   Modal,
   Segmented,
   Skeleton,
-  Statistic,
   Table,
   type TableColumnsType,
   theme,
+  Tooltip,
   Typography,
 } from "antd";
 import { type ReactNode, useEffect, useMemo, useState } from "react";
@@ -39,7 +38,9 @@ import { ActionLink } from "../../../shared/ui/ActionLink";
 import { formatBytes } from "../../../shared/format/bytes";
 import { formatDateTime } from "../../../shared/format/dateTime";
 import {
+  type ShareItem,
   type ShareSummary,
+  shareItemsDownloadUrl,
   shareUrl,
   useAddShareRecipients,
   useDeleteShare,
@@ -58,6 +59,10 @@ import { UserText } from "../../../shared/ui/UserText";
 import { DialogTitle } from "../../../shared/ui/DialogTitle";
 import { ActionsHeader } from "../../../shared/ui/ActionsHeader";
 import { scrollingModalBody } from "../../../shared/ui/modalBody";
+import { startDownload } from "../../../shared/api/download";
+import { FileTypeIcon } from "../../../shared/ui/FileTypeIcon";
+import { DateTimeText } from "../../../shared/ui/DateTimeText";
+import { LinkStats, LinkToggleButton } from "../../../shared/ui/LinkDetails";
 
 const ICON = { "aria-hidden": true, focusable: "false", width: 16, height: 16 } as const;
 type Filter = "all" | "active" | "ended";
@@ -113,8 +118,8 @@ export function SharesPage({ header, onCreate }: SharesPageProps) {
       { key: "open", icon: <IconEye {...ICON} />, label: t("actions.open") },
       { key: "edit", icon: <IconEdit {...ICON} />, label: t("actions.edit") },
       share.isActive
-        ? { key: "toggle", icon: <IconToggleLeft {...ICON} />, label: t("actions.disable") }
-        : { key: "toggle", icon: <IconToggleRight {...ICON} />, label: t("actions.enable") },
+        ? { key: "toggle", icon: <IconPlayerPause {...ICON} />, label: t("actions.disable") }
+        : { key: "toggle", icon: <IconPlayerPlay {...ICON} />, label: t("actions.enable") },
       { type: "divider" as const },
       { key: "delete", icon: <IconTrash {...ICON} />, label: t("actions.delete"), danger: true },
     ],
@@ -436,11 +441,88 @@ function ShareDetailsModal({
     resetRemoveRecipient();
   }, [id, resetUpdate, resetRemoveItem, resetAddRecipients, resetNotify, resetRemoveRecipient]);
 
+  const items = data?.items ?? [];
+  const fileCount = items.reduce((sum, item) => sum + (item.fileCount ?? 1), 0);
+  const totalBytes = items.reduce((sum, item) => sum + item.sizeBytes, 0);
+
+  const itemColumns: TableColumnsType<ShareItem> = [
+    {
+      key: "name",
+      title: t("columns.name"),
+      render: (_, item) => (
+        <Flex align="center" gap={token.marginXS} style={{ minWidth: 0 }}>
+          <FileTypeIcon
+            contentType={item.kind === "folder" ? null : (item.contentType ?? "")}
+            size={28}
+          />
+          <Flex vertical style={{ minWidth: 0 }}>
+            <Typography.Text ellipsis>
+              <UserText>{item.name}</UserText>
+            </Typography.Text>
+            {item.fileCount === null ? null : (
+              <Typography.Text type="secondary" style={{ fontSize: token.fontSizeSM }}>
+                {t("detail.folderFiles", { count: item.fileCount })}
+              </Typography.Text>
+            )}
+          </Flex>
+        </Flex>
+      ),
+    },
+    {
+      key: "size",
+      title: t("columns.size"),
+      width: 100,
+      responsive: ["sm"],
+      render: (_, item) => formatBytes(item.sizeBytes, i18n.language),
+    },
+    {
+      key: "at",
+      title: t("detail.addedAt"),
+      responsive: ["md"],
+      render: (_, item) => <DateTimeText value={item.addedAt} />,
+    },
+    {
+      key: "actions",
+      title: <ActionsHeader label={t("columns.actions")} />,
+      width: 96,
+      align: "end",
+      render: (_, item) => (
+        <Flex justify="end" gap={2}>
+          <Tooltip title={t("detail.download")}>
+            <Button
+              type="text"
+              size="small"
+              icon={<IconDownload {...ICON} />}
+              aria-label={t("detail.downloadNamed", { name: item.name })}
+              onClick={() => {
+                startDownload(shareItemsDownloadUrl([item]));
+              }}
+            />
+          </Tooltip>
+          <Tooltip title={t("detail.removeShort")}>
+            <Button
+              type="text"
+              size="small"
+              icon={<IconMinus {...ICON} />}
+              aria-label={t("detail.remove", { name: item.name })}
+              disabled={items.length === 1}
+              onClick={() => {
+                if (data !== undefined) {
+                  removeItem.mutate({ id: data.id, itemId: item.id });
+                }
+              }}
+            />
+          </Tooltip>
+        </Flex>
+      ),
+    },
+  ];
+
   return (
     <Modal
       open={id !== null}
       onCancel={onClose}
-      width={640}
+      width={880}
       centered
       styles={{ body: scrollingModalBody(220) }}
       title={
@@ -485,43 +567,48 @@ function ShareDetailsModal({
             >
               {t("actions.edit")}
             </Button>
-            <Button
+            <LinkToggleButton
+              active={data.isActive}
               loading={update.isPending}
-              icon={data.isActive ? <IconToggleLeft {...ICON} /> : <IconToggleRight {...ICON} />}
-              onClick={() => {
+              pauseLabel={t("actions.disable")}
+              resumeLabel={t("actions.enable")}
+              onToggle={() => {
                 update.mutate({ id: data.id, body: { isActive: !data.isActive } });
               }}
-            >
-              {data.isActive ? t("actions.disable") : t("actions.enable")}
-            </Button>
+            />
           </FormActions>
-          <Flex gap={token.margin}>
-            <Card size="small" style={{ flex: 1 }}>
-              <Statistic
-                title={t("columns.views")}
-                value={data.viewCount}
-                suffix={data.maxViews === null ? undefined : `/ ${String(data.maxViews)}`}
-              />
-            </Card>
-            <Card size="small" style={{ flex: 1 }}>
-              <Statistic
-                title={t("columns.downloads")}
-                value={data.downloadCount}
-                suffix={data.maxDownloads === null ? undefined : `/ ${String(data.maxDownloads)}`}
-              />
-            </Card>
-          </Flex>
-          <Flex vertical gap={token.marginXXS}>
-            <Typography.Text type="secondary">
-              {`${t("detail.created")}: ${formatDateTime(data.createdAt, i18n.language)}`}
-            </Typography.Text>
-            <Typography.Text type="secondary">
-              {`${t("detail.lastAccess")}: ${
-                data.lastAccessedAt === null
-                  ? t("detail.never")
-                  : formatDateTime(data.lastAccessedAt, i18n.language)
-              }`}
-            </Typography.Text>
+          {update.isError ? <ErrorAlert error={update.error} /> : null}
+          <Flex vertical gap={token.marginXS}>
+            <LinkStats
+              stats={[
+                { key: "files", label: t("columns.files"), value: fileCount },
+                {
+                  key: "size",
+                  label: t("detail.totalSize"),
+                  value: formatBytes(totalBytes, i18n.language),
+                },
+                {
+                  key: "views",
+                  label: t("columns.views"),
+                  value: data.viewCount,
+                  limit: data.maxViews === null ? null : String(data.maxViews),
+                },
+                {
+                  key: "downloads",
+                  label: t("columns.downloads"),
+                  value: data.downloadCount,
+                  limit: data.maxDownloads === null ? null : String(data.maxDownloads),
+                },
+              ]}
+              meta={[
+                `${t("detail.created")}: ${formatDateTime(data.createdAt, i18n.language)}`,
+                `${t("detail.lastAccess")}: ${
+                  data.lastAccessedAt === null
+                    ? t("detail.never")
+                    : formatDateTime(data.lastAccessedAt, i18n.language)
+                }`,
+              ]}
+            />
             {data.description === null ? null : (
               <Typography.Paragraph style={{ marginTop: token.marginXS, marginBottom: 0 }}>
                 <UserText>{data.description}</UserText>
@@ -529,49 +616,29 @@ function ShareDetailsModal({
             )}
           </Flex>
           <Flex vertical gap={token.marginXS}>
-            <Typography.Title level={5} style={{ margin: 0 }}>
-              {`${t("detail.items")} · ${String(data.items.length)}`}
-            </Typography.Title>
-            {data.items.map((item) => (
-              <Flex
-                key={item.id}
-                align="center"
-                gap={token.marginSM}
-                style={{
-                  padding: `${String(token.paddingXS)}px 0`,
-                  borderBottom: `${String(token.lineWidth)}px ${token.lineType} ${token.colorBorderSecondary}`,
+            <Flex justify="space-between" align="center" gap={token.marginSM} wrap>
+              <Typography.Title level={5} style={{ margin: 0 }}>
+                {`${t("detail.items")} · ${String(items.length)}`}
+              </Typography.Title>
+              <Button
+                icon={<IconDownload {...ICON} />}
+                disabled={items.length === 0}
+                onClick={() => {
+                  startDownload(shareItemsDownloadUrl(items));
                 }}
               >
-                <span
-                  style={{
-                    color: item.kind === "folder" ? token.colorPrimary : token.colorTextSecondary,
-                    display: "inline-flex",
-                  }}
-                >
-                  {item.kind === "folder" ? <IconFolderFilled {...ICON} /> : <IconFile {...ICON} />}
-                </span>
-                <Typography.Text ellipsis style={{ flex: 1, minWidth: 0 }}>
-                  <UserText>{item.name}</UserText>
-                </Typography.Text>
-                {item.sizeBytes === null ? null : (
-                  <Typography.Text type="secondary" style={{ fontSize: token.fontSizeSM }}>
-                    {formatBytes(item.sizeBytes, i18n.language)}
-                  </Typography.Text>
-                )}
-                <Button
-                  type="text"
-                  size="small"
-                  icon={<IconMinus {...ICON} width={14} height={14} />}
-                  aria-label={t("detail.remove", { name: item.name })}
-                  title={t("detail.remove", { name: item.name })}
-                  disabled={data.items.length === 1}
-                  onClick={() => {
-                    removeItem.mutate({ id: data.id, itemId: item.id });
-                  }}
-                />
-              </Flex>
-            ))}
+                {t("detail.downloadAll")}
+              </Button>
+            </Flex>
             {removeItem.isError ? <ErrorAlert error={removeItem.error} /> : null}
+            <Table<ShareItem>
+              data-testid="share-items"
+              rowKey="id"
+              size="small"
+              columns={itemColumns}
+              dataSource={items}
+              pagination={items.length > 20 ? { pageSize: 20, size: "small" } : false}
+            />
           </Flex>
           <LinkMailPanel
             title={t("common:linkMail.titleShare")}

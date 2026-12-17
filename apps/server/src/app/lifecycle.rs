@@ -1024,7 +1024,8 @@ async fn initialize(
         settings_service.clone(),
         audit_service.clone(),
     );
-    let smtp_test = SmtpTestService::new(settings.clone(), Arc::new(SmtpTransport));
+    let smtp_test = SmtpTestService::new(settings.clone(), Arc::new(SmtpTransport))
+        .with_mail_context(address.clone(), branding.clone(), Arc::clone(&clock));
     let totp = TotpService::new(
         database.pools().clone(),
         Arc::clone(&clock),

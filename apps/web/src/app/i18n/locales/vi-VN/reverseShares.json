@@ -7,8 +7,8 @@
     "open": "Chi tiết",
     "openPage": "Mở trang tải lên",
     "edit": "Chỉnh sửa",
-    "disable": "Tắt",
-    "enable": "Bật",
+    "disable": "Tạm dừng",
+    "enable": "Tiếp tục",
     "delete": "Xóa",
     "more": "Thao tác cho {{name}}",
     "retry": "Thử lại",
@@ -34,7 +34,7 @@
   },
   "state": {
     "active": "Hoạt động",
-    "inactive": "Đã tắt",
+    "inactive": "Đã tạm dừng",
     "expired": "Hết hạn",
     "suspended": "Bị tạm ngưng"
   },
@@ -161,7 +161,11 @@
     "deleteFile": "Xóa",
     "deleteNamed": "Xóa {{name}}",
     "deleteFileTitle": "Xóa tệp này?",
-    "deleteFileText": "{{name}} sẽ bị xóa vĩnh viễn và không còn tính vào dung lượng lưu trữ của bạn."
+    "deleteFileText": "{{name}} sẽ bị xóa vĩnh viễn và không còn tính vào dung lượng lưu trữ của bạn.",
+    "totalSize": "Tổng dung lượng",
+    "uploaders": "Người gửi",
+    "lastUpload": "Lần tải lên gần nhất",
+    "never": "Chưa có"
   },
   "delete": {
     "title": "Xóa liên kết nhận tệp này?",

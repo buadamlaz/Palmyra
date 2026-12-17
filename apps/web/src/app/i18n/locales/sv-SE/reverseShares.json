@@ -7,8 +7,8 @@
     "open": "Detaljer",
     "openPage": "Öppna uppladdningssidan",
     "edit": "Redigera",
-    "disable": "Inaktivera",
-    "enable": "Aktivera",
+    "disable": "Pausa",
+    "enable": "Återuppta",
     "delete": "Ta bort",
     "more": "Åtgärder för {{name}}",
     "retry": "Försök igen",
@@ -34,7 +34,7 @@
   },
   "state": {
     "active": "Aktiv",
-    "inactive": "Inaktiverad",
+    "inactive": "Pausad",
     "expired": "Utgången",
     "suspended": "Pausad"
   },
@@ -163,7 +163,11 @@
     "deleteFile": "Ta bort",
     "deleteNamed": "Ta bort {{name}}",
     "deleteFileTitle": "Ta bort den här filen?",
-    "deleteFileText": "{{name}} tas bort för gott och räknas inte längre mot din lagring."
+    "deleteFileText": "{{name}} tas bort för gott och räknas inte längre mot din lagring.",
+    "totalSize": "Total storlek",
+    "uploaders": "Avsändare",
+    "lastUpload": "Senaste uppladdning",
+    "never": "Inte än"
   },
   "delete": {
     "title": "Ta bort den här mottagarlänken?",

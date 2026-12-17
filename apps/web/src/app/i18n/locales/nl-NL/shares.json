@@ -7,8 +7,8 @@
     "copied": "Link gekopieerd",
     "open": "Details",
     "edit": "Bewerken",
-    "disable": "Uitschakelen",
-    "enable": "Inschakelen",
+    "disable": "Pauzeren",
+    "enable": "Hervatten",
     "delete": "Verwijderen",
     "more": "Acties voor {{name}}",
     "retry": "Opnieuw proberen",
@@ -21,7 +21,8 @@
     "files": "Bestanden",
     "views": "Weergaven",
     "downloads": "Downloads",
-    "actions": "Acties"
+    "actions": "Acties",
+    "size": "Grootte"
   },
   "search": {
     "label": "Shares zoeken",
@@ -35,7 +36,7 @@
   },
   "state": {
     "active": "Actief",
-    "inactive": "Uitgeschakeld",
+    "inactive": "Gepauzeerd",
     "expired": "Verlopen",
     "exhausted": "Limiet bereikt",
     "suspended": "Opgeschort"
@@ -89,7 +90,8 @@
     "advanced": "Geavanceerde opties",
     "recipients": "Per e-mail versturen",
     "recipientsHelp": "Elk adres krijgt de link zodra de share is aangemaakt. Het wachtwoord wordt nooit meegestuurd.",
-    "recipientsNoSmtp": "E-mail is niet ingesteld op deze server."
+    "recipientsNoSmtp": "E-mail is niet ingesteld op deze server.",
+    "limits": "Limieten"
   },
   "created": {
     "title": "Sharelink",
@@ -108,7 +110,15 @@
     "lastAccess": "Laatst geopend",
     "never": "Nooit",
     "items": "Bestanden",
-    "remove": "{{name}} uit de share verwijderen"
+    "remove": "{{name}} uit de share verwijderen",
+    "totalSize": "Totale grootte",
+    "download": "Downloaden",
+    "downloadNamed": "{{name}} downloaden",
+    "downloadAll": "Alles downloaden (ZIP)",
+    "addedAt": "Toegevoegd",
+    "removeShort": "Uit de share verwijderen",
+    "folderFiles_one": "{{count}} bestand",
+    "folderFiles_other": "{{count}} bestanden"
   },
   "delete": {
     "title": "Deze share verwijderen?",
@@ -122,5 +132,11 @@
     "toFiles": "Naar Mijn bestanden",
     "emptyTitle": "Nog geen shares",
     "emptyText": "Kies bestanden in Mijn bestanden en deel ze met een link."
+  },
+  "summary": {
+    "never": "Verloopt nooit",
+    "on": "Aan",
+    "off": "Uit",
+    "unlimited": "Onbeperkt"
   }
 }

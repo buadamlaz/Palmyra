@@ -36,15 +36,34 @@ const LIST_PREFIX: &str = concat!(
     " FROM shares s WHERE s.owner_id = "
 );
 
+/// The ids of a shared folder `d` and of every live folder below it.
+macro_rules! folder_tree_sql {
+    () => {
+        "WITH RECURSIVE walk(id, level) AS ( \
+           SELECT d.id, 0 \
+           UNION ALL \
+           SELECT c.id, walk.level + 1 FROM folders c JOIN walk ON c.parent_id = walk.id \
+            WHERE c.owner_id = ?2 AND c.deleting = 0 AND walk.level < 64) \
+         SELECT id FROM walk"
+    };
+}
+
 const ITEMS: &str = concat!(
     "SELECT i.id AS id, 'file' AS kind, f.id AS target_id, f.name AS name, \
-     f.size_bytes AS size_bytes, i.added_at AS added_at \
+     f.size_bytes AS size_bytes, NULL AS file_count, f.mime_type AS content_type, i.added_at AS added_at \
      FROM share_items i JOIN files f ON f.id = i.file_id \
      WHERE i.share_id = ?1 AND f.owner_id = ?2 AND NOT ",
     folder_hidden_sql!("f.folder_id", "f.owner_id"),
     " UNION ALL \
      SELECT i.id AS id, 'folder' AS kind, d.id AS target_id, d.name AS name, \
-     NULL AS size_bytes, i.added_at AS added_at \
+     (SELECT COALESCE(SUM(x.size_bytes), 0) FROM files x \
+       WHERE x.owner_id = ?2 AND x.folder_id IN (",
+    folder_tree_sql!(),
+    ")) AS size_bytes, \
+     (SELECT COUNT(*) FROM files x \
+       WHERE x.owner_id = ?2 AND x.folder_id IN (",
+    folder_tree_sql!(),
+    ")) AS file_count, NULL AS content_type, i.added_at AS added_at \
      FROM share_items i JOIN folders d ON d.id = i.folder_id \
      WHERE i.share_id = ?1 AND d.owner_id = ?2 AND NOT ",
     folder_hidden_sql!("d.id", "d.owner_id"),
@@ -397,6 +416,8 @@ fn item_from(row: &SqliteRow) -> Result<ShareItemRecord, ShareError> {
         target_id: column(row, "target_id")?,
         name: column(row, "name")?,
         size_bytes: column(row, "size_bytes")?,
+        file_count: column(row, "file_count")?,
+        content_type: column(row, "content_type")?,
         added_at: parsed(row, "added_at")?,
     })
 }

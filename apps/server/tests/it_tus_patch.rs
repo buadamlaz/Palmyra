@@ -307,8 +307,13 @@ async fn it_tus_patch_recovers_after_a_crash_restart() -> Result<()> {
         "the unproven tail left by the crash is never reported"
     );
     let mut early = world.open(&upload, recorded, None).await?;
-    send_range(&mut early, size, recorded, recorded + 1_000).await?;
-    early.finish().await?;
+    // The refusal may come, and the server close the connection, before the
+    // body ends: a write that then fails with a broken pipe is expected, the
+    // answer is still read below.
+    let sent = send_range(&mut early, size, recorded, recorded + 1_000).await;
+    if sent.is_ok() {
+        let _ = early.finish().await;
+    }
     let refused = early.response().await?;
     assert_eq!(
         refused.status, 423,

@@ -1,10 +1,11 @@
 import { Fragment } from "react";
 import { IconMail, IconRefresh, IconSend, IconTrash } from "@tabler/icons-react";
-import { Alert, Button, Flex, Form, Popconfirm, Tag, theme, Typography } from "antd";
+import { Alert, Button, Collapse, Flex, Form, Popconfirm, Tag, theme, Typography } from "antd";
 import { useTranslation } from "react-i18next";
 import { ErrorAlert } from "../errors";
 import { formatDateTime } from "../format/dateTime";
 import { EmailTagsInput, emailListRule, MAX_LINK_RECIPIENTS } from "./EmailTagsInput";
+import { SectionLabel, SectionSummary } from "./LinkDetails";
 import { UserText } from "./UserText";
 
 const ICON = { "aria-hidden": true, focusable: "false", width: 16, height: 16 } as const;
@@ -29,7 +30,9 @@ const STATE_COLOR: Record<LinkMailState, string> = {
 
 /**
  * The "sent by email" part of a link's details: who got it, when, and a way
- * to add people or send it again. Never shows or sends the link's password.
+ * to add people or send it again. Folded by default, with how many addresses
+ * it holds on the header, so the dialog stays short. Never shows or sends the
+ * link's password.
  */
 export function LinkMailPanel({
   rows,
@@ -69,15 +72,8 @@ export function LinkMailPanel({
   const tooMany = t("linkMail.tooMany", { n: room, count: room });
   const canSend = smtp && enabled;
 
-  return (
-    <Flex vertical gap={token.marginXS} data-testid="link-mail">
-      <Typography.Title level={5} style={{ margin: 0 }}>
-        <Flex align="center" gap={6}>
-          <IconMail {...ICON} />
-          {`${title} · ${String(rows.length)}`}
-        </Flex>
-      </Typography.Title>
-
+  const body = (
+    <Flex vertical gap={token.marginXS}>
       {enabled ? null : <Alert type="info" showIcon title={t("linkMail.disabled")} />}
       {enabled && !smtp ? <Alert type="info" showIcon title={t("linkMail.noSmtp")} /> : null}
       {canSend && passwordProtected ? (
@@ -201,5 +197,24 @@ export function LinkMailPanel({
       )}
       {error === null || error === undefined ? null : <ErrorAlert error={error} />}
     </Flex>
+  );
+
+  return (
+    <Collapse
+      size="small"
+      data-testid="link-mail"
+      items={[
+        {
+          key: "mail",
+          label: <SectionLabel icon={<IconMail {...ICON} />}>{title}</SectionLabel>,
+          extra: (
+            <SectionSummary>
+              {rows.length === 0 ? t("linkMail.none") : t("linkMail.count", { count: rows.length })}
+            </SectionSummary>
+          ),
+          children: body,
+        },
+      ]}
+    />
   );
 }

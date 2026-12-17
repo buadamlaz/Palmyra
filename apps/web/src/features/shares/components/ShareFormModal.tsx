@@ -1,20 +1,19 @@
 import {
+  IconAdjustments,
   IconCalendar,
-  IconChevronDown,
-  IconChevronRight,
   IconDownload,
-  IconEye,
-  IconInfoCircle,
   IconKey,
   IconLink,
   IconLock,
   IconMail,
+  IconRuler,
   IconShare,
 } from "@tabler/icons-react";
 import {
   Alert,
   Button,
   Checkbox,
+  Collapse,
   DatePicker,
   Flex,
   Form,
@@ -29,7 +28,7 @@ import {
   Typography,
 } from "antd";
 import dayjs, { type Dayjs } from "dayjs";
-import { type ReactNode, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ErrorAlert } from "../../../shared/errors";
 import { useFocusOnOpen } from "../../../shared/ui/dialogFocus";
@@ -51,6 +50,7 @@ import { CopyLinkButton, downloadQr, hasLetterAndDigit, randomPassword } from ".
 import { PasswordInput } from "../../../shared/ui/PasswordInput";
 import { DialogTitle } from "../../../shared/ui/DialogTitle";
 import { scrollingModalBody } from "../../../shared/ui/modalBody";
+import { SectionLabel, SectionSummary } from "../../../shared/ui/LinkDetails";
 
 const ICON = { "aria-hidden": true, focusable: "false", width: 16, height: 16 } as const;
 
@@ -85,16 +85,7 @@ type Props =
     }
   | { mode: "edit"; share: ShareDetail; onClose: () => void };
 
-function Label({ icon, children }: { icon: ReactNode; children: ReactNode }) {
-  return (
-    <Flex align="center" gap={6}>
-      {icon}
-      {children}
-    </Flex>
-  );
-}
-
-/** The share dialog, laid out like Palmr v3's: compact, optional parts folded away. */
+/** The share dialog: name and description up front, every option folded away, as in the receive-link dialog. */
 export function ShareFormModal(props: Props) {
   const { t, i18n } = useTranslation("shares");
   const { token } = theme.useToken();
@@ -108,14 +99,14 @@ export function ShareFormModal(props: Props) {
   const hadPassword = editing && props.share.passwordProtected;
   const maxDays = policy.data?.maxPublicLinkLifetimeDays ?? 0;
   const minPassword = Math.max(8, policy.data?.publicLinkPasswordMinLength ?? 8);
-  const [advanced, setAdvanced] = useState(false);
+  const [open, setOpen] = useState<string | undefined>(undefined);
   const [created, setCreated] = useState<ShareDetail | null>(null);
   const [qrFailed, setQrFailed] = useState(false);
   const nameInput = useRef<InputRef>(null);
   const focusName = useFocusOnOpen(nameInput);
-  // Undefined until the form mounts; the initial value is the share's own.
-  const watched = Form.useWatch("protect", form) as boolean | undefined;
-  const protect = watched ?? hadPassword;
+  // Undefined until the form mounts; the initial values are the share's own.
+  const watch = Form.useWatch([], form) as Partial<Values> | undefined;
+  const protect = watch?.protect ?? hadPassword;
   const failure = create.error ?? update.error ?? password.error;
   const busy = create.isPending || update.isPending || password.isPending;
   const limited = maxDays > 0;
@@ -279,6 +270,30 @@ export function ShareFormModal(props: Props) {
     );
   }
 
+  const recipientCount = watch?.recipients?.length ?? 0;
+  const views = watch?.maxViews ?? null;
+  const downloads = watch?.maxDownloads ?? null;
+  const summary = {
+    expiry:
+      watch?.expiresAt === null || watch?.expiresAt === undefined
+        ? t("summary.never")
+        : formatDateTime(watch.expiresAt.toISOString(), i18n.language),
+    password: protect ? t("summary.on") : t("summary.off"),
+    limits:
+      views === null && downloads === null
+        ? t("summary.unlimited")
+        : [
+            views === null ? null : `${t("columns.views")}: ${String(views)}`,
+            downloads === null ? null : `${t("columns.downloads")}: ${String(downloads)}`,
+          ]
+            .filter((part) => part !== null)
+            .join(" · "),
+    recipients:
+      recipientCount === 0
+        ? t("summary.off")
+        : t("common:linkMail.count", { count: recipientCount }),
+  };
+
   return (
     <Modal
       open
@@ -306,8 +321,15 @@ export function ShareFormModal(props: Props) {
           void submit(values).catch(() => undefined);
         }}
         onFinishFailed={({ errorFields }) => {
-          if (errorFields.some((field) => field.name[0] === "alias")) {
-            setAdvanced(true);
+          const first = errorFields[0]?.name[0];
+          const section: Record<string, string> = {
+            expiresAt: "expiry",
+            password: "password",
+            recipients: "recipients",
+            alias: "advanced",
+          };
+          if (typeof first === "string" && first in section) {
+            setOpen(section[first]);
           }
         }}
         style={{ marginTop: token.marginSM }}
@@ -329,192 +351,240 @@ export function ShareFormModal(props: Props) {
           />
         </Form.Item>
 
-        <Form.Item
-          name="expiresAt"
-          label={<Label icon={<IconCalendar {...ICON} />}>{t("form.expiry")}</Label>}
-          {...(limited ? { extra: t("form.maxLifetime", { days: maxDays }) } : {})}
-          rules={[
-            ...(limited ? [{ required: true, message: t("form.expiryRequired") }] : []),
+        <Collapse
+          accordion
+          size="small"
+          activeKey={open === undefined ? [] : [open]}
+          onChange={(keys) => {
+            setOpen(keys[0]);
+          }}
+          items={[
             {
-              validator: async (_, value: Dayjs | null | undefined) => {
-                await Promise.resolve();
-                if (value?.isBefore(dayjs()) === true) {
-                  throw new Error(t("form.expiryPast"));
-                }
-              },
+              key: "expiry",
+              forceRender: true,
+              label: (
+                <SectionLabel icon={<IconCalendar {...ICON} />}>{t("form.expiry")}</SectionLabel>
+              ),
+              extra: <SectionSummary>{summary.expiry}</SectionSummary>,
+              children: (
+                <Form.Item
+                  name="expiresAt"
+                  style={{ marginBottom: 0 }}
+                  extra={limited ? t("form.maxLifetime", { days: maxDays }) : undefined}
+                  rules={[
+                    ...(limited ? [{ required: true, message: t("form.expiryRequired") }] : []),
+                    {
+                      validator: async (_, value: Dayjs | null | undefined) => {
+                        await Promise.resolve();
+                        if (value?.isBefore(dayjs()) === true) {
+                          throw new Error(t("form.expiryPast"));
+                        }
+                      },
+                    },
+                  ]}
+                >
+                  <DatePicker
+                    showTime={{ format: "HH:mm" }}
+                    format="L HH:mm"
+                    style={{ width: "100%" }}
+                    aria-label={t("form.expiry")}
+                    placeholder={t("form.expiryPlaceholder")}
+                    disabledDate={(day) =>
+                      day.isBefore(dayjs(), "day") ||
+                      (limited && day.isAfter(dayjs().add(maxDays, "day"), "day"))
+                    }
+                  />
+                </Form.Item>
+              ),
+            },
+            {
+              key: "password",
+              forceRender: true,
+              label: <SectionLabel icon={<IconLock {...ICON} />}>{t("form.protect")}</SectionLabel>,
+              extra: <SectionSummary>{summary.password}</SectionSummary>,
+              children: (
+                <Flex vertical gap={token.marginSM}>
+                  <Flex align="center" gap={token.marginXS}>
+                    <Form.Item name="protect" valuePropName="checked" noStyle>
+                      <Switch
+                        aria-label={t("form.protect")}
+                        onChange={(on) => {
+                          if (!on) {
+                            form.setFieldValue("password", "");
+                          }
+                        }}
+                      />
+                    </Form.Item>
+                    <Typography.Text>{t("form.protect")}</Typography.Text>
+                  </Flex>
+                  {protect ? (
+                    <Form.Item
+                      label={t("form.password")}
+                      extra={hadPassword ? t("form.passwordKeep") : t("form.passwordHelp")}
+                      required={!hadPassword}
+                      style={{ marginBottom: 0 }}
+                    >
+                      <Flex gap={token.marginXS}>
+                        <Form.Item
+                          name="password"
+                          noStyle
+                          rules={[
+                            ...(hadPassword
+                              ? []
+                              : [{ required: true, message: t("form.passwordRequired") }]),
+                            {
+                              min: minPassword,
+                              message: t("form.passwordMin", {
+                                n: minPassword,
+                                count: minPassword,
+                              }),
+                            },
+                            { max: 256 },
+                            {
+                              validator: (_rule, value: unknown) =>
+                                typeof value !== "string" ||
+                                value === "" ||
+                                hasLetterAndDigit(value)
+                                  ? Promise.resolve()
+                                  : Promise.reject(new Error(t("form.passwordMix"))),
+                            },
+                          ]}
+                        >
+                          <PasswordInput
+                            autoComplete="new-password"
+                            aria-label={t("form.password")}
+                            placeholder={t("form.password")}
+                          />
+                        </Form.Item>
+                        <Button
+                          icon={<IconKey {...ICON} />}
+                          onClick={() => {
+                            form.setFieldValue(
+                              "password",
+                              randomPassword(Math.max(14, minPassword)),
+                            );
+                            void form.validateFields(["password"]);
+                          }}
+                        >
+                          {t("form.generate")}
+                        </Button>
+                      </Flex>
+                    </Form.Item>
+                  ) : null}
+                </Flex>
+              ),
+            },
+            {
+              key: "limits",
+              forceRender: true,
+              label: <SectionLabel icon={<IconRuler {...ICON} />}>{t("form.limits")}</SectionLabel>,
+              extra: <SectionSummary>{summary.limits}</SectionSummary>,
+              children: (
+                <Flex vertical>
+                  <Flex gap={token.margin} wrap>
+                    <Form.Item
+                      name="maxViews"
+                      label={t("form.maxViews")}
+                      style={{ flex: "1 1 160px", marginBottom: 0 }}
+                    >
+                      <InputNumber
+                        min={1}
+                        precision={0}
+                        style={{ width: "100%" }}
+                        placeholder={t("form.unlimited")}
+                      />
+                    </Form.Item>
+                    <Form.Item
+                      name="maxDownloads"
+                      label={t("form.maxDownloads")}
+                      style={{ flex: "1 1 160px", marginBottom: 0 }}
+                    >
+                      <InputNumber
+                        min={1}
+                        precision={0}
+                        style={{ width: "100%" }}
+                        placeholder={t("form.unlimited")}
+                      />
+                    </Form.Item>
+                  </Flex>
+                  <Typography.Text
+                    type="secondary"
+                    style={{ fontSize: token.fontSizeSM, marginTop: token.marginXS }}
+                  >
+                    {t("form.maxDownloadsHelp")}
+                  </Typography.Text>
+                </Flex>
+              ),
+            },
+            ...(editing
+              ? []
+              : [
+                  {
+                    key: "recipients",
+                    forceRender: true,
+                    label: (
+                      <SectionLabel icon={<IconMail {...ICON} />}>
+                        {t("form.recipients")}
+                      </SectionLabel>
+                    ),
+                    extra: <SectionSummary>{summary.recipients}</SectionSummary>,
+                    children: (
+                      <Form.Item
+                        name="recipients"
+                        extra={recipientsHelp}
+                        rules={[
+                          emailListRule({
+                            invalid: t("common:linkMail.invalid"),
+                            tooMany: t("common:linkMail.tooMany", {
+                              n: MAX_LINK_RECIPIENTS,
+                              count: MAX_LINK_RECIPIENTS,
+                            }),
+                          }),
+                        ]}
+                        style={{ marginBottom: 0 }}
+                      >
+                        <EmailTagsInput
+                          ariaLabel={t("form.recipients")}
+                          placeholder={t("common:linkMail.placeholder")}
+                          disabled={!canMail}
+                        />
+                      </Form.Item>
+                    ),
+                  },
+                ]),
+            {
+              key: "advanced",
+              forceRender: true,
+              label: (
+                <SectionLabel icon={<IconAdjustments {...ICON} />}>
+                  {t("form.advanced")}
+                </SectionLabel>
+              ),
+              children: (
+                <Flex vertical>
+                  <Form.Item
+                    name="alias"
+                    label={t("form.alias")}
+                    extra={editing ? t("form.aliasHelpEdit") : t("form.aliasHelp")}
+                    // The server also refuses a leading "--" (it reads like an option).
+                    // Starts and ends with a letter or digit, as the server requires of a new alias.
+                    rules={[
+                      {
+                        pattern: /^[A-Za-z0-9][A-Za-z0-9_-]{1,62}[A-Za-z0-9]$/,
+                        message: t("form.aliasInvalid"),
+                      },
+                    ]}
+                  >
+                    <Input dir="ltr" prefix="/s/" maxLength={64} autoComplete="off" />
+                  </Form.Item>
+                  <Form.Item name="showOwner" valuePropName="checked" style={{ marginBottom: 0 }}>
+                    <Checkbox>{t("form.showOwner")}</Checkbox>
+                  </Form.Item>
+                </Flex>
+              ),
             },
           ]}
-        >
-          <DatePicker
-            showTime={{ format: "HH:mm" }}
-            format="L HH:mm"
-            style={{ width: "100%" }}
-            placeholder={t("form.expiryPlaceholder")}
-            disabledDate={(day) =>
-              day.isBefore(dayjs(), "day") ||
-              (limited && day.isAfter(dayjs().add(maxDays, "day"), "day"))
-            }
-          />
-        </Form.Item>
-
-        <Form.Item
-          extra={
-            <Flex gap={token.marginXXS} align="flex-start">
-              <IconInfoCircle
-                {...ICON}
-                width={14}
-                height={14}
-                style={{ flex: "none", marginTop: 3 }}
-              />
-              {t("form.maxDownloadsHelp")}
-            </Flex>
-          }
-        >
-          <Flex gap={token.margin}>
-            <Form.Item
-              name="maxViews"
-              label={<Label icon={<IconEye {...ICON} />}>{t("form.maxViews")}</Label>}
-              style={{ flex: 1, marginBottom: 0 }}
-            >
-              <InputNumber
-                min={1}
-                precision={0}
-                style={{ width: "100%" }}
-                placeholder={t("form.unlimited")}
-              />
-            </Form.Item>
-            <Form.Item
-              name="maxDownloads"
-              label={<Label icon={<IconDownload {...ICON} />}>{t("form.maxDownloads")}</Label>}
-              style={{ flex: 1, marginBottom: 0 }}
-            >
-              <InputNumber
-                min={1}
-                precision={0}
-                style={{ width: "100%" }}
-                placeholder={t("form.unlimited")}
-              />
-            </Form.Item>
-          </Flex>
-        </Form.Item>
-
-        <Flex align="center" gap={token.marginXS}>
-          <Form.Item name="protect" valuePropName="checked" noStyle>
-            <Switch
-              aria-label={t("form.protect")}
-              onChange={(on) => {
-                if (!on) {
-                  form.setFieldValue("password", "");
-                }
-              }}
-            />
-          </Form.Item>
-          <Label icon={<IconLock {...ICON} />}>
-            <Typography.Text strong>{t("form.protect")}</Typography.Text>
-          </Label>
-        </Flex>
-
-        {protect ? (
-          <Form.Item
-            label={t("form.password")}
-            extra={hadPassword ? t("form.passwordKeep") : t("form.passwordHelp")}
-            required={!hadPassword}
-            style={{ marginTop: token.marginSM, marginBottom: 0 }}
-          >
-            <Flex gap={token.marginXS}>
-              <Form.Item
-                name="password"
-                noStyle
-                rules={[
-                  ...(hadPassword ? [] : [{ required: true, message: t("form.passwordRequired") }]),
-                  {
-                    min: minPassword,
-                    message: t("form.passwordMin", { n: minPassword, count: minPassword }),
-                  },
-                  { max: 256 },
-                  {
-                    validator: (_rule, value: unknown) =>
-                      typeof value !== "string" || value === "" || hasLetterAndDigit(value)
-                        ? Promise.resolve()
-                        : Promise.reject(new Error(t("form.passwordMix"))),
-                  },
-                ]}
-              >
-                <PasswordInput
-                  autoComplete="new-password"
-                  aria-label={t("form.password")}
-                  placeholder={t("form.password")}
-                />
-              </Form.Item>
-              <Button
-                icon={<IconKey {...ICON} />}
-                onClick={() => {
-                  form.setFieldValue("password", randomPassword(Math.max(14, minPassword)));
-                  void form.validateFields(["password"]);
-                }}
-              >
-                {t("form.generate")}
-              </Button>
-            </Flex>
-          </Form.Item>
-        ) : null}
-
-        {editing ? null : (
-          <Form.Item
-            name="recipients"
-            label={<Label icon={<IconMail {...ICON} />}>{t("form.recipients")}</Label>}
-            extra={recipientsHelp}
-            rules={[
-              emailListRule({
-                invalid: t("common:linkMail.invalid"),
-                tooMany: t("common:linkMail.tooMany", {
-                  n: MAX_LINK_RECIPIENTS,
-                  count: MAX_LINK_RECIPIENTS,
-                }),
-              }),
-            ]}
-            style={{ marginTop: token.margin, marginBottom: 0 }}
-          >
-            <EmailTagsInput
-              ariaLabel={t("form.recipients")}
-              placeholder={t("common:linkMail.placeholder")}
-              disabled={!canMail}
-            />
-          </Form.Item>
-        )}
-
-        <Button
-          type="link"
-          size="small"
-          icon={advanced ? <IconChevronDown {...ICON} /> : <IconChevronRight {...ICON} />}
-          aria-expanded={advanced}
-          onClick={() => {
-            setAdvanced(!advanced);
-          }}
-          style={{ paddingInline: 0, marginTop: token.margin }}
-        >
-          {t("form.advanced")}
-        </Button>
-        <div hidden={!advanced} style={{ marginTop: token.marginSM }}>
-          <Form.Item
-            name="alias"
-            label={t("form.alias")}
-            extra={editing ? t("form.aliasHelpEdit") : t("form.aliasHelp")}
-            // The server also refuses a leading "--" (it reads like an option).
-            // Starts and ends with a letter or digit, as the server requires of a new alias.
-            rules={[
-              {
-                pattern: /^[A-Za-z0-9][A-Za-z0-9_-]{1,62}[A-Za-z0-9]$/,
-                message: t("form.aliasInvalid"),
-              },
-            ]}
-          >
-            <Input dir="ltr" prefix="/s/" maxLength={64} autoComplete="off" />
-          </Form.Item>
-          <Form.Item name="showOwner" valuePropName="checked" style={{ marginBottom: 0 }}>
-            <Checkbox>{t("form.showOwner")}</Checkbox>
-          </Form.Item>
-        </div>
+        />
 
         {failure ? (
           <div style={{ marginTop: token.margin }}>

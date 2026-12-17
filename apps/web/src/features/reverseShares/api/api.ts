@@ -42,16 +42,6 @@ export function receivedArchiveUrl(id: string): string {
   return resolveApiUrl(`${API_PREFIX}/reverse-shares/${encodeURIComponent(id)}/archive`);
 }
 
-/** Starts a download through a temporary anchor, so the browser streams it to disk. */
-export function startDownload(url: string) {
-  const link = document.createElement("a");
-  link.href = url;
-  link.rel = "noopener";
-  document.body.append(link);
-  link.click();
-  link.remove();
-}
-
 export function useReverseShares() {
   return useInfiniteQuery({
     queryKey: qk.reverseShares.list(),

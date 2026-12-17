@@ -82,9 +82,6 @@
     "send": "Senden",
     "sendCount_one": "{{n}} Datei senden",
     "sendCount_other": "{{n}} Dateien senden",
-    "progress": {
-      "title": "Hochladen: {{sent}} von {{total}}"
-    },
     "done": {
       "title": "Dateien gesendet",
       "partial": "Einige Dateien konnten nicht gesendet werden",

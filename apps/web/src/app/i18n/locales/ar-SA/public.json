@@ -98,9 +98,6 @@
     "sendCount_few": "إرسال {{n}} ملفات",
     "sendCount_many": "إرسال {{n}} ملفًا",
     "sendCount_other": "إرسال {{n}} ملف",
-    "progress": {
-      "title": "جارٍ الرفع: {{sent}} من {{total}}"
-    },
     "done": {
       "title": "تم إرسال الملفات",
       "partial": "تعذّر إرسال بعض الملفات",

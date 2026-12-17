@@ -57,7 +57,9 @@
       "sent": "送信済み",
       "failed": "失敗",
       "skipped_no_smtp": "未送信(SMTPなし)"
-    }
+    },
+    "none": "未送信",
+    "count_other": "{{count}} 件のアドレス"
   },
   "search": {
     "submit": "検索"
@@ -78,5 +80,25 @@
     "removeFolder": "フォルダー {{name}} を削除",
     "summary_other": "{{n}} 件のファイル · {{size}}",
     "problems_other": "{{n}} 件のファイルは送信できません"
+  },
+  "upload": {
+    "summary": "{{done}} / {{total}} 完了",
+    "speed": "{{size}}/秒",
+    "eta": "~残り{{time}}",
+    "unsupported": "このストレージはブラウザからのアップロードにまだ対応していません",
+    "pause": "{{name}}を一時停止",
+    "resume": "{{name}}を再開",
+    "retry": "{{name}}を再試行",
+    "cancel": "{{name}}をキャンセル",
+    "state": {
+      "preparing": "準備中",
+      "queued": "待機中",
+      "retrying": "接続が切れました。再試行しています。",
+      "paused": "一時停止中",
+      "done": "完了しました",
+      "canceled": "キャンセルしました"
+    },
+    "uploading": "アップロード中…",
+    "total": "合計 {{size}}"
   }
 }

@@ -4689,15 +4689,23 @@ export interface components {
         };
         ShareItem: {
             addedAt: string;
+            /** @description The file's stored media type, for its icon; `null` for a folder. */
+            contentType: string | null;
+            /**
+             * Format: int64
+             * @description For a folder, how many files it and its subfolders hold; `null` for a file.
+             */
+            fileCount: number | null;
             /** @description The share item id, used to remove the item from the share. */
             id: string;
             kind: components["schemas"]["ShareItemKind"];
             name: string;
             /**
              * Format: int64
-             * @description File size; `null` for a folder.
+             * @description The file's size, or for a folder the total size of the files in it
+             *     and in its subfolders.
              */
-            sizeBytes: number | null;
+            sizeBytes: number;
             /** @description The id of the shared file or folder. */
             targetId: string;
         };

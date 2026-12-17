@@ -7,8 +7,8 @@
     "copied": "Đã sao chép liên kết",
     "open": "Chi tiết",
     "edit": "Sửa",
-    "disable": "Vô hiệu hóa",
-    "enable": "Bật",
+    "disable": "Tạm dừng",
+    "enable": "Tiếp tục",
     "delete": "Xóa",
     "more": "Thao tác cho {{name}}",
     "retry": "Thử lại",
@@ -21,7 +21,8 @@
     "files": "Tệp",
     "views": "Lượt xem",
     "downloads": "Lượt tải",
-    "actions": "Thao tác"
+    "actions": "Thao tác",
+    "size": "Dung lượng"
   },
   "search": {
     "label": "Tìm chia sẻ",
@@ -35,7 +36,7 @@
   },
   "state": {
     "active": "Hoạt động",
-    "inactive": "Đã tắt",
+    "inactive": "Đã tạm dừng",
     "expired": "Hết hạn",
     "exhausted": "Đạt giới hạn",
     "suspended": "Tạm ngưng"
@@ -88,7 +89,8 @@
     "advanced": "Tùy chọn nâng cao",
     "recipients": "Gửi qua e-mail",
     "recipientsHelp": "Mỗi địa chỉ nhận được liên kết ngay khi chia sẻ được tạo. Mật khẩu không bao giờ được đính kèm.",
-    "recipientsNoSmtp": "Máy chủ này chưa thiết lập e-mail."
+    "recipientsNoSmtp": "Máy chủ này chưa thiết lập e-mail.",
+    "limits": "Giới hạn"
   },
   "created": {
     "title": "Liên kết chia sẻ",
@@ -106,7 +108,14 @@
     "lastAccess": "Mở gần nhất",
     "never": "Chưa bao giờ",
     "items": "Tệp",
-    "remove": "Gỡ {{name}} khỏi chia sẻ"
+    "remove": "Gỡ {{name}} khỏi chia sẻ",
+    "totalSize": "Tổng dung lượng",
+    "download": "Tải xuống",
+    "downloadNamed": "Tải xuống {{name}}",
+    "downloadAll": "Tải xuống tất cả (ZIP)",
+    "addedAt": "Đã thêm",
+    "removeShort": "Gỡ khỏi chia sẻ",
+    "folderFiles_other": "{{count}} tệp"
   },
   "delete": {
     "title": "Xóa chia sẻ này?",
@@ -120,5 +129,11 @@
     "toFiles": "Đi tới Tệp của tôi",
     "emptyTitle": "Chưa có chia sẻ nào",
     "emptyText": "Chọn tệp trong Tệp của tôi rồi chia sẻ bằng liên kết."
+  },
+  "summary": {
+    "never": "Không hết hạn",
+    "on": "Bật",
+    "off": "Tắt",
+    "unlimited": "Không giới hạn"
   }
 }

@@ -1,4 +1,5 @@
 import { resolveApiUrl } from "../../../shared/api/basePath";
+import { startDownload } from "../../../shared/api/download";
 import { FileTypeIcon } from "../../../shared/ui/FileTypeIcon";
 import { type ListItem, type Selection, selectionOf } from "../types";
 
@@ -25,22 +26,9 @@ function archiveUrl(selection: Selection): string {
   return resolveApiUrl(`/api/v1/files/archive?${query.toString()}`);
 }
 
-/**
- * Follows a plain link without leaving the page: the response is an
- * attachment, so the browser streams it to disk however large it is.
- */
-function follow(href: string): void {
-  const link = document.createElement("a");
-  link.href = href;
-  link.rel = "noopener";
-  document.body.append(link);
-  link.click();
-  link.remove();
-}
-
 /** Starts a download without leaving the page: the response is an attachment. */
-export function startDownload(fileId: string): void {
-  follow(downloadUrl(fileId));
+export function downloadFile(fileId: string): void {
+  startDownload(downloadUrl(fileId));
 }
 
 /**
@@ -53,8 +41,8 @@ export function downloadSelection(items: readonly ListItem[]): void {
     return;
   }
   if (items.length === 1 && only.kind === "file") {
-    startDownload(only.id);
+    downloadFile(only.id);
     return;
   }
-  follow(archiveUrl(selectionOf(items)));
+  startDownload(archiveUrl(selectionOf(items)));
 }

@@ -86,9 +86,6 @@
     "sendCount_one": "שליחת קובץ אחד",
     "sendCount_two": "שליחת {{n}} קבצים",
     "sendCount_other": "שליחת {{n}} קבצים",
-    "progress": {
-      "title": "מעלה: {{sent}} מתוך {{total}}"
-    },
     "done": {
       "title": "הקבצים נשלחו",
       "partial": "לא ניתן היה לשלוח חלק מהקבצים",

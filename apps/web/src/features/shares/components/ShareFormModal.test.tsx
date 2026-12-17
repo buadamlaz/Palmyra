@@ -122,6 +122,7 @@ describe("ShareFormModal", () => {
     const dialog = await screen.findByRole("dialog");
     await userEvent.type(within(dialog).getByLabelText("Share name"), "Secret");
     expect(within(dialog).queryByLabelText("Password")).toBeNull();
+    await userEvent.click(within(dialog).getByText("Password protection", { selector: "strong" }));
     await userEvent.click(within(dialog).getByRole("switch", { name: "Password protection" }));
     await userEvent.click(within(dialog).getByRole("button", { name: "Create share" }));
     expect(await within(dialog).findByText("Enter a password or generate one.")).toBeDefined();
@@ -139,6 +140,7 @@ describe("ShareFormModal", () => {
     await renderFeature(<ShareFormModal mode="create" items={ITEMS} onClose={vi.fn()} />);
     const dialog = await screen.findByRole("dialog");
     await userEvent.type(within(dialog).getByLabelText("Share name"), "Project files");
+    await userEvent.click(within(dialog).getByText("Send by email"));
     const recipients = await within(dialog).findByRole("combobox", { name: "Send by email" });
     await userEvent.type(recipients, "not-an-address,");
     await userEvent.click(within(dialog).getByRole("button", { name: "Create share" }));
@@ -153,6 +155,7 @@ describe("ShareFormModal", () => {
     await renderFeature(<ShareFormModal mode="create" items={ITEMS} onClose={vi.fn()} />);
     const dialog = await screen.findByRole("dialog");
     await userEvent.type(within(dialog).getByLabelText("Share name"), "Project files");
+    await userEvent.click(within(dialog).getByText("Send by email"));
     const recipients = await within(dialog).findByRole("combobox", { name: "Send by email" });
     await userEvent.type(recipients, "ali@example.test, Ali@Example.test,veli@example.test,");
     await userEvent.click(within(dialog).getByRole("button", { name: "Create share" }));
@@ -203,6 +206,7 @@ describe("ShareFormModal", () => {
       />,
     );
     const dialog = await screen.findByRole("dialog");
+    await userEvent.click(within(dialog).getByText("Password protection", { selector: "strong" }));
     await userEvent.click(within(dialog).getByRole("switch", { name: "Password protection" }));
     await userEvent.click(within(dialog).getByRole("button", { name: "Save" }));
     await vi.waitFor(() => {

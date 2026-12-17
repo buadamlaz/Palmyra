@@ -7,8 +7,8 @@
     "open": "Ayrıntılar",
     "openPage": "Yükleme sayfasını aç",
     "edit": "Düzenle",
-    "disable": "Devre dışı bırak",
-    "enable": "Etkinleştir",
+    "disable": "Duraklat",
+    "enable": "Aktif et",
     "delete": "Sil",
     "more": "{{name}} için işlemler",
     "retry": "Tekrar dene",
@@ -29,12 +29,12 @@
   "filter": {
     "label": "Göster",
     "all": "Tümü",
-    "active": "Etkin",
+    "active": "Aktif",
     "ended": "Süresi dolanlar"
   },
   "state": {
-    "active": "Etkin",
-    "inactive": "Devre dışı",
+    "active": "Aktif",
+    "inactive": "Duraklatıldı",
     "expired": "Süresi doldu",
     "suspended": "Askıya alındı"
   },
@@ -163,7 +163,11 @@
     "deleteFile": "Sil",
     "deleteNamed": "{{name}} dosyasını sil",
     "deleteFileTitle": "Bu dosya silinsin mi?",
-    "deleteFileText": "{{name}} kalıcı olarak silinir ve artık depolama kotanızda yer kaplamaz."
+    "deleteFileText": "{{name}} kalıcı olarak silinir ve artık depolama kotanızda yer kaplamaz.",
+    "totalSize": "Toplam boyut",
+    "uploaders": "Gönderenler",
+    "lastUpload": "Son yükleme",
+    "never": "Henüz yok"
   },
   "delete": {
     "title": "Bu dosya alma linki silinsin mi?",

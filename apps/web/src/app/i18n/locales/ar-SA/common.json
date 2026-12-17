@@ -67,7 +67,14 @@
       "sent": "أُرسل",
       "failed": "فشل",
       "skipped_no_smtp": "لم يُرسل (لا يوجد SMTP)"
-    }
+    },
+    "none": "لم يُرسل بعد",
+    "count_zero": "{{count}} عنوان",
+    "count_one": "عنوان واحد",
+    "count_two": "عنوانان",
+    "count_few": "{{count}} عناوين",
+    "count_many": "{{count}} عنوانًا",
+    "count_other": "{{count}} عنوان"
   },
   "search": {
     "submit": "بحث"
@@ -98,5 +105,25 @@
     "problems_few": "يتعذر إرسال {{n}} ملفات",
     "problems_many": "يتعذر إرسال {{n}} ملفًا",
     "problems_other": "يتعذر إرسال {{n}} ملف"
+  },
+  "upload": {
+    "summary": "اكتمل {{done}} من {{total}}",
+    "speed": "{{size}}/ث",
+    "eta": "~متبقي {{time}}",
+    "unsupported": "هذا التخزين لا يقبل الرفع من المتصفح حاليًا",
+    "pause": "إيقاف {{name}} مؤقتًا",
+    "resume": "استئناف {{name}}",
+    "retry": "إعادة محاولة {{name}}",
+    "cancel": "إلغاء {{name}}",
+    "state": {
+      "preparing": "جارٍ التحضير",
+      "queued": "في الانتظار",
+      "retrying": "انقطع الاتصال. إعادة المحاولة.",
+      "paused": "متوقف مؤقتًا",
+      "done": "مكتمل",
+      "canceled": "ملغى"
+    },
+    "uploading": "جارٍ الرفع…",
+    "total": "{{size}} الإجمالي"
   }
 }

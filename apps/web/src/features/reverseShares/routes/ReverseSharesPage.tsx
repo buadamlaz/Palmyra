@@ -8,9 +8,9 @@ import {
   IconFolder,
   IconInbox,
   IconPlus,
+  IconPlayerPause,
+  IconPlayerPlay,
   IconRefresh,
-  IconToggleLeft,
-  IconToggleRight,
   IconTrash,
 } from "@tabler/icons-react";
 import {
@@ -24,7 +24,6 @@ import {
   message,
   Segmented,
   Skeleton,
-  Statistic,
   Table,
   type TableColumnsType,
   theme,
@@ -49,7 +48,6 @@ import {
   receivedContentUrl,
   receivePageUrl,
   receiveUrl,
-  startDownload,
   useMoveAllReceivedFiles,
   useMoveReceivedFile,
   useDeleteReceivedFile,
@@ -71,6 +69,8 @@ import { DialogTitle } from "../../../shared/ui/DialogTitle";
 import { ActionsHeader } from "../../../shared/ui/ActionsHeader";
 import { DateTimeText } from "../../../shared/ui/DateTimeText";
 import { scrollingModalBody } from "../../../shared/ui/modalBody";
+import { startDownload } from "../../../shared/api/download";
+import { LinkStats, LinkToggleButton } from "../../../shared/ui/LinkDetails";
 
 function isTextField(element: Element | null): boolean {
   return (
@@ -129,8 +129,8 @@ export function ReverseSharesPage({ header }: ReverseSharesPageProps) {
       { key: "page", icon: <IconExternalLink {...ICON} />, label: t("actions.openPage") },
       { key: "edit", icon: <IconEdit {...ICON} />, label: t("actions.edit") },
       link.isActive
-        ? { key: "toggle", icon: <IconToggleLeft {...ICON} />, label: t("actions.disable") }
-        : { key: "toggle", icon: <IconToggleRight {...ICON} />, label: t("actions.enable") },
+        ? { key: "toggle", icon: <IconPlayerPause {...ICON} />, label: t("actions.disable") }
+        : { key: "toggle", icon: <IconPlayerPlay {...ICON} />, label: t("actions.enable") },
       { type: "divider" as const },
       { key: "delete", icon: <IconTrash {...ICON} />, label: t("actions.delete"), danger: true },
     ],
@@ -472,6 +472,13 @@ function DetailsModal({
   const [removing, setRemoving] = useState<ReceivedFile | null>(null);
   const data = link.data;
   const received = files.data ?? [];
+  // Who sent files: each address or name once, every anonymous upload as one sender.
+  const uploaders = new Set(received.map((file) => file.uploaderEmail ?? file.uploaderName ?? ""))
+    .size;
+  const lastUpload = received.reduce<string | null>(
+    (latest, file) => (latest === null || file.receivedAt > latest ? file.receivedAt : latest),
+    null,
+  );
 
   // Keyboard users land on the link's first action, not on the close (X) button.
   const copyButton = useRef<HTMLButtonElement>(null);
@@ -659,38 +666,46 @@ function DetailsModal({
             >
               {t("actions.edit")}
             </Button>
-            <Button
+            <LinkToggleButton
+              active={data.isActive}
               loading={update.isPending}
-              icon={data.isActive ? <IconToggleLeft {...ICON} /> : <IconToggleRight {...ICON} />}
-              onClick={() => {
+              pauseLabel={t("actions.disable")}
+              resumeLabel={t("actions.enable")}
+              onToggle={() => {
                 update.mutate({ id: data.id, body: { isActive: !data.isActive } });
               }}
-            >
-              {data.isActive ? t("actions.disable") : t("actions.enable")}
-            </Button>
+            />
           </FormActions>
-          <Flex gap={token.margin} wrap>
-            <Card size="small" style={{ flex: "1 1 160px" }}>
-              <Statistic
-                title={t("columns.files")}
-                value={counted(data.fileCount, data.maxFiles)}
-              />
-            </Card>
-            <Card size="small" style={{ flex: "1 1 160px" }}>
-              <Statistic
-                title={t("columns.size")}
-                value={
-                  data.maxTotalBytes === null
-                    ? formatBytes(data.totalBytes, i18n.language)
-                    : `${formatBytes(data.totalBytes, i18n.language)} / ${formatBytes(data.maxTotalBytes, i18n.language)}`
-                }
-              />
-            </Card>
-          </Flex>
-          <Flex vertical gap={token.marginXXS}>
-            <Typography.Text type="secondary">
-              {`${t("detail.created")}: ${formatDateTime(data.createdAt, i18n.language)}`}
-            </Typography.Text>
+          {update.isError ? <ErrorAlert error={update.error} /> : null}
+          <Flex vertical gap={token.marginXS}>
+            <LinkStats
+              stats={[
+                {
+                  key: "files",
+                  label: t("columns.files"),
+                  value: data.fileCount,
+                  limit: data.maxFiles === null ? null : String(data.maxFiles),
+                },
+                {
+                  key: "size",
+                  label: t("detail.totalSize"),
+                  value: formatBytes(data.totalBytes, i18n.language),
+                  limit:
+                    data.maxTotalBytes === null
+                      ? null
+                      : formatBytes(data.maxTotalBytes, i18n.language),
+                },
+                { key: "uploaders", label: t("detail.uploaders"), value: uploaders },
+              ]}
+              meta={[
+                `${t("detail.created")}: ${formatDateTime(data.createdAt, i18n.language)}`,
+                `${t("detail.lastUpload")}: ${
+                  lastUpload === null
+                    ? t("detail.never")
+                    : formatDateTime(lastUpload, i18n.language)
+                }`,
+              ]}
+            />
             {data.description === null ? null : (
               <Typography.Paragraph style={{ marginTop: token.marginXS, marginBottom: 0 }}>
                 <UserText>{data.description}</UserText>

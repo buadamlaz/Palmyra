@@ -63,7 +63,12 @@
       "sent": "Wysłano",
       "failed": "Niepowodzenie",
       "skipped_no_smtp": "Nie wysłano (brak SMTP)"
-    }
+    },
+    "none": "Jeszcze brak",
+    "count_one": "{{count}} adres",
+    "count_few": "{{count}} adresy",
+    "count_many": "{{count}} adresów",
+    "count_other": "{{count}} adresu"
   },
   "search": {
     "submit": "Szukaj"
@@ -90,5 +95,25 @@
     "problems_few": "{{n}} plików nie można wysłać",
     "problems_many": "{{n}} plików nie można wysłać",
     "problems_other": "{{n}} pliku nie można wysłać"
+  },
+  "upload": {
+    "summary": "Ukończono {{done}} z {{total}}",
+    "speed": "{{size}}/s",
+    "eta": "~Pozostało {{time}}",
+    "unsupported": "Ten magazyn nie obsługuje jeszcze przesyłania z przeglądarki",
+    "pause": "Wstrzymaj: {{name}}",
+    "resume": "Wznów: {{name}}",
+    "retry": "Ponów: {{name}}",
+    "cancel": "Anuluj: {{name}}",
+    "state": {
+      "preparing": "Przygotowywanie",
+      "queued": "W kolejce",
+      "retrying": "Utracono połączenie. Ponawianie.",
+      "paused": "Wstrzymano",
+      "done": "Ukończono",
+      "canceled": "Anulowano"
+    },
+    "uploading": "Przesyłanie…",
+    "total": "{{size}} łącznie"
   }
 }

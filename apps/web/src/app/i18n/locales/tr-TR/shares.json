@@ -7,8 +7,8 @@
     "copied": "Link kopyalandı",
     "open": "Ayrıntılar",
     "edit": "Düzenle",
-    "disable": "Devre dışı bırak",
-    "enable": "Etkinleştir",
+    "disable": "Duraklat",
+    "enable": "Aktif et",
     "delete": "Sil",
     "more": "{{name}} için işlemler",
     "retry": "Tekrar dene",
@@ -21,7 +21,8 @@
     "files": "Dosyalar",
     "views": "Görüntüleme",
     "downloads": "İndirme",
-    "actions": "İşlemler"
+    "actions": "İşlemler",
+    "size": "Boyut"
   },
   "search": {
     "label": "Paylaşımlarda ara",
@@ -30,12 +31,12 @@
   "filter": {
     "label": "Göster",
     "all": "Tümü",
-    "active": "Etkin",
+    "active": "Aktif",
     "ended": "Süresi dolanlar"
   },
   "state": {
-    "active": "Etkin",
-    "inactive": "Devre dışı",
+    "active": "Aktif",
+    "inactive": "Duraklatıldı",
     "expired": "Süresi doldu",
     "exhausted": "Sınıra ulaştı",
     "suspended": "Askıya alındı"
@@ -89,7 +90,8 @@
     "advanced": "Gelişmiş seçenekler",
     "recipients": "E-postayla gönder",
     "recipientsHelp": "Paylaşım oluşturulur oluşturulmaz her adrese link gider. Şifre e-postaya yazılmaz.",
-    "recipientsNoSmtp": "Bu sunucuda e-posta yapılandırılmamış."
+    "recipientsNoSmtp": "Bu sunucuda e-posta yapılandırılmamış.",
+    "limits": "Sınırlar"
   },
   "created": {
     "title": "Paylaşım linki oluşturuldu",
@@ -108,7 +110,15 @@
     "lastAccess": "Son açılma",
     "never": "Hiç",
     "items": "Dosyalar",
-    "remove": "{{name}} öğesini paylaşımdan çıkar"
+    "remove": "{{name}} öğesini paylaşımdan çıkar",
+    "totalSize": "Toplam boyut",
+    "download": "İndir",
+    "downloadNamed": "{{name}} dosyasını indir",
+    "downloadAll": "Tümünü indir (ZIP)",
+    "addedAt": "Eklenme",
+    "removeShort": "Paylaşımdan çıkar",
+    "folderFiles_one": "{{count}} dosya",
+    "folderFiles_other": "{{count}} dosya"
   },
   "delete": {
     "title": "Bu paylaşım silinsin mi?",
@@ -122,5 +132,11 @@
     "toFiles": "Dosyalarım'a git",
     "emptyTitle": "Henüz paylaşım yok",
     "emptyText": "Dosyalarım'da dosya seçip bir linkle paylaşın."
+  },
+  "summary": {
+    "never": "Süresiz",
+    "on": "Açık",
+    "off": "Kapalı",
+    "unlimited": "Sınırsız"
   }
 }

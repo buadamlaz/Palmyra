@@ -59,7 +59,10 @@
       "sent": "Verstuurd",
       "failed": "Mislukt",
       "skipped_no_smtp": "Niet verstuurd (geen SMTP)"
-    }
+    },
+    "none": "Nog geen",
+    "count_one": "{{count}} adres",
+    "count_other": "{{count}} adressen"
   },
   "search": {
     "submit": "Zoeken"
@@ -82,5 +85,25 @@
     "summary_other": "{{n}} bestanden · {{size}}",
     "problems_one": "{{n}} bestand kan niet worden verzonden",
     "problems_other": "{{n}} bestanden kunnen niet worden verzonden"
+  },
+  "upload": {
+    "summary": "{{done}} / {{total}} klaar",
+    "speed": "{{size}}/s",
+    "eta": "~Nog {{time}}",
+    "unsupported": "Deze opslag accepteert nog geen uploads vanuit de browser",
+    "pause": "{{name}} pauzeren",
+    "resume": "{{name}} hervatten",
+    "retry": "{{name}} opnieuw proberen",
+    "cancel": "{{name}} annuleren",
+    "state": {
+      "preparing": "Voorbereiden",
+      "queued": "In wachtrij",
+      "retrying": "Verbinding verbroken. Opnieuw proberen.",
+      "paused": "Gepauzeerd",
+      "done": "Voltooid",
+      "canceled": "Geannuleerd"
+    },
+    "uploading": "Bezig met uploaden…",
+    "total": "{{size}} totaal"
   }
 }

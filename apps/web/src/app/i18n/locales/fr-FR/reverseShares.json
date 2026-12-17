@@ -7,8 +7,8 @@
     "open": "Détails",
     "openPage": "Ouvrir la page d’envoi",
     "edit": "Modifier",
-    "disable": "Désactiver",
-    "enable": "Activer",
+    "disable": "Mettre en pause",
+    "enable": "Reprendre",
     "delete": "Supprimer",
     "more": "Actions pour {{name}}",
     "retry": "Réessayer",
@@ -34,7 +34,7 @@
   },
   "state": {
     "active": "Actif",
-    "inactive": "Désactivé",
+    "inactive": "En pause",
     "expired": "Expiré",
     "suspended": "Suspendu"
   },
@@ -165,7 +165,11 @@
     "deleteFile": "Supprimer",
     "deleteNamed": "Supprimer {{name}}",
     "deleteFileTitle": "Supprimer ce fichier ?",
-    "deleteFileText": "{{name}} est supprimé définitivement et ne compte plus dans votre stockage."
+    "deleteFileText": "{{name}} est supprimé définitivement et ne compte plus dans votre stockage.",
+    "totalSize": "Taille totale",
+    "uploaders": "Expéditeurs",
+    "lastUpload": "Dernier envoi",
+    "never": "Pas encore"
   },
   "delete": {
     "title": "Supprimer ce lien de réception ?",

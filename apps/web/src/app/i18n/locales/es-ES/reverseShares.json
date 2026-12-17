@@ -7,8 +7,8 @@
     "open": "Detalles",
     "openPage": "Abrir página de subida",
     "edit": "Editar",
-    "disable": "Desactivar",
-    "enable": "Activar",
+    "disable": "Pausar",
+    "enable": "Reanudar",
     "delete": "Eliminar",
     "more": "Acciones para {{name}}",
     "retry": "Reintentar",
@@ -34,7 +34,7 @@
   },
   "state": {
     "active": "Activo",
-    "inactive": "Desactivado",
+    "inactive": "En pausa",
     "expired": "Caducado",
     "suspended": "Suspendido"
   },
@@ -165,7 +165,11 @@
     "deleteFile": "Eliminar",
     "deleteNamed": "Eliminar {{name}}",
     "deleteFileTitle": "¿Eliminar este archivo?",
-    "deleteFileText": "{{name}} se elimina definitivamente y deja de contar en tu almacenamiento."
+    "deleteFileText": "{{name}} se elimina definitivamente y deja de contar en tu almacenamiento.",
+    "totalSize": "Tamaño total",
+    "uploaders": "Remitentes",
+    "lastUpload": "Última subida",
+    "never": "Todavía no"
   },
   "delete": {
     "title": "¿Eliminar este enlace de recepción?",

@@ -7,8 +7,8 @@
     "open": "פרטים",
     "openPage": "פתיחת דף ההעלאה",
     "edit": "עריכה",
-    "disable": "השבתה",
-    "enable": "הפעלה",
+    "disable": "השהיה",
+    "enable": "חידוש",
     "delete": "מחיקה",
     "more": "פעולות עבור {{name}}",
     "retry": "נסו שוב",
@@ -34,7 +34,7 @@
   },
   "state": {
     "active": "פעיל",
-    "inactive": "מושבת",
+    "inactive": "מושהה",
     "expired": "פג תוקף",
     "suspended": "מושעה"
   },
@@ -165,7 +165,11 @@
     "deleteFile": "מחיקה",
     "deleteNamed": "מחיקת {{name}}",
     "deleteFileTitle": "למחוק את הקובץ?",
-    "deleteFileText": "{{name}} יימחק לצמיתות ולא ייספר עוד במקום האחסון שלכם."
+    "deleteFileText": "{{name}} יימחק לצמיתות ולא ייספר עוד במקום האחסון שלכם.",
+    "totalSize": "גודל כולל",
+    "uploaders": "שולחים",
+    "lastUpload": "העלאה אחרונה",
+    "never": "עדיין לא"
   },
   "delete": {
     "title": "למחוק את קישור הקבלה?",

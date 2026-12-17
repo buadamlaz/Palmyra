@@ -6,15 +6,21 @@ use serde_json::{Map, Value};
 use tokio::time::Instant;
 use utoipa::ToSchema;
 
+use super::address::PublicAddress;
 use super::groups::smtp;
 use super::model::{SmtpSecurity, SmtpSettings};
 use super::snapshot::SettingsHandle;
+use crate::domain::clock::{Clock, SystemClock};
 use crate::domain::email::Email;
 use crate::domain::secret::Secret;
+use crate::features::branding::BrandingService;
+use crate::features::email::render::{MailRenderer, SmtpTestMail};
+use crate::features::email::service::site_logo;
 use crate::features::email::transport::{
-    EmailTransport, FailureReason, OutboundMailbox, OutboundMessage, ProbeFailure, SmtpConfig,
-    SmtpGap, Stage, StageTracker,
+    EmailTransport, FailureReason, InlineImage, OutboundMailbox, OutboundMessage, ProbeFailure,
+    SmtpConfig, SmtpGap, Stage, StageTracker, INLINE_LOGO_SRC,
 };
+use crate::features::settings::model::AppSettings;
 
 pub const TEST_DEADLINE: Duration = Duration::from_secs(20);
 
@@ -222,6 +228,12 @@ const fn gap_field(gap: SmtpGap, unsaved: bool) -> &'static str {
 pub struct SmtpTestService {
     settings: SettingsHandle,
     transport: Arc<dyn EmailTransport>,
+    /// Where the mail's button leads; without it the link is the settings path.
+    address: Option<PublicAddress>,
+    /// Reads an uploaded logo for the mail.
+    branding: Option<BrandingService>,
+    /// The time written into the mail.
+    clock: Arc<dyn Clock>,
 }
 
 impl std::fmt::Debug for SmtpTestService {
@@ -235,7 +247,24 @@ impl SmtpTestService {
         Self {
             settings,
             transport,
+            address: None,
+            branding: None,
+            clock: Arc::new(SystemClock),
         }
+    }
+
+    /// The public address for the mail's link and the logo store, as the
+    /// other mails get them.
+    pub fn with_mail_context(
+        mut self,
+        address: PublicAddress,
+        branding: BrandingService,
+        clock: Arc<dyn Clock>,
+    ) -> Self {
+        self.address = Some(address);
+        self.branding = Some(branding);
+        self.clock = clock;
+        self
     }
 
     pub async fn run(&self, input: SmtpTestInput) -> Result<SmtpTestReport, SmtpTestError> {
@@ -248,7 +277,26 @@ impl SmtpTestService {
         .map_err(|gap| SmtpTestError::Invalid {
             field: gap_field(gap, from_unsaved),
         })?;
-        let message = test_message(&config, input.to, current.app_name());
+        let logo = site_logo(&current, self.branding.as_ref()).await;
+        let action_url = match &self.address {
+            Some(address) => format!(
+                "{}{SMTP_SETTINGS_PATH}",
+                address.effective().as_str().trim_end_matches('/')
+            ),
+            None => SMTP_SETTINGS_PATH.to_owned(),
+        };
+        let sent_at = sent_at(self.clock.as_ref());
+        let message = test_message(
+            &config,
+            input.to,
+            &current,
+            MailFacts {
+                unsaved: from_unsaved,
+                action_url: &action_url,
+                sent_at: &sent_at,
+            },
+            logo,
+        );
         drop(current);
 
         let progress = StageTracker::default();
@@ -281,11 +329,75 @@ fn millis(elapsed: Duration) -> u64 {
     u64::try_from(elapsed.as_millis()).unwrap_or(u64::MAX)
 }
 
-fn test_message(config: &SmtpConfig, to: Email, app_name: &str) -> OutboundMessage {
-    let subject = format!("{app_name} SMTP test");
-    let text =
-        format!("This is a test message from {app_name}. Your SMTP settings can deliver e-mail.");
-    let html = format!("<p>{}</p>", escape(&text));
+/// The admin page the test mail links to.
+const SMTP_SETTINGS_PATH: &str = "/admin/smtp";
+
+/// `2026-12-17 10:42:05 UTC`.
+fn sent_at(clock: &dyn Clock) -> String {
+    let now = clock.now();
+    format!(
+        "{:04}-{:02}-{:02} {:02}:{:02}:{:02} UTC",
+        now.year(),
+        u8::from(now.month()),
+        now.day(),
+        now.hour(),
+        now.minute(),
+        now.second()
+    )
+}
+
+/// The test mail in the shared mail design, in the site's default language,
+/// with the settings it was sent with. The password is never part of it.
+/// What the mail says beyond the settings themselves.
+struct MailFacts<'a> {
+    unsaved: bool,
+    action_url: &'a str,
+    sent_at: &'a str,
+}
+
+fn test_message(
+    config: &SmtpConfig,
+    to: Email,
+    settings: &AppSettings,
+    facts: MailFacts<'_>,
+    logo: Option<InlineImage>,
+) -> OutboundMessage {
+    let app_name = settings.app_name();
+    let sender = match &config.from_name {
+        Some(name) => format!("{name} <{}>", config.from_email.as_str()),
+        None => config.from_email.as_str().to_owned(),
+    };
+    let rendered = MailRenderer::new().render_smtp_test(&SmtpTestMail {
+        locale: settings.default_locale(),
+        app_name,
+        logo_url: logo.as_ref().map(|_| INLINE_LOGO_SRC),
+        action_url: facts.action_url,
+        host: &config.host,
+        port: config.port,
+        security: config.security.as_str(),
+        username: if config.no_auth {
+            None
+        } else {
+            config.username.as_deref()
+        },
+        allow_self_signed_certificate: config.allow_self_signed_certificate,
+        sender: &sender,
+        recipient: to.as_str(),
+        unsaved: facts.unsaved,
+        sent_at: facts.sent_at,
+    });
+    let (subject, html, text, inline_logo) = match rendered {
+        Ok(mail) => (mail.subject, mail.html, mail.text, logo),
+        // Not expected: the templates are tested for every language. The
+        // test still reaches the server, as a plain message.
+        Err(_) => {
+            let text = format!(
+                "This is a test message from {app_name}. Your SMTP settings can deliver e-mail."
+            );
+            let html = format!("<p>{}</p>", escape(&text));
+            (format!("{app_name} SMTP test"), html, text, None)
+        }
+    };
     OutboundMessage {
         from: OutboundMailbox {
             name: config.from_name.clone(),
@@ -298,7 +410,7 @@ fn test_message(config: &SmtpConfig, to: Email, app_name: &str) -> OutboundMessa
         subject,
         html,
         text,
-        inline_logo: None,
+        inline_logo,
     }
 }
 

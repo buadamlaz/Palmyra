@@ -1,0 +1,20 @@
+{% extends "layout.html.j2" %}
+{% block subject %}{% include "frag." ~ locale ~ ".smtp_test.subject" %}{% endblock %}
+{% block icon %}&#9993;&#65039;{% endblock %}
+{% block heading %}{% include "frag." ~ locale ~ ".smtp_test.subject" %}{% endblock %}
+{% block content %}<p class="muted" style="margin:0 0 4px 0; font-size:15px; line-height:24px; color:#6a6a73;">{% include "frag." ~ locale ~ ".smtp_test.body" %}</p>
+<p class="text" style="margin:24px 0 8px 0; font-size:13px; line-height:20px; font-weight:600; color:#09090b;">{% include "frag." ~ locale ~ ".smtp_test.details" %}</p>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" class="box" style="background-color:#f4f4f5; border-radius:8px;">
+<tr>
+<td style="padding:14px 16px;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace; font-size:12px; line-height:20px;">
+{% for row in details %}<tr>
+<td class="muted" valign="top" style="padding:2px 12px 2px 0; width:120px; color:#6a6a73; white-space:nowrap;">{% include "frag." ~ locale ~ ".smtp_test." ~ row.label %}</td>
+<td class="text" valign="top" style="padding:2px 0; color:#09090b; word-break:break-all;">{% if row.key %}{% include "frag." ~ locale ~ ".smtp_test." ~ row.key %}{% else %}<span dir="ltr">{{ row.value }}</span>{% endif %}</td>
+</tr>
+{% endfor %}</table>
+</td>
+</tr>
+</table>{% endblock %}
+{% block action %}{% include "frag." ~ locale ~ ".smtp_test.action" %}{% endblock %}
+{% block notes %}<p class="muted" style="margin:16px 0 0 0; font-size:13px; line-height:20px; color:#6a6a73;">{% include "frag." ~ locale ~ ".smtp_test.note" %}</p>{% endblock %}

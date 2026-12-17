@@ -65,6 +65,10 @@ const HTML_TEMPLATES: &[(&str, &str)] = &[
         "reverse_share_invite.html.j2",
         include_str!("../../../templates/email/reverse_share_invite.html.j2"),
     ),
+    (
+        "smtp_test.html.j2",
+        include_str!("../../../templates/email/smtp_test.html.j2"),
+    ),
 ];
 
 const TEXT_TEMPLATES: &[(&str, &str)] = &[
@@ -95,6 +99,10 @@ const TEXT_TEMPLATES: &[(&str, &str)] = &[
     (
         "reverse_share_invite.txt.j2",
         include_str!("../../../templates/email/reverse_share_invite.txt.j2"),
+    ),
+    (
+        "smtp_test.txt.j2",
+        include_str!("../../../templates/email/smtp_test.txt.j2"),
     ),
 ];
 
@@ -176,6 +184,132 @@ impl MailRenderer {
             html,
             text,
         })
+    }
+}
+
+impl MailRenderer {
+    /// The SMTP test message: the shared layout with the settings it used.
+    pub fn render_smtp_test(&self, mail: &SmtpTestMail<'_>) -> Result<RenderedMail, RenderError> {
+        let inner = self.inner()?;
+        let context = SmtpTestContext::build(mail);
+        let html = inner
+            .html
+            .get_template("smtp_test.html.j2")?
+            .render(Serde(&context))?;
+        let text = inner
+            .text
+            .get_template("smtp_test.txt.j2")?
+            .render(Serde(&context))?;
+        let subject = inner
+            .text
+            .get_template(&format!("frag.{}.smtp_test.subject", mail.locale.as_str()))?
+            .render(Serde(&context))?;
+        Ok(RenderedMail {
+            subject: sanitize_subject(&subject),
+            html,
+            text,
+        })
+    }
+}
+
+/// What the SMTP test message reports. Never a password.
+pub struct SmtpTestMail<'a> {
+    pub locale: LocaleCode,
+    pub app_name: &'a str,
+    pub logo_url: Option<&'a str>,
+    pub action_url: &'a str,
+    pub host: &'a str,
+    pub port: u16,
+    /// `starttls`, `implicit` or `none`.
+    pub security: &'a str,
+    /// `None` when the server is used without signing in.
+    pub username: Option<&'a str>,
+    pub allow_self_signed_certificate: bool,
+    pub sender: &'a str,
+    pub recipient: &'a str,
+    /// The values came from the form, not the saved settings.
+    pub unsaved: bool,
+    pub sent_at: &'a str,
+}
+
+#[derive(Serialize)]
+struct DetailRow {
+    /// The label fragment, `smtp_test.<label>`.
+    label: &'static str,
+    /// A value fragment, `smtp_test.<key>`, shown instead of `value`.
+    key: Option<&'static str>,
+    value: String,
+}
+
+impl DetailRow {
+    fn text(label: &'static str, value: String) -> Self {
+        Self {
+            label,
+            key: None,
+            value,
+        }
+    }
+
+    const fn word(label: &'static str, key: &'static str) -> Self {
+        Self {
+            label,
+            key: Some(key),
+            value: String::new(),
+        }
+    }
+}
+
+#[derive(Serialize)]
+struct SmtpTestContext {
+    locale: String,
+    text_direction: &'static str,
+    app_name: String,
+    logo_url: Option<String>,
+    recipient_name: String,
+    action_url: String,
+    details: Vec<DetailRow>,
+}
+
+impl SmtpTestContext {
+    fn build(mail: &SmtpTestMail<'_>) -> Self {
+        let security = match mail.security {
+            "starttls" => DetailRow::text("security", "STARTTLS".to_owned()),
+            "implicit" => DetailRow::text("security", "SSL/TLS".to_owned()),
+            _ => DetailRow::word("security", "none"),
+        };
+        let mut details = vec![
+            DetailRow::text("server", format!("{}:{}", mail.host, mail.port)),
+            security,
+        ];
+        if mail.security != "none" {
+            details.push(DetailRow::word(
+                "certificate",
+                if mail.allow_self_signed_certificate {
+                    "cert_self_signed"
+                } else {
+                    "cert_verified"
+                },
+            ));
+        }
+        details.push(match mail.username {
+            Some(user) => DetailRow::text("auth", user.to_owned()),
+            None => DetailRow::word("auth", "none"),
+        });
+        details.extend([
+            DetailRow::text("sender", mail.sender.to_owned()),
+            DetailRow::text("recipient", mail.recipient.to_owned()),
+            DetailRow::word("source", if mail.unsaved { "unsaved" } else { "saved" }),
+            DetailRow::text("sent_at", mail.sent_at.to_owned()),
+        ]);
+        Self {
+            locale: mail.locale.as_str().to_owned(),
+            text_direction: text_direction(mail.locale),
+            app_name: DisplayText::new(mail.app_name).as_str().to_owned(),
+            logo_url: mail.logo_url.map(ToOwned::to_owned),
+            recipient_name: String::new(),
+            action_url: mail.action_url.to_owned(),
+            details,
+        }
     }
 }
 
@@ -837,6 +971,55 @@ mod tests {
                 assert!(!rendered.text.is_empty());
             }
         }
+    }
+
+    fn smtp_test_mail(locale: LocaleCode, username: Option<&str>) -> RenderedMail {
+        MailRenderer::new()
+            .render_smtp_test(&SmtpTestMail {
+                locale,
+                app_name: "Palmyra",
+                logo_url: Some("cid:brand-logo"),
+                action_url: "https://palmyra.example/admin/smtp",
+                host: "mail.example.test",
+                port: 587,
+                security: "starttls",
+                username,
+                allow_self_signed_certificate: false,
+                sender: "Palmyra <palmyra@example.test>",
+                recipient: "ada@example.test",
+                unsaved: true,
+                sent_at: "2026-12-17 10:42:05 UTC",
+            })
+            .unwrap()
+    }
+
+    #[test]
+    fn unit_smtp_test_mail_renders_in_every_locale_with_its_settings() {
+        for locale in LocaleCode::ALL {
+            let mail = smtp_test_mail(*locale, Some("mailer"));
+            assert!(!mail.subject.is_empty(), "{locale:?}");
+            assert!(mail.html.contains("<!doctype html>"), "{locale:?}");
+            assert!(mail.html.contains("cid:brand-logo"), "{locale:?}");
+            for part in [&mail.html, &mail.text] {
+                assert!(part.contains("mail.example.test:587"), "{locale:?}");
+                assert!(part.contains("STARTTLS"), "{locale:?}");
+                assert!(part.contains("mailer"), "{locale:?}");
+                assert!(part.contains("ada@example.test"), "{locale:?}");
+                assert!(part.contains("2026-12-17 10:42:05 UTC"), "{locale:?}");
+            }
+            assert!(
+                mail.text.contains("https://palmyra.example/admin/smtp"),
+                "{locale:?}"
+            );
+            assert!(
+                anchors(&mail.html).contains(&"https://palmyra.example/admin/smtp".to_owned()),
+                "{locale:?}"
+            );
+        }
+        let en = smtp_test_mail(LocaleCode::EnUs, None);
+        assert_eq!(en.subject, "Palmyra SMTP test");
+        assert!(en.text.contains("Sign-in: None"), "{}", en.text);
+        assert!(en.html.contains("&lt;palmyra@example.test&gt;"));
     }
 
     fn link_mail(params: MailParams, locale: LocaleCode) -> RenderedMail {

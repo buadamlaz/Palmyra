@@ -78,9 +78,6 @@
     },
     "send": "送信",
     "sendCount_other": "{{n}} ファイルを送信",
-    "progress": {
-      "title": "アップロード中: {{sent}} / {{total}}"
-    },
     "done": {
       "title": "ファイルを送信しました",
       "partial": "一部のファイルを送信できませんでした",

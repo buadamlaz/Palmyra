@@ -78,9 +78,6 @@
     },
     "send": "보내기",
     "sendCount_other": "파일 {{n}}개 보내기",
-    "progress": {
-      "title": "업로드 중: {{sent}} / {{total}}"
-    },
     "done": {
       "title": "파일을 보냈습니다",
       "partial": "일부 파일을 보내지 못했습니다",

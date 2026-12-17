@@ -7,8 +7,8 @@
     "open": "詳細",
     "openPage": "アップロードページを開く",
     "edit": "編集",
-    "disable": "無効にする",
-    "enable": "有効にする",
+    "disable": "一時停止",
+    "enable": "再開",
     "delete": "削除",
     "more": "{{name}} の操作",
     "retry": "再試行",
@@ -34,7 +34,7 @@
   },
   "state": {
     "active": "有効",
-    "inactive": "無効",
+    "inactive": "一時停止中",
     "expired": "期限切れ",
     "suspended": "停止中"
   },
@@ -161,7 +161,11 @@
     "deleteFile": "削除",
     "deleteNamed": "{{name}} を削除",
     "deleteFileTitle": "このファイルを削除しますか？",
-    "deleteFileText": "{{name}} は完全に削除され、ストレージ容量にも含まれなくなります。"
+    "deleteFileText": "{{name}} は完全に削除され、ストレージ容量にも含まれなくなります。",
+    "totalSize": "合計サイズ",
+    "uploaders": "送信者",
+    "lastUpload": "最終アップロード",
+    "never": "まだありません"
   },
   "delete": {
     "title": "この受け取りリンクを削除しますか？",

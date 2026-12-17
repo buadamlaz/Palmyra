@@ -93,7 +93,7 @@ Create a container from `ghcr.io/buadamlaz/palmyra:latest` and set:
   installation, instead of running without your files. See
   [Files directory](#files-directory).
 - Images are published for `amd64` and `arm64`. Tags: `latest` (newest
-  release), `0.6` (newest 0.6.x), `0.6.0` (exactly that release).
+  release), `0.6` (newest 0.6.x), `0.6.1` (exactly that release).
 
 ## First-run setup
 
@@ -440,7 +440,9 @@ Outgoing email for invites, password resets, link emails and security notices.
 | The server doesn't require authentication | off | For a relay on your network. |
 | Allow a self-signed certificate | off | Only for servers you control. |
 
-Use the test button to send a test email before relying on it.
+Use the test button to send a test email before relying on it. The test email
+lists the settings it was sent with (server, security, sign-in name, sender);
+the password is never part of it.
 
 ### Identity providers
 

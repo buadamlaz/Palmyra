@@ -7,8 +7,8 @@
     "open": "Dettagli",
     "openPage": "Apri pagina di caricamento",
     "edit": "Modifica",
-    "disable": "Disattiva",
-    "enable": "Attiva",
+    "disable": "Metti in pausa",
+    "enable": "Riprendi",
     "delete": "Elimina",
     "more": "Azioni per {{name}}",
     "retry": "Riprova",
@@ -34,7 +34,7 @@
   },
   "state": {
     "active": "Attivo",
-    "inactive": "Disattivato",
+    "inactive": "In pausa",
     "expired": "Scaduto",
     "suspended": "Sospeso"
   },
@@ -165,7 +165,11 @@
     "deleteFile": "Elimina",
     "deleteNamed": "Elimina {{name}}",
     "deleteFileTitle": "Eliminare questo file?",
-    "deleteFileText": "{{name}} viene eliminato definitivamente e non conta più sul tuo spazio."
+    "deleteFileText": "{{name}} viene eliminato definitivamente e non conta più sul tuo spazio.",
+    "totalSize": "Dimensione totale",
+    "uploaders": "Mittenti",
+    "lastUpload": "Ultimo caricamento",
+    "never": "Non ancora"
   },
   "delete": {
     "title": "Eliminare questo link di ricezione?",

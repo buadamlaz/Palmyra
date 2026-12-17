@@ -7,8 +7,8 @@
     "copied": "Link copiado",
     "open": "Detalhes",
     "edit": "Editar",
-    "disable": "Desativar",
-    "enable": "Ativar",
+    "disable": "Pausar",
+    "enable": "Retomar",
     "delete": "Excluir",
     "more": "Ações de {{name}}",
     "retry": "Tentar novamente",
@@ -21,7 +21,8 @@
     "files": "Arquivos",
     "views": "Visualizações",
     "downloads": "Downloads",
-    "actions": "Ações"
+    "actions": "Ações",
+    "size": "Tamanho"
   },
   "search": {
     "label": "Pesquisar compartilhamentos",
@@ -35,7 +36,7 @@
   },
   "state": {
     "active": "Ativo",
-    "inactive": "Desativado",
+    "inactive": "Pausado",
     "expired": "Expirado",
     "exhausted": "Limite atingido",
     "suspended": "Suspenso"
@@ -90,7 +91,8 @@
     "advanced": "Opções avançadas",
     "recipients": "Enviar por e-mail",
     "recipientsHelp": "Cada endereço recebe o link assim que o compartilhamento é criado. A senha nunca é incluída.",
-    "recipientsNoSmtp": "O e-mail não está configurado neste servidor."
+    "recipientsNoSmtp": "O e-mail não está configurado neste servidor.",
+    "limits": "Limites"
   },
   "created": {
     "title": "Link de compartilhamento",
@@ -110,7 +112,16 @@
     "lastAccess": "Último acesso",
     "never": "Nunca",
     "items": "Arquivos",
-    "remove": "Remover {{name}} do compartilhamento"
+    "remove": "Remover {{name}} do compartilhamento",
+    "totalSize": "Tamanho total",
+    "download": "Baixar",
+    "downloadNamed": "Baixar {{name}}",
+    "downloadAll": "Baixar tudo (ZIP)",
+    "addedAt": "Adicionado",
+    "removeShort": "Remover do compartilhamento",
+    "folderFiles_one": "{{count}} arquivo",
+    "folderFiles_many": "{{count}} arquivos",
+    "folderFiles_other": "{{count}} arquivos"
   },
   "delete": {
     "title": "Excluir este compartilhamento?",
@@ -124,5 +135,11 @@
     "toFiles": "Ir para Meus arquivos",
     "emptyTitle": "Nenhum compartilhamento ainda",
     "emptyText": "Selecione arquivos em Meus arquivos e compartilhe com um link."
+  },
+  "summary": {
+    "never": "Sem expiração",
+    "on": "Ativado",
+    "off": "Desativado",
+    "unlimited": "Ilimitado"
   }
 }
