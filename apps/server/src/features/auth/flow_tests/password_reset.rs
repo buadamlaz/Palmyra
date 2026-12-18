@@ -521,7 +521,7 @@ async fn regression_R037_password_reset_link_host_from_base_url() {
         assert_eq!(token.len(), 43);
         let link = format!("{LINK_PREFIX}{token}");
         assert!(message.text.contains(&link), "{}", message.text);
-        let html = message.html.replace("&#x2f;", "/").replace("&#47;", "/");
+        let html = &message.html;
         assert!(html.contains(&link), "{html}");
         assert!(!message.text.contains("?token="));
         for text in [&message.text, &message.html, &message.subject] {

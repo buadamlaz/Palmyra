@@ -30,6 +30,8 @@
     "linkMailInstanceHourly": "This server has sent its hourly maximum of link emails. Try again later.",
     "linkMailDisabled": "Sending links by email is turned off on this server.",
     "securityCheckFailed": "Palmyra couldn't verify this request. Reload the page and try again.",
+    "captchaFailed": "The bot check wasn't passed. Reload the page and try again.",
+    "captchaUnavailable": "The bot check service can't be reached right now. Try again shortly.",
     "idempotencyConflict": "This request was already submitted with different details. Reload the page and try again.",
     "requestInProgress": "This request is still being processed. Wait a moment before trying again.",
     "batchTooLarge": "Too many items were selected at once. Select fewer items and try again.",

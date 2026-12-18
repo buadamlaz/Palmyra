@@ -634,6 +634,35 @@
         "trustedDevicesEnabled": "允许在信任的设备上跳过第二因素验证。"
       }
     },
+    "captcha": {
+      "title": "机器人防护",
+      "description": "要求访客在提交表单前证明自己不是机器人。",
+      "off": "关闭",
+      "needsDomain": "仅适用于公共域名。请先在“常规”的“{{section}}”中填写。",
+      "secretKept": "已保存密钥。留空则保持不变。",
+      "active": "已启用",
+      "inactive": "尚未启用",
+      "activeHint": "所选表单会要求进行机器人验证。",
+      "inactiveHint": "请完成一次下方的验证以测试密钥。之后表单才会要求验证。",
+      "openPublic": "请通过 {{url}} 打开 Palmyra 进行操作。",
+      "groups": {
+        "forms": "表单",
+        "status": "状态"
+      },
+      "fields": {
+        "provider": "服务",
+        "siteKey": "站点密钥",
+        "secretKey": "私密密钥",
+        "login": "登录",
+        "passwordReset": "忘记密码",
+        "receive": "向接收链接上传文件",
+        "sharePassword": "共享密码"
+      },
+      "hints": {
+        "turnstile": "在 Cloudflare 控制台中创建 Managed 模式的小组件，并复制两个密钥。",
+        "recaptcha": "在 Google reCAPTCHA 控制台中创建 v2“我不是机器人”复选框类型的密钥。"
+      }
+    },
     "quotas": {
       "title": "配额",
       "description": "存储和上传限制。无限制不同于零。",
@@ -690,6 +719,8 @@
       "siteDescription": "描述",
       "verification": "Google 验证码",
       "verificationHint": "可选。只填写 Search Console HTML 标记中的代码，不要填写整个标记。",
+      "analytics": "Google Analytics 衡量 ID",
+      "analyticsHint": "可选。以 G- 开头。仅统计对首页的访问。",
       "search": "搜索引擎",
       "page": "页面",
       "index": "在搜索中显示",

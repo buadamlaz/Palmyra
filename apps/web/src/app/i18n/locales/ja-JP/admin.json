@@ -634,6 +634,35 @@
         "trustedDevicesEnabled": "信頼するデバイスで第 2 要素を省略できるようにします。"
       }
     },
+    "captcha": {
+      "title": "ボット対策",
+      "description": "フォームの送信前に、訪問者がボットではないことを確認します。",
+      "off": "オフ",
+      "needsDomain": "公開ドメインでのみ動作します。先に全般の「{{section}}」で設定してください。",
+      "secretKept": "キーは保存済みです。変更しない場合は空のままにしてください。",
+      "active": "有効",
+      "inactive": "まだ有効ではありません",
+      "activeHint": "選択したフォームでボット確認が求められます。",
+      "inactiveHint": "下の確認を一度完了してキーをテストしてください。フォームで確認が求められるのはその後です。",
+      "openPublic": "{{url}} で Palmyra を開いて行ってください。",
+      "groups": {
+        "forms": "フォーム",
+        "status": "状態"
+      },
+      "fields": {
+        "provider": "サービス",
+        "siteKey": "サイトキー",
+        "secretKey": "シークレットキー",
+        "login": "サインイン",
+        "passwordReset": "パスワードを忘れた場合",
+        "receive": "受信リンクへのアップロード",
+        "sharePassword": "共有のパスワード"
+      },
+      "hints": {
+        "turnstile": "Cloudflare ダッシュボードで Managed モードのウィジェットを作成し、両方のキーをコピーしてください。",
+        "recaptcha": "Google reCAPTCHA コンソールで v2「私はロボットではありません」チェックボックス型のキーを作成してください。"
+      }
+    },
     "quotas": {
       "title": "上限",
       "description": "ストレージとアップロードの上限です。無制限と 0 は別物です。",
@@ -690,6 +719,8 @@
       "siteDescription": "説明",
       "verification": "Google 確認コード",
       "verificationHint": "任意。Search Console の HTML タグ全体ではなく、コードだけを入力してください。",
+      "analytics": "Google アナリティクスの測定 ID",
+      "analyticsHint": "任意。G- で始まります。ホームページへのアクセスのみが集計されます。",
       "search": "検索エンジン",
       "page": "ページ",
       "index": "検索に表示",

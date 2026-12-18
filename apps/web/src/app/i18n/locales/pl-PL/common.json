@@ -115,5 +115,10 @@
     },
     "uploading": "Przesyłanie…",
     "total": "{{size}} łącznie"
+  },
+  "captcha": {
+    "label": "Ochrona przed botami",
+    "required": "Ukończ weryfikację antybotową.",
+    "unavailable": "Nie udało się wczytać weryfikacji antybotowej. Sprawdź połączenie lub blokadę reklam i odśwież stronę."
   }
 }

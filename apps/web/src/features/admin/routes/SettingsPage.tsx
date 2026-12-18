@@ -29,6 +29,7 @@ import { ProvidersGlobalToggle } from "../components/ProvidersGlobalToggle";
 import { PublicLinkSettingsForm } from "../components/PublicLinkSettingsForm";
 import { QuotaSettingsForm } from "../components/QuotaSettingsForm";
 import { Section } from "../components/Section";
+import { CaptchaSettingsForm } from "../components/CaptchaSettingsForm";
 import { SecuritySettingsForm } from "../components/SecuritySettingsForm";
 import { SeoSettingsForm } from "../components/SeoSettingsForm";
 import { SettingsGroup } from "../components/SettingsGroup";
@@ -335,6 +336,14 @@ export function AdminSettingsPage({ locales }: AdminSettingsPageProps) {
             testId="settings-security"
           >
             {(settings) => <SecuritySettingsForm settings={settings} />}
+          </SettingsLoader>
+          <SettingsLoader
+            group="captcha"
+            title={t("settings.captcha.title")}
+            description={t("settings.captcha.description")}
+            testId="settings-captcha"
+          >
+            {(settings) => <CaptchaSettingsForm settings={settings} />}
           </SettingsLoader>
           <SettingsLoader
             group="public-links"

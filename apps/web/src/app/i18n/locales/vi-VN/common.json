@@ -100,5 +100,10 @@
     },
     "uploading": "Đang tải lên…",
     "total": "Tổng {{size}}"
+  },
+  "captcha": {
+    "label": "Chống bot",
+    "required": "Hãy hoàn tất bước kiểm tra bot.",
+    "unavailable": "Không thể tải bước kiểm tra bot. Hãy kiểm tra kết nối hoặc trình chặn quảng cáo rồi tải lại trang."
   }
 }

@@ -6,6 +6,7 @@ use serde_json::Value;
 use utoipa::ToSchema;
 
 use super::address::{display, PublicAddress};
+use super::groups::captcha::{self, CaptchaSettings};
 use super::groups::general::GeneralSettings;
 use super::groups::network::{NetworkSettings, NetworkValues, LAN_HOSTNAMES_KEY, PUBLIC_URL_KEY};
 use super::groups::public_links::PublicLinkSettings;
@@ -54,6 +55,7 @@ pub struct AdminSettings {
     /// and restored with `DELETE` on the same path.
     pub branding: AdminBranding,
     pub seo: SeoSettings,
+    pub captcha: CaptchaSettings,
 }
 
 #[derive(Debug)]
@@ -220,6 +222,7 @@ impl AdminSettingsService {
             network: self.network_of(settings),
             branding: AdminBranding::from(settings),
             seo: SeoSettings::from(settings),
+            captcha: self.captcha_of(settings),
         }
     }
 
@@ -259,6 +262,15 @@ impl AdminSettingsService {
 
     pub fn seo(&self) -> SeoSettings {
         SeoSettings::from(self.settings.current().as_ref())
+    }
+
+    pub fn captcha(&self) -> CaptchaSettings {
+        self.captcha_of(self.settings.current().as_ref())
+    }
+
+    fn captcha_of(&self, settings: &AppSettings) -> CaptchaSettings {
+        let origin = self.address.public_domain().map(|url| display(&url));
+        CaptchaSettings::new(settings, origin)
     }
 
     pub fn quotas(&self) -> QuotaSettings {
@@ -301,7 +313,18 @@ impl AdminSettingsService {
                     return Ok(());
                 }
                 if group == SettingsGroup::Smtp {
-                    check_smtp_usable(&rows, &keys, &effective)?;
+                    check_smtp_usable(&resulting(&rows, &keys, &effective)?)?;
+                }
+                if group == SettingsGroup::Captcha {
+                    let has_domain = self.address.public_domain().is_some();
+                    check_captcha_usable(&resulting(&rows, &keys, &effective)?, has_domain)?;
+                    if effective.iter().any(|transition| {
+                        captcha::CHECKED_KEYS.contains(&transition.change.field.key)
+                    }) {
+                        self.settings
+                            .clear_setting(tx, captcha::VERIFIED_KEY)
+                            .await?;
+                    }
                 }
                 if group == SettingsGroup::Network {
                     self.check_network(&current, &effective)?;
@@ -322,6 +345,64 @@ impl AdminSettingsService {
                 for transition in &effective {
                     self.apply(tx, group, transition, &applied).await?;
                 }
+                Ok::<(), AdminSettingsError>(())
+            })
+            .await
+    }
+
+    /// Switches the bot check on after its saved keys passed one. Refused
+    /// when the keys were changed while the check ran.
+    pub async fn activate_captcha(
+        &self,
+        checked: &model::CaptchaSettings,
+        admin: &AuthenticatedPrincipal,
+        client: &ClientMetadata,
+    ) -> Result<(), AdminSettingsError> {
+        let admin_id = admin.user_id.to_string();
+        let at = Timestamp::try_from(self.clock.now())?;
+        self.settings
+            .update_group("settings.captcha.activate", async |tx| {
+                let rows = repo::load_all_in_tx(tx).await?;
+                let current = snapshot::build(&rows, &self.settings.keys())?.captcha;
+                let unchanged = current.provider == checked.provider
+                    && current.site_key == checked.site_key
+                    && current.secret_key == checked.secret_key;
+                if !unchanged {
+                    return Err(PatchError::Invalid { field: "secretKey" }.into());
+                }
+                if current.verified {
+                    return Ok(());
+                }
+                self.settings
+                    .write_setting(
+                        tx,
+                        captcha::VERIFIED_KEY,
+                        SettingValueInput::Boolean(true),
+                        Some(&admin_id),
+                    )
+                    .await?;
+                let key = SettingKey::new(captcha::VERIFIED_KEY).ok_or_else(|| {
+                    SettingsError::UnknownKey {
+                        key: captcha::VERIFIED_KEY.to_owned(),
+                    }
+                })?;
+                let event = AuditEvent::new(
+                    actions::security_policy_changed(
+                        &key,
+                        &Stored::Flag(false).audit(),
+                        &Stored::Flag(true).audit(),
+                    ),
+                    Actor::user(&admin_id, &admin.username),
+                    Outcome::Success,
+                    at,
+                )
+                .with_target(
+                    Target::new(TargetType::Setting)
+                        .id(captcha::VERIFIED_KEY)
+                        .label("active"),
+                )
+                .with_client(client.clone());
+                self.audit.record_in_tx(tx, &event).await?;
                 Ok::<(), AdminSettingsError>(())
             })
             .await
@@ -439,7 +520,10 @@ impl<'a> Transition<'a> {
         current: &AppSettings,
     ) -> Option<Self> {
         if matches!(change.field.kind, Kind::Secret(_)) {
-            let secret_was_set = current.smtp.password.is_some();
+            let secret_was_set = match change.field.key {
+                captcha::SECRET_KEY_KEY => current.captcha.secret_key.is_some(),
+                _ => current.smtp.password.is_some(),
+            };
             return (secret_was_set || change.requested != Stored::Null).then_some(Self {
                 change,
                 from: Stored::Null,
@@ -455,11 +539,12 @@ impl<'a> Transition<'a> {
     }
 }
 
-fn check_smtp_usable(
+/// The settings as they will be once the changes are written.
+fn resulting(
     rows: &[repo::SettingRow],
     keys: &KeyRing,
     effective: &[Transition<'_>],
-) -> Result<(), AdminSettingsError> {
+) -> Result<AppSettings, AdminSettingsError> {
     let mut resulting = snapshot::build(rows, keys)?;
     for transition in effective {
         let key = transition.change.field.key;
@@ -467,13 +552,36 @@ fn check_smtp_usable(
             key: key.to_owned(),
         })?;
         match transition.change.stored() {
-            Stored::Secret(secret) => model::apply_secret(&mut resulting, spec, secret)?,
+            Stored::Secret(secret) => model::apply_secret(&mut resulting, spec, Some(secret))?,
             Stored::Null if matches!(transition.change.field.kind, Kind::Secret(_)) => {
-                resulting.smtp.password = None;
+                model::apply_secret(&mut resulting, spec, None)?;
             }
             stored => model::apply_value(&mut resulting, spec, &stored.json())?,
         }
     }
+    Ok(resulting)
+}
+
+fn check_captcha_usable(
+    resulting: &AppSettings,
+    has_domain: bool,
+) -> Result<(), AdminSettingsError> {
+    let captcha = &resulting.captcha;
+    let missing = if captcha.provider.provider().is_none() {
+        return Ok(());
+    } else if !has_domain {
+        return Err(PatchError::Invalid { field: "provider" }.into());
+    } else if captcha.site_key.is_none() {
+        "siteKey"
+    } else if captcha.secret_key.is_none() {
+        "secretKey"
+    } else {
+        return Ok(());
+    };
+    Err(PatchError::Incomplete { field: missing }.into())
+}
+
+fn check_smtp_usable(resulting: &AppSettings) -> Result<(), AdminSettingsError> {
     match SmtpConfig::gap(&resulting.smtp) {
         Some(gap) if resulting.smtp.enabled => {
             Err(PatchError::Incomplete { field: gap.field() }.into())
@@ -504,6 +612,14 @@ fn audit_spec(
             Stored::Flag(to),
         ) => actions::mandatory_2fa_policy_changed(*from, *to),
         (SettingsGroup::Security, ..) => {
+            actions::security_policy_changed(key, &from.audit(), &to.audit())
+        }
+        (SettingsGroup::Captcha, captcha::SECRET_KEY_KEY, ..) => actions::setting_changed(
+            key,
+            presence(transition.secret_was_set),
+            presence(matches!(to, Stored::Secret(_))),
+        ),
+        (SettingsGroup::Captcha, ..) => {
             actions::security_policy_changed(key, &from.audit(), &to.audit())
         }
         (SettingsGroup::Smtp, PASSWORD_KEY, ..) => actions::smtp_credential_changed(

@@ -3,12 +3,14 @@ use std::fmt;
 use std::io;
 use std::ops::Range;
 
-use minijinja::value::Serde;
-use minijinja::{AutoEscape, Environment, UndefinedBehavior};
+use minijinja::value::{Serde, Value};
+use minijinja::{AutoEscape, Environment, Output, State, UndefinedBehavior};
 use serde::Serialize;
 
 use super::headers::CspNonce;
 use crate::config::PublicBaseUrl;
+use crate::features::settings::model::CaptchaProvider;
+use crate::infra::markup::write_escaped;
 
 const HEAD_TEMPLATE_NAME: &str = "shell/head.html.j2";
 const HEAD_TEMPLATE_SOURCE: &str = include_str!("../../../templates/shell/head.html.j2");
@@ -61,6 +63,10 @@ pub struct ShellPage {
     pub image: Option<String>,
     /// The Google site verification code.
     pub verification: Option<String>,
+    /// The Google Analytics measurement ID, where visits are counted.
+    pub analytics: Option<String>,
+    /// The bot check whose widget the page may load.
+    pub captcha: Option<CaptchaProvider>,
     #[serde(skip)]
     pub robots: Robots,
 }
@@ -77,6 +83,8 @@ impl ShellPage {
             url: None,
             image: None,
             verification: None,
+            analytics: None,
+            captcha: None,
             robots: Robots::CLOSED,
         }
     }
@@ -184,10 +192,22 @@ fn head_environment(source: &str) -> Result<Environment<'_>, ShellInitError> {
     let mut environment = Environment::empty();
     environment.set_auto_escape_callback(|_| AutoEscape::Html);
     environment.set_undefined_behavior(UndefinedBehavior::Strict);
+    environment.set_formatter(escape_markup);
     environment
         .add_template(HEAD_TEMPLATE_NAME, source)
         .map_err(ShellInitError::Template)?;
     Ok(environment)
+}
+
+fn escape_markup(
+    out: &mut Output<'_>,
+    state: &mut State<'_, '_>,
+    value: &Value,
+) -> Result<(), minijinja::Error> {
+    match value.as_str() {
+        Some(text) => Ok(write_escaped(out, text)?),
+        None => minijinja::escape_formatter(out, state, value),
+    }
 }
 
 fn base_href(base_url: &PublicBaseUrl) -> Result<String, ShellInitError> {

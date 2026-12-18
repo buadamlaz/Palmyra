@@ -781,8 +781,7 @@ mod tests {
         let message = &captured[0].message;
         let expected = format!("{BASE}/reset-password/{TOKEN}");
         assert!(message.text.contains(&expected), "{}", message.text);
-        let html_link = message.html.replace("&#x2f;", "/").replace("&#47;", "/");
-        assert!(html_link.contains(&expected), "{}", message.html);
+        assert!(message.html.contains(&expected), "{}", message.html);
         for hostile in ["evil.example", "Host:", "Origin:", "forwarded"] {
             assert!(!message.text.contains(hostile));
             assert!(!message.html.contains(hostile));

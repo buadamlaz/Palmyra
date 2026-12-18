@@ -12,7 +12,7 @@ use sha2::{Digest, Sha256};
 use super::encoding::response_compression;
 use super::error::ApiError;
 use super::etag::{matches_validator, weak_etag_from_sha256};
-use super::headers::{CspNonce, X_ROBOTS_TAG};
+use super::headers::{CspNonce, PageServices, X_ROBOTS_TAG};
 use super::request_id::{tag_error, RequestId};
 use super::shell::{PagePath, ShellInitError, ShellPage, ShellPageSource, ShellRenderer};
 use crate::config::PublicBaseUrl;
@@ -369,7 +369,7 @@ impl StaticAssets {
         } else {
             Body::from(shell.bytes)
         };
-        (
+        let mut response = (
             StatusCode::OK,
             [
                 (CONTENT_TYPE, AssetKey::index().content_type()),
@@ -380,7 +380,12 @@ impl StaticAssets {
             ],
             body,
         )
-            .into_response()
+            .into_response();
+        response.extensions_mut().insert(PageServices {
+            analytics: page.analytics.is_some(),
+            captcha: page.captcha,
+        });
+        response
     }
 }
 

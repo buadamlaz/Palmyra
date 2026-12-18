@@ -100,5 +100,10 @@
     },
     "uploading": "Mengunggah…",
     "total": "Total {{size}}"
+  },
+  "captcha": {
+    "label": "Perlindungan dari bot",
+    "required": "Selesaikan pemeriksaan bot.",
+    "unavailable": "Pemeriksaan bot tidak dapat dimuat. Periksa koneksi atau pemblokir iklan Anda, lalu muat ulang halaman."
   }
 }

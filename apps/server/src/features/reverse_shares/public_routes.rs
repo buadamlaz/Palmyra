@@ -14,6 +14,7 @@ use crate::app::router::{
 use crate::app::state::AppState;
 use crate::features::audit::model::ClientMetadata;
 use crate::features::auth::sessions::routes::client_metadata;
+use crate::features::captcha::{CaptchaCheck, CaptchaForm, CaptchaService};
 use crate::features::transfers::cancel::TransferCaller;
 use crate::features::transfers::model::{TransferSessionId, TransferSessionView};
 use crate::features::transfers::tus::routes as tus;
@@ -126,7 +127,8 @@ async fn public_reverse_share(
     post,
     path = "/api/v1/public/reverse-shares/{alias}/sessions",
     tag = "public-reverse-shares",
-    params(("alias" = String, Path, description = "The link segment, matched case-insensitively")),
+    params(("alias" = String, Path, description = "The link segment, matched case-insensitively"),
+        ("X-Captcha-Token" = Option<String>, Header, description = "The answer of the bot check, while receive links ask for it.")),
     request_body(
         content = StartUploadSessionRequest,
         content_type = "application/json",
@@ -137,26 +139,32 @@ async fn public_reverse_share(
             headers(("Set-Cookie" = String, description = "`palmyra_rs_<publicId>`: HttpOnly, SameSite=Strict, Path=/api/v1/public/reverse-shares, Secure on an HTTPS deployment, about 24 hours and extended by use."))),
         (status = 400, description = "The body is not parseable JSON.", body = ApiErrorBody),
         (status = 401, description = "`SHARE_PASSWORD_INVALID`: the password is missing or wrong.", body = ApiErrorBody),
-        (status = 403, description = "The origin is not allowed.", body = ApiErrorBody),
+        (status = 403, description = "`CAPTCHA_FAILED` when receive links ask for the bot check and it was not passed, or the origin is not allowed.", body = ApiErrorBody),
         (status = 404, description = "`REVERSE_SHARE_NOT_FOUND`.", body = ApiErrorBody),
         (status = 410, description = "`REVERSE_SHARE_INACTIVE` or `REVERSE_SHARE_EXPIRED`.", body = ApiErrorBody),
         (status = 415, description = "The request is not JSON.", body = ApiErrorBody),
         (status = 422, description = "`VALIDATION_ERROR` naming the field that breaks the link's rules or an invalid email or locale.", body = ApiErrorBody),
         (status = 429, description = "Rate limited, or `RATE_LIMITED` with `details.scope = reverse_share.password.failures`: this client sent 5 wrong passwords for the link in 15 minutes (`Retry-After` until the oldest leaves the window), or the link has had 20 wrong passwords from all clients in the last hour and takes one attempt every 3 seconds until that falls (`Retry-After` of a few seconds). A right password never counts.", body = ApiErrorBody,
             headers(("Retry-After" = i64, description = "Seconds to wait."))),
+        (status = 503, description = "`CAPTCHA_UNAVAILABLE`: the bot check service could not be asked.", body = ApiErrorBody),
     )
 )]
 async fn start_upload_session(
     Extension(service): Extension<PublicReverseShareService>,
+    Extension(captcha): Extension<CaptchaService>,
     Path(alias): Path<String>,
     request: Request,
 ) -> Response {
     let request_id = RequestId::of(&request);
     let client = client_metadata(&request);
+    let check = CaptchaCheck::of(&request);
     let body = match read_optional::<StartUploadSessionRequest>(request.into_body()).await {
         Ok(body) => body,
         Err(error) => return tag_error(error, request_id.as_ref()).into_response(),
     };
+    if let Err(error) = captcha.admit(CaptchaForm::Receive, &check).await {
+        return tag_error(error, request_id.as_ref()).into_response();
+    }
     let issued = match service.start_session(&alias, body, &client).await {
         Ok(issued) => issued,
         Err(error) => return failure(&error, request_id.as_ref()),

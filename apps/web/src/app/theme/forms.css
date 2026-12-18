@@ -7,3 +7,11 @@
 .ant-form-item .ant-form-item-explain {
   padding-bottom: 4px;
 }
+
+/*
+ * reCAPTCHA hides its answer field with an inline style attribute, which the
+ * strict CSP blocks.
+ */
+.g-recaptcha-response {
+  display: none;
+}

@@ -636,6 +636,35 @@
         "trustedDevicesEnabled": "Permite dispensar o segundo fator em dispositivos confiáveis."
       }
     },
+    "captcha": {
+      "title": "Proteção contra bots",
+      "description": "Pede que os visitantes mostrem que não são bots antes de enviar um formulário.",
+      "off": "Desativada",
+      "needsDomain": "Funciona apenas com um domínio público. Informe-o primeiro em “{{section}}”, em Geral.",
+      "secretKept": "Há uma chave salva. Deixe em branco para mantê-la.",
+      "active": "Ativa",
+      "inactive": "Ainda não ativa",
+      "activeHint": "Os formulários escolhidos pedem a verificação antirrobô.",
+      "inactiveHint": "Conclua uma vez a verificação abaixo para testar as chaves. Só depois disso os formulários a pedem.",
+      "openPublic": "Para isso, abra o Palmyra em {{url}}.",
+      "groups": {
+        "forms": "Formulários",
+        "status": "Status"
+      },
+      "fields": {
+        "provider": "Serviço",
+        "siteKey": "Chave do site",
+        "secretKey": "Chave secreta",
+        "login": "Login",
+        "passwordReset": "Esqueci a senha",
+        "receive": "Envios para links de recebimento",
+        "sharePassword": "Senhas de compartilhamentos"
+      },
+      "hints": {
+        "turnstile": "Crie um widget no modo Managed no painel da Cloudflare e copie as duas chaves.",
+        "recaptcha": "Crie chaves do tipo caixa de seleção v2 “Não sou um robô” no console do Google reCAPTCHA."
+      }
+    },
     "quotas": {
       "title": "Cotas",
       "description": "Limites de armazenamento e de envio. Ilimitado é diferente de zero.",
@@ -692,6 +721,8 @@
       "siteDescription": "Descrição",
       "verification": "Código de verificação do Google",
       "verificationHint": "Opcional. Apenas o código da tag HTML do Search Console, não a tag inteira.",
+      "analytics": "ID da métrica do Google Analytics",
+      "analyticsHint": "Opcional. Começa com G-. Somente as visitas à página inicial são contadas.",
       "search": "Mecanismos de busca",
       "page": "Página",
       "index": "Indexar",

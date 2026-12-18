@@ -4,6 +4,7 @@ import { type ReactNode, useEffect, useId, useMemo, useRef, useState } from "rea
 import { Controller, useForm } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import { z } from "zod";
+import { useCaptcha } from "../../../shared/captcha/useCaptcha";
 import { ErrorAlert, presentError } from "../../../shared/errors";
 import { FormField } from "../../../shared/ui/FormField";
 import { type LoginRequest, useLogin } from "../api/mutations";
@@ -26,6 +27,7 @@ export function LoginForm({ onSignedIn, onMfaRequired, passwordAction }: LoginFo
   const [failure, setFailure] = useState<unknown>(null);
   const [retryBlock, setRetryBlock] = useState<{ seconds: number } | null>(null);
   const login = useLogin();
+  const captcha = useCaptcha("login");
   const schema = useMemo(
     () =>
       z.object({
@@ -62,7 +64,7 @@ export function LoginForm({ onSignedIn, onMfaRequired, passwordAction }: LoginFo
   }, [retryBlock]);
 
   async function submit(values: LoginRequest) {
-    if (inFlight.current) {
+    if (inFlight.current || !captcha.passed()) {
       return;
     }
     inFlight.current = true;
@@ -71,8 +73,9 @@ export function LoginForm({ onSignedIn, onMfaRequired, passwordAction }: LoginFo
     try {
       let outcome;
       try {
-        outcome = await login.mutateAsync(values);
+        outcome = await login.mutateAsync({ ...values, captcha: captcha.answer });
       } catch (error) {
+        captcha.renew();
         const presented = presentError(error);
         if (presented.presentation.silent) {
           return;
@@ -169,6 +172,7 @@ export function LoginForm({ onSignedIn, onMfaRequired, passwordAction }: LoginFo
             {passwordAction}
           </Flex>
         )}
+        {captcha.field}
         <Flex vertical style={{ marginTop: token.marginXS }}>
           <Button
             type="primary"

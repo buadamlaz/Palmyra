@@ -14,6 +14,7 @@ import {
 import { Alert, Button, Flex, Form, Input, Skeleton, theme, Typography } from "antd";
 import { type ReactNode, useEffect, useState, useSyncExternalStore } from "react";
 import { useTranslation } from "react-i18next";
+import { useCaptcha } from "../../../shared/captcha/useCaptcha";
 import { ApiError, ErrorAlert } from "../../../shared/errors";
 import { formatBytes } from "../../../shared/format/bytes";
 import { formatDateTime } from "../../../shared/format/dateTime";
@@ -145,6 +146,7 @@ export function PublicReceivePage({ alias, onHome }: PublicReceivePageProps) {
   const { token } = theme.useToken();
   const meta = usePublicReceive(alias);
   const start = useStartUpload(alias);
+  const captcha = useCaptcha("receive");
   const finish = useFinishUpload(alias);
   const finishMutate = finish.mutate;
   const [manager] = useState(() => new UploadManager(receiveBackend(alias)));
@@ -318,11 +320,15 @@ export function PublicReceivePage({ alias, onHome }: PublicReceivePageProps) {
       );
       return;
     }
+    if (!link.sessionActive && !captcha.passed()) {
+      return;
+    }
     setSending(true);
     try {
       if (!link.sessionActive) {
         const text = (value: string) => (value.trim() === "" ? null : value.trim());
         await start.mutateAsync({
+          captcha: captcha.answer,
           locale: i18n.language,
           ...(link.passwordRequired ? { password: details.password } : {}),
           ...(link.nameField === "hidden" ? {} : { uploaderName: text(details.name) }),
@@ -335,6 +341,7 @@ export function PublicReceivePage({ alias, onHome }: PublicReceivePageProps) {
       await manager.add(files, { folderId: null, label: title });
     } catch {
       // The error is shown from the mutation below.
+      captcha.renew();
     } finally {
       setSending(false);
     }
@@ -602,6 +609,7 @@ export function PublicReceivePage({ alias, onHome }: PublicReceivePageProps) {
                   <ErrorAlert error={start.error} />
                 </div>
               ) : null}
+              {link.sessionActive ? null : captcha.field}
 
               <Button
                 icon={<IconCloudUpload {...ICON} />}

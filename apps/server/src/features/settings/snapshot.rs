@@ -96,7 +96,7 @@ pub fn build(rows: &[SettingRow], keys: &KeyRing) -> Result<AppSettings, Setting
                             key: row.key.clone(),
                         }
                     })?;
-                model::apply_secret(&mut settings, spec, Secret::new(plaintext))?;
+                model::apply_secret(&mut settings, spec, Some(Secret::new(plaintext)))?;
             }
             ValueType::String | ValueType::Integer | ValueType::Boolean | ValueType::Json => {
                 let json =

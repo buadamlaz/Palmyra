@@ -16,6 +16,7 @@ use crate::app::router::{RateLimitClass, RoutePolicy, Routes, Transport};
 use crate::app::state::AppState;
 use crate::features::audit::model::ClientMetadata;
 use crate::features::auth::sessions::SessionService;
+use crate::features::captcha::BootstrapCaptcha;
 use crate::features::identity_providers::IdentityProviderService;
 use crate::infra::http::error::{ApiError, ApiErrorBody, JSON_CONTENT_TYPE};
 use crate::infra::http::json;
@@ -64,7 +65,9 @@ pub fn routes() -> Routes<AppState> {
     )
 )]
 async fn bootstrap(State(state): State<AppState>, request: Request) -> Response {
-    let mut payload = Bootstrap::from_settings(&state.settings().load());
+    let settings = state.settings().load();
+    let mut payload = Bootstrap::from_settings(&settings);
+    payload.captcha = BootstrapCaptcha::for_request(&settings, &request);
     let scope = RequestScope::of(request.extensions());
     payload.public_url = scope.and_then(RequestScope::public_url_text);
     payload.access_scope = match scope.map(RequestScope::access) {

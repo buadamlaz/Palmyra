@@ -637,6 +637,35 @@
         "trustedDevicesEnabled": "Pozwala pomijać drugi składnik na urządzeniach, którym ufasz."
       }
     },
+    "captcha": {
+      "title": "Ochrona przed botami",
+      "description": "Przed wysłaniem formularza odwiedzający muszą pokazać, że nie są botami.",
+      "off": "Wyłączona",
+      "needsDomain": "Działa tylko w domenie publicznej. Najpierw podaj ją w sekcji Ogólne, w „{{section}}”.",
+      "secretKept": "Klucz jest zapisany. Pozostaw puste, aby go zachować.",
+      "active": "Aktywna",
+      "inactive": "Jeszcze nieaktywna",
+      "activeHint": "Wybrane formularze wymagają weryfikacji antybotowej.",
+      "inactiveHint": "Ukończ raz poniższą weryfikację, aby sprawdzić klucze. Dopiero potem formularze będą jej wymagać.",
+      "openPublic": "W tym celu otwórz Palmyra pod adresem {{url}}.",
+      "groups": {
+        "forms": "Formularze",
+        "status": "Stan"
+      },
+      "fields": {
+        "provider": "Usługa",
+        "siteKey": "Klucz witryny",
+        "secretKey": "Klucz tajny",
+        "login": "Logowanie",
+        "passwordReset": "Nie pamiętam hasła",
+        "receive": "Przesyłanie przez linki odbioru",
+        "sharePassword": "Hasła udostępnień"
+      },
+      "hints": {
+        "turnstile": "Utwórz widżet w trybie Managed w panelu Cloudflare i skopiuj oba klucze.",
+        "recaptcha": "Utwórz klucze typu pole wyboru v2 „Nie jestem robotem” w konsoli Google reCAPTCHA."
+      }
+    },
     "quotas": {
       "title": "Limity",
       "description": "Limity miejsca i przesyłania. Bez limitu to nie to samo co zero.",
@@ -693,6 +722,8 @@
       "siteDescription": "Opis",
       "verification": "Kod weryfikacyjny Google",
       "verificationHint": "Opcjonalnie. Tylko kod z tagu HTML z Search Console, nie cały tag.",
+      "analytics": "Identyfikator pomiaru Google Analytics",
+      "analyticsHint": "Opcjonalnie. Zaczyna się od G-. Liczone są tylko wizyty na stronie głównej.",
       "search": "Wyszukiwarki",
       "page": "Strona",
       "index": "Indeksuj",

@@ -635,6 +635,35 @@
         "trustedDevicesEnabled": "Låter människor hoppa över den andra faktorn på enheter de litar på."
       }
     },
+    "captcha": {
+      "title": "Botskydd",
+      "description": "Ber besökare visa att de inte är botar innan de skickar ett formulär.",
+      "off": "Av",
+      "needsDomain": "Fungerar bara med en offentlig domän. Ange den först under ”{{section}}” i Allmänt.",
+      "secretKept": "En nyckel är sparad. Lämna tomt för att behålla den.",
+      "active": "Aktivt",
+      "inactive": "Inte aktivt än",
+      "activeHint": "De valda formulären kräver botkontrollen.",
+      "inactiveHint": "Slutför kontrollen nedan en gång för att testa nycklarna. Först därefter kräver formulären den.",
+      "openPublic": "Öppna Palmyra på {{url}} för att göra detta.",
+      "groups": {
+        "forms": "Formulär",
+        "status": "Status"
+      },
+      "fields": {
+        "provider": "Tjänst",
+        "siteKey": "Webbplatsnyckel",
+        "secretKey": "Hemlig nyckel",
+        "login": "Inloggning",
+        "passwordReset": "Glömt lösenord",
+        "receive": "Uppladdningar till mottagningslänkar",
+        "sharePassword": "Lösenord för delningar"
+      },
+      "hints": {
+        "turnstile": "Skapa en widget i läget Managed i Cloudflares kontrollpanel och kopiera båda nycklarna.",
+        "recaptcha": "Skapa nycklar av typen v2-kryssruta ”Jag är inte en robot” i Google reCAPTCHA-konsolen."
+      }
+    },
     "quotas": {
       "title": "Kvoter",
       "description": "Gränser för lagring och uppladdning. Obegränsad är något annat än noll.",
@@ -691,6 +720,8 @@
       "siteDescription": "Beskrivning",
       "verification": "Verifieringskod från Google",
       "verificationHint": "Valfritt. Bara koden från HTML-taggen i Search Console, inte hela taggen.",
+      "analytics": "Mätnings-ID för Google Analytics",
+      "analyticsHint": "Valfritt. Börjar med G-. Endast besök på startsidan räknas.",
       "search": "Sökmotorer",
       "page": "Sida",
       "index": "Indexera",

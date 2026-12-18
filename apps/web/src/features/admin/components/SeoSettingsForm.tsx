@@ -23,6 +23,7 @@ const TITLE_MAX = 100;
 const DESCRIPTION_MAX = 300;
 const CODE_MAX = 100;
 const CODE_PATTERN = /^[A-Za-z0-9_-]*$/;
+const ANALYTICS_PATTERN = /^(G-[A-Z0-9]{4,20})?$/;
 
 interface SeoValues {
   title: string;
@@ -32,6 +33,7 @@ interface SeoValues {
   shareIndex: boolean;
   shareFollow: boolean;
   verificationCode: string;
+  analyticsId: string;
 }
 
 type RobotsField = "homeIndex" | "homeFollow" | "shareIndex" | "shareFollow";
@@ -52,6 +54,7 @@ function valuesOf(settings: SeoSettings): SeoValues {
     ...settings,
     title: settings.title ?? "",
     verificationCode: settings.verificationCode ?? "",
+    analyticsId: settings.analyticsId ?? "",
   };
 }
 
@@ -66,6 +69,7 @@ function patchOf(current: SeoSettings, values: SeoValues): SeoPatch {
     title: textOrNull(values.title),
     description: values.description.trim(),
     verificationCode: textOrNull(values.verificationCode),
+    analyticsId: textOrNull(values.analyticsId),
   });
 }
 
@@ -82,6 +86,7 @@ function seoSchema(t: TFunction<"admin">) {
       .trim()
       .max(CODE_MAX, t("validation.invalid"))
       .regex(CODE_PATTERN, t("validation.invalid")),
+    analyticsId: z.string().trim().toUpperCase().regex(ANALYTICS_PATTERN, t("validation.invalid")),
   });
 }
 
@@ -223,6 +228,20 @@ export function SeoSettingsForm({ settings }: { settings: SeoSettings }) {
             {(control_) => (
               <Controller
                 name="verificationCode"
+                control={control}
+                render={({ field }) => <Input {...field} {...control_} />}
+              />
+            )}
+          </FormField>
+          <FormField
+            id={id("analyticsId")}
+            label={t("settings.seo.analytics")}
+            error={errors.analyticsId?.message}
+            extra={t("settings.seo.analyticsHint")}
+          >
+            {(control_) => (
+              <Controller
+                name="analyticsId"
                 control={control}
                 render={({ field }) => <Input {...field} {...control_} />}
               />

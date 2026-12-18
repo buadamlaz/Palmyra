@@ -2,6 +2,7 @@ import { keepPreviousData, queryOptions, useQuery } from "@tanstack/react-query"
 import { apiFetch } from "../../../shared/api/apiFetch";
 import { type AdminSettingsGroup, qk } from "../../../shared/api/query-keys";
 import type {
+  CaptchaSettings,
   GeneralSettings,
   NetworkSettings,
   PublicLinkSettings,
@@ -103,6 +104,7 @@ export interface SettingsByGroup {
   smtp: SmtpSettings;
   network: NetworkSettings;
   seo: SeoSettings;
+  captcha: CaptchaSettings;
 }
 
 type SettingsFetchers = {
@@ -117,6 +119,7 @@ const SETTINGS_FETCHERS: SettingsFetchers = {
   smtp: (signal) => apiFetch("get", "/admin/settings/smtp", { signal }),
   network: (signal) => apiFetch("get", "/admin/settings/network", { signal }),
   seo: (signal) => apiFetch("get", "/admin/settings/seo", { signal }),
+  captcha: (signal) => apiFetch("get", "/admin/settings/captcha", { signal }),
 };
 
 export function settingsQueryOptions<Group extends AdminSettingsGroup>(group: Group) {

@@ -635,6 +635,35 @@
         "trustedDevicesEnabled": "Lets people skip the second factor on devices they trust."
       }
     },
+    "captcha": {
+      "title": "Bot protection",
+      "description": "Asks visitors to show they aren't bots before they send a form.",
+      "off": "Off",
+      "needsDomain": "Works only on a public domain. Enter one under “{{section}}” in General first.",
+      "secretKept": "A key is saved. Leave empty to keep it.",
+      "active": "Active",
+      "inactive": "Not active yet",
+      "activeHint": "The chosen forms ask for the bot check.",
+      "inactiveHint": "Complete the check below once to test the keys. The forms ask for it only after that.",
+      "openPublic": "Open Palmyra at {{url}} to do this.",
+      "groups": {
+        "forms": "Forms",
+        "status": "Status"
+      },
+      "fields": {
+        "provider": "Service",
+        "siteKey": "Site key",
+        "secretKey": "Secret key",
+        "login": "Sign-in",
+        "passwordReset": "Forgot password",
+        "receive": "Uploads to receive links",
+        "sharePassword": "Share passwords"
+      },
+      "hints": {
+        "turnstile": "Create a widget in Managed mode in the Cloudflare dashboard and copy both keys.",
+        "recaptcha": "Create keys of the type v2 “I'm not a robot” checkbox in the Google reCAPTCHA console."
+      }
+    },
     "quotas": {
       "title": "Quotas",
       "description": "Storage and upload limits. Unlimited is different from zero.",
@@ -691,6 +720,8 @@
       "siteDescription": "Description",
       "verification": "Google verification code",
       "verificationHint": "Optional. Only the code from the Search Console HTML tag, not the whole tag.",
+      "analytics": "Google Analytics measurement ID",
+      "analyticsHint": "Optional. Starts with G-. Only visits to the home page are counted.",
       "search": "Search engines",
       "page": "Page",
       "index": "List in search",

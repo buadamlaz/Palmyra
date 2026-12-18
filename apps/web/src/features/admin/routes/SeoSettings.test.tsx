@@ -74,6 +74,23 @@ describe("seo settings", () => {
     expect(await within(form).findByText("This value isn't valid.")).toBeDefined();
     expect(state.settingsPatches.seo).toBeUndefined();
   });
+
+  test("a measurement ID is saved in capitals and anything else is refused", async () => {
+    const { form, state, user } = await openSeo();
+    const field = within(form).getByLabelText("Google Analytics measurement ID");
+    const save = within(form).getByRole("button", { name: "Save changes" });
+
+    await user.type(field, "GTM-AB12CD");
+    await user.click(save);
+    expect(await within(form).findByText("This value isn't valid.")).toBeDefined();
+    expect(state.settingsPatches.seo).toBeUndefined();
+
+    await user.clear(field);
+    await user.type(field, "g-ab12cd34ef");
+    await user.click(save);
+    expect(await within(form).findByText("Settings saved.")).toBeDefined();
+    expect(state.settingsPatches.seo).toEqual([{ analyticsId: "G-AB12CD34EF" }]);
+  });
 });
 
 describe("cover image", () => {

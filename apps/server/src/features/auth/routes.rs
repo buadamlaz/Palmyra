@@ -10,6 +10,7 @@ use crate::app::router::{RateLimitClass, RoutePolicy, Routes, Transport};
 use crate::app::state::AppState;
 use crate::features::auth::sessions::routes::client_metadata;
 use crate::features::auth::sessions::{AuthenticatedPrincipal, SessionService};
+use crate::features::captcha::{CaptchaCheck, CaptchaForm, CaptchaService};
 use crate::features::identity_providers::authorize::AUTH_REQUEST_TTL_SECONDS;
 use crate::features::identity_providers::callback::ExternalLoginService;
 use crate::features::identity_providers::link_routes::link_error;
@@ -76,6 +77,9 @@ pub fn routes() -> Routes<AppState> {
     post,
     path = "/api/v1/auth/login",
     tag = "auth",
+    params(
+        ("X-Captcha-Token" = Option<String>, Header, description = "The answer of the bot check, while this form asks for it.")
+    ),
     request_body(content = LoginRequest, content_type = "application/json"),
     responses(
         (
@@ -89,14 +93,20 @@ pub fn routes() -> Routes<AppState> {
             description = "`AUTH_INVALID_CREDENTIALS` when the credentials did not authenticate, or `AUTH_2FA_REQUIRED` when the password was proven and the account requires a second factor: no cookie is set, and `details.mfaToken` is the single-use challenge for `POST /api/v1/auth/login/totp`.",
             body = LoginUnauthorized
         ),
-        (status = 403, description = "Password login is disabled, or the origin is not allowed.", body = ApiErrorBody),
+        (status = 403, description = "`CAPTCHA_FAILED` when this form asks for the bot check and it was not passed. Otherwise password login is disabled, or the origin is not allowed.", body = ApiErrorBody),
         (status = 415, description = "The request is not JSON.", body = ApiErrorBody),
         (status = 422, description = "The request failed validation.", body = ApiErrorBody),
         (status = 429, description = "Rate limited, or the account is locked after the password was proven.", body = ApiErrorBody),
+        (status = 503, description = "`CAPTCHA_UNAVAILABLE`: the bot check service could not be asked.", body = ApiErrorBody),
     )
 )]
-async fn login(Extension(service): Extension<AuthService>, request: Request) -> Response {
+async fn login(
+    Extension(service): Extension<AuthService>,
+    Extension(captcha): Extension<CaptchaService>,
+    request: Request,
+) -> Response {
     let request_id = RequestId::of(&request);
+    let check = CaptchaCheck::of(&request);
     let session = SessionService::client(&request);
     let context = LoginContext {
         attempt: AttemptClient {
@@ -117,6 +127,9 @@ async fn login(Extension(service): Extension<AuthService>, request: Request) -> 
         },
         Err(error) => return tag_error(error, request_id.as_ref()).into_response(),
     };
+    if let Err(error) = captcha.admit(CaptchaForm::Login, &check).await {
+        return tag_error(error, request_id.as_ref()).into_response();
+    }
 
     match service.login(input, context).await {
         Ok(LoginResult::SignedIn(logged_in)) => {

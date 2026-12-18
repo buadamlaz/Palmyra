@@ -30,6 +30,8 @@
     "linkMailInstanceHourly": "Den här servern har nått maxantalet länkmejl per timme. Försök igen senare.",
     "linkMailDisabled": "Att skicka länkar via e-post är avstängt på den här servern.",
     "securityCheckFailed": "Palmyra kunde inte verifiera begäran. Läs in sidan igen och försök på nytt.",
+    "captchaFailed": "Botkontrollen godkändes inte. Läs in sidan igen och försök på nytt.",
+    "captchaUnavailable": "Tjänsten för botkontroll kan inte nås just nu. Försök igen om en stund.",
     "idempotencyConflict": "Begäran har redan skickats med andra uppgifter. Läs in sidan igen och försök på nytt.",
     "requestInProgress": "Begäran behandlas fortfarande. Vänta en stund innan du försöker igen.",
     "batchTooLarge": "För många objekt valdes samtidigt. Välj färre och försök igen.",

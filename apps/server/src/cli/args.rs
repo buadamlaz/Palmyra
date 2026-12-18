@@ -103,6 +103,12 @@ pub enum AdminCommand {
     /// name `reset-public-url` still works.
     #[command(alias = "reset-public-url")]
     ResetNetwork,
+    /// Switch the bot check (Turnstile or reCAPTCHA) off on every form.
+    ///
+    /// Use it when the check keeps you from signing in. The keys stay saved.
+    /// Refuses to run while a Palmyra server is using the data directory: stop
+    /// it first.
+    DisableCaptcha,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Subcommand)]
@@ -200,7 +206,10 @@ mod tests {
         let admin = root
             .find_subcommand("admin")
             .expect("admin command is registered");
-        assert_eq!(subcommand_names(admin), ["recover", "reset-network"]);
+        assert_eq!(
+            subcommand_names(admin),
+            ["recover", "reset-network", "disable-captcha"]
+        );
 
         let user = root
             .find_subcommand("user")

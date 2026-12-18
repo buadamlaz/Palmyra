@@ -11,7 +11,7 @@
 <div align="center">
 
 [![License: AGPL-3.0-only](https://img.shields.io/badge/license-AGPL--3.0--only-2b9727)](LICENSE)
-[![Version](https://img.shields.io/badge/version-0.7.0-2b9727)](https://github.com/buadamlaz/Palmyra/releases)
+[![Version](https://img.shields.io/badge/version-0.8.0-2b9727)](https://github.com/buadamlaz/Palmyra/releases)
 [![Built with Rust](https://img.shields.io/badge/server-Rust-2b9727)](apps/server)
 [![React](https://img.shields.io/badge/web-React%2019-2b9727)](apps/web)
 
@@ -95,8 +95,8 @@ Images are published to GitHub Container Registry for **amd64 and arm64** (serve
 | Tag | Follows |
 |---|---|
 | `latest` | The newest stable release |
-| `0.7` | The newest 0.7.x release (bug fixes only) |
-| `0.7.0` | Exactly this release |
+| `0.8` | The newest 0.8.x release (bug fixes only) |
+| `0.8.0` | Exactly this release |
 
 ### Docker Compose
 
@@ -136,7 +136,7 @@ The image is **distroless and runs as a non-root user** (UID 10001) with no shel
 Release images are **signed with [cosign](https://docs.sigstore.dev/)** (keyless, by this repository's GitHub Actions workflow) and carry build provenance and an SBOM. The Palmyra binary also embeds its dependency list, so scanners such as Trivy or Grype can check the Rust crates inside the distroless image.
 
 ```bash
-cosign verify ghcr.io/buadamlaz/palmyra:0.7.0 \
+cosign verify ghcr.io/buadamlaz/palmyra:0.8.0 \
   --certificate-identity-regexp '^https://github\.com/buadamlaz/Palmyra/\.github/workflows/publish-image\.yml@refs/' \
   --certificate-oidc-issuer https://token.actions.githubusercontent.com
 ```

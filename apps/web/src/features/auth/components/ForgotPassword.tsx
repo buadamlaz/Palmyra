@@ -4,6 +4,7 @@ import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import { z } from "zod";
+import { useCaptcha } from "../../../shared/captcha/useCaptcha";
 import { ErrorAlert, presentError } from "../../../shared/errors";
 import { AuthHeading } from "../../../shared/ui/AuthHeading";
 import { FormField } from "../../../shared/ui/FormField";
@@ -26,6 +27,7 @@ export function ForgotPassword({ onBack }: ForgotPasswordProps) {
   const [failure, setFailure] = useState<unknown>(null);
   const [retryBlock, setRetryBlock] = useState<{ seconds: number } | null>(null);
   const forgot = useForgotPassword();
+  const captcha = useCaptcha("passwordReset");
   const schema = useMemo(
     () => z.object({ identifier: z.string().trim().min(1, t("forgot.identifierRequired")) }),
     [t],
@@ -56,15 +58,16 @@ export function ForgotPassword({ onBack }: ForgotPasswordProps) {
   }, [retryBlock]);
 
   async function submit({ identifier }: ForgotValues) {
-    if (inFlight.current) {
+    if (inFlight.current || !captcha.passed()) {
       return;
     }
     inFlight.current = true;
     setFailure(null);
     try {
-      await forgot.mutateAsync({ identifier: identifier.trim() });
+      await forgot.mutateAsync({ identifier: identifier.trim(), captcha: captcha.answer });
       setRequested(true);
     } catch (error) {
+      captcha.renew();
       const presented = presentError(error);
       if (presented.presentation.silent) {
         return;
@@ -142,6 +145,7 @@ export function ForgotPassword({ onBack }: ForgotPasswordProps) {
               />
             )}
           </FormField>
+          {captcha.field}
           <Flex vertical gap={token.marginSM} style={{ marginTop: token.marginXS }}>
             <Button
               type="primary"

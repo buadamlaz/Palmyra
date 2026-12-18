@@ -635,6 +635,35 @@
         "trustedDevicesEnabled": "Laat mensen de tweede stap overslaan op apparaten die ze vertrouwen."
       }
     },
+    "captcha": {
+      "title": "Bescherming tegen bots",
+      "description": "Vraagt bezoekers te laten zien dat ze geen bot zijn voordat ze een formulier versturen.",
+      "off": "Uit",
+      "needsDomain": "Werkt alleen met een openbaar domein. Vul dat eerst in onder ‘{{section}}’ bij Algemeen.",
+      "secretKept": "Er is een sleutel opgeslagen. Laat leeg om deze te behouden.",
+      "active": "Actief",
+      "inactive": "Nog niet actief",
+      "activeHint": "De gekozen formulieren vragen om de botcontrole.",
+      "inactiveHint": "Voltooi de controle hieronder één keer om de sleutels te testen. Pas daarna vragen de formulieren erom.",
+      "openPublic": "Open Palmyra hiervoor op {{url}}.",
+      "groups": {
+        "forms": "Formulieren",
+        "status": "Status"
+      },
+      "fields": {
+        "provider": "Dienst",
+        "siteKey": "Sitesleutel",
+        "secretKey": "Geheime sleutel",
+        "login": "Inloggen",
+        "passwordReset": "Wachtwoord vergeten",
+        "receive": "Uploads naar ontvangstlinks",
+        "sharePassword": "Wachtwoorden van gedeelde items"
+      },
+      "hints": {
+        "turnstile": "Maak in het Cloudflare-dashboard een widget in de modus Managed en kopieer beide sleutels.",
+        "recaptcha": "Maak sleutels van het type v2-selectievakje ‘Ik ben geen robot’ in de Google reCAPTCHA-console."
+      }
+    },
     "quotas": {
       "title": "Quota",
       "description": "Limieten voor opslag en uploads. Onbeperkt is iets anders dan nul.",
@@ -691,6 +720,8 @@
       "siteDescription": "Beschrijving",
       "verification": "Google-verificatiecode",
       "verificationHint": "Optioneel. Alleen de code uit de HTML-tag van Search Console, niet de hele tag.",
+      "analytics": "Google Analytics-metings-ID",
+      "analyticsHint": "Optioneel. Begint met G-. Alleen bezoeken aan de startpagina worden geteld.",
       "search": "Zoekmachines",
       "page": "Pagina",
       "index": "Indexeren",

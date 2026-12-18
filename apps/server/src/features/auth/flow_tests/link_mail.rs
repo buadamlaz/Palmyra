@@ -14,10 +14,9 @@ fn id_of(value: &Value) -> String {
     value["id"].as_str().unwrap().to_owned()
 }
 
-/// The HTML part escapes `/` and quotes; compare its text in plain form.
+/// The HTML part escapes quotes; compare its text in plain form.
 fn unescape(html: &str) -> String {
-    html.replace("&#x2f;", "/")
-        .replace("&#x27;", "'")
+    html.replace("&#x27;", "'")
         .replace("&quot;", "\"")
         .replace("&amp;", "&")
 }

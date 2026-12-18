@@ -54,12 +54,17 @@ impl PageSource for PageHeads {
         let base = self.address.effective();
         let base = base.as_str().trim_end_matches('/');
         let mut page = self.site_page(&settings, base);
+        // The sign-in form and the test in Settings both show the widget.
+        page.captcha = settings.captcha.keys().map(|keys| keys.provider);
         let seo = &settings.seo;
         if *path == PagePath::Home {
             page.url = Some(format!("{base}/"));
             page.verification.clone_from(&seo.verification_code);
             // Without a public home page, `/` only leads to the sign-in page.
             if settings.setup_completed() && settings.general.home_page_enabled {
+                // Only here: the address of every other public page is a secret
+                // link, which must not reach Google.
+                page.analytics.clone_from(&seo.analytics_id);
                 page.robots = Robots {
                     index: seo.home_index,
                     follow: seo.home_follow,

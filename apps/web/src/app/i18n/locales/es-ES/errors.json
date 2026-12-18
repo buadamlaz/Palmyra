@@ -30,6 +30,8 @@
     "linkMailInstanceHourly": "Este servidor ha alcanzado el máximo de correos de enlaces por hora. Vuelve a intentarlo más tarde.",
     "linkMailDisabled": "El envío de enlaces por correo electrónico está desactivado en este servidor.",
     "securityCheckFailed": "Palmyra no pudo verificar esta solicitud. Recarga la página e inténtalo de nuevo.",
+    "captchaFailed": "No se superó la comprobación antibots. Recarga la página e inténtalo de nuevo.",
+    "captchaUnavailable": "Ahora no se puede contactar con el servicio de comprobación antibots. Inténtalo de nuevo en breve.",
     "idempotencyConflict": "Esta solicitud ya se envió con datos diferentes. Recarga la página e inténtalo de nuevo.",
     "requestInProgress": "Esta solicitud todavía se está procesando. Espera un momento antes de volver a intentarlo.",
     "batchTooLarge": "Se seleccionaron demasiados elementos a la vez. Selecciona menos e inténtalo de nuevo.",

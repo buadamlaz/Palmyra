@@ -9,6 +9,7 @@ use crate::app::auth_class::AuthClass;
 use crate::app::router::{RateLimitClass, RoutePolicy, Routes, Transport};
 use crate::app::state::AppState;
 use crate::features::auth::sessions::routes::client_metadata;
+use crate::features::captcha::{CaptchaCheck, CaptchaForm, CaptchaService};
 use crate::infra::http::error::{ApiError, ApiErrorBody, JSON_CONTENT_TYPE};
 use crate::infra::http::json;
 use crate::infra::http::request_id::{tag_error, RequestId};
@@ -52,6 +53,9 @@ pub fn routes() -> Routes<AppState> {
     post,
     path = "/api/v1/auth/password/forgot",
     tag = "auth",
+    params(
+        ("X-Captcha-Token" = Option<String>, Header, description = "The answer of the bot check, while this form asks for it.")
+    ),
     request_body(
         content = ForgotPasswordRequest,
         content_type = "application/json",
@@ -64,19 +68,23 @@ pub fn routes() -> Routes<AppState> {
             body = AcceptedResponse
         ),
         (status = 400, description = "The body is not parseable JSON.", body = ApiErrorBody),
+        (status = 403, description = "`CAPTCHA_FAILED` when this form asks for the bot check and it was not passed, or the origin is not allowed.", body = ApiErrorBody),
         (status = 409, description = "`FEATURE_UNAVAILABLE_SMTP` when the instance has no usable outbound e-mail configuration.", body = ApiErrorBody),
         (status = 415, description = "The request is not JSON.", body = ApiErrorBody),
         (status = 422, description = "The request failed validation.", body = ApiErrorBody),
         (status = 429, description = "Rate limited per client address or per requested account.", body = ApiErrorBody),
+        (status = 503, description = "`CAPTCHA_UNAVAILABLE`: the bot check service could not be asked.", body = ApiErrorBody),
     )
 )]
 async fn forgot(
     Extension(service): Extension<PasswordResetService>,
+    Extension(captcha): Extension<CaptchaService>,
     gate: RateLimitGate,
     request: Request,
 ) -> Response {
     let request_id = RequestId::of(&request);
     let client = client_metadata(&request);
+    let check = CaptchaCheck::of(&request);
     let input = match json::read::<ForgotPasswordRequest>(request.into_body()).await {
         Ok(body) => match ForgotInput::parse(body) {
             Ok(input) => input,
@@ -84,6 +92,9 @@ async fn forgot(
         },
         Err(error) => return tag_error(error, request_id.as_ref()).into_response(),
     };
+    if let Err(error) = captcha.admit(CaptchaForm::PasswordReset, &check).await {
+        return tag_error(error, request_id.as_ref()).into_response();
+    }
     let account = match service.rate_limit_account(&input.identifier).await {
         Ok(account) => account,
         Err(error) => return reset_error(&error, request_id.as_ref()),

@@ -14,6 +14,7 @@ pub mod auth;
 pub mod backdrop;
 pub mod backups;
 pub mod branding;
+pub mod captcha;
 pub mod downloads;
 #[allow(
     dead_code,

@@ -30,6 +30,8 @@
     "linkMailInstanceHourly": "Dieser Server hat die stündliche Höchstzahl an Link-E-Mails erreicht. Versuchen Sie es später erneut.",
     "linkMailDisabled": "Das Versenden von Links per E-Mail ist auf diesem Server deaktiviert.",
     "securityCheckFailed": "Palmyra konnte diese Anfrage nicht überprüfen. Laden Sie die Seite neu und versuchen Sie es erneut.",
+    "captchaFailed": "Die Bot-Prüfung wurde nicht bestanden. Laden Sie die Seite neu und versuchen Sie es erneut.",
+    "captchaUnavailable": "Der Dienst für die Bot-Prüfung ist derzeit nicht erreichbar. Versuchen Sie es in Kürze erneut.",
     "idempotencyConflict": "Diese Anfrage wurde bereits mit anderen Angaben gesendet. Laden Sie die Seite neu und versuchen Sie es erneut.",
     "requestInProgress": "Diese Anfrage wird noch verarbeitet. Warten Sie einen Moment, bevor Sie es erneut versuchen.",
     "batchTooLarge": "Zu viele Elemente auf einmal ausgewählt. Wählen Sie weniger aus und versuchen Sie es erneut.",

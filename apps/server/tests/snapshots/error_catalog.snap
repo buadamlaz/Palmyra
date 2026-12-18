@@ -108,6 +108,16 @@ source: apps/server/src/domain/error_code.rs
     "retryable": false
   },
   {
+    "code": "CAPTCHA_FAILED",
+    "status": 403,
+    "retryable": false
+  },
+  {
+    "code": "CAPTCHA_UNAVAILABLE",
+    "status": 503,
+    "retryable": true
+  },
+  {
     "code": "CSRF_TOKEN_INVALID",
     "status": 403,
     "retryable": false

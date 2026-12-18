@@ -110,5 +110,10 @@
     },
     "uploading": "Subiendo…",
     "total": "{{size}} en total"
+  },
+  "captcha": {
+    "label": "Protección contra bots",
+    "required": "Completa la comprobación antibots.",
+    "unavailable": "No se pudo cargar la comprobación antibots. Revisa tu conexión o tu bloqueador de anuncios y recarga la página."
   }
 }

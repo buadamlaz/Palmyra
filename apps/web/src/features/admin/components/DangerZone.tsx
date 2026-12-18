@@ -38,7 +38,8 @@ function ActionRow({ title, description, children }: ActionRowProps) {
           {description}
         </Typography.Text>
       </Flex>
-      {children}
+      {/* Stays at the end of the row when it wraps to its own line. */}
+      <div style={{ marginInlineStart: "auto" }}>{children}</div>
     </Flex>
   );
 }

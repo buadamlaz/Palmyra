@@ -21,6 +21,7 @@ use crate::app::router::{
 use crate::app::state::AppState;
 use crate::domain::content_disposition::ContentDisposition;
 use crate::features::auth::sessions::routes::client_metadata;
+use crate::features::captcha::{CaptchaCheck, CaptchaForm, CaptchaService};
 use crate::features::downloads::routes::{respond, FileBytes};
 use crate::features::downloads::DownloadError;
 use crate::infra::http::error::{ApiError, ApiErrorBody, JSON_CONTENT_TYPE};
@@ -145,7 +146,8 @@ async fn public_share(
     post,
     path = "/api/v1/public/shares/{alias}/authorize",
     tag = "public-shares",
-    params(("alias" = String, Path, description = "The link segment, matched case-insensitively")),
+    params(("alias" = String, Path, description = "The link segment, matched case-insensitively"),
+        ("X-Captcha-Token" = Option<String>, Header, description = "The answer of the bot check, while share passwords ask for it.")),
     request_body(
         content = AuthorizeShareRequest,
         content_type = "application/json",
@@ -156,25 +158,33 @@ async fn public_share(
             headers(("Set-Cookie" = String, description = "The grant cookie: HttpOnly, SameSite=Lax, Path=/, Secure on an HTTPS deployment."))),
         (status = 400, description = "The body is not parseable JSON.", body = ApiErrorBody),
         (status = 401, description = "`SHARE_PASSWORD_INVALID`: the share has a password and it is missing or wrong.", body = ApiErrorBody),
-        (status = 403, description = "The origin is not allowed.", body = ApiErrorBody),
+        (status = 403, description = "`CAPTCHA_FAILED` when a password is sent, share passwords ask for the bot check and it was not passed, or the origin is not allowed.", body = ApiErrorBody),
         (status = 404, description = "`SHARE_NOT_AVAILABLE`, also when the view or download limit is reached: no new grant is issued then.", body = ApiErrorBody),
         (status = 415, description = "A body that is not JSON.", body = ApiErrorBody),
         (status = 422, description = "`VALIDATION_ERROR`: an unknown member, or a password longer than 256 bytes.", body = ApiErrorBody),
         (status = 429, description = "`RATE_LIMITED`: this client had 5 wrong passwords in the last 15 minutes (refused until the window ends), or the share had 20 wrong passwords from all clients in the last hour, after which it takes one attempt every 3 seconds. `Retry-After` says when to try again.", body = ApiErrorBody,
             headers(("Retry-After" = i64, description = "Seconds to wait."))),
+        (status = 503, description = "`CAPTCHA_UNAVAILABLE`: the bot check service could not be asked.", body = ApiErrorBody),
     )
 )]
 async fn authorize_share(
     Extension(service): Extension<PublicShareService>,
+    Extension(captcha): Extension<CaptchaService>,
     Path(alias): Path<String>,
     request: Request,
 ) -> Response {
     let request_id = RequestId::of(&request);
     let client = client_metadata(&request);
+    let check = CaptchaCheck::of(&request);
     let password = match read_password(request.into_body()).await {
         Ok(password) => password,
         Err(error) => return tag_error(error, request_id.as_ref()).into_response(),
     };
+    if password.is_some() {
+        if let Err(error) = captcha.admit(CaptchaForm::SharePassword, &check).await {
+            return tag_error(error, request_id.as_ref()).into_response();
+        }
+    }
     let issued = match service.authorize(&alias, password, &client).await {
         Ok(issued) => issued,
         Err(error) => return failure(&error, request_id.as_ref()),

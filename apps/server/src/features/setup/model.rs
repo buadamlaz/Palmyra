@@ -10,6 +10,7 @@ use crate::domain::username::Username;
 use crate::features::auth::login::password_login_enabled;
 use crate::features::branding::model::BrandingAsset;
 use crate::features::branding::service::public_url;
+use crate::features::captcha::BootstrapCaptcha;
 use crate::features::identity_providers::model::IdentityProvider;
 use crate::features::settings::model::AppSettings;
 use crate::features::settings::network::normalize_public_url;
@@ -51,6 +52,10 @@ pub struct Bootstrap {
     /// While a public address is configured, single sign-on is offered only
     /// on `public`, so `providers` is empty on `local`.
     pub access_scope: BootstrapAccessScope,
+    /// The bot check this visitor is asked for on the public forms; `null`
+    /// while it is off and for visitors who use a local address.
+    #[schema(required = true)]
+    pub captcha: Option<BootstrapCaptcha>,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, ToSchema)]
@@ -99,6 +104,7 @@ impl Bootstrap {
             version: settings.general.show_version.then_some(VERSION),
             public_url: None,
             access_scope: BootstrapAccessScope::Local,
+            captcha: None,
         }
     }
 }

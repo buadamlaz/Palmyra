@@ -32,10 +32,11 @@ use crate::infra::http::proxy::TrustedProxies;
 
 const BOOTSTRAP_PATH: &str = "/api/v1/bootstrap";
 const BODY_CAP: usize = 64 * 1024;
-const BOOTSTRAP_FIELDS: [&str; 15] = [
+const BOOTSTRAP_FIELDS: [&str; 16] = [
     "accessScope",
     "appDescription",
     "appName",
+    "captcha",
     "defaultLocale",
     "faviconUrl",
     "homePageEnabled",
@@ -168,7 +169,8 @@ async fn it_bootstrap_shape_matches_contract() {
             "homePageEnabled": true,
             "version": VERSION,
             "publicUrl": "https://files.example.test",
-            "accessScope": "public"
+            "accessScope": "public",
+            "captcha": null
         })
     );
     assert_eq!(

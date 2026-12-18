@@ -635,6 +635,35 @@
         "trustedDevicesEnabled": "Erlaubt es, auf vertrauten Geräten den zweiten Faktor zu überspringen."
       }
     },
+    "captcha": {
+      "title": "Bot-Schutz",
+      "description": "Besucher müssen vor dem Absenden eines Formulars zeigen, dass sie keine Bots sind.",
+      "off": "Aus",
+      "needsDomain": "Funktioniert nur mit einer öffentlichen Domain. Geben Sie sie zuerst unter „{{section}}“ in „Allgemein“ ein.",
+      "secretKept": "Ein Schlüssel ist gespeichert. Leer lassen, um ihn zu behalten.",
+      "active": "Aktiv",
+      "inactive": "Noch nicht aktiv",
+      "activeHint": "Die ausgewählten Formulare verlangen die Bot-Prüfung.",
+      "inactiveHint": "Schließen Sie die Prüfung unten einmal ab, um die Schlüssel zu testen. Erst danach verlangen die Formulare sie.",
+      "openPublic": "Öffnen Sie Palmyra dazu unter {{url}}.",
+      "groups": {
+        "forms": "Formulare",
+        "status": "Status"
+      },
+      "fields": {
+        "provider": "Dienst",
+        "siteKey": "Websiteschlüssel",
+        "secretKey": "Geheimer Schlüssel",
+        "login": "Anmeldung",
+        "passwordReset": "Passwort vergessen",
+        "receive": "Uploads über Empfangslinks",
+        "sharePassword": "Passwörter von Freigaben"
+      },
+      "hints": {
+        "turnstile": "Erstellen Sie im Cloudflare-Dashboard ein Widget im Modus „Managed“ und kopieren Sie beide Schlüssel.",
+        "recaptcha": "Erstellen Sie in der Google-reCAPTCHA-Konsole Schlüssel vom Typ v2-Kästchen „Ich bin kein Roboter“."
+      }
+    },
     "quotas": {
       "title": "Kontingente",
       "description": "Grenzen für Speicher und Uploads. Unbegrenzt ist etwas anderes als null.",
@@ -691,6 +720,8 @@
       "siteDescription": "Beschreibung",
       "verification": "Google-Bestätigungscode",
       "verificationHint": "Optional. Nur der Code aus dem HTML-Tag der Search Console, nicht das ganze Tag.",
+      "analytics": "Google Analytics-Mess-ID",
+      "analyticsHint": "Optional. Beginnt mit G-. Nur Besuche der Startseite werden gezählt.",
       "search": "Suchmaschinen",
       "page": "Seite",
       "index": "In Suche anzeigen",

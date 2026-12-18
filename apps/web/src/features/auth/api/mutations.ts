@@ -7,6 +7,7 @@ import {
 import { apiFetch } from "../../../shared/api/apiFetch";
 import { qk } from "../../../shared/api/query-keys";
 import type { components } from "../../../shared/api/schema";
+import { captchaHeaders, type WithCaptcha } from "../../../shared/captcha/request";
 import { isApiErrorCode } from "../../../shared/errors";
 import {
   type ExternalReauthStart,
@@ -158,10 +159,10 @@ export function useStartExternalReauthentication() {
 export function useLogin() {
   return useMutation({
     mutationKey: ["auth", "login"],
-    mutationFn: async (body: LoginRequest): Promise<LoginOutcome> => {
+    mutationFn: async ({ captcha, ...body }: LoginRequest & WithCaptcha): Promise<LoginOutcome> => {
       clearMfaChallenge();
       try {
-        await apiFetch("post", "/auth/login", { body });
+        await apiFetch("post", "/auth/login", { body, ...captchaHeaders(captcha) });
         return "signedIn";
       } catch (error) {
         if (isApiErrorCode(error, "AUTH_2FA_REQUIRED") && beginMfaChallenge(error.details)) {
@@ -211,8 +212,11 @@ export function useLogout() {
 export function useForgotPassword() {
   return useMutation({
     mutationKey: ["auth", "password", "forgot"],
-    mutationFn: ({ identifier }: { identifier: string }) =>
-      apiFetch("post", "/auth/password/forgot", { body: { identifier } }),
+    mutationFn: ({ identifier, captcha }: { identifier: string } & WithCaptcha) =>
+      apiFetch("post", "/auth/password/forgot", {
+        body: { identifier },
+        ...captchaHeaders(captcha),
+      }),
     retry: false,
     gcTime: 0,
   });

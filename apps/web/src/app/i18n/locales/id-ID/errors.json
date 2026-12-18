@@ -30,6 +30,8 @@
     "linkMailInstanceHourly": "Server ini telah mencapai batas email tautan per jam. Coba lagi nanti.",
     "linkMailDisabled": "Pengiriman tautan lewat email dinonaktifkan di server ini.",
     "securityCheckFailed": "Palmyra tidak dapat memverifikasi permintaan ini. Muat ulang halaman lalu coba lagi.",
+    "captchaFailed": "Pemeriksaan bot tidak lolos. Muat ulang halaman dan coba lagi.",
+    "captchaUnavailable": "Layanan pemeriksaan bot sedang tidak dapat dihubungi. Coba lagi sebentar lagi.",
     "idempotencyConflict": "Permintaan ini sudah dikirim dengan data berbeda. Muat ulang halaman lalu coba lagi.",
     "requestInProgress": "Permintaan ini masih diproses. Tunggu sebentar sebelum mencoba lagi.",
     "batchTooLarge": "Terlalu banyak item dipilih sekaligus. Pilih lebih sedikit lalu coba lagi.",

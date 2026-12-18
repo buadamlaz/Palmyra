@@ -634,6 +634,35 @@
         "trustedDevicesEnabled": "Memungkinkan orang melewati faktor kedua di perangkat yang mereka percayai."
       }
     },
+    "captcha": {
+      "title": "Perlindungan dari bot",
+      "description": "Meminta pengunjung menunjukkan bahwa mereka bukan bot sebelum mengirim formulir.",
+      "off": "Nonaktif",
+      "needsDomain": "Hanya berfungsi di domain publik. Isi dahulu di “{{section}}” pada bagian Umum.",
+      "secretKept": "Kunci sudah tersimpan. Biarkan kosong untuk mempertahankannya.",
+      "active": "Aktif",
+      "inactive": "Belum aktif",
+      "activeHint": "Formulir yang dipilih meminta pemeriksaan bot.",
+      "inactiveHint": "Selesaikan pemeriksaan di bawah sekali untuk menguji kunci. Formulir baru memintanya setelah itu.",
+      "openPublic": "Untuk itu, buka Palmyra di {{url}}.",
+      "groups": {
+        "forms": "Formulir",
+        "status": "Status"
+      },
+      "fields": {
+        "provider": "Layanan",
+        "siteKey": "Kunci situs",
+        "secretKey": "Kunci rahasia",
+        "login": "Masuk",
+        "passwordReset": "Lupa kata sandi",
+        "receive": "Unggahan ke tautan penerimaan",
+        "sharePassword": "Kata sandi berbagi"
+      },
+      "hints": {
+        "turnstile": "Buat widget dengan mode Managed di dasbor Cloudflare, lalu salin kedua kuncinya.",
+        "recaptcha": "Buat kunci berjenis kotak centang v2 “Saya bukan robot” di konsol Google reCAPTCHA."
+      }
+    },
     "quotas": {
       "title": "Kuota",
       "description": "Batas penyimpanan dan unggahan. Tanpa batas berbeda dengan nol.",
@@ -690,6 +719,8 @@
       "siteDescription": "Deskripsi",
       "verification": "Kode verifikasi Google",
       "verificationHint": "Opsional. Hanya kode dari tag HTML Search Console, bukan seluruh tag.",
+      "analytics": "ID pengukuran Google Analytics",
+      "analyticsHint": "Opsional. Diawali dengan G-. Hanya kunjungan ke beranda yang dihitung.",
       "search": "Mesin pencari",
       "page": "Halaman",
       "index": "Tampilkan di pencarian",

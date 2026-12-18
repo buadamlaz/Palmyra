@@ -1,7 +1,7 @@
 import type { QueryKey } from "@tanstack/react-query";
 
 export type AdminSettingsGroup =
-  "general" | "security" | "quotas" | "public-links" | "smtp" | "network" | "seo";
+  "general" | "security" | "quotas" | "public-links" | "smtp" | "network" | "seo" | "captcha";
 
 export type ListParams = Readonly<Record<string, string | number | null>>;
 

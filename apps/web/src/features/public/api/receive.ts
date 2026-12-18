@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { apiFetch } from "../../../shared/api/apiFetch";
+import { captchaHeaders, type WithCaptcha } from "../../../shared/captcha/request";
 import { ApiError } from "../../../shared/errors";
 import { qk } from "../../../shared/api/query-keys";
 import type { components } from "../../../shared/api/schema";
@@ -23,8 +24,12 @@ export function usePublicReceive(alias: string) {
 /** Opens the upload session: the password and the uploader's details are checked here, once. */
 export function useStartUpload(alias: string) {
   return useMutation({
-    mutationFn: (body: StartUploadSession) =>
-      apiFetch("post", "/public/reverse-shares/{alias}/sessions", { path: { alias }, body }),
+    mutationFn: ({ captcha, ...body }: StartUploadSession & WithCaptcha) =>
+      apiFetch("post", "/public/reverse-shares/{alias}/sessions", {
+        path: { alias },
+        body,
+        ...captchaHeaders(captcha),
+      }),
   });
 }
 

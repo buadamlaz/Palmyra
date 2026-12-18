@@ -106,6 +106,10 @@ error_catalog! {
         "The credentials are invalid";
     AuthLocked = "AUTH_LOCKED", TOO_MANY_REQUESTS, retryable: true,
         "The account is temporarily locked";
+    CaptchaFailed = "CAPTCHA_FAILED", FORBIDDEN, retryable: false,
+        "The bot check was not passed";
+    CaptchaUnavailable = "CAPTCHA_UNAVAILABLE", SERVICE_UNAVAILABLE, retryable: true,
+        "The bot check service cannot be reached";
     AuthPasswordLoginDisabled = "AUTH_PASSWORD_LOGIN_DISABLED", FORBIDDEN, retryable: false,
         "Password login is disabled";
     AuthRecentAuthRequired = "AUTH_RECENT_AUTH_REQUIRED", FORBIDDEN, retryable: false,
@@ -443,6 +447,7 @@ mod tests {
             retryable,
             BTreeSet::from([
                 "AUTH_LOCKED",
+                "CAPTCHA_UNAVAILABLE",
                 "DATABASE_BUSY",
                 "IDEMPOTENCY_REQUEST_IN_PROGRESS",
                 "INTERNAL_ERROR",

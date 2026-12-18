@@ -30,6 +30,8 @@
     "linkMailInstanceHourly": "Bu sunucu saatlik link e-postası sınırına ulaştı. Daha sonra tekrar deneyin.",
     "linkMailDisabled": "Bu sunucuda linkleri e-postayla göndermek kapalı.",
     "securityCheckFailed": "Palmyra bu isteği doğrulayamadı. Sayfayı yenileyip tekrar deneyin.",
+    "captchaFailed": "Bot doğrulaması geçilemedi. Sayfayı yenileyip tekrar deneyin.",
+    "captchaUnavailable": "Bot doğrulama hizmetine şu anda ulaşılamıyor. Kısa süre sonra tekrar deneyin.",
     "idempotencyConflict": "Bu istek daha önce farklı bilgilerle gönderildi. Sayfayı yenileyip tekrar deneyin.",
     "requestInProgress": "Bu istek hâlâ işleniyor. Tekrar denemeden önce biraz bekleyin.",
     "batchTooLarge": "Aynı anda çok fazla öğe seçildi. Daha az öğe seçip tekrar deneyin.",

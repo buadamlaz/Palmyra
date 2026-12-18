@@ -16,6 +16,7 @@ type PublicLinks = Schemas["PublicLinkSettings"];
 type Smtp = Schemas["SmtpSettings"];
 type Network = Schemas["NetworkSettings"];
 type Seo = Schemas["SeoSettings"];
+type Captcha = Schemas["CaptchaSettings"];
 
 const API = "*/api/v1";
 
@@ -196,8 +197,20 @@ export function defaultSettings() {
     shareIndex: false,
     shareFollow: false,
     verificationCode: null,
+    analyticsId: null,
   };
-  return { general, security, quotas, "public-links": publicLinks, smtp, network, seo };
+  const captcha: Captcha = {
+    provider: "off",
+    siteKey: null,
+    secretKeyConfigured: false,
+    login: true,
+    passwordReset: true,
+    receive: true,
+    sharePassword: false,
+    active: false,
+    publicOrigin: window.location.origin,
+  };
+  return { general, security, quotas, "public-links": publicLinks, smtp, network, seo, captcha };
 }
 
 export function defaultUserSessions(): Session[] {
@@ -244,6 +257,7 @@ export interface AdminServerState {
   inviteBodies: unknown[];
   settingsPatches: Record<string, unknown[]>;
   smtpTestBodies: unknown[];
+  captchaAnswers: (string | null)[];
   actions: string[];
   reauthBodies: unknown[];
   calls: { users: number; user: number; invites: number; settings: Record<string, number> };
@@ -333,6 +347,7 @@ export function installAdminServer({
     inviteBodies: [],
     settingsPatches: {},
     smtpTestBodies: [],
+    captchaAnswers: [],
     actions: [],
     reauthBodies: [],
     calls: { users: 0, user: 0, invites: 0, settings: {} },
@@ -748,7 +763,16 @@ export function installAdminServer({
       });
     }),
     ...(
-      ["general", "security", "quotas", "public-links", "smtp", "network", "seo"] as const
+      [
+        "general",
+        "security",
+        "quotas",
+        "public-links",
+        "smtp",
+        "network",
+        "seo",
+        "captcha",
+      ] as const
     ).flatMap((group) => [
       http.get(`${API}/admin/settings/${group}`, () => {
         state.calls.settings[group] = (state.calls.settings[group] ?? 0) + 1;
@@ -790,9 +814,28 @@ export function installAdminServer({
           }
           delete (state.settings.smtp as unknown as Record<string, unknown>).password;
         }
+        if (group === "captcha") {
+          const captcha = state.settings.captcha;
+          if (typeof body.secretKey === "string") {
+            captcha.secretKeyConfigured = true;
+          }
+          delete (captcha as unknown as Record<string, unknown>).secretKey;
+          if ("provider" in body || "siteKey" in body || "secretKey" in body) {
+            captcha.active = false;
+          }
+        }
         return HttpResponse.json(state.settings[group]);
       }),
     ]),
+    http.post(`${API}/admin/settings/captcha/check`, ({ request }) => {
+      state.captchaAnswers.push(request.headers.get("X-Captcha-Token"));
+      const failure = failures["captcha-check"]?.();
+      if (failure !== undefined) {
+        return failure;
+      }
+      state.settings.captcha.active = true;
+      return HttpResponse.json(state.settings.captcha);
+    }),
     http.post(`${API}/admin/settings/smtp/test`, async ({ request }) => {
       const body = (await request.json()) as { to: string; useUnsavedSettings?: unknown };
       state.smtpTestBodies.push(body);

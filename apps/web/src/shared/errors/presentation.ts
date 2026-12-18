@@ -74,6 +74,11 @@ export const ERROR_PRESENTATION: Readonly<Record<ErrorCode, ErrorPresentation>> 
   AUTH_REQUIRED: entry("message.sessionEnded", page("warning")),
   AUTH_INVALID_CREDENTIALS: entry("message.invalidCredentials", inline()),
   AUTH_LOCKED: entry("message.accountLocked", { ...inline("warning"), retryable: true }),
+  CAPTCHA_FAILED: entry("message.captchaFailed", inline("warning")),
+  CAPTCHA_UNAVAILABLE: entry("message.captchaUnavailable", {
+    ...inline("warning"),
+    retryable: true,
+  }),
   AUTH_PASSWORD_LOGIN_DISABLED: entry("message.passwordLoginDisabled", inline("warning")),
   AUTH_RECENT_AUTH_REQUIRED: entry("message.recentAuthRequired", modal(false, "info")),
   AUTH_PASSWORD_CHANGE_REQUIRED: entry("message.passwordChangeRequired", page("warning")),

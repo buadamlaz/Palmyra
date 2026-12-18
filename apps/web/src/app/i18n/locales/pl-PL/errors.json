@@ -30,6 +30,8 @@
     "linkMailInstanceHourly": "Ten serwer osiągnął godzinny limit wiadomości z linkami. Spróbuj ponownie później.",
     "linkMailDisabled": "Wysyłanie linków e-mailem jest wyłączone na tym serwerze.",
     "securityCheckFailed": "Palmyra nie mógł zweryfikować tego żądania. Odśwież stronę i spróbuj ponownie.",
+    "captchaFailed": "Weryfikacja antybotowa nie powiodła się. Odśwież stronę i spróbuj ponownie.",
+    "captchaUnavailable": "Usługa weryfikacji antybotowej jest teraz niedostępna. Spróbuj ponownie za chwilę.",
     "idempotencyConflict": "To żądanie zostało już wysłane z innymi danymi. Odśwież stronę i spróbuj ponownie.",
     "requestInProgress": "To żądanie jest nadal przetwarzane. Odczekaj chwilę przed ponowną próbą.",
     "batchTooLarge": "Zaznaczono zbyt wiele elementów naraz. Zaznacz mniej i spróbuj ponownie.",

@@ -110,5 +110,10 @@
     },
     "uploading": "Enviando…",
     "total": "{{size}} no total"
+  },
+  "captcha": {
+    "label": "Proteção contra bots",
+    "required": "Conclua a verificação antirrobô.",
+    "unavailable": "Não foi possível carregar a verificação antirrobô. Verifique sua conexão ou o bloqueador de anúncios e recarregue a página."
   }
 }
