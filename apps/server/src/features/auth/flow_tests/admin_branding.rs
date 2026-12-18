@@ -6,6 +6,8 @@ use crate::features::branding::image::fixtures::{jpeg, png, webp_lossless};
 use crate::features::branding::model::BundledAsset;
 
 const LOGO: &str = "/api/v1/admin/branding/logo";
+const COVER: &str = "/api/v1/admin/branding/cover";
+const PUBLIC_COVER: &str = "/api/v1/public/branding/cover";
 const PUBLIC_LOGO: &str = "/api/v1/public/branding/logo";
 const PUBLIC_FAVICON: &str = "/api/v1/public/branding/favicon";
 const BOOTSTRAP: &str = "/api/v1/bootstrap";
@@ -15,10 +17,20 @@ type ObjectRow = (String, String, String);
 
 impl Stack {
     async fn put_logo(&self, creds: &Credentials, content_type: &str, bytes: Vec<u8>) -> Fetched {
+        self.put_image(LOGO, creds, content_type, bytes).await
+    }
+
+    async fn put_image(
+        &self,
+        route: &str,
+        creds: &Credentials,
+        content_type: &str,
+        bytes: Vec<u8>,
+    ) -> Fetched {
         self.clock.advance(Duration::from_secs(1));
         let request = Request::builder()
             .method(Method::PUT)
-            .uri(LOGO)
+            .uri(route)
             .header(CONTENT_TYPE, content_type)
             .header(ORIGIN, BASE_URL)
             .header(
@@ -35,8 +47,12 @@ impl Stack {
     }
 
     async fn reset_logo(&self, creds: &Credentials) -> Fetched {
+        self.reset_image(LOGO, creds).await
+    }
+
+    async fn reset_image(&self, route: &str, creds: &Credentials) -> Fetched {
         self.clock.advance(Duration::from_secs(1));
-        let mut call = Call::new(Method::DELETE, LOGO, creds);
+        let mut call = Call::new(Method::DELETE, route, creds);
         call.content_type = None;
         self.call(call, 10).await
     }
@@ -223,6 +239,8 @@ async fn it_branding_logo_upload_serves_logo_and_favicon_and_reset_restores_defa
             "faviconMode": "default",
             "logoUrl": PUBLIC_LOGO,
             "faviconUrl": PUBLIC_FAVICON,
+            "coverMode": "default",
+            "coverUrl": PUBLIC_COVER,
         })
     );
     let logo = stack.public_asset(PUBLIC_LOGO, None).await;
@@ -392,5 +410,79 @@ async fn it_branding_logo_routes_require_an_admin_and_csrf() {
     assert_eq!(
         stack.get(BOOTSTRAP, None, 31).await.json()["logoUrl"],
         json!(PUBLIC_LOGO)
+    );
+}
+
+#[tokio::test]
+async fn it_branding_cover_is_the_upload_or_the_bundled_picture() {
+    let root = TempDir::new().unwrap();
+    let clock = TestClock::new(START);
+    let stack = Stack::start(root.path(), &clock).await;
+    let (admin, admin_id) = stack.settings_admin().await;
+    let user = stack.settings_user("ordinary", 12).await;
+
+    let default = stack.public_asset(PUBLIC_COVER, None).await;
+    assert_eq!(default.status, StatusCode::OK);
+    assert_eq!(default.headers[CONTENT_TYPE], "image/jpeg");
+    assert_eq!(default.body, bundled(BundledAsset::Cover));
+
+    let picture = jpeg(1200, 630);
+    let forbidden = stack
+        .put_image(COVER, &user, "image/jpeg", picture.clone())
+        .await;
+    assert_code(&forbidden, StatusCode::FORBIDDEN, "FORBIDDEN");
+    let small = stack
+        .put_image(COVER, &admin, "image/jpeg", jpeg(600, 315))
+        .await;
+    assert_code(
+        &small,
+        StatusCode::UNPROCESSABLE_ENTITY,
+        "BRANDING_IMAGE_DIMENSIONS_INVALID",
+    );
+    assert_eq!(
+        small.json()["error"]["details"],
+        json!({ "width": 600, "height": 315, "requiredWidth": 1200, "requiredHeight": 630 })
+    );
+    assert!(stack.branding_objects().await.is_empty());
+
+    // The cover and the logo are independent of each other.
+    let logo = stack.put_logo(&admin, "image/png", png(64, 64)).await;
+    assert_eq!(logo.status, StatusCode::OK, "{}", logo.text());
+    let uploaded = stack
+        .put_image(COVER, &admin, "image/jpeg", picture.clone())
+        .await;
+    assert_eq!(uploaded.status, StatusCode::OK, "{}", uploaded.text());
+    let view = uploaded.json();
+    assert_eq!(view["coverMode"], "custom");
+    assert_eq!(view["logoMode"], "custom");
+    let url = view["coverUrl"].as_str().unwrap().to_owned();
+    assert!(url.starts_with(&format!("{PUBLIC_COVER}?v=")), "{url}");
+    let served = stack.public_asset(&url, None).await;
+    assert_eq!(served.body.as_ref(), picture.as_slice());
+
+    let reset = stack.reset_image(COVER, &admin).await;
+    assert_eq!(reset.status, StatusCode::OK, "{}", reset.text());
+    assert_eq!(reset.json()["coverMode"], "default");
+    assert_eq!(reset.json()["coverUrl"], PUBLIC_COVER);
+    assert_eq!(reset.json()["logoUrl"], view["logoUrl"]);
+    assert_eq!(
+        stack.public_asset(PUBLIC_COVER, None).await.body,
+        bundled(BundledAsset::Cover)
+    );
+    assert_eq!(stack.current_branding_rows().await.len(), 2);
+    let again = stack.reset_image(COVER, &admin).await;
+    assert_eq!(again.json(), reset.json());
+
+    let audit = stack.branding_audit().await;
+    assert_eq!(
+        audit
+            .iter()
+            .map(|(action, actor, _)| (action.as_str(), actor.as_deref()))
+            .collect::<Vec<_>>(),
+        [
+            ("BRANDING_LOGO_CHANGED", Some(admin_id.as_str())),
+            ("BRANDING_COVER_CHANGED", Some(admin_id.as_str())),
+            ("BRANDING_COVER_RESET", Some(admin_id.as_str())),
+        ]
     );
 }

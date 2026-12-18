@@ -101,12 +101,13 @@
     },
     "deactivate": {
       "title": "{{name}} を無効にしますか？",
-      "description": "すべての場所でサインアウトされ、アカウントを再び有効にするまでサインインできません。ファイルと共有リンクは保持されます。",
+      "description": "すべての場所でサインアウトされ、アカウントを再び有効にするまでサインインできません。ファイルは保持されます。共有リンクと受け取りリンクは、アカウントを再び有効にするまで閉じたままになります。",
       "confirm": "無効にする"
     },
     "notice": {
       "activated": "ユーザーを再び有効にしました。",
       "deactivated": "ユーザーを無効にしました。",
+      "deleted": "{{name}} を削除しました。ファイルはバックグラウンドで削除されます。",
       "unlocked": "アカウントのロックを解除しました。",
       "roleChanged": "ロールを変更しました。ユーザーはすべての場所でサインアウトされました。"
     },
@@ -309,6 +310,7 @@
       "USER_ROLE_CHANGED": "ユーザーのロールを変更しました",
       "USER_ACTIVATED": "ユーザーを有効にしました",
       "USER_DEACTIVATED": "ユーザーを無効にしました",
+      "USER_DELETED": "ユーザーを削除しました",
       "USER_EMAIL_CHANGE_REQUESTED": "メールアドレスの変更を要求しました",
       "USER_EMAIL_CHANGE_CONFIRMED": "メールアドレスの変更を確認しました",
       "USER_PASSWORD_RESET_BY_ADMIN": "管理者がパスワードをリセットしました",
@@ -359,6 +361,8 @@
       "RECEIVED_FILE_MOVED": "受け取ったファイルをファイルに移動しました",
       "BRANDING_LOGO_CHANGED": "ロゴを変更しました",
       "BRANDING_LOGO_RESET": "ロゴをリセットしました",
+      "BRANDING_COVER_CHANGED": "カバー画像を変更しました",
+      "BRANDING_COVER_RESET": "カバー画像を削除しました",
       "PUBLIC_URL_CHANGED": "公開 URL を変更しました",
       "BACKUP_SCHEDULE_CHANGED": "バックアップのスケジュールを変更しました",
       "BACKUP_CREATED": "バックアップを作成しました",
@@ -510,10 +514,10 @@
       },
       "deactivate": {
         "title": "このユーザーを無効にする",
-        "description": "ユーザーをすべての場所でサインアウトし、サインインを禁止します。ファイルと共有リンクは保持されます。",
+        "description": "ユーザーをすべての場所でサインアウトし、サインインを禁止します。ファイルは保持されます。共有リンクと受け取りリンクは、アカウントを再び有効にするまで閉じたままになります。",
         "action": "ユーザーを無効にする",
         "dialogTitle": "{{name}} を無効にしますか？",
-        "dialogDescription": "すべての場所でサインアウトされ、アカウントを再び有効にするまでサインインできません。",
+        "dialogDescription": "すべての場所でサインアウトされ、アカウントを再び有効にするまでサインインできません。ファイルは保持されます。共有リンクと受け取りリンクは、アカウントを再び有効にするまで閉じたままになります。",
         "confirm": "無効にする"
       },
       "activate": {
@@ -528,6 +532,21 @@
         "dialogTitle": "{{name}} をすべての場所でサインアウトしますか？",
         "dialogDescription": "このユーザーのすべてのセッションがすぐに終了し、再度サインインが必要になります。",
         "confirm": "すべての場所でサインアウト"
+      },
+      "delete": {
+        "title": "このユーザーを削除する",
+        "action": "ユーザーを削除する",
+        "description": "アカウントを、すべてのファイル、共有リンク、受け取りリンクとともに削除します。元に戻せません。",
+        "ownAccount": "自分のアカウントは削除できません。",
+        "lastAdmin": "唯一の有効な管理者は削除できません。",
+        "dialogTitle": "{{name}} を削除しますか？",
+        "dialogDescription": "この操作は元に戻せません。アカウント、ファイル、リンクは完全に削除されます。続行しますか？",
+        "continue": "続行",
+        "summary": "次の項目が完全に削除されます：",
+        "folders": "フォルダー",
+        "pendingInvites": "保留中の招待",
+        "withActive": "{{total}}（有効 {{active}}）",
+        "confirm": "完全に削除"
       }
     }
   },
@@ -546,7 +565,6 @@
       "title": "一般",
       "description": "インスタンス名、既定の言語、フッターに表示される内容です。",
       "appName": "インスタンス名",
-      "appDescription": "説明",
       "defaultLocale": "既定の言語",
       "showVersion": "Palmyra のバージョン番号を表示する",
       "poweredByVisible": "「Powered by Palmyra」を表示する",
@@ -662,6 +680,37 @@
         "unreadable": "画像を読み取れませんでした。ファイルが壊れている可能性があります。別のファイルをお試しください。",
         "typeMismatch": "ファイルの内容（{{detected}}）が種類と一致しません。PNG、JPEG、WebP で保存し直してから再度お試しください。",
         "dimensions": "画像のサイズは {{width}} × {{height}} ピクセルです。各辺は {{min}}〜{{max}} ピクセルにしてください。"
+      }
+    },
+    "seo": {
+      "title": "SEO とリンクカード",
+      "description": "検索結果やリンク共有時のサイトの見え方を設定します。",
+      "pageTitle": "タイトル",
+      "pageTitleHint": "空欄の場合はサーバー名が使われます。",
+      "siteDescription": "説明",
+      "verification": "Google 確認コード",
+      "verificationHint": "任意。Search Console の HTML タグ全体ではなく、コードだけを入力してください。",
+      "search": "検索エンジン",
+      "page": "ページ",
+      "index": "検索に表示",
+      "follow": "リンクをたどる",
+      "home": "ホームページ",
+      "shares": "共有ページ",
+      "closedNote": "パスワード付きの共有、受信リンク、サインインページ、管理ページ、ファイルの内容が検索エンジンに公開されることはありません。",
+      "shareWarning": "パスワードのない共有は、検索結果から誰でも見つけられます。"
+    },
+    "cover": {
+      "title": "カバー画像",
+      "description": "サイトや共有のリンクを送ったときに表示される画像です。",
+      "preview": "現在のカバー画像",
+      "upload": "カバーをアップロード",
+      "uploadHint": "どのサイズでも使えます。画像は 1200 × 630 ピクセルに切り抜かれ、変換されます。",
+      "reset": "カバーを削除",
+      "uploaded": "カバー画像を更新しました。",
+      "restored": "既定のカバー画像に戻しました。",
+      "resetDialog": {
+        "title": "カバー画像を削除しますか?",
+        "description": "アップロードした画像は削除され、既定のカバー画像が再び使われます。"
       }
     }
   },

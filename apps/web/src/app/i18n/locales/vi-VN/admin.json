@@ -101,12 +101,13 @@
     },
     "deactivate": {
       "title": "Vô hiệu hóa {{name}}?",
-      "description": "Họ sẽ bị đăng xuất khỏi mọi nơi và không thể đăng nhập cho đến khi bạn kích hoạt lại tài khoản. Tệp và liên kết chia sẻ vẫn được giữ lại.",
+      "description": "Họ sẽ bị đăng xuất khỏi mọi nơi và không thể đăng nhập cho đến khi bạn kích hoạt lại tài khoản. Tệp vẫn được giữ lại; liên kết chia sẻ và liên kết nhận tệp bị đóng cho đến khi tài khoản được kích hoạt lại.",
       "confirm": "Vô hiệu hóa"
     },
     "notice": {
       "activated": "Đã kích hoạt lại người dùng.",
       "deactivated": "Đã vô hiệu hóa người dùng.",
+      "deleted": "Đã xóa {{name}}. Các tệp đang được xóa trong nền.",
       "unlocked": "Đã mở khóa tài khoản.",
       "roleChanged": "Đã đổi vai trò. Người dùng đã bị đăng xuất khỏi mọi nơi."
     },
@@ -309,6 +310,7 @@
       "USER_ROLE_CHANGED": "Đã thay đổi vai trò người dùng",
       "USER_ACTIVATED": "Đã kích hoạt người dùng",
       "USER_DEACTIVATED": "Đã vô hiệu hóa người dùng",
+      "USER_DELETED": "Đã xóa người dùng",
       "USER_EMAIL_CHANGE_REQUESTED": "Đã yêu cầu đổi email",
       "USER_EMAIL_CHANGE_CONFIRMED": "Đã xác nhận đổi email",
       "USER_PASSWORD_RESET_BY_ADMIN": "Mật khẩu được quản trị viên đặt lại",
@@ -359,6 +361,8 @@
       "RECEIVED_FILE_MOVED": "Đã chuyển tệp đã nhận vào tệp",
       "BRANDING_LOGO_CHANGED": "Đã thay đổi logo",
       "BRANDING_LOGO_RESET": "Đã đặt lại logo",
+      "BRANDING_COVER_CHANGED": "Đã thay đổi ảnh bìa",
+      "BRANDING_COVER_RESET": "Đã gỡ ảnh bìa",
       "PUBLIC_URL_CHANGED": "Đã thay đổi URL công khai",
       "BACKUP_SCHEDULE_CHANGED": "Đã thay đổi lịch sao lưu",
       "BACKUP_CREATED": "Đã tạo bản sao lưu",
@@ -510,10 +514,10 @@
       },
       "deactivate": {
         "title": "Vô hiệu hóa người dùng này",
-        "description": "Đăng xuất người dùng khỏi mọi nơi và chặn đăng nhập. Tệp và liên kết chia sẻ vẫn được giữ lại.",
+        "description": "Đăng xuất người dùng khỏi mọi nơi và chặn đăng nhập. Tệp vẫn được giữ lại; liên kết chia sẻ và liên kết nhận tệp bị đóng cho đến khi tài khoản được kích hoạt lại.",
         "action": "Vô hiệu hóa người dùng",
         "dialogTitle": "Vô hiệu hóa {{name}}?",
-        "dialogDescription": "Họ sẽ bị đăng xuất khỏi mọi nơi và không thể đăng nhập cho đến khi bạn kích hoạt lại tài khoản.",
+        "dialogDescription": "Họ sẽ bị đăng xuất khỏi mọi nơi và không thể đăng nhập cho đến khi bạn kích hoạt lại tài khoản. Tệp vẫn được giữ lại; liên kết chia sẻ và liên kết nhận tệp bị đóng cho đến khi tài khoản được kích hoạt lại.",
         "confirm": "Vô hiệu hóa"
       },
       "activate": {
@@ -528,6 +532,21 @@
         "dialogTitle": "Đăng xuất {{name}} khỏi mọi nơi?",
         "dialogDescription": "Mọi phiên của người dùng này kết thúc ngay và họ phải đăng nhập lại.",
         "confirm": "Đăng xuất khỏi mọi nơi"
+      },
+      "delete": {
+        "title": "Xóa người dùng này",
+        "action": "Xóa người dùng",
+        "description": "Xóa tài khoản cùng toàn bộ tệp, liên kết chia sẻ và liên kết nhận tệp. Không thể hoàn tác.",
+        "ownAccount": "Bạn không thể xóa tài khoản của chính mình.",
+        "lastAdmin": "Không thể xóa quản trị viên duy nhất đang hoạt động.",
+        "dialogTitle": "Xóa {{name}}?",
+        "dialogDescription": "Không thể hoàn tác thao tác này. Tài khoản cùng các tệp và liên kết sẽ bị xóa vĩnh viễn. Bạn có muốn tiếp tục không?",
+        "continue": "Tiếp tục",
+        "summary": "Những mục sau sẽ bị xóa vĩnh viễn:",
+        "folders": "Thư mục",
+        "pendingInvites": "Lời mời đang chờ",
+        "withActive": "{{total}} ({{active}} đang hoạt động)",
+        "confirm": "Xóa vĩnh viễn"
       }
     }
   },
@@ -546,7 +565,6 @@
       "title": "Chung",
       "description": "Tên phiên bản, ngôn ngữ mặc định và những gì khách truy cập thấy ở chân trang.",
       "appName": "Tên phiên bản",
-      "appDescription": "Mô tả",
       "defaultLocale": "Ngôn ngữ mặc định",
       "showVersion": "Hiển thị số phiên bản Palmyra",
       "poweredByVisible": "Hiển thị “Powered by Palmyra”",
@@ -662,6 +680,37 @@
         "unreadable": "Không đọc được ảnh. Tệp có thể bị hỏng; hãy thử tệp khác.",
         "typeMismatch": "Nội dung tệp ({{detected}}) không khớp với loại tệp. Hãy lưu dưới dạng PNG, JPEG hoặc WebP rồi thử lại.",
         "dimensions": "Ảnh có kích thước {{width}} × {{height}} pixel. Mỗi cạnh phải từ {{min}} đến {{max}} pixel."
+      }
+    },
+    "seo": {
+      "title": "SEO và thẻ liên kết",
+      "description": "Cách trang web hiển thị trong kết quả tìm kiếm và khi chia sẻ liên kết.",
+      "pageTitle": "Tiêu đề",
+      "pageTitleHint": "Nếu để trống, tên máy chủ sẽ được dùng.",
+      "siteDescription": "Mô tả",
+      "verification": "Mã xác minh của Google",
+      "verificationHint": "Không bắt buộc. Chỉ nhập mã trong thẻ HTML của Search Console, không phải cả thẻ.",
+      "search": "Công cụ tìm kiếm",
+      "page": "Trang",
+      "index": "Hiện trong tìm kiếm",
+      "follow": "Theo liên kết",
+      "home": "Trang chủ",
+      "shares": "Trang chia sẻ",
+      "closedNote": "Các chia sẻ có mật khẩu, liên kết nhận tệp, trang đăng nhập, trang quản trị và nội dung tệp không bao giờ mở cho công cụ tìm kiếm.",
+      "shareWarning": "Bất kỳ ai cũng có thể tìm thấy các chia sẻ không có mật khẩu trong kết quả tìm kiếm."
+    },
+    "cover": {
+      "title": "Ảnh bìa",
+      "description": "Hình ảnh hiển thị khi gửi liên kết đến trang web hoặc đến một chia sẻ.",
+      "preview": "Ảnh bìa hiện tại",
+      "upload": "Tải lên ảnh bìa",
+      "uploadHint": "Kích thước nào cũng được: ảnh được cắt thành 1200 × 630 pixel và chuyển đổi.",
+      "reset": "Gỡ ảnh bìa",
+      "uploaded": "Đã cập nhật ảnh bìa.",
+      "restored": "Đã khôi phục ảnh bìa mặc định.",
+      "resetDialog": {
+        "title": "Gỡ ảnh bìa?",
+        "description": "Ảnh đã tải lên sẽ bị gỡ và ảnh bìa mặc định được dùng lại."
       }
     }
   },

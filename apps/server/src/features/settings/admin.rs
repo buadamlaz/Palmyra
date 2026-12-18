@@ -13,6 +13,7 @@ use super::groups::quotas::QuotaSettings;
 use super::groups::security::{
     SecuritySettings, AUTH_PROVIDERS_ENABLED_KEY, TWO_FACTOR_REQUIRED_KEY,
 };
+use super::groups::seo::SeoSettings;
 use super::groups::smtp::{SmtpSettings, PASSWORD_KEY, USERNAME_KEY};
 use super::groups::{parse_patch, Change, Kind, PatchError, SettingsGroup, Stored};
 use super::model::{self, AppSettings};
@@ -52,6 +53,7 @@ pub struct AdminSettings {
     /// Read-only here: the logo is replaced with `PUT /api/v1/admin/branding/logo`
     /// and restored with `DELETE` on the same path.
     pub branding: AdminBranding,
+    pub seo: SeoSettings,
 }
 
 #[derive(Debug)]
@@ -217,6 +219,7 @@ impl AdminSettingsService {
             smtp: SmtpSettings::from(settings),
             network: self.network_of(settings),
             branding: AdminBranding::from(settings),
+            seo: SeoSettings::from(settings),
         }
     }
 
@@ -252,6 +255,10 @@ impl AdminSettingsService {
 
     pub fn security(&self) -> SecuritySettings {
         SecuritySettings::from(self.settings.current().as_ref())
+    }
+
+    pub fn seo(&self) -> SeoSettings {
+        SeoSettings::from(self.settings.current().as_ref())
     }
 
     pub fn quotas(&self) -> QuotaSettings {

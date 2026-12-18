@@ -4,6 +4,7 @@ type Schemas = components["schemas"];
 
 export type UserRow = Schemas["AdminUserItem"];
 export type UserDetail = Schemas["AdminUserDetail"];
+export type UserDeletionImpact = Schemas["UserDeletionImpact"];
 export type UserSession = Schemas["SessionItem"];
 export type IdentityLink = Schemas["AdminIdentityLink"];
 export type CreateUserRequest = Schemas["CreateUserRequest"];
@@ -29,6 +30,8 @@ export type SmtpSettings = Schemas["SmtpSettings"];
 export type SmtpPatch = Schemas["SmtpPatch"];
 export type NetworkSettings = Schemas["NetworkSettings"];
 export type NetworkPatch = Schemas["NetworkPatch"];
+export type SeoSettings = Schemas["SeoSettings"];
+export type SeoPatch = Schemas["SeoPatch"];
 export type SmtpSecurity = Schemas["SmtpSecurity"];
 export type SmtpTestRequest = Schemas["SmtpTestRequest"];
 export type SmtpTestResult = Schemas["SmtpTestResult"];
@@ -115,6 +118,7 @@ export const AUDIT_ACTIONS = [
   "USER_ROLE_CHANGED",
   "USER_ACTIVATED",
   "USER_DEACTIVATED",
+  "USER_DELETED",
   "USER_EMAIL_CHANGE_REQUESTED",
   "USER_EMAIL_CHANGE_CONFIRMED",
   "USER_PASSWORD_RESET_BY_ADMIN",
@@ -164,6 +168,8 @@ export const AUDIT_ACTIONS = [
   "RECEIVED_FILE_MOVED",
   "BRANDING_LOGO_CHANGED",
   "BRANDING_LOGO_RESET",
+  "BRANDING_COVER_CHANGED",
+  "BRANDING_COVER_RESET",
   "PUBLIC_URL_CHANGED",
   "BACKUP_SCHEDULE_CHANGED",
   "BACKUP_CREATED",

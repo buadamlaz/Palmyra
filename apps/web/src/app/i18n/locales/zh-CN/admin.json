@@ -101,12 +101,13 @@
     },
     "deactivate": {
       "title": "停用 {{name}}？",
-      "description": "对方将在所有位置退出登录，并且在你重新启用账户之前无法登录。其文件和分享会保留。",
+      "description": "对方将在所有位置退出登录，并且在你重新启用账户之前无法登录。文件会保留；在账户重新启用之前，分享和接收链接保持关闭。",
       "confirm": "停用"
     },
     "notice": {
       "activated": "用户已重新启用。",
       "deactivated": "用户已停用。",
+      "deleted": "已删除 {{name}}。文件正在后台清除。",
       "unlocked": "账户已解锁。",
       "roleChanged": "角色已更改。用户已在所有位置退出登录。"
     },
@@ -309,6 +310,7 @@
       "USER_ROLE_CHANGED": "用户角色已更改",
       "USER_ACTIVATED": "用户已启用",
       "USER_DEACTIVATED": "用户已停用",
+      "USER_DELETED": "用户已删除",
       "USER_EMAIL_CHANGE_REQUESTED": "已请求更改邮箱",
       "USER_EMAIL_CHANGE_CONFIRMED": "邮箱更改已确认",
       "USER_PASSWORD_RESET_BY_ADMIN": "管理员重置了密码",
@@ -359,6 +361,8 @@
       "RECEIVED_FILE_MOVED": "收到的文件已移至文件",
       "BRANDING_LOGO_CHANGED": "徽标已更改",
       "BRANDING_LOGO_RESET": "徽标已重置",
+      "BRANDING_COVER_CHANGED": "封面图片已更改",
+      "BRANDING_COVER_RESET": "封面图片已移除",
       "PUBLIC_URL_CHANGED": "公开 URL 已更改",
       "BACKUP_SCHEDULE_CHANGED": "备份计划已更改",
       "BACKUP_CREATED": "备份已创建",
@@ -510,10 +514,10 @@
       },
       "deactivate": {
         "title": "停用此用户",
-        "description": "使用户在所有位置退出登录并阻止登录。文件和分享会保留。",
+        "description": "使用户在所有位置退出登录并阻止登录。文件会保留；在账户重新启用之前，分享和接收链接保持关闭。",
         "action": "停用用户",
         "dialogTitle": "停用 {{name}}？",
-        "dialogDescription": "对方将在所有位置退出登录，并且在你重新启用账户之前无法登录。",
+        "dialogDescription": "对方将在所有位置退出登录，并且在你重新启用账户之前无法登录。文件会保留；在账户重新启用之前，分享和接收链接保持关闭。",
         "confirm": "停用"
       },
       "activate": {
@@ -528,6 +532,21 @@
         "dialogTitle": "使 {{name}} 在所有位置退出登录？",
         "dialogDescription": "此用户的所有会话将立即结束，需要重新登录。",
         "confirm": "在所有位置退出登录"
+      },
+      "delete": {
+        "title": "删除此用户",
+        "action": "删除用户",
+        "description": "删除账户及其所有文件、分享和接收链接。此操作无法撤销。",
+        "ownAccount": "你不能删除自己的账户。",
+        "lastAdmin": "无法删除唯一有效的管理员。",
+        "dialogTitle": "删除 {{name}}？",
+        "dialogDescription": "此操作无法撤销。账户及其文件和链接将被永久删除。是否继续？",
+        "continue": "继续",
+        "summary": "以下内容将被永久删除：",
+        "folders": "文件夹",
+        "pendingInvites": "待处理的邀请",
+        "withActive": "{{total}}（{{active}} 个有效）",
+        "confirm": "永久删除"
       }
     }
   },
@@ -546,7 +565,6 @@
       "title": "常规",
       "description": "实例名称、默认语言，以及访客在页脚看到的内容。",
       "appName": "实例名称",
-      "appDescription": "描述",
       "defaultLocale": "默认语言",
       "showVersion": "显示 Palmyra 版本号",
       "poweredByVisible": "显示“Powered by Palmyra”",
@@ -662,6 +680,37 @@
         "unreadable": "无法读取图片。文件可能已损坏，请换一个文件。",
         "typeMismatch": "文件内容（{{detected}}）与文件类型不符。请另存为 PNG、JPEG 或 WebP 后重试。",
         "dimensions": "图片尺寸为 {{width}} × {{height}} 像素。每条边须在 {{min}} 到 {{max}} 像素之间。"
+      }
+    },
+    "seo": {
+      "title": "SEO 与链接卡片",
+      "description": "网站在搜索结果中以及分享链接时的显示方式。",
+      "pageTitle": "标题",
+      "pageTitleHint": "留空时使用服务器名称。",
+      "siteDescription": "描述",
+      "verification": "Google 验证码",
+      "verificationHint": "可选。只填写 Search Console HTML 标记中的代码，不要填写整个标记。",
+      "search": "搜索引擎",
+      "page": "页面",
+      "index": "在搜索中显示",
+      "follow": "跟踪链接",
+      "home": "主页",
+      "shares": "分享页面",
+      "closedNote": "受密码保护的分享、接收链接、登录和管理页面以及文件内容永远不会对搜索引擎开放。",
+      "shareWarning": "任何人都可以在搜索结果中找到没有密码的分享。"
+    },
+    "cover": {
+      "title": "封面图片",
+      "description": "发送网站或分享的链接时显示的图片。",
+      "preview": "当前封面图片",
+      "upload": "上传封面",
+      "uploadHint": "任何尺寸均可：图片会裁剪为 1200 × 630 像素并转换。",
+      "reset": "移除封面",
+      "uploaded": "封面图片已更新。",
+      "restored": "已恢复默认封面图片。",
+      "resetDialog": {
+        "title": "移除封面图片？",
+        "description": "上传的图片将被移除，并重新使用默认封面图片。"
       }
     }
   },

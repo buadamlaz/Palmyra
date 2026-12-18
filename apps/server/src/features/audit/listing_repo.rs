@@ -13,7 +13,7 @@ const LIST_SELECT: &str = "SELECT e.id, e.occurred_at, e.action, e.actor_type,
         e.target_type, e.target_id, e.target_label, e.result, e.error_code,
         e.client_ip, e.user_agent, e.request_id, e.metadata_json
      FROM audit_events e
-     LEFT JOIN users u ON u.id = e.actor_user_id";
+     LEFT JOIN users u ON u.id = e.actor_user_id AND u.deletion_requested_at IS NULL";
 
 fn push_filters(query: &mut QueryBuilder<Sqlite>, filter: &AuditFilter) -> Conjunction {
     let mut first = true;

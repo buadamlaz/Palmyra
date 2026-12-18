@@ -36,6 +36,7 @@ use super::admin_model::{
     AdminPasswordReset, AdminUserDetail, AdminUserItem, AdminUserQuota, UserStatus,
 };
 use super::admin_service::{AdminUserError, AdminUserService, ROLE_PARAM, STATUS_PARAM, USER_SORT};
+use super::deletion::UserDeletionImpact;
 use super::model::UserId;
 
 pub const READ_ROUTE: RoutePolicy = RoutePolicy::new(
@@ -77,6 +78,8 @@ pub fn routes() -> Routes<AppState> {
         .route(SENSITIVE_WRITE_ROUTE, routes!(change_user_role))
         .route(UPDATE_ROUTE, routes!(activate_user))
         .route(SENSITIVE_WRITE_ROUTE, routes!(deactivate_user))
+        .route(READ_ROUTE, routes!(get_user_deletion_impact))
+        .route(SENSITIVE_WRITE_ROUTE, routes!(delete_user))
         .route(SENSITIVE_WRITE_ROUTE, routes!(reset_user_password))
         .route(UPDATE_ROUTE, routes!(unlock_user))
         .route(SENSITIVE_WRITE_ROUTE, routes!(revoke_user_sessions))
@@ -384,7 +387,7 @@ async fn activate_user(
     tag = "admin-users",
     params(("id" = String, Path, description = "User UUIDv7")),
     responses(
-        (status = 200, description = "The user in the shape of a `GET /api/v1/admin/users` row. In one transaction every session and trusted device of the user is revoked and every active identity link is suspended; no content is changed. Deactivating an inactive user succeeds without any side effect.", body = AdminUserItem),
+        (status = 200, description = "The user in the shape of a `GET /api/v1/admin/users` row. In one transaction every session and trusted device of the user is revoked and every active identity link is suspended; no content is changed, but shares and receive links of the user stop opening until the account is activated again. Deactivating an inactive user succeeds without any side effect.", body = AdminUserItem),
         (status = 401, description = "Authentication required.", body = ApiErrorBody),
         (status = 403, description = "Administrator role or recent authentication required, or the CSRF proof or origin is missing or not allowed.", body = ApiErrorBody),
         (status = 404, description = "`USER_NOT_FOUND`.", body = ApiErrorBody),
@@ -405,6 +408,66 @@ async fn deactivate_user(
     };
     match service.deactivate(&admin, id, &client).await {
         Ok(item) => json_ok(&item, request_id.as_ref()),
+        Err(error) => admin_user_error(&error, request_id.as_ref()),
+    }
+}
+
+#[utoipa::path(
+    get,
+    path = "/api/v1/admin/users/{id}/deletion-impact",
+    tag = "admin-users",
+    params(("id" = String, Path, description = "User UUIDv7")),
+    responses(
+        (status = 200, description = "What deleting the user removes: counts and sizes only, never names. `blocker` says why the user cannot be deleted, or is `null`.", body = UserDeletionImpact),
+        (status = 401, description = "Authentication required.", body = ApiErrorBody),
+        (status = 403, description = "Administrator role required.", body = ApiErrorBody),
+        (status = 404, description = "`USER_NOT_FOUND`.", body = ApiErrorBody),
+        (status = 429, description = "Rate limited.", body = ApiErrorBody),
+    )
+)]
+async fn get_user_deletion_impact(
+    Extension(service): Extension<AdminUserService>,
+    Admin(admin): Admin,
+    Path(id): Path<String>,
+    request: Request,
+) -> Response {
+    let request_id = RequestId::of(&request);
+    let Ok(id) = id.parse::<UserId>() else {
+        return admin_user_error(&AdminUserError::NotFound, request_id.as_ref());
+    };
+    match service.deletion_impact(&admin, id).await {
+        Ok(impact) => json_ok(&impact, request_id.as_ref()),
+        Err(error) => admin_user_error(&error, request_id.as_ref()),
+    }
+}
+
+#[utoipa::path(
+    delete,
+    path = "/api/v1/admin/users/{id}",
+    tag = "admin-users",
+    params(("id" = String, Path, description = "User UUIDv7")),
+    responses(
+        (status = 204, description = "The user is deleted and cannot be restored. In one transaction every session, share, receive link and personal detail of the user is removed and the username and e-mail address can be used again; files are removed in the background. Audited as `USER_DELETED`."),
+        (status = 401, description = "Authentication required.", body = ApiErrorBody),
+        (status = 403, description = "Administrator role or recent authentication required, the CSRF proof or origin is missing or not allowed, or `FORBIDDEN` when the Admin targets their own account.", body = ApiErrorBody),
+        (status = 404, description = "`USER_NOT_FOUND`.", body = ApiErrorBody),
+        (status = 409, description = "`LAST_ADMIN_PROTECTED` when the target is the only active Admin; otherwise `PASSWORD_LOGIN_DISABLE_UNSAFE` (`details.blockers[]`) while password login is disabled and the change would leave no usable Administrator external login path.", body = ApiErrorBody),
+        (status = 429, description = "Rate limited.", body = ApiErrorBody),
+    )
+)]
+async fn delete_user(
+    Extension(service): Extension<AdminUserService>,
+    Admin(admin): Admin,
+    Path(id): Path<String>,
+    request: Request,
+) -> Response {
+    let request_id = RequestId::of(&request);
+    let client = client_metadata(&request);
+    let Ok(id) = id.parse::<UserId>() else {
+        return admin_user_error(&AdminUserError::NotFound, request_id.as_ref());
+    };
+    match service.delete(&admin, id, &client).await {
+        Ok(()) => StatusCode::NO_CONTENT.into_response(),
         Err(error) => admin_user_error(&error, request_id.as_ref()),
     }
 }

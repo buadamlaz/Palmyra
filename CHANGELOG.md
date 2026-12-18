@@ -7,6 +7,25 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Administrators can delete a user from the user's page. Two confirmations come first; the second lists the files, folders and links that go with the account.
+- Settings have an SEO section: page title, description, Google verification code, and whether search engines may list the home page and the share pages.
+- Links to the site and to shares show a cover image in chat and social apps. Administrators can upload their own; any picture is cropped and converted.
+
+### Changed
+
+- Search engines no longer list share pages unless an administrator allows it. Password-protected shares, receive links, sign-in and admin pages and the content of files are never listed.
+- The site description moved from General to SEO.
+
+### Fixed
+
+- The browser tab, search results and link cards use the configured name and description.
+- Link cards also appear in apps that do not ask for HTML explicitly.
+- `/robots.txt` is a real file.
+- While an account is deactivated, its expired shares no longer delete their files.
+- The deactivation text says that shares and receive links stay closed until the account is reactivated.
+
 ## [0.6.2] - 2026-12-17
 
 ### Added

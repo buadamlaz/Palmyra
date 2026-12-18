@@ -31,7 +31,7 @@ macro_rules! select_user_where {
     };
 }
 
-const SELECT_BY_ID: &str = select_user_where!("id = ?1");
+const SELECT_BY_ID: &str = select_user_where!("id = ?1 AND deletion_requested_at IS NULL");
 pub(super) const SELECT_BY_EMAIL_NORMALIZED: &str = select_user_where!("email_normalized = ?1");
 pub(super) const SELECT_BY_USERNAME_NORMALIZED: &str =
     select_user_where!("username_normalized = ?1");
@@ -89,7 +89,7 @@ const UPDATE_IDENTITY: &str = "UPDATE users
     SET first_name = COALESCE(?2, first_name), last_name = COALESCE(?3, last_name),
         username = COALESCE(?4, username),
         username_normalized = COALESCE(?5, username_normalized), updated_at = ?6
-    WHERE id = ?1";
+    WHERE id = ?1 AND deletion_requested_at IS NULL";
 
 const EMAIL_HELD_BY_OTHER: &str = "SELECT EXISTS(SELECT 1 FROM users
       WHERE id <> ?2 AND (email_normalized = ?1 OR pending_email_normalized = ?1))";

@@ -525,7 +525,7 @@ async fn owner_label(
     Ok(label.unwrap_or_else(|| owner.to_string()))
 }
 
-async fn remove_folders_in_tx(
+pub(crate) async fn remove_folders_in_tx(
     tx: &mut WriteTx<'_>,
     owner: UserId,
     folders: &[(String, i64)],

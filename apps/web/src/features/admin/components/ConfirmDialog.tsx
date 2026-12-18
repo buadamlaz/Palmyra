@@ -12,6 +12,8 @@ interface ConfirmDialogProps {
   confirmLabel: string;
   danger?: boolean;
   loading?: boolean;
+  /** The action waits, for example for figures still loading. */
+  disabled?: boolean;
   onConfirm: () => void;
   onCancel: () => void;
 }
@@ -24,6 +26,7 @@ export function ConfirmDialog({
   confirmLabel,
   danger = false,
   loading = false,
+  disabled = false,
   onConfirm,
   onCancel,
 }: ConfirmDialogProps) {
@@ -34,7 +37,7 @@ export function ConfirmDialog({
       title={<DialogTitle icon={icon}>{title}</DialogTitle>}
       okText={confirmLabel}
       cancelText={t("common.cancel")}
-      okButtonProps={{ danger, loading }}
+      okButtonProps={{ danger, loading, disabled }}
       cancelButtonProps={{ disabled: loading }}
       onOk={onConfirm}
       onCancel={onCancel}

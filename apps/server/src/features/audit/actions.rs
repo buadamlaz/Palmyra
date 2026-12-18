@@ -191,7 +191,9 @@ pub fn mandatory_2fa_policy_changed(from: bool, to: bool) -> ActionSpec {
 
 // The image itself is never recorded: only its type, canvas, size and the
 // version that the public URLs carry.
-pub fn branding_logo_changed(
+/// An uploaded branding picture: the logo or the link-card cover.
+pub fn branding_image_changed(
+    action: AuditAction,
     mime_type: &'static str,
     width: u32,
     height: u32,
@@ -208,7 +210,7 @@ pub fn branding_logo_changed(
             Value::from(version.chars().take(64).collect::<String>()),
         ),
     ]);
-    ActionSpec::new(AuditAction::BrandingLogoChanged, metadata)
+    ActionSpec::new(action, metadata)
 }
 
 /// The public origin before and after; `None` is unset. Origins carry no
@@ -231,9 +233,9 @@ pub fn public_url_changed(from: Option<&str>, to: Option<&str>) -> ActionSpec {
     ActionSpec::new(AuditAction::PublicUrlChanged, metadata)
 }
 
-pub fn branding_logo_reset(retired_objects: u64) -> ActionSpec {
+pub fn branding_image_reset(action: AuditAction, retired_objects: u64) -> ActionSpec {
     let metadata = Metadata::json(&[("retired_objects", Value::from(retired_objects))]);
-    ActionSpec::new(AuditAction::BrandingLogoReset, metadata)
+    ActionSpec::new(action, metadata)
 }
 
 // The job payload is deliberately absent: it can carry secret-bearing
@@ -617,6 +619,24 @@ pub fn user_deactivated(facts: UserDeactivatedFacts) -> ActionSpec {
         ),
     ]);
     ActionSpec::new(AuditAction::UserDeactivated, metadata)
+}
+
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub struct UserDeletedFacts {
+    pub files: u64,
+    pub received_files: u64,
+    pub shares: u64,
+    pub receive_links: u64,
+}
+
+pub fn user_deleted(facts: UserDeletedFacts) -> ActionSpec {
+    let metadata = Metadata::json(&[
+        ("files", Value::from(facts.files)),
+        ("received_files", Value::from(facts.received_files)),
+        ("shares", Value::from(facts.shares)),
+        ("receive_links", Value::from(facts.receive_links)),
+    ]);
+    ActionSpec::new(AuditAction::UserDeleted, metadata)
 }
 
 pub fn user_activated(identity_links_restored: u64) -> ActionSpec {

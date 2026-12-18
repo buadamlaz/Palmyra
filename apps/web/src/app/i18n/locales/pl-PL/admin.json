@@ -101,12 +101,13 @@
     },
     "deactivate": {
       "title": "Dezaktywować {{name}}?",
-      "description": "Osoba zostanie wylogowana wszędzie i nie zaloguje się, dopóki nie aktywujesz konta ponownie. Pliki i udostępnienia zostają zachowane.",
+      "description": "Osoba zostanie wylogowana wszędzie i nie zaloguje się, dopóki nie aktywujesz konta ponownie. Pliki zostają zachowane; udostępnienia i linki do odbioru pozostają zamknięte do ponownej aktywacji konta.",
       "confirm": "Dezaktywuj"
     },
     "notice": {
       "activated": "Użytkownik został aktywowany ponownie.",
       "deactivated": "Użytkownik został dezaktywowany.",
+      "deleted": "Użytkownik {{name}} został usunięty. Pliki są usuwane w tle.",
       "unlocked": "Konto zostało odblokowane.",
       "roleChanged": "Rola została zmieniona. Użytkownik został wylogowany wszędzie."
     },
@@ -309,6 +310,7 @@
       "USER_ROLE_CHANGED": "Zmieniono rolę użytkownika",
       "USER_ACTIVATED": "Aktywowano użytkownika",
       "USER_DEACTIVATED": "Dezaktywowano użytkownika",
+      "USER_DELETED": "Usunięto użytkownika",
       "USER_EMAIL_CHANGE_REQUESTED": "Zażądano zmiany adresu e-mail",
       "USER_EMAIL_CHANGE_CONFIRMED": "Potwierdzono zmianę adresu e-mail",
       "USER_PASSWORD_RESET_BY_ADMIN": "Hasło zresetowane przez administratora",
@@ -359,6 +361,8 @@
       "RECEIVED_FILE_MOVED": "Przeniesiono odebrany plik do plików",
       "BRANDING_LOGO_CHANGED": "Zmieniono logo",
       "BRANDING_LOGO_RESET": "Zresetowano logo",
+      "BRANDING_COVER_CHANGED": "Zmieniono obraz okładki",
+      "BRANDING_COVER_RESET": "Usunięto obraz okładki",
       "PUBLIC_URL_CHANGED": "Zmieniono publiczny adres URL",
       "BACKUP_SCHEDULE_CHANGED": "Zmieniono harmonogram kopii zapasowych",
       "BACKUP_CREATED": "Utworzono kopię zapasową",
@@ -513,10 +517,10 @@
       },
       "deactivate": {
         "title": "Dezaktywuj tego użytkownika",
-        "description": "Wylogowuje użytkownika wszędzie i blokuje logowanie. Pliki i udostępnienia zostają zachowane.",
+        "description": "Wylogowuje użytkownika wszędzie i blokuje logowanie. Pliki zostają zachowane; udostępnienia i linki do odbioru pozostają zamknięte do ponownej aktywacji konta.",
         "action": "Dezaktywuj użytkownika",
         "dialogTitle": "Dezaktywować {{name}}?",
-        "dialogDescription": "Osoba zostanie wylogowana wszędzie i nie zaloguje się, dopóki nie aktywujesz konta ponownie.",
+        "dialogDescription": "Osoba zostanie wylogowana wszędzie i nie zaloguje się, dopóki nie aktywujesz konta ponownie. Pliki zostają zachowane; udostępnienia i linki do odbioru pozostają zamknięte do ponownej aktywacji konta.",
         "confirm": "Dezaktywuj"
       },
       "activate": {
@@ -531,6 +535,21 @@
         "dialogTitle": "Wylogować użytkownika {{name}} wszędzie?",
         "dialogDescription": "Każda sesja tego użytkownika zakończy się natychmiast i będzie musiał zalogować się ponownie.",
         "confirm": "Wyloguj wszędzie"
+      },
+      "delete": {
+        "title": "Usuń tego użytkownika",
+        "action": "Usuń użytkownika",
+        "description": "Usuwa konto ze wszystkimi plikami, udostępnieniami i linkami do odbioru. Tej operacji nie można cofnąć.",
+        "ownAccount": "Nie możesz usunąć własnego konta.",
+        "lastAdmin": "Nie można usunąć jedynego aktywnego administratora.",
+        "dialogTitle": "Usunąć {{name}}?",
+        "dialogDescription": "Tej operacji nie można cofnąć. Konto, jego pliki i linki zostaną trwale usunięte. Czy chcesz kontynuować?",
+        "continue": "Kontynuuj",
+        "summary": "Zostaną trwale usunięte:",
+        "folders": "Foldery",
+        "pendingInvites": "Oczekujące zaproszenia",
+        "withActive": "{{total}} (aktywne: {{active}})",
+        "confirm": "Usuń trwale"
       }
     }
   },
@@ -549,7 +568,6 @@
       "title": "Ogólne",
       "description": "Nazwa instancji, język domyślny i to, co odwiedzający widzą w stopce.",
       "appName": "Nazwa instancji",
-      "appDescription": "Opis",
       "defaultLocale": "Język domyślny",
       "showVersion": "Pokazuj numer wersji Palmyra",
       "poweredByVisible": "Pokazuj „Powered by Palmyra”",
@@ -665,6 +683,37 @@
         "unreadable": "Nie udało się odczytać obrazu. Plik może być uszkodzony; spróbuj innego.",
         "typeMismatch": "Zawartość pliku ({{detected}}) nie pasuje do jego typu. Zapisz go jako PNG, JPEG lub WebP i spróbuj ponownie.",
         "dimensions": "Obraz ma {{width}} × {{height}} pikseli. Każdy bok musi mieć od {{min}} do {{max}} pikseli."
+      }
+    },
+    "seo": {
+      "title": "SEO i podgląd linków",
+      "description": "Jak strona wygląda w wynikach wyszukiwania i po udostępnieniu jej linków.",
+      "pageTitle": "Tytuł",
+      "pageTitleHint": "Jeśli pole jest puste, używana jest nazwa instancji.",
+      "siteDescription": "Opis",
+      "verification": "Kod weryfikacyjny Google",
+      "verificationHint": "Opcjonalnie. Tylko kod z tagu HTML z Search Console, nie cały tag.",
+      "search": "Wyszukiwarki",
+      "page": "Strona",
+      "index": "Indeksuj",
+      "follow": "Podążaj za linkami",
+      "home": "Strona główna",
+      "shares": "Strony udostępnień",
+      "closedNote": "Udostępnienia chronione hasłem, linki do odbierania plików, strony logowania i administracji oraz zawartość plików nigdy nie są dostępne dla wyszukiwarek.",
+      "shareWarning": "Każdy może znaleźć udostępnienia bez hasła w wynikach wyszukiwania."
+    },
+    "cover": {
+      "title": "Obraz okładki",
+      "description": "Obraz widoczny po wysłaniu linku do strony lub udostępnienia.",
+      "preview": "Bieżący obraz okładki",
+      "upload": "Prześlij okładkę",
+      "uploadHint": "Pasuje każdy rozmiar: obraz zostanie przycięty do 1200 × 630 pikseli i przekonwertowany.",
+      "reset": "Usuń okładkę",
+      "uploaded": "Obraz okładki zaktualizowany.",
+      "restored": "Przywrócono domyślny obraz okładki.",
+      "resetDialog": {
+        "title": "Usunąć obraz okładki?",
+        "description": "Przesłany obraz zostanie usunięty i znów będzie używana domyślna okładka."
       }
     }
   },

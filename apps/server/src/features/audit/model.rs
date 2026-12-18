@@ -276,6 +276,7 @@ pub enum AuditAction {
     UserRoleChanged,
     UserActivated,
     UserDeactivated,
+    UserDeleted,
     UserEmailChangeRequested,
     UserEmailChangeConfirmed,
     UserPasswordResetByAdmin,
@@ -326,6 +327,8 @@ pub enum AuditAction {
     ReceivedFileMoved,
     BrandingLogoChanged,
     BrandingLogoReset,
+    BrandingCoverChanged,
+    BrandingCoverReset,
     PublicUrlChanged,
     BackupScheduleChanged,
     BackupCreated,
@@ -350,6 +353,7 @@ impl AuditAction {
         Self::UserRoleChanged,
         Self::UserActivated,
         Self::UserDeactivated,
+        Self::UserDeleted,
         Self::UserEmailChangeRequested,
         Self::UserEmailChangeConfirmed,
         Self::UserPasswordResetByAdmin,
@@ -400,6 +404,8 @@ impl AuditAction {
         Self::ReceivedFileMoved,
         Self::BrandingLogoChanged,
         Self::BrandingLogoReset,
+        Self::BrandingCoverChanged,
+        Self::BrandingCoverReset,
         Self::PublicUrlChanged,
         Self::BackupScheduleChanged,
         Self::BackupCreated,
@@ -424,6 +430,7 @@ impl AuditAction {
             Self::UserRoleChanged => "USER_ROLE_CHANGED",
             Self::UserActivated => "USER_ACTIVATED",
             Self::UserDeactivated => "USER_DEACTIVATED",
+            Self::UserDeleted => "USER_DELETED",
             Self::UserEmailChangeRequested => "USER_EMAIL_CHANGE_REQUESTED",
             Self::UserEmailChangeConfirmed => "USER_EMAIL_CHANGE_CONFIRMED",
             Self::UserPasswordResetByAdmin => "USER_PASSWORD_RESET_BY_ADMIN",
@@ -474,6 +481,8 @@ impl AuditAction {
             Self::ReceivedFileMoved => "RECEIVED_FILE_MOVED",
             Self::BrandingLogoChanged => "BRANDING_LOGO_CHANGED",
             Self::BrandingLogoReset => "BRANDING_LOGO_RESET",
+            Self::BrandingCoverChanged => "BRANDING_COVER_CHANGED",
+            Self::BrandingCoverReset => "BRANDING_COVER_RESET",
             Self::PublicUrlChanged => "PUBLIC_URL_CHANGED",
             Self::BackupScheduleChanged => "BACKUP_SCHEDULE_CHANGED",
             Self::BackupCreated => "BACKUP_CREATED",
@@ -507,6 +516,7 @@ impl AuditAction {
             | Self::UserRoleChanged
             | Self::UserActivated
             | Self::UserDeactivated
+            | Self::UserDeleted
             | Self::UserEmailChangeRequested
             | Self::UserEmailChangeConfirmed
             | Self::UserPasswordResetByAdmin
@@ -552,6 +562,8 @@ impl AuditAction {
             | Self::ReceivedFileMoved
             | Self::BrandingLogoChanged
             | Self::BrandingLogoReset
+            | Self::BrandingCoverChanged
+            | Self::BrandingCoverReset
             | Self::PublicUrlChanged
             | Self::BackupScheduleChanged => WritePath::InTransaction,
         }

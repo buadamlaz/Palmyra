@@ -47,6 +47,8 @@ pub const fn resolve(branding: &BrandingSettings, asset: BrandingAsset) -> Asset
     match asset {
         BrandingAsset::Logo => main(branding.logo_mode, asset, BundledAsset::Logo),
         BrandingAsset::Favicon => main(branding.favicon_mode, asset, BundledAsset::Favicon),
+        // Link cards always have a picture: the uploaded cover or the bundled one.
+        BrandingAsset::Cover => main(branding.cover_mode(), asset, BundledAsset::Cover),
     }
 }
 
@@ -59,21 +61,24 @@ const fn main(mode: AssetMode, asset: BrandingAsset, bundled: BundledAsset) -> A
 }
 
 /// The URL the SPA, the favicon link and the admin settings use for an asset.
-/// While the asset resolves to the uploaded logo it carries `?v=` with the
-/// logo version, so a replaced logo gets a URL that no cache has seen.
+/// While the asset resolves to an uploaded image it carries `?v=` with the
+/// image's version, so a replaced image gets a URL that no cache has seen.
 pub fn public_url(branding: &BrandingSettings, asset: BrandingAsset) -> Option<String> {
     let resolution = resolve(branding, asset);
     if !resolution.is_served() {
         return None;
     }
     let path = asset.public_path();
-    let uploaded_logo = matches!(
-        resolution,
-        AssetResolution::Custom(BrandingAsset::Logo | BrandingAsset::Favicon)
-    );
-    Some(match (&branding.logo_version, uploaded_logo) {
-        (Some(version), true) => format!("{path}?v={version}"),
-        _ => path.to_owned(),
+    let version = match resolution {
+        AssetResolution::Custom(BrandingAsset::Logo | BrandingAsset::Favicon) => {
+            branding.logo_version.as_deref()
+        }
+        AssetResolution::Custom(BrandingAsset::Cover) => branding.cover_version.as_deref(),
+        AssetResolution::Bundled(_) | AssetResolution::Disabled => None,
+    };
+    Some(match version {
+        Some(version) => format!("{path}?v={version}"),
+        None => path.to_owned(),
     })
 }
 
@@ -93,6 +98,14 @@ impl BundledAsset {
         match self {
             Self::Logo => "logo.png",
             Self::Favicon => "favicon.png",
+            Self::Cover => "cover.jpg",
+        }
+    }
+
+    const fn content_type(self) -> HeaderValue {
+        match self {
+            Self::Logo | Self::Favicon => HeaderValue::from_static("image/png"),
+            Self::Cover => HeaderValue::from_static("image/jpeg"),
         }
     }
 
@@ -103,7 +116,7 @@ impl BundledAsset {
                 Cow::Owned(bytes) => Bytes::from(bytes),
             },
             etag: weak_etag_from_sha256(file.metadata.sha256_hash()),
-            content_type: HeaderValue::from_static("image/png"),
+            content_type: self.content_type(),
         })
     }
 }

@@ -4,8 +4,9 @@
 use super::folders::HOST_A;
 use super::*;
 use crate::features::public_shares::LinkCards;
+use crate::features::seo::PageHeads;
 use crate::features::shares::expiry;
-use crate::infra::http::shell::CardSource;
+use crate::infra::http::shell::{PagePath, Robots, ShellPage};
 
 const SHARES: &str = "/api/v1/shares";
 const PUBLIC: &str = "/api/v1/public/shares";
@@ -71,6 +72,17 @@ impl Stack {
             self.settings.handle(),
             self.address.clone(),
         )
+    }
+
+    async fn page(&self, path: PagePath) -> ShellPage {
+        PageHeads::source(
+            self.settings.handle(),
+            self.address.clone(),
+            self.link_cards(),
+        )
+        .0
+        .page(&path)
+        .await
     }
 
     async fn expiry_pass(&self) -> expiry::ExpiryReport {
@@ -380,4 +392,81 @@ async fn it_share_link_card_says_only_what_the_page_would() {
     assert_eq!(fetched.status, StatusCode::OK, "{}", fetched.text());
     assert!(cards.share_card(&text(&single, "alias")).await.is_none());
     assert!(cards.share_card("no-such-link").await.is_none());
+}
+
+#[tokio::test]
+async fn it_page_heads_follow_the_seo_settings() {
+    let root = TempDir::new().unwrap();
+    let stack = Stack::start(root.path(), &TestClock::new(START)).await;
+    let (admin, _) = stack.settings_admin().await;
+    let alice = stack.member("alice", HOST_A).await;
+    let file = stack.stored_file(alice.id, None, "one.txt", 1).await;
+    let open = stack
+        .make_share(&alice, &json!({ "name": "Holiday", "fileIds": [file] }))
+        .await;
+    let protected = stack
+        .make_share(
+            &alice,
+            &json!({ "name": "Secret", "fileIds": [file], "password": "pass-word-123" }),
+        )
+        .await;
+    let open = PagePath::Share(text(&open, "alias"));
+    let protected = PagePath::Share(text(&protected, "alias"));
+    let unknown = PagePath::Share("no-such-link".to_owned());
+    let listed = Robots {
+        index: true,
+        follow: true,
+    };
+
+    // Until setup is done there is nothing to list.
+    assert_eq!(stack.page(PagePath::Home).await.robots, Robots::CLOSED);
+    stack.complete_setup().await;
+
+    // As installed: the home page is open to search engines, shares are not.
+    let home = stack.page(PagePath::Home).await;
+    assert_eq!(home.robots, listed);
+    assert_eq!(home.title, "Palmyra");
+    assert_eq!(home.url, Some(format!("{BASE_URL}/")));
+    let cover = Some(format!("{BASE_URL}/api/v1/public/branding/cover"));
+    assert_eq!(home.image, cover);
+    let share = stack.page(open.clone()).await;
+    assert_eq!(share.robots, Robots::CLOSED);
+    assert_eq!(share.title, "Palmyra");
+    assert_eq!(share.card_title, "Holiday");
+    assert_eq!(share.image, cover);
+
+    stack
+        .patch_ok(
+            "seo",
+            &admin,
+            &json!({
+                "title": "Nova Files",
+                "description": "Our files",
+                "homeFollow": false,
+                "shareIndex": true,
+                "shareFollow": true,
+                "verificationCode": "AbC-12",
+            }),
+        )
+        .await;
+    let home = stack.page(PagePath::Home).await;
+    assert_eq!(home.robots.as_str(), "index, nofollow");
+    assert_eq!(home.title, "Nova Files");
+    assert_eq!(home.description, "Our files");
+    assert_eq!(home.verification.as_deref(), Some("AbC-12"));
+    let share = stack.page(open).await;
+    assert_eq!(share.robots, listed);
+    assert_eq!(share.title, "Holiday · Palmyra");
+    assert_eq!(share.verification, None);
+
+    // Never listed, whatever the settings say.
+    for path in [protected, unknown, PagePath::Other] {
+        let page = stack.page(path.clone()).await;
+        assert_eq!(page.robots, Robots::CLOSED, "{path:?}");
+        assert_eq!(page.title, "Nova Files", "{path:?}");
+    }
+    stack
+        .patch_ok("general", &admin, &json!({ "showHomePage": false }))
+        .await;
+    assert_eq!(stack.page(PagePath::Home).await.robots, Robots::CLOSED);
 }

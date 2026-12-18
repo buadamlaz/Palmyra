@@ -7,6 +7,7 @@ import type {
   PublicLinkSettings,
   QuotaSettings,
   SecuritySettings,
+  SeoSettings,
   SmtpSettings,
 } from "../types";
 import {
@@ -72,6 +73,16 @@ export function useUserSessions(userId: string) {
   return useQuery(userSessionsQueryOptions(userId));
 }
 
+/** What deleting the user would remove, and why it may not be allowed. */
+export function useUserDeletionImpact(userId: string) {
+  return useQuery({
+    queryKey: qk.admin.userDeletion(userId),
+    queryFn: ({ signal }) =>
+      apiFetch("get", "/admin/users/{id}/deletion-impact", { path: { id: userId }, signal }),
+    refetchOnWindowFocus: false,
+  });
+}
+
 export function invitesQueryOptions(params: InvitesListParams) {
   return queryOptions({
     queryKey: qk.admin.invites({ ...params }),
@@ -91,6 +102,7 @@ export interface SettingsByGroup {
   "public-links": PublicLinkSettings;
   smtp: SmtpSettings;
   network: NetworkSettings;
+  seo: SeoSettings;
 }
 
 type SettingsFetchers = {
@@ -104,6 +116,7 @@ const SETTINGS_FETCHERS: SettingsFetchers = {
   "public-links": (signal) => apiFetch("get", "/admin/settings/public-links", { signal }),
   smtp: (signal) => apiFetch("get", "/admin/settings/smtp", { signal }),
   network: (signal) => apiFetch("get", "/admin/settings/network", { signal }),
+  seo: (signal) => apiFetch("get", "/admin/settings/seo", { signal }),
 };
 
 export function settingsQueryOptions<Group extends AdminSettingsGroup>(group: Group) {

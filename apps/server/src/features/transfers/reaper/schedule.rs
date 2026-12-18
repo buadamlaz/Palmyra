@@ -134,6 +134,8 @@ fn log(report: &ReapReport, sequence: u32) {
         rs_sessions_removed = report.links.sessions_removed,
         received_expired = report.links.received_expired,
         links_purged = report.links.links_purged,
+        deleted_user_files = report.deleted_users.files,
+        users_removed = report.deleted_users.users_removed,
         errors = report.errors,
         more = report.more,
         "tus.expire_stale finished"

@@ -18,6 +18,7 @@ import { useSettings, useUsers } from "../api/queries";
 import { CreateInviteModal } from "../components/CreateInviteModal";
 import { CreateUserModal } from "../components/CreateUserModal";
 import { CursorPager } from "../components/CursorPager";
+import { deletedUserOf } from "../components/deletedUser";
 import { InvitesPanel } from "../components/InvitesPanel";
 import { OneTimeSecretModal } from "../components/OneTimeSecretModal";
 import { fullName, type UserNotice, userPath, UsersTable } from "../components/UsersTable";
@@ -41,6 +42,8 @@ export function UsersPage({ locales, header }: UsersPageProps) {
   const [creatingInvite, setCreatingInvite] = useState(false);
   const [createdUser, setCreatedUser] = useState<UserRow | null>(null);
   const [inviteUrl, setInviteUrl] = useState<string | null>(null);
+  const location = useLocation();
+  const [deletedUser, setDeletedUser] = useState(() => deletedUserOf(location.state));
   const smtp = useSettings("smtp");
 
   const selectView = (next: AdminView) => {
@@ -67,6 +70,7 @@ export function UsersPage({ locales, header }: UsersPageProps) {
         icon={<IconUserPlus {...ICON} />}
         onClick={() => {
           setCreatedUser(null);
+          setDeletedUser(null);
           setCreatingUser(true);
         }}
       >
@@ -102,6 +106,20 @@ export function UsersPage({ locales, header }: UsersPageProps) {
           style={{ marginBottom: token.margin }}
           title={t("users.create.created", { name: fullName(createdUser) })}
           action={<Link to={userPath(createdUser.id)}>{t("users.create.view")}</Link>}
+        />
+      )}
+      {deletedUser === null ? null : (
+        <Alert
+          type="success"
+          showIcon
+          role="status"
+          closable={{
+            onClose: () => {
+              setDeletedUser(null);
+            },
+          }}
+          style={{ marginBottom: token.margin }}
+          title={t("users.notice.deleted", { name: deletedUser })}
         />
       )}
       <Card variant="outlined" styles={{ body: { padding: token.paddingMD } }}>

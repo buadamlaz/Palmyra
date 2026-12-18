@@ -17,16 +17,18 @@ pub enum BrandingKind {
     Logo,
     Favicon,
     Avatar,
+    Cover,
 }
 
 impl BrandingKind {
-    pub const ALL: [Self; 3] = [Self::Logo, Self::Favicon, Self::Avatar];
+    pub const ALL: [Self; 4] = [Self::Logo, Self::Favicon, Self::Avatar, Self::Cover];
 
     pub const fn as_str(self) -> &'static str {
         match self {
             Self::Logo => "logo",
             Self::Favicon => "favicon",
             Self::Avatar => "avatar",
+            Self::Cover => "og_default_image",
         }
     }
 
@@ -260,7 +262,7 @@ mod tests {
         }
 
         let accepted: Vec<&str> = BrandingKind::ALL.iter().map(|k| k.as_str()).collect();
-        assert_eq!(accepted, ["logo", "favicon", "avatar"]);
+        assert_eq!(accepted, ["logo", "favicon", "avatar", "og_default_image"]);
         for kind in BrandingKind::ALL {
             let key = ObjectKey::parse(&format!("branding/{}/{OID}", kind.as_str())).unwrap();
             assert_eq!(key.namespace(), KeyNamespace::Branding(kind));

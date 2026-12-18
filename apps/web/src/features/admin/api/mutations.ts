@@ -17,6 +17,7 @@ import type {
   QuotaOverrideRequest,
   QuotaPatch,
   SecurityPatch,
+  SeoPatch,
   SmtpPatch,
   SmtpTestRequest,
   UpdateProviderRequest,
@@ -106,6 +107,23 @@ export function useDeactivateUser() {
     mutationFn: (userId: string) =>
       apiFetch("post", "/admin/users/{id}/deactivate", { path: { id: userId } }),
     onSuccess: (_user, userId) => refreshUser(client, userId),
+  });
+}
+
+export function useDeleteUser() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationKey: ["admin", "user", "delete"],
+    mutationFn: (userId: string) =>
+      apiFetch("delete", "/admin/users/{id}", { path: { id: userId } }),
+    onSuccess: (_result, userId) =>
+      Promise.all([
+        // The page of the deleted user is still open here: reading it again
+        // would only answer 404.
+        client.invalidateQueries({ queryKey: qk.admin.user(userId), refetchType: "none" }),
+        client.invalidateQueries({ queryKey: qk.admin.usersAll() }),
+        refreshInvites(client),
+      ]),
   });
 }
 
@@ -242,11 +260,13 @@ export interface PatchByGroup {
   "public-links": PublicLinkPatch;
   smtp: SmtpPatch;
   network: NetworkPatch;
+  seo: SeoPatch;
 }
 
 function settingsEffects(client: QueryClient, group: AdminSettingsGroup) {
   switch (group) {
     case "general":
+    case "seo":
       return [client.invalidateQueries({ queryKey: qk.bootstrap(), exact: true })];
     case "quotas":
       return [
@@ -318,6 +338,10 @@ export function useUpdateSmtpSettings() {
     (body) => apiFetch("patch", "/admin/settings/smtp", { body }),
     true,
   );
+}
+
+export function useUpdateSeoSettings() {
+  return useSettingsMutation("seo", (body) => apiFetch("patch", "/admin/settings/seo", { body }));
 }
 
 export function useUpdateNetworkSettings() {

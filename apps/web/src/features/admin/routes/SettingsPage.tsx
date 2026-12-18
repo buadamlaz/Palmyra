@@ -5,6 +5,7 @@ import {
   IconMail,
   IconPlus,
   IconRefresh,
+  IconSearch,
   IconSettings,
   IconShield,
   IconUserCheck,
@@ -15,6 +16,7 @@ import { useLocation } from "react-router";
 import { ErrorAlert } from "../../../shared/errors";
 import { useProviderPresets, useProviders, useSettings } from "../api/queries";
 import { BackupPanel } from "../components/BackupPanel";
+import { CoverSettings } from "../components/CoverSettings";
 import { GeneralSettingsForm } from "../components/GeneralSettingsForm";
 import { useBranding } from "../api/branding";
 import { LogoSettings } from "../components/LogoSettings";
@@ -28,14 +30,16 @@ import { PublicLinkSettingsForm } from "../components/PublicLinkSettingsForm";
 import { QuotaSettingsForm } from "../components/QuotaSettingsForm";
 import { Section } from "../components/Section";
 import { SecuritySettingsForm } from "../components/SecuritySettingsForm";
+import { SeoSettingsForm } from "../components/SeoSettingsForm";
 import { SettingsGroup } from "../components/SettingsGroup";
 import { SettingsLoader } from "../components/SettingsLoader";
 import { SmtpWorkspace } from "../components/SmtpWorkspace";
 import { FormActions } from "../../../shared/ui/FormActions";
 
-/** The groups in Palmr v3's order. */
+/** The groups in Palmr v3's order, with SEO after the general settings. */
 export const SETTINGS_GROUPS = [
   "general",
+  "seo",
   "email",
   "providers",
   "security",
@@ -203,11 +207,11 @@ export interface AdminSettingsPageProps {
 }
 
 /**
- * The General group shows the logo between the general and network forms.
- * The logo's state comes from the full settings read, which also carries
- * both forms' values; waiting for it keeps the group to that one request.
+ * The General and SEO groups show a branding picture beside their forms. Its
+ * state comes from the full settings read, which also carries the forms'
+ * values; waiting for it keeps a group to that one request.
  */
-function GeneralGroupBody({ children }: { children: ReactNode }) {
+function BrandingGroupBody({ children }: { children: ReactNode }) {
   const branding = useBranding();
   return branding.isPending ? <Skeleton active paragraph={{ rows: 4 }} /> : children;
 }
@@ -263,7 +267,7 @@ export function AdminSettingsPage({ locales }: AdminSettingsPageProps) {
       title: t("settings.general.title"),
       description: t("settings.general.description"),
       body: () => (
-        <GeneralGroupBody>
+        <BrandingGroupBody>
           <>
             <SettingsLoader
               group="general"
@@ -283,7 +287,27 @@ export function AdminSettingsPage({ locales }: AdminSettingsPageProps) {
               {(settings) => <NetworkSettingsForm settings={settings} />}
             </SettingsLoader>
           </>
-        </GeneralGroupBody>
+        </BrandingGroupBody>
+      ),
+    },
+    seo: {
+      icon: <IconSearch {...ICON} />,
+      title: t("settings.seo.title"),
+      description: t("settings.seo.description"),
+      body: () => (
+        <BrandingGroupBody>
+          <>
+            <SettingsLoader
+              group="seo"
+              title={t("settings.seo.title")}
+              description={t("settings.seo.description")}
+              testId="settings-seo"
+            >
+              {(settings) => <SeoSettingsForm settings={settings} />}
+            </SettingsLoader>
+            <CoverSettings />
+          </>
+        </BrandingGroupBody>
       ),
     },
     email: {

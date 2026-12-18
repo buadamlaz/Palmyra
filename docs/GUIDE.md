@@ -16,17 +16,18 @@ questions with links into the sections.
    - [Visitor addresses](#visitor-addresses)
    - [When you see 421](#when-you-see-421)
 4. [Settings](#settings)
-5. [Shares](#shares)
-6. [Audit log](#audit-log)
-7. [Environment variables](#environment-variables)
-8. [Storage](#storage)
+5. [Users](#users)
+6. [Shares](#shares)
+7. [Audit log](#audit-log)
+8. [Environment variables](#environment-variables)
+9. [Storage](#storage)
    - [Files directory](#files-directory)
    - [S3 storage](#s3-storage)
-9. [Backup and restore](#backup-and-restore)
-10. [Recovery](#recovery)
-11. [Background jobs](#background-jobs)
-12. [Startup failures and warnings](#startup-failures-and-warnings)
-13. [FAQ](#faq)
+10. [Backup and restore](#backup-and-restore)
+11. [Recovery](#recovery)
+12. [Background jobs](#background-jobs)
+13. [Startup failures and warnings](#startup-failures-and-warnings)
+14. [FAQ](#faq)
 
 ## Install
 
@@ -402,8 +403,8 @@ Locked out? See [Network settings lock you out](#network-settings-lock-you-out).
 
 ## Settings
 
-Administrators find these under **Settings**, in sections: General, Email,
-Identity providers, Security, Quotas and Backup. Each card saves on its own
+Administrators find these under **Settings**, in sections: General, SEO,
+Email, Identity providers, Security, Quotas and Backup. Each card saves on its own
 and applies without a restart. Every change is recorded in the audit log.
 
 ### General
@@ -413,7 +414,6 @@ Three cards: **General**, **Logo** and **Public address**.
 | Setting | Default | What it does |
 |---|---|---|
 | Instance name | `Palmyra` | Shown in the browser tab, emails and public pages. |
-| Description | `Self-hosted file transfer` | The page description that search engines and link previews show. Share links show their own [link card](#link-card). |
 | Default language | from setup | Language for visitors and new users. |
 | Show the Palmyra version number | on | Shows the version in the footer. |
 | Show "Powered by Palmyra" | on | Footer credit on public pages. |
@@ -426,6 +426,31 @@ puts the Palmyra logo back.
 
 **Public address:** the public address, allowed IP addresses and extra local
 names. See [Addresses and network access](#addresses-and-network-access).
+
+### SEO and link card
+
+How the site looks in search results and when its links are sent.
+
+| Setting | Default | What it does |
+|---|---|---|
+| Title | empty | The title of the site in the browser tab, search results and link cards. Empty uses the instance name. |
+| Description | `Self-hosted file transfer` | The text below the title. Share links show their own [link card](#link-card). |
+| Google verification code | empty | Proves to Google Search Console that the site is yours. Choose the "HTML tag" method there and enter only the code inside `content="..."`. |
+| Home page: list in search, follow links | on, on | Search engines may list the home page and follow its links. When **Show the home page** is off, the address opens the sign-in page and is never listed. |
+| Share pages: list in search, follow links | off, off | Search engines may list share pages. A listed share can be found by anyone by its name, so leave this off unless your shares are public on purpose. |
+
+Password-protected, paused, expired and used-up shares, receive links, sign-in
+and admin pages and the content of files are closed to search engines whatever
+these settings say. The settings are requests that search engines honour, not
+access control: only a password keeps a share private from someone who has its
+link. A page that is already listed disappears the next time the search engine
+visits it.
+
+**Cover image:** the picture link cards show for the site and for shares. Any
+picture the browser can open works; it is cropped to 1200 × 630 pixels and
+converted before it is uploaded. Without an uploaded cover, the Palmyra cover
+is shown, and **Remove cover** brings it back. Chat apps keep a card for a
+while, so an old picture can still appear for links sent before the change.
 
 ### Email / SMTP
 
@@ -499,6 +524,27 @@ passed.
 
 Backups by hand or on a schedule. See [Backups from Settings](#backups-from-settings).
 
+## Users
+
+Administrators manage accounts under **Users**. The **High-impact actions** on a
+user's page decide what happens to an account:
+
+- **Deactivate this user** signs the user out everywhere and blocks sign-in.
+  Files are kept, also those of expired shares set to delete them. Shares and
+  receive links stay closed until the account is reactivated.
+- **Sign out of all sessions** ends every session; the user can sign in again.
+- **Delete this user** removes the account for good, active or not. It asks
+  twice, and the second step lists what goes: files, folders, received files,
+  shares, receive links and open invitations.
+
+Deleting cannot be undone. The user's sessions, shares and receive links close
+at once, and the username and email address can be used again. The files are
+removed in the background, so freeing the space of a large account takes a
+while. The [audit log](#audit-log) records who deleted the user and how many
+files and links went with the account; its older entries keep the username.
+
+You cannot delete your own account or the only active administrator.
+
 ## Shares
 
 Besides its expiry, limits, password and recipients, a share has two options
@@ -522,8 +568,8 @@ of its owner's. Both are off on a new share and can be changed later.
 When a share link is pasted into a chat or social app, the app shows a card
 for it: the share's name (or the file's name, if it is one file), the number
 of files, their size, the expiry date and, when the share shows its owner,
-the owner's name, with the instance logo. The card is in the instance's
-default language. A password-protected share shows only that it needs a
+the owner's name, with the [cover image](#seo-and-link-card). The card is in the
+instance's default language. A password-protected share shows only that it needs a
 password; a paused, expired, used-up or unknown link shows the instance's
 usual card, so the card never tells whether a link exists. Showing the card
 does not count as a view.
@@ -827,7 +873,8 @@ stored in the database, so queued work survives restarts and backups.
   expires, and its reserved quota and staging files are released. Completed
   files are never touched.
 - Every 15 minutes, expired shares set to delete their files on expiry have
-  their files deleted (see [Shares](#shares)).
+  their files deleted (see [Shares](#shares)). What [deleted users](#users)
+  stored is removed right after the deletion; anything left is picked up here.
 
 ## Startup failures and warnings
 

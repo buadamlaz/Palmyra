@@ -12,9 +12,9 @@ use sha2::{Digest, Sha256};
 use super::encoding::response_compression;
 use super::error::ApiError;
 use super::etag::{matches_validator, weak_etag_from_sha256};
-use super::headers::CspNonce;
+use super::headers::{CspNonce, X_ROBOTS_TAG};
 use super::request_id::{tag_error, RequestId};
-use super::shell::{LinkCardSource, ShellCard, ShellInitError, ShellMetadata, ShellRenderer};
+use super::shell::{PagePath, ShellInitError, ShellPage, ShellPageSource, ShellRenderer};
 use crate::config::PublicBaseUrl;
 use crate::domain::error_code::ErrorCode;
 
@@ -247,7 +247,6 @@ pub(crate) mod dist_directory {
 pub struct StaticAssets {
     source: Arc<dyn AssetSource>,
     shell: Arc<ShellRenderer>,
-    metadata: Arc<ShellMetadata>,
 }
 
 impl StaticAssets {
@@ -267,7 +266,6 @@ impl StaticAssets {
         Ok(Self {
             source: Arc::new(source),
             shell: Arc::new(shell),
-            metadata: Arc::new(ShellMetadata::fresh_install()),
         })
     }
 
@@ -282,12 +280,15 @@ impl StaticAssets {
     async fn serve(&self, request: Request) -> Response {
         let resolution = self.resolve(&request);
         // Only the lookup is awaited: no borrow of the request lives across it.
-        let card = match &resolution {
-            Ok(Resolution::Shell) => match self.card_lookup(&request) {
-                Some((source, alias)) => source.0.share_card(&alias).await,
-                None => None,
-            },
-            _ => None,
+        let page = match &resolution {
+            Ok(Resolution::Shell) => {
+                let path = self.page_path(request.uri().path());
+                match request.extensions().get::<ShellPageSource>().cloned() {
+                    Some(source) => source.0.page(&path).await,
+                    None => ShellPage::fresh_install(),
+                }
+            }
+            _ => ShellPage::fresh_install(),
         };
         let request = &request;
         let request_id = RequestId::of(request);
@@ -295,7 +296,7 @@ impl StaticAssets {
             Ok(Resolution::Asset { key, asset }) => {
                 respond_with_asset(request.method(), request.headers(), &key, asset)
             }
-            Ok(Resolution::Shell) => self.respond_with_shell(request, card.as_ref()),
+            Ok(Resolution::Shell) => self.respond_with_shell(request, &page),
             Ok(Resolution::NotFound) => {
                 tag_error(ApiError::new(ErrorCode::NotFound), request_id.as_ref()).into_response()
             }
@@ -337,7 +338,7 @@ impl StaticAssets {
                 });
             }
         }
-        Ok(if readable && accepts_html(request.headers()) {
+        Ok(if readable && wants_page(path, request.headers()) {
             Resolution::Shell
         } else {
             Resolution::NotFound
@@ -347,13 +348,13 @@ impl StaticAssets {
     // The body embeds this response's CSP nonce, so If-None-Match is ignored:
     // a 304 would revive a cached shell whose nonce no longer matches the
     // policy header sent with it.
-    fn respond_with_shell(&self, request: &Request, card: Option<&ShellCard>) -> Response {
+    fn respond_with_shell(&self, request: &Request, page: &ShellPage) -> Response {
         let request_id = RequestId::of(request);
         let Some(nonce) = request.extensions().get::<CspNonce>() else {
             tracing::error!("the SPA shell was requested without a CSP nonce");
             return tag_error(ApiError::internal(), request_id.as_ref()).into_response();
         };
-        let html = match self.shell.render(&self.metadata, card, nonce) {
+        let html = match self.shell.render(page, nonce) {
             Ok(html) => Bytes::from(html),
             Err(error) => {
                 tracing::error!(error = %error, "the SPA shell could not be rendered");
@@ -375,6 +376,7 @@ impl StaticAssets {
                 (CONTENT_LENGTH, length),
                 (CACHE_CONTROL, REVALIDATE),
                 (ETAG, shell.etag),
+                (X_ROBOTS_TAG, HeaderValue::from_static(page.robots.as_str())),
             ],
             body,
         )
@@ -383,11 +385,13 @@ impl StaticAssets {
 }
 
 impl StaticAssets {
-    /// The card source and alias when the request is for a public share page.
-    fn card_lookup(&self, request: &Request) -> Option<(LinkCardSource, String)> {
-        let source = request.extensions().get::<LinkCardSource>()?.clone();
-        let alias = self.share_alias(request.uri().path())?.to_owned();
-        Some((source, alias))
+    fn page_path(&self, path: &str) -> PagePath {
+        if self.shell.relative_path(path) == Some("/") {
+            PagePath::Home
+        } else {
+            self.share_alias(path)
+                .map_or(PagePath::Other, |alias| PagePath::Share(alias.to_owned()))
+        }
     }
 
     /// The alias of a public share page, `/s/{alias}` and anything below it.
@@ -413,7 +417,29 @@ fn is_non_spa_path(path: &str) -> bool {
     })
 }
 
+/// A browser names `text/html`. Link-card and search robots often send `*/*`
+/// or no `Accept` at all; they get the page too, except for an escaped path or
+/// one that looks like a file, where the missing file must stay a 404. No page
+/// of the app has either.
+fn wants_page(path: &str, headers: &HeaderMap) -> bool {
+    accepts_html(headers)
+        || (accepts_anything(headers)
+            && !path.contains('%')
+            && path
+                .rsplit('/')
+                .next()
+                .is_some_and(|last| !last.contains('.')))
+}
+
 fn accepts_html(headers: &HeaderMap) -> bool {
+    accepts(headers, &["text/html"])
+}
+
+fn accepts_anything(headers: &HeaderMap) -> bool {
+    !headers.contains_key(ACCEPT) || accepts(headers, &["*/*", "text/*"])
+}
+
+fn accepts(headers: &HeaderMap, media_types: &[&str]) -> bool {
     headers
         .get_all(ACCEPT)
         .iter()
@@ -422,7 +448,10 @@ fn accepts_html(headers: &HeaderMap) -> bool {
         .any(|range| {
             let mut parts = range.split(';');
             let media = parts.next().unwrap_or_default().trim();
-            media.eq_ignore_ascii_case("text/html") && !parts.any(is_zero_quality)
+            media_types
+                .iter()
+                .any(|wanted| media.eq_ignore_ascii_case(wanted))
+                && !parts.any(is_zero_quality)
         })
 }
 

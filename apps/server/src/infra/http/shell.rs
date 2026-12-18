@@ -21,56 +21,101 @@ pub(crate) const FRESH_INSTALL_APP_NAME: &str = "Palmyra";
 const FRESH_INSTALL_APP_DESCRIPTION: &str = "Self-hosted file transfer";
 const PROBE_NONCE: &str = "00000000000000000000000000000000";
 
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct ShellMetadata {
-    app_name: String,
-    app_description: String,
+/// What search engines may do with a page: the `robots` meta tag and the
+/// `X-Robots-Tag` header, which always agree.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct Robots {
+    pub index: bool,
+    pub follow: bool,
 }
 
-impl ShellMetadata {
-    pub fn new(app_name: impl Into<String>, app_description: impl Into<String>) -> Self {
+impl Robots {
+    pub const CLOSED: Self = Self {
+        index: false,
+        follow: false,
+    };
+
+    pub const fn as_str(self) -> &'static str {
+        match (self.index, self.follow) {
+            (true, true) => "index, follow",
+            (true, false) => "index, nofollow",
+            (false, true) => "noindex, follow",
+            (false, false) => "noindex, nofollow",
+        }
+    }
+}
+
+/// What the head of a page says: its title, the link card a chat app shows
+/// (`og:` tags) and what search engines may do with it. Every value reaches
+/// the markup through the HTML auto-escape.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+pub struct ShellPage {
+    pub site_name: String,
+    pub title: String,
+    pub description: String,
+    pub card_title: String,
+    pub card_description: String,
+    /// Absolute URL of the page, where it has one canonical address.
+    pub url: Option<String>,
+    /// Absolute URL of the card's picture.
+    pub image: Option<String>,
+    /// The Google site verification code.
+    pub verification: Option<String>,
+    #[serde(skip)]
+    pub robots: Robots,
+}
+
+impl ShellPage {
+    /// The tags of a site page that is closed to search engines.
+    pub fn site(name: &str, title: &str, description: &str) -> Self {
         Self {
-            app_name: app_name.into(),
-            app_description: app_description.into(),
+            site_name: name.to_owned(),
+            title: title.to_owned(),
+            description: description.to_owned(),
+            card_title: title.to_owned(),
+            card_description: description.to_owned(),
+            url: None,
+            image: None,
+            verification: None,
+            robots: Robots::CLOSED,
         }
     }
 
     pub fn fresh_install() -> Self {
-        Self::new(FRESH_INSTALL_APP_NAME, FRESH_INSTALL_APP_DESCRIPTION)
+        Self::site(
+            FRESH_INSTALL_APP_NAME,
+            FRESH_INSTALL_APP_NAME,
+            FRESH_INSTALL_APP_DESCRIPTION,
+        )
     }
 }
 
-/// What a chat app shows for a link to this page (`og:` tags). Every value
-/// reaches the markup through the HTML auto-escape.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
-pub struct ShellCard {
-    pub site_name: String,
-    pub title: String,
-    pub description: String,
-    /// Absolute URL of the page.
-    pub url: String,
-    /// Absolute URL of the image, if any.
-    pub image: Option<String>,
+/// The pages whose head depends on the path.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum PagePath {
+    Home,
+    /// A public share page, with the alias as written in the path.
+    Share(String),
+    Other,
 }
 
-/// Finds the card of a public share link; `None` keeps the default tags.
+/// Says what the head of a page carries, from the live settings.
 #[async_trait::async_trait]
-pub trait CardSource: Send + Sync {
-    async fn share_card(&self, alias: &str) -> Option<ShellCard>;
+pub trait PageSource: Send + Sync {
+    async fn page(&self, path: &PagePath) -> ShellPage;
 }
 
 /// The request extension through which the SPA fallback reaches a
-/// [`CardSource`].
+/// [`PageSource`].
 #[derive(Clone)]
-pub struct LinkCardSource(pub std::sync::Arc<dyn CardSource>);
+pub struct ShellPageSource(pub std::sync::Arc<dyn PageSource>);
 
 #[derive(Serialize)]
 struct ShellContext<'a> {
-    app_name: &'a str,
-    app_description: &'a str,
+    page: &'a ShellPage,
+    robots: &'a str,
     base_href: &'a str,
     csp_nonce: &'a str,
-    card: Option<&'a ShellCard>,
 }
 
 pub struct ShellRenderer {
@@ -90,23 +135,18 @@ impl ShellRenderer {
             suffix: layout.suffix,
             base_href: base_href(base_url)?,
         };
-        let probe = ShellMetadata::fresh_install();
+        let probe = ShellPage::fresh_install();
         renderer
             .render_head(&renderer.context(&probe, PROBE_NONCE))
             .map_err(ShellInitError::Template)?;
         Ok(renderer)
     }
 
-    /// The shell with the given link card in place of the default `og:` tags.
-    pub fn render(
-        &self,
-        metadata: &ShellMetadata,
-        card: Option<&ShellCard>,
-        nonce: &CspNonce,
-    ) -> Result<String, ShellRenderError> {
-        let mut context = self.context(metadata, nonce.as_str());
-        context.card = card;
-        let head = self.render_head(&context).map_err(ShellRenderError)?;
+    /// The shell with the head of the given page.
+    pub fn render(&self, page: &ShellPage, nonce: &CspNonce) -> Result<String, ShellRenderError> {
+        let head = self
+            .render_head(&self.context(page, nonce.as_str()))
+            .map_err(ShellRenderError)?;
         let mut html = String::with_capacity(self.prefix.len() + head.len() + self.suffix.len());
         html.push_str(&self.prefix);
         html.push_str(&head);
@@ -114,13 +154,12 @@ impl ShellRenderer {
         Ok(html)
     }
 
-    fn context<'a>(&'a self, metadata: &'a ShellMetadata, nonce: &'a str) -> ShellContext<'a> {
+    fn context<'a>(&'a self, page: &'a ShellPage, nonce: &'a str) -> ShellContext<'a> {
         ShellContext {
-            app_name: &metadata.app_name,
-            app_description: &metadata.app_description,
+            page,
+            robots: page.robots.as_str(),
             base_href: &self.base_href,
             csp_nonce: nonce,
-            card: None,
         }
     }
 

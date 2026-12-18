@@ -17,6 +17,7 @@ use crate::features::quota::service::QuotaService;
 use crate::features::reverse_shares::reaper::{self as reverse_share_reaper, LinkReapReport};
 use crate::features::settings::SettingsHandle;
 use crate::features::shares::expiry::{self as share_expiry, ExpiryReport};
+use crate::features::users::deletion::{self as user_deletion, UserDeletionReport};
 use crate::infra::db::{DbError, DbPools};
 use crate::storage::staging::StagingStorage;
 
@@ -95,6 +96,7 @@ pub struct ReapReport {
     pub items_idled: u64,
     pub links: LinkReapReport,
     pub expired_shares: ExpiryReport,
+    pub deleted_users: UserDeletionReport,
     pub errors: u64,
     pub more: bool,
 }
@@ -139,6 +141,23 @@ pub async fn run_pass(context: &ReaperContext) -> Result<ReapReport, TransferErr
                 tracing::warn!(
                     error_kind = error.kind(),
                     "expired share upkeep failed; the next pass retries it"
+                );
+            }
+        }
+    }
+    if !context.stopping() {
+        match user_deletion::run_pass(&context.pools, context.clock.as_ref(), &context.quota).await
+        {
+            Ok(users) => {
+                report.more |= users.more;
+                report.errors += users.errors;
+                report.deleted_users = users;
+            }
+            Err(error) => {
+                report.errors += 1;
+                tracing::warn!(
+                    error_kind = error.kind(),
+                    "deleted user upkeep failed; the next pass retries it"
                 );
             }
         }

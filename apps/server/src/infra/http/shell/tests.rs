@@ -3,7 +3,7 @@ use proptest::test_runner::{Config, TestRunner};
 use rstest::rstest;
 
 use super::{
-    head_environment, ShellCard, ShellContext, ShellInitError, ShellLayoutDefect, ShellMetadata,
+    head_environment, Robots, ShellContext, ShellInitError, ShellLayoutDefect, ShellPage,
     ShellPart, ShellRenderer, HEAD_MARKER, HEAD_TEMPLATE_NAME, HEAD_TEMPLATE_SOURCE,
 };
 use crate::config::{EnvironmentSource, OperatorConfig, PublicBaseUrl};
@@ -279,14 +279,24 @@ struct Hostile<'a> {
     csp_nonce: &'a str,
 }
 
+/// A page with every optional tag, made of the two given texts.
+fn full_page(name: &str, description: &str) -> ShellPage {
+    let optional = |text: &str| Some(format!("x{text}"));
+    ShellPage {
+        url: optional(name),
+        image: optional(description),
+        verification: optional(name),
+        ..ShellPage::site(name, name, description)
+    }
+}
+
 fn render(renderer: &ShellRenderer, values: &Hostile<'_>) -> String {
     renderer
         .render_head(&ShellContext {
-            app_name: values.app_name,
-            app_description: values.app_description,
+            page: &full_page(values.app_name, values.app_description),
+            robots: Robots::CLOSED.as_str(),
             base_href: values.base_href,
             csp_nonce: values.csp_nonce,
-            card: None,
         })
         .unwrap()
 }
@@ -612,55 +622,68 @@ fn unit_invalid_head_template_fails_initialization() {
 }
 
 #[test]
-fn unit_fresh_install_metadata_defaults() {
-    assert_eq!(
-        ShellMetadata::fresh_install(),
-        ShellMetadata::new("Palmyra", "Self-hosted file transfer")
-    );
+fn unit_robots_words() {
+    let words = |index, follow| Robots { index, follow }.as_str();
+    assert_eq!(words(true, true), "index, follow");
+    assert_eq!(words(true, false), "index, nofollow");
+    assert_eq!(words(false, true), "noindex, follow");
+    assert_eq!(Robots::CLOSED.as_str(), "noindex, nofollow");
 }
 
 #[test]
-fn unit_link_card_replaces_the_default_tags_and_is_escaped() {
+fn unit_page_head_carries_the_card_and_is_escaped() {
     let renderer = renderer();
-    let metadata = ShellMetadata::fresh_install();
-    let card = ShellCard {
-        site_name: "Palmyra".to_owned(),
-        title: "\"><script>alert(1)</script>".to_owned(),
-        description: "Files: 2 · Size: 84 B".to_owned(),
-        url: "https://files.example.test/s/holiday".to_owned(),
-        image: Some("https://files.example.test/api/v1/public/branding/logo".to_owned()),
+    let page = ShellPage {
+        card_title: "\"><script>alert(1)</script>".to_owned(),
+        card_description: "Files: 2 · Size: 84 B".to_owned(),
+        url: Some("https://files.example.test/s/holiday".to_owned()),
+        image: Some("https://files.example.test/api/v1/public/branding/cover".to_owned()),
+        verification: Some("AbC-12".to_owned()),
+        robots: Robots {
+            index: true,
+            follow: false,
+        },
+        ..ShellPage::site("Nova", "Nova Files", "Our files")
     };
-    let mut context = renderer.context(&metadata, "nonce");
-    context.card = Some(&card);
-    let head = renderer.render_head(&context).unwrap();
+    let head = renderer
+        .render_head(&renderer.context(&page, "nonce"))
+        .unwrap();
     let nodes = scan(&head);
-    assert_eq!(
-        meta(&nodes, "property", "og:title"),
-        std::slice::from_ref(&card.title)
+    assert_eq!(titles(&nodes), ["Nova Files"]);
+    for (key, name, expected) in [
+        ("name", "description", "Our files"),
+        ("name", "robots", "index, nofollow"),
+        ("name", "google-site-verification", "AbC-12"),
+        ("property", "og:site_name", "Nova"),
+        ("property", "og:title", page.card_title.as_str()),
+        ("property", "og:description", page.card_description.as_str()),
+        ("property", "og:url", "https://files.example.test/s/holiday"),
+        (
+            "property",
+            "og:image",
+            "https://files.example.test/api/v1/public/branding/cover",
+        ),
+        ("name", "twitter:card", "summary_large_image"),
+    ] {
+        assert_eq!(meta(&nodes, key, name), [expected], "{name}");
+    }
+    assert!(
+        head.contains("<link rel=\"canonical\" href=\"https:"),
+        "{head}"
     );
-    assert_eq!(
-        meta(&nodes, "property", "og:description"),
-        std::slice::from_ref(&card.description)
-    );
-    assert_eq!(
-        meta(&nodes, "property", "og:url"),
-        std::slice::from_ref(&card.url)
-    );
-    assert_eq!(
-        meta(&nodes, "property", "og:image"),
-        [card.image.clone().unwrap()]
-    );
-    assert_eq!(meta(&nodes, "name", "twitter:card"), ["summary"]);
     assert!(!head.contains("<script>alert"), "{head}");
 
-    // Without a card the page keeps the default tags and no image.
+    // A page without an address, picture or code has none of those tags.
     let head = renderer
-        .render_head(&renderer.context(&ShellMetadata::fresh_install(), "nonce"))
+        .render_head(&renderer.context(&ShellPage::fresh_install(), "nonce"))
         .unwrap();
     let nodes = scan(&head);
     assert_eq!(meta(&nodes, "property", "og:title"), ["Palmyra"]);
+    assert_eq!(meta(&nodes, "name", "robots"), ["noindex, nofollow"]);
     assert!(meta(&nodes, "property", "og:image").is_empty());
     assert!(meta(&nodes, "property", "og:url").is_empty());
+    assert!(meta(&nodes, "name", "google-site-verification").is_empty());
+    assert!(!head.contains("canonical"));
 }
 
 #[test]

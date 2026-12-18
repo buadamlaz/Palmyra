@@ -34,6 +34,38 @@ async function openUser(
   return harness;
 }
 
+describe("deleting a user", () => {
+  test("asks twice, lists what goes and confirms on the users page", async () => {
+    const { state, user } = await openUser(GRACE_ID);
+    const danger = section("user-danger");
+    await user.click(await within(danger).findByRole("button", { name: "Delete user" }));
+
+    const first = await findDialog("Delete Grace Hopper?");
+    expect(within(first).getByText(/This cannot be undone/)).toBeDefined();
+    await user.click(within(first).getByRole("button", { name: "Continue" }));
+
+    const summary = await screen.findByTestId("user-deletion-summary");
+    expect(within(summary).getByText("12 (2 GiB)")).toBeDefined();
+    expect(within(summary).getByText("2 (1 active)")).toBeDefined();
+    expect(state.actions).toEqual([]);
+
+    await user.click(screen.getByRole("button", { name: "Delete permanently" }));
+    expect(await screen.findByText(/Grace Hopper was deleted/)).toBeDefined();
+    expect(state.actions).toEqual(["delete"]);
+    expect(screen.getByTestId("admin-users-page")).toBeDefined();
+  });
+
+  test("is not offered for the administrator's own account", async () => {
+    await openUser(ADMIN_ID);
+    const danger = section("user-danger");
+    expect(await within(danger).findByText("You cannot delete your own account.")).toBeDefined();
+    expect(within(danger).getByRole("button", { name: "Delete user" })).toHaveProperty(
+      "disabled",
+      true,
+    );
+  });
+});
+
 describe("user detail", () => {
   test("shows identity, account, usage, sessions and counts from the server", async () => {
     await openUser(GRACE_ID, {

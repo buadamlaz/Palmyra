@@ -15,6 +15,7 @@ type Quotas = Schemas["QuotaSettings"];
 type PublicLinks = Schemas["PublicLinkSettings"];
 type Smtp = Schemas["SmtpSettings"];
 type Network = Schemas["NetworkSettings"];
+type Seo = Schemas["SeoSettings"];
 
 const API = "*/api/v1";
 
@@ -138,7 +139,6 @@ export function defaultInvites(): Invite[] {
 export function defaultSettings() {
   const general: General = {
     appName: "Palmyra",
-    appDescription: "Self-hosted file transfer",
     defaultLocale: "en-US",
     hideVersion: false,
     poweredByVisible: true,
@@ -188,7 +188,16 @@ export function defaultSettings() {
     effectivePublicUrl: "http://localhost:5487",
     trustProxyConfigured: false,
   };
-  return { general, security, quotas, "public-links": publicLinks, smtp, network };
+  const seo: Seo = {
+    title: null,
+    description: "Self-hosted file transfer",
+    homeIndex: true,
+    homeFollow: true,
+    shareIndex: false,
+    shareFollow: false,
+    verificationCode: null,
+  };
+  return { general, security, quotas, "public-links": publicLinks, smtp, network, seo };
 }
 
 export function defaultUserSessions(): Session[] {
@@ -243,6 +252,7 @@ export interface AdminServerState {
 const SENSITIVE = new Set([
   "role",
   "deactivate",
+  "delete",
   "password-reset",
   "revoke-sessions",
   "email-start",
@@ -460,6 +470,39 @@ export function installAdminServer({
       }
       const user = find(String(params.id));
       return user === undefined ? missing() : HttpResponse.json(user);
+    }),
+    http.get(`${API}/admin/users/:id/deletion-impact`, ({ params }) => {
+      const user = find(String(params.id));
+      if (user === undefined) {
+        return missing();
+      }
+      const open = user.isActive ? 1 : 0;
+      return HttpResponse.json({
+        blocker: user.id === ADMIN_ID ? "ownAccount" : null,
+        files: user.counts.files,
+        fileBytes: 2 * GIB,
+        folders: 4,
+        receivedFiles: user.counts.receivedFiles,
+        receivedBytes: GIB,
+        shares: user.counts.shares,
+        activeShares: open,
+        receiveLinks: user.counts.reverseShares,
+        activeReceiveLinks: 0,
+        pendingInvites: 0,
+      });
+    }),
+    http.delete(`${API}/admin/users/:id`, ({ params }) => {
+      const blocked = guard("delete");
+      if (blocked !== null) {
+        return blocked;
+      }
+      const index = state.users.findIndex((user) => user.id === String(params.id));
+      if (index === -1) {
+        return missing();
+      }
+      state.users.splice(index, 1);
+      state.actions.push("delete");
+      return new HttpResponse(null, { status: 204 });
     }),
     http.patch(`${API}/admin/users/:id`, async ({ params, request }) => {
       const body = (await request.json()) as Record<string, string>;
@@ -699,55 +742,57 @@ export function installAdminServer({
           faviconMode: "default",
           logoUrl: "/api/v1/public/branding/logo",
           faviconUrl: "/api/v1/public/branding/favicon",
+          coverMode: "default",
+          coverUrl: "/api/v1/public/branding/cover",
         },
       });
     }),
-    ...(["general", "security", "quotas", "public-links", "smtp", "network"] as const).flatMap(
-      (group) => [
-        http.get(`${API}/admin/settings/${group}`, () => {
-          state.calls.settings[group] = (state.calls.settings[group] ?? 0) + 1;
-          return HttpResponse.json(state.settings[group]);
-        }),
-        http.patch(`${API}/admin/settings/${group}`, async ({ request }) => {
-          const body = (await request.json()) as Record<string, unknown>;
-          (state.settingsPatches[group] ??= []).push(body);
-          const blocked = guard(`settings-${group}`);
-          if (blocked !== null) {
-            return blocked;
+    ...(
+      ["general", "security", "quotas", "public-links", "smtp", "network", "seo"] as const
+    ).flatMap((group) => [
+      http.get(`${API}/admin/settings/${group}`, () => {
+        state.calls.settings[group] = (state.calls.settings[group] ?? 0) + 1;
+        return HttpResponse.json(state.settings[group]);
+      }),
+      http.patch(`${API}/admin/settings/${group}`, async ({ request }) => {
+        const body = (await request.json()) as Record<string, unknown>;
+        (state.settingsPatches[group] ??= []).push(body);
+        const blocked = guard(`settings-${group}`);
+        if (blocked !== null) {
+          return blocked;
+        }
+        const failure = failures[`patch-${group}`]?.();
+        if (failure !== undefined) {
+          return failure;
+        }
+        if (group === "network") {
+          const network = state.settings.network;
+          if ("publicUrl" in body && network.publicUrlLocked) {
+            return errorEnvelope("PUBLIC_URL_LOCKED", 409, "req-public-url-locked");
           }
-          const failure = failures[`patch-${group}`]?.();
-          if (failure !== undefined) {
-            return failure;
+          if ("publicUrl" in body) {
+            const next = body.publicUrl;
+            network.publicUrl = typeof next === "string" && next !== "" ? next : null;
+            network.effectivePublicUrl = network.publicUrl ?? "http://localhost:5487";
           }
-          if (group === "network") {
-            const network = state.settings.network;
-            if ("publicUrl" in body && network.publicUrlLocked) {
-              return errorEnvelope("PUBLIC_URL_LOCKED", 409, "req-public-url-locked");
-            }
-            if ("publicUrl" in body) {
-              const next = body.publicUrl;
-              network.publicUrl = typeof next === "string" && next !== "" ? next : null;
-              network.effectivePublicUrl = network.publicUrl ?? "http://localhost:5487";
-            }
-            const rest: Record<string, unknown> = { ...body };
-            delete rest.publicUrl;
-            Object.assign(network, rest);
-            return HttpResponse.json(network);
+          const rest: Record<string, unknown> = { ...body };
+          delete rest.publicUrl;
+          Object.assign(network, rest);
+          return HttpResponse.json(network);
+        }
+        Object.assign(state.settings[group], body);
+        if (group === "smtp") {
+          const patch = body as { password?: string | null };
+          if (typeof patch.password === "string") {
+            state.settings.smtp.passwordConfigured = true;
+          } else if (patch.password === null) {
+            state.settings.smtp.passwordConfigured = false;
           }
-          Object.assign(state.settings[group], body);
-          if (group === "smtp") {
-            const patch = body as { password?: string | null };
-            if (typeof patch.password === "string") {
-              state.settings.smtp.passwordConfigured = true;
-            } else if (patch.password === null) {
-              state.settings.smtp.passwordConfigured = false;
-            }
-            delete (state.settings.smtp as unknown as Record<string, unknown>).password;
-          }
-          return HttpResponse.json(state.settings[group]);
-        }),
-      ],
-    ),
+          delete (state.settings.smtp as unknown as Record<string, unknown>).password;
+        }
+        return HttpResponse.json(state.settings[group]);
+      }),
+    ]),
     http.post(`${API}/admin/settings/smtp/test`, async ({ request }) => {
       const body = (await request.json()) as { to: string; useUnsavedSettings?: unknown };
       state.smtpTestBodies.push(body);

@@ -117,6 +117,7 @@ pub const fn group_of(action: AuditAction) -> AuditGroup {
         | AuditAction::UserRoleChanged
         | AuditAction::UserActivated
         | AuditAction::UserDeactivated
+        | AuditAction::UserDeleted
         | AuditAction::UserEmailChangeRequested
         | AuditAction::UserEmailChangeConfirmed
         | AuditAction::UserPasswordResetByAdmin
@@ -162,6 +163,8 @@ pub const fn group_of(action: AuditAction) -> AuditGroup {
         | AuditAction::IdentityProviderDisabled
         | AuditAction::BrandingLogoChanged
         | AuditAction::BrandingLogoReset
+        | AuditAction::BrandingCoverChanged
+        | AuditAction::BrandingCoverReset
         | AuditAction::PublicUrlChanged
         | AuditAction::BackupScheduleChanged
         | AuditAction::BackupCreated

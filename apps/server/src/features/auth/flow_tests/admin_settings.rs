@@ -181,7 +181,6 @@ async fn it_settings_admin_get_and_patch_round_trip() {
         json!({
             "general": {
                 "appName": "Palmyra",
-                "appDescription": "Self-hosted file transfer",
                 "defaultLocale": "en-US",
                 "hideVersion": false,
                 "poweredByVisible": true,
@@ -227,6 +226,17 @@ async fn it_settings_admin_get_and_patch_round_trip() {
                 "faviconMode": "default",
                 "logoUrl": "/api/v1/public/branding/logo",
                 "faviconUrl": "/api/v1/public/branding/favicon",
+                "coverMode": "default",
+                "coverUrl": "/api/v1/public/branding/cover",
+            },
+            "seo": {
+                "title": null,
+                "description": "Self-hosted file transfer",
+                "homeIndex": true,
+                "homeFollow": true,
+                "shareIndex": false,
+                "shareFollow": false,
+                "verificationCode": null,
             },
             "network": {
                 "publicUrl": null,
@@ -247,7 +257,6 @@ async fn it_settings_admin_get_and_patch_round_trip() {
             &admin,
             &json!({
                 "appName": "  Nova Files  ",
-                "appDescription": "",
                 "defaultLocale": "pt-BR",
                 "hideVersion": true,
                 "poweredByVisible": false,
@@ -260,7 +269,6 @@ async fn it_settings_admin_get_and_patch_round_trip() {
         general,
         json!({
             "appName": "Nova Files",
-            "appDescription": "",
             "defaultLocale": "pt-BR",
             "hideVersion": true,
             "poweredByVisible": false,
@@ -528,9 +536,12 @@ async fn it_settings_wrong_json_types_and_invalid_values() {
         ("general", "appName", json!("   ")),
         ("general", "appName", json!(long_name)),
         ("general", "appName", json!("bell\u{7}")),
-        ("general", "appDescription", json!(7)),
-        ("general", "appDescription", json!(long_description)),
-        ("general", "appDescription", json!("line\nbreak")),
+        ("seo", "title", json!("bell\u{7}")),
+        ("seo", "homeIndex", json!("yes")),
+        ("seo", "verificationCode", json!("<meta>")),
+        ("seo", "description", json!(7)),
+        ("seo", "description", json!(long_description)),
+        ("seo", "description", json!("line\nbreak")),
         ("general", "defaultLocale", json!("xx-XX")),
         ("general", "defaultLocale", json!("en-us")),
         ("general", "defaultLocale", json!(3)),
@@ -834,7 +845,11 @@ async fn it_settings_patch_absent_vs_null() {
     let before = stack.all_stored_settings().await;
     for (group, key) in [
         ("general", "appName"),
-        ("general", "appDescription"),
+        ("seo", "description"),
+        ("seo", "homeIndex"),
+        ("seo", "homeFollow"),
+        ("seo", "shareIndex"),
+        ("seo", "shareFollow"),
         ("general", "defaultLocale"),
         ("general", "hideVersion"),
         ("general", "poweredByVisible"),
@@ -1102,12 +1117,12 @@ async fn it_settings_noop_patch_writes_nothing() {
         .patch_ok(
             "general",
             &admin,
-            &json!({ "appName": "Nova", "appDescription": "Changed" }),
+            &json!({ "appName": "Nova", "showHomePage": false }),
         )
         .await;
     let rows = stack.settings_audit().await;
     assert_eq!(rows.len(), audits.len() + 1);
-    assert_eq!(rows.last().unwrap().4.as_deref(), Some("app_description"));
+    assert_eq!(rows.last().unwrap().4.as_deref(), Some("home_page_enabled"));
     let untouched = stack.stored_setting("app_name").await.unwrap();
     assert_eq!(
         untouched.2,

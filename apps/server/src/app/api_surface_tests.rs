@@ -836,6 +836,7 @@ fn unit_admin_user_read_routes_are_declared_admin_and_read_limited() {
         "/api/v1/admin/users",
         "/api/v1/admin/users/{id}",
         "/api/v1/admin/users/{userId}/sessions",
+        "/api/v1/admin/users/{id}/deletion-impact",
     ] {
         let matching: Vec<_> = inventory
             .entries()
@@ -975,6 +976,12 @@ fn unit_admin_user_write_routes_are_declared_admin_write_limited() {
         (
             Method::POST,
             "/api/v1/admin/users/{id}/deactivate",
+            AuthClass::AdminRecentAuth,
+            IdempotencyMode::None,
+        ),
+        (
+            Method::DELETE,
+            "/api/v1/admin/users/{id}",
             AuthClass::AdminRecentAuth,
             IdempotencyMode::None,
         ),
@@ -1493,6 +1500,7 @@ fn it_openapi_admin_settings_routes_declare_typed_contracts() {
             "public-links",
             "quotas",
             "security",
+            "seo",
             "smtp"
         ]
     );
@@ -1505,7 +1513,6 @@ fn it_openapi_admin_settings_routes_declare_typed_contracts() {
         .collect();
     for name in [
         "appName",
-        "appDescription",
         "defaultLocale",
         "hideVersion",
         "poweredByVisible",
@@ -1514,7 +1521,11 @@ fn it_openapi_admin_settings_routes_declare_typed_contracts() {
     ] {
         assert!(general.contains(&name), "{name}");
     }
-    assert_eq!(general.len(), 7);
+    assert_eq!(general.len(), 6);
+    assert_eq!(
+        schemas["SeoPatch"]["properties"].as_object().unwrap().len(),
+        7
+    );
     assert_eq!(
         schemas["SecurityPatch"]["properties"]
             .as_object()

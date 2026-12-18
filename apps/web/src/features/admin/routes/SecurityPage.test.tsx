@@ -413,18 +413,6 @@ describe("general settings", () => {
     expect(state.settingsPatches.general).toEqual([{ hideVersion: true, poweredByVisible: false }]);
   });
 
-  test("an emptied description is sent as an empty string, not omitted", async () => {
-    const { state, user } = await openSecurity();
-    const form = general();
-
-    await user.clear(within(form).getByLabelText("Description"));
-    await user.click(within(form).getByRole("button", { name: "Save changes" }));
-
-    await waitFor(() => {
-      expect(state.settingsPatches.general).toEqual([{ appDescription: "" }]);
-    });
-  });
-
   test("saving the general group refreshes the bootstrap and other groups refresh effective settings", async () => {
     const { queryClient, user } = await openSecurity();
     const invalidate = vi.spyOn(queryClient, "invalidateQueries");

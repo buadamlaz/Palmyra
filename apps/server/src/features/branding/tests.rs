@@ -20,6 +20,7 @@ use time::macros::datetime;
 use tower::{Service, ServiceExt};
 use unicode_segmentation::UnicodeSegmentation;
 
+use super::image::{inspect, ImageType, COVER_HEIGHT, COVER_WIDTH};
 use super::manifest::{
     short_name, WebAppManifest, MANIFEST_BACKGROUND_COLOR, SHORT_NAME_MAX_GRAPHEMES,
 };
@@ -673,6 +674,33 @@ fn unit_branding_fresh_install_resolution() {
     );
 }
 
+#[test]
+fn unit_cover_is_the_upload_or_the_bundled_picture() {
+    let mut settings = all_disabled();
+    let cover = BrandingAsset::Cover;
+    assert_eq!(
+        resolve(&settings.branding, cover),
+        AssetResolution::Bundled(BundledAsset::Cover)
+    );
+    assert_eq!(
+        public_url(&settings.branding, cover).as_deref(),
+        Some("/api/v1/public/branding/cover")
+    );
+    settings.branding.cover_version = Some("3f2a".to_owned());
+    assert_eq!(
+        resolve(&settings.branding, cover),
+        AssetResolution::Custom(cover)
+    );
+    assert_eq!(
+        public_url(&settings.branding, cover).as_deref(),
+        Some("/api/v1/public/branding/cover?v=3f2a")
+    );
+    let bundled = BundledAsset::Cover.load().unwrap();
+    assert_eq!(bundled.content_type, "image/jpeg");
+    let info = inspect(ImageType::Jpeg, &bundled.bytes).unwrap();
+    assert_eq!((info.width, info.height), (COVER_WIDTH, COVER_HEIGHT));
+}
+
 #[rstest]
 #[case::logo(BrandingAsset::Logo)]
 #[case::favicon(BrandingAsset::Favicon)]
@@ -686,6 +714,7 @@ fn unit_branding_main_asset_mode_resolution(#[case] asset: BrandingAsset) {
         match asset {
             BrandingAsset::Logo => branding.logo_mode = mode,
             BrandingAsset::Favicon => branding.favicon_mode = mode,
+            BrandingAsset::Cover => unreachable!("the cover has no mode"),
         }
         assert_eq!(resolve(&settings.branding, asset), expected, "{mode:?}");
         assert_eq!(
@@ -698,7 +727,7 @@ fn unit_branding_main_asset_mode_resolution(#[case] asset: BrandingAsset) {
 #[test]
 fn unit_branding_asset_segments_are_the_public_contract() {
     let segments: Vec<&str> = BrandingAsset::ALL.iter().map(|a| a.segment()).collect();
-    assert_eq!(segments, ["logo", "favicon"]);
+    assert_eq!(segments, ["logo", "favicon", "cover"]);
     for asset in BrandingAsset::ALL {
         assert_eq!(BrandingAsset::from_segment(asset.segment()), Some(asset));
         assert_eq!(
@@ -724,7 +753,7 @@ fn unit_branding_asset_segments_are_the_public_contract() {
         assert_eq!(BrandingAsset::from_segment(rejected), None, "{rejected:?}");
     }
     let kinds: Vec<&str> = BrandingAsset::ALL.iter().map(|a| a.kind()).collect();
-    assert_eq!(kinds, ["logo", "favicon"]);
+    assert_eq!(kinds, ["logo", "favicon", "og_default_image"]);
 }
 
 #[test]

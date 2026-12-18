@@ -6,7 +6,6 @@ use crate::features::settings::model::AppSettings;
 
 pub const FIELDS: &[Field] = &[
     Field::new("appName", "app_name", Kind::Name),
-    Field::new("appDescription", "app_description", Kind::Description),
     Field::new("defaultLocale", "default_locale", Kind::Locale),
     Field::new("hideVersion", "show_version", Kind::InvertedFlag),
     Field::new("poweredByVisible", "powered_by_visible", Kind::Flag),
@@ -19,8 +18,6 @@ pub const FIELDS: &[Field] = &[
 pub struct GeneralSettings {
     #[schema(example = "Palmyra", min_length = 1, max_length = 100)]
     pub app_name: String,
-    #[schema(example = "Self-hosted file transfer", max_length = 300)]
-    pub app_description: String,
     #[schema(example = "en-US")]
     pub default_locale: String,
     pub hide_version: bool,
@@ -36,7 +33,6 @@ impl From<&AppSettings> for GeneralSettings {
         let general = &settings.general;
         Self {
             app_name: general.app_name.clone(),
-            app_description: general.app_description.clone(),
             default_locale: general.default_locale.as_str().to_owned(),
             hide_version: !general.show_version,
             powered_by_visible: general.powered_by_visible,
@@ -57,9 +53,6 @@ pub struct GeneralPatch {
         max_length = 100
     )]
     pub app_name: Option<String>,
-    /// Trimmed, at most 300 characters, no control characters. The empty string clears the description.
-    #[schema(nullable = false, max_length = 300)]
-    pub app_description: Option<String>,
     /// One of the 23 supported locales.
     #[schema(nullable = false, example = "en-US")]
     pub default_locale: Option<String>,
