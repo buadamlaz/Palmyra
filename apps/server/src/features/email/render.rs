@@ -2,12 +2,13 @@ use std::collections::BTreeMap;
 use std::fmt;
 use std::sync::OnceLock;
 
-use minijinja::value::Serde;
-use minijinja::{AutoEscape, Environment, UndefinedBehavior};
+use minijinja::value::{Serde, Value};
+use minijinja::{AutoEscape, Environment, Output, State, UndefinedBehavior};
 use serde::Serialize;
 
 use super::model::{DisplayText, FileNames, MailKind, MailParams, MAX_SUBJECT_CHARS};
 use crate::domain::locale::LocaleCode;
+use crate::infra::markup::write_escaped;
 
 const FALLBACK_SUBJECT: &str = "Palmyra";
 
@@ -548,13 +549,13 @@ impl Context {
     }
 }
 
-/// File names as the sender wrote them, each quoted and disarmed.
+/// File names as the sender wrote them, each quoted, disarmed and on a line
+/// of its own below the label.
 fn quoted_names(names: &FileNames) -> String {
     names
         .iter()
-        .map(|name| format!("\u{201c}{}\u{201d}", defang(name)))
-        .collect::<Vec<_>>()
-        .join(", ")
+        .map(|name| format!("\n\u{201c}{}\u{201d}", defang(name)))
+        .collect()
 }
 
 /// Common file extensions that are not top-level domains: a name ending in
@@ -575,22 +576,23 @@ fn is_dot(c: char) -> bool {
     matches!(c, '.' | '\u{3002}' | '\u{ff0e}' | '\u{ff61}')
 }
 
+/// The zero-width non-joiner: not shown, and it ends an address.
+const LINK_BREAK: char = '\u{200c}';
+
 /// Disarms text a user wrote (names of people, links and files) before it
-/// goes into a mail, so mail clients do not turn it into a link: a scheme
-/// separator becomes `[:]//` and the dots of anything that reads as a host
-/// name become `[.]`, as in `https[:]//evil[.]example/login`. Other text,
-/// such as `plan.pdf`, is left as written.
+/// goes into a mail, so mail clients do not turn it into a link: an invisible
+/// [`LINK_BREAK`] follows the colon of a scheme and the dots of anything that
+/// reads as a host name. Other text, such as `plan.pdf`, is left as written.
 pub fn defang(text: &str) -> String {
     let mut out = String::with_capacity(text.len() + 8);
     for piece in text.split_inclusive(char::is_whitespace) {
         let token = piece.trim_end_matches(char::is_whitespace);
         let space = &piece[token.len()..];
         if looks_linkable(token) {
-            for c in token.replace("://", "[:]//").chars() {
-                if is_dot(c) {
-                    out.push_str("[.]");
-                } else {
-                    out.push(c);
+            for c in token.chars() {
+                out.push(c);
+                if is_dot(c) || c == ':' {
+                    out.push(LINK_BREAK);
                 }
             }
         } else {
@@ -632,6 +634,9 @@ fn environment(
     let mut environment = Environment::empty();
     environment.set_undefined_behavior(UndefinedBehavior::Strict);
     environment.set_auto_escape_callback(move |_| auto_escape.clone());
+    if !plain {
+        environment.set_formatter(format_html);
+    }
     for (name, source) in templates {
         environment.add_template_owned(*name, *source)?;
     }
@@ -662,6 +667,24 @@ fn environment(
         }
     }
     Ok(environment)
+}
+
+/// Values in HTML parts: escaped, with a line break for every new line.
+fn format_html(
+    out: &mut Output<'_>,
+    state: &mut State<'_, '_>,
+    value: &Value,
+) -> Result<(), minijinja::Error> {
+    let Some(text) = value.as_str() else {
+        return minijinja::escape_formatter(out, state, value);
+    };
+    for (index, line) in text.split('\n').enumerate() {
+        if index > 0 {
+            out.write_str("<br>")?;
+        }
+        write_escaped(out, line)?;
+    }
+    Ok(())
 }
 
 fn isolate_placeholders(source: &str) -> String {
@@ -864,9 +887,7 @@ mod tests {
     }
 
     fn decode_entities(text: &str) -> String {
-        text.replace("&#x2f;", "/")
-            .replace("&#47;", "/")
-            .replace("&quot;", "\"")
+        text.replace("&quot;", "\"")
             .replace("&#x27;", "'")
             .replace("&lt;", "<")
             .replace("&gt;", ">")
@@ -1212,19 +1233,25 @@ mod tests {
         for (input, expected) in [
             (
                 "https://evil.example/login",
-                "https[:]//evil[.]example/login",
+                "https:\u{200c}//evil.\u{200c}example/login",
             ),
-            ("see www.evil.example now", "see www[.]evil[.]example now"),
-            ("evil.example", "evil[.]example"),
-            ("(evil.example)", "(evil[.]example)"),
-            ("ada@evil.example", "ada@evil[.]example"),
-            ("EVIL.EXAMPLE:8080/x", "EVIL[.]EXAMPLE:8080/x"),
-            ("evil\u{3002}example", "evil[.]example"),
-            ("ftp://10.0.0.1/a", "ftp[:]//10[.]0[.]0[.]1/a"),
+            (
+                "see www.evil.example now",
+                "see www.\u{200c}evil.\u{200c}example now",
+            ),
+            ("evil.example", "evil.\u{200c}example"),
+            ("(evil.example)", "(evil.\u{200c}example)"),
+            ("ada@evil.example", "ada@evil.\u{200c}example"),
+            ("EVIL.EXAMPLE:8080/x", "EVIL.\u{200c}EXAMPLE:\u{200c}8080/x"),
+            ("evil\u{3002}example", "evil\u{3002}\u{200c}example"),
+            (
+                "ftp://10.0.0.1/a",
+                "ftp:\u{200c}//10.\u{200c}0.\u{200c}0.\u{200c}1/a",
+            ),
             ("plan.pdf", "plan.pdf"),
             ("archive.tar.gz", "archive.tar.gz"),
             ("photo 2026.jpg", "photo 2026.jpg"),
-            ("backup.zip", "backup[.]zip"),
+            ("backup.zip", "backup.\u{200c}zip"),
             ("Ada Lovelace", "Ada Lovelace"),
             ("v1.2", "v1.2"),
             ("J.R.R. Tolkien", "J.R.R. Tolkien"),
@@ -1262,7 +1289,7 @@ mod tests {
                 assert!(!body.contains("://evil"), "{body}");
             }
             assert!(
-                rendered.text.contains("evil[.]example"),
+                rendered.text.contains("evil.\u{200c}example"),
                 "{}",
                 rendered.text
             );
@@ -1277,10 +1304,13 @@ mod tests {
             },
             LocaleCode::EnUs,
         );
+        assert!(rendered
+            .html
+            .contains("<br>\u{201c}plan.pdf\u{201d}<br>\u{201c}notes.txt\u{201d}"));
         assert!(
             rendered
                 .text
-                .contains("\u{201c}plan.pdf\u{201d}, \u{201c}notes.txt\u{201d}"),
+                .contains("\n\u{201c}plan.pdf\u{201d}\n\u{201c}notes.txt\u{201d}"),
             "{}",
             rendered.text
         );
@@ -1327,7 +1357,7 @@ mod tests {
             assert!(html.contains("<bdi>Q3 report [final]</bdi>"), "{locale}");
             assert!(html.contains("<bdi>Ada (QA) &lt;b&gt;</bdi>"), "{locale}");
             assert!(
-                html.contains("<bdi>\u{201c}plan (v2).pdf\u{201d}</bdi>"),
+                html.contains("<bdi><br>\u{201c}plan (v2).pdf\u{201d}</bdi>"),
                 "{locale}"
             );
             assert!(!html.contains("<b>"), "{locale}");

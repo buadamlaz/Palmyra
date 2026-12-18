@@ -46,6 +46,8 @@ use crate::features::auth::invites::InviteService;
 use crate::features::auth::password_reset::PasswordResetService;
 use crate::features::auth::sessions::SessionService;
 use crate::features::auth::totp::TotpService;
+use crate::features::captcha::tests::StubVerifier;
+use crate::features::captcha::CaptchaService;
 use crate::features::email::transport::CapturingTransport;
 use crate::features::email::EmailService;
 use crate::features::files::FileService;
@@ -581,6 +583,10 @@ impl Stack {
             .layer(Extension(setup))
             .layer(Extension(sessions.clone()))
             .layer(Extension(backups))
+            .layer(Extension(CaptchaService::new(
+                settings.handle(),
+                Arc::new(StubVerifier),
+            )))
             .layer(Extension(
                 crate::features::backdrop::BackdropService::offline(Arc::new(clock.clone())),
             ));
@@ -2218,6 +2224,7 @@ mod authorize;
 mod backdrop;
 mod backups;
 mod callback;
+mod captcha;
 mod checksum_gate;
 mod dashboard;
 mod deletion_tests;

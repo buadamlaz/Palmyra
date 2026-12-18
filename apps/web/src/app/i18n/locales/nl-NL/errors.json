@@ -30,6 +30,8 @@
     "linkMailInstanceHourly": "Deze server heeft het maximum aantal linkmails per uur bereikt. Probeer het later opnieuw.",
     "linkMailDisabled": "Links per e-mail versturen is op deze server uitgeschakeld.",
     "securityCheckFailed": "Palmyra kon dit verzoek niet verifiëren. Laad de pagina opnieuw en probeer het nog eens.",
+    "captchaFailed": "De botcontrole is niet geslaagd. Laad de pagina opnieuw en probeer het nogmaals.",
+    "captchaUnavailable": "De dienst voor de botcontrole is nu niet bereikbaar. Probeer het zo opnieuw.",
     "idempotencyConflict": "Dit verzoek is al verzonden met andere gegevens. Laad de pagina opnieuw en probeer het nog eens.",
     "requestInProgress": "Dit verzoek wordt nog verwerkt. Wacht even voordat je het opnieuw probeert.",
     "batchTooLarge": "Er zijn te veel items tegelijk geselecteerd. Selecteer er minder en probeer het opnieuw.",

@@ -11,6 +11,7 @@ use crate::domain::role::Role;
 use crate::domain::secret::Secret;
 use crate::domain::time::{InvalidTimestamp, Timestamp};
 use crate::features::audit;
+use crate::features::audit::actions::SettingValue;
 use crate::features::audit::actions::{
     self, ActionSpec, AdminRecoverFacts, PasswordResetFacts, Presence, SettingKey,
 };
@@ -23,9 +24,11 @@ use crate::features::auth::sessions::{RevokedReason, SessionError, SessionServic
 use crate::features::auth::{lockout, trusted_devices};
 use crate::features::identity_providers::password_login;
 use crate::features::settings::address::display;
+use crate::features::settings::groups::captcha;
 use crate::features::settings::groups::network::{
     ALLOWED_IPS_KEY, LAN_HOSTNAMES_KEY, PUBLIC_URL_KEY,
 };
+use crate::features::settings::model::CaptchaChoice;
 use crate::features::settings::{repo as settings_repo, SettingsService};
 use crate::features::users::error::UserError;
 use crate::features::users::model::{NormalizedIdentifier, User, UserId};
@@ -42,6 +45,8 @@ pub const NETWORK_RESET_TRANSACTION: &str = "operator.reset_network";
 pub const ADMIN_RECOVER_ACTOR: &str = "palmyra admin recover";
 pub const PASSWORD_RESET_ACTOR: &str = "palmyra user reset-password";
 pub const NETWORK_RESET_ACTOR: &str = "palmyra admin reset-network";
+const CAPTCHA_OFF_TRANSACTION: &str = "operator.disable_captcha";
+pub const CAPTCHA_OFF_ACTOR: &str = "palmyra admin disable-captcha";
 
 #[derive(Debug)]
 pub enum RecoveryError {
@@ -232,6 +237,75 @@ async fn clear_network(
     })
 }
 
+/// Switches the bot check off; `false` when it already was.
+pub async fn disable_captcha(
+    config: &OperatorConfig,
+    clock: Arc<dyn Clock>,
+    out: &mut dyn Write,
+) -> Result<bool, CliError> {
+    let access = DataAccess::claim(config, Access::Exclusive, clock.as_ref())?;
+    let outcome = switch_captcha_off(config, &access, clock).await;
+    access.release();
+    let changed = outcome?;
+    let line = if changed {
+        "The bot check is off. Start the server again and sign in; correct the keys in Settings > Security."
+    } else {
+        "The bot check is already off; nothing was changed."
+    };
+    let _ = writeln!(out, "{line}").and_then(|()| out.flush());
+    Ok(changed)
+}
+
+async fn switch_captcha_off(
+    config: &OperatorConfig,
+    access: &DataAccess,
+    clock: Arc<dyn Clock>,
+) -> Result<bool, CliError> {
+    access.existing_database()?;
+    let pools = DbPools::open(
+        access.root(),
+        config.db_read_connections,
+        config.db_synchronous,
+    )
+    .await
+    .map_err(StartupError::from)?;
+    let outcome = pools
+        .write_tx(clock.as_ref(), CAPTCHA_OFF_TRANSACTION, async |tx| {
+            commit_captcha_off(tx, clock.as_ref()).await
+        })
+        .await;
+    let _ = pools.shutdown().await;
+    outcome.map_err(|source| CliError::RecoveryFailed { source })
+}
+
+async fn commit_captcha_off(
+    tx: &mut WriteTx<'_>,
+    clock: &dyn Clock,
+) -> Result<bool, RecoveryError> {
+    let off = CaptchaChoice::Off.as_str();
+    let previous = stored_json(tx, captcha::PROVIDER_KEY)
+        .await?
+        .and_then(|json| serde_json::from_str::<String>(&json).ok())
+        .filter(|provider| provider != off);
+    let Some(previous) = previous else {
+        return Ok(false);
+    };
+    for key in [captcha::PROVIDER_KEY, captcha::VERIFIED_KEY] {
+        settings_repo::delete(tx, key).await?;
+    }
+    if let Some(key) = SettingKey::new(captcha::PROVIDER_KEY) {
+        let spec = actions::security_policy_changed(
+            &key,
+            &SettingValue::Text(previous),
+            &SettingValue::Text(off.to_owned()),
+        );
+        let event = setting_event(clock, CAPTCHA_OFF_ACTOR, spec)?
+            .with_target(setting_target(captcha::PROVIDER_KEY, "provider"));
+        audit_repo::insert(tx, clock, &event).await?;
+    }
+    Ok(true)
+}
+
 /// The stored `network` values that differ from the defaults.
 struct StoredNetwork {
     public_url: Option<String>,
@@ -269,14 +343,18 @@ async fn commit_network_reset(
         settings_repo::delete(tx, key).await?;
     }
     if let Some(previous) = stored.public_url.as_deref() {
-        let event = network_event(clock, actions::public_url_changed(Some(previous), None))?
-            .with_target(setting_target(PUBLIC_URL_KEY, "publicUrl"));
+        let event = setting_event(
+            clock,
+            NETWORK_RESET_ACTOR,
+            actions::public_url_changed(Some(previous), None),
+        )?
+        .with_target(setting_target(PUBLIC_URL_KEY, "publicUrl"));
         audit_repo::insert(tx, clock, &event).await?;
     }
     if !stored.allowed_ips.is_empty() {
         if let Some(key) = SettingKey::new(ALLOWED_IPS_KEY) {
             let spec = actions::setting_changed(&key, Presence::Set, Presence::Unset);
-            let event = network_event(clock, spec)?
+            let event = setting_event(clock, NETWORK_RESET_ACTOR, spec)?
                 .with_target(setting_target(ALLOWED_IPS_KEY, "allowedIps"));
             audit_repo::insert(tx, clock, &event).await?;
         }
@@ -284,7 +362,7 @@ async fn commit_network_reset(
     if !stored.lan_hostnames.is_empty() {
         if let Some(key) = SettingKey::new(LAN_HOSTNAMES_KEY) {
             let spec = actions::setting_changed(&key, Presence::Set, Presence::Unset);
-            let event = network_event(clock, spec)?
+            let event = setting_event(clock, NETWORK_RESET_ACTOR, spec)?
                 .with_target(setting_target(LAN_HOSTNAMES_KEY, "lanHostnames"));
             audit_repo::insert(tx, clock, &event).await?;
         }
@@ -292,10 +370,14 @@ async fn commit_network_reset(
     Ok(stored)
 }
 
-fn network_event(clock: &dyn Clock, spec: ActionSpec) -> Result<AuditEvent, RecoveryError> {
+fn setting_event(
+    clock: &dyn Clock,
+    actor: &str,
+    spec: ActionSpec,
+) -> Result<AuditEvent, RecoveryError> {
     Ok(AuditEvent::new(
         spec,
-        Actor::operator_cli(NETWORK_RESET_ACTOR),
+        Actor::operator_cli(actor),
         Outcome::Success,
         Timestamp::try_from(clock.now())?,
     ))

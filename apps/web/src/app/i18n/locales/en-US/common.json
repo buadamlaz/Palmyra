@@ -105,5 +105,10 @@
     },
     "uploading": "Uploading…",
     "total": "{{size}} total"
+  },
+  "captcha": {
+    "label": "Bot protection",
+    "required": "Complete the bot check.",
+    "unavailable": "The bot check couldn't be loaded. Check your connection or ad blocker, then reload the page."
   }
 }

@@ -7,6 +7,7 @@ use utoipa::ToSchema;
 use utoipa_axum::routes;
 
 use super::admin::{AdminSettings, AdminSettingsError, AdminSettingsService};
+use super::groups::captcha::{CaptchaPatch, CaptchaSettings};
 use super::groups::general::{GeneralPatch, GeneralSettings};
 use super::groups::network::{NetworkPatch, NetworkSettings};
 use super::groups::public_links::{PublicLinkPatch, PublicLinkSettings};
@@ -22,6 +23,7 @@ use crate::app::state::AppState;
 use crate::domain::error_code::ErrorCode;
 use crate::features::auth::sessions::routes::client_metadata;
 use crate::features::auth::sessions::AuthenticatedPrincipal;
+use crate::features::captcha::{CaptchaCheck, CaptchaService, CheckFailure};
 use crate::infra::http::error::{ApiError, ApiErrorBody, JSON_CONTENT_TYPE};
 use crate::infra::http::extractors::Admin;
 use crate::infra::http::json;
@@ -71,6 +73,9 @@ pub fn routes() -> Routes<AppState> {
         .route(SECURITY_WRITE_ROUTE, routes!(patch_network))
         .route(READ_ROUTE, routes!(get_seo))
         .route(WRITE_ROUTE, routes!(patch_seo))
+        .route(READ_ROUTE, routes!(get_captcha))
+        .route(SECURITY_WRITE_ROUTE, routes!(patch_captcha))
+        .route(SECURITY_WRITE_ROUTE, routes!(check_captcha))
         .route(SMTP_TEST_ROUTE, routes!(post_smtp_test))
         .route(READ_ROUTE, routes!(get_storage))
 }
@@ -539,7 +544,7 @@ async fn get_seo(
     request_body(
         content = SeoPatch,
         content_type = "application/json",
-        description = "Any subset of the `seo` members. An absent member is left unchanged; `null` or `\"\"` clears `title` and `verificationCode`. Every member is validated before anything is written; the changed members are then written and audited in one transaction and take effect on the next request. A member equal to its current value is not written and not audited."
+        description = "Any subset of the `seo` members. An absent member is left unchanged; `null` or `\"\"` clears `title`, `verificationCode` and `analyticsId`. Every member is validated before anything is written; the changed members are then written and audited in one transaction and take effect on the next request. A member equal to its current value is not written and not audited."
     ),
     responses(
         (status = 200, description = "The group after the change.", body = SeoSettings),
@@ -560,6 +565,101 @@ async fn patch_seo(
         json_value(&service.seo())
     })
     .await
+}
+
+#[utoipa::path(
+    get,
+    path = "/api/v1/admin/settings/captcha",
+    tag = "admin-settings",
+    responses(
+        (status = 200, description = "The current `captcha` group. The secret key is never returned; `active` says whether the forms ask for the check.", body = CaptchaSettings),
+        (status = 401, description = "Authentication required.", body = ApiErrorBody),
+        (status = 403, description = "Administrator role required.", body = ApiErrorBody),
+        (status = 429, description = "Rate limited.", body = ApiErrorBody),
+    )
+)]
+async fn get_captcha(
+    Extension(service): Extension<AdminSettingsService>,
+    Admin(_admin): Admin,
+    request: Request,
+) -> Response {
+    json_ok(&service.captcha(), RequestId::of(&request).as_ref())
+}
+
+#[utoipa::path(
+    patch,
+    path = "/api/v1/admin/settings/captcha",
+    tag = "admin-settings",
+    request_body(
+        content = CaptchaPatch,
+        content_type = "application/json",
+        description = "Any subset of the `captcha` members. An absent member is left unchanged. A provider can be chosen only while the public address names a public domain, and needs the site key and the secret key. A change of the provider or of a key switches the check off until the new keys pass `POST /api/v1/admin/settings/captcha/check`."
+    ),
+    responses(
+        (status = 200, description = "The group after the change.", body = CaptchaSettings),
+        (status = 400, description = "The body is not parseable JSON.", body = ApiErrorBody),
+        (status = 401, description = "Authentication required.", body = ApiErrorBody),
+        (status = 403, description = "Administrator role required, recent authentication required, or the CSRF proof or origin is missing or not allowed.", body = ApiErrorBody),
+        (status = 415, description = "The request is not JSON.", body = ApiErrorBody),
+        (status = 422, description = "`SETTING_UNKNOWN` for a member the group does not define, `SETTING_VALUE_INVALID` (`details.key`) for a wrong type, an invalid value, or a key the chosen provider requires (`details.requiredWhenEnabled`), or `VALIDATION_ERROR` when the body is not an object. Nothing is written.", body = ApiErrorBody),
+        (status = 429, description = "Rate limited.", body = ApiErrorBody),
+    )
+)]
+async fn patch_captcha(
+    Extension(service): Extension<AdminSettingsService>,
+    Admin(admin): Admin,
+    request: Request,
+) -> Response {
+    patch_group(
+        &service,
+        SettingsGroup::Captcha,
+        &admin,
+        request,
+        |service| json_value(&service.captcha()),
+    )
+    .await
+}
+
+#[utoipa::path(
+    post,
+    path = "/api/v1/admin/settings/captcha/check",
+    tag = "admin-settings",
+    params(
+        ("X-Captcha-Token" = String, Header, description = "The answer the widget gave with the saved site key.")
+    ),
+    responses(
+        (status = 200, description = "The saved keys work; the forms now ask for the check.", body = CaptchaSettings),
+        (status = 401, description = "Authentication required.", body = ApiErrorBody),
+        (status = 403, description = "`CAPTCHA_FAILED` when the provider refused the answer. Otherwise: administrator role required, recent authentication required, or the CSRF proof or origin is missing or not allowed.", body = ApiErrorBody),
+        (status = 422, description = "`SETTING_VALUE_INVALID` with `details.key = secretKey`: no keys are saved, the provider refused the secret key, or the keys changed while the check ran.", body = ApiErrorBody),
+        (status = 429, description = "Rate limited.", body = ApiErrorBody),
+        (status = 503, description = "`CAPTCHA_UNAVAILABLE`: the provider could not be reached.", body = ApiErrorBody),
+    )
+)]
+async fn check_captcha(
+    Extension(service): Extension<AdminSettingsService>,
+    Extension(captcha): Extension<CaptchaService>,
+    Admin(admin): Admin,
+    request: Request,
+) -> Response {
+    let request_id = RequestId::of(&request);
+    let client = client_metadata(&request);
+    let check = CaptchaCheck::of(&request);
+    let checked = match captcha.test_saved_keys(&check).await {
+        Ok(checked) => checked,
+        Err(CheckFailure::SecretRefused) => {
+            return tag_error(
+                ApiError::new(ErrorCode::SettingValueInvalid).with_detail("key", "secretKey"),
+                request_id.as_ref(),
+            )
+            .into_response()
+        }
+        Err(failure) => return tag_error(failure.api_error(), request_id.as_ref()).into_response(),
+    };
+    match service.activate_captcha(&checked, &admin, &client).await {
+        Ok(()) => json_ok(&service.captcha(), request_id.as_ref()),
+        Err(error) => settings_error(&error, request_id.as_ref()),
+    }
 }
 
 async fn patch_group(

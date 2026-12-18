@@ -30,6 +30,8 @@
     "linkMailInstanceHourly": "Máy chủ này đã gửi số e-mail liên kết tối đa trong một giờ. Hãy thử lại sau.",
     "linkMailDisabled": "Tính năng gửi liên kết qua e-mail đã bị tắt trên máy chủ này.",
     "securityCheckFailed": "Palmyra không thể xác minh yêu cầu này. Hãy tải lại trang và thử lại.",
+    "captchaFailed": "Chưa vượt qua bước kiểm tra bot. Hãy tải lại trang và thử lại.",
+    "captchaUnavailable": "Hiện không thể kết nối với dịch vụ kiểm tra bot. Hãy thử lại sau giây lát.",
     "idempotencyConflict": "Yêu cầu này đã được gửi với thông tin khác. Hãy tải lại trang và thử lại.",
     "requestInProgress": "Yêu cầu này vẫn đang được xử lý. Hãy đợi một lát trước khi thử lại.",
     "batchTooLarge": "Đã chọn quá nhiều mục cùng lúc. Hãy chọn ít mục hơn và thử lại.",

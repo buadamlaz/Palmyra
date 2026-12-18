@@ -24,6 +24,7 @@ export function bootstrapFixture(overrides: Partial<Bootstrap> = {}): Bootstrap 
     version: "0.1.0",
     publicUrl: null,
     accessScope: "public",
+    captcha: null,
     ...overrides,
   };
 }

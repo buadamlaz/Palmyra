@@ -86,6 +86,7 @@ pub enum Slot {
     SeoShareIndex,
     SeoShareFollow,
     SeoVerificationCode,
+    SeoAnalyticsId,
     PublicUrl,
     AllowedIps,
     LanHostnames,
@@ -118,6 +119,14 @@ pub enum Slot {
     TrustedDeviceDurationDays,
     AuthProvidersEnabled,
     PasswordLoginEnabled,
+    CaptchaProvider,
+    CaptchaSiteKey,
+    CaptchaSecretKey,
+    CaptchaVerified,
+    CaptchaLogin,
+    CaptchaPasswordReset,
+    CaptchaReceive,
+    CaptchaSharePassword,
     DefaultUserQuotaBytes,
     MaxFileSizeBytes,
     MaxPublicLinkLifetimeDays,
@@ -146,6 +155,8 @@ impl Slot {
                 | Self::PublicUrl
                 | Self::SeoTitle
                 | Self::SeoVerificationCode
+                | Self::SeoAnalyticsId
+                | Self::CaptchaSiteKey
         )
     }
 }
@@ -189,6 +200,7 @@ pub const SETTINGS_REGISTRY: &[SettingSpec] = &[
         String,
         SeoVerificationCode
     ),
+    spec!("seo_analytics_id", General, String, SeoAnalyticsId),
     spec!("public_url", General, String, PublicUrl),
     spec!("allowed_ips", General, Json, AllowedIps),
     spec!("lan_hostnames", General, Json, LanHostnames),
@@ -270,6 +282,24 @@ pub const SETTINGS_REGISTRY: &[SettingSpec] = &[
         Security,
         Boolean,
         PasswordLoginEnabled
+    ),
+    spec!("captcha_provider", Security, String, CaptchaProvider),
+    spec!("captcha_site_key", Security, String, CaptchaSiteKey),
+    spec!("captcha_secret_key", Security, Secret, CaptchaSecretKey),
+    spec!("captcha_verified", Security, Boolean, CaptchaVerified),
+    spec!("captcha_login", Security, Boolean, CaptchaLogin),
+    spec!(
+        "captcha_password_reset",
+        Security,
+        Boolean,
+        CaptchaPasswordReset
+    ),
+    spec!("captcha_receive", Security, Boolean, CaptchaReceive),
+    spec!(
+        "captcha_share_password",
+        Security,
+        Boolean,
+        CaptchaSharePassword
     ),
     spec!(
         "default_user_quota_bytes",
@@ -436,6 +466,8 @@ pub struct SeoSettings {
     pub share_follow: bool,
     /// The Google site verification code of the home page.
     pub verification_code: Option<String>,
+    /// The Google Analytics measurement ID of the home page.
+    pub analytics_id: Option<String>,
 }
 
 #[derive(Debug, Clone)]
@@ -474,6 +506,95 @@ pub struct SecuritySettings {
     pub trusted_device_duration_days: u32,
     pub auth_providers_enabled: bool,
     pub password_login_enabled: bool,
+}
+
+/// The service that tells people from bots on the public forms.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
+#[serde(rename_all = "lowercase")]
+pub enum CaptchaProvider {
+    Turnstile,
+    Recaptcha,
+}
+
+impl CaptchaProvider {
+    pub const fn as_str(self) -> &'static str {
+        match self {
+            Self::Turnstile => "turnstile",
+            Self::Recaptcha => "recaptcha",
+        }
+    }
+}
+
+/// The stored choice: one provider, or `off`.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
+#[serde(rename_all = "lowercase")]
+pub enum CaptchaChoice {
+    Off,
+    Turnstile,
+    Recaptcha,
+}
+
+impl CaptchaChoice {
+    pub const fn as_str(self) -> &'static str {
+        match self.provider() {
+            None => "off",
+            Some(provider) => provider.as_str(),
+        }
+    }
+
+    pub fn parse(text: &str) -> Option<Self> {
+        match text {
+            "off" => Some(Self::Off),
+            "turnstile" => Some(Self::Turnstile),
+            "recaptcha" => Some(Self::Recaptcha),
+            _ => None,
+        }
+    }
+
+    pub const fn provider(self) -> Option<CaptchaProvider> {
+        match self {
+            Self::Off => None,
+            Self::Turnstile => Some(CaptchaProvider::Turnstile),
+            Self::Recaptcha => Some(CaptchaProvider::Recaptcha),
+        }
+    }
+}
+
+#[derive(Debug, Clone)]
+pub struct CaptchaSettings {
+    pub provider: CaptchaChoice,
+    pub site_key: Option<String>,
+    pub secret_key: Option<Secret<String>>,
+    /// The saved keys answered a real check. Until then nothing is asked, so
+    /// wrong keys cannot lock anyone out.
+    pub verified: bool,
+    pub login: bool,
+    pub password_reset: bool,
+    pub receive: bool,
+    pub share_password: bool,
+}
+
+/// A provider together with both of its keys.
+#[derive(Debug, Clone, Copy)]
+pub struct CaptchaKeys<'a> {
+    pub provider: CaptchaProvider,
+    pub site_key: &'a str,
+    pub secret_key: &'a Secret<String>,
+}
+
+impl CaptchaSettings {
+    pub fn keys(&self) -> Option<CaptchaKeys<'_>> {
+        Some(CaptchaKeys {
+            provider: self.provider.provider()?,
+            site_key: self.site_key.as_deref()?,
+            secret_key: self.secret_key.as_ref()?,
+        })
+    }
+
+    /// The keys, once they have passed a check.
+    pub fn active(&self) -> Option<CaptchaKeys<'_>> {
+        self.keys().filter(|_| self.verified)
+    }
 }
 
 #[derive(Debug)]
@@ -539,6 +660,7 @@ pub struct AppSettings {
     pub branding: BrandingSettings,
     pub smtp: SmtpSettings,
     pub security: SecuritySettings,
+    pub captcha: CaptchaSettings,
     pub quotas: QuotaSettings,
     pub public_links: PublicLinkSettings,
     pub retention: RetentionSettings,
@@ -569,6 +691,7 @@ impl AppSettings {
                 share_index: false,
                 share_follow: false,
                 verification_code: None,
+                analytics_id: None,
             },
             branding: BrandingSettings {
                 primary_color: "#22812a".to_owned(),
@@ -604,6 +727,16 @@ impl AppSettings {
                 trusted_device_duration_days: 30,
                 auth_providers_enabled: true,
                 password_login_enabled: true,
+            },
+            captcha: CaptchaSettings {
+                provider: CaptchaChoice::Off,
+                site_key: None,
+                secret_key: None,
+                verified: false,
+                login: true,
+                password_reset: true,
+                receive: true,
+                share_password: false,
             },
             quotas: QuotaSettings {
                 default_user_quota_bytes: None,
@@ -698,6 +831,9 @@ pub fn apply_value(
         }
         Slot::SeoVerificationCode => {
             settings.seo.verification_code = optional_string(value).ok_or_else(malformed)?;
+        }
+        Slot::SeoAnalyticsId => {
+            settings.seo.analytics_id = optional_string(value).ok_or_else(malformed)?;
         }
         Slot::PublicUrl => {
             settings.general.public_url = optional_string(value)
@@ -815,6 +951,30 @@ pub fn apply_value(
         Slot::PasswordLoginEnabled => {
             settings.security.password_login_enabled = value.as_bool().ok_or_else(malformed)?;
         }
+        Slot::CaptchaProvider => {
+            settings.captcha.provider = string(value)
+                .and_then(CaptchaChoice::parse)
+                .ok_or_else(malformed)?;
+        }
+        Slot::CaptchaSiteKey => {
+            settings.captcha.site_key = optional_string(value).ok_or_else(malformed)?;
+        }
+        Slot::CaptchaSecretKey => return Err(malformed()),
+        Slot::CaptchaVerified => {
+            settings.captcha.verified = value.as_bool().ok_or_else(malformed)?;
+        }
+        Slot::CaptchaLogin => {
+            settings.captcha.login = value.as_bool().ok_or_else(malformed)?;
+        }
+        Slot::CaptchaPasswordReset => {
+            settings.captcha.password_reset = value.as_bool().ok_or_else(malformed)?;
+        }
+        Slot::CaptchaReceive => {
+            settings.captcha.receive = value.as_bool().ok_or_else(malformed)?;
+        }
+        Slot::CaptchaSharePassword => {
+            settings.captcha.share_password = value.as_bool().ok_or_else(malformed)?;
+        }
         Slot::DefaultUserQuotaBytes => {
             settings.quotas.default_user_quota_bytes =
                 optional_bytes(value).ok_or_else(malformed)?;
@@ -850,20 +1010,22 @@ pub fn apply_value(
     Ok(())
 }
 
+/// Replaces a secret, or clears it with `None`.
 pub fn apply_secret(
     settings: &mut AppSettings,
     spec: &SettingSpec,
-    value: Secret<String>,
+    value: Option<Secret<String>>,
 ) -> Result<(), SettingsError> {
     match spec.slot {
-        Slot::SmtpPassword => {
-            settings.smtp.password = Some(value);
-            Ok(())
+        Slot::SmtpPassword => settings.smtp.password = value,
+        Slot::CaptchaSecretKey => settings.captcha.secret_key = value,
+        _ => {
+            return Err(SettingsError::MalformedValue {
+                key: spec.key.to_owned(),
+            })
         }
-        _ => Err(SettingsError::MalformedValue {
-            key: spec.key.to_owned(),
-        }),
     }
+    Ok(())
 }
 
 // Lower-case hex only: the version is placed verbatim in public URLs.

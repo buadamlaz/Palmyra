@@ -636,6 +636,35 @@
         "trustedDevicesEnabled": "Permette di saltare il secondo fattore sui dispositivi attendibili."
       }
     },
+    "captcha": {
+      "title": "Protezione dai bot",
+      "description": "Chiede ai visitatori di dimostrare di non essere bot prima di inviare un modulo.",
+      "off": "Disattivata",
+      "needsDomain": "Funziona solo con un dominio pubblico. Inseriscilo prima in «{{section}}», in Generale.",
+      "secretKept": "È salvata una chiave. Lascia vuoto per mantenerla.",
+      "active": "Attiva",
+      "inactive": "Non ancora attiva",
+      "activeHint": "I moduli scelti richiedono il controllo anti-bot.",
+      "inactiveHint": "Completa una volta il controllo qui sotto per verificare le chiavi. Solo dopo i moduli lo richiederanno.",
+      "openPublic": "Per farlo, apri Palmyra all'indirizzo {{url}}.",
+      "groups": {
+        "forms": "Moduli",
+        "status": "Stato"
+      },
+      "fields": {
+        "provider": "Servizio",
+        "siteKey": "Chiave del sito",
+        "secretKey": "Chiave segreta",
+        "login": "Accesso",
+        "passwordReset": "Password dimenticata",
+        "receive": "Caricamenti sui link di ricezione",
+        "sharePassword": "Password delle condivisioni"
+      },
+      "hints": {
+        "turnstile": "Crea un widget in modalità Managed nella dashboard di Cloudflare e copia entrambe le chiavi.",
+        "recaptcha": "Crea chiavi di tipo casella v2 «Non sono un robot» nella console di Google reCAPTCHA."
+      }
+    },
     "quotas": {
       "title": "Quote",
       "description": "Limiti di spazio e di caricamento. Illimitato è diverso da zero.",
@@ -692,6 +721,8 @@
       "siteDescription": "Descrizione",
       "verification": "Codice di verifica Google",
       "verificationHint": "Facoltativo. Solo il codice del tag HTML di Search Console, non l'intero tag.",
+      "analytics": "ID misurazione di Google Analytics",
+      "analyticsHint": "Facoltativo. Inizia con G-. Vengono conteggiate solo le visite alla pagina iniziale.",
       "search": "Motori di ricerca",
       "page": "Pagina",
       "index": "Indicizza",

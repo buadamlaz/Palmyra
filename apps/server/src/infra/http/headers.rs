@@ -14,6 +14,7 @@ use super::error::ApiError;
 use super::request_id::{tag_error, RequestId};
 use super::scope::RequestScope;
 use crate::config::OperatorConfig;
+use crate::features::settings::model::CaptchaProvider;
 use crate::storage::s3::config::effective_public_endpoint;
 
 pub const CROSS_ORIGIN_RESOURCE_POLICY: HeaderName =
@@ -79,6 +80,25 @@ impl fmt::Debug for CspNonce {
     }
 }
 
+/// The response extension of a page: the outside services it uses. Its policy
+/// opens the page to those and to nothing else.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub struct PageServices {
+    /// The page carries the Google Analytics tag.
+    pub analytics: bool,
+    /// The page may show the widget of this bot check.
+    pub captcha: Option<CaptchaProvider>,
+}
+
+const ANALYTICS_IMAGES: &str = " https://*.google-analytics.com https://*.googletagmanager.com";
+const ANALYTICS_CONNECTIONS: &str =
+    " https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com";
+const NO_FRAMES: &str = "'none'";
+const TURNSTILE_FRAMES: &str = "https://challenges.cloudflare.com";
+const RECAPTCHA_FRAMES: &str =
+    "https://www.google.com/recaptcha/ https://recaptcha.google.com/recaptcha/";
+const RECAPTCHA_CONNECTIONS: &str = " https://www.google.com/recaptcha/";
+
 #[derive(Debug, Clone, PartialEq, Eq)]
 struct StorageOrigin(String);
 
@@ -112,6 +132,20 @@ impl SecurityHeaders {
     }
 
     fn content_security_policy(&self, nonce: &CspNonce) -> HeaderValue {
+        self.page_policy(nonce, PageServices::default())
+    }
+
+    fn page_policy(&self, nonce: &CspNonce, services: PageServices) -> HeaderValue {
+        let (images, analytics) = if services.analytics {
+            (ANALYTICS_IMAGES, ANALYTICS_CONNECTIONS)
+        } else {
+            ("", "")
+        };
+        let (frames, captcha) = match services.captcha {
+            None => (NO_FRAMES, ""),
+            Some(CaptchaProvider::Turnstile) => (TURNSTILE_FRAMES, ""),
+            Some(CaptchaProvider::Recaptcha) => (RECAPTCHA_FRAMES, RECAPTCHA_CONNECTIONS),
+        };
         let nonce = format!("'nonce-{}'", nonce.as_str());
         let storage = self
             .storage_origin
@@ -122,12 +156,12 @@ impl SecurityHeaders {
             "default-src 'self'; \
              script-src 'self' {nonce}; \
              style-src 'self' {nonce}; \
-             img-src 'self' data: blob:; \
+             img-src 'self' data: blob:{images}; \
              media-src 'none'; \
              font-src 'self'; \
-             connect-src 'self'{storage}; \
+             connect-src 'self'{storage}{analytics}{captcha}; \
              object-src 'none'; \
-             frame-src 'none'; \
+             frame-src {frames}; \
              form-action 'self'; \
              base-uri 'self'; \
              frame-ancestors 'none'"
@@ -206,6 +240,12 @@ pub async fn apply_security_headers(
 
     let mut response = next.run(request).await;
     security.apply(response.headers_mut(), Some(&nonce));
+    if let Some(services) = response.extensions().get::<PageServices>().copied() {
+        response.headers_mut().insert(
+            CONTENT_SECURITY_POLICY,
+            security.page_policy(&nonce, services),
+        );
+    }
     let scope = RequestScope::of(response.extensions()).cloned();
     apply_transport_security(response.headers_mut(), scope.as_ref());
     response
@@ -230,8 +270,8 @@ mod tests {
     use url::Url;
 
     use super::{
-        apply_transport_security, CspNonce, SecurityHeaders, StorageOrigin, NONCE_LESS_CSP,
-        X_ROBOTS_TAG,
+        apply_transport_security, CaptchaProvider, CspNonce, PageServices, SecurityHeaders,
+        StorageOrigin, NONCE_LESS_CSP, X_ROBOTS_TAG,
     };
     use crate::config::{EnvironmentSource, OperatorConfig};
     use crate::features::settings::address::AddressSnapshot;
@@ -314,6 +354,57 @@ mod tests {
              base-uri 'self'; \
              frame-ancestors 'none'"
         );
+    }
+
+    #[test]
+    fn unit_captcha_page_frames_only_its_provider() {
+        let security = SecurityHeaders::new(&config(&[]));
+        let nonce = nonce();
+        let page = |captcha| {
+            let services = PageServices {
+                analytics: false,
+                captcha: Some(captcha),
+            };
+            let policy = security.page_policy(&nonce, services);
+            policy.to_str().unwrap().to_owned()
+        };
+        assert_eq!(
+            directive(&page(CaptchaProvider::Turnstile), "frame-src"),
+            "frame-src https://challenges.cloudflare.com"
+        );
+        assert_eq!(
+            directive(&page(CaptchaProvider::Recaptcha), "frame-src"),
+            "frame-src https://www.google.com/recaptcha/ https://recaptcha.google.com/recaptcha/"
+        );
+    }
+
+    #[test]
+    fn unit_measured_page_reaches_google_analytics_and_nothing_else_changes() {
+        let security = SecurityHeaders::new(&config(&[]));
+        let nonce = nonce();
+        let plain = csp(&security, &nonce);
+        let measured = security.page_policy(
+            &nonce,
+            PageServices {
+                analytics: true,
+                captcha: None,
+            },
+        );
+        let measured = measured.to_str().unwrap();
+        assert!(!plain.contains("google"));
+        assert_eq!(
+            directive(measured, "img-src"),
+            "img-src 'self' data: blob: https://*.google-analytics.com https://*.googletagmanager.com"
+        );
+        assert_eq!(
+            directive(measured, "connect-src"),
+            "connect-src 'self' https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com"
+        );
+        for name in DIRECTIVES {
+            if !matches!(name, "img-src" | "connect-src") {
+                assert_eq!(directive(measured, name), directive(&plain, name));
+            }
+        }
     }
 
     #[test]

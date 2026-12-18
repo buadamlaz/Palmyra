@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { CaptchaContext } from "../../shared/captcha/context";
 import { BootFailure, BootLoading } from "./BootScreens";
 import { BootStateContext, useBootStatus } from "./bootState";
 
@@ -10,6 +11,10 @@ export function BootGate({ children }: { children: ReactNode }) {
     case "failed":
       return <BootFailure error={status.error} onRetry={status.retry} />;
     case "ready":
-      return <BootStateContext value={status.state}>{children}</BootStateContext>;
+      return (
+        <BootStateContext value={status.state}>
+          <CaptchaContext value={status.state.bootstrap.captcha}>{children}</CaptchaContext>
+        </BootStateContext>
+      );
   }
 }

@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { apiFetch } from "../../../shared/api/apiFetch";
 import { resolveApiUrl } from "../../../shared/api/basePath";
+import { captchaHeaders, type WithCaptcha } from "../../../shared/captcha/request";
 import { qk } from "../../../shared/api/query-keys";
 import type { components } from "../../../shared/api/schema";
 
@@ -23,14 +24,15 @@ export function usePublicShare(alias: string) {
   });
 }
 
-/** Exchanges the password (or nothing, for an open share) for a grant cookie. */
+/** Exchanges the password of a share for a grant cookie. */
 export function useAuthorizeShare(alias: string) {
   const client = useQueryClient();
   return useMutation({
-    mutationFn: (password: string | null) =>
+    mutationFn: ({ password, captcha }: { password: string } & WithCaptcha) =>
       apiFetch("post", "/public/shares/{alias}/authorize", {
         path: { alias },
-        body: password === null ? {} : { password },
+        body: { password },
+        ...captchaHeaders(captcha),
       }),
     onSuccess: () => client.invalidateQueries({ queryKey: qk.public.share(alias) }),
   });

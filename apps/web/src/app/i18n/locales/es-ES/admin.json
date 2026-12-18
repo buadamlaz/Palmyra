@@ -636,6 +636,35 @@
         "trustedDevicesEnabled": "Permite omitir el segundo factor en los dispositivos de confianza."
       }
     },
+    "captcha": {
+      "title": "Protección contra bots",
+      "description": "Pide a los visitantes que demuestren que no son bots antes de enviar un formulario.",
+      "off": "Desactivada",
+      "needsDomain": "Solo funciona con un dominio público. Indícalo primero en «{{section}}», en General.",
+      "secretKept": "Hay una clave guardada. Déjalo vacío para conservarla.",
+      "active": "Activa",
+      "inactive": "Aún no activa",
+      "activeHint": "Los formularios elegidos piden la comprobación antibots.",
+      "inactiveHint": "Completa una vez la comprobación de abajo para probar las claves. Los formularios solo la pedirán después.",
+      "openPublic": "Para ello, abre Palmyra en {{url}}.",
+      "groups": {
+        "forms": "Formularios",
+        "status": "Estado"
+      },
+      "fields": {
+        "provider": "Servicio",
+        "siteKey": "Clave del sitio",
+        "secretKey": "Clave secreta",
+        "login": "Inicio de sesión",
+        "passwordReset": "Contraseña olvidada",
+        "receive": "Subidas a enlaces de recepción",
+        "sharePassword": "Contraseñas de recursos compartidos"
+      },
+      "hints": {
+        "turnstile": "Crea un widget en modo Managed en el panel de Cloudflare y copia ambas claves.",
+        "recaptcha": "Crea claves del tipo casilla v2 «No soy un robot» en la consola de Google reCAPTCHA."
+      }
+    },
     "quotas": {
       "title": "Cuotas",
       "description": "Límites de almacenamiento y de subida. Ilimitado no es lo mismo que cero.",
@@ -692,6 +721,8 @@
       "siteDescription": "Descripción",
       "verification": "Código de verificación de Google",
       "verificationHint": "Opcional. Solo el código de la etiqueta HTML de Search Console, no la etiqueta completa.",
+      "analytics": "ID de medición de Google Analytics",
+      "analyticsHint": "Opcional. Empieza por G-. Solo se cuentan las visitas a la página de inicio.",
       "search": "Motores de búsqueda",
       "page": "Página",
       "index": "Indexar",

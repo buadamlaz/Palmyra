@@ -636,6 +636,35 @@
         "trustedDevicesEnabled": "Permet d’ignorer le second facteur sur les appareils de confiance."
       }
     },
+    "captcha": {
+      "title": "Protection anti-robot",
+      "description": "Demande aux visiteurs de prouver qu'ils ne sont pas des robots avant d'envoyer un formulaire.",
+      "off": "Désactivée",
+      "needsDomain": "Fonctionne uniquement avec un domaine public. Indiquez-le d'abord sous « {{section}} » dans Général.",
+      "secretKept": "Une clé est enregistrée. Laissez vide pour la conserver.",
+      "active": "Active",
+      "inactive": "Pas encore active",
+      "activeHint": "Les formulaires choisis demandent la vérification anti-robot.",
+      "inactiveHint": "Effectuez une fois la vérification ci-dessous pour tester les clés. Les formulaires ne la demanderont qu'ensuite.",
+      "openPublic": "Pour cela, ouvrez Palmyra à l'adresse {{url}}.",
+      "groups": {
+        "forms": "Formulaires",
+        "status": "État"
+      },
+      "fields": {
+        "provider": "Service",
+        "siteKey": "Clé du site",
+        "secretKey": "Clé secrète",
+        "login": "Connexion",
+        "passwordReset": "Mot de passe oublié",
+        "receive": "Envois vers les liens de réception",
+        "sharePassword": "Mots de passe des partages"
+      },
+      "hints": {
+        "turnstile": "Créez un widget en mode Managed dans le tableau de bord Cloudflare et copiez les deux clés.",
+        "recaptcha": "Créez des clés de type case à cocher v2 « Je ne suis pas un robot » dans la console Google reCAPTCHA."
+      }
+    },
     "quotas": {
       "title": "Quotas",
       "description": "Limites de stockage et d’envoi. Illimité n’est pas la même chose que zéro.",
@@ -692,6 +721,8 @@
       "siteDescription": "Description",
       "verification": "Code de validation Google",
       "verificationHint": "Facultatif. Uniquement le code de la balise HTML de la Search Console, pas la balise entière.",
+      "analytics": "ID de mesure Google Analytics",
+      "analyticsHint": "Facultatif. Commence par G-. Seules les visites de la page d'accueil sont comptées.",
       "search": "Moteurs de recherche",
       "page": "Page",
       "index": "Indexer",

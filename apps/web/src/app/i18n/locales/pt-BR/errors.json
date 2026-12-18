@@ -30,6 +30,8 @@
     "linkMailInstanceHourly": "Este servidor atingiu o limite de e-mails de link por hora. Tente novamente mais tarde.",
     "linkMailDisabled": "O envio de links por e-mail está desativado neste servidor.",
     "securityCheckFailed": "O Palmyra não conseguiu verificar esta requisição. Recarregue a página e tente novamente.",
+    "captchaFailed": "A verificação antirrobô não foi aprovada. Recarregue a página e tente de novo.",
+    "captchaUnavailable": "O serviço de verificação antirrobô está inacessível no momento. Tente de novo em breve.",
     "idempotencyConflict": "Esta requisição já foi enviada com dados diferentes. Recarregue a página e tente novamente.",
     "requestInProgress": "Esta requisição ainda está sendo processada. Aguarde um momento antes de tentar novamente.",
     "batchTooLarge": "Muitos itens foram selecionados de uma vez. Selecione menos itens e tente novamente.",

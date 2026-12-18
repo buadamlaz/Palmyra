@@ -110,5 +110,10 @@
     },
     "uploading": "Envoi en cours…",
     "total": "{{size}} au total"
+  },
+  "captcha": {
+    "label": "Protection anti-robot",
+    "required": "Effectuez la vérification anti-robot.",
+    "unavailable": "La vérification anti-robot n'a pas pu être chargée. Vérifiez votre connexion ou votre bloqueur de publicités, puis rechargez la page."
   }
 }

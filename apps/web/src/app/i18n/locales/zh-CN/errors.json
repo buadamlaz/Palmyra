@@ -30,6 +30,8 @@
     "linkMailInstanceHourly": "此服务器已达到每小时链接邮件的发送上限。请稍后再试。",
     "linkMailDisabled": "此服务器已关闭通过电子邮件发送链接的功能。",
     "securityCheckFailed": "Palmyra 无法验证此请求。请刷新页面后重试。",
+    "captchaFailed": "未通过机器人验证。请重新加载页面后重试。",
+    "captchaUnavailable": "目前无法连接机器人验证服务。请稍后重试。",
     "idempotencyConflict": "此请求已使用不同的内容提交过。请刷新页面后重试。",
     "requestInProgress": "此请求仍在处理中。请稍候再试。",
     "batchTooLarge": "一次选择的项目过多。请减少所选项目后重试。",

@@ -1,3 +1,4 @@
+pub mod captcha;
 pub mod general;
 pub mod network;
 pub mod public_links;
@@ -8,7 +9,7 @@ pub mod smtp;
 
 use serde_json::{Map, Value};
 
-use super::model::{AppSettings, SmtpSecurity};
+use super::model::{AppSettings, CaptchaChoice, SmtpSecurity};
 use crate::domain::locale::LocaleCode;
 use crate::domain::secret::Secret;
 use crate::features::audit::actions::SettingValue;
@@ -31,10 +32,11 @@ pub enum SettingsGroup {
     Smtp,
     Network,
     Seo,
+    Captcha,
 }
 
 impl SettingsGroup {
-    pub const ALL: [Self; 7] = [
+    pub const ALL: [Self; 8] = [
         Self::General,
         Self::Smtp,
         Self::Security,
@@ -42,6 +44,7 @@ impl SettingsGroup {
         Self::PublicLinks,
         Self::Network,
         Self::Seo,
+        Self::Captcha,
     ];
 
     pub const fn path_name(self) -> &'static str {
@@ -53,6 +56,7 @@ impl SettingsGroup {
             Self::Smtp => "smtp",
             Self::Network => "network",
             Self::Seo => "seo",
+            Self::Captcha => "captcha",
         }
     }
 
@@ -65,6 +69,7 @@ impl SettingsGroup {
             Self::Smtp => "settings.patch.smtp",
             Self::Network => "settings.patch.network",
             Self::Seo => "settings.patch.seo",
+            Self::Captcha => "settings.patch.captcha",
         }
     }
 
@@ -77,6 +82,7 @@ impl SettingsGroup {
             Self::Smtp => smtp::FIELDS,
             Self::Network => network::FIELDS,
             Self::Seo => seo::FIELDS,
+            Self::Captcha => captcha::FIELDS,
         }
     }
 
@@ -91,9 +97,17 @@ impl SettingsGroup {
             Self::Smtp => serde_json::to_value(smtp::SmtpSettings::from(settings)),
             Self::Network => serde_json::to_value(network::NetworkValues::from(settings)),
             Self::Seo => serde_json::to_value(seo::SeoSettings::from(settings)),
+            Self::Captcha => serde_json::to_value(captcha::CaptchaSettings::new(settings, None)),
         };
         match value {
-            Ok(Value::Object(members)) => members,
+            Ok(Value::Object(mut members)) => {
+                // Read-only: no patch member writes it.
+                if self == Self::Captcha {
+                    members.remove("active");
+                    members.remove("publicOrigin");
+                }
+                members
+            }
             _ => Map::new(),
         }
     }
@@ -120,6 +134,9 @@ pub enum Kind {
     Networks,
     SeoTitle,
     VerificationCode,
+    AnalyticsId,
+    CaptchaProvider,
+    CaptchaSiteKey,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -308,6 +325,13 @@ fn validate(field: &'static Field, value: &Value) -> Result<Stored, PatchError> 
         Kind::PublicUrl => clearable_text(value, normalize_public_url, invalid),
         Kind::SeoTitle => clearable_text(value, seo::title, invalid),
         Kind::VerificationCode => clearable_text(value, seo::verification_code, invalid),
+        Kind::AnalyticsId => clearable_text(value, seo::analytics_id, invalid),
+        Kind::CaptchaSiteKey => clearable_text(value, captcha::site_key, invalid),
+        Kind::CaptchaProvider => value
+            .as_str()
+            .and_then(CaptchaChoice::parse)
+            .map(|choice| Stored::Text(choice.as_str().to_owned()))
+            .ok_or(invalid),
         Kind::Hostnames => hostnames(field, value),
         Kind::Networks => networks(field, value),
     }
@@ -413,7 +437,7 @@ mod tests {
     fn registry_group(group: SettingsGroup) -> Group {
         match group {
             SettingsGroup::General => Group::General,
-            SettingsGroup::Security => Group::Security,
+            SettingsGroup::Security | SettingsGroup::Captcha => Group::Security,
             SettingsGroup::Quotas => Group::Quotas,
             SettingsGroup::PublicLinks => Group::PublicLinks,
             SettingsGroup::Smtp => Group::Smtp,
@@ -433,6 +457,9 @@ mod tests {
             | Kind::SmtpFromEmail
             | Kind::SeoTitle
             | Kind::VerificationCode
+            | Kind::AnalyticsId
+            | Kind::CaptchaProvider
+            | Kind::CaptchaSiteKey
             | Kind::PublicUrl => ValueType::String,
             Kind::Hostnames | Kind::Networks => ValueType::Json,
             Kind::Flag | Kind::InvertedFlag => ValueType::Boolean,
@@ -464,6 +491,8 @@ mod tests {
                             | Kind::SmtpFromEmail
                             | Kind::SeoTitle
                             | Kind::VerificationCode
+                            | Kind::AnalyticsId
+                            | Kind::CaptchaSiteKey
                             | Kind::PublicUrl
                     ),
                     "{}",
@@ -480,7 +509,9 @@ mod tests {
             for setting in SETTINGS_REGISTRY {
                 let dedicated = matches!(
                     setting.key,
-                    "setup_completed" | security::PASSWORD_LOGIN_ENABLED_KEY
+                    "setup_completed"
+                        | security::PASSWORD_LOGIN_ENABLED_KEY
+                        | captcha::VERIFIED_KEY
                 );
                 if setting.group == registry_group(group) && !dedicated {
                     assert!(
@@ -522,6 +553,8 @@ mod tests {
                             | Kind::SmtpFromEmail
                             | Kind::SeoTitle
                             | Kind::VerificationCode
+                            | Kind::AnalyticsId
+                            | Kind::CaptchaSiteKey
                             | Kind::PublicUrl
                     );
                 assert!(
@@ -620,6 +653,15 @@ mod tests {
                         candidates.extend([Value::from("n".repeat(100)), Value::Null]);
                     }
                     Kind::VerificationCode => {
+                        candidates.extend([Value::from("aZ0-_".repeat(20)), Value::Null]);
+                    }
+                    Kind::AnalyticsId => {
+                        candidates.extend([Value::from("G-AB12CD34EF"), Value::Null]);
+                    }
+                    Kind::CaptchaProvider => {
+                        candidates.extend(["off", "turnstile", "recaptcha"].map(Value::from));
+                    }
+                    Kind::CaptchaSiteKey => {
                         candidates.extend([Value::from("aZ0-_".repeat(20)), Value::Null]);
                     }
                     Kind::Secret(_) => {}

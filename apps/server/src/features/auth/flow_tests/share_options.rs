@@ -446,6 +446,7 @@ async fn it_page_heads_follow_the_seo_settings() {
                 "shareIndex": true,
                 "shareFollow": true,
                 "verificationCode": "AbC-12",
+                "analyticsId": "G-AB12CD34EF",
             }),
         )
         .await;
@@ -454,19 +455,24 @@ async fn it_page_heads_follow_the_seo_settings() {
     assert_eq!(home.title, "Nova Files");
     assert_eq!(home.description, "Our files");
     assert_eq!(home.verification.as_deref(), Some("AbC-12"));
+    assert_eq!(home.analytics.as_deref(), Some("G-AB12CD34EF"));
     let share = stack.page(open).await;
     assert_eq!(share.robots, listed);
     assert_eq!(share.title, "Holiday · Palmyra");
     assert_eq!(share.verification, None);
+    assert_eq!(share.analytics, None);
 
     // Never listed, whatever the settings say.
     for path in [protected, unknown, PagePath::Other] {
         let page = stack.page(path.clone()).await;
         assert_eq!(page.robots, Robots::CLOSED, "{path:?}");
         assert_eq!(page.title, "Nova Files", "{path:?}");
+        assert_eq!(page.analytics, None, "{path:?}");
     }
     stack
         .patch_ok("general", &admin, &json!({ "showHomePage": false }))
         .await;
-    assert_eq!(stack.page(PagePath::Home).await.robots, Robots::CLOSED);
+    let home = stack.page(PagePath::Home).await;
+    assert_eq!(home.robots, Robots::CLOSED);
+    assert_eq!(home.analytics, None);
 }

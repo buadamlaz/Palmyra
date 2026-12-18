@@ -105,5 +105,10 @@
     },
     "uploading": "Bezig met uploaden…",
     "total": "{{size}} totaal"
+  },
+  "captcha": {
+    "label": "Bescherming tegen bots",
+    "required": "Voltooi de botcontrole.",
+    "unavailable": "De botcontrole kon niet worden geladen. Controleer je verbinding of advertentieblokkering en laad de pagina opnieuw."
   }
 }

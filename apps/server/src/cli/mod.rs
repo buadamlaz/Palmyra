@@ -118,6 +118,10 @@ async fn run(
             admin::reset_network(config, clock, &mut io::stdout()).await?;
             Ok(())
         }
+        Operation::Admin(AdminCommand::DisableCaptcha) => {
+            admin::disable_captcha(config, clock, &mut io::stdout()).await?;
+            Ok(())
+        }
         Operation::User(UserCommand::ResetPassword { id }) => {
             admin::user_reset_password(config, id, clock, &mut io::stdout()).await?;
             Ok(())

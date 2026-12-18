@@ -30,6 +30,8 @@
     "linkMailInstanceHourly": "Questo server ha raggiunto il numero massimo orario di e-mail con link. Riprova più tardi.",
     "linkMailDisabled": "L’invio di link via e-mail è disattivato su questo server.",
     "securityCheckFailed": "Palmyra non è riuscito a verificare questa richiesta. Ricarica la pagina e riprova.",
+    "captchaFailed": "Il controllo anti-bot non è stato superato. Ricarica la pagina e riprova.",
+    "captchaUnavailable": "Il servizio di controllo anti-bot non è raggiungibile al momento. Riprova tra poco.",
     "idempotencyConflict": "Questa richiesta è già stata inviata con dati diversi. Ricarica la pagina e riprova.",
     "requestInProgress": "Questa richiesta è ancora in elaborazione. Attendi un momento prima di riprovare.",
     "batchTooLarge": "Hai selezionato troppi elementi contemporaneamente. Selezionane meno e riprova.",

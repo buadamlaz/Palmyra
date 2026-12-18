@@ -50,6 +50,7 @@ use crate::features::auth::totp::TotpService;
 use crate::features::auth::AuthService;
 use crate::features::backups::{job as backups_job, BackupService};
 use crate::features::branding::{BrandingAdminService, BrandingService};
+use crate::features::captcha::{CaptchaService, ProviderVerifier};
 use crate::features::downloads::DownloadService;
 use crate::features::email::{self, EmailService, SmtpTransport};
 use crate::features::files::FileService;
@@ -1127,6 +1128,10 @@ async fn initialize(
         avatars,
         backdrop,
         backups: backups.clone(),
+        captcha: CaptchaService::new(
+            settings.clone(),
+            Arc::new(ProviderVerifier(ProviderHttpClient::new())),
+        ),
         auth,
         profile,
         admin_users,
@@ -1524,6 +1529,7 @@ struct RequestServices {
     avatars: AvatarService,
     backdrop: crate::features::backdrop::BackdropService,
     backups: BackupService,
+    captcha: CaptchaService,
     auth: AuthService,
     profile: ProfileService,
     admin_users: AdminUserService,
@@ -1607,6 +1613,7 @@ fn composed_router(
             .layer(axum::Extension(services.branding))
             .layer(axum::Extension(services.effective_settings))
             .layer(axum::Extension(services.backups))
+            .layer(axum::Extension(services.captcha))
             .layer(axum::Extension(services.backdrop))
             .layer(axum::Extension(services.page_heads)),
         None => routes,

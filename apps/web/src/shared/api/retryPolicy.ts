@@ -34,6 +34,8 @@ export const RETRY_CLASS: Readonly<Record<ErrorCode, RetryClass>> = {
   AUTH_RECENT_AUTH_REQUIRED: "never",
   AUTH_INVALID_CREDENTIALS: "never",
   AUTH_LOCKED: "never",
+  CAPTCHA_FAILED: "never",
+  CAPTCHA_UNAVAILABLE: "never",
   AUTH_PASSWORD_LOGIN_DISABLED: "never",
   AUTH_PASSWORD_CHANGE_REQUIRED: "never",
   AUTH_2FA_ENROLLMENT_REQUIRED: "never",

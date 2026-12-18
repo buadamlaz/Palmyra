@@ -557,7 +557,7 @@ async fn it_lan_password_reset_mail_links_to_the_public_url() {
     let message = &captured[0].message;
     let prefix = format!("{BASE_URL}/reset-password/");
     assert!(message.text.contains(&prefix), "{}", message.text);
-    let html = message.html.replace("&#x2f;", "/").replace("&#47;", "/");
+    let html = &message.html;
     assert!(html.contains(&prefix), "{html}");
     for text in [&message.text, &message.html, &message.subject] {
         assert!(!text.contains(LAN_ADDRESS), "{text}");

@@ -7,6 +7,7 @@ use super::{
     ShellPart, ShellRenderer, HEAD_MARKER, HEAD_TEMPLATE_NAME, HEAD_TEMPLATE_SOURCE,
 };
 use crate::config::{EnvironmentSource, OperatorConfig, PublicBaseUrl};
+use crate::infra::http::headers::CspNonce;
 
 pub(crate) const VITE_INDEX: &str = r#"<!doctype html>
 <html lang="en">
@@ -202,14 +203,13 @@ fn open_tag(input: &str) -> (Node, &str) {
     }
 }
 
-const REFERENCES: [(&str, char); 7] = [
+const REFERENCES: [(&str, char); 6] = [
     ("&amp;", '&'),
     ("&lt;", '<'),
     ("&gt;", '>'),
     ("&quot;", '"'),
     ("&#x27;", '\''),
     ("&#39;", '\''),
-    ("&#x2f;", '/'),
 ];
 
 pub(crate) fn decode(text: &str) -> String {
@@ -697,4 +697,41 @@ fn unit_relative_path_strips_the_base_path() {
     assert_eq!(below.relative_path("/s/abc"), None);
     assert_eq!(below.relative_path("/drivex/s/abc"), None);
     assert_eq!(renderer().relative_path("/s/abc"), Some("/s/abc"));
+}
+
+#[test]
+fn unit_addresses_in_the_head_are_written_plainly() {
+    let page = ShellPage {
+        url: Some("https://files.example.test/?a=1&b='2'".to_owned()),
+        ..ShellPage::fresh_install()
+    };
+    let html = renderer()
+        .render(&page, &CspNonce::for_test(NONCE))
+        .unwrap();
+    assert!(html.contains("<base href=\"/\">"), "{html}");
+    assert!(
+        html.contains(
+            "<link rel=\"canonical\" href=\"https://files.example.test/?a=1&amp;b=&#x27;2&#x27;\">"
+        ),
+        "{html}"
+    );
+    assert!(!html.contains("&#x2f;"), "{html}");
+}
+
+#[test]
+fn unit_only_a_measured_page_carries_the_analytics_tag() {
+    let renderer = renderer();
+    let nonce = CspNonce::for_test(NONCE);
+    let mut page = ShellPage::fresh_install();
+    assert!(!renderer.render(&page, &nonce).unwrap().contains("gtag"));
+
+    page.analytics = Some("G-AB12CD34EF".to_owned());
+    let html = renderer.render(&page, &nonce).unwrap();
+    for expected in [
+        "<script async src=\"https://www.googletagmanager.com/gtag/js?id=G-AB12CD34EF\" nonce=\"0123456789abcdef0123456789abcdef\"></script>",
+        "\"ga-disable-G-AB12CD34EF\"",
+        "gtag(\"config\", \"G-AB12CD34EF\", {",
+    ] {
+        assert_eq!(html.matches(expected).count(), 1, "{expected}");
+    }
 }

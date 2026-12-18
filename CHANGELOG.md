@@ -7,6 +7,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.8.0] - 2026-12-19
+
+### Added
+
+- Bot protection in the Security settings: Cloudflare Turnstile or Google reCAPTCHA v2 on sign-in, forgot password, receive links and, if wanted, share passwords. `palmyra admin disable-captcha` switches it off from the host.
+- The SEO section has a field for a Google Analytics measurement ID. Only visits to the home page are counted.
+
+### Fixed
+
+- Addresses in the page head (canonical link, link card) are written plainly instead of with `&#x2f;`, and so are the links in emails.
+- Emails list each file name on its own line and no longer write `[.]` in names such as `backup.zip`.
+- On a narrow screen the buttons under High-impact actions on the user page stay on the right.
+- The audit log shortens long IPv6 addresses (the full one shows on hover) and gives the room to events and targets.
+
 ## [0.7.0] - 2026-12-18
 
 ### Added
@@ -201,7 +215,8 @@ The first release of Palmyra, the continuation of
   files or settings.
 - Files are downloaded, never previewed or rendered by the server.
 
-[Unreleased]: https://github.com/buadamlaz/Palmyra/compare/v0.7.0...HEAD
+[Unreleased]: https://github.com/buadamlaz/Palmyra/compare/v0.8.0...HEAD
+[0.8.0]: https://github.com/buadamlaz/Palmyra/compare/v0.7.0...v0.8.0
 [0.7.0]: https://github.com/buadamlaz/Palmyra/compare/v0.6.2...v0.7.0
 [0.6.2]: https://github.com/buadamlaz/Palmyra/compare/v0.6.1...v0.6.2
 [0.6.1]: https://github.com/buadamlaz/Palmyra/compare/v0.6.0...v0.6.1

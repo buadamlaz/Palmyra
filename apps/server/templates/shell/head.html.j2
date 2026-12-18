@@ -6,7 +6,8 @@
 {% if page.verification %}    <meta name="google-site-verification" content="{{ page.verification }}">
 {% endif %}{% if page.url %}    <link rel="canonical" href="{{ page.url }}">
 {% endif %}    <meta name="csp-nonce" content="{{ csp_nonce }}">
-    <meta property="og:type" content="website">
+{% if page.captcha %}    <meta name="captcha-provider" content="{{ page.captcha }}">
+{% endif %}    <meta property="og:type" content="website">
     <meta property="og:site_name" content="{{ page.site_name }}">
     <meta property="og:title" content="{{ page.card_title }}">
     <meta property="og:description" content="{{ page.card_description }}">
@@ -15,4 +16,20 @@
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
     <meta name="twitter:card" content="summary_large_image">
+{% endif %}{% if page.analytics %}    <script async src="https://www.googletagmanager.com/gtag/js?id={{ page.analytics }}" nonce="{{ csp_nonce }}"></script>
+    <script nonce="{{ csp_nonce }}">
+      (function (home) {
+        // Nothing is counted once the visitor leaves the home page.
+        Object.defineProperty(window, "ga-disable-{{ page.analytics }}", {
+          get: function () { return location.pathname !== home; }
+        });
+        window.dataLayer = window.dataLayer ?? [];
+        window.gtag = function () { dataLayer.push(arguments); };
+        gtag("js", new Date());
+        gtag("config", "{{ page.analytics }}", {
+          allow_google_signals: false,
+          allow_ad_personalization_signals: false
+        });
+      })(location.pathname);
+    </script>
 {% endif %}

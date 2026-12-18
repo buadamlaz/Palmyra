@@ -6,6 +6,8 @@ use crate::features::settings::model::AppSettings;
 use crate::features::users::model::display_text;
 
 pub const MAX_VERIFICATION_CHARS: usize = 100;
+const ANALYTICS_PREFIX: &str = "G-";
+const ANALYTICS_ID_CHARS: std::ops::RangeInclusive<usize> = 4..=20;
 
 pub const FIELDS: &[Field] = &[
     Field::new("title", "seo_title", Kind::SeoTitle),
@@ -19,6 +21,7 @@ pub const FIELDS: &[Field] = &[
         "seo_verification_code",
         Kind::VerificationCode,
     ),
+    Field::new("analyticsId", "seo_analytics_id", Kind::AnalyticsId),
 ];
 
 /// The page title under the server-name rules.
@@ -34,6 +37,15 @@ pub fn verification_code(text: &str) -> Option<String> {
             .bytes()
             .all(|byte| byte.is_ascii_alphanumeric() || matches!(byte, b'-' | b'_'));
     acceptable.then(|| code.to_owned())
+}
+
+/// A Google Analytics measurement ID, `G-` and letters or digits, in capitals.
+pub fn analytics_id(text: &str) -> Option<String> {
+    let id = text.trim().to_ascii_uppercase();
+    let code = id.strip_prefix(ANALYTICS_PREFIX)?;
+    let acceptable = ANALYTICS_ID_CHARS.contains(&code.len())
+        && code.bytes().all(|byte| byte.is_ascii_alphanumeric());
+    acceptable.then_some(id)
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, ToSchema)]
@@ -57,6 +69,10 @@ pub struct SeoSettings {
     /// The Google site verification code the home page carries.
     #[schema(required = true, max_length = 100)]
     pub verification_code: Option<String>,
+    /// The Google Analytics measurement ID; visits to the home page are counted
+    /// with it, and no other page carries it.
+    #[schema(required = true, example = "G-AB12CD34EF", max_length = 22)]
+    pub analytics_id: Option<String>,
 }
 
 impl From<&AppSettings> for SeoSettings {
@@ -70,6 +86,7 @@ impl From<&AppSettings> for SeoSettings {
             share_index: seo.share_index,
             share_follow: seo.share_follow,
             verification_code: seo.verification_code.clone(),
+            analytics_id: seo.analytics_id.clone(),
         }
     }
 }
@@ -95,11 +112,14 @@ pub struct SeoPatch {
     /// Letters, digits, `-` and `_`, at most 100; `null` or the empty string removes it.
     #[schema(value_type = Option<String>, nullable = true, max_length = 100)]
     pub verification_code: Option<Option<String>>,
+    /// `G-` and 4–20 letters or digits; `null` or the empty string removes it.
+    #[schema(value_type = Option<String>, nullable = true, max_length = 22)]
+    pub analytics_id: Option<Option<String>>,
 }
 
 #[cfg(test)]
 mod tests {
-    use super::verification_code;
+    use super::{analytics_id, verification_code};
 
     #[test]
     fn unit_verification_code_is_the_bare_code() {
@@ -109,6 +129,26 @@ mod tests {
         );
         for refused in ["", "a b", "<meta name=\"x\">", &"a".repeat(101)] {
             assert_eq!(verification_code(refused), None, "{refused}");
+        }
+    }
+
+    #[test]
+    fn unit_analytics_id_is_a_measurement_id() {
+        assert_eq!(
+            analytics_id(" g-ab12cd34ef ").as_deref(),
+            Some("G-AB12CD34EF")
+        );
+        for refused in [
+            "",
+            "G-",
+            "AB12CD34EF",
+            "GTM-AB12CD",
+            "UA-12345-1",
+            "G-AB12\"/>",
+            "<script>",
+            "G-ABCDEFGHIJKLMNOPQRSTU",
+        ] {
+            assert_eq!(analytics_id(refused), None, "{refused}");
         }
     }
 }

@@ -126,6 +126,12 @@ pub fn is_local_http_host<S: AsRef<str>>(host: &Host<S>) -> bool {
     }
 }
 
+/// A host name that can resolve outside the local network: neither an IP
+/// literal nor a local name.
+pub fn is_public_domain<S: AsRef<str>>(host: &Host<S>) -> bool {
+    matches!(host, Host::Domain(_)) && !is_local_http_host(host)
+}
+
 /// `localhost` and every loopback IP literal.
 pub fn is_loopback_host<S: AsRef<str>>(host: &Host<S>) -> bool {
     match host {

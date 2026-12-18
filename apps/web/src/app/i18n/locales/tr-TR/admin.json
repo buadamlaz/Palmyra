@@ -635,6 +635,35 @@
         "trustedDevicesEnabled": "Kullanıcıların güvendikleri cihazlarda ikinci adımı atlamasına izin verir."
       }
     },
+    "captcha": {
+      "title": "Bot koruması",
+      "description": "Ziyaretçilerden form göndermeden önce bot olmadıklarını doğrulamalarını ister.",
+      "off": "Kapalı",
+      "needsDomain": "Yalnızca dış alan adında çalışır. Önce Genel bölümündeki “{{section}}” kartına alan adınızı girin.",
+      "secretKept": "Kayıtlı bir anahtar var. Değiştirmemek için boş bırakın.",
+      "active": "Etkin",
+      "inactive": "Henüz etkin değil",
+      "activeHint": "Seçilen formlar bot doğrulaması ister.",
+      "inactiveHint": "Anahtarları sınamak için aşağıdaki doğrulamayı bir kez tamamlayın. Formlar ancak bundan sonra doğrulama ister.",
+      "openPublic": "Bunun için Palmyra'yı {{url}} adresinden açın.",
+      "groups": {
+        "forms": "Formlar",
+        "status": "Durum"
+      },
+      "fields": {
+        "provider": "Hizmet",
+        "siteKey": "Site anahtarı",
+        "secretKey": "Gizli anahtar",
+        "login": "Oturum açma",
+        "passwordReset": "Şifremi unuttum",
+        "receive": "Dosya alma linklerine yükleme",
+        "sharePassword": "Paylaşım şifresi"
+      },
+      "hints": {
+        "turnstile": "Cloudflare panelinde Managed modunda bir widget oluşturup iki anahtarı da kopyalayın.",
+        "recaptcha": "Google reCAPTCHA konsolunda v2 “Ben robot değilim” onay kutusu türünde anahtar oluşturun."
+      }
+    },
     "quotas": {
       "title": "Kotalar",
       "description": "Depolama ve yükleme sınırları. Sınırsız ile sıfır farklı şeylerdir.",
@@ -691,6 +720,8 @@
       "siteDescription": "Açıklama",
       "verification": "Google doğrulama kodu",
       "verificationHint": "İsteğe bağlı. Search Console'un verdiği HTML etiketinin tamamını değil, yalnızca kodu yazın.",
+      "analytics": "Google Analytics ölçüm kimliği",
+      "analyticsHint": "İsteğe bağlı. G- ile başlar. Yalnızca ana sayfa ziyaretleri sayılır.",
       "search": "Arama motorları",
       "page": "Sayfa",
       "index": "Dizine ekle",

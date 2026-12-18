@@ -30,12 +30,14 @@ export function AuditTable({ events, loading, filtered, onClearFilters, onOpen }
   const text = useAuditText();
   const screens = Grid.useBreakpoint();
   const scrollWidth = screens.xl === true ? 1080 : screens.lg === true ? 860 : undefined;
+  const targetWidth = screens.xxl === true ? 420 : 220;
   const small = { fontSize: token.fontSizeSM } as const;
 
   const columns: ColumnsType<AuditEvent> = [
     {
       key: "time",
       title: t("audit.columns.time"),
+      width: 190,
       render: (_value, event) => (
         <Flex vertical>
           <DateTimeText value={event.occurredAt} />
@@ -67,6 +69,7 @@ export function AuditTable({ events, loading, filtered, onClearFilters, onOpen }
     {
       key: "username",
       title: t("audit.columns.username"),
+      width: 180,
       render: (_value, event) => (
         <Typography.Text
           ellipsis
@@ -87,7 +90,10 @@ export function AuditTable({ events, loading, filtered, onClearFilters, onOpen }
         event.targetLabel === null ? (
           <NoValue />
         ) : (
-          <Typography.Text ellipsis={{ tooltip: event.targetLabel }} style={{ maxWidth: 220 }}>
+          <Typography.Text
+            ellipsis={{ tooltip: event.targetLabel }}
+            style={{ maxWidth: targetWidth }}
+          >
             <UserText>{event.targetLabel}</UserText>
           </Typography.Text>
         ),
@@ -95,17 +101,24 @@ export function AuditTable({ events, loading, filtered, onClearFilters, onOpen }
     {
       key: "result",
       title: t("audit.columns.result"),
+      width: 120,
       render: (_value, event) => <ResultTag result={event.result} />,
     },
     {
       key: "ip",
       title: t("audit.columns.ip"),
+      width: 150,
       responsive: ["lg"],
       render: (_value, event) =>
         event.clientIp === null ? (
           <NoValue />
         ) : (
-          <Typography.Text type="secondary" style={{ whiteSpace: "nowrap" }}>
+          // Wide enough for any IPv4 address; an IPv6 address is cut.
+          <Typography.Text
+            type="secondary"
+            ellipsis={{ tooltip: event.clientIp }}
+            style={{ maxWidth: 125 }}
+          >
             <bdi dir="ltr">{event.clientIp}</bdi>
           </Typography.Text>
         ),

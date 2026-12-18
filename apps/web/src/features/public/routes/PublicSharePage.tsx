@@ -25,6 +25,7 @@ import { type ReactNode, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useSearchParams } from "react-router";
 import { qk } from "../../../shared/api/query-keys";
+import { useCaptcha } from "../../../shared/captcha/useCaptcha";
 import { ApiError, ErrorAlert } from "../../../shared/errors";
 import { TableFrame, TableHeaderCell } from "../../../shared/ui/TableFrame";
 import { ActionLink } from "../../../shared/ui/ActionLink";
@@ -127,6 +128,7 @@ function PasswordGate({ share, alias }: { share: PublicShare; alias: string }) {
   const { t } = useTranslation("public");
   const { token } = theme.useToken();
   const authorize = useAuthorizeShare(alias);
+  const captcha = useCaptcha("sharePassword");
   const wrong = statusOf(authorize.error) === 401;
   // The gate is the whole page: the password field takes the keyboard at once.
   const password = useRef<InputRef>(null);
@@ -164,7 +166,13 @@ function PasswordGate({ share, alias }: { share: PublicShare; alias: string }) {
           layout="vertical"
           requiredMark={false}
           onFinish={(values: { password: string }) => {
-            authorize.mutate(values.password);
+            if (!captcha.passed()) {
+              return;
+            }
+            authorize.mutate(
+              { password: values.password, captcha: captcha.answer },
+              { onError: captcha.renew },
+            );
           }}
           style={{ maxWidth: 380, width: "100%", marginInline: "auto" }}
         >
@@ -181,6 +189,7 @@ function PasswordGate({ share, alias }: { share: PublicShare; alias: string }) {
               <ErrorAlert error={authorize.error} />
             </div>
           ) : null}
+          {captcha.field}
           <Button
             icon={<IconLockOpen {...ICON} />}
             type="primary"

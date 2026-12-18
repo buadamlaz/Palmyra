@@ -292,6 +292,38 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/settings/captcha": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["get_captcha"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch: operations["patch_captcha"];
+        trace?: never;
+    };
+    "/api/v1/admin/settings/captcha/check": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["check_captcha"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/settings/general": {
         parameters: {
             query?: never;
@@ -2506,6 +2538,7 @@ export interface components {
              *     and restored with `DELETE` on the same path.
              */
             branding: components["schemas"]["AdminBranding"];
+            captcha: components["schemas"]["CaptchaSettings"];
             general: components["schemas"]["GeneralSettings"];
             network: components["schemas"]["NetworkSettings"];
             "public-links": components["schemas"]["PublicLinkSettings"];
@@ -2768,6 +2801,7 @@ export interface components {
             accessScope: components["schemas"]["BootstrapAccessScope"];
             appDescription: string;
             appName: string;
+            captcha: components["schemas"]["BootstrapCaptcha"] | null;
             defaultLocale: string;
             /** @description Versioned with `?v=` while an uploaded logo is active. */
             faviconUrl: string | null;
@@ -2792,6 +2826,19 @@ export interface components {
         };
         /** @enum {string} */
         BootstrapAccessScope: "public" | "local";
+        /** @description What the public pages need to show the check. */
+        BootstrapCaptcha: {
+            /** @description The sign-in form asks for the check. */
+            login: boolean;
+            /** @description The "forgot password" form asks for the check. */
+            passwordReset: boolean;
+            provider: components["schemas"]["CaptchaProvider"];
+            /** @description Receive links ask for the check before an upload. */
+            receive: boolean;
+            /** @description The password of a share asks for the check. */
+            sharePassword: boolean;
+            siteKey: string;
+        };
         BootstrapProvider: {
             displayName: string;
             iconKey: string;
@@ -2805,6 +2852,49 @@ export interface components {
         BrowseItem: components["schemas"]["FolderItem"] | components["schemas"]["FileItem"];
         /** Format: int64 */
         ByteCount: number;
+        /**
+         * @description The stored choice: one provider, or `off`.
+         * @enum {string}
+         */
+        CaptchaChoice: "off" | "turnstile" | "recaptcha";
+        CaptchaPatch: {
+            login?: boolean;
+            passwordReset?: boolean;
+            provider?: components["schemas"]["CaptchaChoice"];
+            receive?: boolean;
+            /** @description Write-only. Absent leaves the stored key unchanged, a string replaces it and explicit `null` clears it. */
+            secretKey?: string | null;
+            sharePassword?: boolean;
+            /** @description Letters, digits, `-` and `_`, at most 100; `null` or the empty string clears it. */
+            siteKey?: string | null;
+        };
+        /**
+         * @description The service that tells people from bots on the public forms.
+         * @enum {string}
+         */
+        CaptchaProvider: "turnstile" | "recaptcha";
+        CaptchaSettings: {
+            /** @description The saved keys passed a check and the forms ask for it. Read-only. */
+            active: boolean;
+            /** @description The sign-in form asks for the check. */
+            login: boolean;
+            /** @description The "forgot password" form asks for the check. */
+            passwordReset: boolean;
+            provider: components["schemas"]["CaptchaChoice"];
+            /**
+             * @description The origin of the public address when it names a public domain. While
+             *     this is `null` the check cannot be used. Read-only.
+             */
+            publicOrigin: string | null;
+            /** @description Receive links ask for the check before an upload. */
+            receive: boolean;
+            /** @description Whether a secret key is stored. The key itself is write-only and never returned. */
+            secretKeyConfigured: boolean;
+            /** @description The password of a share asks for the check. */
+            sharePassword: boolean;
+            /** @description The public key of the widget. */
+            siteKey: string | null;
+        };
         ChangeEmailRequest: {
             /** @example grace@newdomain.example */
             email: string;
@@ -3219,7 +3309,7 @@ export interface components {
             leafFolderId: string;
         };
         /** @enum {string} */
-        ErrorCode: "VALIDATION_ERROR" | "INVALID_JSON" | "NOT_FOUND" | "METHOD_NOT_ALLOWED" | "FORBIDDEN" | "UNSUPPORTED_MEDIA_TYPE" | "REQUEST_BODY_TOO_LARGE" | "REQUEST_TIMEOUT" | "INTERNAL_ERROR" | "SERVICE_UNAVAILABLE" | "CURSOR_INVALID" | "RATE_LIMITED" | "CSRF_TOKEN_MISSING" | "CSRF_TOKEN_INVALID" | "ORIGIN_NOT_ALLOWED" | "HOST_NOT_ALLOWED" | "IDEMPOTENCY_KEY_CONFLICT" | "IDEMPOTENCY_REQUEST_IN_PROGRESS" | "BATCH_TOO_LARGE" | "BATCH_DELETE_FAILED" | "FEATURE_UNAVAILABLE_SMTP" | "SETUP_ALREADY_COMPLETED" | "SETUP_CODE_INVALID" | "AUTH_REQUIRED" | "AUTH_INVALID_CREDENTIALS" | "AUTH_LOCKED" | "AUTH_PASSWORD_LOGIN_DISABLED" | "AUTH_RECENT_AUTH_REQUIRED" | "AUTH_PASSWORD_CHANGE_REQUIRED" | "AUTH_2FA_ENROLLMENT_REQUIRED" | "AUTH_2FA_REQUIRED" | "AUTH_2FA_INVALID" | "AUTH_2FA_CHALLENGE_EXPIRED" | "BACKUP_CODE_INVALID" | "TOTP_CODE_REPLAYED" | "TOTP_ALREADY_ENABLED" | "TOTP_NOT_ENROLLED" | "TOTP_REQUIRED_BY_POLICY" | "TOTP_ENROLLMENT_PENDING_MISSING" | "SESSION_NOT_FOUND" | "TRUSTED_DEVICE_DISABLED" | "TRUSTED_DEVICE_NOT_FOUND" | "PASSWORD_CURRENT_INVALID" | "PASSWORD_POLICY_VIOLATION" | "RESET_TOKEN_INVALID" | "RESET_TOKEN_EXPIRED" | "RESET_TOKEN_USED" | "EMAIL_VERIFICATION_TOKEN_INVALID" | "EMAIL_VERIFICATION_TOKEN_EXPIRED" | "EMAIL_VERIFICATION_NOT_PENDING" | "INVITE_NOT_FOUND" | "INVITE_EXPIRED" | "INVITE_ALREADY_USED" | "INVITE_REVOKED" | "USER_NOT_FOUND" | "USER_EMAIL_TAKEN" | "USER_USERNAME_TAKEN" | "LAST_ADMIN_PROTECTED" | "USER_HAS_NO_LOCAL_AUTH" | "DATABASE_BUSY" | "FILE_NOT_FOUND" | "FILE_NAME_CONFLICT" | "FOLDER_NOT_FOUND" | "FOLDER_DEPTH_EXCEEDED" | "FOLDER_CYCLE" | "FOLDER_DELETING" | "SHARE_NOT_FOUND" | "SHARE_ALIAS_TAKEN" | "SHARE_NOT_AVAILABLE" | "SHARE_GRANT_REQUIRED" | "SHARE_PASSWORD_INVALID" | "REVERSE_SHARE_NOT_FOUND" | "REVERSE_SHARE_INACTIVE" | "REVERSE_SHARE_EXPIRED" | "REVERSE_SHARE_FILE_TYPE_NOT_ALLOWED" | "REVERSE_SHARE_LIMIT_REACHED" | "REVERSE_SHARE_SESSION_REQUIRED" | "LINK_MAIL_DISABLED" | "NAME_INVALID" | "RANGE_NOT_SATISFIABLE" | "ARCHIVE_TOO_LARGE" | "STORAGE_UNAVAILABLE" | "QUOTA_EXCEEDED" | "STORAGE_FULL" | "FILE_TOO_LARGE" | "TRANSFER_SESSION_NOT_FOUND" | "TRANSFER_SESSION_STATE_INVALID" | "TRANSFER_SESSION_EXPIRED" | "TUS_VERSION_UNSUPPORTED" | "TUS_EXTENSION_UNSUPPORTED" | "UPLOAD_METADATA_INVALID" | "UPLOAD_SESSION_EXPIRED" | "UPLOAD_LENGTH_MISMATCH" | "UPLOAD_OFFSET_MISMATCH" | "UPLOAD_LOCKED" | "UPLOAD_CHECKSUM_MISMATCH" | "TRANSFER_BACKPRESSURE" | "MULTIPART_NOT_FOUND" | "MULTIPART_ALREADY_CREATED" | "MULTIPART_ALREADY_COMPLETED" | "MULTIPART_INCOMPLETE" | "MULTIPART_PART_INVALID" | "MULTIPART_PART_REJECTED" | "PRESIGN_BATCH_TOO_LARGE" | "STORAGE_UPSTREAM_ERROR" | "STORAGE_WRITE_FAILED" | "TRANSFER_IDLE_TIMEOUT" | "STORAGE_PROVIDER_MISMATCH" | "STORAGE_PERMISSION_DENIED" | "STORAGE_SIZE_MISMATCH" | "STORAGE_OBJECT_MISSING" | "SETTING_UNKNOWN" | "SETTING_VALUE_INVALID" | "PUBLIC_URL_LOCKED" | "SETTING_BELOW_FLOOR" | "BRANDING_ASSET_UNKNOWN" | "BRANDING_IMAGE_INVALID" | "BRANDING_IMAGE_DIMENSIONS_INVALID" | "BRANDING_IMAGE_TOO_LARGE" | "SMTP_TEST_FAILED" | "PROVIDER_NOT_FOUND" | "PROVIDER_DISABLED" | "PROVIDER_PUBLIC_URL_ONLY" | "PROVIDER_SLUG_TAKEN" | "PROVIDER_DISCOVERY_FAILED" | "PROVIDER_VALIDATION_FAILED" | "PROVIDER_HAS_LINKS" | "PROVIDER_ID_TOKEN_INVALID" | "PROVIDER_USERINFO_FAILED" | "PROVIDER_SUBJECT_MISSING" | "PROVIDER_STATE_INVALID" | "PROVIDER_AUTH_DENIED" | "PROVIDER_CODE_EXCHANGE_FAILED" | "PROVIDER_EMAIL_UNVERIFIED" | "PROVIDER_AUTO_PROVISION_DISABLED" | "PROVIDER_IDENTITY_ALREADY_LINKED" | "PROVIDER_LINK_NOT_FOUND" | "IDENTITY_LINK_LAST_LOGIN_PATH" | "PASSWORD_LOGIN_DISABLE_UNSAFE" | "NO_VALIDATED_PROVIDER" | "AUTH_ACCOUNT_INACTIVE" | "AUTH_EXTERNAL_AMBIGUOUS_IDENTITY" | "AUTH_EXTERNAL_USERNAME_UNAVAILABLE";
+        ErrorCode: "VALIDATION_ERROR" | "INVALID_JSON" | "NOT_FOUND" | "METHOD_NOT_ALLOWED" | "FORBIDDEN" | "UNSUPPORTED_MEDIA_TYPE" | "REQUEST_BODY_TOO_LARGE" | "REQUEST_TIMEOUT" | "INTERNAL_ERROR" | "SERVICE_UNAVAILABLE" | "CURSOR_INVALID" | "RATE_LIMITED" | "CSRF_TOKEN_MISSING" | "CSRF_TOKEN_INVALID" | "ORIGIN_NOT_ALLOWED" | "HOST_NOT_ALLOWED" | "IDEMPOTENCY_KEY_CONFLICT" | "IDEMPOTENCY_REQUEST_IN_PROGRESS" | "BATCH_TOO_LARGE" | "BATCH_DELETE_FAILED" | "FEATURE_UNAVAILABLE_SMTP" | "SETUP_ALREADY_COMPLETED" | "SETUP_CODE_INVALID" | "AUTH_REQUIRED" | "AUTH_INVALID_CREDENTIALS" | "AUTH_LOCKED" | "CAPTCHA_FAILED" | "CAPTCHA_UNAVAILABLE" | "AUTH_PASSWORD_LOGIN_DISABLED" | "AUTH_RECENT_AUTH_REQUIRED" | "AUTH_PASSWORD_CHANGE_REQUIRED" | "AUTH_2FA_ENROLLMENT_REQUIRED" | "AUTH_2FA_REQUIRED" | "AUTH_2FA_INVALID" | "AUTH_2FA_CHALLENGE_EXPIRED" | "BACKUP_CODE_INVALID" | "TOTP_CODE_REPLAYED" | "TOTP_ALREADY_ENABLED" | "TOTP_NOT_ENROLLED" | "TOTP_REQUIRED_BY_POLICY" | "TOTP_ENROLLMENT_PENDING_MISSING" | "SESSION_NOT_FOUND" | "TRUSTED_DEVICE_DISABLED" | "TRUSTED_DEVICE_NOT_FOUND" | "PASSWORD_CURRENT_INVALID" | "PASSWORD_POLICY_VIOLATION" | "RESET_TOKEN_INVALID" | "RESET_TOKEN_EXPIRED" | "RESET_TOKEN_USED" | "EMAIL_VERIFICATION_TOKEN_INVALID" | "EMAIL_VERIFICATION_TOKEN_EXPIRED" | "EMAIL_VERIFICATION_NOT_PENDING" | "INVITE_NOT_FOUND" | "INVITE_EXPIRED" | "INVITE_ALREADY_USED" | "INVITE_REVOKED" | "USER_NOT_FOUND" | "USER_EMAIL_TAKEN" | "USER_USERNAME_TAKEN" | "LAST_ADMIN_PROTECTED" | "USER_HAS_NO_LOCAL_AUTH" | "DATABASE_BUSY" | "FILE_NOT_FOUND" | "FILE_NAME_CONFLICT" | "FOLDER_NOT_FOUND" | "FOLDER_DEPTH_EXCEEDED" | "FOLDER_CYCLE" | "FOLDER_DELETING" | "SHARE_NOT_FOUND" | "SHARE_ALIAS_TAKEN" | "SHARE_NOT_AVAILABLE" | "SHARE_GRANT_REQUIRED" | "SHARE_PASSWORD_INVALID" | "REVERSE_SHARE_NOT_FOUND" | "REVERSE_SHARE_INACTIVE" | "REVERSE_SHARE_EXPIRED" | "REVERSE_SHARE_FILE_TYPE_NOT_ALLOWED" | "REVERSE_SHARE_LIMIT_REACHED" | "REVERSE_SHARE_SESSION_REQUIRED" | "LINK_MAIL_DISABLED" | "NAME_INVALID" | "RANGE_NOT_SATISFIABLE" | "ARCHIVE_TOO_LARGE" | "STORAGE_UNAVAILABLE" | "QUOTA_EXCEEDED" | "STORAGE_FULL" | "FILE_TOO_LARGE" | "TRANSFER_SESSION_NOT_FOUND" | "TRANSFER_SESSION_STATE_INVALID" | "TRANSFER_SESSION_EXPIRED" | "TUS_VERSION_UNSUPPORTED" | "TUS_EXTENSION_UNSUPPORTED" | "UPLOAD_METADATA_INVALID" | "UPLOAD_SESSION_EXPIRED" | "UPLOAD_LENGTH_MISMATCH" | "UPLOAD_OFFSET_MISMATCH" | "UPLOAD_LOCKED" | "UPLOAD_CHECKSUM_MISMATCH" | "TRANSFER_BACKPRESSURE" | "MULTIPART_NOT_FOUND" | "MULTIPART_ALREADY_CREATED" | "MULTIPART_ALREADY_COMPLETED" | "MULTIPART_INCOMPLETE" | "MULTIPART_PART_INVALID" | "MULTIPART_PART_REJECTED" | "PRESIGN_BATCH_TOO_LARGE" | "STORAGE_UPSTREAM_ERROR" | "STORAGE_WRITE_FAILED" | "TRANSFER_IDLE_TIMEOUT" | "STORAGE_PROVIDER_MISMATCH" | "STORAGE_PERMISSION_DENIED" | "STORAGE_SIZE_MISMATCH" | "STORAGE_OBJECT_MISSING" | "SETTING_UNKNOWN" | "SETTING_VALUE_INVALID" | "PUBLIC_URL_LOCKED" | "SETTING_BELOW_FLOOR" | "BRANDING_ASSET_UNKNOWN" | "BRANDING_IMAGE_INVALID" | "BRANDING_IMAGE_DIMENSIONS_INVALID" | "BRANDING_IMAGE_TOO_LARGE" | "SMTP_TEST_FAILED" | "PROVIDER_NOT_FOUND" | "PROVIDER_DISABLED" | "PROVIDER_PUBLIC_URL_ONLY" | "PROVIDER_SLUG_TAKEN" | "PROVIDER_DISCOVERY_FAILED" | "PROVIDER_VALIDATION_FAILED" | "PROVIDER_HAS_LINKS" | "PROVIDER_ID_TOKEN_INVALID" | "PROVIDER_USERINFO_FAILED" | "PROVIDER_SUBJECT_MISSING" | "PROVIDER_STATE_INVALID" | "PROVIDER_AUTH_DENIED" | "PROVIDER_CODE_EXCHANGE_FAILED" | "PROVIDER_EMAIL_UNVERIFIED" | "PROVIDER_AUTO_PROVISION_DISABLED" | "PROVIDER_IDENTITY_ALREADY_LINKED" | "PROVIDER_LINK_NOT_FOUND" | "IDENTITY_LINK_LAST_LOGIN_PATH" | "PASSWORD_LOGIN_DISABLE_UNSAFE" | "NO_VALIDATED_PROVIDER" | "AUTH_ACCOUNT_INACTIVE" | "AUTH_EXTERNAL_AMBIGUOUS_IDENTITY" | "AUTH_EXTERNAL_USERNAME_UNAVAILABLE";
         ExternalReauthResponse: {
             accepted: boolean;
             /**
@@ -4677,6 +4767,8 @@ export interface components {
             twoFactorRequired: boolean;
         };
         SeoPatch: {
+            /** @description `G-` and 4–20 letters or digits; `null` or the empty string removes it. */
+            analyticsId?: string | null;
             /** @description Trimmed, at most 300 characters, no control characters. The empty string clears the description. */
             description?: string;
             homeFollow?: boolean;
@@ -4692,6 +4784,12 @@ export interface components {
             verificationCode?: string | null;
         };
         SeoSettings: {
+            /**
+             * @description The Google Analytics measurement ID; visits to the home page are counted
+             *     with it, and no other page carries it.
+             * @example G-AB12CD34EF
+             */
+            analyticsId: string | null;
             /**
              * @description The site description search results and link cards show.
              * @example Self-hosted file transfer
@@ -7166,6 +7264,200 @@ export interface operations {
             };
         };
     };
+    get_captcha: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The current `captcha` group. The secret key is never returned; `active` says whether the forms ask for the check. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CaptchaSettings"];
+                };
+            };
+            /** @description Authentication required. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description Administrator role required. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description Rate limited. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+        };
+    };
+    patch_captcha: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Any subset of the `captcha` members. An absent member is left unchanged. A provider can be chosen only while the public address names a public domain, and needs the site key and the secret key. A change of the provider or of a key switches the check off until the new keys pass `POST /api/v1/admin/settings/captcha/check`. */
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CaptchaPatch"];
+            };
+        };
+        responses: {
+            /** @description The group after the change. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CaptchaSettings"];
+                };
+            };
+            /** @description The body is not parseable JSON. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description Authentication required. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description Administrator role required, recent authentication required, or the CSRF proof or origin is missing or not allowed. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description The request is not JSON. */
+            415: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description `SETTING_UNKNOWN` for a member the group does not define, `SETTING_VALUE_INVALID` (`details.key`) for a wrong type, an invalid value, or a key the chosen provider requires (`details.requiredWhenEnabled`), or `VALIDATION_ERROR` when the body is not an object. Nothing is written. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description Rate limited. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+        };
+    };
+    check_captcha: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description The answer the widget gave with the saved site key. */
+                "X-Captcha-Token": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The saved keys work; the forms now ask for the check. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CaptchaSettings"];
+                };
+            };
+            /** @description Authentication required. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description `CAPTCHA_FAILED` when the provider refused the answer. Otherwise: administrator role required, recent authentication required, or the CSRF proof or origin is missing or not allowed. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description `SETTING_VALUE_INVALID` with `details.key = secretKey`: no keys are saved, the provider refused the secret key, or the keys changed while the check ran. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description Rate limited. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description `CAPTCHA_UNAVAILABLE`: the provider could not be reached. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+        };
+    };
     get_general: {
         parameters: {
             query?: never;
@@ -7868,7 +8160,7 @@ export interface operations {
             path?: never;
             cookie?: never;
         };
-        /** @description Any subset of the `seo` members. An absent member is left unchanged; `null` or `""` clears `title` and `verificationCode`. Every member is validated before anything is written; the changed members are then written and audited in one transaction and take effect on the next request. A member equal to its current value is not written and not audited. */
+        /** @description Any subset of the `seo` members. An absent member is left unchanged; `null` or `""` clears `title`, `verificationCode` and `analyticsId`. Every member is validated before anything is written; the changed members are then written and audited in one transaction and take effect on the next request. A member equal to its current value is not written and not audited. */
         requestBody: {
             content: {
                 "application/json": components["schemas"]["SeoPatch"];
@@ -9969,7 +10261,10 @@ export interface operations {
     login: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                /** @description The answer of the bot check, while this form asks for it. */
+                "X-Captcha-Token"?: string | null;
+            };
             path?: never;
             cookie?: never;
         };
@@ -10006,7 +10301,7 @@ export interface operations {
                     "application/json": components["schemas"]["LoginUnauthorized"];
                 };
             };
-            /** @description Password login is disabled, or the origin is not allowed. */
+            /** @description `CAPTCHA_FAILED` when this form asks for the bot check and it was not passed. Otherwise password login is disabled, or the origin is not allowed. */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -10035,6 +10330,15 @@ export interface operations {
             };
             /** @description Rate limited, or the account is locked after the password was proven. */
             429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description `CAPTCHA_UNAVAILABLE`: the bot check service could not be asked. */
+            503: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -10182,7 +10486,10 @@ export interface operations {
     forgot: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                /** @description The answer of the bot check, while this form asks for it. */
+                "X-Captcha-Token"?: string | null;
+            };
             path?: never;
             cookie?: never;
         };
@@ -10204,6 +10511,15 @@ export interface operations {
             };
             /** @description The body is not parseable JSON. */
             400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description `CAPTCHA_FAILED` when this form asks for the bot check and it was not passed, or the origin is not allowed. */
+            403: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -10240,6 +10556,15 @@ export interface operations {
             };
             /** @description Rate limited per client address or per requested account. */
             429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description `CAPTCHA_UNAVAILABLE`: the bot check service could not be asked. */
+            503: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -13665,7 +13990,10 @@ export interface operations {
     start_upload_session: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                /** @description The answer of the bot check, while receive links ask for it. */
+                "X-Captcha-Token"?: string | null;
+            };
             path: {
                 /** @description The link segment, matched case-insensitively */
                 alias: string;
@@ -13708,7 +14036,7 @@ export interface operations {
                     "application/json": components["schemas"]["ApiErrorBody"];
                 };
             };
-            /** @description The origin is not allowed. */
+            /** @description `CAPTCHA_FAILED` when receive links ask for the bot check and it was not passed, or the origin is not allowed. */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -13758,6 +14086,15 @@ export interface operations {
                 headers: {
                     /** @description Seconds to wait. */
                     "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description `CAPTCHA_UNAVAILABLE`: the bot check service could not be asked. */
+            503: {
+                headers: {
                     [name: string]: unknown;
                 };
                 content: {
@@ -14682,7 +15019,10 @@ export interface operations {
     authorize_share: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                /** @description The answer of the bot check, while share passwords ask for it. */
+                "X-Captcha-Token"?: string | null;
+            };
             path: {
                 /** @description The link segment, matched case-insensitively */
                 alias: string;
@@ -14723,7 +15063,7 @@ export interface operations {
                     "application/json": components["schemas"]["ApiErrorBody"];
                 };
             };
-            /** @description The origin is not allowed. */
+            /** @description `CAPTCHA_FAILED` when a password is sent, share passwords ask for the bot check and it was not passed, or the origin is not allowed. */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -14764,6 +15104,15 @@ export interface operations {
                 headers: {
                     /** @description Seconds to wait. */
                     "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description `CAPTCHA_UNAVAILABLE`: the bot check service could not be asked. */
+            503: {
+                headers: {
                     [name: string]: unknown;
                 };
                 content: {

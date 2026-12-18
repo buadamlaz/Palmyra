@@ -105,5 +105,10 @@
     },
     "uploading": "Laddar upp…",
     "total": "{{size}} totalt"
+  },
+  "captcha": {
+    "label": "Botskydd",
+    "required": "Slutför botkontrollen.",
+    "unavailable": "Botkontrollen kunde inte läsas in. Kontrollera anslutningen eller annonsblockeraren och läs in sidan igen."
   }
 }

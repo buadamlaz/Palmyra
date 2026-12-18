@@ -95,7 +95,7 @@ Create a container from `ghcr.io/buadamlaz/palmyra:latest` and set:
   installation, instead of running without your files. See
   [Files directory](#files-directory).
 - Images are published for `amd64` and `arm64`. Tags: `latest` (newest
-  release), `0.7` (newest 0.7.x), `0.7.0` (exactly that release).
+  release), `0.8` (newest 0.8.x), `0.8.0` (exactly that release).
 
 ## First-run setup
 
@@ -436,6 +436,7 @@ How the site looks in search results and when its links are sent.
 | Title | empty | The title of the site in the browser tab, search results and link cards. Empty uses the instance name. |
 | Description | `Self-hosted file transfer` | The text below the title. Share links show their own [link card](#link-card). |
 | Google verification code | empty | Proves to Google Search Console that the site is yours. Choose the "HTML tag" method there and enter only the code inside `content="..."`. |
+| Google Analytics measurement ID | empty | Counts visits to the home page with Google Analytics 4. Enter the ID that starts with `G-`, not the whole tag. |
 | Home page: list in search, follow links | on, on | Search engines may list the home page and follow its links. When **Show the home page** is off, the address opens the sign-in page and is never listed. |
 | Share pages: list in search, follow links | off, off | Search engines may list share pages. A listed share can be found by anyone by its name, so leave this off unless your shares are public on purpose. |
 
@@ -445,6 +446,12 @@ these settings say. The settings are requests that search engines honour, not
 access control: only a password keeps a share private from someone who has its
 link. A page that is already listed disappears the next time the search engine
 visits it.
+
+**Google Analytics** runs only on the home page, and only while **Show the home
+page** is on. Share, receive, invite and password reset links, sign-in and the
+app itself are never measured, because their addresses would reach Google.
+Advertising features are off. Analytics sets cookies and sends the visitor's IP
+address to Google; check whether your visitors must be told or asked first.
 
 **Cover image:** the picture link cards show for the site and for shares. Any
 picture the browser can open works; it is cropped to 1200 × 630 pixels and
@@ -486,7 +493,7 @@ kept.
 
 ### Security
 
-Two cards: **Sign-in and sessions** and **Public links**.
+Three cards: **Sign-in and sessions**, **Bot protection** and **Public links**.
 
 | Sign-in and sessions | Default | Range |
 |---|---|---|
@@ -502,6 +509,37 @@ Two cards: **Sign-in and sessions** and **Public links**.
 | Require two-factor authentication for local accounts | off | |
 | Allow trusted devices | on | |
 | Trusted device duration | 30 days | 1–365 days |
+
+**Bot protection** shows a box from Cloudflare Turnstile or Google reCAPTCHA v2
+on the forms anyone can reach, so scripts cannot use them. It works only on a
+public domain: until the [public address](#general) names one, no service can
+be chosen.
+
+| Bot protection | Default | Notes |
+|---|---|---|
+| Service | off | Cloudflare Turnstile or Google reCAPTCHA v2. |
+| Site key, secret key | — | From the service's own console. The secret key is write-only and stored sealed by `instance.key`. |
+| Sign-in | on | |
+| Forgot password | on | |
+| Uploads to receive links | on | Asked once, before the first upload of a visit. |
+| Share passwords | off | Only shares that have a password. |
+
+To set it up:
+
+1. Create the keys. For Turnstile, add a widget in the Cloudflare dashboard in
+   **Managed** mode. For reCAPTCHA, choose the type **v2, "I'm not a robot"
+   checkbox**. Enter the host name of your public address there.
+2. Choose the service, enter both keys and save.
+3. Open Palmyra at its public address and complete the box that appears on the
+   card. Only then do the forms ask for
+   it, so wrong keys cannot lock you out. New keys need this test again.
+
+Visitors who open Palmyra at a local address are not asked.
+
+The visitor's browser loads the box from Cloudflare or Google, which then see
+the visitor's IP address. If the service cannot be reached, the forms that use
+it refuse until it answers again; see
+[Bot protection keeps you out](#bot-protection-keeps-you-out).
 
 | Public links | Default | Notes |
 |---|---|---|
@@ -798,6 +836,13 @@ docker run --rm -v palmyra-data:/data -v palmyra-files:/files --env-file palmyra
   ghcr.io/buadamlaz/palmyra:latest <command>
 docker start palmyra
 ```
+
+### Bot protection keeps you out
+
+- Open Palmyra on its local address. The forms do not ask for the check
+  there.
+- Or stop the server and run `palmyra admin disable-captcha`. It switches the
+  check off on every form and keeps the keys.
 
 ### Network settings lock you out
 

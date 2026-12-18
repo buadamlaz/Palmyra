@@ -1495,6 +1495,7 @@ fn it_openapi_admin_settings_routes_declare_typed_contracts() {
         names,
         [
             "branding",
+            "captcha",
             "general",
             "network",
             "public-links",
@@ -1524,7 +1525,7 @@ fn it_openapi_admin_settings_routes_declare_typed_contracts() {
     assert_eq!(general.len(), 6);
     assert_eq!(
         schemas["SeoPatch"]["properties"].as_object().unwrap().len(),
-        7
+        8
     );
     assert_eq!(
         schemas["SecurityPatch"]["properties"]

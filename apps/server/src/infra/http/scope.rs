@@ -36,7 +36,7 @@ use super::proxy::{
 use super::request_id::{tag_error, RequestId};
 use crate::domain::error_code::ErrorCode;
 use crate::features::settings::address::{display, AddressSnapshot, PublicAddress};
-use crate::features::settings::network::{allows_ip, is_private_ip};
+use crate::features::settings::network::{allows_ip, is_private_ip, is_public_domain};
 
 const X_FORWARDED_HOST: HeaderName = HeaderName::from_static("x-forwarded-host");
 const X_FORWARDED_PROTO: HeaderName = HeaderName::from_static("x-forwarded-proto");
@@ -104,6 +104,14 @@ impl RequestScope {
     /// setting); `None` when only the local default is in effect.
     pub const fn public_url(&self) -> Option<&Url> {
         self.public_url.as_ref()
+    }
+
+    /// The public address names a public domain.
+    pub fn has_public_domain(&self) -> bool {
+        self.public_url
+            .as_ref()
+            .and_then(Url::host)
+            .is_some_and(|host| is_public_domain(&host))
     }
 
     /// The configured public address as the API shows it.

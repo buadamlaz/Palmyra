@@ -105,5 +105,10 @@
     },
     "uploading": "Wird hochgeladen…",
     "total": "{{size}} gesamt"
+  },
+  "captcha": {
+    "label": "Bot-Schutz",
+    "required": "Schließen Sie die Bot-Prüfung ab.",
+    "unavailable": "Die Bot-Prüfung konnte nicht geladen werden. Prüfen Sie Ihre Verbindung oder Ihren Werbeblocker und laden Sie die Seite neu."
   }
 }

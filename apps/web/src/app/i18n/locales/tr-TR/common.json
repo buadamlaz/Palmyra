@@ -105,5 +105,10 @@
     },
     "uploading": "Yükleniyor…",
     "total": "{{size}} toplam"
+  },
+  "captcha": {
+    "label": "Bot koruması",
+    "required": "Bot doğrulamasını tamamlayın.",
+    "unavailable": "Bot doğrulaması yüklenemedi. Bağlantınızı veya reklam engelleyicinizi kontrol edip sayfayı yenileyin."
   }
 }

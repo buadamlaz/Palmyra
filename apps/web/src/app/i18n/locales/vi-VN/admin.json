@@ -634,6 +634,35 @@
         "trustedDevicesEnabled": "Cho phép bỏ qua yếu tố thứ hai trên các thiết bị mà họ tin cậy."
       }
     },
+    "captcha": {
+      "title": "Chống bot",
+      "description": "Yêu cầu khách truy cập chứng minh họ không phải bot trước khi gửi biểu mẫu.",
+      "off": "Tắt",
+      "needsDomain": "Chỉ hoạt động trên tên miền công khai. Trước tiên hãy nhập tên miền trong “{{section}}” ở phần Chung.",
+      "secretKept": "Đã lưu một khóa. Để trống để giữ nguyên.",
+      "active": "Đang hoạt động",
+      "inactive": "Chưa hoạt động",
+      "activeHint": "Các biểu mẫu đã chọn yêu cầu kiểm tra bot.",
+      "inactiveHint": "Hoàn tất bước kiểm tra bên dưới một lần để thử khóa. Chỉ sau đó các biểu mẫu mới yêu cầu.",
+      "openPublic": "Để làm việc này, hãy mở Palmyra tại {{url}}.",
+      "groups": {
+        "forms": "Biểu mẫu",
+        "status": "Trạng thái"
+      },
+      "fields": {
+        "provider": "Dịch vụ",
+        "siteKey": "Khóa trang web",
+        "secretKey": "Khóa bí mật",
+        "login": "Đăng nhập",
+        "passwordReset": "Quên mật khẩu",
+        "receive": "Tải lên qua liên kết nhận tệp",
+        "sharePassword": "Mật khẩu chia sẻ"
+      },
+      "hints": {
+        "turnstile": "Tạo widget ở chế độ Managed trong bảng điều khiển Cloudflare rồi sao chép cả hai khóa.",
+        "recaptcha": "Tạo khóa loại hộp kiểm v2 “Tôi không phải là người máy” trong bảng điều khiển Google reCAPTCHA."
+      }
+    },
     "quotas": {
       "title": "Hạn mức",
       "description": "Giới hạn dung lượng và tải lên. Không giới hạn khác với số không.",
@@ -690,6 +719,8 @@
       "siteDescription": "Mô tả",
       "verification": "Mã xác minh của Google",
       "verificationHint": "Không bắt buộc. Chỉ nhập mã trong thẻ HTML của Search Console, không phải cả thẻ.",
+      "analytics": "Mã đo lường Google Analytics",
+      "analyticsHint": "Không bắt buộc. Bắt đầu bằng G-. Chỉ tính lượt truy cập trang chủ.",
       "search": "Công cụ tìm kiếm",
       "page": "Trang",
       "index": "Hiện trong tìm kiếm",

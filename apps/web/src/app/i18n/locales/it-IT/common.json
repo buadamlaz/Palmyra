@@ -110,5 +110,10 @@
     },
     "uploading": "Caricamento…",
     "total": "{{size}} in totale"
+  },
+  "captcha": {
+    "label": "Protezione dai bot",
+    "required": "Completa il controllo anti-bot.",
+    "unavailable": "Impossibile caricare il controllo anti-bot. Verifica la connessione o il blocco degli annunci e ricarica la pagina."
   }
 }

@@ -1,4 +1,5 @@
 import { type QueryClient, useMutation, useQueryClient } from "@tanstack/react-query";
+import { captchaHeaders } from "../../../shared/captcha/request";
 import { apiFetch } from "../../../shared/api/apiFetch";
 import { type AdminSettingsGroup, qk } from "../../../shared/api/query-keys";
 import { type ApiError, detailChecks, isApiErrorCode } from "../../../shared/errors";
@@ -17,6 +18,7 @@ import type {
   QuotaOverrideRequest,
   QuotaPatch,
   SecurityPatch,
+  CaptchaPatch,
   SeoPatch,
   SmtpPatch,
   SmtpTestRequest,
@@ -261,6 +263,7 @@ export interface PatchByGroup {
   smtp: SmtpPatch;
   network: NetworkPatch;
   seo: SeoPatch;
+  captcha: CaptchaPatch;
 }
 
 function settingsEffects(client: QueryClient, group: AdminSettingsGroup) {
@@ -281,6 +284,7 @@ function settingsEffects(client: QueryClient, group: AdminSettingsGroup) {
         refetchBootstrap(client),
       ];
     case "network":
+    case "captcha":
       return [refetchBootstrap(client)];
     case "public-links":
     case "smtp":
@@ -342,6 +346,30 @@ export function useUpdateSmtpSettings() {
 
 export function useUpdateSeoSettings() {
   return useSettingsMutation("seo", (body) => apiFetch("patch", "/admin/settings/seo", { body }));
+}
+
+export function useUpdateCaptchaSettings() {
+  return useSettingsMutation(
+    "captcha",
+    (body) => apiFetch("patch", "/admin/settings/captcha", { body }),
+    true,
+  );
+}
+
+/** Proves the saved keys with an answer of their own widget, which switches the check on. */
+export function useCheckCaptcha() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationKey: ["admin", "settings", "captcha", "check"],
+    mutationFn: (answer: string) =>
+      apiFetch("post", "/admin/settings/captcha/check", captchaHeaders(answer)),
+    retry: false,
+    gcTime: 0,
+    onSuccess: async (settings) => {
+      client.setQueryData(qk.admin.settings("captcha"), settings);
+      await refetchBootstrap(client);
+    },
+  });
 }
 
 export function useUpdateNetworkSettings() {

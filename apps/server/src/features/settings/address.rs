@@ -12,6 +12,7 @@ use ipnet::IpNet;
 use url::Url;
 
 use super::model::AppSettings;
+use super::network::is_public_domain;
 use super::snapshot::SettingsHandle;
 use crate::config::{PublicBaseUrl, PublicBaseUrlSource};
 
@@ -110,6 +111,12 @@ impl PublicAddress {
     pub fn effective(&self) -> Url {
         self.configured()
             .unwrap_or_else(|| self.operator.url().clone())
+    }
+
+    /// The public address, when it names a public domain.
+    pub fn public_domain(&self) -> Option<Url> {
+        self.configured()
+            .filter(|url| url.host().is_some_and(|host| is_public_domain(&host)))
     }
 
     /// The address as it stands, shared until the settings change.

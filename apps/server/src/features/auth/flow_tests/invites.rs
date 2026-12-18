@@ -354,7 +354,7 @@ async fn it_invite_url_uses_base_url() {
         let message = &captured[0].message;
         let link = format!("{LINK_PREFIX}{token}");
         assert!(message.text.contains(&link), "{}", message.text);
-        let html = message.html.replace("&#x2f;", "/").replace("&#47;", "/");
+        let html = &message.html;
         assert!(html.contains(&link), "{html}");
         for text in [&message.text, &message.html, &message.subject] {
             assert!(!text.contains(HOSTILE), "{text}");
