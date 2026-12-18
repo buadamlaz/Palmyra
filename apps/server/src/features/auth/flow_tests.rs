@@ -2269,3 +2269,4 @@ mod tus_patch;
 mod tus_patch_control;
 mod tus_security;
 mod tus_stream;
+mod user_deletion;

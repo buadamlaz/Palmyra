@@ -5,7 +5,7 @@ use axum::extract::{Request, State};
 use axum::middleware::Next;
 use axum::response::{IntoResponse, Response};
 use http::header::{
-    HeaderMap, HeaderName, HeaderValue, CONTENT_DISPOSITION, CONTENT_SECURITY_POLICY,
+    HeaderMap, HeaderName, HeaderValue, CONTENT_DISPOSITION, CONTENT_SECURITY_POLICY, CONTENT_TYPE,
     REFERRER_POLICY, STRICT_TRANSPORT_SECURITY, X_CONTENT_TYPE_OPTIONS,
 };
 use url::Url;
@@ -21,6 +21,7 @@ pub const CROSS_ORIGIN_RESOURCE_POLICY: HeaderName =
 pub const CROSS_ORIGIN_OPENER_POLICY: HeaderName =
     HeaderName::from_static("cross-origin-opener-policy");
 pub const PERMISSIONS_POLICY: HeaderName = HeaderName::from_static("permissions-policy");
+pub const X_ROBOTS_TAG: HeaderName = HeaderName::from_static("x-robots-tag");
 
 const NOSNIFF: HeaderValue = HeaderValue::from_static("nosniff");
 const STRICT_ORIGIN_WHEN_CROSS_ORIGIN: HeaderValue =
@@ -28,6 +29,7 @@ const STRICT_ORIGIN_WHEN_CROSS_ORIGIN: HeaderValue =
 const SAME_ORIGIN: HeaderValue = HeaderValue::from_static("same-origin");
 const DENIED_FEATURES: HeaderValue =
     HeaderValue::from_static("camera=(), microphone=(), geolocation=(), payment=()");
+const CLOSED_TO_ROBOTS: HeaderValue = HeaderValue::from_static("noindex, nofollow");
 const ONE_YEAR_HSTS: HeaderValue = HeaderValue::from_static("max-age=31536000");
 // Appended to the policy of a response that carries a user's file bytes, so
 // an uploaded page opened directly runs no script, submits no form and has
@@ -149,7 +151,22 @@ impl SecurityHeaders {
         headers.insert(CROSS_ORIGIN_RESOURCE_POLICY, SAME_ORIGIN);
         headers.insert(CROSS_ORIGIN_OPENER_POLICY, SAME_ORIGIN);
         headers.insert(PERMISSIONS_POLICY, DENIED_FEATURES);
+        // A page says itself what search engines may do with it. Everything
+        // else is closed to them, file downloads above all; only the branding
+        // pictures may be listed.
+        if !headers.contains_key(X_ROBOTS_TAG)
+            && (serves_user_content(headers) || !serves_image(headers))
+        {
+            headers.insert(X_ROBOTS_TAG, CLOSED_TO_ROBOTS);
+        }
     }
+}
+
+fn serves_image(headers: &HeaderMap) -> bool {
+    headers
+        .get(CONTENT_TYPE)
+        .and_then(|value| value.to_str().ok())
+        .is_some_and(|value| value.starts_with("image/"))
 }
 
 /// A response carrying a user's file bytes: every route that serves them
@@ -214,11 +231,14 @@ mod tests {
 
     use super::{
         apply_transport_security, CspNonce, SecurityHeaders, StorageOrigin, NONCE_LESS_CSP,
+        X_ROBOTS_TAG,
     };
     use crate::config::{EnvironmentSource, OperatorConfig};
     use crate::features::settings::address::AddressSnapshot;
     use crate::infra::http::scope::{classify, parse_authority};
-    use http::header::{CONTENT_DISPOSITION, CONTENT_TYPE, STRICT_TRANSPORT_SECURITY};
+    use http::header::{
+        HeaderName, HeaderValue, CONTENT_DISPOSITION, CONTENT_TYPE, STRICT_TRANSPORT_SECURITY,
+    };
 
     const S3: &[(&str, &str)] = &[
         ("PALMYRA_STORAGE_PROVIDER", "s3"),
@@ -558,6 +578,35 @@ mod tests {
             assert_eq!(policy.matches("sandbox").count(), usize::from(sandboxed));
             assert!(policy.contains("frame-ancestors 'none'"), "{policy}");
         }
+    }
+
+    #[test]
+    fn unit_only_pages_and_branding_pictures_are_open_to_robots() {
+        let security = SecurityHeaders::new(&config(&[]));
+        let robots = |pairs: &[(HeaderName, &'static str)]| {
+            let mut headers = HeaderMap::new();
+            for (name, value) in pairs {
+                headers.insert(name, HeaderValue::from_static(value));
+            }
+            security.apply(&mut headers, Some(&nonce()));
+            headers
+                .get(X_ROBOTS_TAG)
+                .map(|value| value.to_str().unwrap().to_owned())
+        };
+        let closed = Some("noindex, nofollow".to_owned());
+        assert_eq!(robots(&[(CONTENT_TYPE, "application/json")]), closed);
+        assert_eq!(
+            robots(&[
+                (CONTENT_TYPE, "image/png"),
+                (CONTENT_DISPOSITION, "attachment")
+            ]),
+            closed
+        );
+        assert_eq!(robots(&[(CONTENT_TYPE, "image/png")]), None);
+        assert_eq!(
+            robots(&[(CONTENT_TYPE, "text/html"), (X_ROBOTS_TAG, "index, follow")]),
+            Some("index, follow".to_owned())
+        );
     }
 
     #[test]

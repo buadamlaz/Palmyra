@@ -7,6 +7,9 @@
 pub const MAX_IMAGE_BYTES: usize = 1024 * 1024;
 pub const MIN_DIMENSION: u32 = 16;
 pub const MAX_DIMENSION: u32 = 2048;
+/// The canvas of a link-card cover, the size every chat app shows uncropped.
+pub const COVER_WIDTH: u32 = 1200;
+pub const COVER_HEIGHT: u32 = 630;
 
 const PNG_SIGNATURE: &[u8] = b"\x89PNG\r\n\x1a\n";
 const JPEG_SIGNATURE: &[u8] = &[0xff, 0xd8, 0xff];

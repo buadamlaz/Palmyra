@@ -40,11 +40,12 @@ macro_rules! select_admin_user {
 
 const LIST_SELECT: &str = select_admin_user!("");
 
-const SELECT_ONE: &str = select_admin_user!(" WHERE u.id = ?1");
+const SELECT_ONE: &str = select_admin_user!(" WHERE u.id = ?1 AND u.deletion_requested_at IS NULL");
 
 const COUNT_SELECT: &str = "SELECT COUNT(*) FROM users u";
 
-const EXISTS: &str = "SELECT EXISTS(SELECT 1 FROM users WHERE id = ?1)";
+const EXISTS: &str =
+    "SELECT EXISTS(SELECT 1 FROM users WHERE id = ?1 AND deletion_requested_at IS NULL)";
 
 const IDENTITY_LINKS: &str = "SELECT l.id, p.key AS provider_key, p.display_name AS provider_name,
         l.state, l.link_method, l.created_at, l.last_login_at
@@ -82,25 +83,18 @@ pub struct UserFilter {
 }
 
 fn push_filters(query: &mut QueryBuilder<Sqlite>, filter: &UserFilter) -> Conjunction {
-    let mut first = true;
-    let mut next = |query: &mut QueryBuilder<Sqlite>| {
-        query.push(if first { " WHERE " } else { " AND " });
-        first = false;
-    };
+    query.push(" WHERE u.deletion_requested_at IS NULL");
     if let Some(role) = filter.role {
-        next(query);
-        query.push("u.role = ").push_bind(role.as_str());
+        query.push(" AND u.role = ").push_bind(role.as_str());
     }
     if let Some(status) = filter.status {
-        next(query);
         query
-            .push("u.is_active = ")
+            .push(" AND u.is_active = ")
             .push_bind(i64::from(status.is_active()));
     }
     if let Some(search) = &filter.search {
-        next(query);
         query
-            .push("((u.username_normalized >= ")
+            .push(" AND ((u.username_normalized >= ")
             .push_bind(search.lower.clone())
             .push(" AND u.username_normalized < ")
             .push_bind(search.upper.clone())
@@ -110,11 +104,7 @@ fn push_filters(query: &mut QueryBuilder<Sqlite>, filter: &UserFilter) -> Conjun
             .push_bind(search.upper.clone())
             .push("))");
     }
-    if first {
-        Conjunction::Where
-    } else {
-        Conjunction::And
-    }
+    Conjunction::And
 }
 
 pub(super) fn push_list(query: &mut QueryBuilder<Sqlite>, filter: &UserFilter, page: &PageRequest) {
@@ -220,9 +210,11 @@ impl Counted {
     const fn suffix(self) -> &'static str {
         match self {
             Self::IdentityLinks => ") GROUP BY user_id",
-            Self::Files | Self::Shares | Self::ReverseShares | Self::ReceivedFiles => {
-                ") GROUP BY owner_id"
+            Self::ReverseShares => {
+                ") AND (suspended_reason IS NULL OR suspended_reason <> 'deleting') \
+                 GROUP BY owner_id"
             }
+            Self::Files | Self::Shares | Self::ReceivedFiles => ") GROUP BY owner_id",
         }
     }
 

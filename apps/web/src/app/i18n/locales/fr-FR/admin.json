@@ -101,12 +101,13 @@
     },
     "deactivate": {
       "title": "Désactiver {{name}} ?",
-      "description": "Cette personne est déconnectée partout et ne peut plus se connecter tant que vous ne réactivez pas le compte. Ses fichiers et ses partages sont conservés.",
+      "description": "Cette personne est déconnectée partout et ne peut plus se connecter tant que vous ne réactivez pas le compte. Les fichiers sont conservés ; les partages et les liens de réception restent fermés jusqu’à la réactivation du compte.",
       "confirm": "Désactiver"
     },
     "notice": {
       "activated": "L’utilisateur a été réactivé.",
       "deactivated": "L’utilisateur a été désactivé.",
+      "deleted": "{{name}} a été supprimé. Les fichiers sont en cours de suppression en arrière-plan.",
       "unlocked": "Le compte a été déverrouillé.",
       "roleChanged": "Le rôle a été modifié. L’utilisateur a été déconnecté partout."
     },
@@ -309,6 +310,7 @@
       "USER_ROLE_CHANGED": "Rôle de l’utilisateur modifié",
       "USER_ACTIVATED": "Utilisateur activé",
       "USER_DEACTIVATED": "Utilisateur désactivé",
+      "USER_DELETED": "Utilisateur supprimé",
       "USER_EMAIL_CHANGE_REQUESTED": "Changement d’e-mail demandé",
       "USER_EMAIL_CHANGE_CONFIRMED": "Changement d’e-mail confirmé",
       "USER_PASSWORD_RESET_BY_ADMIN": "Mot de passe réinitialisé par un administrateur",
@@ -359,6 +361,8 @@
       "RECEIVED_FILE_MOVED": "Fichier reçu déplacé dans les fichiers",
       "BRANDING_LOGO_CHANGED": "Logo modifié",
       "BRANDING_LOGO_RESET": "Logo réinitialisé",
+      "BRANDING_COVER_CHANGED": "Image de couverture modifiée",
+      "BRANDING_COVER_RESET": "Image de couverture retirée",
       "PUBLIC_URL_CHANGED": "URL publique modifiée",
       "BACKUP_SCHEDULE_CHANGED": "Planification des sauvegardes modifiée",
       "BACKUP_CREATED": "Sauvegarde créée",
@@ -512,10 +516,10 @@
       },
       "deactivate": {
         "title": "Désactiver cet utilisateur",
-        "description": "Déconnecte l’utilisateur partout et bloque la connexion. Les fichiers et les partages sont conservés.",
+        "description": "Déconnecte l’utilisateur partout et bloque la connexion. Les fichiers sont conservés ; les partages et les liens de réception restent fermés jusqu’à la réactivation du compte.",
         "action": "Désactiver l’utilisateur",
         "dialogTitle": "Désactiver {{name}} ?",
-        "dialogDescription": "Cette personne est déconnectée partout et ne peut plus se connecter tant que vous ne réactivez pas le compte.",
+        "dialogDescription": "Cette personne est déconnectée partout et ne peut plus se connecter tant que vous ne réactivez pas le compte. Les fichiers sont conservés ; les partages et les liens de réception restent fermés jusqu’à la réactivation du compte.",
         "confirm": "Désactiver"
       },
       "activate": {
@@ -530,6 +534,21 @@
         "dialogTitle": "Déconnecter {{name}} partout ?",
         "dialogDescription": "Toutes les sessions de cet utilisateur prennent fin immédiatement et il devra se reconnecter.",
         "confirm": "Déconnecter partout"
+      },
+      "delete": {
+        "title": "Supprimer cet utilisateur",
+        "action": "Supprimer l’utilisateur",
+        "description": "Supprime le compte avec tous ses fichiers, partages et liens de réception. Cette action est irréversible.",
+        "ownAccount": "Vous ne pouvez pas supprimer votre propre compte.",
+        "lastAdmin": "Le seul administrateur actif ne peut pas être supprimé.",
+        "dialogTitle": "Supprimer {{name}} ?",
+        "dialogDescription": "Cette action est irréversible. Le compte, ses fichiers et ses liens sont supprimés définitivement. Voulez-vous continuer ?",
+        "continue": "Continuer",
+        "summary": "Les éléments suivants seront supprimés définitivement :",
+        "folders": "Dossiers",
+        "pendingInvites": "Invitations en attente",
+        "withActive": "{{total}} (dont actifs : {{active}})",
+        "confirm": "Supprimer définitivement"
       }
     }
   },
@@ -548,7 +567,6 @@
       "title": "Général",
       "description": "Nom de l’instance, langue par défaut et ce que les visiteurs voient en pied de page.",
       "appName": "Nom de l’instance",
-      "appDescription": "Description",
       "defaultLocale": "Langue par défaut",
       "showVersion": "Afficher le numéro de version de Palmyra",
       "poweredByVisible": "Afficher « Powered by Palmyra »",
@@ -664,6 +682,37 @@
         "unreadable": "Impossible de lire l'image. Le fichier est peut-être endommagé ; essayez-en un autre.",
         "typeMismatch": "Le contenu du fichier ({{detected}}) ne correspond pas à son type. Enregistrez-le en PNG, JPEG ou WebP et réessayez.",
         "dimensions": "L'image mesure {{width}} × {{height}} pixels. Chaque côté doit mesurer entre {{min}} et {{max}} pixels."
+      }
+    },
+    "seo": {
+      "title": "SEO et aperçu des liens",
+      "description": "L'apparence du site dans les résultats de recherche et lors du partage de ses liens.",
+      "pageTitle": "Titre",
+      "pageTitleHint": "Si ce champ est vide, le nom de l'instance est utilisé.",
+      "siteDescription": "Description",
+      "verification": "Code de validation Google",
+      "verificationHint": "Facultatif. Uniquement le code de la balise HTML de la Search Console, pas la balise entière.",
+      "search": "Moteurs de recherche",
+      "page": "Page",
+      "index": "Indexer",
+      "follow": "Suivre les liens",
+      "home": "Page d'accueil",
+      "shares": "Pages de partage",
+      "closedNote": "Les partages protégés par mot de passe, les liens de réception, les pages de connexion et d'administration et le contenu des fichiers ne sont jamais accessibles aux moteurs de recherche.",
+      "shareWarning": "N'importe qui peut trouver les partages sans mot de passe dans les résultats de recherche."
+    },
+    "cover": {
+      "title": "Image de couverture",
+      "description": "L'image affichée lorsqu'un lien vers le site ou un partage est envoyé.",
+      "preview": "Image de couverture actuelle",
+      "upload": "Importer une couverture",
+      "uploadHint": "Toutes les tailles conviennent : l'image est recadrée à 1200 × 630 pixels et convertie.",
+      "reset": "Retirer la couverture",
+      "uploaded": "Image de couverture mise à jour.",
+      "restored": "Image de couverture par défaut rétablie.",
+      "resetDialog": {
+        "title": "Retirer l'image de couverture ?",
+        "description": "L'image importée est supprimée et l'image de couverture par défaut est de nouveau utilisée."
       }
     }
   },

@@ -101,12 +101,13 @@
     },
     "deactivate": {
       "title": "¿Desactivar a {{name}}?",
-      "description": "Se cerrará su sesión en todas partes y no podrá iniciar sesión hasta que reactives la cuenta. Sus archivos y enlaces compartidos se conservan.",
+      "description": "Se cerrará su sesión en todas partes y no podrá iniciar sesión hasta que reactives la cuenta. Los archivos se conservan; los enlaces compartidos y de recepción permanecen cerrados hasta que se reactive la cuenta.",
       "confirm": "Desactivar"
     },
     "notice": {
       "activated": "El usuario se ha reactivado.",
       "deactivated": "El usuario se ha desactivado.",
+      "deleted": "{{name}} se ha eliminado. Los archivos se están borrando en segundo plano.",
       "unlocked": "La cuenta se ha desbloqueado.",
       "roleChanged": "Se ha cambiado el rol. Se cerró la sesión del usuario en todas partes."
     },
@@ -309,6 +310,7 @@
       "USER_ROLE_CHANGED": "Rol de usuario cambiado",
       "USER_ACTIVATED": "Usuario activado",
       "USER_DEACTIVATED": "Usuario desactivado",
+      "USER_DELETED": "Usuario eliminado",
       "USER_EMAIL_CHANGE_REQUESTED": "Cambio de correo solicitado",
       "USER_EMAIL_CHANGE_CONFIRMED": "Cambio de correo confirmado",
       "USER_PASSWORD_RESET_BY_ADMIN": "Contraseña restablecida por un administrador",
@@ -359,6 +361,8 @@
       "RECEIVED_FILE_MOVED": "Archivo recibido movido a archivos",
       "BRANDING_LOGO_CHANGED": "Logotipo cambiado",
       "BRANDING_LOGO_RESET": "Logotipo restablecido",
+      "BRANDING_COVER_CHANGED": "Imagen de portada cambiada",
+      "BRANDING_COVER_RESET": "Imagen de portada quitada",
       "PUBLIC_URL_CHANGED": "URL pública cambiada",
       "BACKUP_SCHEDULE_CHANGED": "Programación de copias de seguridad cambiada",
       "BACKUP_CREATED": "Copia de seguridad creada",
@@ -512,10 +516,10 @@
       },
       "deactivate": {
         "title": "Desactivar a este usuario",
-        "description": "Cierra su sesión en todas partes y bloquea el acceso. Los archivos y enlaces compartidos se conservan.",
+        "description": "Cierra su sesión en todas partes y bloquea el acceso. Los archivos se conservan; los enlaces compartidos y de recepción permanecen cerrados hasta que se reactive la cuenta.",
         "action": "Desactivar usuario",
         "dialogTitle": "¿Desactivar a {{name}}?",
-        "dialogDescription": "Se cerrará su sesión en todas partes y no podrá iniciar sesión hasta que reactives la cuenta.",
+        "dialogDescription": "Se cerrará su sesión en todas partes y no podrá iniciar sesión hasta que reactives la cuenta. Los archivos se conservan; los enlaces compartidos y de recepción permanecen cerrados hasta que se reactive la cuenta.",
         "confirm": "Desactivar"
       },
       "activate": {
@@ -530,6 +534,21 @@
         "dialogTitle": "¿Cerrar la sesión de {{name}} en todas partes?",
         "dialogDescription": "Todas las sesiones de este usuario terminan de inmediato y tendrá que volver a iniciar sesión.",
         "confirm": "Cerrar sesión en todas partes"
+      },
+      "delete": {
+        "title": "Eliminar a este usuario",
+        "action": "Eliminar usuario",
+        "description": "Elimina la cuenta con todos sus archivos, enlaces compartidos y enlaces de recepción. No se puede deshacer.",
+        "ownAccount": "No puedes eliminar tu propia cuenta.",
+        "lastAdmin": "No se puede eliminar al único administrador activo.",
+        "dialogTitle": "¿Eliminar a {{name}}?",
+        "dialogDescription": "Esta acción no se puede deshacer. La cuenta, sus archivos y sus enlaces se eliminan de forma permanente. ¿Quieres continuar?",
+        "continue": "Continuar",
+        "summary": "Se eliminará de forma permanente lo siguiente:",
+        "folders": "Carpetas",
+        "pendingInvites": "Invitaciones pendientes",
+        "withActive": "{{total}} ({{active}} activos)",
+        "confirm": "Eliminar definitivamente"
       }
     }
   },
@@ -548,7 +567,6 @@
       "title": "General",
       "description": "Nombre de la instancia, idioma predeterminado y lo que ven los visitantes en el pie de página.",
       "appName": "Nombre de la instancia",
-      "appDescription": "Descripción",
       "defaultLocale": "Idioma predeterminado",
       "showVersion": "Mostrar el número de versión de Palmyra",
       "poweredByVisible": "Mostrar «Powered by Palmyra»",
@@ -664,6 +682,37 @@
         "unreadable": "No se pudo leer la imagen. Puede que el archivo esté dañado; prueba con otro.",
         "typeMismatch": "El contenido del archivo ({{detected}}) no coincide con su tipo. Guárdalo como PNG, JPEG o WebP y vuelve a intentarlo.",
         "dimensions": "La imagen mide {{width}} × {{height}} píxeles. Cada lado debe medir entre {{min}} y {{max}} píxeles."
+      }
+    },
+    "seo": {
+      "title": "SEO y vista previa de enlaces",
+      "description": "Cómo se ve el sitio en los resultados de búsqueda y al compartir sus enlaces.",
+      "pageTitle": "Título",
+      "pageTitleHint": "Si está vacío, se usa el nombre de la instancia.",
+      "siteDescription": "Descripción",
+      "verification": "Código de verificación de Google",
+      "verificationHint": "Opcional. Solo el código de la etiqueta HTML de Search Console, no la etiqueta completa.",
+      "search": "Motores de búsqueda",
+      "page": "Página",
+      "index": "Indexar",
+      "follow": "Seguir enlaces",
+      "home": "Página de inicio",
+      "shares": "Páginas de enlaces compartidos",
+      "closedNote": "Los elementos compartidos con contraseña, los enlaces de recepción, las páginas de inicio de sesión y administración y el contenido de los archivos nunca se abren a los motores de búsqueda.",
+      "shareWarning": "Cualquiera puede encontrar en los resultados de búsqueda lo compartido sin contraseña."
+    },
+    "cover": {
+      "title": "Imagen de portada",
+      "description": "La imagen que aparece al enviar un enlace al sitio o a un elemento compartido.",
+      "preview": "Imagen de portada actual",
+      "upload": "Subir portada",
+      "uploadHint": "Sirve cualquier tamaño: la imagen se recorta a 1200 × 630 píxeles y se convierte.",
+      "reset": "Quitar portada",
+      "uploaded": "Imagen de portada actualizada.",
+      "restored": "Imagen de portada predeterminada restaurada.",
+      "resetDialog": {
+        "title": "¿Quitar la imagen de portada?",
+        "description": "La imagen subida se elimina y se vuelve a usar la portada predeterminada."
       }
     }
   },

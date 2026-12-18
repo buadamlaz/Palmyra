@@ -130,7 +130,8 @@ async fn it_migrate_up_from_empty() {
             "0022_drop_embed_grants.sql",
             "0023_email_logo_setting.sql",
             "0024_allowed_ips.sql",
-            "0025_share_owner_options.sql"
+            "0025_share_owner_options.sql",
+            "0026_user_deletion.sql"
         ]
     );
     assert_eq!(
@@ -233,6 +234,10 @@ async fn it_migrate_up_from_empty() {
         files[24].1,
         include_str!("../../../migrations/0025_share_owner_options.sql")
     );
+    assert_eq!(
+        files[25].1,
+        include_str!("../../../migrations/0026_user_deletion.sql")
+    );
 
     let data = TempDir::new().unwrap();
     let pools = open_pools(data.path()).await;
@@ -242,8 +247,8 @@ async fn it_migrate_up_from_empty() {
     assert_eq!(
         first,
         MigrationStatus {
-            applied: 25,
-            version: Some(25),
+            applied: 26,
+            version: Some(26),
         }
     );
     let again = pools.migrate(&MIGRATOR).await.unwrap();
@@ -251,7 +256,7 @@ async fn it_migrate_up_from_empty() {
         again,
         MigrationStatus {
             applied: 0,
-            version: Some(25),
+            version: Some(26),
         }
     );
     pools.shutdown().await.checkpoint.unwrap();
@@ -261,7 +266,7 @@ async fn it_migrate_up_from_empty() {
         reopened.migrate(&MIGRATOR).await.unwrap(),
         MigrationStatus {
             applied: 0,
-            version: Some(25),
+            version: Some(26),
         }
     );
     reopened.shutdown().await.checkpoint.unwrap();
@@ -321,8 +326,8 @@ async fn it_migrate_from_0001_derives_email_linking_by_protocol() {
     assert_eq!(
         pools.migrate(&MIGRATOR).await.unwrap(),
         MigrationStatus {
-            applied: 24,
-            version: Some(25),
+            applied: 25,
+            version: Some(26),
         }
     );
     pools.shutdown().await.checkpoint.unwrap();
@@ -375,7 +380,8 @@ async fn it_migrate_from_0001_derives_email_linking_by_protocol() {
             (22, true),
             (23, true),
             (24, true),
-            (25, true)
+            (25, true),
+            (26, true)
         ]
     );
     connection.close().await.unwrap();
@@ -441,8 +447,8 @@ async fn it_migrate_oauth_requests_to_reauth_and_extended_path() {
     assert_eq!(
         pools.migrate(&MIGRATOR).await.unwrap(),
         MigrationStatus {
-            applied: 23,
-            version: Some(25),
+            applied: 24,
+            version: Some(26),
         }
     );
     pools.shutdown().await.checkpoint.unwrap();
@@ -712,8 +718,8 @@ async fn it_migrate_session_revoked_reason_accepts_identity_unlink() {
     assert_eq!(
         pools.migrate(&MIGRATOR).await.unwrap(),
         MigrationStatus {
-            applied: 22,
-            version: Some(25),
+            applied: 23,
+            version: Some(26),
         }
     );
     pools.shutdown().await.checkpoint.unwrap();
@@ -874,8 +880,8 @@ async fn it_migrate_password_login_enabled_defaults_on_and_preserves_settings() 
     assert_eq!(
         pools.migrate(&MIGRATOR).await.unwrap(),
         MigrationStatus {
-            applied: 21,
-            version: Some(25),
+            applied: 22,
+            version: Some(26),
         }
     );
     pools.shutdown().await.checkpoint.unwrap();
@@ -962,8 +968,8 @@ async fn it_migrate_deletion_lifecycle_keeps_existing_folders_live_and_checksums
     assert_eq!(
         pools.migrate(&MIGRATOR).await.unwrap(),
         MigrationStatus {
-            applied: 20,
-            version: Some(25),
+            applied: 21,
+            version: Some(26),
         }
     );
     pools.shutdown().await.checkpoint.unwrap();
@@ -1151,8 +1157,8 @@ async fn it_migrate_idempotency_envelope_bound_keeps_records_and_counts_bytes() 
     assert_eq!(
         pools.migrate(&MIGRATOR).await.unwrap(),
         MigrationStatus {
-            applied: 19,
-            version: Some(25),
+            applied: 20,
+            version: Some(26),
         }
     );
     pools.shutdown().await.checkpoint.unwrap();
@@ -1403,8 +1409,8 @@ async fn it_migrate_relative_path_exact_dot_segments_rebuilds_transfer_tables_wi
     assert_eq!(
         pools.migrate(&MIGRATOR).await.unwrap(),
         MigrationStatus {
-            applied: 16,
-            version: Some(25),
+            applied: 17,
+            version: Some(26),
         }
     );
     pools.shutdown().await.checkpoint.unwrap();

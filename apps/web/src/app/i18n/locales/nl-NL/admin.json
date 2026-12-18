@@ -101,12 +101,13 @@
     },
     "deactivate": {
       "title": "{{name}} deactiveren?",
-      "description": "Deze persoon wordt overal afgemeld en kan niet meer aanmelden totdat je het account opnieuw activeert. Bestanden en shares blijven bewaard.",
+      "description": "Deze persoon wordt overal afgemeld en kan niet meer aanmelden totdat je het account opnieuw activeert. Bestanden blijven bewaard; shares en ontvanglinks blijven gesloten totdat het account opnieuw wordt geactiveerd.",
       "confirm": "Deactiveren"
     },
     "notice": {
       "activated": "De gebruiker is opnieuw geactiveerd.",
       "deactivated": "De gebruiker is gedeactiveerd.",
+      "deleted": "{{name}} is verwijderd. De bestanden worden op de achtergrond gewist.",
       "unlocked": "Het account is ontgrendeld.",
       "roleChanged": "De rol is gewijzigd. De gebruiker is overal afgemeld."
     },
@@ -309,6 +310,7 @@
       "USER_ROLE_CHANGED": "Gebruikersrol gewijzigd",
       "USER_ACTIVATED": "Gebruiker geactiveerd",
       "USER_DEACTIVATED": "Gebruiker gedeactiveerd",
+      "USER_DELETED": "Gebruiker verwijderd",
       "USER_EMAIL_CHANGE_REQUESTED": "E-mailwijziging aangevraagd",
       "USER_EMAIL_CHANGE_CONFIRMED": "E-mailwijziging bevestigd",
       "USER_PASSWORD_RESET_BY_ADMIN": "Wachtwoord opnieuw ingesteld door een beheerder",
@@ -359,6 +361,8 @@
       "RECEIVED_FILE_MOVED": "Ontvangen bestand naar bestanden verplaatst",
       "BRANDING_LOGO_CHANGED": "Logo gewijzigd",
       "BRANDING_LOGO_RESET": "Logo hersteld",
+      "BRANDING_COVER_CHANGED": "Omslagafbeelding gewijzigd",
+      "BRANDING_COVER_RESET": "Omslagafbeelding verwijderd",
       "PUBLIC_URL_CHANGED": "Openbare URL gewijzigd",
       "BACKUP_SCHEDULE_CHANGED": "Back-upschema gewijzigd",
       "BACKUP_CREATED": "Back-up gemaakt",
@@ -511,10 +515,10 @@
       },
       "deactivate": {
         "title": "Deze gebruiker deactiveren",
-        "description": "Meldt de gebruiker overal af en blokkeert aanmelden. Bestanden en shares blijven bewaard.",
+        "description": "Meldt de gebruiker overal af en blokkeert aanmelden. Bestanden blijven bewaard; shares en ontvanglinks blijven gesloten totdat het account opnieuw wordt geactiveerd.",
         "action": "Gebruiker deactiveren",
         "dialogTitle": "{{name}} deactiveren?",
-        "dialogDescription": "Deze persoon wordt overal afgemeld en kan niet meer aanmelden totdat je het account opnieuw activeert.",
+        "dialogDescription": "Deze persoon wordt overal afgemeld en kan niet meer aanmelden totdat je het account opnieuw activeert. Bestanden blijven bewaard; shares en ontvanglinks blijven gesloten totdat het account opnieuw wordt geactiveerd.",
         "confirm": "Deactiveren"
       },
       "activate": {
@@ -529,6 +533,21 @@
         "dialogTitle": "{{name}} overal afmelden?",
         "dialogDescription": "Elke sessie van deze gebruiker eindigt direct en de gebruiker moet opnieuw aanmelden.",
         "confirm": "Overal afmelden"
+      },
+      "delete": {
+        "title": "Deze gebruiker verwijderen",
+        "action": "Gebruiker verwijderen",
+        "description": "Verwijdert het account met alle bestanden, shares en ontvanglinks. Dit kan niet ongedaan worden gemaakt.",
+        "ownAccount": "Je kunt je eigen account niet verwijderen.",
+        "lastAdmin": "De enige actieve beheerder kan niet worden verwijderd.",
+        "dialogTitle": "{{name}} verwijderen?",
+        "dialogDescription": "Dit kan niet ongedaan worden gemaakt. Het account, de bestanden en de links worden definitief verwijderd. Wil je doorgaan?",
+        "continue": "Doorgaan",
+        "summary": "Het volgende wordt definitief verwijderd:",
+        "folders": "Mappen",
+        "pendingInvites": "Openstaande uitnodigingen",
+        "withActive": "{{total}} ({{active}} actief)",
+        "confirm": "Definitief verwijderen"
       }
     }
   },
@@ -547,7 +566,6 @@
       "title": "Algemeen",
       "description": "Naam van de instantie, standaardtaal en wat bezoekers in de voettekst zien.",
       "appName": "Naam van de instantie",
-      "appDescription": "Beschrijving",
       "defaultLocale": "Standaardtaal",
       "showVersion": "Het Palmyra-versienummer tonen",
       "poweredByVisible": "“Powered by Palmyra” tonen",
@@ -663,6 +681,37 @@
         "unreadable": "De afbeelding kan niet worden gelezen. Het bestand is mogelijk beschadigd; probeer een ander.",
         "typeMismatch": "De inhoud van het bestand ({{detected}}) past niet bij het type. Sla het op als PNG, JPEG of WebP en probeer het opnieuw.",
         "dimensions": "De afbeelding is {{width}} × {{height}} pixels. Elke zijde moet tussen {{min}} en {{max}} pixels liggen."
+      }
+    },
+    "seo": {
+      "title": "SEO en linkvoorbeeld",
+      "description": "Hoe de site eruitziet in zoekresultaten en wanneer links worden gedeeld.",
+      "pageTitle": "Titel",
+      "pageTitleHint": "Als dit leeg is, wordt de naam van de instantie gebruikt.",
+      "siteDescription": "Beschrijving",
+      "verification": "Google-verificatiecode",
+      "verificationHint": "Optioneel. Alleen de code uit de HTML-tag van Search Console, niet de hele tag.",
+      "search": "Zoekmachines",
+      "page": "Pagina",
+      "index": "Indexeren",
+      "follow": "Links volgen",
+      "home": "Startpagina",
+      "shares": "Deelpagina's",
+      "closedNote": "Gedeelde items met een wachtwoord, ontvangstlinks, inlog- en beheerpagina's en de inhoud van bestanden zijn nooit toegankelijk voor zoekmachines.",
+      "shareWarning": "Iedereen kan gedeelde items zonder wachtwoord in zoekresultaten vinden."
+    },
+    "cover": {
+      "title": "Omslagafbeelding",
+      "description": "De afbeelding die verschijnt wanneer een link naar de site of een gedeeld item wordt verstuurd.",
+      "preview": "Huidige omslagafbeelding",
+      "upload": "Omslag uploaden",
+      "uploadHint": "Elk formaat is goed: de afbeelding wordt bijgesneden tot 1200 × 630 pixels en omgezet.",
+      "reset": "Omslag verwijderen",
+      "uploaded": "Omslagafbeelding bijgewerkt.",
+      "restored": "Standaardomslag hersteld.",
+      "resetDialog": {
+        "title": "De omslagafbeelding verwijderen?",
+        "description": "De geüploade afbeelding wordt verwijderd en de standaardomslag wordt weer gebruikt."
       }
     }
   },

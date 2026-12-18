@@ -359,11 +359,19 @@ async fn it_spa_fallback_only_for_html_get() {
         assert_json_error(&fetched, StatusCode::NOT_FOUND, "NOT_FOUND", &context);
     }
 
+    // Link-card and search robots seldom name `text/html`.
+    for accept in [None, Some("*/*"), Some("text/*")] {
+        for path in ["/", "/workspaces", "/s/holiday"] {
+            let fetched = send(&dist, request(Method::GET, path, accept)).await;
+            assert_shell(&fetched, &format!("GET {path} Accept {accept:?}"));
+        }
+        let file = send(&dist, request(Method::GET, "/missing.txt", accept)).await;
+        assert_json_error(&file, StatusCode::NOT_FOUND, "NOT_FOUND", "missing file");
+    }
+
     for accept in [
-        None,
-        Some("*/*"),
         Some("application/json"),
-        Some("text/*"),
+        Some("*/*;q=0"),
         Some("text/html;q=0"),
         Some("application/json, text/html; q=0.000"),
     ] {

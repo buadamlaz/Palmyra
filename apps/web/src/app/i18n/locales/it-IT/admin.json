@@ -101,12 +101,13 @@
     },
     "deactivate": {
       "title": "Disattivare {{name}}?",
-      "description": "La persona viene disconnessa ovunque e non può accedere finché non riattivi l'account. File e condivisioni vengono conservati.",
+      "description": "La persona viene disconnessa ovunque e non può accedere finché non riattivi l'account. I file vengono conservati; condivisioni e link di ricezione restano chiusi finché l'account non viene riattivato.",
       "confirm": "Disattiva"
     },
     "notice": {
       "activated": "L'utente è stato riattivato.",
       "deactivated": "L'utente è stato disattivato.",
+      "deleted": "{{name}} è stato eliminato. I file vengono rimossi in background.",
       "unlocked": "L'account è stato sbloccato.",
       "roleChanged": "Il ruolo è stato cambiato. L'utente è stato disconnesso ovunque."
     },
@@ -309,6 +310,7 @@
       "USER_ROLE_CHANGED": "Ruolo utente modificato",
       "USER_ACTIVATED": "Utente attivato",
       "USER_DEACTIVATED": "Utente disattivato",
+      "USER_DELETED": "Utente eliminato",
       "USER_EMAIL_CHANGE_REQUESTED": "Modifica email richiesta",
       "USER_EMAIL_CHANGE_CONFIRMED": "Modifica email confermata",
       "USER_PASSWORD_RESET_BY_ADMIN": "Password reimpostata da un amministratore",
@@ -359,6 +361,8 @@
       "RECEIVED_FILE_MOVED": "File ricevuto spostato nei file",
       "BRANDING_LOGO_CHANGED": "Logo modificato",
       "BRANDING_LOGO_RESET": "Logo reimpostato",
+      "BRANDING_COVER_CHANGED": "Immagine di copertina modificata",
+      "BRANDING_COVER_RESET": "Immagine di copertina rimossa",
       "PUBLIC_URL_CHANGED": "URL pubblico modificato",
       "BACKUP_SCHEDULE_CHANGED": "Pianificazione dei backup modificata",
       "BACKUP_CREATED": "Backup creato",
@@ -512,10 +516,10 @@
       },
       "deactivate": {
         "title": "Disattiva questo utente",
-        "description": "Disconnette l'utente ovunque e blocca l'accesso. File e condivisioni vengono conservati.",
+        "description": "Disconnette l'utente ovunque e blocca l'accesso. I file vengono conservati; condivisioni e link di ricezione restano chiusi finché l'account non viene riattivato.",
         "action": "Disattiva utente",
         "dialogTitle": "Disattivare {{name}}?",
-        "dialogDescription": "La persona viene disconnessa ovunque e non può accedere finché non riattivi l'account.",
+        "dialogDescription": "La persona viene disconnessa ovunque e non può accedere finché non riattivi l'account. I file vengono conservati; condivisioni e link di ricezione restano chiusi finché l'account non viene riattivato.",
         "confirm": "Disattiva"
       },
       "activate": {
@@ -530,6 +534,21 @@
         "dialogTitle": "Disconnettere {{name}} ovunque?",
         "dialogDescription": "Ogni sessione di questo utente termina subito e dovrà accedere di nuovo.",
         "confirm": "Disconnetti ovunque"
+      },
+      "delete": {
+        "title": "Elimina questo utente",
+        "action": "Elimina utente",
+        "description": "Elimina l'account con tutti i file, le condivisioni e i link di ricezione. L'operazione non può essere annullata.",
+        "ownAccount": "Non puoi eliminare il tuo account.",
+        "lastAdmin": "L'unico amministratore attivo non può essere eliminato.",
+        "dialogTitle": "Eliminare {{name}}?",
+        "dialogDescription": "L'operazione non può essere annullata. L'account, i suoi file e i suoi link vengono eliminati definitivamente. Vuoi continuare?",
+        "continue": "Continua",
+        "summary": "Verranno eliminati definitivamente:",
+        "folders": "Cartelle",
+        "pendingInvites": "Inviti in sospeso",
+        "withActive": "{{total}} (attivi: {{active}})",
+        "confirm": "Elimina definitivamente"
       }
     }
   },
@@ -548,7 +567,6 @@
       "title": "Generale",
       "description": "Nome dell'istanza, lingua predefinita e ciò che i visitatori vedono nel piè di pagina.",
       "appName": "Nome dell'istanza",
-      "appDescription": "Descrizione",
       "defaultLocale": "Lingua predefinita",
       "showVersion": "Mostra il numero di versione di Palmyra",
       "poweredByVisible": "Mostra «Powered by Palmyra»",
@@ -664,6 +682,37 @@
         "unreadable": "Impossibile leggere l'immagine. Il file potrebbe essere danneggiato; provane un altro.",
         "typeMismatch": "Il contenuto del file ({{detected}}) non corrisponde al suo tipo. Salvalo come PNG, JPEG o WebP e riprova.",
         "dimensions": "L'immagine misura {{width}} × {{height}} pixel. Ogni lato deve essere tra {{min}} e {{max}} pixel."
+      }
+    },
+    "seo": {
+      "title": "SEO e anteprima dei link",
+      "description": "Come appare il sito nei risultati di ricerca e quando se ne condividono i link.",
+      "pageTitle": "Titolo",
+      "pageTitleHint": "Se vuoto, viene usato il nome dell'istanza.",
+      "siteDescription": "Descrizione",
+      "verification": "Codice di verifica Google",
+      "verificationHint": "Facoltativo. Solo il codice del tag HTML di Search Console, non l'intero tag.",
+      "search": "Motori di ricerca",
+      "page": "Pagina",
+      "index": "Indicizza",
+      "follow": "Segui i link",
+      "home": "Pagina iniziale",
+      "shares": "Pagine di condivisione",
+      "closedNote": "Le condivisioni protette da password, i link di ricezione, le pagine di accesso e amministrazione e il contenuto dei file non sono mai aperti ai motori di ricerca.",
+      "shareWarning": "Chiunque può trovare le condivisioni senza password nei risultati di ricerca."
+    },
+    "cover": {
+      "title": "Immagine di copertina",
+      "description": "L'immagine mostrata quando si invia un link al sito o a una condivisione.",
+      "preview": "Immagine di copertina attuale",
+      "upload": "Carica copertina",
+      "uploadHint": "Va bene qualsiasi dimensione: l'immagine viene ritagliata a 1200 × 630 pixel e convertita.",
+      "reset": "Rimuovi copertina",
+      "uploaded": "Immagine di copertina aggiornata.",
+      "restored": "Immagine di copertina predefinita ripristinata.",
+      "resetDialog": {
+        "title": "Rimuovere l'immagine di copertina?",
+        "description": "L'immagine caricata viene rimossa e si torna a usare la copertina predefinita."
       }
     }
   },

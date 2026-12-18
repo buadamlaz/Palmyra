@@ -97,7 +97,7 @@ async fn manifest(State(state): State<AppState>, request: Request) -> Response {
         (
             "asset" = String,
             Path,
-            description = "logo | favicon"
+            description = "logo | favicon | cover"
         )
     ),
     responses(
@@ -106,6 +106,7 @@ async fn manifest(State(state): State<AppState>, request: Request) -> Response {
             description = "The effective branding asset bytes.",
             content(
                 (Vec<u8> = "image/png"),
+                (Vec<u8> = "image/jpeg"),
                 (Vec<u8> = "image/webp")
             )
         ),

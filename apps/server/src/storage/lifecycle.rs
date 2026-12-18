@@ -72,11 +72,12 @@ pub enum DeletionReason {
     QuotaRejected,
     BrandingReplaced,
     AvatarReplaced,
+    UserDeleted,
 }
 
 impl DeletionReason {
     #[cfg(test)]
-    pub const ALL: [Self; 10] = [
+    pub const ALL: [Self; 11] = [
         Self::FileDeleted,
         Self::FolderDeleted,
         Self::ReceivedDeleted,
@@ -87,6 +88,7 @@ impl DeletionReason {
         Self::QuotaRejected,
         Self::BrandingReplaced,
         Self::AvatarReplaced,
+        Self::UserDeleted,
     ];
 
     pub const fn as_str(self) -> &'static str {
@@ -101,6 +103,7 @@ impl DeletionReason {
             Self::QuotaRejected => "quota_rejected",
             Self::BrandingReplaced => "branding_replaced",
             Self::AvatarReplaced => "avatar_replaced",
+            Self::UserDeleted => "user_deleted",
         }
     }
 

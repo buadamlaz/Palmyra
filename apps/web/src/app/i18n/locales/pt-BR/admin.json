@@ -101,12 +101,13 @@
     },
     "deactivate": {
       "title": "Desativar {{name}}?",
-      "description": "A pessoa é desconectada de todos os lugares e não consegue entrar até você reativar a conta. Arquivos e compartilhamentos são mantidos.",
+      "description": "A pessoa é desconectada de todos os lugares e não consegue entrar até você reativar a conta. Os arquivos são mantidos; compartilhamentos e links de recebimento ficam fechados até a conta ser reativada.",
       "confirm": "Desativar"
     },
     "notice": {
       "activated": "O usuário foi reativado.",
       "deactivated": "O usuário foi desativado.",
+      "deleted": "{{name}} foi excluído. Os arquivos estão sendo removidos em segundo plano.",
       "unlocked": "A conta foi desbloqueada.",
       "roleChanged": "A função foi alterada. O usuário foi desconectado de todos os lugares."
     },
@@ -309,6 +310,7 @@
       "USER_ROLE_CHANGED": "Função do usuário alterada",
       "USER_ACTIVATED": "Usuário ativado",
       "USER_DEACTIVATED": "Usuário desativado",
+      "USER_DELETED": "Usuário excluído",
       "USER_EMAIL_CHANGE_REQUESTED": "Alteração de e-mail solicitada",
       "USER_EMAIL_CHANGE_CONFIRMED": "Alteração de e-mail confirmada",
       "USER_PASSWORD_RESET_BY_ADMIN": "Senha redefinida por um administrador",
@@ -359,6 +361,8 @@
       "RECEIVED_FILE_MOVED": "Arquivo recebido movido para os arquivos",
       "BRANDING_LOGO_CHANGED": "Logotipo alterado",
       "BRANDING_LOGO_RESET": "Logotipo redefinido",
+      "BRANDING_COVER_CHANGED": "Imagem de capa alterada",
+      "BRANDING_COVER_RESET": "Imagem de capa removida",
       "PUBLIC_URL_CHANGED": "URL pública alterada",
       "BACKUP_SCHEDULE_CHANGED": "Agendamento de backup alterado",
       "BACKUP_CREATED": "Backup criado",
@@ -512,10 +516,10 @@
       },
       "deactivate": {
         "title": "Desativar este usuário",
-        "description": "Desconecta o usuário de todos os lugares e bloqueia o acesso. Arquivos e compartilhamentos são mantidos.",
+        "description": "Desconecta o usuário de todos os lugares e bloqueia o acesso. Os arquivos são mantidos; compartilhamentos e links de recebimento ficam fechados até a conta ser reativada.",
         "action": "Desativar usuário",
         "dialogTitle": "Desativar {{name}}?",
-        "dialogDescription": "A pessoa é desconectada de todos os lugares e não consegue entrar até você reativar a conta.",
+        "dialogDescription": "A pessoa é desconectada de todos os lugares e não consegue entrar até você reativar a conta. Os arquivos são mantidos; compartilhamentos e links de recebimento ficam fechados até a conta ser reativada.",
         "confirm": "Desativar"
       },
       "activate": {
@@ -530,6 +534,21 @@
         "dialogTitle": "Desconectar {{name}} de todos os lugares?",
         "dialogDescription": "Todas as sessões deste usuário terminam imediatamente e ele precisará entrar novamente.",
         "confirm": "Desconectar de todos os lugares"
+      },
+      "delete": {
+        "title": "Excluir este usuário",
+        "action": "Excluir usuário",
+        "description": "Exclui a conta com todos os arquivos, compartilhamentos e links de recebimento. Não é possível desfazer.",
+        "ownAccount": "Você não pode excluir sua própria conta.",
+        "lastAdmin": "O único administrador ativo não pode ser excluído.",
+        "dialogTitle": "Excluir {{name}}?",
+        "dialogDescription": "Não é possível desfazer esta ação. A conta, seus arquivos e seus links são excluídos permanentemente. Deseja continuar?",
+        "continue": "Continuar",
+        "summary": "Os itens a seguir serão excluídos permanentemente:",
+        "folders": "Pastas",
+        "pendingInvites": "Convites pendentes",
+        "withActive": "{{total}} ({{active}} ativos)",
+        "confirm": "Excluir permanentemente"
       }
     }
   },
@@ -548,7 +567,6 @@
       "title": "Geral",
       "description": "Nome da instância, idioma padrão e o que os visitantes veem no rodapé.",
       "appName": "Nome da instância",
-      "appDescription": "Descrição",
       "defaultLocale": "Idioma padrão",
       "showVersion": "Mostrar o número da versão do Palmyra",
       "poweredByVisible": "Mostrar “Powered by Palmyra”",
@@ -664,6 +682,37 @@
         "unreadable": "Não foi possível ler a imagem. O arquivo pode estar corrompido; tente outro.",
         "typeMismatch": "O conteúdo do arquivo ({{detected}}) não corresponde ao tipo dele. Salve como PNG, JPEG ou WebP e tente novamente.",
         "dimensions": "A imagem tem {{width}} × {{height}} pixels. Cada lado deve ter entre {{min}} e {{max}} pixels."
+      }
+    },
+    "seo": {
+      "title": "SEO e prévia de links",
+      "description": "Como o site aparece nos resultados de busca e quando seus links são compartilhados.",
+      "pageTitle": "Título",
+      "pageTitleHint": "Se vazio, é usado o nome da instância.",
+      "siteDescription": "Descrição",
+      "verification": "Código de verificação do Google",
+      "verificationHint": "Opcional. Apenas o código da tag HTML do Search Console, não a tag inteira.",
+      "search": "Mecanismos de busca",
+      "page": "Página",
+      "index": "Indexar",
+      "follow": "Seguir links",
+      "home": "Página inicial",
+      "shares": "Páginas de compartilhamento",
+      "closedNote": "Compartilhamentos com senha, links de recebimento, páginas de login e administração e o conteúdo dos arquivos nunca ficam abertos aos mecanismos de busca.",
+      "shareWarning": "Qualquer pessoa pode encontrar compartilhamentos sem senha nos resultados de busca."
+    },
+    "cover": {
+      "title": "Imagem de capa",
+      "description": "A imagem exibida quando um link do site ou de um compartilhamento é enviado.",
+      "preview": "Imagem de capa atual",
+      "upload": "Enviar capa",
+      "uploadHint": "Qualquer tamanho serve: a imagem é cortada para 1200 × 630 pixels e convertida.",
+      "reset": "Remover capa",
+      "uploaded": "Imagem de capa atualizada.",
+      "restored": "Imagem de capa padrão restaurada.",
+      "resetDialog": {
+        "title": "Remover a imagem de capa?",
+        "description": "A imagem enviada é removida e a capa padrão volta a ser usada."
       }
     }
   },

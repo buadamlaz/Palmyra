@@ -274,7 +274,7 @@ async fn purge_deleted_links(
             else {
                 continue;
             };
-            match purge_one(pools, clock, owner, id).await {
+            match purge_link(pools, clock, owner, id).await {
                 Ok(true) => report.links_purged += 1,
                 Ok(false) => {}
                 Err(error) => {
@@ -297,7 +297,9 @@ async fn purge_deleted_links(
     }
 }
 
-async fn purge_one(
+/// Removes what a deleted link still holds, then the link itself unless
+/// transfer history refers to it.
+pub async fn purge_link(
     pools: &DbPools,
     clock: &dyn Clock,
     owner: UserId,

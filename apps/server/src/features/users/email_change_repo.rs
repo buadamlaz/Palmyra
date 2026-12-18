@@ -13,7 +13,7 @@ const SELECT_TARGET: &str = "SELECT u.id, u.username, u.first_name, u.last_name,
         COALESCE(p.locale, 'en-US') AS locale
       FROM users u
       LEFT JOIN user_preferences p ON p.user_id = u.id
-      WHERE u.id = ?1";
+      WHERE u.id = ?1 AND u.deletion_requested_at IS NULL";
 
 const HELD_BY_OTHER_USER: &str = "SELECT EXISTS(SELECT 1 FROM users
       WHERE id <> ?2 AND (email_normalized = ?1 OR pending_email_normalized = ?1))";

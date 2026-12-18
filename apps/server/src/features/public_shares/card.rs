@@ -8,17 +8,24 @@ use std::sync::Arc;
 
 use crate::domain::clock::Clock;
 use crate::domain::time::Timestamp;
-use crate::features::branding::model::BrandingAsset;
-use crate::features::branding::service::public_url;
 use crate::features::email::render::{LinkCardText, MailRenderer};
 use crate::features::settings::address::PublicAddress;
 use crate::features::settings::SettingsHandle;
 use crate::infra::db::DbPools;
-use crate::infra::http::shell::{CardSource, ShellCard};
 
 use super::error::PublicShareError;
 use super::model::normalize_alias;
 use super::repo;
+
+/// What a link card says about an open share.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ShareCard {
+    pub title: String,
+    pub description: String,
+    /// Absolute URL of the share page.
+    pub url: String,
+    pub password_protected: bool,
+}
 
 #[derive(Clone)]
 pub struct LinkCards {
@@ -43,7 +50,7 @@ impl LinkCards {
         }
     }
 
-    async fn lookup(&self, alias: &str) -> Result<Option<ShellCard>, PublicShareError> {
+    async fn lookup(&self, alias: &str) -> Result<Option<ShareCard>, PublicShareError> {
         let Some(alias) = normalize_alias(alias) else {
             return Ok(None);
         };
@@ -82,20 +89,16 @@ impl LinkCards {
             })?;
         let base = self.address.effective();
         let base = base.as_str().trim_end_matches('/');
-        Ok(Some(ShellCard {
-            site_name: settings.app_name().to_owned(),
+        Ok(Some(ShareCard {
             title: lines.title,
             description: lines.description,
             url: format!("{base}/s/{}", share.alias),
-            image: public_url(&settings.branding, BrandingAsset::Logo)
-                .map(|path| format!("{base}{path}")),
+            password_protected: share.password_hash.is_some(),
         }))
     }
-}
 
-#[async_trait::async_trait]
-impl CardSource for LinkCards {
-    async fn share_card(&self, alias: &str) -> Option<ShellCard> {
+    /// The card of a share that can be opened now; `None` for any other alias.
+    pub async fn share_card(&self, alias: &str) -> Option<ShareCard> {
         match self.lookup(alias).await {
             Ok(card) => card,
             Err(error) => {

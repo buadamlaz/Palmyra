@@ -100,6 +100,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/branding/cover": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["put_cover"];
+        post?: never;
+        delete: operations["delete_cover"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/branding/logo": {
         parameters: {
             query?: never;
@@ -356,6 +372,22 @@ export interface paths {
         patch: operations["patch_security"];
         trace?: never;
     };
+    "/api/v1/admin/settings/seo": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["get_seo"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch: operations["patch_seo"];
+        trace?: never;
+    };
     "/api/v1/admin/settings/smtp": {
         parameters: {
             query?: never;
@@ -430,7 +462,7 @@ export interface paths {
         get: operations["get_user"];
         put?: never;
         post?: never;
-        delete?: never;
+        delete: operations["delete_user"];
         options?: never;
         head?: never;
         patch: operations["update_user"];
@@ -462,6 +494,22 @@ export interface paths {
         get?: never;
         put?: never;
         post: operations["deactivate_user"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/users/{id}/deletion-impact": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["get_user_deletion_impact"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -2396,11 +2444,21 @@ export interface components {
             notify?: boolean | null;
         };
         /**
-         * @description The instance logo and favicon as administrators manage them. An uploaded
+         * @description The instance logo, favicon and link-card cover as administrators manage them. An uploaded
          *     logo is also the favicon, so both switch to `custom` together and back to
          *     `default` together.
          */
         AdminBranding: {
+            /**
+             * @description `custom` while an uploaded cover is active, `default` for the bundled
+             *     one. Link cards always show one of the two.
+             */
+            coverMode: components["schemas"]["BrandingAssetMode"];
+            /**
+             * @description The public cover URL, with `?v=` while an uploaded cover is active.
+             * @example /api/v1/public/branding/cover?v=3f2a9c0d1e4b5a6f
+             */
+            coverUrl: string;
             /** @description Follows `logoMode` after an upload or a reset. */
             faviconMode: components["schemas"]["BrandingAssetMode"];
             /**
@@ -2453,6 +2511,7 @@ export interface components {
             "public-links": components["schemas"]["PublicLinkSettings"];
             quotas: components["schemas"]["QuotaSettings"];
             security: components["schemas"]["SecuritySettings"];
+            seo: components["schemas"]["SeoSettings"];
             smtp: components["schemas"]["SmtpSettings"];
         };
         AdminUserCounts: {
@@ -3257,8 +3316,6 @@ export interface components {
             identifier: string;
         };
         GeneralPatch: {
-            /** @description Trimmed, at most 300 characters, no control characters. The empty string clears the description. */
-            appDescription?: string;
             /**
              * @description Trimmed, 1–100 characters, no control characters.
              * @example Palmyra
@@ -3275,8 +3332,6 @@ export interface components {
             showHomePage?: boolean;
         };
         GeneralSettings: {
-            /** @example Self-hosted file transfer */
-            appDescription: string;
             /** @example Palmyra */
             appName: string;
             /** @example en-US */
@@ -4621,6 +4676,43 @@ export interface components {
             trustedDevicesEnabled: boolean;
             twoFactorRequired: boolean;
         };
+        SeoPatch: {
+            /** @description Trimmed, at most 300 characters, no control characters. The empty string clears the description. */
+            description?: string;
+            homeFollow?: boolean;
+            homeIndex?: boolean;
+            shareFollow?: boolean;
+            shareIndex?: boolean;
+            /**
+             * @description Trimmed, 1–100 characters, no control characters; `null` or the empty
+             *     string returns to the server name.
+             */
+            title?: string | null;
+            /** @description Letters, digits, `-` and `_`, at most 100; `null` or the empty string removes it. */
+            verificationCode?: string | null;
+        };
+        SeoSettings: {
+            /**
+             * @description The site description search results and link cards show.
+             * @example Self-hosted file transfer
+             */
+            description: string;
+            /** @description Search engines may follow the links on the home page. */
+            homeFollow: boolean;
+            /** @description Search engines may list the home page. */
+            homeIndex: boolean;
+            /** @description Search engines may follow the links on those share pages. */
+            shareFollow: boolean;
+            /**
+             * @description Search engines may list open shares without a password. Every other
+             *     page, and the content of shared files, is always closed to them.
+             */
+            shareIndex: boolean;
+            /** @description The title of the public pages; `null` uses the server name. */
+            title: string | null;
+            /** @description The Google site verification code the home page carries. */
+            verificationCode: string | null;
+        };
         SessionItem: {
             absoluteExpiresAt: string;
             createdAt: string;
@@ -5240,6 +5332,45 @@ export interface components {
             usedBytes: number;
             usedBytesExact: boolean;
         };
+        /**
+         * @description Why a user cannot be deleted.
+         * @enum {string}
+         */
+        UserDeletionBlocker: "ownAccount" | "lastAdmin";
+        /** @description What deleting a user removes. */
+        UserDeletionImpact: {
+            /**
+             * Format: int64
+             * @description Receive links that take files now; none while the account is inactive.
+             */
+            activeReceiveLinks: number;
+            /**
+             * Format: int64
+             * @description Shares that open for visitors now; none while the account is inactive.
+             */
+            activeShares: number;
+            blocker: components["schemas"]["UserDeletionBlocker"] | null;
+            fileBytes: components["schemas"]["ByteCount"];
+            /**
+             * Format: int64
+             * @description Files in My Files.
+             */
+            files: number;
+            /** Format: int64 */
+            folders: number;
+            /**
+             * Format: int64
+             * @description Invitations the user sent that are still open; they stop working.
+             */
+            pendingInvites: number;
+            /** Format: int64 */
+            receiveLinks: number;
+            receivedBytes: components["schemas"]["ByteCount"];
+            /** Format: int64 */
+            receivedFiles: number;
+            /** Format: int64 */
+            shares: number;
+        };
         VerifyEmailRequest: {
             /** @description The opaque token from the e-mailed `/verify-email/{token}` link. */
             token: string;
@@ -5796,6 +5927,134 @@ export interface operations {
             };
             /** @description `NOT_FOUND`: no backup has this name. */
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description Rate limited. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+        };
+    };
+    put_cover: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description The raw bytes of the link-card cover, at most 1 MiB, with `Content-Type` `image/png`, `image/jpeg` or `image/webp`. The canvas must be exactly 1200×630 pixels; the web app crops and converts any picture to that size before it sends it. */
+        requestBody: {
+            content: {
+                "image/jpeg": number[];
+                "image/png": number[];
+                "image/webp": number[];
+            };
+        };
+        responses: {
+            /** @description The cover was replaced: in one transaction it becomes current, the previous object is tombstoned and `BRANDING_COVER_CHANGED` is recorded. `coverUrl` carries a new `?v=`. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminBranding"];
+                };
+            };
+            /** @description Authentication required. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description Administrator role required, or the CSRF proof or origin is missing or not allowed. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description `BRANDING_IMAGE_TOO_LARGE` (`details.maxBytes`) for an image over 1 MiB; a body over the 2 MiB request limit is `REQUEST_BODY_TOO_LARGE`. Nothing is stored. */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description `UNSUPPORTED_MEDIA_TYPE`: the `Content-Type` is not `image/png`, `image/jpeg` or `image/webp` (SVG included). */
+            415: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description `BRANDING_IMAGE_INVALID` (`details.reason`) when the bytes are not a readable image of the declared type, or `BRANDING_IMAGE_DIMENSIONS_INVALID` (`details.width`, `details.height`, `details.requiredWidth`, `details.requiredHeight`) when the canvas is not 1200×630. Nothing is stored. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description Rate limited. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+        };
+    };
+    delete_cover: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The bundled cover is in effect: the uploaded cover is tombstoned and `BRANDING_COVER_RESET` is recorded. Nothing is written or audited when the bundled cover was already in effect. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminBranding"];
+                };
+            };
+            /** @description Authentication required. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description Administrator role required, or the CSRF proof or origin is missing or not allowed. */
+            403: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -7555,6 +7814,132 @@ export interface operations {
             };
         };
     };
+    get_seo: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The current `seo` group: the title and description of the public pages and what search engines may do with them. The link-card cover is part of `branding`. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SeoSettings"];
+                };
+            };
+            /** @description Authentication required. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description Administrator role required. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description Rate limited. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+        };
+    };
+    patch_seo: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Any subset of the `seo` members. An absent member is left unchanged; `null` or `""` clears `title` and `verificationCode`. Every member is validated before anything is written; the changed members are then written and audited in one transaction and take effect on the next request. A member equal to its current value is not written and not audited. */
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SeoPatch"];
+            };
+        };
+        responses: {
+            /** @description The group after the change. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SeoSettings"];
+                };
+            };
+            /** @description The body is not parseable JSON. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description Authentication required. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description Administrator role required, or the CSRF proof or origin is missing or not allowed. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description The request is not JSON. */
+            415: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description `SETTING_UNKNOWN` for a member the group does not define, `SETTING_VALUE_INVALID` (`details.key`) for a wrong type or an invalid value, or `VALIDATION_ERROR` when the body is not an object. Nothing is written. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description Rate limited. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+        };
+    };
     get_smtp: {
         parameters: {
             query?: never;
@@ -8038,6 +8423,72 @@ export interface operations {
             };
         };
     };
+    delete_user: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description User UUIDv7 */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The user is deleted and cannot be restored. In one transaction every session, share, receive link and personal detail of the user is removed and the username and e-mail address can be used again; files are removed in the background. Audited as `USER_DELETED`. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Authentication required. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description Administrator role or recent authentication required, the CSRF proof or origin is missing or not allowed, or `FORBIDDEN` when the Admin targets their own account. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description `USER_NOT_FOUND`. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description `LAST_ADMIN_PROTECTED` when the target is the only active Admin; otherwise `PASSWORD_LOGIN_DISABLE_UNSAFE` (`details.blockers[]`) while password login is disabled and the change would leave no usable Administrator external login path. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description Rate limited. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+        };
+    };
     update_user: {
         parameters: {
             query?: never;
@@ -8209,7 +8660,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description The user in the shape of a `GET /api/v1/admin/users` row. In one transaction every session and trusted device of the user is revoked and every active identity link is suspended; no content is changed. Deactivating an inactive user succeeds without any side effect. */
+            /** @description The user in the shape of a `GET /api/v1/admin/users` row. In one transaction every session and trusted device of the user is revoked and every active identity link is suspended; no content is changed, but shares and receive links of the user stop opening until the account is activated again. Deactivating an inactive user succeeds without any side effect. */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -8247,6 +8698,65 @@ export interface operations {
             };
             /** @description `LAST_ADMIN_PROTECTED` when the target is the only active Admin; otherwise `PASSWORD_LOGIN_DISABLE_UNSAFE` (`details.blockers[]`) while password login is disabled and the change would leave no usable Administrator external login path. */
             409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description Rate limited. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+        };
+    };
+    get_user_deletion_impact: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description User UUIDv7 */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description What deleting the user removes: counts and sizes only, never names. `blocker` says why the user cannot be deleted, or is `null`. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UserDeletionImpact"];
+                };
+            };
+            /** @description Authentication required. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description Administrator role required. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description `USER_NOT_FOUND`. */
+            404: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -12925,7 +13435,7 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                /** @description logo | favicon */
+                /** @description logo | favicon | cover */
                 asset: string;
             };
             cookie?: never;
@@ -12939,6 +13449,7 @@ export interface operations {
                 };
                 content: {
                     "image/png": number[];
+                    "image/jpeg": number[];
                     "image/webp": number[];
                 };
             };

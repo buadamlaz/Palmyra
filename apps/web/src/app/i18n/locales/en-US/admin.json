@@ -101,12 +101,13 @@
     },
     "deactivate": {
       "title": "Deactivate {{name}}?",
-      "description": "They are signed out everywhere and can't sign in until you reactivate the account. Their files and shares are kept.",
+      "description": "They are signed out everywhere and can't sign in until you reactivate the account. Files are kept; shares and receive links stay closed until the account is reactivated.",
       "confirm": "Deactivate"
     },
     "notice": {
       "activated": "The user was reactivated.",
       "deactivated": "The user was deactivated.",
+      "deleted": "{{name}} was deleted. The files are being removed in the background.",
       "unlocked": "The account was unlocked.",
       "roleChanged": "The role was changed. The user was signed out everywhere."
     },
@@ -309,6 +310,7 @@
       "USER_ROLE_CHANGED": "User role changed",
       "USER_ACTIVATED": "User activated",
       "USER_DEACTIVATED": "User deactivated",
+      "USER_DELETED": "User deleted",
       "USER_EMAIL_CHANGE_REQUESTED": "Email change requested",
       "USER_EMAIL_CHANGE_CONFIRMED": "Email change confirmed",
       "USER_PASSWORD_RESET_BY_ADMIN": "Password reset by an admin",
@@ -359,6 +361,8 @@
       "RECEIVED_FILE_MOVED": "Received file moved to files",
       "BRANDING_LOGO_CHANGED": "Logo changed",
       "BRANDING_LOGO_RESET": "Logo reset",
+      "BRANDING_COVER_CHANGED": "Cover image changed",
+      "BRANDING_COVER_RESET": "Cover image removed",
       "PUBLIC_URL_CHANGED": "Public URL changed",
       "BACKUP_SCHEDULE_CHANGED": "Backup schedule changed",
       "BACKUP_CREATED": "Backup created",
@@ -511,10 +515,10 @@
       },
       "deactivate": {
         "title": "Deactivate this user",
-        "description": "Signs the user out everywhere and blocks sign-in. Files and shares are kept.",
+        "description": "Signs the user out everywhere and blocks sign-in. Files are kept; shares and receive links stay closed until the account is reactivated.",
         "action": "Deactivate user",
         "dialogTitle": "Deactivate {{name}}?",
-        "dialogDescription": "They are signed out everywhere and can't sign in until you reactivate the account.",
+        "dialogDescription": "They are signed out everywhere and can't sign in until you reactivate the account. Files are kept; shares and receive links stay closed until the account is reactivated.",
         "confirm": "Deactivate"
       },
       "activate": {
@@ -529,6 +533,21 @@
         "dialogTitle": "Sign {{name}} out everywhere?",
         "dialogDescription": "Every session of this user ends immediately and they must sign in again.",
         "confirm": "Sign out everywhere"
+      },
+      "delete": {
+        "title": "Delete this user",
+        "action": "Delete user",
+        "description": "Deletes the account with all its files, shares and receive links. This cannot be undone.",
+        "ownAccount": "You cannot delete your own account.",
+        "lastAdmin": "The only active administrator cannot be deleted.",
+        "dialogTitle": "Delete {{name}}?",
+        "dialogDescription": "This cannot be undone. The account, its files and its links are permanently deleted. Do you want to continue?",
+        "continue": "Continue",
+        "summary": "The following will be permanently deleted:",
+        "folders": "Folders",
+        "pendingInvites": "Open invitations",
+        "withActive": "{{total}} ({{active}} active)",
+        "confirm": "Delete permanently"
       }
     }
   },
@@ -547,7 +566,6 @@
       "title": "General",
       "description": "Instance name, default language and what visitors see in the footer.",
       "appName": "Instance name",
-      "appDescription": "Description",
       "defaultLocale": "Default language",
       "showVersion": "Show the Palmyra version number",
       "poweredByVisible": "Show “Powered by Palmyra”",
@@ -663,6 +681,37 @@
         "unreadable": "The image couldn't be read. The file may be damaged; try another one.",
         "typeMismatch": "The file's content ({{detected}}) doesn't match its type. Save it as PNG, JPEG or WebP and try again.",
         "dimensions": "The image is {{width}} × {{height}} pixels. Each side must be between {{min}} and {{max}} pixels."
+      }
+    },
+    "seo": {
+      "title": "SEO and link card",
+      "description": "How the site looks in search results and when its links are shared.",
+      "pageTitle": "Title",
+      "pageTitleHint": "When empty, the instance name is used.",
+      "siteDescription": "Description",
+      "verification": "Google verification code",
+      "verificationHint": "Optional. Only the code from the Search Console HTML tag, not the whole tag.",
+      "search": "Search engines",
+      "page": "Page",
+      "index": "List in search",
+      "follow": "Follow links",
+      "home": "Home page",
+      "shares": "Share pages",
+      "closedNote": "Password-protected shares, receive links, sign-in and admin pages and the content of files are never open to search engines.",
+      "shareWarning": "Anyone can find shares without a password in search results."
+    },
+    "cover": {
+      "title": "Cover image",
+      "description": "The picture shown when a link to the site or to a share is sent.",
+      "preview": "Current cover image",
+      "upload": "Upload cover",
+      "uploadHint": "Any size works: the image is cropped to 1200 × 630 pixels and converted.",
+      "reset": "Remove cover",
+      "uploaded": "Cover image updated.",
+      "restored": "Default cover image restored.",
+      "resetDialog": {
+        "title": "Remove the cover image?",
+        "description": "The uploaded image is removed and the default cover image is used again."
       }
     }
   },

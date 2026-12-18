@@ -101,12 +101,13 @@
     },
     "deactivate": {
       "title": "{{name}} devre dışı bırakılsın mı?",
-      "description": "Kişinin her yerdeki oturumu kapatılır ve hesap yeniden etkinleştirilene kadar oturum açamaz. Dosyaları ve paylaşımları korunur.",
+      "description": "Kişinin her yerdeki oturumu kapatılır ve hesap yeniden etkinleştirilene kadar oturum açamaz. Dosyalar korunur; paylaşımlar ve dosya alma linkleri hesap yeniden etkinleştirilene kadar kapalı kalır.",
       "confirm": "Devre dışı bırak"
     },
     "notice": {
       "activated": "Kullanıcı yeniden etkinleştirildi.",
       "deactivated": "Kullanıcı devre dışı bırakıldı.",
+      "deleted": "{{name}} silindi. Dosyaları arka planda kaldırılıyor.",
       "unlocked": "Hesabın kilidi açıldı.",
       "roleChanged": "Rol değiştirildi. Kullanıcının her yerdeki oturumu kapatıldı."
     },
@@ -309,6 +310,7 @@
       "USER_ROLE_CHANGED": "Kullanıcı rolü değiştirildi",
       "USER_ACTIVATED": "Kullanıcı etkinleştirildi",
       "USER_DEACTIVATED": "Kullanıcı devre dışı bırakıldı",
+      "USER_DELETED": "Kullanıcı silindi",
       "USER_EMAIL_CHANGE_REQUESTED": "E-posta değişikliği istendi",
       "USER_EMAIL_CHANGE_CONFIRMED": "E-posta değişikliği onaylandı",
       "USER_PASSWORD_RESET_BY_ADMIN": "Parola bir yönetici tarafından sıfırlandı",
@@ -359,6 +361,8 @@
       "RECEIVED_FILE_MOVED": "Alınan dosya dosyalara taşındı",
       "BRANDING_LOGO_CHANGED": "Logo değiştirildi",
       "BRANDING_LOGO_RESET": "Logo sıfırlandı",
+      "BRANDING_COVER_CHANGED": "Kapak görseli değiştirildi",
+      "BRANDING_COVER_RESET": "Kapak görseli kaldırıldı",
       "PUBLIC_URL_CHANGED": "Genel URL değiştirildi",
       "BACKUP_SCHEDULE_CHANGED": "Yedekleme zamanlaması değiştirildi",
       "BACKUP_CREATED": "Yedek oluşturuldu",
@@ -511,10 +515,10 @@
       },
       "deactivate": {
         "title": "Bu kullanıcıyı devre dışı bırak",
-        "description": "Kullanıcının her yerdeki oturumunu kapatır ve oturum açmayı engeller. Dosyalar ve paylaşımlar korunur.",
+        "description": "Kullanıcının her yerdeki oturumunu kapatır ve oturum açmayı engeller. Dosyalar korunur; paylaşımlar ve dosya alma linkleri hesap yeniden etkinleştirilene kadar kapalı kalır.",
         "action": "Kullanıcıyı devre dışı bırak",
         "dialogTitle": "{{name}} devre dışı bırakılsın mı?",
-        "dialogDescription": "Kişinin her yerdeki oturumu kapatılır ve hesap yeniden etkinleştirilene kadar oturum açamaz.",
+        "dialogDescription": "Kişinin her yerdeki oturumu kapatılır ve hesap yeniden etkinleştirilene kadar oturum açamaz. Dosyalar korunur; paylaşımlar ve dosya alma linkleri hesap yeniden etkinleştirilene kadar kapalı kalır.",
         "confirm": "Devre dışı bırak"
       },
       "activate": {
@@ -529,6 +533,21 @@
         "dialogTitle": "{{name}} için tüm oturumlar kapatılsın mı?",
         "dialogDescription": "Bu kullanıcının tüm oturumları hemen sona erer ve yeniden oturum açması gerekir.",
         "confirm": "Tüm oturumları kapat"
+      },
+      "delete": {
+        "title": "Bu kullanıcıyı sil",
+        "action": "Kullanıcıyı sil",
+        "description": "Hesabı tüm dosyaları, paylaşımları ve dosya alma linkleriyle birlikte siler. Geri alınamaz.",
+        "ownAccount": "Kendi hesabınızı silemezsiniz.",
+        "lastAdmin": "Tek etkin yönetici silinemez.",
+        "dialogTitle": "{{name}} silinsin mi?",
+        "dialogDescription": "Bu işlemin geri dönüşü yoktur. Hesap, dosyalar ve linkler kalıcı olarak silinir. Devam etmek istiyor musunuz?",
+        "continue": "Devam et",
+        "summary": "Aşağıdakiler kalıcı olarak silinecek:",
+        "folders": "Klasörler",
+        "pendingInvites": "Bekleyen davetler",
+        "withActive": "{{total}} ({{active}} etkin)",
+        "confirm": "Kalıcı olarak sil"
       }
     }
   },
@@ -547,7 +566,6 @@
       "title": "Genel",
       "description": "Sunucu adı, varsayılan dil ve ziyaretçilerin alt bilgide gördükleri.",
       "appName": "Sunucu adı",
-      "appDescription": "Açıklama",
       "defaultLocale": "Varsayılan dil",
       "showVersion": "Palmyra sürüm numarasını göster",
       "poweredByVisible": "“Powered by Palmyra” ibaresini göster",
@@ -663,6 +681,37 @@
         "unreadable": "Görsel okunamadı. Dosya bozuk olabilir; başka bir dosya deneyin.",
         "typeMismatch": "Dosyanın içeriği ({{detected}}) türüyle uyuşmuyor. PNG, JPEG veya WebP olarak kaydedip yeniden deneyin.",
         "dimensions": "Görsel {{width}} × {{height}} piksel. Her kenar {{min}} ile {{max}} piksel arasında olmalı."
+      }
+    },
+    "seo": {
+      "title": "SEO ve paylaşım kartı",
+      "description": "Sitenin arama sonuçlarında ve linki paylaşıldığında nasıl görüneceği.",
+      "pageTitle": "Başlık",
+      "pageTitleHint": "Boş bırakılırsa sunucu adı kullanılır.",
+      "siteDescription": "Açıklama",
+      "verification": "Google doğrulama kodu",
+      "verificationHint": "İsteğe bağlı. Search Console'un verdiği HTML etiketinin tamamını değil, yalnızca kodu yazın.",
+      "search": "Arama motorları",
+      "page": "Sayfa",
+      "index": "Dizine ekle",
+      "follow": "Linkleri izle",
+      "home": "Ana sayfa",
+      "shares": "Paylaşım sayfaları",
+      "closedNote": "Şifreli paylaşımlar, dosya alma linkleri, giriş ve yönetim sayfaları ile dosyaların içeriği hiçbir zaman aramalara açılmaz.",
+      "shareWarning": "Şifresiz paylaşımları herkes arama sonuçlarında bulabilir."
+    },
+    "cover": {
+      "title": "Kapak görseli",
+      "description": "Sitenin veya bir paylaşımın linki gönderildiğinde görünen görsel.",
+      "preview": "Geçerli kapak görseli",
+      "upload": "Kapak yükle",
+      "uploadHint": "Her boyutta görsel yükleyebilirsiniz: 1200 × 630 piksele kırpılır ve dönüştürülür.",
+      "reset": "Kapağı kaldır",
+      "uploaded": "Kapak görseli güncellendi.",
+      "restored": "Varsayılan kapak görseli geri yüklendi.",
+      "resetDialog": {
+        "title": "Kapak görseli kaldırılsın mı?",
+        "description": "Yüklenen görsel kaldırılır ve yeniden varsayılan kapak görseli kullanılır."
       }
     }
   },

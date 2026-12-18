@@ -1,6 +1,7 @@
 //! Shares that expired with "delete files on expiry" on: their files and
 //! folders leave My Files. An item that another share still offers (one that
-//! has not expired) is kept. Run by the transfer reaper.
+//! has not expired) is kept. While the owner's account is deactivated nothing
+//! is deleted; that waits for a reactivation. Run by the transfer reaper.
 
 use sqlx::sqlite::SqliteRow;
 use sqlx::Row;
@@ -25,6 +26,7 @@ const SHARES_PER_PASS: i64 = 50;
 pub(crate) const DUE: &str = "SELECT id, owner_id FROM shares
      WHERE delete_on_expiry = 1 AND expiry_cleaned_at IS NULL
        AND expires_at IS NOT NULL AND expires_at <= ?1
+       AND EXISTS (SELECT 1 FROM users u WHERE u.id = shares.owner_id AND u.is_active = 1)
      ORDER BY expires_at, id
      LIMIT ?2";
 

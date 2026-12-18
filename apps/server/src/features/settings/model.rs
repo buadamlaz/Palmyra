@@ -80,6 +80,12 @@ pub enum Slot {
     PoweredByVisible,
     EmailLogoEnabled,
     HomePageEnabled,
+    SeoTitle,
+    SeoHomeIndex,
+    SeoHomeFollow,
+    SeoShareIndex,
+    SeoShareFollow,
+    SeoVerificationCode,
     PublicUrl,
     AllowedIps,
     LanHostnames,
@@ -87,6 +93,7 @@ pub enum Slot {
     LogoMode,
     FaviconMode,
     LogoVersion,
+    CoverVersion,
     SmtpEnabled,
     SmtpHost,
     SmtpPort,
@@ -135,7 +142,10 @@ impl Slot {
                 | Self::SmtpFromName
                 | Self::SmtpFromEmail
                 | Self::LogoVersion
+                | Self::CoverVersion
                 | Self::PublicUrl
+                | Self::SeoTitle
+                | Self::SeoVerificationCode
         )
     }
 }
@@ -168,6 +178,17 @@ pub const SETTINGS_REGISTRY: &[SettingSpec] = &[
     spec!("powered_by_visible", General, Boolean, PoweredByVisible),
     spec!("email_logo_enabled", General, Boolean, EmailLogoEnabled),
     spec!("home_page_enabled", General, Boolean, HomePageEnabled),
+    spec!("seo_title", General, String, SeoTitle),
+    spec!("seo_home_index", General, Boolean, SeoHomeIndex),
+    spec!("seo_home_follow", General, Boolean, SeoHomeFollow),
+    spec!("seo_share_index", General, Boolean, SeoShareIndex),
+    spec!("seo_share_follow", General, Boolean, SeoShareFollow),
+    spec!(
+        "seo_verification_code",
+        General,
+        String,
+        SeoVerificationCode
+    ),
     spec!("public_url", General, String, PublicUrl),
     spec!("allowed_ips", General, Json, AllowedIps),
     spec!("lan_hostnames", General, Json, LanHostnames),
@@ -175,6 +196,7 @@ pub const SETTINGS_REGISTRY: &[SettingSpec] = &[
     spec!("logo_mode", Branding, String, LogoMode),
     spec!("favicon_mode", Branding, String, FaviconMode),
     spec!("logo_version", Branding, String, LogoVersion),
+    spec!("cover_version", Branding, String, CoverVersion),
     spec!("smtp_enabled", Smtp, Boolean, SmtpEnabled),
     spec!("smtp_host", Smtp, String, SmtpHost),
     spec!("smtp_port", Smtp, Integer, SmtpPort),
@@ -387,6 +409,33 @@ pub struct BrandingSettings {
     pub favicon_mode: AssetMode,
     /// Digest prefix of the uploaded logo; `None` while no upload is active.
     pub logo_version: Option<String>,
+    /// Digest prefix of the uploaded link-card cover; `None` is the bundled one.
+    pub cover_version: Option<String>,
+}
+
+impl BrandingSettings {
+    /// The cover is either the uploaded one or the bundled one, never off.
+    pub const fn cover_mode(&self) -> AssetMode {
+        if self.cover_version.is_some() {
+            AssetMode::Custom
+        } else {
+            AssetMode::Default
+        }
+    }
+}
+
+/// What search engines may do with the public pages, and how they are titled.
+#[derive(Debug)]
+pub struct SeoSettings {
+    /// The page title; `None` uses the server name.
+    pub title: Option<String>,
+    pub home_index: bool,
+    pub home_follow: bool,
+    /// Open shares only: every other link page is closed to search engines.
+    pub share_index: bool,
+    pub share_follow: bool,
+    /// The Google site verification code of the home page.
+    pub verification_code: Option<String>,
 }
 
 #[derive(Debug, Clone)]
@@ -486,6 +535,7 @@ impl DocumentedDefaults {
 #[derive(Debug)]
 pub struct AppSettings {
     pub general: GeneralSettings,
+    pub seo: SeoSettings,
     pub branding: BrandingSettings,
     pub smtp: SmtpSettings,
     pub security: SecuritySettings,
@@ -512,11 +562,20 @@ impl AppSettings {
                 allowed_ips: Vec::new(),
                 lan_hostnames: Vec::new(),
             },
+            seo: SeoSettings {
+                title: None,
+                home_index: true,
+                home_follow: true,
+                share_index: false,
+                share_follow: false,
+                verification_code: None,
+            },
             branding: BrandingSettings {
                 primary_color: "#22812a".to_owned(),
                 logo_mode: AssetMode::Default,
                 favicon_mode: AssetMode::Default,
                 logo_version: None,
+                cover_version: None,
             },
             smtp: SmtpSettings {
                 enabled: false,
@@ -622,6 +681,24 @@ pub fn apply_value(
         Slot::HomePageEnabled => {
             settings.general.home_page_enabled = value.as_bool().ok_or_else(malformed)?;
         }
+        Slot::SeoTitle => {
+            settings.seo.title = optional_string(value).ok_or_else(malformed)?;
+        }
+        Slot::SeoHomeIndex => {
+            settings.seo.home_index = value.as_bool().ok_or_else(malformed)?;
+        }
+        Slot::SeoHomeFollow => {
+            settings.seo.home_follow = value.as_bool().ok_or_else(malformed)?;
+        }
+        Slot::SeoShareIndex => {
+            settings.seo.share_index = value.as_bool().ok_or_else(malformed)?;
+        }
+        Slot::SeoShareFollow => {
+            settings.seo.share_follow = value.as_bool().ok_or_else(malformed)?;
+        }
+        Slot::SeoVerificationCode => {
+            settings.seo.verification_code = optional_string(value).ok_or_else(malformed)?;
+        }
         Slot::PublicUrl => {
             settings.general.public_url = optional_string(value)
                 .and_then(|stored| match stored {
@@ -651,6 +728,11 @@ pub fn apply_value(
         }
         Slot::LogoVersion => {
             settings.branding.logo_version = optional_string(value)
+                .filter(|version| version.as_deref().is_none_or(is_asset_version))
+                .ok_or_else(malformed)?;
+        }
+        Slot::CoverVersion => {
+            settings.branding.cover_version = optional_string(value)
                 .filter(|version| version.as_deref().is_none_or(is_asset_version))
                 .ok_or_else(malformed)?;
         }

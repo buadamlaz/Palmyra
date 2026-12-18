@@ -1,7 +1,7 @@
 import type { QueryKey } from "@tanstack/react-query";
 
 export type AdminSettingsGroup =
-  "general" | "security" | "quotas" | "public-links" | "smtp" | "network";
+  "general" | "security" | "quotas" | "public-links" | "smtp" | "network" | "seo";
 
 export type ListParams = Readonly<Record<string, string | number | null>>;
 
@@ -29,6 +29,7 @@ export const qk = {
     userAll: () => ["admin", "user"] as const,
     user: (id: string) => ["admin", "user", id] as const,
     userSessions: (id: string) => ["admin", "user", id, "sessions"] as const,
+    userDeletion: (id: string) => ["admin", "user", id, "deletion-impact"] as const,
     invitesAll: () => ["admin", "invites"] as const,
     invites: (params: ListParams) => ["admin", "invites", params] as const,
     audit: (params: ListParams) => ["admin", "audit", params] as const,

@@ -9,7 +9,7 @@ use crate::domain::role::Role;
 use crate::domain::secret::Secret;
 use crate::domain::time::{InvalidTimestamp, Timestamp};
 use crate::features::audit::actions::{
-    self, QuotaOverrideChangedFacts, UserCreatedFacts, UserDeactivatedFacts,
+    self, QuotaOverrideChangedFacts, UserCreatedFacts, UserDeactivatedFacts, UserDeletedFacts,
     UserPasswordResetByAdminFacts, UserRoleChangedFacts,
 };
 use crate::features::audit::error::AuditError;
@@ -53,6 +53,7 @@ use super::admin_model::{
     UserStatus,
 };
 use super::admin_repo::{self as repo, SearchPrefix, UserFilter};
+use super::deletion::{self, UserDeletionBlocker, UserDeletionError, UserDeletionImpact};
 use super::error::UserError;
 use super::lifecycle;
 use super::model::{NewUser, QuotaOverride, User, UserId};
@@ -63,6 +64,8 @@ pub const CREATE_TRANSACTION: &str = "users.admin_create";
 pub const UPDATE_TRANSACTION: &str = "users.admin_update";
 pub const ROLE_TRANSACTION: &str = "users.admin_role";
 pub const DEACTIVATE_TRANSACTION: &str = "users.admin_deactivate";
+pub const DELETE_TRANSACTION: &str = "users.admin_delete";
+pub const DELETION_IMPACT_TRANSACTION: &str = "users.admin_deletion_impact";
 pub const ACTIVATE_TRANSACTION: &str = "users.admin_activate";
 pub const PASSWORD_RESET_TRANSACTION: &str = "users.admin_password_reset";
 pub const UNLOCK_TRANSACTION: &str = "users.admin_unlock";
@@ -88,6 +91,8 @@ pub enum AdminUserError {
     HashTask,
     NoLocalAuth,
     PasswordLoginDisabled,
+    OwnAccount,
+    Deletion(UserDeletionError),
     User(UserError),
     SsoGuard(SsoGuardError),
     Login(LoginError),
@@ -102,13 +107,15 @@ pub enum AdminUserError {
 }
 
 impl AdminUserError {
-    pub const fn kind(&self) -> &'static str {
+    pub fn kind(&self) -> &'static str {
         match self {
             Self::NotFound => "admin_user_not_found",
             Self::Invalid { .. } => "admin_user_invalid",
             Self::HashTask => "admin_user_hash_task_failed",
             Self::NoLocalAuth => "admin_user_no_local_auth",
             Self::PasswordLoginDisabled => "admin_user_password_login_disabled",
+            Self::OwnAccount => "admin_user_own_account",
+            Self::Deletion(error) => error.kind(),
             Self::User(error) => error.kind(),
             Self::SsoGuard(error) => error.kind(),
             Self::Login(error) => error.kind(),
@@ -133,6 +140,7 @@ impl AdminUserError {
             }
             Self::NoLocalAuth => ApiError::new(ErrorCode::UserHasNoLocalAuth),
             Self::PasswordLoginDisabled => ApiError::new(ErrorCode::AuthPasswordLoginDisabled),
+            Self::OwnAccount => ApiError::new(ErrorCode::Forbidden),
             Self::SsoGuard(error) => error.api_error(),
             Self::Login(error) => error.api_error(),
             Self::ResetLinks(error) => error.api_error(),
@@ -145,13 +153,19 @@ impl AdminUserError {
             }
             Self::Idempotency(error) => ApiError::new(error.api_code()),
             Self::User(UserError::Db(error))
+            | Self::Deletion(
+                UserDeletionError::Db(error) | UserDeletionError::User(UserError::Db(error)),
+            )
             | Self::Db(error)
             | Self::Audit(AuditError::Db(error)) => ApiError::new(error.api_code()),
             Self::Session(error) => error.api_error(),
             Self::TrustedDevice(error) => error.api_error(),
-            Self::HashTask | Self::User(_) | Self::Audit(_) | Self::Crypto(_) | Self::Time(_) => {
-                ApiError::internal()
-            }
+            Self::HashTask
+            | Self::Deletion(_)
+            | Self::User(_)
+            | Self::Audit(_)
+            | Self::Crypto(_)
+            | Self::Time(_) => ApiError::internal(),
         }
     }
 }
@@ -166,6 +180,8 @@ impl fmt::Display for AdminUserError {
             Self::HashTask => f.write_str("the password hashing task did not complete"),
             Self::NoLocalAuth => f.write_str("the user has no local password"),
             Self::PasswordLoginDisabled => f.write_str("password login is disabled"),
+            Self::OwnAccount => f.write_str("administrators cannot delete their own account"),
+            Self::Deletion(error) => write!(f, "admin {error}"),
             Self::User(error) => write!(f, "admin user operation failed: {error}"),
             Self::SsoGuard(error) => write!(f, "{error}"),
             Self::Login(error) => write!(f, "admin user lockout operation failed: {error}"),
@@ -190,6 +206,12 @@ impl std::error::Error for AdminUserError {}
 impl From<UserError> for AdminUserError {
     fn from(error: UserError) -> Self {
         Self::User(error)
+    }
+}
+
+impl From<UserDeletionError> for AdminUserError {
+    fn from(error: UserDeletionError) -> Self {
+        Self::Deletion(error)
     }
 }
 
@@ -558,6 +580,76 @@ impl AdminUserService {
             })
             .await?;
         self.item(id).await
+    }
+
+    /// What deleting the user would remove, and whether it is allowed.
+    pub async fn deletion_impact(
+        &self,
+        admin: &AuthenticatedPrincipal,
+        id: UserId,
+    ) -> Result<UserDeletionImpact, AdminUserError> {
+        let now = Timestamp::try_from(self.clock.now())?;
+        self.pools
+            .write_tx(
+                self.clock.as_ref(),
+                DELETION_IMPACT_TRANSACTION,
+                async |tx| {
+                    let mut impact = deletion::impact(tx.executor(), id, now)
+                        .await?
+                        .ok_or(AdminUserError::NotFound)?;
+                    impact.blocker = if id == admin.user_id {
+                        Some(UserDeletionBlocker::OwnAccount)
+                    } else {
+                        match assert_active_admin_remains(tx, id).await {
+                            Ok(()) => None,
+                            Err(UserError::LastAdminProtected) => {
+                                Some(UserDeletionBlocker::LastAdmin)
+                            }
+                            Err(error) => return Err(error.into()),
+                        }
+                    };
+                    Ok(impact)
+                },
+            )
+            .await
+    }
+
+    /// Closes the account for good. Its files are removed in the background.
+    pub async fn delete(
+        &self,
+        admin: &AuthenticatedPrincipal,
+        id: UserId,
+        client: &ClientMetadata,
+    ) -> Result<(), AdminUserError> {
+        if id == admin.user_id {
+            return Err(AdminUserError::OwnAccount);
+        }
+        self.pools
+            .write_tx(self.clock.as_ref(), DELETE_TRANSACTION, async |tx| {
+                let at = Timestamp::try_from(self.clock.now())?;
+                let user = users::find_by_id_in_tx(tx, id)
+                    .await?
+                    .ok_or(AdminUserError::NotFound)?;
+                assert_active_admin_remains(tx, id).await?;
+                assert_safe_sso_after_change(tx, Projection::removing_admin(id)).await?;
+                let removed = deletion::impact(tx.executor(), id, at)
+                    .await?
+                    .ok_or(AdminUserError::NotFound)?;
+                self.sessions
+                    .revoke_all_in_tx(tx, id, RevokedReason::Deleted)
+                    .await?;
+                trusted_devices::revoke_all_in_tx(tx, id, at).await?;
+                deletion::close_account(tx, self.clock.as_ref(), id, admin.user_id, at).await?;
+                let spec = actions::user_deleted(UserDeletedFacts {
+                    files: removed.files,
+                    received_files: removed.received_files,
+                    shares: removed.shares,
+                    receive_links: removed.receive_links,
+                });
+                self.record_lifecycle(tx, spec, admin, &user, at, client)
+                    .await
+            })
+            .await
     }
 
     pub async fn activate(

@@ -101,12 +101,13 @@
     },
     "deactivate": {
       "title": "Nonaktifkan {{name}}?",
-      "description": "Orang ini dikeluarkan dari semua tempat dan tidak dapat masuk sampai Anda mengaktifkan akun kembali. File dan tautan berbagi tetap tersimpan.",
+      "description": "Orang ini dikeluarkan dari semua tempat dan tidak dapat masuk sampai Anda mengaktifkan akun kembali. File tetap tersimpan; tautan berbagi dan tautan penerimaan tetap tertutup sampai akun diaktifkan kembali.",
       "confirm": "Nonaktifkan"
     },
     "notice": {
       "activated": "Pengguna diaktifkan kembali.",
       "deactivated": "Pengguna dinonaktifkan.",
+      "deleted": "{{name}} telah dihapus. File sedang dihapus di latar belakang.",
       "unlocked": "Kunci akun dibuka.",
       "roleChanged": "Peran diubah. Pengguna dikeluarkan dari semua tempat."
     },
@@ -309,6 +310,7 @@
       "USER_ROLE_CHANGED": "Peran pengguna diubah",
       "USER_ACTIVATED": "Pengguna diaktifkan",
       "USER_DEACTIVATED": "Pengguna dinonaktifkan",
+      "USER_DELETED": "Pengguna dihapus",
       "USER_EMAIL_CHANGE_REQUESTED": "Perubahan email diminta",
       "USER_EMAIL_CHANGE_CONFIRMED": "Perubahan email dikonfirmasi",
       "USER_PASSWORD_RESET_BY_ADMIN": "Kata sandi direset oleh admin",
@@ -359,6 +361,8 @@
       "RECEIVED_FILE_MOVED": "File yang diterima dipindahkan ke file",
       "BRANDING_LOGO_CHANGED": "Logo diubah",
       "BRANDING_LOGO_RESET": "Logo direset",
+      "BRANDING_COVER_CHANGED": "Gambar sampul diubah",
+      "BRANDING_COVER_RESET": "Gambar sampul dihapus",
       "PUBLIC_URL_CHANGED": "URL publik diubah",
       "BACKUP_SCHEDULE_CHANGED": "Jadwal cadangan diubah",
       "BACKUP_CREATED": "Cadangan dibuat",
@@ -510,10 +514,10 @@
       },
       "deactivate": {
         "title": "Nonaktifkan pengguna ini",
-        "description": "Mengeluarkan pengguna dari semua tempat dan memblokir masuk. File dan tautan berbagi tetap tersimpan.",
+        "description": "Mengeluarkan pengguna dari semua tempat dan memblokir masuk. File tetap tersimpan; tautan berbagi dan tautan penerimaan tetap tertutup sampai akun diaktifkan kembali.",
         "action": "Nonaktifkan pengguna",
         "dialogTitle": "Nonaktifkan {{name}}?",
-        "dialogDescription": "Orang ini dikeluarkan dari semua tempat dan tidak dapat masuk sampai Anda mengaktifkan akun kembali.",
+        "dialogDescription": "Orang ini dikeluarkan dari semua tempat dan tidak dapat masuk sampai Anda mengaktifkan akun kembali. File tetap tersimpan; tautan berbagi dan tautan penerimaan tetap tertutup sampai akun diaktifkan kembali.",
         "confirm": "Nonaktifkan"
       },
       "activate": {
@@ -528,6 +532,21 @@
         "dialogTitle": "Keluarkan {{name}} dari mana saja?",
         "dialogDescription": "Setiap sesi pengguna ini berakhir seketika dan ia harus masuk lagi.",
         "confirm": "Keluarkan dari mana saja"
+      },
+      "delete": {
+        "title": "Hapus pengguna ini",
+        "action": "Hapus pengguna",
+        "description": "Menghapus akun beserta semua file, tautan berbagi, dan tautan penerimaannya. Tidak dapat dibatalkan.",
+        "ownAccount": "Anda tidak dapat menghapus akun Anda sendiri.",
+        "lastAdmin": "Satu-satunya administrator aktif tidak dapat dihapus.",
+        "dialogTitle": "Hapus {{name}}?",
+        "dialogDescription": "Tindakan ini tidak dapat dibatalkan. Akun, file, dan tautannya dihapus secara permanen. Lanjutkan?",
+        "continue": "Lanjutkan",
+        "summary": "Berikut ini akan dihapus secara permanen:",
+        "folders": "Folder",
+        "pendingInvites": "Undangan tertunda",
+        "withActive": "{{total}} ({{active}} aktif)",
+        "confirm": "Hapus permanen"
       }
     }
   },
@@ -546,7 +565,6 @@
       "title": "Umum",
       "description": "Nama instans, bahasa default, dan apa yang dilihat pengunjung di footer.",
       "appName": "Nama instans",
-      "appDescription": "Deskripsi",
       "defaultLocale": "Bahasa default",
       "showVersion": "Tampilkan nomor versi Palmyra",
       "poweredByVisible": "Tampilkan “Powered by Palmyra”",
@@ -662,6 +680,37 @@
         "unreadable": "Gambar tidak dapat dibaca. File mungkin rusak; coba file lain.",
         "typeMismatch": "Isi file ({{detected}}) tidak sesuai dengan jenisnya. Simpan sebagai PNG, JPEG, atau WebP lalu coba lagi.",
         "dimensions": "Ukuran gambar {{width}} × {{height}} piksel. Setiap sisi harus antara {{min}} dan {{max}} piksel."
+      }
+    },
+    "seo": {
+      "title": "SEO dan kartu tautan",
+      "description": "Tampilan situs di hasil pencarian dan saat tautannya dibagikan.",
+      "pageTitle": "Judul",
+      "pageTitleHint": "Jika kosong, nama server digunakan.",
+      "siteDescription": "Deskripsi",
+      "verification": "Kode verifikasi Google",
+      "verificationHint": "Opsional. Hanya kode dari tag HTML Search Console, bukan seluruh tag.",
+      "search": "Mesin pencari",
+      "page": "Halaman",
+      "index": "Tampilkan di pencarian",
+      "follow": "Ikuti tautan",
+      "home": "Halaman utama",
+      "shares": "Halaman berbagi",
+      "closedNote": "Berbagi dengan kata sandi, tautan penerimaan, halaman masuk dan admin, serta isi file tidak pernah terbuka untuk mesin pencari.",
+      "shareWarning": "Siapa pun dapat menemukan berbagi tanpa kata sandi di hasil pencarian."
+    },
+    "cover": {
+      "title": "Gambar sampul",
+      "description": "Gambar yang tampil saat tautan situs atau tautan berbagi dikirim.",
+      "preview": "Gambar sampul saat ini",
+      "upload": "Unggah sampul",
+      "uploadHint": "Ukuran apa pun bisa: gambar dipotong menjadi 1200 × 630 piksel dan dikonversi.",
+      "reset": "Hapus sampul",
+      "uploaded": "Gambar sampul diperbarui.",
+      "restored": "Gambar sampul bawaan dipulihkan.",
+      "resetDialog": {
+        "title": "Hapus gambar sampul?",
+        "description": "Gambar yang diunggah dihapus dan sampul bawaan digunakan lagi."
       }
     }
   },

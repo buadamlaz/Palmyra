@@ -400,7 +400,7 @@ async fn it_startup_listener_serves_application_stack() {
     let server = Server::start(listener, router, &readiness).unwrap();
     assert!(readiness.is_ready());
 
-    let (head, _) = get(server.address(), "/no/such/route").await;
+    let (head, _) = get(server.address(), "/no/such/file.js").await;
     assert!(head.starts_with("http/1.1 404"), "{head}");
     assert!(head.contains("content-security-policy:"), "{head}");
     assert!(head.contains("x-content-type-options: nosniff"), "{head}");

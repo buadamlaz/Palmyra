@@ -11,6 +11,9 @@ type AdminSettings = components["schemas"]["AdminSettings"];
 export const LOGO_ROUTE = "/admin/branding/logo";
 /** Where the effective logo is served, for the preview before the branding state is known. */
 export const LOGO_PREVIEW_URL = "/api/v1/public/branding/logo";
+/** The link-card picture. */
+export const COVER_ROUTE = "/admin/branding/cover";
+export const COVER_PREVIEW_URL = "/api/v1/public/branding/cover";
 export const LOGO_MEDIA_TYPES = ["image/png", "image/jpeg", "image/webp"] as const;
 export const LOGO_MAX_BYTES = 1024 * 1024;
 /** The server's canvas bounds: each side from 16 to 2048 pixels. */
@@ -69,7 +72,7 @@ export async function readImageSize(
  * beside the logo do not ask for the same values again. SMTP stays out: its
  * cache is kept only while its form is open.
  */
-const SEEDED_GROUPS = ["general", "network", "security", "quotas", "public-links"] as const;
+const SEEDED_GROUPS = ["general", "seo", "network", "security", "quotas", "public-links"] as const;
 
 function seedGroups(client: QueryClient, all: Partial<AdminSettings>) {
   for (const group of SEEDED_GROUPS) {
@@ -101,24 +104,29 @@ function refreshBranding(client: QueryClient, branding: AdminBranding) {
   return client.invalidateQueries({ queryKey: qk.bootstrap(), exact: true });
 }
 
-export function useUploadLogo() {
+function useUploadPicture(name: "logo" | "cover", route: typeof LOGO_ROUTE | typeof COVER_ROUTE) {
   const client = useQueryClient();
   return useMutation({
-    mutationKey: ["admin", "branding", "logo", "upload"],
-    // The generated client sends JSON only; the route takes the raw image.
-    mutationFn: async (file: Blob) => (await apiSendRaw("put", LOGO_ROUTE, file)) as AdminBranding,
+    mutationKey: ["admin", "branding", name, "upload"],
+    // The generated client sends JSON only; the routes take the raw image.
+    mutationFn: async (file: Blob) => (await apiSendRaw("put", route, file)) as AdminBranding,
     gcTime: 0,
     retry: false,
     onSuccess: (branding) => refreshBranding(client, branding),
   });
 }
 
-export function useResetLogo() {
+function useResetPicture(name: "logo" | "cover", route: typeof LOGO_ROUTE | typeof COVER_ROUTE) {
   const client = useQueryClient();
   return useMutation({
-    mutationKey: ["admin", "branding", "logo", "reset"],
-    mutationFn: () => apiFetch("delete", LOGO_ROUTE),
+    mutationKey: ["admin", "branding", name, "reset"],
+    mutationFn: () => apiFetch("delete", route),
     retry: false,
     onSuccess: (branding) => refreshBranding(client, branding),
   });
 }
+
+export const useUploadLogo = () => useUploadPicture("logo", LOGO_ROUTE);
+export const useResetLogo = () => useResetPicture("logo", LOGO_ROUTE);
+export const useUploadCover = () => useUploadPicture("cover", COVER_ROUTE);
+export const useResetCover = () => useResetPicture("cover", COVER_ROUTE);

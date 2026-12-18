@@ -3,6 +3,7 @@ pub mod network;
 pub mod public_links;
 pub mod quotas;
 pub mod security;
+pub mod seo;
 pub mod smtp;
 
 use serde_json::{Map, Value};
@@ -29,16 +30,18 @@ pub enum SettingsGroup {
     PublicLinks,
     Smtp,
     Network,
+    Seo,
 }
 
 impl SettingsGroup {
-    pub const ALL: [Self; 6] = [
+    pub const ALL: [Self; 7] = [
         Self::General,
         Self::Smtp,
         Self::Security,
         Self::Quotas,
         Self::PublicLinks,
         Self::Network,
+        Self::Seo,
     ];
 
     pub const fn path_name(self) -> &'static str {
@@ -49,6 +52,7 @@ impl SettingsGroup {
             Self::PublicLinks => "public-links",
             Self::Smtp => "smtp",
             Self::Network => "network",
+            Self::Seo => "seo",
         }
     }
 
@@ -60,6 +64,7 @@ impl SettingsGroup {
             Self::PublicLinks => "settings.patch.public_links",
             Self::Smtp => "settings.patch.smtp",
             Self::Network => "settings.patch.network",
+            Self::Seo => "settings.patch.seo",
         }
     }
 
@@ -71,6 +76,7 @@ impl SettingsGroup {
             Self::PublicLinks => public_links::FIELDS,
             Self::Smtp => smtp::FIELDS,
             Self::Network => network::FIELDS,
+            Self::Seo => seo::FIELDS,
         }
     }
 
@@ -84,6 +90,7 @@ impl SettingsGroup {
             }
             Self::Smtp => serde_json::to_value(smtp::SmtpSettings::from(settings)),
             Self::Network => serde_json::to_value(network::NetworkValues::from(settings)),
+            Self::Seo => serde_json::to_value(seo::SeoSettings::from(settings)),
         };
         match value {
             Ok(Value::Object(members)) => members,
@@ -111,6 +118,8 @@ pub enum Kind {
     PublicUrl,
     Hostnames,
     Networks,
+    SeoTitle,
+    VerificationCode,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -296,12 +305,9 @@ fn validate(field: &'static Field, value: &Value) -> Result<Stored, PatchError> 
                 .ok_or(invalid),
             _ => Err(invalid),
         },
-        Kind::PublicUrl => match value {
-            Value::Null => Ok(Stored::Null),
-            Value::String(text) if text.is_empty() => Ok(Stored::Null),
-            Value::String(text) => normalize_public_url(text).map(Stored::Text).ok_or(invalid),
-            _ => Err(invalid),
-        },
+        Kind::PublicUrl => clearable_text(value, normalize_public_url, invalid),
+        Kind::SeoTitle => clearable_text(value, seo::title, invalid),
+        Kind::VerificationCode => clearable_text(value, seo::verification_code, invalid),
         Kind::Hostnames => hostnames(field, value),
         Kind::Networks => networks(field, value),
     }
@@ -352,6 +358,18 @@ fn hostnames(field: &'static Field, value: &Value) -> Result<Stored, PatchError>
     Ok(Stored::List(names))
 }
 
+/// Like `nullable_text`, and the empty string clears the value too.
+fn clearable_text(
+    value: &Value,
+    accept: impl FnOnce(&str) -> Option<String>,
+    invalid: PatchError,
+) -> Result<Stored, PatchError> {
+    if value.as_str().is_some_and(str::is_empty) {
+        return Ok(Stored::Null);
+    }
+    nullable_text(value, accept, invalid)
+}
+
 fn nullable_text(
     value: &Value,
     accept: impl FnOnce(&str) -> Option<String>,
@@ -399,7 +417,7 @@ mod tests {
             SettingsGroup::Quotas => Group::Quotas,
             SettingsGroup::PublicLinks => Group::PublicLinks,
             SettingsGroup::Smtp => Group::Smtp,
-            SettingsGroup::Network => Group::General,
+            SettingsGroup::Network | SettingsGroup::Seo => Group::General,
         }
     }
 
@@ -413,6 +431,8 @@ mod tests {
             | Kind::SmtpUsername
             | Kind::SmtpFromName
             | Kind::SmtpFromEmail
+            | Kind::SeoTitle
+            | Kind::VerificationCode
             | Kind::PublicUrl => ValueType::String,
             Kind::Hostnames | Kind::Networks => ValueType::Json,
             Kind::Flag | Kind::InvertedFlag => ValueType::Boolean,
@@ -442,6 +462,8 @@ mod tests {
                             | Kind::SmtpUsername
                             | Kind::SmtpFromName
                             | Kind::SmtpFromEmail
+                            | Kind::SeoTitle
+                            | Kind::VerificationCode
                             | Kind::PublicUrl
                     ),
                     "{}",
@@ -498,6 +520,8 @@ mod tests {
                             | Kind::SmtpUsername
                             | Kind::SmtpFromName
                             | Kind::SmtpFromEmail
+                            | Kind::SeoTitle
+                            | Kind::VerificationCode
                             | Kind::PublicUrl
                     );
                 assert!(
@@ -592,6 +616,12 @@ mod tests {
                         Value::from(vec!["192.168.1.0/24", "100.100.53.0/24", "fd00::/8"]),
                         Value::from(vec!["0.0.0.0/0", "::/0"]),
                     ]),
+                    Kind::SeoTitle => {
+                        candidates.extend([Value::from("n".repeat(100)), Value::Null]);
+                    }
+                    Kind::VerificationCode => {
+                        candidates.extend([Value::from("aZ0-_".repeat(20)), Value::Null]);
+                    }
                     Kind::Secret(_) => {}
                 }
                 for candidate in candidates {

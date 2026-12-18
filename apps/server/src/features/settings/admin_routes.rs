@@ -12,6 +12,7 @@ use super::groups::network::{NetworkPatch, NetworkSettings};
 use super::groups::public_links::{PublicLinkPatch, PublicLinkSettings};
 use super::groups::quotas::{QuotaPatch, QuotaSettings};
 use super::groups::security::{SecurityPatch, SecuritySettings};
+use super::groups::seo::{SeoPatch, SeoSettings};
 use super::groups::smtp::{SmtpPatch, SmtpSettings};
 use super::groups::SettingsGroup;
 use super::smtp_test::{self, SmtpTestError, SmtpTestRequest, SmtpTestResult, SmtpTestService};
@@ -68,6 +69,8 @@ pub fn routes() -> Routes<AppState> {
         .route(SECURITY_WRITE_ROUTE, routes!(patch_smtp))
         .route(READ_ROUTE, routes!(get_network))
         .route(SECURITY_WRITE_ROUTE, routes!(patch_network))
+        .route(READ_ROUTE, routes!(get_seo))
+        .route(WRITE_ROUTE, routes!(patch_seo))
         .route(SMTP_TEST_ROUTE, routes!(post_smtp_test))
         .route(READ_ROUTE, routes!(get_storage))
 }
@@ -507,6 +510,55 @@ async fn patch_network(
         request,
         |service| json_value(&service.network()),
     )
+    .await
+}
+
+#[utoipa::path(
+    get,
+    path = "/api/v1/admin/settings/seo",
+    tag = "admin-settings",
+    responses(
+        (status = 200, description = "The current `seo` group: the title and description of the public pages and what search engines may do with them. The link-card cover is part of `branding`.", body = SeoSettings),
+        (status = 401, description = "Authentication required.", body = ApiErrorBody),
+        (status = 403, description = "Administrator role required.", body = ApiErrorBody),
+        (status = 429, description = "Rate limited.", body = ApiErrorBody),
+    )
+)]
+async fn get_seo(
+    Extension(service): Extension<AdminSettingsService>,
+    Admin(_admin): Admin,
+    request: Request,
+) -> Response {
+    json_ok(&service.seo(), RequestId::of(&request).as_ref())
+}
+
+#[utoipa::path(
+    patch,
+    path = "/api/v1/admin/settings/seo",
+    tag = "admin-settings",
+    request_body(
+        content = SeoPatch,
+        content_type = "application/json",
+        description = "Any subset of the `seo` members. An absent member is left unchanged; `null` or `\"\"` clears `title` and `verificationCode`. Every member is validated before anything is written; the changed members are then written and audited in one transaction and take effect on the next request. A member equal to its current value is not written and not audited."
+    ),
+    responses(
+        (status = 200, description = "The group after the change.", body = SeoSettings),
+        (status = 400, description = "The body is not parseable JSON.", body = ApiErrorBody),
+        (status = 401, description = "Authentication required.", body = ApiErrorBody),
+        (status = 403, description = "Administrator role required, or the CSRF proof or origin is missing or not allowed.", body = ApiErrorBody),
+        (status = 415, description = "The request is not JSON.", body = ApiErrorBody),
+        (status = 422, description = "`SETTING_UNKNOWN` for a member the group does not define, `SETTING_VALUE_INVALID` (`details.key`) for a wrong type or an invalid value, or `VALIDATION_ERROR` when the body is not an object. Nothing is written.", body = ApiErrorBody),
+        (status = 429, description = "Rate limited.", body = ApiErrorBody),
+    )
+)]
+async fn patch_seo(
+    Extension(service): Extension<AdminSettingsService>,
+    Admin(admin): Admin,
+    request: Request,
+) -> Response {
+    patch_group(&service, SettingsGroup::Seo, &admin, request, |service| {
+        json_value(&service.seo())
+    })
     .await
 }
 

@@ -65,6 +65,7 @@ use crate::features::reverse_shares::{
     PublicReverseShareParts, PublicReverseShareService, ReverseShareService,
     ReverseShareServiceParts,
 };
+use crate::features::seo::PageHeads;
 use crate::features::settings::admin::NetworkContext;
 use crate::features::settings::{
     AdminSettingsService, EffectiveSettingsService, OperatorPolicy, PublicAddress, SettingsError,
@@ -1113,12 +1114,16 @@ async fn initialize(
     let backdrop = crate::features::backdrop::BackdropService::bing(Arc::clone(&clock));
     backdrop.refresh_if_due();
     let services = RequestServices {
-        link_cards: crate::infra::http::shell::LinkCardSource(Arc::new(LinkCards::new(
-            database.pools().clone(),
-            Arc::clone(&clock),
+        page_heads: PageHeads::source(
             settings.clone(),
             address.clone(),
-        ))),
+            LinkCards::new(
+                database.pools().clone(),
+                Arc::clone(&clock),
+                settings.clone(),
+                address.clone(),
+            ),
+        ),
         avatars,
         backdrop,
         backups: backups.clone(),
@@ -1515,7 +1520,7 @@ fn first_run_setup_code(
 }
 
 struct RequestServices {
-    link_cards: crate::infra::http::shell::LinkCardSource,
+    page_heads: crate::infra::http::shell::ShellPageSource,
     avatars: AvatarService,
     backdrop: crate::features::backdrop::BackdropService,
     backups: BackupService,
@@ -1603,7 +1608,7 @@ fn composed_router(
             .layer(axum::Extension(services.effective_settings))
             .layer(axum::Extension(services.backups))
             .layer(axum::Extension(services.backdrop))
-            .layer(axum::Extension(services.link_cards)),
+            .layer(axum::Extension(services.page_heads)),
         None => routes,
     };
     Ok(edge_router(routes, config, clock, address))

@@ -14,11 +14,11 @@ use crate::domain::time::{InvalidTimestamp, Timestamp};
 use crate::features::audit::actions;
 use crate::features::audit::error::AuditError;
 use crate::features::audit::model::{
-    Actor, AuditEvent, ClientMetadata, Outcome, Target, TargetType,
+    Actor, AuditAction, AuditEvent, ClientMetadata, Outcome, Target, TargetType,
 };
 use crate::features::audit::service::AuditService;
 use crate::features::auth::sessions::AuthenticatedPrincipal;
-use crate::features::settings::model::{AppSettings, AssetMode};
+use crate::features::settings::model::{AppSettings, AssetMode, BrandingSettings};
 use crate::features::settings::service::SettingValueInput;
 use crate::features::settings::{repo as settings_repo, snapshot};
 use crate::features::settings::{SettingsError, SettingsService};
@@ -36,17 +36,19 @@ pub const LOGO_VERSION_CHARS: usize = 16;
 pub const LOGO_MODE_KEY: &str = "logo_mode";
 pub const FAVICON_MODE_KEY: &str = "favicon_mode";
 pub const LOGO_VERSION_KEY: &str = "logo_version";
+pub const COVER_VERSION_KEY: &str = "cover_version";
 
-const REPLACE_TRANSACTION: &str = "branding.logo.replace";
-const RESET_TRANSACTION: &str = "branding.logo.reset";
-const RELEASE_TRANSACTION: &str = "branding.logo.release";
-const LOGO_KINDS: [BrandingKind; 2] = [BrandingKind::Logo, BrandingKind::Favicon];
+const RELEASE_TRANSACTION: &str = "branding.image.release";
 
-// Every row of the logo kinds is removed, current or not: a row left behind
+// Every row of the picture's kinds is removed, current or not: a row left behind
 // would pin its storage object, which the reaper could then never delete.
 const RETIRE_LOGO_ROWS: &str = "DELETE FROM branding_assets
                                  WHERE kind IN ('logo', 'favicon')
                              RETURNING storage_object_id";
+
+const RETIRE_COVER_ROWS: &str = "DELETE FROM branding_assets
+                                  WHERE kind = 'og_default_image'
+                              RETURNING storage_object_id";
 
 const INSERT_OBJECT: &str = "INSERT INTO storage_objects (id, object_key, provider, size_bytes,
                                  checksum, checksum_algo, state, refcount, created_at, updated_at,
@@ -56,6 +58,78 @@ const INSERT_OBJECT: &str = "INSERT INTO storage_objects (id, object_key, provid
 const INSERT_ASSET: &str = "INSERT INTO branding_assets (id, kind, storage_object_id, mime_type,
                                  size_bytes, width, height, is_current, created_at, created_by)
                             VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, 1, ?8, ?9)";
+
+/// A picture administrators upload and reset as one thing.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Picture {
+    /// One image, stored as the logo and as the favicon.
+    Logo,
+    /// The link-card cover.
+    Cover,
+}
+
+impl Picture {
+    const fn kinds(self) -> &'static [BrandingKind] {
+        match self {
+            Self::Logo => &[BrandingKind::Logo, BrandingKind::Favicon],
+            Self::Cover => &[BrandingKind::Cover],
+        }
+    }
+
+    const fn main_kind(self) -> BrandingKind {
+        match self {
+            Self::Logo => BrandingKind::Logo,
+            Self::Cover => BrandingKind::Cover,
+        }
+    }
+
+    const fn replace_transaction(self) -> &'static str {
+        match self {
+            Self::Logo => "branding.logo.replace",
+            Self::Cover => "branding.cover.replace",
+        }
+    }
+
+    const fn reset_transaction(self) -> &'static str {
+        match self {
+            Self::Logo => "branding.logo.reset",
+            Self::Cover => "branding.cover.reset",
+        }
+    }
+
+    const fn retire_rows(self) -> &'static str {
+        match self {
+            Self::Logo => RETIRE_LOGO_ROWS,
+            Self::Cover => RETIRE_COVER_ROWS,
+        }
+    }
+
+    const fn version_key(self) -> &'static str {
+        match self {
+            Self::Logo => LOGO_VERSION_KEY,
+            Self::Cover => COVER_VERSION_KEY,
+        }
+    }
+
+    /// The modes switched along with the version; the cover has none.
+    const fn mode_keys(self) -> &'static [&'static str] {
+        match self {
+            Self::Logo => &[LOGO_MODE_KEY, FAVICON_MODE_KEY],
+            Self::Cover => &[],
+        }
+    }
+
+    fn is_default(self, branding: &BrandingSettings) -> bool {
+        match self {
+            Self::Logo => {
+                branding.logo_mode == AssetMode::Default
+                    && branding.favicon_mode == AssetMode::Default
+                    && branding.logo_version.is_none()
+            }
+            Self::Cover => branding.cover_version.is_none(),
+        }
+    }
+}
 
 pub enum BrandingAssetRow {}
 
@@ -79,7 +153,7 @@ impl From<AssetMode> for BrandingAssetMode {
     }
 }
 
-/// The instance logo and favicon as administrators manage them. An uploaded
+/// The instance logo, favicon and link-card cover as administrators manage them. An uploaded
 /// logo is also the favicon, so both switch to `custom` together and back to
 /// `default` together.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, ToSchema)]
@@ -103,6 +177,12 @@ pub struct AdminBranding {
         example = "/api/v1/public/branding/favicon?v=3f2a9c0d1e4b5a6f"
     )]
     pub favicon_url: Option<String>,
+    /// `custom` while an uploaded cover is active, `default` for the bundled
+    /// one. Link cards always show one of the two.
+    pub cover_mode: BrandingAssetMode,
+    /// The public cover URL, with `?v=` while an uploaded cover is active.
+    #[schema(example = "/api/v1/public/branding/cover?v=3f2a9c0d1e4b5a6f")]
+    pub cover_url: String,
 }
 
 impl From<&AppSettings> for AdminBranding {
@@ -113,6 +193,9 @@ impl From<&AppSettings> for AdminBranding {
             favicon_mode: branding.favicon_mode.into(),
             logo_url: public_url(branding, BrandingAsset::Logo),
             favicon_url: public_url(branding, BrandingAsset::Favicon),
+            cover_mode: branding.cover_mode().into(),
+            cover_url: public_url(branding, BrandingAsset::Cover)
+                .unwrap_or_else(|| BrandingAsset::Cover.public_path().to_owned()),
         }
     }
 }
@@ -219,12 +302,12 @@ impl From<StorageError> for BrandingAdminError {
 }
 
 /// An accepted image: the inspected header and the bytes it came from.
-pub struct LogoUpload {
+pub struct ImageUpload {
     pub info: ImageInfo,
     pub bytes: Bytes,
 }
 
-struct PlacedLogo {
+struct PlacedImage {
     kind: BrandingKind,
     id: StorageObjectId,
     key: ObjectKey,
@@ -274,21 +357,22 @@ impl BrandingAdminService {
         AdminBranding::from(self.settings.current().as_ref())
     }
 
-    /// Stores the image twice, once under each of the logo and favicon
-    /// namespaces, then in one transaction makes both current, retires and
-    /// tombstones the previous logo and favicon objects, switches both modes to
-    /// `custom` with a new version and records `BRANDING_LOGO_CHANGED`.
-    pub async fn replace_logo(
+    /// Stores the image under each namespace of the picture (the logo is stored
+    /// as the logo and as the favicon), then in one transaction makes it
+    /// current, retires and tombstones the previous objects, switches the modes
+    /// to `custom` with a new version and records the change.
+    pub async fn replace(
         &self,
-        upload: &LogoUpload,
+        picture: Picture,
+        upload: &ImageUpload,
         admin: &AuthenticatedPrincipal,
         client: &ClientMetadata,
     ) -> Result<AdminBranding, BrandingAdminError> {
         let size =
             u64::try_from(upload.bytes.len()).map_err(|_| BrandingAdminError::SizeOutOfRange)?;
-        let mut placed = Vec::with_capacity(LOGO_KINDS.len());
-        for kind in LOGO_KINDS {
-            let logo = PlacedLogo {
+        let mut placed = Vec::with_capacity(picture.kinds().len());
+        for &kind in picture.kinds() {
+            let image = PlacedImage {
                 kind,
                 id: StorageObjectId::generate(self.clock.as_ref()),
                 key: ObjectKey::allocate(KeyNamespace::Branding(kind)),
@@ -298,8 +382,8 @@ impl BrandingAdminService {
                 declared_len: Some(size),
                 content_type: Some(upload.info.kind.mime().to_owned()),
             };
-            let stored = self.storage.put_stream(&logo.key, body, hint).await;
-            placed.push(logo);
+            let stored = self.storage.put_stream(&image.key, body, hint).await;
+            placed.push(image);
             if let Err(error) = stored {
                 self.release(&placed, None).await;
                 return Err(error.into());
@@ -315,8 +399,9 @@ impl BrandingAdminService {
         };
         let committed = self
             .settings
-            .update_group(REPLACE_TRANSACTION, async |tx| {
-                self.replace_in_tx(tx, upload, size, &placed, &acting).await
+            .update_group(picture.replace_transaction(), async |tx| {
+                self.replace_in_tx(tx, picture, upload, size, &placed, &acting)
+                    .await
             })
             .await;
         if committed.is_err() {
@@ -328,9 +413,10 @@ impl BrandingAdminService {
     async fn replace_in_tx(
         &self,
         tx: &mut WriteTx<'_>,
-        upload: &LogoUpload,
+        picture: Picture,
+        upload: &ImageUpload,
         size: u64,
-        placed: &[PlacedLogo],
+        placed: &[PlacedImage],
         acting: &Acting<'_>,
     ) -> Result<(), BrandingAdminError> {
         let provider = self.storage.describe().provider;
@@ -338,12 +424,12 @@ impl BrandingAdminService {
         let checksum = sha256_hex(&upload.bytes);
         let version = &checksum.as_str()[..LOGO_VERSION_CHARS];
         let now = acting.at.to_string();
-        let retired = retire_logo_rows(tx).await?;
-        let mut logo_asset = None;
-        for logo in placed {
+        let retired = retire_rows(tx, picture).await?;
+        let mut main_asset = None;
+        for image in placed {
             sqlx::query(INSERT_OBJECT)
-                .bind(logo.id.to_string())
-                .bind(logo.key.as_str())
+                .bind(image.id.to_string())
+                .bind(image.key.as_str())
                 .bind(provider.as_str())
                 .bind(size_column)
                 .bind(checksum.as_str())
@@ -353,8 +439,8 @@ impl BrandingAdminService {
             let asset = BrandingAssetId::generate(self.clock.as_ref()).to_string();
             sqlx::query(INSERT_ASSET)
                 .bind(&asset)
-                .bind(logo.kind.as_str())
-                .bind(logo.id.to_string())
+                .bind(image.kind.as_str())
+                .bind(image.id.to_string())
                 .bind(upload.info.kind.mime())
                 .bind(size_column)
                 .bind(i64::from(upload.info.width))
@@ -363,8 +449,8 @@ impl BrandingAdminService {
                 .bind(acting.admin_id)
                 .execute(tx.executor())
                 .await?;
-            if logo.kind == BrandingKind::Logo {
-                logo_asset = Some(asset);
+            if image.kind == picture.main_kind() {
+                main_asset = Some(asset);
             }
         }
         tombstone(
@@ -375,35 +461,41 @@ impl BrandingAdminService {
         )
         .await?;
         let custom = SettingValueInput::String(AssetMode::Custom.as_str());
-        self.write(tx, LOGO_MODE_KEY, custom, acting).await?;
-        self.write(tx, FAVICON_MODE_KEY, custom, acting).await?;
+        for key in picture.mode_keys() {
+            self.write(tx, key, custom, acting).await?;
+        }
         self.write(
             tx,
-            LOGO_VERSION_KEY,
+            picture.version_key(),
             SettingValueInput::String(version),
             acting,
         )
         .await?;
-        let spec = actions::branding_logo_changed(
+        let spec = actions::branding_image_changed(
+            match picture {
+                Picture::Logo => AuditAction::BrandingLogoChanged,
+                Picture::Cover => AuditAction::BrandingCoverChanged,
+            },
             upload.info.kind.mime(),
             upload.info.width,
             upload.info.height,
             size,
             version,
         );
-        let mut target = Target::new(TargetType::BrandingAsset).label(BrandingKind::Logo.as_str());
-        if let Some(asset) = &logo_asset {
+        let mut target = Target::new(TargetType::BrandingAsset).label(picture.main_kind().as_str());
+        if let Some(asset) = &main_asset {
             target = target.id(asset);
         }
         self.record(tx, spec, target, acting).await
     }
 
-    /// Returns the logo and favicon to the bundled defaults: both modes become
-    /// `default`, the version is cleared, every logo and favicon row is retired
-    /// and its object tombstoned, and `BRANDING_LOGO_RESET` is recorded. Nothing
-    /// is written or audited when the defaults are already in effect.
-    pub async fn reset_logo(
+    /// Returns the picture to the bundled default: the modes become `default`,
+    /// the version is cleared, every row of the picture is retired and its
+    /// object tombstoned, and the reset is recorded. Nothing is written or
+    /// audited when the default is already in effect.
+    pub async fn reset(
         &self,
+        picture: Picture,
         admin: &AuthenticatedPrincipal,
         client: &ClientMetadata,
     ) -> Result<AdminBranding, BrandingAdminError> {
@@ -415,8 +507,8 @@ impl BrandingAdminService {
             at: Timestamp::try_from(self.clock.now())?,
         };
         self.settings
-            .update_group(RESET_TRANSACTION, async |tx| {
-                self.reset_in_tx(tx, &acting).await
+            .update_group(picture.reset_transaction(), async |tx| {
+                self.reset_in_tx(tx, picture, &acting).await
             })
             .await?;
         Ok(self.current())
@@ -425,17 +517,13 @@ impl BrandingAdminService {
     async fn reset_in_tx(
         &self,
         tx: &mut WriteTx<'_>,
+        picture: Picture,
         acting: &Acting<'_>,
     ) -> Result<(), BrandingAdminError> {
         let rows = settings_repo::load_all_in_tx(tx).await?;
         let current = snapshot::build(&rows, &self.settings.keys())?;
-        let branding = &current.branding;
-        let retired = retire_logo_rows(tx).await?;
-        let already_default = retired.is_empty()
-            && branding.logo_mode == AssetMode::Default
-            && branding.favicon_mode == AssetMode::Default
-            && branding.logo_version.is_none();
-        if already_default {
+        let retired = retire_rows(tx, picture).await?;
+        if retired.is_empty() && picture.is_default(&current.branding) {
             return Ok(());
         }
         tombstone(
@@ -446,13 +534,20 @@ impl BrandingAdminService {
         )
         .await?;
         let default = SettingValueInput::String(AssetMode::Default.as_str());
-        self.write(tx, LOGO_MODE_KEY, default, acting).await?;
-        self.write(tx, FAVICON_MODE_KEY, default, acting).await?;
-        self.write(tx, LOGO_VERSION_KEY, SettingValueInput::Null, acting)
+        for key in picture.mode_keys() {
+            self.write(tx, key, default, acting).await?;
+        }
+        self.write(tx, picture.version_key(), SettingValueInput::Null, acting)
             .await?;
         let retired_objects = u64::try_from(retired.len()).unwrap_or(u64::MAX);
-        let spec = actions::branding_logo_reset(retired_objects);
-        let target = Target::new(TargetType::BrandingAsset).label(BrandingKind::Logo.as_str());
+        let spec = actions::branding_image_reset(
+            match picture {
+                Picture::Logo => AuditAction::BrandingLogoReset,
+                Picture::Cover => AuditAction::BrandingCoverReset,
+            },
+            retired_objects,
+        );
+        let target = Target::new(TargetType::BrandingAsset).label(picture.main_kind().as_str());
         self.record(tx, spec, target, acting).await
     }
 
@@ -485,15 +580,15 @@ impl BrandingAdminService {
 
     // Objects written before a failed commit are recorded as tombstoned and
     // queued for deletion, so no uploaded byte outlives the request.
-    async fn release(&self, placed: &[PlacedLogo], size: Option<u64>) {
+    async fn release(&self, placed: &[PlacedImage], size: Option<u64>) {
         let provider = self.storage.describe().provider;
         let released = self
             .pools
             .write_tx(self.clock.as_ref(), RELEASE_TRANSACTION, async |tx| {
-                for logo in placed {
+                for image in placed {
                     let object = PlacedObject {
-                        id: logo.id,
-                        key: &logo.key,
+                        id: image.id,
+                        key: &image.key,
                         provider,
                         measured_size: size,
                     };
@@ -517,10 +612,11 @@ impl BrandingAdminService {
     }
 }
 
-async fn retire_logo_rows(
+async fn retire_rows(
     tx: &mut WriteTx<'_>,
+    picture: Picture,
 ) -> Result<Vec<StorageObjectId>, BrandingAdminError> {
-    let ids: Vec<(String,)> = sqlx::query_as(RETIRE_LOGO_ROWS)
+    let ids: Vec<(String,)> = sqlx::query_as(picture.retire_rows())
         .fetch_all(tx.executor())
         .await?;
     ids.into_iter()

@@ -101,12 +101,13 @@
     },
     "deactivate": {
       "title": "Inaktivera {{name}}?",
-      "description": "Personen loggas ut överallt och kan inte logga in förrän du återaktiverar kontot. Filer och delningar behålls.",
+      "description": "Personen loggas ut överallt och kan inte logga in förrän du återaktiverar kontot. Filer behålls; delningar och mottagarlänkar är stängda tills kontot återaktiveras.",
       "confirm": "Inaktivera"
     },
     "notice": {
       "activated": "Användaren har återaktiverats.",
       "deactivated": "Användaren har inaktiverats.",
+      "deleted": "{{name}} har tagits bort. Filerna raderas i bakgrunden.",
       "unlocked": "Kontot har låsts upp.",
       "roleChanged": "Rollen har ändrats. Användaren loggades ut överallt."
     },
@@ -309,6 +310,7 @@
       "USER_ROLE_CHANGED": "Användarroll ändrad",
       "USER_ACTIVATED": "Användare aktiverad",
       "USER_DEACTIVATED": "Användare inaktiverad",
+      "USER_DELETED": "Användare borttagen",
       "USER_EMAIL_CHANGE_REQUESTED": "E-poständring begärd",
       "USER_EMAIL_CHANGE_CONFIRMED": "E-poständring bekräftad",
       "USER_PASSWORD_RESET_BY_ADMIN": "Lösenord återställt av en administratör",
@@ -359,6 +361,8 @@
       "RECEIVED_FILE_MOVED": "Mottagen fil flyttad till filer",
       "BRANDING_LOGO_CHANGED": "Logotyp ändrad",
       "BRANDING_LOGO_RESET": "Logotyp återställd",
+      "BRANDING_COVER_CHANGED": "Omslagsbild ändrad",
+      "BRANDING_COVER_RESET": "Omslagsbild borttagen",
       "PUBLIC_URL_CHANGED": "Offentlig URL ändrad",
       "BACKUP_SCHEDULE_CHANGED": "Säkerhetskopieringsschema ändrat",
       "BACKUP_CREATED": "Säkerhetskopia skapad",
@@ -511,10 +515,10 @@
       },
       "deactivate": {
         "title": "Inaktivera den här användaren",
-        "description": "Loggar ut användaren överallt och blockerar inloggning. Filer och delningar behålls.",
+        "description": "Loggar ut användaren överallt och blockerar inloggning. Filer behålls; delningar och mottagarlänkar är stängda tills kontot återaktiveras.",
         "action": "Inaktivera användare",
         "dialogTitle": "Inaktivera {{name}}?",
-        "dialogDescription": "Personen loggas ut överallt och kan inte logga in förrän du återaktiverar kontot.",
+        "dialogDescription": "Personen loggas ut överallt och kan inte logga in förrän du återaktiverar kontot. Filer behålls; delningar och mottagarlänkar är stängda tills kontot återaktiveras.",
         "confirm": "Inaktivera"
       },
       "activate": {
@@ -529,6 +533,21 @@
         "dialogTitle": "Logga ut {{name}} överallt?",
         "dialogDescription": "Alla användarens sessioner avslutas direkt och hen måste logga in igen.",
         "confirm": "Logga ut överallt"
+      },
+      "delete": {
+        "title": "Ta bort den här användaren",
+        "action": "Ta bort användare",
+        "description": "Tar bort kontot med alla filer, delningar och mottagarlänkar. Det går inte att ångra.",
+        "ownAccount": "Du kan inte ta bort ditt eget konto.",
+        "lastAdmin": "Den enda aktiva administratören kan inte tas bort.",
+        "dialogTitle": "Ta bort {{name}}?",
+        "dialogDescription": "Det går inte att ångra. Kontot, dess filer och dess länkar tas bort permanent. Vill du fortsätta?",
+        "continue": "Fortsätt",
+        "summary": "Följande tas bort permanent:",
+        "folders": "Mappar",
+        "pendingInvites": "Väntande inbjudningar",
+        "withActive": "{{total}} ({{active}} aktiva)",
+        "confirm": "Ta bort permanent"
       }
     }
   },
@@ -547,7 +566,6 @@
       "title": "Allmänt",
       "description": "Instansens namn, standardspråk och vad besökare ser i sidfoten.",
       "appName": "Instansens namn",
-      "appDescription": "Beskrivning",
       "defaultLocale": "Standardspråk",
       "showVersion": "Visa Palmyras versionsnummer",
       "poweredByVisible": "Visa ”Powered by Palmyra”",
@@ -663,6 +681,37 @@
         "unreadable": "Bilden kunde inte läsas. Filen kan vara skadad; prova en annan.",
         "typeMismatch": "Filens innehåll ({{detected}}) stämmer inte med filtypen. Spara den som PNG, JPEG eller WebP och försök igen.",
         "dimensions": "Bilden är {{width}} × {{height}} pixlar. Varje sida måste vara mellan {{min}} och {{max}} pixlar."
+      }
+    },
+    "seo": {
+      "title": "SEO och länkförhandsvisning",
+      "description": "Hur webbplatsen ser ut i sökresultat och när dess länkar delas.",
+      "pageTitle": "Titel",
+      "pageTitleHint": "Om fältet är tomt används instansens namn.",
+      "siteDescription": "Beskrivning",
+      "verification": "Verifieringskod från Google",
+      "verificationHint": "Valfritt. Bara koden från HTML-taggen i Search Console, inte hela taggen.",
+      "search": "Sökmotorer",
+      "page": "Sida",
+      "index": "Indexera",
+      "follow": "Följ länkar",
+      "home": "Startsida",
+      "shares": "Delningssidor",
+      "closedNote": "Lösenordsskyddade delningar, mottagningslänkar, inloggnings- och adminsidor och filernas innehåll är aldrig öppna för sökmotorer.",
+      "shareWarning": "Vem som helst kan hitta delningar utan lösenord i sökresultaten."
+    },
+    "cover": {
+      "title": "Omslagsbild",
+      "description": "Bilden som visas när en länk till webbplatsen eller en delning skickas.",
+      "preview": "Nuvarande omslagsbild",
+      "upload": "Ladda upp omslag",
+      "uploadHint": "Alla storlekar fungerar: bilden beskärs till 1200 × 630 pixlar och konverteras.",
+      "reset": "Ta bort omslag",
+      "uploaded": "Omslagsbilden har uppdaterats.",
+      "restored": "Standardomslaget har återställts.",
+      "resetDialog": {
+        "title": "Ta bort omslagsbilden?",
+        "description": "Den uppladdade bilden tas bort och standardomslaget används igen."
       }
     }
   },

@@ -1144,7 +1144,7 @@ CREATE TABLE users (
     created_at                TEXT    NOT NULL,
     updated_at                TEXT    NOT NULL,
     created_by                TEXT    NULL, email_self_asserted INTEGER NOT NULL DEFAULT 0
-    CHECK (email_self_asserted IN (0, 1)),
+    CHECK (email_self_asserted IN (0, 1)), deletion_requested_at TEXT NULL,
 
     CHECK ( (quota_override_mode = 'bytes' AND quota_bytes IS NOT NULL)
          OR (quota_override_mode <> 'bytes' AND quota_bytes IS NULL) ),
@@ -1487,6 +1487,12 @@ CREATE INDEX ix_users_avatar_object ON users(avatar_storage_object_id) WHERE ava
 
 -- index ix_users_created_at
 CREATE INDEX ix_users_created_at    ON users(created_at DESC);
+
+-- index ix_users_deletion
+CREATE INDEX ix_users_deletion ON users(id) WHERE deletion_requested_at IS NOT NULL;
+
+-- index ix_users_live
+CREATE INDEX ix_users_live ON users(id, deletion_requested_at);
 
 -- index ix_users_used_bytes
 CREATE INDEX ix_users_used_bytes    ON users(used_bytes DESC);

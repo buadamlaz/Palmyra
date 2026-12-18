@@ -101,12 +101,13 @@
     },
     "deactivate": {
       "title": "{{name}} deaktivieren?",
-      "description": "Die Person wird überall abgemeldet und kann sich erst wieder anmelden, wenn Sie das Konto reaktivieren. Dateien und Freigaben bleiben erhalten.",
+      "description": "Die Person wird überall abgemeldet und kann sich erst wieder anmelden, wenn Sie das Konto reaktivieren. Dateien bleiben erhalten; Freigaben und Upload-Links bleiben geschlossen, bis das Konto reaktiviert wird.",
       "confirm": "Deaktivieren"
     },
     "notice": {
       "activated": "Der Benutzer wurde reaktiviert.",
       "deactivated": "Der Benutzer wurde deaktiviert.",
+      "deleted": "{{name}} wurde gelöscht. Die Dateien werden im Hintergrund entfernt.",
       "unlocked": "Das Konto wurde entsperrt.",
       "roleChanged": "Die Rolle wurde geändert. Die Person wurde überall abgemeldet."
     },
@@ -309,6 +310,7 @@
       "USER_ROLE_CHANGED": "Benutzerrolle geändert",
       "USER_ACTIVATED": "Benutzer aktiviert",
       "USER_DEACTIVATED": "Benutzer deaktiviert",
+      "USER_DELETED": "Benutzer gelöscht",
       "USER_EMAIL_CHANGE_REQUESTED": "E-Mail-Änderung angefordert",
       "USER_EMAIL_CHANGE_CONFIRMED": "E-Mail-Änderung bestätigt",
       "USER_PASSWORD_RESET_BY_ADMIN": "Passwort von einem Administrator zurückgesetzt",
@@ -359,6 +361,8 @@
       "RECEIVED_FILE_MOVED": "Empfangene Datei in die Dateien verschoben",
       "BRANDING_LOGO_CHANGED": "Logo geändert",
       "BRANDING_LOGO_RESET": "Logo zurückgesetzt",
+      "BRANDING_COVER_CHANGED": "Titelbild geändert",
+      "BRANDING_COVER_RESET": "Titelbild entfernt",
       "PUBLIC_URL_CHANGED": "Öffentliche URL geändert",
       "BACKUP_SCHEDULE_CHANGED": "Backup-Zeitplan geändert",
       "BACKUP_CREATED": "Backup erstellt",
@@ -511,10 +515,10 @@
       },
       "deactivate": {
         "title": "Diesen Benutzer deaktivieren",
-        "description": "Meldet die Person überall ab und sperrt die Anmeldung. Dateien und Freigaben bleiben erhalten.",
+        "description": "Meldet die Person überall ab und sperrt die Anmeldung. Dateien bleiben erhalten; Freigaben und Upload-Links bleiben geschlossen, bis das Konto reaktiviert wird.",
         "action": "Benutzer deaktivieren",
         "dialogTitle": "{{name}} deaktivieren?",
-        "dialogDescription": "Die Person wird überall abgemeldet und kann sich erst wieder anmelden, wenn Sie das Konto reaktivieren.",
+        "dialogDescription": "Die Person wird überall abgemeldet und kann sich erst wieder anmelden, wenn Sie das Konto reaktivieren. Dateien bleiben erhalten; Freigaben und Upload-Links bleiben geschlossen, bis das Konto reaktiviert wird.",
         "confirm": "Deaktivieren"
       },
       "activate": {
@@ -529,6 +533,21 @@
         "dialogTitle": "{{name}} überall abmelden?",
         "dialogDescription": "Jede Sitzung dieser Person endet sofort, und sie muss sich neu anmelden.",
         "confirm": "Überall abmelden"
+      },
+      "delete": {
+        "title": "Diesen Benutzer löschen",
+        "action": "Benutzer löschen",
+        "description": "Löscht das Konto mit allen Dateien, Freigaben und Upload-Links. Das kann nicht rückgängig gemacht werden.",
+        "ownAccount": "Sie können Ihr eigenes Konto nicht löschen.",
+        "lastAdmin": "Der einzige aktive Administrator kann nicht gelöscht werden.",
+        "dialogTitle": "{{name}} löschen?",
+        "dialogDescription": "Das kann nicht rückgängig gemacht werden. Das Konto, seine Dateien und seine Links werden endgültig gelöscht. Möchten Sie fortfahren?",
+        "continue": "Fortfahren",
+        "summary": "Folgendes wird endgültig gelöscht:",
+        "folders": "Ordner",
+        "pendingInvites": "Offene Einladungen",
+        "withActive": "{{total}} ({{active}} aktiv)",
+        "confirm": "Endgültig löschen"
       }
     }
   },
@@ -547,7 +566,6 @@
       "title": "Allgemein",
       "description": "Instanzname, Standardsprache und was Besucher in der Fußzeile sehen.",
       "appName": "Instanzname",
-      "appDescription": "Beschreibung",
       "defaultLocale": "Standardsprache",
       "showVersion": "Palmyra-Versionsnummer anzeigen",
       "poweredByVisible": "„Powered by Palmyra“ anzeigen",
@@ -663,6 +681,37 @@
         "unreadable": "Das Bild konnte nicht gelesen werden. Die Datei ist möglicherweise beschädigt; versuchen Sie eine andere.",
         "typeMismatch": "Der Inhalt der Datei ({{detected}}) passt nicht zu ihrem Typ. Speichern Sie sie als PNG, JPEG oder WebP und versuchen Sie es erneut.",
         "dimensions": "Das Bild ist {{width}} × {{height}} Pixel groß. Jede Seite muss zwischen {{min}} und {{max}} Pixel liegen."
+      }
+    },
+    "seo": {
+      "title": "SEO und Linkvorschau",
+      "description": "So erscheint die Website in Suchergebnissen und beim Teilen ihrer Links.",
+      "pageTitle": "Titel",
+      "pageTitleHint": "Wenn leer, wird der Instanzname verwendet.",
+      "siteDescription": "Beschreibung",
+      "verification": "Google-Bestätigungscode",
+      "verificationHint": "Optional. Nur der Code aus dem HTML-Tag der Search Console, nicht das ganze Tag.",
+      "search": "Suchmaschinen",
+      "page": "Seite",
+      "index": "In Suche anzeigen",
+      "follow": "Links folgen",
+      "home": "Startseite",
+      "shares": "Freigabeseiten",
+      "closedNote": "Passwortgeschützte Freigaben, Empfangslinks, Anmelde- und Verwaltungsseiten sowie der Inhalt von Dateien sind für Suchmaschinen nie zugänglich.",
+      "shareWarning": "Freigaben ohne Passwort kann jeder in den Suchergebnissen finden."
+    },
+    "cover": {
+      "title": "Titelbild",
+      "description": "Das Bild, das erscheint, wenn ein Link zur Website oder zu einer Freigabe gesendet wird.",
+      "preview": "Aktuelles Titelbild",
+      "upload": "Titelbild hochladen",
+      "uploadHint": "Jede Größe ist möglich: Das Bild wird auf 1200 × 630 Pixel zugeschnitten und konvertiert.",
+      "reset": "Titelbild entfernen",
+      "uploaded": "Titelbild aktualisiert.",
+      "restored": "Standard-Titelbild wiederhergestellt.",
+      "resetDialog": {
+        "title": "Titelbild entfernen?",
+        "description": "Das hochgeladene Bild wird entfernt und wieder das Standard-Titelbild verwendet."
       }
     }
   },

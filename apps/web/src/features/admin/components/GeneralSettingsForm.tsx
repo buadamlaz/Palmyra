@@ -19,7 +19,6 @@ const ICON = { "aria-hidden": true, focusable: "false", width: 16, height: 16 } 
 
 interface GeneralValues {
   appName: string;
-  appDescription: string;
   defaultLocale: string;
   showVersion: boolean;
   poweredByVisible: boolean;
@@ -29,7 +28,6 @@ interface GeneralValues {
 
 const FIELD_OF_KEY: Readonly<Record<string, keyof GeneralValues>> = {
   appName: "appName",
-  appDescription: "appDescription",
   defaultLocale: "defaultLocale",
   hideVersion: "showVersion",
   poweredByVisible: "poweredByVisible",
@@ -40,7 +38,6 @@ const FIELD_OF_KEY: Readonly<Record<string, keyof GeneralValues>> = {
 function valuesOf(settings: GeneralSettings): GeneralValues {
   return {
     appName: settings.appName,
-    appDescription: settings.appDescription,
     defaultLocale: settings.defaultLocale,
     showVersion: !settings.hideVersion,
     poweredByVisible: settings.poweredByVisible,
@@ -52,7 +49,6 @@ function valuesOf(settings: GeneralSettings): GeneralValues {
 function patchOf(current: GeneralSettings, values: GeneralValues): GeneralPatch {
   return changedKeys<GeneralSettings>(current, {
     appName: values.appName.trim(),
-    appDescription: values.appDescription.trim(),
     defaultLocale: values.defaultLocale,
     hideVersion: !values.showVersion,
     poweredByVisible: values.poweredByVisible,
@@ -64,7 +60,6 @@ function patchOf(current: GeneralSettings, values: GeneralValues): GeneralPatch 
 function generalSchema(t: TFunction<"admin">) {
   return z.object({
     appName: z.string().trim().min(1, t("validation.required")),
-    appDescription: z.string(),
     defaultLocale: z.string().min(1, t("validation.required")),
     showVersion: z.boolean(),
     poweredByVisible: z.boolean(),
@@ -155,19 +150,6 @@ export function GeneralSettingsForm({ settings, locales }: GeneralSettingsFormPr
                 name="appName"
                 control={control}
                 render={({ field }) => <Input {...field} {...control_} />}
-              />
-            )}
-          </FormField>
-          <FormField
-            id={id("appDescription")}
-            label={t("settings.general.appDescription")}
-            error={errors.appDescription?.message}
-          >
-            {(control_) => (
-              <Controller
-                name="appDescription"
-                control={control}
-                render={({ field }) => <Input.TextArea {...field} {...control_} rows={2} />}
               />
             )}
           </FormField>
