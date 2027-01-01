@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.8.1] - 2027-01-01
+
+### Fixed
+
+- The logo in the server log reads "Palmyra".
+
+### Security
+
+- Development tools no longer use `minimatch` versions with known advisories. The released server never contained them.
+
 ## [0.8.0] - 2026-12-19
 
 ### Added
@@ -215,7 +225,8 @@ The first release of Palmyra, the continuation of
   files or settings.
 - Files are downloaded, never previewed or rendered by the server.
 
-[Unreleased]: https://github.com/buadamlaz/Palmyra/compare/v0.8.0...HEAD
+[Unreleased]: https://github.com/buadamlaz/Palmyra/compare/v0.8.1...HEAD
+[0.8.1]: https://github.com/buadamlaz/Palmyra/compare/v0.8.0...v0.8.1
 [0.8.0]: https://github.com/buadamlaz/Palmyra/compare/v0.7.0...v0.8.0
 [0.7.0]: https://github.com/buadamlaz/Palmyra/compare/v0.6.2...v0.7.0
 [0.6.2]: https://github.com/buadamlaz/Palmyra/compare/v0.6.1...v0.6.2

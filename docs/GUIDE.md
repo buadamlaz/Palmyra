@@ -95,7 +95,7 @@ Create a container from `ghcr.io/buadamlaz/palmyra:latest` and set:
   installation, instead of running without your files. See
   [Files directory](#files-directory).
 - Images are published for `amd64` and `arm64`. Tags: `latest` (newest
-  release), `0.8` (newest 0.8.x), `0.8.0` (exactly that release).
+  release), `0.8` (newest 0.8.x), `0.8.1` (exactly that release).
 
 ## First-run setup
 
